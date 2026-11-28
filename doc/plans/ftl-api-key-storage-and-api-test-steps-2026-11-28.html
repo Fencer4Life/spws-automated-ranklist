@@ -1,0 +1,427 @@
+<meta charset="utf-8">
+<title>Store the API key, then run the API test</title>
+<style>
+  :root{
+    --bg:#e8ecf3; --surface:#ffffff; --surface-2:#dce2ec;
+    --ink:#0f1319; --muted:#414b59; --faint:#6b7482;
+    --line:#c9d1dc; --line-strong:#b3bdcc;
+    --accent:#12467e; --accent-ink:#0d3763; --accent-soft:#dbe7f5;
+    --danger:#9e2418; --danger-soft:#f7ddd9;
+    --good:#0f5f37; --good-soft:#d8eede;
+    --warn:#7a4d02; --warn-soft:#f4e6c8;
+    --serif:"Iowan Old Style","Charter","Palatino Linotype",Palatino,Georgia,serif;
+    --sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,"Cascadia Code",Consolas,monospace;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --bg:#12151b; --surface:#1b2029; --surface-2:#232935;
+      --ink:#f1f4f8; --muted:#aeb8c6; --faint:#7c8797;
+      --line:#2c333f; --line-strong:#3c4552;
+      --accent:#8cbdec; --accent-ink:#a9d0f5; --accent-soft:#1a2a3c;
+      --danger:#f59a90; --danger-soft:#331d1a;
+      --good:#6cdc98; --good-soft:#15271b;
+      --warn:#e6bd6f; --warn-soft:#282011;
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#12151b; --surface:#1b2029; --surface-2:#232935;
+    --ink:#f1f4f8; --muted:#aeb8c6; --faint:#7c8797;
+    --line:#2c333f; --line-strong:#3c4552;
+    --accent:#8cbdec; --accent-ink:#a9d0f5; --accent-soft:#1a2a3c;
+    --danger:#f59a90; --danger-soft:#331d1a;
+    --good:#6cdc98; --good-soft:#15271b;
+    --warn:#e6bd6f; --warn-soft:#282011;
+  }
+  :root[data-theme="light"]{
+    --bg:#e8ecf3; --surface:#ffffff; --surface-2:#dce2ec;
+    --ink:#0f1319; --muted:#414b59; --faint:#6b7482;
+    --line:#c9d1dc; --line-strong:#b3bdcc;
+    --accent:#12467e; --accent-ink:#0d3763; --accent-soft:#dbe7f5;
+    --danger:#9e2418; --danger-soft:#f7ddd9;
+    --good:#0f5f37; --good-soft:#d8eede;
+    --warn:#7a4d02; --warn-soft:#f4e6c8;
+  }
+
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:20px;line-height:1.62;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:56rem;margin:0 auto;padding:60px 30px 110px}
+  code,.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+  code{background:var(--surface-2);color:var(--ink);padding:.1em .4em;border-radius:5px;font-size:.82em;font-weight:600;border:1px solid var(--line)}
+  a{color:var(--accent)}
+  a:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:2px}
+
+  .eyebrow{font-family:var(--mono);font-size:14px;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);margin:0 0 16px;font-weight:700}
+  h1{font-family:var(--serif);font-weight:700;font-size:clamp(38px,6vw,56px);line-height:1.06;letter-spacing:-.015em;margin:0 0 20px;text-wrap:balance;max-width:19ch;color:var(--ink)}
+  .dek{font-size:23px;line-height:1.5;color:var(--muted);margin:0 0 28px;max-width:56ch}
+  .dek b{color:var(--ink);font-weight:700}
+  .meta{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 8px}
+  .pill{display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);font-size:14px;letter-spacing:.02em;font-weight:600;padding:7px 13px;border-radius:7px;border:1px solid var(--line-strong);background:var(--surface);color:var(--muted)}
+  .pill .dot{width:8px;height:8px;border-radius:50%;background:var(--accent)}
+  .pill.warn .dot{background:var(--warn)}
+  .pill.danger .dot{background:var(--danger)}
+
+  .rule{height:2px;background:var(--line);border:0;margin:48px 0}
+  section{margin-top:52px}
+  .kicker{font-family:var(--mono);font-size:14px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:700;margin:0 0 10px}
+  h2{font-family:var(--serif);font-weight:700;font-size:33px;line-height:1.14;letter-spacing:-.012em;margin:0 0 18px;text-wrap:balance;color:var(--ink)}
+  h3{font-size:20px;font-weight:800;margin:26px 0 10px;letter-spacing:.005em;color:var(--ink)}
+  p{margin:0 0 16px;max-width:64ch}
+  ul,ol{margin:0 0 16px;padding-left:1.4em;max-width:64ch}
+  li{margin:9px 0}
+  li::marker{color:var(--accent)}
+  strong{font-weight:700;color:var(--ink)}
+  em{font-style:italic;color:var(--ink)}
+
+  .note{border:1px solid var(--line);border-left-width:5px;border-radius:10px;background:var(--surface);padding:18px 22px;margin:20px 0;max-width:none}
+  .note>:last-child{margin-bottom:0}
+  .note .lede{font-weight:800;font-size:19px;margin:0 0 8px;display:flex;align-items:center;gap:11px}
+  .note p{max-width:62ch}
+  .note.danger{border-left-color:var(--danger);background:var(--danger-soft)}
+  .note.danger .lede{color:var(--danger)}
+  .note.good{border-left-color:var(--good);background:var(--good-soft)}
+  .note.good .lede{color:var(--good)}
+  .note.warn{border-left-color:var(--warn);background:var(--warn-soft)}
+  .note.warn .lede{color:var(--warn)}
+  .note.accent{border-left-color:var(--accent);background:var(--accent-soft)}
+  .note.accent .lede{color:var(--accent-ink)}
+  .tick{font-family:var(--mono);font-weight:800;font-size:17px}
+
+  .op{margin:22px 0}
+  .op-tag{display:inline-block;font-family:var(--mono);font-size:14px;font-weight:800;letter-spacing:.09em;padding:5px 12px;border-radius:6px;margin-bottom:2px;background:var(--surface-2);border:1px solid var(--line);color:var(--muted)}
+  .op-tag.c{color:var(--good);background:var(--good-soft);border-color:transparent}
+  .op-tag.u{color:var(--accent);background:var(--accent-soft);border-color:transparent}
+  .op-tag.d{color:var(--danger);background:var(--danger-soft);border-color:transparent}
+  .op .set{font-family:var(--mono);font-size:16px;color:var(--faint);margin-left:10px}
+
+  .tablewrap{overflow-x:auto;margin:18px 0;border:1px solid var(--line);border-radius:10px}
+  table{border-collapse:collapse;width:100%;font-size:17px;min-width:560px}
+  th,td{text-align:left;vertical-align:top;padding:13px 16px;border-bottom:1px solid var(--line)}
+  tr:last-child td{border-bottom:0}
+  thead th{background:var(--surface-2);font-family:var(--mono);font-size:13px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:700}
+  tbody tr:hover{background:var(--surface-2)}
+  td code{background:transparent;border:0;padding:0;font-size:.9em;color:var(--muted)}
+  .chip{font-family:var(--mono);font-size:13px;font-weight:800;letter-spacing:.03em;padding:3px 9px;border-radius:6px;white-space:nowrap}
+  .chip.over{color:var(--danger);background:var(--danger-soft)}
+  .chip.fill{color:var(--accent);background:var(--accent-soft)}
+  .chip.never{color:var(--good);background:var(--good-soft)}
+  .chip.warn{color:var(--warn);background:var(--warn-soft)}
+  .chip.plain{color:var(--muted);background:var(--surface-2);border:1px solid var(--line)}
+  .strike{text-decoration:line-through;color:var(--faint)}
+
+  pre.trace{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-left:5px solid var(--warn);border-radius:10px;padding:16px 20px;margin:18px 0;font-family:var(--mono);font-size:15px;line-height:1.7;color:var(--ink)}
+  pre.trace b{color:var(--danger)}
+
+  ol.steps{counter-reset:step;list-style:none;padding-left:0;max-width:64ch}
+  ol.steps>li{position:relative;padding-left:48px;margin:15px 0;min-height:32px}
+  ol.steps>li::before{counter-increment:step;content:counter(step);position:absolute;left:0;top:-2px;width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:16px;font-weight:800;background:var(--accent);color:#fff;border:0}
+  .foot{margin-top:60px;padding-top:24px;border-top:2px solid var(--line);font-size:15px;color:var(--faint);font-family:var(--mono)}
+</style>
+
+<div class="wrap">
+
+  <p class="eyebrow">FencingTimeLive · Final Results API · instructions · 28 Nov 2026</p>
+  <h1>Store the API key, then run the API test</h1>
+  <p class="dek">You have the API key of the Final Results API. This page gives each step from the key to the test report. <b>You did Part A:</b> the two secrets exist in GitHub Actions since 28 Nov. I never saw the key.</p>
+  <div class="meta">
+    <span class="pill"><span class="dot"></span>Secrets stored</span>
+    <span class="pill"><span class="dot"></span>API test approved</span>
+    <span class="pill warn"><span class="dot"></span>Tool on a branch, not on main</span>
+    <span class="pill"><span class="dot"></span>No request sent to Fencing Time</span>
+  </div>
+
+  <div class="note danger">
+    <p class="lede">Three rules for the key</p>
+    <ul>
+      <li><b>Do not put the key into this chat.</b> Each message of this chat goes to the servers of Anthropic and into a file on this computer. Each of them is then one more copy of the key.</li>
+      <li><b>Do not send a request by hand.</b> Each request counts in a quota that we do not know. A command with the key also stays in the history of the shell.</li>
+      <li><b>Do not put the key into a file of the repository.</b> The repository is public.</li>
+    </ul>
+    <p>If one of these occurs, tell me. Then ask Fencing Time for a new key.</p>
+  </div>
+
+  <div class="note accent">
+    <p class="lede">The short version</p>
+    <ol class="steps">
+      <li>Store the two secrets in GitHub Actions (<a href="#store">Part A</a>). <b>Done on 28 Nov.</b></li>
+      <li>Tell me in chat that the two secrets exist. <b>Done on 28 Nov.</b></li>
+      <li>Give your sign-off for the API test (<a href="#sign">Part B</a>). <b>Done on 28 Nov:</b> <q>API test approved.The six questions wait.</q></li>
+      <li>Approve the four SPWS events of the API test (<a href="#events">Part C</a>).</li>
+    </ol>
+    <p>After these four steps, the next work is mine (<a href="#next">Parts D to F</a>).</p>
+  </div>
+
+  <hr class="rule">
+
+  <section id="state">
+    <p class="kicker">01 · The state today</p>
+    <h2>The key came before the tool. That changes one step.</h2>
+    <p>Section 10 of the plan has six phases. Rev 7 put the key in phase 3, after the tool of the API test. The key came first.</p>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Phase</th><th>The plan, rev 7</th><th>The state today</th></tr></thead>
+      <tbody>
+        <tr><td><b>1</b></td><td>You sign rev 7.</td><td>Not signed. Six questions are open.</td></tr>
+        <tr><td><b>2</b></td><td>I write the tool of the API test and its workflow.</td><td>No code. My rule is: no code before a signed plan.</td></tr>
+        <tr><td><b>3</b></td><td>You make the key. You store the two secrets. The API test runs one time.</td><td><b>The key exists. The two secrets exist.</b> The API test waits for the tool.</td></tr>
+        <tr><td><b>4</b></td><td>The test report, then the new revision of the plan.</td><td>Waits for phase 3.</td></tr>
+        <tr><td><b>5</b></td><td>The implementation.</td><td>Waits for phase 4.</td></tr>
+        <tr><td><b>6</b></td><td>The start of use.</td><td>Waits for phase 5.</td></tr>
+      </tbody>
+    </table></div>
+    <p>You stored the two secrets before your sign-off. No workflow names the two secrets today. Thus no run reads them before the tool is on <code>main</code>.</p>
+  </section>
+
+  <section id="facts">
+    <p class="kicker">02 · What I checked before I wrote the steps</p>
+    <h2>The two values are repository secrets, as FTL_USERNAME is</h2>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Fact</th><th>Source</th></tr></thead>
+      <tbody>
+        <tr><td>The repository is <code>Fencer4Life/spws-automated-ranklist</code>. It is public.</td><td><code>git remote</code>, 28 Nov.</td></tr>
+        <tr><td>Before Part A, the repository held 13 repository secrets and 2 repository variables.</td><td><code>gh secret list</code> and <code>gh variable list</code>, 28 Nov. The two commands print names and dates only.</td></tr>
+        <tr><td>The environments <code>cert</code>, <code>github-pages</code> and <code>production</code> hold no secret of their own.</td><td><code>gh secret list --env</code> for each environment, 28 Nov.</td></tr>
+        <tr><td>No workflow names <code>FTL_API_KEY</code> or <code>FTL_API_BASE</code> today.</td><td>A search of <code>.github/</code>, 28 Nov.</td></tr>
+        <tr><td>Nine workflow steps read FencingTimeLive. Each one takes <code>FTL_USERNAME</code> from the repository secrets. None of their jobs names an environment.</td><td>The files in <code>.github/workflows/</code>.</td></tr>
+        <tr><td>The variable <code>FTL_READS</code> is <code>off</code>. This page does not change it.</td><td><code>gh variable list</code>, 28 Nov.</td></tr>
+        <tr><td>The document of Fencing Time gives the base URL on page 1, below the heading <q>Technical Details</q>. It names the key <q>your personal API key</q>.</td><td>Their document of 12 May 2026.</td></tr>
+        <tr><td>The names on the page of GitHub are <b>Secrets and variables</b>, <b>New repository secret</b>, <b>Name</b>, <b>Secret</b> and <b>Add secret</b>.</td><td>The help page of GitHub about secrets, read on 28 Nov.</td></tr>
+        <tr><td>GitHub starts a workflow by hand only if its file is on the default branch.</td><td>The help page of GitHub about workflow triggers, read on 28 Nov.</td></tr>
+      </tbody>
+    </table></div>
+    <h3>Why a repository secret</h3>
+    <ul>
+      <li><b>Not an environment secret.</b> The steps that read FencingTimeLive name no environment. The tool of the API test follows the same pattern.</li>
+      <li><b>Not a variable.</b> GitHub prints a variable in a log as plain text. The log of this repository is public.</li>
+      <li><b>The base URL is a secret too.</b> Your rule keeps the base URL out of the public repository. GitHub hides the value of a secret in each log.</li>
+    </ul>
+  </section>
+
+  <section id="store">
+    <p class="kicker">03 · Part A · Store the two secrets</p>
+    <h2>Your work of today: eighteen steps, approximately five minutes</h2>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Name of the secret</th><th>Value</th><th>Where you find the value</th></tr></thead>
+      <tbody>
+        <tr><td><code>FTL_API_KEY</code></td><td>The API key.</td><td>The place where you keep the key.</td></tr>
+        <tr><td><code>FTL_API_BASE</code></td><td>The base URL of the API.</td><td>Page 1 of the document <q>Fencing Time Live Final Results API</q>, below the heading <q>Technical Details</q>.</td></tr>
+      </tbody>
+    </table></div>
+    <p>Write the two names exactly as this table shows them. The tool reads these two names.</p>
+
+    <h3>The steps</h3>
+    <ol class="steps">
+      <li>Open this URL in your browser: <a href="https://github.com/Fencer4Life/spws-automated-ranklist/settings/secrets/actions"><code>github.com/Fencer4Life/spws-automated-ranklist/settings/secrets/actions</code></a>.</li>
+      <li>If GitHub asks for your password or your second factor, give it.</li>
+      <li>Make sure that the tab <b>Secrets</b> is open, not the tab <b>Variables</b>.</li>
+      <li>Click <b>New repository secret</b>.</li>
+      <li>Type <code>FTL_API_KEY</code> in the field <b>Name</b>.</li>
+      <li>Copy the key from the place where you keep it.</li>
+      <li>Paste the key into the field <b>Secret</b>.</li>
+      <li>Make sure that the field has no space and no empty row before or after the key.</li>
+      <li>Click <b>Add secret</b>.</li>
+      <li>Make sure that the page shows <code>FTL_API_KEY</code>.</li>
+      <li>Click <b>New repository secret</b> again.</li>
+      <li>Type <code>FTL_API_BASE</code> in the field <b>Name</b>.</li>
+      <li>Open the document of Fencing Time at page 1.</li>
+      <li>Copy the base URL below the heading <q>Technical Details</q>.</li>
+      <li>Paste the base URL into the field <b>Secret</b>.</li>
+      <li>Click <b>Add secret</b>.</li>
+      <li>Count the repository secrets. The page must show 15.</li>
+      <li>Tell me in chat: <q>The two secrets exist.</q></li>
+    </ol>
+    <p>Note: The page also has a part with the name <b>Environment secrets</b>. Do not use that part for these two values.</p>
+
+    <h3>If a step goes wrong</h3>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Problem</th><th>What you do</th></tr></thead>
+      <tbody>
+        <tr><td>You pasted a wrong value.</td><td>Click the pencil beside the secret. Paste the correct value. Save it. GitHub replaces the old value.</td></tr>
+        <tr><td>The name of the secret has an error.</td><td>Make a new secret with the correct name. Then delete the secret with the wrong name.</td></tr>
+        <tr><td>GitHub shows no button <b>New repository secret</b>.</td><td>The account in the browser has no admin right for the repository. Sign in as <code>Fencer4Life</code>.</td></tr>
+        <tr><td>The key went into chat, a file, a screenshot or a command.</td><td>Tell me. Ask Fencing Time for a new key. Store the new key in the same secret.</td></tr>
+      </tbody>
+    </table></div>
+
+    <h3>Then I check</h3>
+    <ol class="steps">
+      <li>I run <code>gh secret list</code>.</li>
+      <li>I make sure that the output has 15 names.</li>
+      <li>I make sure that the two new names have the date of today.</li>
+      <li>I tell you the result.</li>
+    </ol>
+    <p>The command prints names and dates only. I cannot read a value. No person can read a value: GitHub never shows a stored secret again.</p>
+    <div class="note accent">
+      <p class="lede">The result of my check, 28 Nov</p>
+      <ul>
+        <li><code>gh secret list</code> shows 15 names.</li>
+        <li><code>FTL_API_KEY</code> has the time 14:09:56 UTC.</li>
+        <li><code>FTL_API_BASE</code> has the time 14:12:32 UTC.</li>
+      </ul>
+      <p>I did not read a value. Thus I cannot verify that a value is correct. The first request of the API test shows it.</p>
+    </div>
+
+    <h3>Keep your own copy of the key</h3>
+    <p>GitHub does not give the key back. If you lose your copy, only Fencing Time can give you the key again. Keep your copy in a safe place, for example a password manager.</p>
+
+    <h3>If you prefer a terminal</h3>
+    <p>The GitHub tool <code>gh</code> can store a secret. It asks for the value and does not show it. Use these two commands, one for each secret:</p>
+    <pre>gh secret set FTL_API_KEY --repo Fencer4Life/spws-automated-ranklist</pre>
+    <pre>gh secret set FTL_API_BASE --repo Fencer4Life/spws-automated-ranklist</pre>
+    <ul>
+      <li><b>Do not add the option <code>--body</code>.</b> With that option, the key stays in the history of the shell.</li>
+      <li><b>Use your own terminal program, not the terminal panel of this app.</b> I can read that panel.</li>
+    </ul>
+
+    <h3>The file .env on this computer</h3>
+    <p>Do not add the key to <code>.env</code> today. The API test runs on GitHub Actions. A run on LOCAL needs the key in two cases only:</p>
+    <ul>
+      <li>A check of the API test fails, and I must see the rows (section 10 of the plan).</li>
+      <li>You use the FTL_API reader on LOCAL after the implementation (section 07 of the plan).</li>
+    </ul>
+    <p>Each copy of the key is one more place to protect. You decide this later.</p>
+  </section>
+
+  <section id="sign">
+    <p class="kicker">04 · Part B · Your sign-off</p>
+    <h2>The tool of the API test is code. Thus it needs your sign-off first.</h2>
+    <p>I write no code, and no test, before you sign a plan. The tool of the API test is phase 2 of the plan. You can give one of two sign-offs.</p>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Sign-off</th><th>Example of your words in chat</th><th>What it approves</th><th>What stays open</th></tr></thead>
+      <tbody>
+        <tr><td><b>1 · The API test only</b></td><td><q>API test approved. The six questions wait.</q></td><td>The tool, its tests, its workflow, and one run of the API test.</td><td>Q1, Q3, Q5, Q8, Q9, Q10 and the design. You decide them with the test report.</td></tr>
+        <tr><td><b>2 · Rev 7 with the six decisions</b></td><td><q>Rev 7 signed. All A.</q> You can also give a decision for each question.</td><td>The same, and the design as the thing to validate.</td><td>Nothing before the test report.</td></tr>
+      </tbody>
+    </table></div>
+    <p><b>My recommendation is sign-off 1.</b> The tool of the API test uses none of the six decisions. The facts of the test can change a question. For example, assumption A12 decides the design for a pool-only SPWS tournament.</p>
+    <p>The two sign-offs do not approve the implementation. The implementation needs the revision that comes after the test report.</p>
+  </section>
+
+  <section id="events">
+    <p class="kicker">05 · Part C · The four SPWS events of the API test</p>
+    <h2>My proposal, from the stored runs on CERT</h2>
+    <p>Step 1 of the procedure in section 10 of the plan is mine: I propose four SPWS events. I read CERT today, read only. A stored run is one entry of the table <code>tbl_ingest_run</code>.</p>
+    <div class="tablewrap"><table>
+      <thead><tr><th>SPWS event</th><th>Organiser</th><th>Dates</th><th>Why this one</th><th>Requests</th><th>Assumptions</th></tr></thead>
+      <tbody>
+        <tr><td><code>PPW1-2026-2027</code></td><td>SPWS</td><td>26 to 27 Sep 2026</td><td>Of the SPWS events of SPWS with a FencingTimeLive URL, only this one has a stored run. The run kept 14 entries and skipped 3 pool-only entries.</td><td>8</td><td>A1 to A8, A11, A12, A17 to A19</td></tr>
+        <tr><td><code>PPS1f-2026-2027</code></td><td>PZSz</td><td>24 Oct 2026</td><td>It has a stored run. The run kept 2 entries.</td><td>3</td><td>A13</td></tr>
+        <tr><td><code>MSW-2026-2027</code></td><td>FIE</td><td>9 to 17 Oct 2026</td><td>It has a stored run with 24 kept entries and 12 skipped team entries. Its first entry has two fencers at place 3.</td><td>3</td><td>A9, A13, A19</td></tr>
+        <tr><td><code>PEW1e-2023-2024</code></td><td>EVF</td><td>7 to 8 Jan 2023</td><td>It is the oldest SPWS event with a FencingTimeLive URL.</td><td>1</td><td>A14</td></tr>
+        <tr><td colspan="4">One second request for the results of one entry, sent at once.</td><td>1</td><td>A10</td></tr>
+        <tr><td colspan="4"><b>Total.</b> The tool stops at 20.</td><td><b>16</b></td><td></td></tr>
+      </tbody>
+    </table></div>
+
+    <h3>The three entries of PPW1-2026-2027</h3>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Entry in the stored run</th><th>What the stored run says</th><th>What it proves</th></tr></thead>
+      <tbody>
+        <tr><td><q>Szpada Mężczyzn V2</q></td><td>8 fencers, one age category.</td><td>A6, A7, A8: the rows and the hash equal the stored run.</td></tr>
+        <tr><td><q>Floret Mężczyzn V2, V1, V0</q></td><td>8 fencers, three age categories.</td><td>A11: the age marker in a name field.</td></tr>
+        <tr><td><q>Szpada kobiet i mężczyzn - eliminacje grupowe</q></td><td>Skipped. The reason is pool-only.</td><td>A12: what the API gives for a pool-only entry.</td></tr>
+      </tbody>
+    </table></div>
+    <ul>
+      <li><b>The age marker.</b> The stored rows have no age marker, because the old reader removes it from each name (ADR-080). Thus only the response of the API can show the marker. I did not verify that the page of this entry had markers. If the response has none, A11 stays open.</li>
+      <li><b>The pool-only entry.</b> The stored run has the name of a skipped entry, not its ID. Thus the tool finds this entry by its name in the response. That comparison is in the test tool only. It is not a rule of the product (your rule of 4 Nov).</li>
+    </ul>
+
+    <h3>One difference from rev 7</h3>
+    <p>Rev 7 took the entry with a tie from the SPWS event of SPWS. The stored run of <code>PPW1-2026-2027</code> has no repeated place in its 14 entries and 102 rows. Thus the entry with a tie comes from <code>MSW-2026-2027</code>. The count of the requests does not change (issue I51).</p>
+
+    <h3>Your approval</h3>
+    <p>Approve the four SPWS events by their codes, or name a different SPWS event. An example of your words: <q>The four SPWS events are approved.</q></p>
+  </section>
+
+  <section id="next">
+    <p class="kicker">06 · Parts D to F · After your sign-off</p>
+    <h2>From the tool to the implementation</h2>
+
+    <h3>Part D · The tool</h3>
+    <ol class="steps">
+      <li>I write the tests of the tool, in the group <code>FTLCHK</code>.</li>
+      <li>I run the tests and make sure that they fail.</li>
+      <li>I write the tool <code>python/tools/ftl_api_check.py</code>.</li>
+      <li>I write the workflow <code>ftl-api-check.yml</code>, with no timer.</li>
+      <li>I run <code>scripts/preflight.sh</code> until its exit code is 0.</li>
+      <li>I show you the change in chat.</li>
+      <li>You give the word for the release to <code>main</code>.</li>
+      <li>I do the release through the integration checkout.</li>
+      <li>I watch CI and the Release workflow in the foreground.</li>
+    </ol>
+    <ul>
+      <li><b>No request goes to Fencing Time in Part D.</b> The tests use invented responses.</li>
+      <li><b>The release is necessary.</b> GitHub starts a workflow by hand only if its file is on the default branch.</li>
+      <li><b>The release changes nothing that a fencer sees.</b> The change has one tool, its tests and one workflow. It has no page and no migration.</li>
+    </ul>
+
+    <h3>Part E · The API test</h3>
+    <ol class="steps">
+      <li>You give the word for the API test.</li>
+      <li>I start the workflow one time.</li>
+      <li>If a secret is empty, the tool stops and sends nothing.</li>
+      <li>The tool sends 16 requests, with 1 second between two requests.</li>
+      <li>The tool compares each response with the stored runs on CERT.</li>
+      <li>The tool prints its report with no name of a fencer, no key and no base URL.</li>
+      <li>I watch the run in the foreground.</li>
+    </ol>
+    <p>If the first response is a refusal of the key, the tool stops. Then one request went out, and you check the value of <code>FTL_API_KEY</code>.</p>
+
+    <h3>Part F · The test report and the new revision</h3>
+    <ol class="steps">
+      <li>I write the test report as an <code>.html</code> page.</li>
+      <li>I give you the path of the test report.</li>
+      <li>You open three made results URLs in your browser (assumption A2).</li>
+      <li>I verify issues I13 and I39.</li>
+      <li>I correct the plan from the facts.</li>
+      <li>You sign the new revision.</li>
+      <li>I start the implementation. The <code>ftl_source</code> configuration stays <code>web_scrape</code>.</li>
+    </ol>
+  </section>
+
+  <section id="ask">
+    <p class="kicker">07 · Three facts from the message of Fencing Time</p>
+    <h2>Tell me what the message says. Do not send me the message.</h2>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Fact</th><th>Why I need it</th></tr></thead>
+      <tbody>
+        <tr><td>The allowed date range: its first date and its last date.</td><td>Their document permits a request only in <q>your allowed date range</q>. Assumptions A14 and A17 use it.</td></tr>
+        <tr><td>The request quota, for each day or for each month.</td><td>Their document says that the API has request limitations. The daily cap of 1200 is our number, not their number.</td></tr>
+        <tr><td>An end date of the key, if the message gives one.</td><td>A key that stops also stops each read.</td></tr>
+      </tbody>
+    </table></div>
+    <p>If the message says nothing about a fact, tell me that. Then the API test or a question to Fencing Time gives the fact.</p>
+    <p>I do not know how you got the key. If it came to the ranklist mailbox, I do not open that message. A read puts a copy of the key into the record of this chat.</p>
+  </section>
+
+  <section id="issues">
+    <p class="kicker">08 · Issues found today</p>
+    <h2>Five new issues after the plan's I50, and one correction</h2>
+    <div class="tablewrap"><table>
+      <thead><tr><th>No.</th><th>Issue</th><th>What I do</th></tr></thead>
+      <tbody>
+        <tr><td><b>I51</b></td><td>Rev 7 takes the entry with a tie from the SPWS event of SPWS. The stored run of <code>PPW1-2026-2027</code> has no repeated place.</td><td>This page takes the entry from <code>MSW-2026-2027</code>. The next revision of the plan corrects section 10.</td></tr>
+        <tr><td><b>I52</b></td><td>The handbook says that the repository holds 13 secrets and no variables (checked on 24 Oct). Today it holds 13 secrets and 2 variables: <code>FTL_READS</code> and <code>RESULTS_SYNC</code>. After Part A it holds 15 secrets.</td><td>I correct the handbook page in the change that adds the tool. Plan mode permits no edit of the handbook today.</td></tr>
+        <tr><td><b>I53</b></td><td>ADR-120 (amendment of 4 Nov) says that you remove the two secrets of the old reader. The two secrets exist today. With <code>FTL_READS</code> at <code>off</code>, the old reader sends nothing.</td><td>I change nothing, and I propose no removal. The decision is yours. The next revision of the plan records it.</td></tr>
+        <tr><td><b>I54</b></td><td>Rev 7 says <q>No API key</q> and puts the key after the tool.</td><td>This page gives the state of today. The next revision of the plan corrects the header and section 10.</td></tr>
+        <tr><td><b>I55</b></td><td>npm reports one moderate advisory for <code>fflate</code> 0.8.2, the package of the revenue report: <code>unzipSync</code> can loop on a malformed ZIP64 archive. The product code calls only <code>zipSync</code>. Only a test calls <code>unzipSync</code>, on our own output.</td><td>I change nothing in this change. My recommendation: pin <code>fflate</code> 0.8.3 in a separate change, with the tests of the revenue report.</td></tr>
+        <tr><td><b>I3</b></td><td>The mailbox page of 27 Nov said that the check of a pool-only round needs <q>probably the event name</q>. That is against your rule of 4 Nov. Its row A4 also described a search by date.</td><td>Corrected on 28 Nov: the page now names the API test, and the ID from the URL.</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section id="limits">
+    <p class="kicker">09 · What I did not verify</p>
+    <h2>Five limits of this page</h2>
+    <ul>
+      <li><b>The settings page of GitHub.</b> I did not open it, because it is your account. The names of the buttons come from the help page of GitHub. I did not verify the pencil and the delete button of a stored secret.</li>
+      <li><b>The key.</b> I did not verify that the key works. The first request of the API test shows it.</li>
+      <li><b>The age markers.</b> I did not verify that the page of the joint entry had markers. <code>FTL_READS</code> permits no read of a page.</li>
+      <li><b>The quota and the date range.</b> I do not know them. Section 07 or the API test gives them.</li>
+      <li><b>The six questions of rev 7.</b> This page changes none of them. Q1, Q3, Q5, Q8, Q9 and Q10 are open in section 11 of the plan.</li>
+    </ul>
+    <p>The plan is this page: <code>doc/plans/ftl-results-api-reader-2026-11-27.html</code>.</p>
+  </section>
+
+</div>

@@ -1369,6 +1369,27 @@ NFR-15, I24. Plan signed 2026-11-21 (`doc/plans/i24-preflight-checks-uncommitted
 | WSGATE.05 | A file git ignores is not checked, and a clean worktree passes. | pytest | `python/tests/test_whitespace_gate.py` | Released (2026-11-21, main 29e40f1e) |
 | WSGATE.06 | `scripts/preflight.sh` runs `scripts/check-diff-whitespace.sh` as its „git diff --check (integrate)” gate. | pytest | `python/tests/test_whitespace_gate.py` | Released (2026-11-21, main 29e40f1e) |
 
+## The API test of Fencing Time's Final Results API (FTLCHK.*)
+
+No FR or NFR changes: the tool is phase 2 of the plan `doc/plans/ftl-results-api-reader-2026-11-27.html` (rev 7, section 10), which the user signed for the API test only on 2026-11-28 ("API test approved. The six questions wait."). Each fact about the Final Results API came from its document of 12 May 2026; the tool checks them one time before any product code uses the API. `python/tools/ftl_api_check.py` and the workflow `ftl-api-check.yml`, started by hand, send at most 20 requests with the key from the repository secrets `FTL_API_KEY` and `FTL_API_BASE`, read CERT read only, and print a report with no fencer name, no key and no base URL. The tests send no request: each response is saved in the test file, with invented names.
+
+| ID | Requirement | Kind | Test | Status |
+|----|-------------|------|------|--------|
+| FTLCHK.01 | With no key or no base URL, the tool sends nothing and reads nothing, and exits 1. | pytest | `python/tests/test_ftl_api_check.py` | Covered (branch `claude/ftl-api-test-tool-and-workflow`) |
+| FTLCHK.02 | Each request is a GET to the base URL, with the key in `X-Api-Key` and the client name `SPWS-ranklist/1.0`. | pytest | `python/tests/test_ftl_api_check.py` | Covered (branch `claude/ftl-api-test-tool-and-workflow`) |
+| FTLCHK.03 | The client sends at most 20 requests, one second apart, with no wait before the first. | pytest | `python/tests/test_ftl_api_check.py` | Covered (branch `claude/ftl-api-test-tool-and-workflow`) |
+| FTLCHK.04 | A refusal (401 or 403) of the first request stops the test after one request; a refusal later is a finding. | pytest | `python/tests/test_ftl_api_check.py` | Covered (branch `claude/ftl-api-test-tool-and-workflow`) |
+| FTLCHK.05 | The entries come from the stored CERT run by rule: one age category, the most age categories, the pool-only skip, the first listing, the first listing with a shared place. | pytest | `python/tests/test_ftl_api_check.py` | Covered (branch `claude/ftl-api-test-tool-and-workflow`) |
+| FTLCHK.06 | The four SPWS events of the inputs take 16 requests in the sequence of the plan. | pytest | `python/tests/test_ftl_api_check.py` | Covered (branch `claude/ftl-api-test-tool-and-workflow`) |
+| FTLCHK.07 | API rows, made into the rows of the results page and parsed by `ftl.parse_json`, give the hashes of the stored run (A3, A7, A8). | pytest | `python/tests/test_ftl_api_check.py` | Covered (branch `claude/ftl-api-test-tool-and-workflow`) |
+| FTLCHK.08 | The report holds no fencer name, no key and no base URL; a text that differs is printed as its form. | pytest | `python/tests/test_ftl_api_check.py` | Covered (branch `claude/ftl-api-test-tool-and-workflow`) |
+| FTLCHK.09 | The form of a text: each letter is a or A, each digit 9; the form of an ID gives its length, hex, case and dashes. | pytest | `python/tests/test_ftl_api_check.py` | Covered (branch `claude/ftl-api-test-tool-and-workflow`) |
+| FTLCHK.10 | An unexpected error prints its type and its frames, never its message. | pytest | `python/tests/test_ftl_api_check.py` | Covered (branch `claude/ftl-api-test-tool-and-workflow`) |
+| FTLCHK.11 | CERT is read through a read-only transport only, and an event code is checked before it reaches the SQL. | pytest | `python/tests/test_ftl_api_check.py` | Covered (branch `claude/ftl-api-test-tool-and-workflow`) |
+| FTLCHK.12 | `--dry-run` reads CERT, prints the planned requests, needs no key and sends nothing. | pytest | `python/tests/test_ftl_api_check.py` | Covered (branch `claude/ftl-api-test-tool-and-workflow`) |
+| FTLCHK.13 | The workflow starts by hand only, holds the two API secrets and no secret of the old reader, and passes each input through `env`. | pytest | `python/tests/test_ftl_api_check.py` | Covered (branch `claude/ftl-api-test-tool-and-workflow`) |
+| FTLCHK.14 | The results URL made from `event_id` is compared with the stored URL: equal, equal after case and dashes, or not equal (A2). | pytest | `python/tests/test_ftl_api_check.py` | Covered (branch `claude/ftl-api-test-tool-and-workflow`) |
+
 ## Cross-references
 
 - ADR registry: Project Specification Appendix C — Architecture Decisions
