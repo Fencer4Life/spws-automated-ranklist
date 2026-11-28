@@ -1,0 +1,1421 @@
+<meta charset="utf-8">
+<title>Read Fencing Time's results through its API</title>
+<style>
+  :root{
+    --bg:#e8ecf3; --surface:#ffffff; --surface-2:#dce2ec;
+    --ink:#0f1319; --muted:#414b59; --faint:#6b7482;
+    --line:#c9d1dc; --line-strong:#b3bdcc;
+    --accent:#12467e; --accent-ink:#0d3763; --accent-soft:#dbe7f5;
+    --danger:#9e2418; --danger-soft:#f7ddd9;
+    --good:#0f5f37; --good-soft:#d8eede;
+    --warn:#7a4d02; --warn-soft:#f4e6c8;
+    --serif:"Iowan Old Style","Charter","Palatino Linotype",Palatino,Georgia,serif;
+    --sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,"Cascadia Code",Consolas,monospace;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --bg:#12151b; --surface:#1b2029; --surface-2:#232935;
+      --ink:#f1f4f8; --muted:#aeb8c6; --faint:#7c8797;
+      --line:#2c333f; --line-strong:#3c4552;
+      --accent:#8cbdec; --accent-ink:#a9d0f5; --accent-soft:#1a2a3c;
+      --danger:#f59a90; --danger-soft:#331d1a;
+      --good:#6cdc98; --good-soft:#15271b;
+      --warn:#e6bd6f; --warn-soft:#282011;
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#12151b; --surface:#1b2029; --surface-2:#232935;
+    --ink:#f1f4f8; --muted:#aeb8c6; --faint:#7c8797;
+    --line:#2c333f; --line-strong:#3c4552;
+    --accent:#8cbdec; --accent-ink:#a9d0f5; --accent-soft:#1a2a3c;
+    --danger:#f59a90; --danger-soft:#331d1a;
+    --good:#6cdc98; --good-soft:#15271b;
+    --warn:#e6bd6f; --warn-soft:#282011;
+  }
+  :root[data-theme="light"]{
+    --bg:#e8ecf3; --surface:#ffffff; --surface-2:#dce2ec;
+    --ink:#0f1319; --muted:#414b59; --faint:#6b7482;
+    --line:#c9d1dc; --line-strong:#b3bdcc;
+    --accent:#12467e; --accent-ink:#0d3763; --accent-soft:#dbe7f5;
+    --danger:#9e2418; --danger-soft:#f7ddd9;
+    --good:#0f5f37; --good-soft:#d8eede;
+    --warn:#7a4d02; --warn-soft:#f4e6c8;
+  }
+
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:20px;line-height:1.62;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:56rem;margin:0 auto;padding:60px 30px 110px}
+  code,.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+  code{background:var(--surface-2);color:var(--ink);padding:.1em .4em;border-radius:5px;font-size:.82em;font-weight:600;border:1px solid var(--line)}
+  a{color:var(--accent)}
+  a:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:2px}
+
+  .eyebrow{font-family:var(--mono);font-size:14px;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);margin:0 0 16px;font-weight:700}
+  h1{font-family:var(--serif);font-weight:700;font-size:clamp(38px,6vw,56px);line-height:1.06;letter-spacing:-.015em;margin:0 0 20px;text-wrap:balance;max-width:19ch;color:var(--ink)}
+  .dek{font-size:23px;line-height:1.5;color:var(--muted);margin:0 0 28px;max-width:56ch}
+  .dek b{color:var(--ink);font-weight:700}
+  .meta{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 8px}
+  .pill{display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);font-size:14px;letter-spacing:.02em;font-weight:600;padding:7px 13px;border-radius:7px;border:1px solid var(--line-strong);background:var(--surface);color:var(--muted)}
+  .pill .dot{width:8px;height:8px;border-radius:50%;background:var(--accent)}
+  .pill.warn .dot{background:var(--warn)}
+  .pill.danger .dot{background:var(--danger)}
+
+  .rule{height:2px;background:var(--line);border:0;margin:48px 0}
+  section{margin-top:52px}
+  .kicker{font-family:var(--mono);font-size:14px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:700;margin:0 0 10px}
+  h2{font-family:var(--serif);font-weight:700;font-size:33px;line-height:1.14;letter-spacing:-.012em;margin:0 0 18px;text-wrap:balance;color:var(--ink)}
+  h3{font-size:20px;font-weight:800;margin:26px 0 10px;letter-spacing:.005em;color:var(--ink)}
+  p{margin:0 0 16px;max-width:64ch}
+  ul,ol{margin:0 0 16px;padding-left:1.4em;max-width:64ch}
+  li{margin:9px 0}
+  li::marker{color:var(--accent)}
+  strong{font-weight:700;color:var(--ink)}
+  em{font-style:italic;color:var(--ink)}
+
+  .note{border:1px solid var(--line);border-left-width:5px;border-radius:10px;background:var(--surface);padding:18px 22px;margin:20px 0;max-width:none}
+  .note>:last-child{margin-bottom:0}
+  .note .lede{font-weight:800;font-size:19px;margin:0 0 8px;display:flex;align-items:center;gap:11px}
+  .note p{max-width:62ch}
+  .note.danger{border-left-color:var(--danger);background:var(--danger-soft)}
+  .note.danger .lede{color:var(--danger)}
+  .note.good{border-left-color:var(--good);background:var(--good-soft)}
+  .note.good .lede{color:var(--good)}
+  .note.warn{border-left-color:var(--warn);background:var(--warn-soft)}
+  .note.warn .lede{color:var(--warn)}
+  .note.accent{border-left-color:var(--accent);background:var(--accent-soft)}
+  .note.accent .lede{color:var(--accent-ink)}
+  .tick{font-family:var(--mono);font-weight:800;font-size:17px}
+
+  .op{margin:22px 0}
+  .op-tag{display:inline-block;font-family:var(--mono);font-size:14px;font-weight:800;letter-spacing:.09em;padding:5px 12px;border-radius:6px;margin-bottom:2px;background:var(--surface-2);border:1px solid var(--line);color:var(--muted)}
+  .op-tag.c{color:var(--good);background:var(--good-soft);border-color:transparent}
+  .op-tag.u{color:var(--accent);background:var(--accent-soft);border-color:transparent}
+  .op-tag.d{color:var(--danger);background:var(--danger-soft);border-color:transparent}
+  .op .set{font-family:var(--mono);font-size:16px;color:var(--faint);margin-left:10px}
+
+  .tablewrap{overflow-x:auto;margin:18px 0;border:1px solid var(--line);border-radius:10px}
+  table{border-collapse:collapse;width:100%;font-size:17px;min-width:560px}
+  th,td{text-align:left;vertical-align:top;padding:13px 16px;border-bottom:1px solid var(--line)}
+  tr:last-child td{border-bottom:0}
+  thead th{background:var(--surface-2);font-family:var(--mono);font-size:13px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:700}
+  tbody tr:hover{background:var(--surface-2)}
+  td code{background:transparent;border:0;padding:0;font-size:.9em;color:var(--muted)}
+  .chip{font-family:var(--mono);font-size:13px;font-weight:800;letter-spacing:.03em;padding:3px 9px;border-radius:6px;white-space:nowrap}
+  .chip.over{color:var(--danger);background:var(--danger-soft)}
+  .chip.fill{color:var(--accent);background:var(--accent-soft)}
+  .chip.never{color:var(--good);background:var(--good-soft)}
+  .chip.warn{color:var(--warn);background:var(--warn-soft)}
+  .chip.plain{color:var(--muted);background:var(--surface-2);border:1px solid var(--line)}
+  .strike{text-decoration:line-through;color:var(--faint)}
+
+  pre.trace{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-left:5px solid var(--warn);border-radius:10px;padding:16px 20px;margin:18px 0;font-family:var(--mono);font-size:15px;line-height:1.7;color:var(--ink)}
+  pre.trace b{color:var(--danger)}
+
+  ol.steps{counter-reset:step;list-style:none;padding-left:0;max-width:64ch}
+  ol.steps>li{position:relative;padding-left:48px;margin:15px 0;min-height:32px}
+  ol.steps>li::before{counter-increment:step;content:counter(step);position:absolute;left:0;top:-2px;width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:16px;font-weight:800;background:var(--accent);color:#fff;border:0}
+  .foot{margin-top:60px;padding-top:24px;border-top:2px solid var(--line);font-size:15px;color:var(--faint);font-family:var(--mono)}
+
+  figure.seq{margin:22px 0;border:1px solid var(--line);border-radius:10px;background:var(--surface);padding:14px 10px 4px;overflow-x:auto;max-width:none}
+  figure.seq svg{display:block;width:100%;min-width:820px;height:auto}
+  figure.seq figcaption{font-size:15px;line-height:1.9;color:var(--muted);padding:8px 10px 10px}
+  .sq-head{fill:var(--surface-2);stroke:var(--line-strong);stroke-width:1.5}
+  .sq-head.ext{fill:var(--danger-soft);stroke:var(--danger)}
+  .sq-head.db{fill:var(--accent-soft);stroke:var(--accent)}
+  .sq-head-t{font:700 16px var(--sans);fill:var(--ink);text-anchor:middle}
+  .sq-head-s{font:500 12.5px var(--mono);fill:var(--muted);text-anchor:middle}
+  .sq-life{stroke:var(--line-strong);stroke-width:1.5;stroke-dasharray:5 6}
+  .sq-m{stroke-width:2.3;fill:none}
+  .sq-m.int{stroke:var(--muted)}
+  .sq-m.ext{stroke:var(--danger)}
+  .sq-m.db{stroke:var(--accent)}
+  .sq-m.dash{stroke-dasharray:7 6}
+  .sq-ah.int{fill:var(--muted)}
+  .sq-ah.ext{fill:var(--danger)}
+  .sq-ah.db{fill:var(--accent)}
+  .sq-t{font:600 15px var(--sans);fill:var(--ink);paint-order:stroke;stroke:var(--surface);stroke-width:6px;stroke-linejoin:round}
+  .sq-t.ext{fill:var(--danger)}
+  .sq-t.db{fill:var(--accent-ink)}
+  .sq-frame{fill:none;stroke:var(--line-strong);stroke-width:1.5;stroke-dasharray:3 5}
+  .sq-frame-t{font:700 13px var(--mono);fill:var(--muted);letter-spacing:.03em;paint-order:stroke;stroke:var(--surface);stroke-width:6px;stroke-linejoin:round}
+  .key{display:inline-block;width:26px;height:0;border-top:3px solid var(--muted);vertical-align:middle;margin:0 6px 0 14px}
+  .key.ext{border-top-color:var(--danger)}
+  .key.db{border-top-color:var(--accent)}
+  .key.dash{border-top-style:dashed}
+
+  .bx-box{fill:none;stroke:var(--ink);stroke-width:2.5;stroke-dasharray:9 6}
+  .bx-l{font:600 15px var(--sans);fill:var(--ink)}
+  .bx-b{font:700 15px var(--sans);fill:var(--ink)}
+  .bx-c{font:700 14px var(--sans);fill:var(--ink);text-anchor:middle}
+  .bx-m{font:600 12.5px var(--mono);fill:var(--ink)}
+  .bx-s{font:500 13px var(--sans);fill:var(--muted)}
+</style>
+
+<div class="wrap">
+
+  <p class="eyebrow">FencingTimeLive · results intake · plan · rev 7</p>
+  <h1>Read Fencing Time's results through its API</h1>
+  <p class="dek">This plan adds one black box to the pipeline: the <b>FTL_API reader</b>. The black box converts the data of the Final Results API into the internal schema that each reader gives. The model of the application does not change. <b>You own the business rules.</b> The Event database table decides when the system reads.</p>
+  <div class="meta">
+    <span class="pill warn"><span class="dot"></span>Rev 7 · 28 Nov 2026 · not signed</span>
+    <span class="pill"><span class="dot"></span>No code</span>
+    <span class="pill"><span class="dot"></span>No request sent to Fencing Time</span>
+    <span class="pill warn"><span class="dot"></span>No API key</span>
+  </div>
+
+  <div class="note danger">
+    <p class="lede">What is different in rev 7</p>
+    <ul>
+      <li><b>No wait (Q2 B).</b> The 15-minute rule applies to the Tournament Events List only. A request for fencers or results goes out at once (<a href="#rule15">section 06</a>).</li>
+      <li><b>One row on CERT (Q4 A).</b> Section 07 shows how a run of each environment reads that row. A recreate of LOCAL from PROD does not touch it (<a href="#config">section 07</a>).</li>
+      <li><b>LOCAL.</b> Section 07 shows how LOCAL uses the FTL_API reader.</li>
+      <li><b>New names of the values.</b> The value <code>old</code> had no meaning. My proposal is <code>web_scrape</code> and <code>final_results_api</code> (question Q8).</li>
+      <li><b>Each caller moves (Q6 B).</b> Eighteen places in fourteen files call the black box. The reader contract has four operations now. The API cannot give three functions (<a href="#code">section 08</a>, question Q9).</li>
+      <li><b>The API test (Q7).</b> Section 10 says what it is. It is a small tool in the repository. A workflow starts it with the key from GitHub Actions (<a href="#work">section 10</a>).</li>
+      <li><b>A critical self-review.</b> Section 15 gives the weaknesses, their cost, the bottlenecks and the vulnerabilities (<a href="#review">section 15</a>).</li>
+    </ul>
+  </div>
+
+  <div class="note accent">
+    <p class="lede">What I need from you</p>
+    <p>Six decisions are open (<a href="#decide">section 11</a>). Q1, Q3 and Q5 come from rev 6. Q8, Q9 and Q10 are new. Each has my recommendation.</p>
+    <p>Then I need your sign-off in chat. Your sign-off approves the design as the thing to validate, and it approves the API test with its small tool. It does not approve the implementation.</p>
+  </div>
+
+  <hr class="rule">
+
+  <section id="box">
+    <p class="kicker">01 · The black box</p>
+    <h2>The FTL_API reader is a plugin that gives the internal schema</h2>
+    <p>Your order of 28 Nov:</p>
+    <blockquote>Make sure the reader converts all FTL API data into our internal schema for Events and Turnaments, that the other readers use. show me in the plan how you encapsulate the influence of the FTL API, and make sure it does not POLUTE the existing code model, the rest of the application uses. Start with this in the plan.</blockquote>
+    <blockquote>make sure the FTAL API reader is a plugin in our pipeline, which hides all these details, and reduces its complexity to a black box. ENCAPSULATE it.</blockquote>
+
+    <h3>What I found in the code</h3>
+    <ul>
+      <li>The internal schema exists. Its file is <code>python/pipeline/ir.py</code>. Each reader of each source gives one <code>ParsedTournament</code> with <code>ParsedResult</code> entries (ADR-050).</li>
+      <li>The old reader is not a black box today. Eighteen places in fourteen files open it. Each place makes the URL of a page and converts the response.</li>
+      <li>Seven of the places are in the results intake. Eleven are in the review tool, the EVF repair and six tools that a person starts by hand.</li>
+      <li>Together, the eighteen places need four operations. Three more functions exist only for pages (<a href="#code">section 08</a>).</li>
+    </ul>
+
+    <h3>The design</h3>
+    <p>This plan puts one <b>reader contract</b> between the callers and FencingTimeLive. The reader contract has four operations. Each operation gives data in the internal schema. The eighteen places call the reader contract. They know nothing about pages, and nothing about the Final Results API.</p>
+    <figure class="seq">
+<svg viewBox="0 0 1000 500" role="img" aria-label="The pipeline, the reader contract and the black box">
+  <!-- the pipeline and the tools -->
+  <rect class="sq-head" x="8" y="34" width="236" height="352" rx="10"/>
+  <text class="sq-head-t" x="126" y="62">PIPELINE AND TOOLS</text>
+  <text class="sq-head-s" x="126" y="82">18 places · same model</text>
+  <text class="bx-l" x="26" y="110">ingest</text>
+  <text class="bx-l" x="26" y="131">promote</text>
+  <text class="bx-l" x="26" y="152">results sync</text>
+  <text class="bx-l" x="26" y="173">daily close</text>
+  <text class="bx-l" x="26" y="194">Source re-read</text>
+  <text class="bx-l" x="26" y="215">tool of the ⬇ button</text>
+  <text class="bx-l" x="26" y="236">tool of Import from URL</text>
+  <text class="bx-l" x="26" y="257">review tool · EVF repair</text>
+  <text class="bx-l" x="26" y="278">6 tools started by hand</text>
+  <text class="bx-m" x="26" y="306">sees only:</text>
+  <text class="bx-m" x="26" y="323">SourceKind.FTL</text>
+  <text class="bx-m" x="26" y="340">ParsedTournament</text>
+  <text class="bx-m" x="26" y="357">ParsedResult</text>
+  <text class="bx-m" x="26" y="374">SourceIdentity</text>
+
+  <!-- the reader contract -->
+  <text class="sq-frame-t" x="362" y="26" text-anchor="middle">READER CONTRACT · 4 OPERATIONS</text>
+  <line class="sq-m int" x1="244" y1="104" x2="470" y2="104"/><polygon class="sq-ah int" points="480,104 468,98 468,110"/>
+  <text class="bx-m" x="254" y="94">tournament_events_list(URL)</text>
+  <text class="bx-s" x="254" y="124">gives entries: uuid, name,</text>
+  <text class="bx-s" x="254" y="141">finished, day</text>
+  <line class="sq-m int" x1="244" y1="184" x2="470" y2="184"/><polygon class="sq-ah int" points="480,184 468,178 468,190"/>
+  <text class="bx-m" x="254" y="174">has_direct_elimination(ID)</text>
+  <text class="bx-s" x="254" y="204">gives yes or no</text>
+  <line class="sq-m int" x1="244" y1="264" x2="470" y2="264"/><polygon class="sq-ah int" points="480,264 468,258 468,270"/>
+  <text class="bx-m" x="254" y="254">results(ID)</text>
+  <text class="bx-s" x="254" y="284">gives one ParsedTournament</text>
+  <line class="sq-m int" x1="244" y1="344" x2="470" y2="344"/><polygon class="sq-ah int" points="480,344 468,338 468,350"/>
+  <text class="bx-m" x="254" y="334">event_identity(URL)</text>
+  <text class="bx-s" x="254" y="364">gives one SourceIdentity</text>
+
+  <!-- the black box -->
+  <rect class="bx-box" x="480" y="34" width="342" height="352" rx="10"/>
+  <text class="sq-head-t" x="651" y="62">BLACK BOX</text>
+  <text class="sq-head-s" x="651" y="82">ftl_source.py · the one door</text>
+  <rect class="sq-head db" x="494" y="92" width="314" height="46" rx="6"/>
+  <text class="bx-c" x="651" y="111">ftl_source configuration · 1 row on CERT</text>
+  <text class="bx-m" x="651" y="129" text-anchor="middle">web_scrape | final_results_api</text>
+  <rect class="sq-head" x="494" y="148" width="314" height="60" rx="6"/>
+  <text class="bx-b" x="506" y="168">Old reader</text>
+  <text class="bx-s" x="506" y="186">ftl_auth.py · ftl.py · signs in, reads pages</text>
+  <text class="bx-s" x="506" y="201">off today (FTL_READS) · 3 page-only functions</text>
+  <rect class="sq-head" x="494" y="218" width="314" height="158" rx="6"/>
+  <text class="bx-b" x="506" y="240">FTL_API reader · new</text>
+  <text class="bx-s" x="506" y="259">ftl_api.py</text>
+  <text class="bx-s" x="506" y="281">the key, the base URL, the request names</text>
+  <text class="bx-s" x="506" y="299">2 responses joined by competitor_id</text>
+  <text class="bx-s" x="506" y="317">place as text: “3T” becomes 3</text>
+  <text class="bx-s" x="506" y="335">the 15-minute rule · the daily cap</text>
+  <text class="bx-s" x="506" y="353">the errors and the words of Fencing Time</text>
+
+  <!-- the two sources -->
+  <rect class="sq-head ext" x="862" y="147" width="130" height="62" rx="8"/>
+  <text class="bx-c" x="927" y="173">FencingTimeLive</text>
+  <text class="sq-head-s" x="927" y="193">web pages</text>
+  <line class="sq-m ext" x1="808" y1="178" x2="852" y2="178"/><polygon class="sq-ah ext" points="862,178 850,172 850,184"/>
+  <rect class="sq-head ext" x="862" y="266" width="130" height="62" rx="8"/>
+  <text class="bx-c" x="927" y="292">Final Results API</text>
+  <text class="sq-head-s" x="927" y="312">JSON, our key</text>
+  <line class="sq-m ext" x1="808" y1="297" x2="852" y2="297"/><polygon class="sq-ah ext" points="862,297 850,291 850,303"/>
+
+  <!-- the store on CERT -->
+  <line class="sq-m db" x1="651" y1="386" x2="651" y2="420"/><polygon class="sq-ah db" points="651,430 645,418 657,418"/>
+  <rect class="sq-head db" x="416" y="430" width="470" height="60" rx="8"/>
+  <text class="bx-c" x="651" y="455">CERT · the one store, for a run of each environment</text>
+  <text class="sq-head-s" x="651" y="476">configuration · ledger · last Tournament Events List</text>
+</svg>
+
+      <figcaption><span class="key"></span>a call in our code <span class="key ext"></span>a request to Fencing Time <span class="key db"></span>a read or a write on CERT</figcaption>
+    </figure>
+
+    <h3>The reader contract: four operations</h3>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Operation</th><th>Input</th><th>Output, in the internal schema</th><th>The same output today</th></tr></thead>
+      <tbody>
+        <tr><td><code>tournament_events_list(url)</code></td><td>The URL of the SPWS event.</td><td>Two groups of entries: kept and skipped. Each entry has <code>uuid</code>, <code>name</code>, <code>finished</code> and <code>day</code>. A skipped entry also has a <code>reason</code>.</td><td><code>parse_event_schedule(html, with_skips=True)</code></td></tr>
+        <tr><td><code>has_direct_elimination(uuid)</code></td><td>The FencingTimeLive ID of one SPWS tournament.</td><td>Yes or no.</td><td><code>ftl.has_direct_elimination(html)</code></td></tr>
+        <tr><td><code>results(uuid)</code></td><td>The FencingTimeLive ID of one SPWS tournament.</td><td>One <code>ParsedTournament</code> with its <code>ParsedResult</code> entries. Its <code>source_kind</code> is <code>SourceKind.FTL</code>.</td><td><code>ftl.parse_json(data, source_url)</code></td></tr>
+        <tr><td><code>event_identity(url)</code></td><td>The URL of the SPWS event.</td><td>One <code>SourceIdentity</code>: the name, the city, the dates and the weapons that the source gives for the SPWS event.</td><td><code>read_source_identity(url, html)</code></td></tr>
+      </tbody>
+    </table></div>
+    <p>The three route functions make the <code>EventRead</code> of an SPWS event from these outputs, as today. That code does not change. <code>SourceIdentity</code> is an existing type. The function <code>read_source_identity</code> makes it today for each source.</p>
+
+    <h3>What the black box hides</h3>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Detail of the Final Results API</th><th>Where it stays</th><th>What the callers see</th></tr></thead>
+      <tbody>
+        <tr><td>The base URL, the key and its header.</td><td><code>ftl_api.py</code>. The values are secrets of GitHub Actions.</td><td>Nothing.</td></tr>
+        <tr><td>The names and the paths of the requests.</td><td><code>ftl_api.py</code></td><td>The four operations.</td></tr>
+        <tr><td>Two responses for one SPWS tournament: the fencers and the results. The field <code>competitor_id</code> joins them.</td><td><code>ftl_api.py</code></td><td>One <code>ParsedTournament</code>.</td></tr>
+        <tr><td>The place is text. A tie has a "T", for example "3T".</td><td>The existing function <code>_parse_place</code> converts it.</td><td>The place as a number: 3.</td></tr>
+        <tr><td>The name of a fencer is in separate fields.</td><td><code>ftl_api.py</code> joins them.</td><td><code>fencer_name</code>, in the form of today.</td></tr>
+        <tr><td>An empty field is absent from a response.</td><td><code>ftl_api.py</code> gives each absent field its empty value.</td><td>The rows of today.</td></tr>
+        <tr><td>The results are not available before Fencing Time sets <code>finished</code>.</td><td><code>ftl_api.py</code></td><td><code>finished</code> on each entry, as today.</td></tr>
+        <tr><td>Fencing Time says "tournament" for our SPWS event. Fencing Time says "event" for our SPWS tournament.</td><td><code>ftl_api.py</code> only.</td><td>Our terms.</td></tr>
+        <tr><td>The 15-minute rule and the request quota.</td><td><code>ftl_api.py</code> and its store on CERT (<a href="#rule15">section 06</a>).</td><td>A stored Tournament Events List, or the existing error <code>FtlBudgetSpent</code>.</td></tr>
+        <tr><td>The HTTP errors 400, 403, 404 and 500.</td><td><code>ftl_api.py</code> converts them.</td><td>Only the error types that the callers handle today.</td></tr>
+        <tr><td>The fields that we do not use, for example <code>rank</code>, <code>club1</code>, <code>license</code> and <code>rating</code>.</td><td><code>ftl_api.py</code> drops them.</td><td>Nothing.</td></tr>
+      </tbody>
+    </table></div>
+
+    <h3>The conversion to the internal schema</h3>
+    <p>The FTL_API reader makes the same rows that the old reader gets from a page. Then the existing functions apply the existing rules. Thus each rule has one owner, and the owner does not change.</p>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Field of the internal schema</th><th>Old reader takes it from</th><th>FTL_API reader takes it from</th><th>Owner of the rule</th><th>Test</th></tr></thead>
+      <tbody>
+        <tr><td><code>uuid</code> of an entry</td><td>The ID in the URL of the entry on the page.</td><td><code>event_id</code></td><td>None.</td><td>A2</td></tr>
+        <tr><td><code>name</code> of an entry</td><td>The text of the entry on the page.</td><td><code>name</code></td><td><code>parse_tournament_name</code> reads the weapon, the gender and the age category from it.</td><td>A3</td></tr>
+        <tr><td><code>finished</code></td><td>The status cell says Finished.</td><td><code>finished</code></td><td><code>lifecycle.split_final</code></td><td>A4</td></tr>
+        <tr><td><code>day</code></td><td>The date above the entry on the page.</td><td><code>date</code></td><td>The lifecycle rule.</td><td>A5</td></tr>
+        <tr><td>The skip rules of an entry: mixed, guest, two days with one ID.</td><td colspan="2">The same code for the two readers. I divide <code>parse_event_schedule</code> into two functions: the rows of the page, and the skip rules.</td><td>The skip rules, not changed.</td><td>Existing tests</td></tr>
+        <tr><td><code>source_row_id</code></td><td><code>ftl:</code> and the <code>id</code> of the row.</td><td><code>ftl:</code> and the <code>competitor_id</code>.</td><td><code>ftl.parse_json</code></td><td>A8</td></tr>
+        <tr><td><code>fencer_name</code></td><td>The field <code>name</code>.</td><td><code>last_name</code>, a space, <code>first_name</code>.</td><td><code>ftl.parse_json</code></td><td>A7</td></tr>
+        <tr><td><code>raw_age_marker</code></td><td>A digit in the name.</td><td>The same digit, in the field where the API test finds it.</td><td><code>split_name_marker</code> (ADR-080)</td><td>A11</td></tr>
+        <tr><td><code>place</code></td><td>Text with a possible "T".</td><td>Text with a possible "T".</td><td><code>_parse_place</code></td><td>A9</td></tr>
+        <tr><td>A row with no place</td><td>Dropped. One fencer alone gets place 1 (ADR-066).</td><td>The same.</td><td><code>ftl.parse_json</code></td><td>A9</td></tr>
+        <tr><td>An excluded fencer</td><td>Dropped.</td><td>The same, from <code>excluded</code>.</td><td><code>ftl.parse_json</code></td><td>A9</td></tr>
+        <tr><td><code>fencer_country</code></td><td><code>country</code></td><td><code>country</code> of the fencer.</td><td>None.</td><td>A7</td></tr>
+        <tr><td><code>source_url</code></td><td colspan="2">The prefix of the results URL and the ID. One constant in <code>ftl_source.py</code>.</td><td>None.</td><td>A2</td></tr>
+        <tr><td>Direct elimination: yes or no</td><td>The results page has a URL of a tableau round.</td><td>Not known. The API gives no rounds.</td><td>Your rule of 4 Nov.</td><td>A12</td></tr>
+        <tr><td>The name, the city and the dates of the SPWS event</td><td>The text of the page.</td><td>The request <q>Get Tournament by ID</q> of their document.</td><td><code>check_event_sources</code></td><td>A17</td></tr>
+      </tbody>
+    </table></div>
+
+    <h3>What does not change, as proof of the encapsulation</h3>
+    <ul>
+      <li><code>python/pipeline/ir.py</code> gets no new field.</li>
+      <li><code>SourceKind</code> gets no new value. The database type <code>enum_parser_kind</code> does not change.</li>
+      <li>The registry <code>ENGINES</code> keeps one entry for FencingTimeLive.</li>
+      <li>The run record, the hashes, the gate, <code>promote</code> and the lifecycle rule do not change.</li>
+      <li>No file out of <code>python/scrapers/</code> contains a name of the Final Results API.</li>
+      <li>Only <code>ftl_source.py</code> opens a reader. A test fails if a caller imports <code>ftl_auth</code> or <code>ftl_api</code>.</li>
+    </ul>
+
+    <h3>What changes in the eighteen places</h3>
+<pre class="trace">Today, in each place:
+
+    with get_authed_ftl_client() as client:
+        page = client.get(normalize_ftl_url(url_event))
+        kept, skipped = parse_event_schedule(page.text, with_skips=True)
+        ...
+        has_de = has_direct_elimination(client.get(RESULTS + uuid).text)
+        parsed = ftl.parse_json(client.get(DATA + uuid).json(), source_url=RESULTS + uuid)
+
+With the reader contract:
+
+    with ftl_source.open_reader() as reader:
+        kept, skipped = reader.tournament_events_list(url_event)
+        ...
+        has_de = reader.has_direct_elimination(uuid)
+        parsed = reader.results(uuid)</pre>
+    <p>The class of the old reader in <code>ftl_source.py</code> sends the same requests in the same sequence as today. A test records the requests and the outputs before the change (<a href="#code">section 08</a>).</p>
+    <div class="note">
+      <p>One word has two uses. In the code, <code>IngestPlugin</code> is the name of a step of the pipeline. On this page, plugin has your meaning: a reader behind the reader contract.</p>
+    </div>
+  </section>
+
+  <section id="roles">
+    <p class="kicker">02 · Your two roles</p>
+    <h2>You own the business rules, and you maintain the code base</h2>
+
+    <h3>You as the owner of the business rules</h3>
+    <p>This table has each rule that you gave. I add no rule. Where the plan needs a rule that you did not give, section 11 has a question for you.</p>
+    <div class="tablewrap"><table>
+      <thead><tr><th>No.</th><th>Your rule</th><th>Date</th><th>Section</th></tr></thead>
+      <tbody>
+        <tr><td><b>R1</b></td><td>The old reader stays in the code. The FTL_API reader is its sibling.</td><td>27 Nov</td><td>01, 08</td></tr>
+        <tr><td><b>R2</b></td><td>The recipe of Fencing Time is not our rule.</td><td>27 Nov</td><td>04</td></tr>
+        <tr><td><b>R3</b></td><td>We do not guess. The ID comes from the URL of the SPWS event. The dates come from the Event database table.</td><td>27 Nov</td><td>04</td></tr>
+        <tr><td><b>R4</b></td><td>The pipeline uses FencingTimeLive as any other source. Each environment reads the source.</td><td>27 Nov</td><td>01</td></tr>
+        <tr><td><b>R5</b></td><td>We keep no cache of results to decrease the number of requests.</td><td>27 Nov, 28 Nov</td><td>05, 06</td></tr>
+        <tr><td><b>R6</b></td><td>The daily cap for the API is 1200 requests.</td><td>27 Nov</td><td>06</td></tr>
+        <tr><td><b>R7</b></td><td>For a pool-only SPWS tournament: first test the API, then write the filter. The filter never uses the name.</td><td>4 Nov, 27 Nov</td><td>10</td></tr>
+        <tr><td><b>R8</b></td><td>The key stays in the secrets of GitHub Actions. You make the key.</td><td>27 Nov</td><td>10</td></tr>
+        <tr><td><b>R9</b></td><td>The ⬇ button in Admin must work.</td><td>27 Nov</td><td>08</td></tr>
+        <tr><td><b>R10</b></td><td>Team entries are out of scope.</td><td>27 Nov</td><td>14</td></tr>
+        <tr><td><b>R11</b></td><td>First the key. Then the API test. Then the validation of the plan. Then the implementation.</td><td>28 Nov</td><td>10</td></tr>
+        <tr><td><b>R12</b></td><td>No new reminder in Telegram. No comparison with our proposal.</td><td>28 Nov</td><td>11</td></tr>
+        <tr><td><b>R13</b></td><td>The reader converts all data of the API into the internal schema that the other readers use. The reader is a plugin and a black box.</td><td>28 Nov</td><td>01</td></tr>
+        <tr><td><b>R14</b></td><td>Quality first. No existing function gets worse.</td><td>28 Nov</td><td>08</td></tr>
+        <tr><td><b>R15</b></td><td>We test with the key. The API gives us no surprise after that.</td><td>28 Nov</td><td>10</td></tr>
+        <tr><td><b>R16</b></td><td>The Event database table decides. Its start date and its end date give the days of an SPWS event.</td><td>28 Nov</td><td>04</td></tr>
+        <tr><td><b>R17</b></td><td>The administrator decides when to enter the URL and when to start the ingest. With no URL, the system reads nothing.</td><td>28 Nov</td><td>04, 09</td></tr>
+        <tr><td><b>R18</b></td><td>A command starts a read. The existing timers and workflows read too. We add no new thing because of the 15-minute rule.</td><td>28 Nov</td><td>04</td></tr>
+        <tr><td><b>R19</b></td><td>One read late in the evening on each day of the SPWS event. One check in the morning after the last day.</td><td>28 Nov</td><td>04</td></tr>
+        <tr><td><b>R20</b></td><td>The morning check is at the level of the SPWS event. If all the data is there, no more request goes out.</td><td>28 Nov</td><td>04, 05</td></tr>
+        <tr><td><b>R21</b></td><td>Published data changes very rarely: a human error, a dispute, then a correction in the Fencing Time software.</td><td>28 Nov</td><td>05</td></tr>
+        <tr><td><b>R22</b></td><td>The 15-minute rule applies to the request for the Tournament Events List. A request for fencers or results goes out at once. We can store master data of the SPWS event.</td><td>28 Nov, corrected 28 Nov</td><td>06</td></tr>
+        <tr><td><b>R23</b></td><td>The system can read after the end date.</td><td>28 Nov</td><td>04</td></tr>
+        <tr><td><b>R24</b></td><td>The <code>ftl_source</code> configuration is one row in the database of CERT. All tests know it. The documents and the code graph show how each environment reads it.</td><td>28 Nov</td><td>07</td></tr>
+        <tr><td><b>R25</b></td><td>The tool of the button "Import results from URL" reads the <code>ftl_source</code> configuration and changes its behaviour.</td><td>28 Nov</td><td>08</td></tr>
+        <tr><td><b>R26</b></td><td>The request count is not a problem.</td><td>28 Nov</td><td>05</td></tr>
+        <tr><td><b>R27</b></td><td>You own the business logic and you maintain the code base. This enhancement is one of many.</td><td>28 Nov</td><td>02</td></tr>
+        <tr><td><b>R28</b></td><td>Each caller of the old reader moves behind the reader contract.</td><td>28 Nov</td><td>08</td></tr>
+        <tr><td><b>R29</b></td><td>Each value of the configuration has a meaningful name.</td><td>28 Nov</td><td>07</td></tr>
+        <tr><td><b>R30</b></td><td>Test code can be in the repository. A key is never in the repository.</td><td>28 Nov</td><td>10</td></tr>
+        <tr><td><b>R31</b></td><td>The plan ends with a critical self-review.</td><td>28 Nov</td><td>15</td></tr>
+      </tbody>
+    </table></div>
+
+    <h3>You as the maintainer of the code base</h3>
+    <ul>
+      <li><b>One place to look.</b> If Fencing Time changes its API, you change <code>ftl_api.py</code> and its tests. No other file knows the API.</li>
+      <li><b>One contract to keep.</b> The reader contract has four operations. Its tests run on the two readers with the same checks.</li>
+      <li><b>One door.</b> Only <code>ftl_source.py</code> opens a reader. A test proves it.</li>
+      <li><b>One configuration.</b> The <code>ftl_source</code> configuration names the reader in use (<a href="#config">section 07</a>).</li>
+      <li><b>One store.</b> The readers keep their data on CERT, with the ledger that is there today (<a href="#rule15">section 06</a>).</li>
+      <li><b>Small steps.</b> The implementation has six steps. Each step has its tests first. After step 3 the system behaves as today (<a href="#work">section 10</a>).</li>
+    </ul>
+
+    <h3>What a later enhancement finds ready</h3>
+    <div class="tablewrap"><table>
+      <thead><tr><th>A later change</th><th>Where it goes</th><th>What stays as it is</th></tr></thead>
+      <tbody>
+        <tr><td>Fencing Time adds a field or changes a path.</td><td><code>ftl_api.py</code></td><td>The callers and the reader contract.</td></tr>
+        <tr><td>A third reader for FencingTimeLive.</td><td>One class behind the reader contract, and one value of the <code>ftl_source</code> configuration.</td><td>The eighteen places.</td></tr>
+        <tr><td>Team entries.</td><td>One more operation of the reader contract.</td><td>The four operations of today.</td></tr>
+        <tr><td>A different hour for the evening read.</td><td>One rule in <code>results_sync.py</code>.</td><td>The readers.</td></tr>
+        <tr><td>Admin shows the <code>ftl_source</code> configuration.</td><td>One read of one row on CERT.</td><td>The readers and the pipeline.</td></tr>
+      </tbody>
+    </table></div>
+    <p>These changes are not in this plan. The table shows only where each one goes.</p>
+  </section>
+
+  <section id="words">
+    <p class="kicker">03 · The terms</p>
+    <h2>Each term has a source</h2>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Term</th><th>Definition</th><th>Source</th></tr></thead>
+      <tbody>
+        <tr><td><b>SPWS event</b></td><td>One entry of the Event database table (<code>tbl_event</code>).</td><td>Your words, 28 Nov.</td></tr>
+        <tr><td><b>SPWS tournament</b></td><td>One entry of the Tournament database table (<code>tbl_tournament</code>): one weapon, one gender, one age category.</td><td>The database schema.</td></tr>
+        <tr><td><b>Event database table</b></td><td>The table <code>tbl_event</code>. Its start date and end date give the days of an SPWS event.</td><td>Your words, 28 Nov: <q>WE HAVE an EVENT table in our DB. It is our calendar. and we live by it.</q></td></tr>
+        <tr><td><b>URL of the SPWS event</b></td><td>The columns <code>url_event</code> to <code>url_event_5</code> of an SPWS event. The administrator enters it in Admin.</td><td>The database schema.</td></tr>
+        <tr><td><b>results URL</b></td><td>The column <code>url_results</code> of an SPWS tournament.</td><td>The database schema, ADR-117.</td></tr>
+        <tr><td><b>Tournament Events List</b></td><td>The data that Fencing Time gives for one SPWS event: one entry for each SPWS tournament.</td><td>Your name, 28 Nov. The page URL contains <code>eventSchedule</code>.</td></tr>
+        <tr><td><b>FencingTimeLive ID</b></td><td>The 32 characters at the end of a FencingTimeLive URL.</td><td><code>ftl.extract_ftl_uuid</code></td></tr>
+        <tr><td><b>Final Results API</b></td><td>The paid API of Fencing Time.</td><td>Their document of 12 May 2026.</td></tr>
+        <tr><td><b>old reader</b></td><td>The code that signs in to FencingTimeLive and reads its pages: <code>ftl_auth.py</code>, <code>ftl.py</code>. Its value in the configuration is <code>web_scrape</code>.</td><td>Your name, 27 Nov.</td></tr>
+        <tr><td><b>FTL_API reader</b></td><td>The new code that reads the Final Results API: <code>ftl_api.py</code>. Its value in the configuration is <code>final_results_api</code>.</td><td>Your name, 27 Nov.</td></tr>
+        <tr><td><b>internal schema</b></td><td>The data that each reader gives to the pipeline: <code>ParsedTournament</code> and <code>ParsedResult</code>, and the entries of the Tournament Events List.</td><td>Your words, 28 Nov. <code>python/pipeline/ir.py</code>, ADR-050.</td></tr>
+        <tr><td><b>plugin, black box</b></td><td>A reader that hides all the details of its source and gives only the internal schema.</td><td>Your words, 28 Nov.</td></tr>
+        <tr><td><b>reader contract</b></td><td>The four operations that each FencingTimeLive reader gives.</td><td>New name. I propose it in this plan.</td></tr>
+        <tr><td><b>page-only function</b></td><td>A function that only the old reader has. The Final Results API cannot give its data.</td><td>New name. I propose it in this plan.</td></tr>
+        <tr><td><b><code>ftl_source</code> configuration</b></td><td>The one value that names the reader in use. It is one row in the database of CERT.</td><td>Your words, 28 Nov.</td></tr>
+        <tr><td><b>15-minute rule</b></td><td>A minimum of 15 minutes between two requests for the Tournament Events List of one SPWS event.</td><td>Step 2 of their document. Your decision Q2 B, 28 Nov.</td></tr>
+        <tr><td><b>master data</b></td><td>Data at the level of the SPWS event that we can store and use again: an ID, a hash.</td><td>Your words, 28 Nov.</td></tr>
+        <tr><td><b>LOCAL, CERT, PROD</b></td><td>The three environments. LOCAL is the Supabase of Docker on this computer. CERT and PROD are projects of Supabase.</td><td>The handbook page <q>Environments and Release</q>.</td></tr>
+        <tr><td><b><code>ingest</code>, <code>promote</code></b></td><td>The two Telegram commands of the administrator. <code>ingest</code> writes CERT. <code>promote</code> writes PROD.</td><td>Operator runbooks.</td></tr>
+        <tr><td><b>CERT run</b></td><td>One entry of <code>tbl_ingest_run</code>: the record of one ingest on CERT, with its hashes.</td><td>ADR-108 §4.</td></tr>
+        <tr><td><b>results sync</b></td><td>The workflow <code>results-sync.yml</code>. It starts each hour from 08:13 to 20:13 UTC.</td><td>Workflow catalog, ADR-119 §4.</td></tr>
+        <tr><td><b>daily close</b></td><td>The workflow <code>event-close.yml</code>. It starts at 04:17 UTC.</td><td>Workflow catalog, ADR-108 §7.</td></tr>
+        <tr><td><b>Source re-read</b></td><td>The workflow <code>source-regression.yml</code>. It starts at 05:17 UTC.</td><td>Workflow catalog.</td></tr>
+        <tr><td><b>ledger, daily cap</b></td><td>The ledger counts the requests of one day on CERT (<code>tbl_ftl_read_ledger</code>). The daily cap is the maximum.</td><td>ADR-120 §1.</td></tr>
+        <tr><td><b>pool-only SPWS tournament</b></td><td>An entry of the Tournament Events List that has pool rounds and no direct elimination round.</td><td>Your rule of 4 Nov, ADR-076.</td></tr>
+        <tr><td><b>API test</b></td><td>One run of a small tool. The tool sends a maximum of 20 real requests to the Final Results API. It compares each response with one assumption of this plan.</td><td>Your rule R11.</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section id="when">
+    <p class="kicker">04 · When the system reads</p>
+    <h2>The Event database table decides, and the administrator starts</h2>
+    <blockquote>what I meant is we trigger on demand, and reuse the existing timers and Github workflows to read, without adding new stuff only because the FTL API has 15 minutes read limitations</blockquote>
+
+    <h3>The facts, corrected</h3>
+    <ul>
+      <li>With no URL in the entry of the SPWS event, no part of the system reads FencingTimeLive.</li>
+      <li>For an SPWS event that SPWS organises, a third party starts the Fencing Time software on the day of the SPWS event. The first results come some hours later. Only then is a URL available.</li>
+      <li>You fence in that SPWS event. Thus you enter the URL after it.</li>
+      <li>For an SPWS event of PZSz, EVF or FIE, the URL can be available on a weekday before the start. You decide when you enter it.</li>
+    </ul>
+
+    <h3>The rule: three moments</h3>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Moment</th><th>What starts the read</th><th>What the read does</th></tr></thead>
+      <tbody>
+        <tr><td><b>Your command.</b> A time that you select, after you enter the URL.</td><td><code>ingest &lt;EVENT-CODE&gt;</code>, then <code>promote &lt;EVENT-CODE&gt;</code>.</td><td><code>ingest</code> reads each finished SPWS tournament and writes CERT. You get the staging report. <code>promote</code> reads the source again and writes PROD.</td></tr>
+        <tr><td><b>The evening of each day of the SPWS event.</b> From the start date to the end date of its entry.</td><td>The run of the results sync at 20:13 UTC. It exists today.</td><td>One check at the level of the SPWS event: 1 request. If an SPWS tournament became finished, the run ingests on CERT and promotes to PROD, as today.</td></tr>
+        <tr><td><b>The morning after the end date.</b></td><td>The daily close at 04:17 UTC. Then the run of the results sync at 08:13 UTC. They exist today.</td><td>The daily close does one check: 1 request. If CERT and PROD hold all the data, it sets COMPLETED. If not, the run at 08:13 UTC ingests and promotes.</td></tr>
+      </tbody>
+    </table></div>
+    <p>20:13 UTC is 21:13 in Warsaw in winter and 22:13 in summer. Question Q3 is about this hour.</p>
+
+    <h3>The timers: today, and with this plan</h3>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Timer</th><th>Today, for an SPWS event that has only FencingTimeLive URLs</th><th>With this plan</th><th>Change in the code</th></tr></thead>
+      <tbody>
+        <tr><td>Results sync<br><code>results-sync.yml</code></td><td>It takes the SPWS event at 08, 12, 16 and 20 UTC, from the start date to the day after the end date (<code>FTL_HOURS</code>, ADR-120 §3).</td><td>At 20:13 UTC from the start date to the end date. At 08:13 UTC on the day after the end date.</td><td>One rule in <code>results_sync.select</code>.</td></tr>
+        <tr><td>Daily close<br><code>event-close.yml</code></td><td>At 04:17 UTC it takes each SPWS event that is IN_PROGRESS after its end date. It gets the Tournament Events List and compares it with the CERT run.</td><td>The same.</td><td>None. The read goes through the reader contract.</td></tr>
+        <tr><td>Source re-read<br><code>source-regression.yml</code></td><td>On Mondays it reads such an SPWS event of EVF or FIE if it is not completed. The day before a start, it starts one dry run.</td><td>The same.</td><td>None.</td></tr>
+        <tr><td>The morning message of the results sync</td><td>It names each SPWS event in its days: in sync, paused, or with no URL.</td><td>The same.</td><td>None.</td></tr>
+      </tbody>
+    </table></div>
+    <p>The rule applies to the two readers. An SPWS event that also has a URL of a different source keeps its runs of each hour.</p>
+    <div class="note">
+      <p class="lede">Two triggers start the evening run</p>
+      <p>GitHub starts a timer late, or not at all. Thus the Telegram bot also starts the results sync each hour. A late run keeps the hour at which it was due. The two triggers exist today, and this plan does not change them.</p>
+    </div>
+    <div class="note warn">
+      <p class="lede">One effect of the new hours</p>
+      <p>Today the results sync also reads at 12, 16 and 20 UTC on the day after the end date. With your rule it does not. If an SPWS tournament becomes finished after the morning check, send <code>ingest</code>. The daily close of the second morning completes the SPWS event and names that SPWS tournament, as today.</p>
+    </div>
+
+    <h3>Before: the old reader</h3>
+    <p>The diagram shows the code on <code>main</code>. Today no request goes out, because <code>FTL_READS</code> is <code>off</code>. The pipeline makes each page URL and converts each response.</p>
+    <figure class="seq">
+<svg viewBox="0 0 1000 1134" role="img" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<marker id="b-int" markerWidth="11" markerHeight="9" refX="10" refY="4.5" orient="auto" markerUnits="userSpaceOnUse"><path class="sq-ah int" d="M0,0 L11,4.5 L0,9 z"/></marker>
+<marker id="b-ext" markerWidth="11" markerHeight="9" refX="10" refY="4.5" orient="auto" markerUnits="userSpaceOnUse"><path class="sq-ah ext" d="M0,0 L11,4.5 L0,9 z"/></marker>
+<marker id="b-db" markerWidth="11" markerHeight="9" refX="10" refY="4.5" orient="auto" markerUnits="userSpaceOnUse"><path class="sq-ah db" d="M0,0 L11,4.5 L0,9 z"/></marker>
+</defs>
+<line class="sq-life" x1="95" y1="64" x2="95" y2="1128"/>
+<line class="sq-life" x1="298" y1="64" x2="298" y2="1128"/>
+<line class="sq-life" x1="500" y1="64" x2="500" y2="1128"/>
+<line class="sq-life" x1="702" y1="64" x2="702" y2="1128"/>
+<line class="sq-life" x1="905" y1="64" x2="905" y2="1128"/>
+<rect class="sq-frame" x="12" y="78" width="976" height="48" rx="8"/>
+<rect class="sq-frame" x="24" y="344" width="952" height="126" rx="8"/>
+<rect class="sq-frame" x="12" y="138" width="976" height="396" rx="8"/>
+<rect class="sq-frame" x="12" y="546" width="976" height="170" rx="8"/>
+<rect class="sq-frame" x="24" y="846" width="952" height="44" rx="8"/>
+<rect class="sq-frame" x="12" y="728" width="976" height="182" rx="8"/>
+<rect class="sq-frame" x="12" y="922" width="976" height="170" rx="8"/>
+<rect class="sq-head db" x="7" y="8" width="176" height="56" rx="9"/>
+<text class="sq-head-t" x="95" y="31">PROD</text>
+<text class="sq-head-s" x="95" y="51">database</text>
+<rect class="sq-head db" x="210" y="8" width="176" height="56" rx="9"/>
+<text class="sq-head-t" x="298" y="31">CERT</text>
+<text class="sq-head-s" x="298" y="51">database</text>
+<rect class="sq-head " x="412" y="8" width="176" height="56" rx="9"/>
+<text class="sq-head-t" x="500" y="31">Pipeline and tools</text>
+<text class="sq-head-s" x="500" y="51">18 places, 14 files</text>
+<rect class="sq-head " x="614" y="8" width="176" height="56" rx="9"/>
+<text class="sq-head-t" x="702" y="31">Old reader</text>
+<text class="sq-head-s" x="702" y="51">ftl_auth.py · ftl.py</text>
+<rect class="sq-head ext" x="817" y="8" width="176" height="56" rx="9"/>
+<text class="sq-head-t" x="905" y="31">FencingTimeLive</text>
+<text class="sq-head-s" x="905" y="51">web pages, signed in</text>
+<text class="sq-frame-t" x="24" y="97">NO URL IN THE ENTRY OF THE SPWS EVENT · NOTHING READS</text>
+<line class="sq-m int" x1="500" y1="194" x2="699" y2="194" marker-end="url(#b-int)"/>
+<text class="sq-t int" x="512" y="185" text-anchor="start">1 · open a signed-in session</text>
+<line class="sq-m db" x1="702" y1="238" x2="301" y2="238" marker-end="url(#b-db)"/>
+<text class="sq-t db" x="310" y="229" text-anchor="start">2 · count the requests in the ledger</text>
+<line class="sq-m ext dash" x1="702" y1="282" x2="902" y2="282" marker-end="url(#b-ext)"/>
+<text class="sq-t ext" x="889" y="273" text-anchor="end">3 · sign in: 2 requests, one time in 10 days</text>
+<line class="sq-m ext" x1="500" y1="326" x2="902" y2="326" marker-end="url(#b-ext)"/>
+<text class="sq-t ext" x="889" y="317" text-anchor="end">4 · GET the page of the Tournament Events List</text>
+<line class="sq-m ext" x1="500" y1="400" x2="902" y2="400" marker-end="url(#b-ext)"/>
+<text class="sq-t ext" x="889" y="391" text-anchor="end">5 · GET its results page: direct elimination?</text>
+<line class="sq-m ext" x1="500" y1="444" x2="902" y2="444" marker-end="url(#b-ext)"/>
+<text class="sq-t ext" x="889" y="435" text-anchor="end">6 · GET its results data, then convert it in the pipeline</text>
+<text class="sq-frame-t" x="36" y="363">FOR EACH FINISHED SPWS TOURNAMENT</text>
+<line class="sq-m db" x1="500" y1="508" x2="301" y2="508" marker-end="url(#b-db)"/>
+<text class="sq-t db" x="310" y="499" text-anchor="start">7 · write a CERT run, run the gate</text>
+<text class="sq-frame-t" x="24" y="157">A · YOUR COMMAND ingest &lt;code&gt; · OR A RUN OF THE RESULTS SYNC THAT FOUND A CHANGE</text>
+<line class="sq-m ext" x1="500" y1="602" x2="902" y2="602" marker-end="url(#b-ext)"/>
+<text class="sq-t ext" x="889" y="593" text-anchor="end">8 · the same requests again: 4, 5 and 6</text>
+<line class="sq-m db" x1="500" y1="646" x2="301" y2="646" marker-end="url(#b-db)"/>
+<text class="sq-t db" x="310" y="637" text-anchor="start">9 · compare with the hashes of the CERT run</text>
+<line class="sq-m db" x1="500" y1="690" x2="98" y2="690" marker-end="url(#b-db)"/>
+<text class="sq-t db" x="107" y="681" text-anchor="start">10 · write the same SPWS tournaments and results</text>
+<text class="sq-frame-t" x="24" y="565">B · YOUR COMMAND promote &lt;code&gt;</text>
+<line class="sq-m ext" x1="500" y1="784" x2="902" y2="784" marker-end="url(#b-ext)"/>
+<text class="sq-t ext" x="889" y="775" text-anchor="end">11 · GET the page of the Tournament Events List</text>
+<line class="sq-m db" x1="500" y1="828" x2="301" y2="828" marker-end="url(#b-db)"/>
+<text class="sq-t db" x="310" y="819" text-anchor="start">12 · compare its hash with the last CERT run</text>
+<text class="sq-frame-t" x="36" y="865">IF THE HASH IS DIFFERENT: A, THEN B</text>
+<text class="sq-frame-t" x="24" y="747">C · TIMER · RESULTS SYNC · 08, 12, 16, 20 UTC · START DATE TO THE DAY AFTER THE END DATE</text>
+<line class="sq-m ext" x1="500" y1="978" x2="902" y2="978" marker-end="url(#b-ext)"/>
+<text class="sq-t ext" x="889" y="969" text-anchor="end">13 · GET the page of the Tournament Events List</text>
+<line class="sq-m db" x1="500" y1="1022" x2="301" y2="1022" marker-end="url(#b-db)"/>
+<text class="sq-t db" x="310" y="1013" text-anchor="start">14 · equal to the CERT run: COMPLETED on CERT</text>
+<line class="sq-m db" x1="500" y1="1066" x2="98" y2="1066" marker-end="url(#b-db)"/>
+<text class="sq-t db" x="107" y="1057" text-anchor="start">15 · COMPLETED on PROD</text>
+<text class="sq-frame-t" x="24" y="941">D · TIMER · DAILY CLOSE · 04:17 UTC · AFTER THE END DATE</text>
+</svg>
+      <figcaption><span class="key ext"></span>a request to FencingTimeLive <span class="key db"></span>a read or a write on CERT or PROD <span class="key"></span>a call in our code <span class="key ext dash"></span>not each time</figcaption>
+    </figure>
+
+    <h3>After: the FTL_API reader</h3>
+    <p>The pipeline calls the operations of the reader contract. The black box sends the requests and gives the internal schema.</p>
+    <figure class="seq">
+<svg viewBox="0 0 1000 1414" role="img" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<marker id="a-int" markerWidth="11" markerHeight="9" refX="10" refY="4.5" orient="auto" markerUnits="userSpaceOnUse"><path class="sq-ah int" d="M0,0 L11,4.5 L0,9 z"/></marker>
+<marker id="a-ext" markerWidth="11" markerHeight="9" refX="10" refY="4.5" orient="auto" markerUnits="userSpaceOnUse"><path class="sq-ah ext" d="M0,0 L11,4.5 L0,9 z"/></marker>
+<marker id="a-db" markerWidth="11" markerHeight="9" refX="10" refY="4.5" orient="auto" markerUnits="userSpaceOnUse"><path class="sq-ah db" d="M0,0 L11,4.5 L0,9 z"/></marker>
+</defs>
+<line class="sq-life" x1="95" y1="64" x2="95" y2="1408"/>
+<line class="sq-life" x1="298" y1="64" x2="298" y2="1408"/>
+<line class="sq-life" x1="500" y1="64" x2="500" y2="1408"/>
+<line class="sq-life" x1="702" y1="64" x2="702" y2="1408"/>
+<line class="sq-life" x1="905" y1="64" x2="905" y2="1408"/>
+<rect class="sq-frame" x="12" y="78" width="976" height="48" rx="8"/>
+<rect class="sq-frame" x="24" y="344" width="952" height="170" rx="8"/>
+<rect class="sq-frame" x="12" y="138" width="976" height="440" rx="8"/>
+<rect class="sq-frame" x="12" y="590" width="976" height="258" rx="8"/>
+<rect class="sq-frame" x="24" y="1022" width="952" height="44" rx="8"/>
+<rect class="sq-frame" x="12" y="860" width="976" height="226" rx="8"/>
+<rect class="sq-frame" x="12" y="1098" width="976" height="214" rx="8"/>
+<rect class="sq-frame" x="12" y="1324" width="976" height="48" rx="8"/>
+<rect class="sq-head db" x="7" y="8" width="176" height="56" rx="9"/>
+<text class="sq-head-t" x="95" y="31">PROD</text>
+<text class="sq-head-s" x="95" y="51">database</text>
+<rect class="sq-head db" x="210" y="8" width="176" height="56" rx="9"/>
+<text class="sq-head-t" x="298" y="31">CERT</text>
+<text class="sq-head-s" x="298" y="51">database</text>
+<rect class="sq-head " x="412" y="8" width="176" height="56" rx="9"/>
+<text class="sq-head-t" x="500" y="31">Pipeline and tools</text>
+<text class="sq-head-s" x="500" y="51">call 4 operations</text>
+<rect class="sq-head " x="614" y="8" width="176" height="56" rx="9"/>
+<text class="sq-head-t" x="702" y="31">FTL_API reader</text>
+<text class="sq-head-s" x="702" y="51">black box · ftl_api.py</text>
+<rect class="sq-head ext" x="817" y="8" width="176" height="56" rx="9"/>
+<text class="sq-head-t" x="905" y="31">Final Results API</text>
+<text class="sq-head-s" x="905" y="51">JSON, with our key</text>
+<text class="sq-frame-t" x="24" y="97">NO URL IN THE ENTRY OF THE SPWS EVENT · NOTHING READS</text>
+<line class="sq-m int" x1="500" y1="194" x2="699" y2="194" marker-end="url(#a-int)"/>
+<text class="sq-t int" x="512" y="185" text-anchor="start">1 · tournament_events_list(URL)</text>
+<line class="sq-m db" x1="702" y1="238" x2="301" y2="238" marker-end="url(#a-db)"/>
+<text class="sq-t db" x="310" y="229" text-anchor="start">2 · the configuration, the daily cap, the 15-minute rule</text>
+<line class="sq-m ext" x1="702" y1="282" x2="902" y2="282" marker-end="url(#a-ext)"/>
+<text class="sq-t ext" x="889" y="273" text-anchor="end">3 · GET the Tournament Events List</text>
+<line class="sq-m int dash" x1="702" y1="326" x2="503" y2="326" marker-end="url(#a-int)"/>
+<text class="sq-t int" x="512" y="317" text-anchor="start">4 · entries in the internal schema</text>
+<line class="sq-m int" x1="500" y1="400" x2="699" y2="400" marker-end="url(#a-int)"/>
+<text class="sq-t int" x="512" y="391" text-anchor="start">5 · has_direct_elimination(ID) · results(ID)</text>
+<line class="sq-m ext" x1="702" y1="444" x2="902" y2="444" marker-end="url(#a-ext)"/>
+<text class="sq-t ext" x="889" y="435" text-anchor="end">6 · GET its fencers · GET its results</text>
+<line class="sq-m int dash" x1="702" y1="488" x2="503" y2="488" marker-end="url(#a-int)"/>
+<text class="sq-t int" x="512" y="479" text-anchor="start">7 · one ParsedTournament</text>
+<text class="sq-frame-t" x="36" y="363">FOR EACH FINISHED SPWS TOURNAMENT</text>
+<line class="sq-m db" x1="500" y1="552" x2="301" y2="552" marker-end="url(#a-db)"/>
+<text class="sq-t db" x="310" y="543" text-anchor="start">8 · write a CERT run, run the gate</text>
+<text class="sq-frame-t" x="24" y="157">A · YOUR COMMAND ingest &lt;code&gt; · OR A RUN OF THE RESULTS SYNC THAT FOUND A CHANGE</text>
+<line class="sq-m int" x1="500" y1="646" x2="699" y2="646" marker-end="url(#a-int)"/>
+<text class="sq-t int" x="512" y="637" text-anchor="start">9 · the same operations again, for PROD</text>
+<line class="sq-m db" x1="702" y1="690" x2="301" y2="690" marker-end="url(#a-db)"/>
+<text class="sq-t db" x="310" y="681" text-anchor="start">10 · the stored Tournament Events List, no wait</text>
+<line class="sq-m ext" x1="702" y1="734" x2="902" y2="734" marker-end="url(#a-ext)"/>
+<text class="sq-t ext" x="889" y="725" text-anchor="end">11 · GET the fencers and the results again, at once</text>
+<line class="sq-m db" x1="500" y1="778" x2="301" y2="778" marker-end="url(#a-db)"/>
+<text class="sq-t db" x="310" y="769" text-anchor="start">12 · compare with the hashes of the CERT run</text>
+<line class="sq-m db" x1="500" y1="822" x2="98" y2="822" marker-end="url(#a-db)"/>
+<text class="sq-t db" x="107" y="813" text-anchor="start">13 · write the same SPWS tournaments and results</text>
+<text class="sq-frame-t" x="24" y="609">B · YOUR COMMAND promote &lt;code&gt;</text>
+<line class="sq-m int" x1="500" y1="916" x2="699" y2="916" marker-end="url(#a-int)"/>
+<text class="sq-t int" x="512" y="907" text-anchor="start">14 · tournament_events_list(URL)</text>
+<line class="sq-m ext" x1="702" y1="960" x2="902" y2="960" marker-end="url(#a-ext)"/>
+<text class="sq-t ext" x="889" y="951" text-anchor="end">15 · GET the Tournament Events List: 1 request</text>
+<line class="sq-m db" x1="500" y1="1004" x2="301" y2="1004" marker-end="url(#a-db)"/>
+<text class="sq-t db" x="310" y="995" text-anchor="start">16 · compare its hash with the last CERT run</text>
+<text class="sq-frame-t" x="36" y="1041">IF THE HASH IS EQUAL: STOP · IF IT IS DIFFERENT: A, THEN B</text>
+<text class="sq-frame-t" x="24" y="879">C · TIMER · RESULTS SYNC · 20:13 UTC ON EACH DAY OF THE SPWS EVENT · 08:13 UTC THE MORNING AFTER</text>
+<line class="sq-m int" x1="500" y1="1154" x2="699" y2="1154" marker-end="url(#a-int)"/>
+<text class="sq-t int" x="512" y="1145" text-anchor="start">17 · tournament_events_list(URL)</text>
+<line class="sq-m ext" x1="702" y1="1198" x2="902" y2="1198" marker-end="url(#a-ext)"/>
+<text class="sq-t ext" x="889" y="1189" text-anchor="end">18 · GET the Tournament Events List: 1 request</text>
+<line class="sq-m db" x1="500" y1="1242" x2="301" y2="1242" marker-end="url(#a-db)"/>
+<text class="sq-t db" x="310" y="1233" text-anchor="start">19 · equal to the CERT run: COMPLETED on CERT</text>
+<line class="sq-m db" x1="500" y1="1286" x2="98" y2="1286" marker-end="url(#a-db)"/>
+<text class="sq-t db" x="107" y="1277" text-anchor="start">20 · COMPLETED on PROD</text>
+<text class="sq-frame-t" x="24" y="1117">D · TIMER · DAILY CLOSE · 04:17 UTC · THE MORNING AFTER THE END DATE</text>
+<text class="sq-frame-t" x="24" y="1343">THE TOOLS OF ADMIN AND THE TOOLS STARTED BY HAND CALL THE SAME OPERATIONS</text>
+</svg>
+      <figcaption><span class="key ext"></span>a request to the API <span class="key db"></span>CERT or PROD <span class="key"></span>a call in our code <span class="key dash"></span>the internal schema comes back</figcaption>
+    </figure>
+    <p>One SPWS event with 25 finished SPWS tournaments gives 51 requests for <code>ingest</code>: 1 and 2 for each SPWS tournament. <code>promote</code> gives 50 or 51. The pool-only filter can add requests (A12). The daily cap is 1200.</p>
+  </section>
+
+  <section id="again">
+    <p class="kicker">05 · The second read</p>
+    <h2>Your question: do I recommend a different thing?</h2>
+    <blockquote>Yes. Do you disagree.. DO you recommend otherwise, what would be the benefits? list it to me ... as I suggested we do not want to build and maintain a cache, just to save API calls we pay for.</blockquote>
+    <p><b>I do not disagree. I recommend the same.</b> Each ingest reads each finished SPWS tournament again. <code>promote</code> reads again for PROD. We build no cache. Each other source works that way today.</p>
+
+    <h3>What a read of only the absent SPWS tournaments gives</h3>
+    <ul>
+      <li><b>Fewer requests.</b> An SPWS event has 25 SPWS tournaments: 20 finish on day 1 and 5 on day 2. The ingest of day 2 sends 11 requests, not 51.</li>
+      <li><b>Agreement with steps 4 and 5 of their recipe.</b> Their document says to get the fencers and the results one time.</li>
+      <li><b>A shorter run.</b> The difference is less than one minute.</li>
+    </ul>
+
+    <h3>What it costs</h3>
+    <ul>
+      <li><b>The pipeline writes an SPWS event as a whole.</b> The function <code>fn_promote_event_apply</code> removes each SPWS tournament that the plan of the run does not name (ADR-119 §3). A partial read thus needs the rows of the other SPWS tournaments from a store.</li>
+      <li><b>That store is the cache that you refused.</b> It contains the names of fencers.</li>
+      <li><b>The alternative is a second write mode</b> in the core of the pipeline, for each source. That is against R4, R13 and R14.</li>
+      <li><b>A correction at the source stays hidden.</b> A partial read never sees it. Thus the full read stays necessary, and we maintain two modes.</li>
+      <li><b>PROD needs the full read.</b> <code>promote</code> compares the hash of each SPWS tournament with the CERT run.</li>
+    </ul>
+    <p>The offer of 27 Nov gives one price: US$25 each month. Their document names a request quota and gives no number. Our daily cap is 1200.</p>
+
+    <h3>The effect on the morning check</h3>
+    <p>You wrote:</p>
+    <blockquote>it may aswell be only an event level check to see if all finished events data has been collected. if yes.. nothing else is read. if no, only the missing turnaments  are read</blockquote>
+    <ul>
+      <li><b>The first part is in the plan.</b> The check is one request for the Tournament Events List. If its hash equals the hash of the CERT run, no more request goes out.</li>
+      <li><b>The second part is question Q1.</b> If one SPWS tournament is absent, my recommendation is a full read of the finished SPWS tournaments. The reasons are in the table above.</li>
+      <li><b>A correction (R21).</b> The check does not see a correction, because the Tournament Events List does not change. After a dispute, send <code>ingest</code>, then <code>promote</code>.</li>
+    </ul>
+  </section>
+
+  <section id="rule15">
+    <p class="kicker">06 · The 15-minute rule</p>
+    <h2>The rule is for the Tournament Events List, and the reader never waits</h2>
+    <p>Your decision on Q2:</p>
+    <blockquote>Q2. B why wait if we can go immediately.. it was my misunderstanding</blockquote>
+    <p>Step 2 of their document gives the 15 minutes for one request only: the Tournament Events List. Steps 4 and 5 give no time for the fencers and the results. Thus a request for fencers or results goes out at once.</p>
+
+    <h3>Why the rule is necessary in the box</h3>
+    <p>A run of the results sync that finds a change gets the Tournament Events List three times. The compare, the ingest and the promote each get it, in some minutes. Your <code>promote</code> can come less than 15 minutes after your <code>ingest</code>. The pipeline does not change for one source (R4). Thus the black box must obey the rule.</p>
+
+    <h3>What the FTL_API reader does</h3>
+    <ol class="steps">
+      <li>The pipeline asks for a Tournament Events List.</li>
+      <li>The reader reads the stored entry of that SPWS event on CERT.</li>
+      <li>If the entry is less than 15 minutes old, the reader gives the stored Tournament Events List.</li>
+      <li>If not, the reader sends the request.</li>
+      <li>The reader stores the response and its time on CERT.</li>
+      <li>The pipeline asks for the results of an SPWS tournament.</li>
+      <li>The reader sends the two requests at once: the fencers and the results.</li>
+    </ol>
+    <p>CERT has one store for the runs of each environment. The ledger works that way today. Fencing Time sees one key, thus one count is correct.</p>
+
+    <h3>What the reader stores, and what it does not store</h3>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Data</th><th>Stored?</th><th>Where</th></tr></thead>
+      <tbody>
+        <tr><td>The FencingTimeLive ID of the SPWS event.</td><td><span class="chip never">exists</span></td><td>In the URL of the SPWS event, in the Event database table.</td></tr>
+        <tr><td>The FencingTimeLive ID of each SPWS tournament.</td><td><span class="chip never">exists</span></td><td>In its results URL, in the Tournament database table.</td></tr>
+        <tr><td>The hash of the Tournament Events List, and the hash of each SPWS tournament.</td><td><span class="chip never">exists</span></td><td>In the CERT run.</td></tr>
+        <tr><td>The count of the requests of each day.</td><td><span class="chip never">exists</span></td><td>In the ledger on CERT. The FTL_API reader gets its own count there.</td></tr>
+        <tr><td>The last Tournament Events List of an SPWS event, and the time of its request: IDs, names, dates, finished or not. No fencer.</td><td><span class="chip fill">new</span></td><td>One new table on CERT. The next request replaces the entry.</td></tr>
+        <tr><td>The fencers and the results of an SPWS tournament.</td><td><span class="chip warn">never</span></td><td>R5. No name of a fencer goes into the store.</td></tr>
+      </tbody>
+    </table></div>
+
+    <h3>The effect that you see</h3>
+    <ul>
+      <li><b>A run of the results sync that finds no change:</b> 1 request.</li>
+      <li><b>A run that finds a change:</b> the ingest and the promote use the stored Tournament Events List. Each sends its requests for fencers and results at once.</li>
+      <li><b>Your <code>promote</code> less than 15 minutes after your <code>ingest</code>:</b> no wait.</li>
+      <li><b>One limit:</b> for a maximum of 15 minutes, a run does not see a new finished SPWS tournament. The log of the run gives the age of the stored Tournament Events List.</li>
+    </ul>
+    <p>The API test proves that the API accepts a second request for the same results at once (A10). The daily cap of the FTL_API reader is 1200 requests (R6). Question Q5 is about the daily cap of the old reader.</p>
+  </section>
+
+  <section id="config">
+    <p class="kicker">07 · The ftl_source configuration</p>
+    <h2>One row on CERT, and how each environment reads it</h2>
+    <p>Your decision and your question:</p>
+    <blockquote>as recommended... but how would local, and PROD environments know to read from CERT? make sure it is well documented in the graph.. because we do recreate local from PROD often.</blockquote>
+
+    <h3>The short reply</h3>
+    <p>An environment does not read the value. A run reads it. Each run is one Python process, on GitHub Actions or on this computer. The process asks CERT through the Management API of Supabase. It uses the constant <code>CERT_REF</code> and the access token. It does not ask the database that it writes.</p>
+    <p>This method is not new. The ledger of the old reader uses it since 4 Nov (ADR-120). Its function is <code>ftl_ledger.cert_stores()</code>. The handbook page <q>Local Development</q> describes it for LOCAL.</p>
+
+    <h3>Each run, and how it reaches the row</h3>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Run</th><th>Where the process runs</th><th>The database that it writes</th><th>How it reads the configuration</th></tr></thead>
+      <tbody>
+        <tr><td><code>ingest</code></td><td>GitHub Actions, <code>ingest-event.yml</code></td><td>CERT</td><td><code>ftl_source.py</code> asks CERT. The step has the secret <code>SUPABASE_ACCESS_TOKEN</code>.</td></tr>
+        <tr><td><code>promote</code></td><td>GitHub Actions, <code>promote.yml</code></td><td>PROD</td><td>The same call to CERT. The run does not ask the database of PROD.</td></tr>
+        <tr><td>The results sync, the daily close, the Source re-read</td><td>GitHub Actions</td><td>CERT, then PROD</td><td>The same call.</td></tr>
+        <tr><td>A button of Admin, on CERT or on PROD</td><td>GitHub Actions. The Edge Function <code>dispatch-workflow</code> starts the workflow.</td><td>The environment of that Admin</td><td>The same call. Admin holds no value.</td></tr>
+        <tr><td>A run on LOCAL</td><td>This computer</td><td>The database of LOCAL, in Docker</td><td>The same call. <code>python/supabase_token.py</code> reads the token from <code>.env</code>.</td></tr>
+        <tr><td>A test</td><td>This computer or GitHub Actions</td><td>None</td><td>A test never reaches CERT. The test setup gives a value and a store in memory.</td></tr>
+      </tbody>
+    </table></div>
+    <p>The test FTL.WF.01 checks today that each workflow step with the sign-in of the old reader has the access token. It gets the two new secrets too.</p>
+
+    <h3>A recreate of LOCAL from PROD</h3>
+    <ul>
+      <li>The migration makes the new tables in each database, as it did for the ledger. It writes no row.</li>
+      <li>Only CERT gets a row, when you set the value. With no row, the value is <code>web_scrape</code>.</li>
+      <li>The code never reads the tables of LOCAL or of PROD. Thus a recreate of LOCAL changes nothing for a run on LOCAL.</li>
+      <li>The seed export of PROD names its tables one by one. The new tables are not there. The test FTL.SEED.01 checks this for the ledger today, and it gets the new table names.</li>
+      <li>The comment of each new table in the database says "CERT only", as the comment of the ledger does.</li>
+    </ul>
+    <p>The rule for a later session is short. After <code>./scripts/reset-dev.sh</code>, a run on LOCAL uses the same reader as before, because the value is on CERT.</p>
+
+    <h3>How the code graph and the documents show it</h3>
+    <ul>
+      <li><b>One function.</b> <code>ftl_source.configured_source()</code> is the only code that reads the value. Its description in the code gives the rule and the reason: CERT, for a run of each environment.</li>
+      <li><b>The graph.</b> graphify makes a node from such a description. It does so today for <code>cert_stores()</code>. The graph then shows the path from <code>open_reader()</code> to <code>CERT_REF</code>.</li>
+      <li><b>The proof.</b> After the implementation I run <code>scripts/refresh-graph.sh</code>. Then <code>graphify explain "configured_source"</code> must show the rule and the path. The release report has the output.</li>
+      <li><b>The handbook.</b> The page <q>Local Development</q> gets one paragraph for the configuration and the key on LOCAL. The pages <q>Environments and Release</q>, <q>Security Posture</q> and <q>Codebase Map</q> get their entries.</li>
+      <li><b>The search index of the documents.</b> <code>python3 tools/docs-search/ingest.py</code> adds those pages. A search for <code>ftl_source LOCAL CERT</code> must give the paragraph.</li>
+      <li><b>The procedure.</b> The operator runbook gets one procedure: "Change the reader of FencingTimeLive".</li>
+      <li><b>The decision.</b> ADR-121 records it (<a href="#docs">section 13</a>). The project skill <code>ftl-scrape</code> gets the rule too.</li>
+    </ul>
+
+    <h3>How LOCAL uses the FTL_API reader</h3>
+    <blockquote>How do we use the FTL API reader on LOCAL?</blockquote>
+    <ol class="steps">
+      <li>Put the two values <code>FTL_API_KEY</code> and <code>FTL_API_BASE</code> into the file <code>.env</code> of the primary checkout.</li>
+      <li>Load <code>.env</code> into the shell, as for <code>FTL_USERNAME</code> today.</li>
+      <li>Start the tool, for example the ingest of one SPWS event.</li>
+      <li>The run reads the configuration on CERT.</li>
+      <li>If the value is <code>final_results_api</code>, the run opens the FTL_API reader.</li>
+      <li>The run counts its requests in the ledger on CERT.</li>
+      <li>The run uses the stored Tournament Events List on CERT.</li>
+      <li>The run writes the database of LOCAL.</li>
+    </ol>
+    <ul>
+      <li>Git does not hold <code>.env</code>. A worktree points to the file of the primary checkout.</li>
+      <li>LOCAL uses the same key as GitHub Actions. Thus its requests count against the same daily cap.</li>
+      <li>With no key in <code>.env</code>, the FTL_API reader stops with a clear message and sends nothing.</li>
+      <li>The tests need no key. No test sends a request. Each name in a saved response is an invented name.</li>
+      <li>You decide if this computer gets the key. Without it, only the workflows read the API.</li>
+      <li>For a rehearsal before the start of use, one run on LOCAL can name its reader. Question Q10 is about this.</li>
+    </ul>
+
+    <h3>The names of the values</h3>
+    <blockquote>can we replace the old with something much more meaningful http_scrape or better?</blockquote>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Pair of values</th><th>What is good</th><th>What is weak</th></tr></thead>
+      <tbody>
+        <tr><td><code>old</code> · <code>api</code><br>rev 6</td><td>Short.</td><td><code>old</code> does not say what the reader reads. It becomes wrong when a third reader comes.</td></tr>
+        <tr><td><code>http_scrape</code> · <code>final_results_api</code><br>your proposal</td><td>It names the method of the old reader.</td><td>The FTL_API reader uses HTTP too. Thus <code>http</code> is true for the two readers.</td></tr>
+        <tr><td><b><code>web_scrape</code> · <code>final_results_api</code></b><br>my recommendation</td><td><code>web</code> says that the reader reads the web pages. <code>final_results_api</code> is the name in their document.</td><td>The second value is long.</td></tr>
+      </tbody>
+    </table></div>
+    <p>Each value of the third pair says what the reader reads. No value says old or new, thus a third reader needs no new name for the first two. The class names follow: <code>WebScrapeReader</code> and <code>FinalResultsApiReader</code>. This page uses the third pair. If you prefer <code>http_scrape</code>, I change one constant (question Q8).</p>
+
+    <h3>The values, and the relation to FTL_READS</h3>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Setting</th><th>Its question</th><th>Values</th><th>Today</th></tr></thead>
+      <tbody>
+        <tr><td><code>ftl_source</code> configuration</td><td>Which reader do the callers use?</td><td><code>web_scrape</code>, <code>final_results_api</code></td><td>Does not exist. With no row the value is <code>web_scrape</code>, thus the first release changes nothing.</td></tr>
+        <tr><td><code>FTL_READS</code></td><td>Can the old reader send a request?</td><td><code>off</code>, or not set</td><td><code>off</code> (ADR-120). This plan does not change it.</td></tr>
+      </tbody>
+    </table></div>
+    <p>You change the value with one statement: <code>scripts/cloud-sql.sh cert "SELECT fn_ftl_source_set('final_results_api')"</code>. The function accepts only the two values, and it records the time of the change. Each run names its reader at the end of its log.</p>
+
+    <h3>How all tests know the value</h3>
+    <ul>
+      <li>The test setup gives each test a value and a store in memory. No test reaches CERT.</li>
+      <li>A test that calls <code>open_reader()</code> with no value fails with a clear message.</li>
+      <li>The tests of the reader contract run two times: one time for each value.</li>
+      <li>One test fails if a file other than <code>ftl_source.py</code> reads the value.</li>
+      <li>One test fails if a caller imports <code>ftl_auth</code> or <code>ftl_api</code>.</li>
+      <li>FTL.SEED.01 fails if the seed export of PROD names a new table.</li>
+      <li>One test fails if a run on GitHub Actions accepts the variable of Q10.</li>
+    </ul>
+  </section>
+
+  <section id="code">
+    <p class="kicker">08 · The code base</p>
+    <h2>Eighteen places move behind one door</h2>
+    <p>Your decision on Q6:</p>
+    <blockquote>Q6. B -  everything moves to the new API reader. put them in scope.</blockquote>
+
+    <h3>New</h3>
+    <div class="tablewrap"><table>
+      <thead><tr><th>File</th><th>Content</th></tr></thead>
+      <tbody>
+        <tr><td><code>python/scrapers/ftl_source.py</code></td><td>The reader contract. The functions <code>open_reader()</code> and <code>configured_source()</code>. The class of the old reader: the requests of today, moved with no change, and the three page-only functions. The one constant for the prefix of the results URL.</td></tr>
+        <tr><td><code>python/scrapers/ftl_api.py</code></td><td>The FTL_API reader: the four operations, the conversion, the key, the 15-minute rule, the daily cap, the errors.</td></tr>
+        <tr><td>One migration</td><td>Two small tables and their functions: the <code>ftl_source</code> configuration, and the stored Tournament Events List. One more count in the ledger, for the FTL_API reader. The access rules are the rules of the ledger: no read for a visitor.</td></tr>
+        <tr><td><code>python/tools/ftl_api_check.py</code><br><code>ftl-api-check.yml</code></td><td>The tool of the API test and its workflow (<a href="#work">section 10</a>). They come first, before the reader.</td></tr>
+        <tr><td>Tests</td><td>See "The tests" below.</td></tr>
+      </tbody>
+    </table></div>
+
+    <h3>The eighteen places</h3>
+    <p>I read each call. The column "After" gives the operation of the reader contract by its number: 1 is <code>tournament_events_list</code>, 2 is <code>has_direct_elimination</code>, 3 is <code>results</code>, 4 is <code>event_identity</code>. P1 to P3 are the page-only functions.</p>
+    <div class="tablewrap"><table>
+      <thead><tr><th>No.</th><th>Place</th><th>What it reads today</th><th>After</th><th>Can the Final Results API give it?</th></tr></thead>
+      <tbody>
+        <tr><td colspan="5"><b>The results intake: seven places in five files</b></td></tr>
+        <tr><td>1</td><td><code>ingest_cli._read_domestic</code></td><td>The Tournament Events List, each results page, each results data.</td><td>1, 2, 3</td><td>Yes. Operation 2 waits for A12.</td></tr>
+        <tr><td>2</td><td><code>ingest_cli._read_pzsz</code></td><td>The same.</td><td>1, 2, 3</td><td>Yes. Operation 2 waits for A12.</td></tr>
+        <tr><td>3</td><td><code>international_sources.read_schedule</code></td><td>The Tournament Events List.</td><td>1</td><td>Yes.</td></tr>
+        <tr><td>4</td><td><code>international_sources._ftl_schedule</code></td><td>The Tournament Events List, each results page.</td><td>1, 2</td><td>Yes. Operation 2 waits for A12.</td></tr>
+        <tr><td>5</td><td><code>promotion/close.read_ftl_schedule</code></td><td>The Tournament Events List.</td><td>1</td><td>Yes.</td></tr>
+        <tr><td>6</td><td><code>tools/populate_tournament_urls</code><br>the ⬇ button</td><td>The Tournament Events List.</td><td>1</td><td>Yes.</td></tr>
+        <tr><td>7</td><td><code>tools/scrape_tournament</code><br>"Import results from URL"</td><td>The results data of one SPWS tournament.</td><td>3</td><td>Yes.</td></tr>
+        <tr><td colspan="5"><b>The review tool and the EVF repair: five places in three files</b></td></tr>
+        <tr><td>8</td><td><code>review_cli.Fetcher._get</code></td><td>The results data of one results URL.</td><td>3</td><td>Yes.</td></tr>
+        <tr><td>9</td><td><code>review_cli.Fetcher.fetch_event_url_with_skips</code></td><td>The Tournament Events List, each results data.</td><td>1, 3</td><td>Yes.</td></tr>
+        <tr><td>10</td><td><code>review_cli.Fetcher.fetch_event_url</code></td><td>The same.</td><td>1, 3</td><td>Yes.</td></tr>
+        <tr><td>11</td><td><code>url_reachability._authed_ftl_fetch</code></td><td>One results page, to check that it opens.</td><td>P1</td><td><b>No.</b> The API opens no page.</td></tr>
+        <tr><td>12</td><td><code>evf_sync._heal_future_completed</code></td><td>The date on the page of the SPWS event. With no URL of the SPWS event: the date on one results page.</td><td>4, P2</td><td>Operation 4: yes, if A17 is true. P2: <b>no.</b></td></tr>
+        <tr><td colspan="5"><b>Six tools that a person starts by hand: six places in six files</b></td></tr>
+        <tr><td>13</td><td><code>tools/audit_results</code></td><td>The results data of each results URL.</td><td>3</td><td>Yes.</td></tr>
+        <tr><td>14</td><td><code>tools/recreate_active_season_2025_2026</code></td><td>The results data, through <code>Fetcher</code>.</td><td>3</td><td>Yes. The tool is for a closed season (I41).</td></tr>
+        <tr><td>15</td><td><code>tools/scrape_ftl_event_urls</code>, its command</td><td>The Tournament Events List.</td><td>1</td><td>Yes. Its URLs are of a closed season (I41).</td></tr>
+        <tr><td>16</td><td><code>tools/scrape_ftl_individual</code></td><td>The Tournament Events List, each results data, the date of each results page.</td><td>1, 3</td><td>Yes. The date comes from the entry.</td></tr>
+        <tr><td>17</td><td><code>tools/set_event_source_urls</code></td><td>The page of the SPWS event: its name, its city, its dates, its weapons.</td><td>4</td><td>Yes, if A17 is true.</td></tr>
+        <tr><td>18</td><td><code>tools/scrape_team_events</code></td><td>The pool pages, the tableau pages and the pages of team matches.</td><td>P3</td><td><b>No.</b> The API gives no bout data. Team entries are out of scope (R10).</td></tr>
+      </tbody>
+    </table></div>
+
+    <h3>Three page-only functions</h3>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Function</th><th>Its user</th><th>With <code>web_scrape</code></th><th>With <code>final_results_api</code> (my proposal, Q9 A)</th></tr></thead>
+      <tbody>
+        <tr><td><b>P1</b> · Does a results URL open a results page?</td><td>The review tool, before it writes a draft.</td><td>As today.</td><td>The verdict is "not checked", and the review report says it. You validate the made URL by hand (F3).</td></tr>
+        <tr><td><b>P2</b> · The date on one results page.</td><td>The EVF repair, for an SPWS event with no URL.</td><td>As today.</td><td>No date. The repair then uses its existing path: the status goes back to PLANNED.</td></tr>
+        <tr><td><b>P3</b> · The bout pages of team matches.</td><td><code>scrape_team_events</code></td><td>As today.</td><td>The tool stops with a clear message and sends nothing.</td></tr>
+      </tbody>
+    </table></div>
+    <p>With <code>final_results_api</code>, no code sends a request to a page of FencingTimeLive. That is one clear guarantee. With <code>web_scrape</code>, each function obeys <code>FTL_READS</code>, as today. This plan removes no tool.</p>
+
+    <h3>Changed</h3>
+    <div class="tablewrap"><table>
+      <thead><tr><th>File</th><th>The change</th></tr></thead>
+      <tbody>
+        <tr><td>The five files of the results intake</td><td>Each of the seven places calls the reader contract. The helper <code>_ftl_has_direct_elimination</code> moves into the class of the old reader.</td></tr>
+        <tr><td><code>python/tools/scrape_ftl_event_urls.py</code></td><td><code>parse_event_schedule</code> becomes two functions: the rows of the page, and the skip rules. Its output stays the same. Its command calls operation 1.</td></tr>
+        <tr><td><code>python/pipeline/review_cli.py</code></td><td>The three places of <code>Fetcher</code> call the reader contract. The other sources of <code>Fetcher</code> do not change.</td></tr>
+        <tr><td><code>python/pipeline/url_reachability.py</code></td><td>Its FencingTimeLive part calls P1.</td></tr>
+        <tr><td><code>python/scrapers/evf_sync.py</code></td><td>The repair calls operation 4 and P2.</td></tr>
+        <tr><td>The five other tools started by hand</td><td>Each calls the reader contract or P3.</td></tr>
+        <tr><td><code>python/pipeline/promotion/results_sync.py</code></td><td>The rule of the hours (<a href="#when">section 04</a>). The constant <code>FTL_HOURS</code> becomes that rule.</td></tr>
+        <tr><td><code>python/pipeline/plugins/staging_formatter.py</code></td><td>It takes the prefix of the results URL from <code>ftl_source.py</code> (issue I2).</td></tr>
+        <tr><td><code>python/scrapers/ftl_ledger.py</code></td><td>One more class next to <code>CertLedger</code>, for the two new tables.</td></tr>
+        <tr><td>Eight workflows</td><td>Nine steps have the sign-in of the old reader today. Each gets the two secrets <code>FTL_API_KEY</code> and <code>FTL_API_BASE</code>.</td></tr>
+      </tbody>
+    </table></div>
+
+    <h3>Not changed</h3>
+    <ul>
+      <li>The old reader: <code>ftl_auth.py</code>, and the functions of <code>ftl.py</code> that convert a row.</li>
+      <li>The internal schema: <code>ir.py</code>.</li>
+      <li>The core of the pipeline: <code>core/</code>, the steps in <code>plugins/</code>, <code>run_record.py</code>, <code>plan.py</code>, <code>lifecycle.py</code>, <code>organizers.py</code>.</li>
+      <li>The database functions of the pipeline, for example <code>fn_promote_event_apply</code>.</li>
+      <li><code>source_regression.py</code>.</li>
+      <li>The readers of each other source.</li>
+      <li>The frontend and the Telegram bot.</li>
+      <li><code>FTL_READS</code>, and the triggers of each existing workflow.</li>
+    </ul>
+
+    <h3>No existing function gets worse (R14)</h3>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Existing function</th><th>Risk from this plan</th><th>Protection</th></tr></thead>
+      <tbody>
+        <tr><td>The old reader sends the same requests and gives the same data.</td><td>Eighteen places move behind the reader contract.</td><td>Before the change, tests record the requests and the outputs from saved pages. After the change, the same tests must pass with no edit. No test can read a real page (<a href="#review">section 15</a>, W3).</td></tr>
+        <tr><td>The review tool, the EVF repair and the tools started by hand.</td><td>They move too (Q6 B).</td><td>Each place gets a recorded test first. The three page-only functions keep their requests.</td></tr>
+        <tr><td>The skip rules of the Tournament Events List.</td><td>One function becomes two.</td><td>The existing tests, and the recorded cases of the step before.</td></tr>
+        <tr><td>The rules of a row: a tie, an excluded fencer, a row with no place, one fencer alone, the age marker.</td><td>None. <code>ftl.parse_json</code> stays the one owner.</td><td>The FTL_API reader calls it. Tests give it the rows of the saved API responses.</td></tr>
+        <tr><td><code>audit_results</code> uses an older function for the rows.</td><td>The move gives it the one owner of the rules.</td><td>A test first shows each difference (I34, I40).</td></tr>
+        <tr><td>The pool-only rule of 4 Nov.</td><td>The API gives no rounds.</td><td>No code before the API test. The revision after the test gives the filter, and you sign it.</td></tr>
+        <tr><td>The hashes of the CERT run, and the comparison of <code>promote</code>.</td><td>The two readers can give different rows.</td><td>The API test compares the hashes (A3, A8). One configuration serves the ingest and the promote. A disagreement stops <code>promote</code> and writes nothing.</td></tr>
+        <tr><td>The other sources: Engarde, 4fence, Ophardt, d'Artagnan, EVF, the XML file.</td><td>None. Their files do not change.</td><td>The full test set.</td></tr>
+        <tr><td>The results sync for the other sources.</td><td>The rule of the hours.</td><td>Tests of <code>select</code> for each case. An SPWS event with a different source keeps each hour.</td></tr>
+        <tr><td>The daily close and the lifecycle rule.</td><td>None.</td><td>Their tests, not changed.</td></tr>
+        <tr><td>The ledger of the old reader, and its daily cap.</td><td>The migration adds one count to the ledger.</td><td>The database test 125 must pass with no edit (I47).</td></tr>
+        <tr><td>All static checks.</td><td>—</td><td><code>scripts/preflight.sh</code> ends with exit code 0, with zero findings.</td></tr>
+      </tbody>
+    </table></div>
+
+    <h3>The tests</h3>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Group</th><th>What it proves</th></tr></thead>
+      <tbody>
+        <tr><td><code>FTLCHK.*</code></td><td>The tool of the API test. Its report has no name of a fencer, no key and no base URL. It stops at 20 requests.</td></tr>
+        <tr><td><code>FTLOLD.*</code></td><td>The old reader, recorded before the change: the requests and the outputs of the eighteen places.</td></tr>
+        <tr><td><code>FTLSRC.*</code></td><td>The reader contract. The same checks run on the two readers. No caller imports a reader directly. One function reads the configuration. A run on GitHub Actions refuses the variable of Q10.</td></tr>
+        <tr><td><code>FTLAPI.*</code></td><td>The conversion of each field. The join of the two responses. The 15-minute rule for the Tournament Events List. The daily cap. Each error. No key in an error text.</td></tr>
+        <tr><td><code>FTLHRS.*</code></td><td>The rule of the hours, for each day of an SPWS event and for the day after.</td></tr>
+        <tr><td><code>URLS.*</code>, <code>IMPORT.*</code></td><td>The two tools of Admin, with each value of the configuration.</td></tr>
+        <tr><td>One database test file</td><td>The new tables and their functions: the access rules, the permitted values, the 15 minutes.</td></tr>
+        <tr><td>FTL.WF.01, FTL.SEED.01</td><td>Each step with the sign-in of the old reader has the two new secrets. The seed export of PROD names no new table.</td></tr>
+      </tbody>
+    </table></div>
+    <p>Each test fails first. Then I write the code. No unit test sends a request to Fencing Time.</p>
+  </section>
+
+  <section id="cases">
+    <p class="kicker">09 · Scenarios</p>
+    <h2>What occurs, step by step</h2>
+
+    <h3>S1 · An SPWS event of one day that SPWS organises</h3>
+    <ol class="steps">
+      <li>On Saturday, a third party starts the Fencing Time software.</li>
+      <li>The system reads nothing, because the entry has no URL.</li>
+      <li>You get the URL after the first results.</li>
+      <li>After the SPWS event, you enter the URL in Admin.</li>
+      <li>You send <code>ingest &lt;EVENT-CODE&gt;</code>.</li>
+      <li>The pipeline calls the reader contract.</li>
+      <li>The FTL_API reader sends 1 request for the Tournament Events List.</li>
+      <li>The FTL_API reader sends 2 requests for each finished SPWS tournament.</li>
+      <li>The pipeline writes the CERT run.</li>
+      <li>The pipeline runs the gate.</li>
+      <li>You get the staging report in Telegram.</li>
+      <li>You send <code>promote &lt;EVENT-CODE&gt;</code>.</li>
+      <li>The pipeline reads the source again for PROD, with no wait.</li>
+      <li>The pipeline compares the hashes with the CERT run.</li>
+      <li>The pipeline writes PROD.</li>
+    </ol>
+    <p>If you enter the URL on Saturday before 20:13 UTC, the evening run reads, ingests and promotes with no command. It sends one message with its result, as today.</p>
+
+    <h3>S2 · An SPWS event of two days</h3>
+    <ol class="steps">
+      <li>On day 1, you enter the URL after the first results.</li>
+      <li>At 20:13 UTC, the results sync takes the SPWS event.</li>
+      <li>The check gets the Tournament Events List: 1 request.</li>
+      <li>The run ingests each finished SPWS tournament on CERT.</li>
+      <li>The run promotes to PROD.</li>
+      <li>On day 2 at 20:13 UTC, the results sync does steps 3 to 5 again.</li>
+      <li>The next morning at 04:17 UTC, the daily close does one check: 1 request.</li>
+      <li>If CERT and PROD hold all the data, the daily close sets COMPLETED.</li>
+      <li>If not, the run at 08:13 UTC ingests and promotes.</li>
+    </ol>
+    <p>You can send <code>ingest</code> at each moment between these steps.</p>
+
+    <h3>S3 · An SPWS event of PZSz, EVF or FIE</h3>
+    <ol class="steps">
+      <li>The organiser publishes the URL on a weekday.</li>
+      <li>You decide when you enter the URL in Admin.</li>
+      <li>The day before the start, the Source re-read starts one dry run, as today.</li>
+      <li>From the start date, the evening run reads the SPWS event each day.</li>
+      <li>The morning after the end date, the daily close does its check.</li>
+    </ol>
+
+    <h3>S4 · A correction at the source, which is very rare</h3>
+    <ol class="steps">
+      <li>A fencer disputes a result.</li>
+      <li>The organiser corrects the result in the Fencing Time software.</li>
+      <li>You send <code>ingest &lt;EVENT-CODE&gt;</code>.</li>
+      <li>The pipeline reads each finished SPWS tournament again.</li>
+      <li>The staging report shows the difference.</li>
+      <li>You send <code>promote &lt;EVENT-CODE&gt;</code>.</li>
+    </ol>
+    <p>Issue I13 is open for this scenario. I did not verify that <code>ingest</code> accepts an SPWS event that is COMPLETED.</p>
+
+    <h3>S5 · The ⬇ button</h3>
+    <ol class="steps">
+      <li>You push the ⬇ button on the entry of the SPWS event in Admin.</li>
+      <li>The workflow <code>populate-urls.yml</code> starts for CERT or for PROD.</li>
+      <li>The tool calls <code>tournament_events_list</code>.</li>
+      <li>The FTL_API reader sends 1 request, or gives the stored Tournament Events List.</li>
+      <li>The tool matches each entry to an SPWS tournament by weapon, gender and age category.</li>
+      <li>The tool writes each results URL that is absent.</li>
+    </ol>
+
+    <h3>S6 · The button "Import results from URL"</h3>
+    <ol class="steps">
+      <li>You push the button on the entry of one SPWS tournament.</li>
+      <li>The workflow <code>scrape-tournament.yml</code> starts.</li>
+      <li>The tool takes the FencingTimeLive ID from the results URL.</li>
+      <li>The tool calls <code>results</code>.</li>
+      <li>The FTL_API reader sends 2 requests.</li>
+      <li>The tool writes the results of that SPWS tournament, as today.</li>
+    </ol>
+    <p>This button makes no CERT run. Thus <code>promote</code> does not carry its result to PROD. That is the behaviour of today.</p>
+
+    <h3>S7 · A pool-only SPWS tournament</h3>
+    <p>Today the old reader opens the results page and looks for a direct elimination round. The API gives no rounds. The API test shows what the API gives for such an entry (A12). No code for this scenario exists before the test. The revision after the test gives the filter, and you sign it.</p>
+
+    <h3>S8 · The API refuses, or the daily cap is full</h3>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Case</th><th>What the black box gives</th><th>What you see</th></tr></thead>
+      <tbody>
+        <tr><td>Fencing Time refuses the key (403).</td><td>The existing error type <code>FtlAuthError</code>.</td><td>The run stops and writes nothing. Telegram gives the status.</td></tr>
+        <tr><td>Fencing Time does not know the ID of the SPWS event (404).</td><td>The existing refusal of a wrong URL.</td><td>The run reads nothing and writes nothing. The message tells you to check the URL of the SPWS event.</td></tr>
+        <tr><td>An error of their server (500).</td><td>An error that names the status.</td><td>The run stops. The message tells you to report it to Fencing Time.</td></tr>
+        <tr><td>The daily cap is full.</td><td>The existing error <code>FtlBudgetSpent</code>.</td><td>As today: the run reads nothing, and the results sync does not pause the SPWS event.</td></tr>
+        <tr><td>An SPWS tournament is not finished.</td><td>An entry with <code>finished</code> false. The reader sends no request for its results.</td><td>As today: the staging report shows it as not final.</td></tr>
+      </tbody>
+    </table></div>
+    <p>The API test gives the exact text of each response. The revision after the test completes this table.</p>
+
+    <h3>S9 · A tool that needs a page, with the value final_results_api</h3>
+    <ol class="steps">
+      <li>You start <code>scrape_team_events</code> on LOCAL.</li>
+      <li>The tool asks the black box for the bout pages (P3).</li>
+      <li>The black box reads the configuration on CERT.</li>
+      <li>The value is <code>final_results_api</code>.</li>
+      <li>The black box stops the tool with this message: "The Final Results API gives no bout data."</li>
+      <li>No request goes out.</li>
+    </ol>
+  </section>
+
+  <section id="work">
+    <p class="kicker">10 · The sequence of the work</p>
+    <h2>First the key, then the API test, then the validation, then the implementation</h2>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Phase</th><th>What occurs</th><th>Who starts it</th></tr></thead>
+      <tbody>
+        <tr><td><b>1</b></td><td>You sign rev 7. Your sign-off approves the design as the thing to validate, and the API test with its tool.</td><td>You.</td></tr>
+        <tr><td><b>2</b></td><td>I write the tool of the API test and its workflow, with the tests first. On your word, they go to <code>main</code> through the normal release. The tool sends nothing with no key.</td><td>Your sign-off.</td></tr>
+        <tr><td><b>3</b></td><td>You make the key and tell me. I give you the steps to store the two secrets in GitHub Actions. Then the API test runs one time.</td><td>You.</td></tr>
+        <tr><td><b>4</b></td><td>I write the test report. I verify issues I13 and I39. I correct this plan from the facts. You sign the new revision.</td><td>The end of the API test.</td></tr>
+        <tr><td><b>5</b></td><td>The implementation, in the six steps below. The <code>ftl_source</code> configuration stays <code>web_scrape</code>.</td><td>Your sign-off of the new revision.</td></tr>
+        <tr><td><b>6</b></td><td>The start of use. On your word, the value becomes <code>final_results_api</code>. You send <code>ingest</code> for the first SPWS event.</td><td>You.</td></tr>
+      </tbody>
+    </table></div>
+
+    <h3>What the API test is</h3>
+    <blockquote>Q7 what does i mean API test? and we already store API keys in GithHub Actions.. choose the best approach. its ok to have test code in the repository.. it is not OK to have API keys exposed there.. or I do not understand your question completely</blockquote>
+    <ul>
+      <li><b>What it is.</b> One run of a small tool. The tool sends real requests to the Final Results API: 16 planned, 20 maximum. It compares each response with one assumption of this plan.</li>
+      <li><b>Why it comes first.</b> Today each fact about the API comes from a document of nine pages. No request went out. The API test changes the assumptions into facts before I write the reader (R11, R15).</li>
+      <li><b>What it is not.</b> It is not a unit test. The unit tests of the reader send no request. They come in the implementation.</li>
+      <li><b>What it writes.</b> Nothing in a database. It reads CERT to compare, and it prints one report.</li>
+    </ul>
+
+    <h3>My choice for Q7</h3>
+    <ul>
+      <li><b>The tool is in the repository:</b> <code>python/tools/ftl_api_check.py</code>, with its tests (R30).</li>
+      <li><b>One new workflow starts it by hand:</b> <code>ftl-api-check.yml</code>. It has no timer.</li>
+      <li><b>The key comes from the secrets of GitHub Actions.</b> No key is in the repository, on a page or in chat. Thus the key lives in one place: the place where each read runs.</li>
+      <li><b>The log of a workflow is public.</b> Thus the tool prints no name of a fencer, no key and no base URL. It prints field names, counts, and "equal" or "not equal".</li>
+      <li><b>For a text that is different, the tool prints only its form.</b> Each letter becomes "a" or "A", and each digit becomes "9".</li>
+      <li><b>The same tool can run on LOCAL</b> if <code>.env</code> has the key. That is necessary only if a check fails and I must see the rows.</li>
+      <li><b>The workflow stays after the start of use.</b> You can start it again when Fencing Time changes the API.</li>
+    </ul>
+    <p>Rev 6 recommended a script out of the repository. That was a wrong read of R11 (issue I43). If you prefer a run on this computer only, tell me.</p>
+
+    <h3>The assumptions that the API test proves</h3>
+    <div class="tablewrap"><table>
+      <thead><tr><th>No.</th><th>Assumption</th><th>The proof</th></tr></thead>
+      <tbody>
+        <tr><td><b>A1</b></td><td>The ID in the URL of the SPWS event is the ID that the API uses for it (F1).</td><td>The request for the Tournament Events List gives a response.</td></tr>
+        <tr><td><b>A2</b></td><td>The <code>event_id</code> of an entry is the ID in its results URL (F1, F3).</td><td>Each made results URL equals the results URL that CERT holds. You open three of them in your browser.</td></tr>
+        <tr><td><b>A3</b></td><td>The <code>name</code> of an entry is the text on the page.</td><td>The hash of the Tournament Events List equals the hash in the CERT run.</td></tr>
+        <tr><td><b>A4</b></td><td><code>finished</code> is true for each SPWS tournament of a past SPWS event.</td><td>The response.</td></tr>
+        <tr><td><b>A5</b></td><td><code>date</code> is the day of the SPWS tournament. For an SPWS tournament of two days, the old reader takes the last day.</td><td>The response, compared with the dates of the entry on CERT.</td></tr>
+        <tr><td><b>A6</b></td><td>Each row of the results has one fencer with the same <code>competitor_id</code>.</td><td>The two responses.</td></tr>
+        <tr><td><b>A7</b></td><td><code>last_name</code>, a space and <code>first_name</code> give the name of the page. The country has the same form.</td><td>The names, the places and the countries equal the rows that CERT holds for that SPWS tournament.</td></tr>
+        <tr><td><b>A8</b></td><td><code>competitor_id</code> is the <code>id</code> of the row on the page.</td><td>The hash of the SPWS tournament equals the hash in the CERT run.</td></tr>
+        <tr><td><b>A9</b></td><td>The place is text with a possible "T". An excluded fencer has <code>excluded</code>. A fencer with no final place has no place.</td><td>The response of an SPWS tournament that has a tie.</td></tr>
+        <tr><td><b>A10</b></td><td>The API accepts a second request for the same results at once. It gives the rows in the same sequence.</td><td>One second request, sent at once (Q2 B).</td></tr>
+        <tr><td><b>A11</b></td><td>The age marker of a joint SPWS tournament is in one of the name fields.</td><td>The response of an SPWS tournament that has markers on the page.</td></tr>
+        <tr><td><b>A12</b></td><td>The responses show that an entry is pool-only.</td><td>The Tournament Events List entry, the fencers and the results of one known pool-only entry.</td></tr>
+        <tr><td><b>A13</b></td><td>Our key reaches each SPWS event that Fencing Time holds (F2).</td><td>One SPWS event of SPWS, one of PZSz, and one of EVF or FIE.</td></tr>
+        <tr><td><b>A14</b></td><td>The date range has no limit (F7).</td><td>The oldest SPWS event that has a FencingTimeLive URL.</td></tr>
+        <tr><td><b>A15</b></td><td>The response headers show the request quota.</td><td>The headers of each response. No more request.</td></tr>
+        <tr><td><b>A16</b></td><td>The API gives a clear response for an SPWS tournament that is not finished.</td><td>Not possible with a past SPWS event. The first SPWS event in use shows it.</td></tr>
+        <tr><td><b>A17</b></td><td>The request <q>Get Tournament by ID</q> gives the name, the city, the country and the dates of an SPWS event for our key.</td><td>One request for the SPWS event of SPWS. Their document permits it only for a past date in our date range (I44).</td></tr>
+        <tr><td><b>A18</b></td><td>One response has each entry of the Tournament Events List. The response has no pages.</td><td>The count of the entries, compared with the SPWS tournaments on CERT.</td></tr>
+        <tr><td><b>A19</b></td><td>The Tournament Events List has the team entries. Their document says that a subscription can hide them.</td><td>The entries with <code>is_team</code>. If they are absent, the hash of the Tournament Events List is different (I37).</td></tr>
+      </tbody>
+    </table></div>
+    <p>If an assumption is false, the test report says it, and the new revision changes the plan. Your decision F1 is the example: <q>if not we will adjust the plan</q>.</p>
+
+    <h3>The procedure of the API test</h3>
+    <ol class="steps">
+      <li>I propose four SPWS events from CERT for the test.</li>
+      <li>You approve them.</li>
+      <li>You store the two secrets in GitHub Actions.</li>
+      <li>You start the workflow <code>ftl-api-check.yml</code>, or you tell me to start it.</li>
+      <li>The tool sends each request one time, with 1 second between requests.</li>
+      <li>The tool stops at 20 requests.</li>
+      <li>The tool compares each response with CERT.</li>
+      <li>The tool prints its report with no personal data.</li>
+      <li>I write the test report as an <code>.html</code> page.</li>
+      <li>I give you the path of the test report.</li>
+    </ol>
+    <div class="tablewrap"><table>
+      <thead><tr><th>SPWS event for the test</th><th>Requests</th><th>Assumptions</th></tr></thead>
+      <tbody>
+        <tr><td>One that SPWS organised, with a CERT run from the old reader.</td><td>8. They are the Tournament Events List, the request by ID, and 2 for each of three entries. The entries are one with a tie, one with age markers and one pool-only.</td><td>A1 to A9, A11, A12, A17 to A19</td></tr>
+        <tr><td>One of PZSz.</td><td>3</td><td>A13</td></tr>
+        <tr><td>One of EVF or FIE.</td><td>3</td><td>A13</td></tr>
+        <tr><td>The oldest one with a FencingTimeLive URL.</td><td>1</td><td>A14</td></tr>
+        <tr><td>One second request for results, sent at once.</td><td>1</td><td>A10</td></tr>
+      </tbody>
+    </table></div>
+
+    <h3>Phase 5 · The six steps of the implementation</h3>
+    <ol class="steps">
+      <li>Write the tests that record the old reader in the eighteen places. Change no code.</li>
+      <li>Add the reader contract and the class of the old reader. Move the seven places of the results intake.</li>
+      <li>Move the eleven other places. Add the three page-only functions.</li>
+      <li>Add the migration and the FTL_API reader.</li>
+      <li>Change the rule of the hours in the results sync.</li>
+      <li>Write the documents and ADR-121. Refresh the code graph and the search index of the documents.</li>
+    </ol>
+    <p>After step 3 the system behaves as today. Each step ends with <code>scripts/preflight.sh</code> at exit code 0. Steps 2 and 3 can go to <code>main</code> before step 4.</p>
+  </section>
+
+  <section id="decide">
+    <p class="kicker">11 · The decisions</p>
+    <h2>Your decisions, and six open questions</h2>
+
+    <h3>Your decisions of 28 Nov on rev 6</h3>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Label</th><th>Your decision</th><th>In this plan</th></tr></thead>
+      <tbody>
+        <tr><td><b>Q2</b></td><td>B. The reader does not wait.</td><td>R22, section 06.</td></tr>
+        <tr><td><b>Q4</b></td><td>A. One row in the database of CERT.</td><td>R24, section 07.</td></tr>
+        <tr><td><b>Q6</b></td><td>B. Each caller moves.</td><td>R28, section 08.</td></tr>
+        <tr><td><b>Q7</b></td><td>You told me to select the best method. Test code can be in the repository. A key is never there.</td><td>R30. My choice is in section 10.</td></tr>
+        <tr><td><b>The values</b></td><td>A meaningful name in place of <code>old</code>.</td><td>R29, section 07, question Q8.</td></tr>
+        <tr><td><b>LOCAL</b></td><td>Your question: how does LOCAL use the FTL_API reader?</td><td>Section 07, question Q10.</td></tr>
+        <tr><td><b>The end of the plan</b></td><td>A critical self-review.</td><td>R31, section 15.</td></tr>
+      </tbody>
+    </table></div>
+
+    <h3>Your decisions on rev 4</h3>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Label in rev 4</th><th>Your decision</th><th>In this plan</th></tr></thead>
+      <tbody>
+        <tr><td><b>O1</b></td><td>One place only if possible. All tests know it. The documents describe it. Possibly in the database.</td><td>R24, section 07.</td></tr>
+        <tr><td><b>O2</b></td><td>Your two messages disagree (issue I30).</td><td>No decision is necessary. This plan adds no reminder. The existing morning message of the results sync does not change.</td></tr>
+        <tr><td><b>O3</b></td><td>The tool reads the <code>ftl_source</code> configuration and changes its behaviour.</td><td>R25, section 08.</td></tr>
+        <tr><td><b>F1</b></td><td>Assume yes: the IDs of the API are the IDs in the URLs.</td><td>A1, A2.</td></tr>
+        <tr><td><b>F2</b></td><td>Assume that our key reaches all that Fencing Time holds.</td><td>A13.</td></tr>
+        <tr><td><b>F3</b></td><td>Assume no: the API gives no results URL. We make it, and you validate it by hand.</td><td>The conversion in section 01, A2.</td></tr>
+        <tr><td><b>F4</b></td><td>Assume that Fencing Time adds nothing to the API.</td><td>The pool-only filter cannot use rounds (A12).</td></tr>
+        <tr><td><b>F5</b></td><td>The 15-minute rule is a requirement. We can store master data of the SPWS event. Q2 B gives its scope.</td><td>R22, section 06.</td></tr>
+        <tr><td><b>F6</b></td><td>Yes: the system can read after the end date.</td><td>R23.</td></tr>
+        <tr><td><b>F7</b></td><td>Assume no limit of the date range.</td><td>A14, A17.</td></tr>
+      </tbody>
+    </table></div>
+    <p>Thus no letter to Fencing Time is necessary now.</p>
+
+    <h3>Six open questions</h3>
+    <p>Your message of today had no word about Q1, Q3 and Q5. Thus they stay open.</p>
+    <div class="tablewrap"><table>
+      <thead><tr><th>No.</th><th>Question</th><th>Options</th><th>My recommendation</th></tr></thead>
+      <tbody>
+        <tr><td><b>Q1</b></td><td>The check finds that one SPWS tournament is absent on CERT. What does the ingest read?</td><td><b>A</b> Each finished SPWS tournament again, as each source today. <b>B</b> Only the absent SPWS tournament. This needs a store of rows or a second write mode.</td><td><b>A.</b> Section 05 gives the benefits and the cost of B.</td></tr>
+        <tr><td><b>Q3</b></td><td>The hour of the evening read.</td><td><b>A</b> 20:13 UTC, the last existing run: 21:13 in Warsaw in winter, 22:13 in summer. <b>B</b> 21:13 UTC, one more run: 22:13 in winter, 23:13 in summer. B changes the timer, and the trigger of the Telegram bot.</td><td><b>A.</b> It adds no new timer (R18). B is nearer to midnight.</td></tr>
+        <tr><td><b>Q5</b></td><td>The daily cap of the old reader. Its value is 120 since 4 Nov, after FencingTimeLive refused the account.</td><td><b>A</b> The old reader keeps 120. The FTL_API reader gets 1200. <b>B</b> One value of 1200 for the two readers.</td><td><b>A.</b> The 120 protects the account if a person sets <code>FTL_READS</code> on again. Your 1200 is for the API.</td></tr>
+        <tr><td><b>Q8</b></td><td>The names of the two values.</td><td><b>A</b> <code>web_scrape</code> and <code>final_results_api</code>. <b>B</b> <code>http_scrape</code> and <code>final_results_api</code>.</td><td><b>A.</b> The FTL_API reader uses HTTP too. Section 07 has the table.</td></tr>
+        <tr><td><b>Q9</b></td><td>With <code>final_results_api</code>, what do the three page-only functions do?</td><td><b>A</b> They send nothing. P1 gives "not checked". P2 gives no date. P3 stops with a message. <b>B</b> They use the old reader then too, and only <code>FTL_READS</code> stops them.</td><td><b>A.</b> One value then gives one guarantee: no request to a page of FencingTimeLive.</td></tr>
+        <tr><td><b>Q10</b></td><td>Can one run on LOCAL name its reader?</td><td><b>A</b> Yes, with the variable <code>FTL_SOURCE_FOR_THIS_RUN</code>. <code>ftl_source.py</code> refuses it on GitHub Actions. <b>B</b> No. LOCAL always uses the value on CERT.</td><td><b>A.</b> It permits a rehearsal on LOCAL before the value changes for CERT and PROD.</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section id="issues">
+    <p class="kicker">12 · Issues</p>
+    <h2>Each issue has a number</h2>
+    <h3>Open</h3>
+    <div class="tablewrap"><table>
+      <thead><tr><th>No.</th><th>Issue</th><th>What occurs with it</th></tr></thead>
+      <tbody>
+        <tr><td><b>I2</b></td><td>Four files contain the prefix of the results URL.</td><td>Phase 5, step 2: <code>ftl_source.py</code> becomes the one owner.</td></tr>
+        <tr><td><b>I3</b></td><td>The mailbox page of 27 Nov says that our code can probably identify a pool round by its name. That is against your rule of 4 Nov.</td><td>I correct the mailbox page when plan mode ends.</td></tr>
+        <tr><td><b>I4</b></td><td>ADR-120 §3 and the workflow catalog say that the compare uses one request. For an international SPWS event it also reads the results page of each finished SPWS tournament.</td><td>Phase 5, step 6: I correct the two documents.</td></tr>
+        <tr><td><b>I5</b></td><td>ADR-120 §5 gives 40 to 80 requests a day for an EVF weekend. The code of the old reader gives approximately 235 for one SPWS event.</td><td>Phase 5, step 6: the amendment of ADR-120 corrects the number.</td></tr>
+        <tr><td><b>I13</b></td><td>I did not verify that <code>ingest</code> accepts an SPWS event that the daily close completed.</td><td>I verify it in phase 4. If a rule must change, you decide first.</td></tr>
+        <tr><td><b>I16</b></td><td>The handbook glossary defines an SPWS event as <q>A calendar-level competition occurrence.</q> Your definition is different.</td><td>Phase 5, step 6: the glossary gets your definition.</td></tr>
+        <tr><td><b>I17</b></td><td>The handbook uses the name <q>FTL event schedule</q> for the Tournament Events List.</td><td>Phase 5, step 6: the handbook pages use your name. The code names do not change.</td></tr>
+        <tr><td><b>I31</b></td><td>The handbook page <q>Environments and Release</q> says that the repository holds no variables. The workflows read two: <code>FTL_READS</code> and <code>RESULTS_SYNC</code>.</td><td>Phase 5, step 6: I correct the page.</td></tr>
+        <tr><td><b>I32</b></td><td>The hash of an SPWS tournament in the CERT run contains the ID of each row. If the API gives a different ID than the page (A8), the two readers give different hashes.</td><td>One configuration serves the ingest and the promote. A disagreement stops <code>promote</code> and writes nothing. The API test gives the fact.</td></tr>
+        <tr><td><b>I34</b></td><td>The function <code>_clean_name</code> in <code>ftl.py</code> does not remove the age marker after a surname of two words. I read the code. I did not run it.</td><td>Phase 5, step 2: a test first. If the test fails, <code>_clean_name</code> uses the one owner of the marker rule.</td></tr>
+        <tr><td><b>I36</b></td><td>For an SPWS tournament of two days, the old reader takes the last day. The API gives one date.</td><td>Assumption A5 in the API test.</td></tr>
+        <tr><td><b>I37</b></td><td>Their document says that a subscription can hide team entries. Then the skipped group is different, and so is the hash of the Tournament Events List.</td><td>A19 in the API test. If it is true, each open SPWS event shows one change at the start of use.</td></tr>
+        <tr><td><b>I38</b></td><td>The API cannot give three functions: the check of a results page, the date on one results page, and the bout pages.</td><td>Question Q9.</td></tr>
+        <tr><td><b>I39</b></td><td>A run that reads fewer finished SPWS tournaments removes the other SPWS tournaments from CERT. <code>promote</code> then removes them from PROD. The operator runbook says this. I did not verify if the gate stops it.</td><td>I verify it in phase 4. Section 15, V4.</td></tr>
+        <tr><td><b>I40</b></td><td><code>audit_results.py</code> uses the older function <code>parse_ftl_json</code>, which has issue I34.</td><td>Phase 5, step 3: a test first, then the one owner of the rules.</td></tr>
+        <tr><td><b>I41</b></td><td>Two tools are for season 2025-2026: <code>recreate_active_season_2025_2026.py</code>, and the command of <code>scrape_ftl_event_urls.py</code>. That season is closed.</td><td>They move with tests from saved data. No run reads a closed season. I remove nothing.</td></tr>
+        <tr><td><b>I44</b></td><td>Their document permits the request <q>Get Tournament by ID</q> only for a past date in our date range. Your decision F7 assumes no limit.</td><td>A14 and A17 in the API test.</td></tr>
+        <tr><td><b>I45</b></td><td>The handbook page <q>Local Development</q> names only the old reader for a run on LOCAL.</td><td>Phase 5, step 6.</td></tr>
+        <tr><td><b>I47</b></td><td>The ledger has one count for each day. Q5 A needs one count for each reader.</td><td>Phase 5, step 4: the migration adds the count of the FTL_API reader. The functions of the old reader keep their behaviour.</td></tr>
+        <tr><td><b>I50</b></td><td>Each step that opens a reader holds the access token of Supabase. That token can run each SQL statement on CERT and on PROD.</td><td>Section 15, V2. You decide if a later plan gives that read a smaller right.</td></tr>
+      </tbody>
+    </table></div>
+
+    <h3>Found in rev 6 on 28 Nov, and fixed in rev 7</h3>
+    <div class="tablewrap"><table>
+      <thead><tr><th>No.</th><th>Issue</th><th>Fix</th></tr></thead>
+      <tbody>
+        <tr><td><b>I35</b></td><td>Eleven more places call the old reader out of the seven. Rev 6 recommended no change for them.</td><td>Q6 B: section 08 has each place.</td></tr>
+        <tr><td><b>I42</b></td><td>Rev 6 made the reader wait before a second request for results.</td><td>Q2 B: section 06. No wait.</td></tr>
+        <tr><td><b>I43</b></td><td>Rev 6 put the script of the API test out of the repository. That was a wrong read of R11.</td><td>Section 10.</td></tr>
+        <tr><td><b>I46</b></td><td>The value <code>old</code> had no meaning.</td><td>Section 07, question Q8.</td></tr>
+        <tr><td><b>I48</b></td><td>Rev 6 counted six workflows and seven steps. Eight workflows and nine steps have the sign-in of the old reader.</td><td>Section 08.</td></tr>
+        <tr><td><b>I49</b></td><td>Rev 6 did not say how a run on LOCAL or for PROD reads the row on CERT.</td><td>Section 07.</td></tr>
+      </tbody>
+    </table></div>
+    <p>Issues I1, I6 to I12, I14, I15, I18, I20 to I30 and I33 of the earlier revisions stay fixed. Rev 5 and rev 6 have their text.</p>
+  </section>
+
+  <section id="docs">
+    <p class="kicker">13 · The documents</p>
+    <h2>ADR-121 as a draft, and the documentation gate</h2>
+    <div class="note">
+      <p class="lede">ADR-121 · draft · it waits for the API test and for your sign-off</p>
+      <p><b>Title.</b> FencingTimeLive has two readers behind one reader contract.</p>
+      <ul>
+        <li><b>Decision 1.</b> Each caller reads FencingTimeLive only through the four operations of the reader contract. Each operation gives the internal schema.</li>
+        <li><b>Decision 2.</b> The FTL_API reader converts the data of the Final Results API. No file out of <code>python/scrapers/</code> knows that API.</li>
+        <li><b>Decision 3.</b> The <code>ftl_source</code> configuration names the reader in use. It is one row in the database of CERT. A run of each environment reads that row.</li>
+        <li><b>Decision 4.</b> The Event database table and the URL of the SPWS event decide when the system reads: your command, the evening run, the morning check.</li>
+        <li><b>Decision 5.</b> The black box obeys the 15-minute rule for the Tournament Events List, and the daily cap. It stores master data, and never a fencer or a result.</li>
+        <li><b>Decision 6.</b> Three functions are page-only. With <code>final_results_api</code> they send nothing (Q9).</li>
+      </ul>
+      <p><b>It amends</b> ADR-120 (the daily cap of the API, the hours, the 15-minute rule), ADR-119 §4 (the hours of the results sync), ADR-050 (the reader contract) and ADR-029 (the two tools of Admin).</p>
+    </div>
+<pre class="trace">☐ Documentation coherence gate complete (phase 5, step 6)
+Impact: architecture, operations, configuration, reference, domain
+Canonical docs affected:
+  doc/handbook/subsystems/ingestion.html
+  doc/handbook/reference/organizers-and-engines.html
+  doc/handbook/reference/workflow-catalog.html          (I4, the new workflow)
+  doc/handbook/reference/codebase-map.html
+  doc/handbook/reference/security-posture.html          (the two new tables)
+  doc/handbook/operations/operator-runbooks.html
+  doc/handbook/operations/local-development.html        (I45)
+  doc/handbook/operations/environments-and-release.html (I31)
+  doc/handbook/domain/glossary.html                     (I16, I17)
+ADR impact: new (ADR-121); amend ADR-120, ADR-119, ADR-050, ADR-029
+Operational impact: operator runbook "Change the reader of FencingTimeLive";
+  workflow catalog (eight workflows, the new workflow, the hours of the results sync);
+  environment reference (FTL_API_KEY, FTL_API_BASE, the ftl_source configuration; no values)
+Code graph: scripts/refresh-graph.sh, then graphify explain "configured_source"
+Search index: python3 tools/docs-search/ingest.py, then one search for the new paragraph
+Source-map / last-verified updated: yes
+Validation: python scripts/check_docs.py --changed-from origin/main [to run]
+Superseded prose archived rather than appended: not applicable</pre>
+    <p>Appendix C of the specification gets an entry for ADR-121. The traceability matrix gets the requirement and the test groups. The project skill <code>ftl-scrape</code> gets the reader contract and the rule of the row on CERT.</p>
+  </section>
+
+  <section id="limits">
+    <p class="kicker">14 · Limits and sources</p>
+    <h2>What the plan does not do, and what I did not verify</h2>
+    <h3>Not in this plan</h3>
+    <ul>
+      <li>Team entries (R10).</li>
+      <li>A removal of the old reader, of a tool, or of a timer.</li>
+      <li>A change of <code>FTL_READS</code>. It stays <code>off</code>.</li>
+      <li>A change in Admin, in the frontend or in the Telegram bot.</li>
+      <li>A second ingest of a closed season.</li>
+      <li>A letter to Fencing Time.</li>
+    </ul>
+    <h3>Not verified</h3>
+    <ul>
+      <li>All behaviour of the Final Results API. I sent no request. Section 10 gives each assumption.</li>
+      <li>Issue I13: <code>ingest</code> for an SPWS event that is COMPLETED.</li>
+      <li>Issue I34. I read the code of <code>_clean_name</code>. I did not run it.</li>
+      <li>Issue I39: the gate and a run that reads fewer SPWS tournaments.</li>
+      <li>The eleven other places. I read each call and the code near it. I did not read each file to its end.</li>
+      <li>The request limit of the Management API of Supabase.</li>
+      <li>The ingest from XML files for the season of today (section 15, W5).</li>
+    </ul>
+    <h3>Sources</h3>
+    <ul>
+      <li>The document of Fencing Time: "Fencing Time Live Final Results API", 12 May 2026. It stays out of the repository.</li>
+      <li>The internal schema: <code>python/pipeline/ir.py</code>, ADR-050.</li>
+      <li>The eighteen places: the code graph (<code>graphify affected "get_authed_ftl_client"</code>), then each file.</li>
+      <li>The rules of a row: <code>python/scrapers/ftl.py</code> (<code>parse_json</code>, <code>_parse_place</code>), ADR-066, ADR-080.</li>
+      <li>The hashes: <code>python/pipeline/promotion/run_record.py</code>, ADR-108 §4.</li>
+      <li>The timers: <code>results-sync.yml</code>, <code>event-close.yml</code>, <code>source-regression.yml</code>, <code>promotion/results_sync.py</code>, <code>promotion/close.py</code>, ADR-119 §4, ADR-120 §3.</li>
+      <li>The store on CERT: <code>python/scrapers/ftl_ledger.py</code>, <code>python/supabase_token.py</code>, <code>python/tools/_backends.py</code>, the migration of 4 Nov 2026, ADR-120 §1.</li>
+      <li>LOCAL: the handbook pages <q>Local Development</q> and <q>Security Posture</q>, the test FTL.SEED.01.</li>
+      <li>The buttons of Admin: <code>EventManager.svelte</code>, the Edge Function <code>dispatch-workflow</code>.</li>
+      <li>Your messages of 27 Nov and 28 Nov 2026.</li>
+    </ul>
+  </section>
+
+  <section id="review">
+    <p class="kicker">15 · Critical self-review</p>
+    <h2>The weaknesses, what they cost, the bottlenecks and the vulnerabilities</h2>
+    <blockquote>End the plan with a critical self review. what are the main weaknesses of the aproach and what will they cost us. DO you see obvious bottlenecks, or othe vulnerabilities</blockquote>
+
+    <h3>The main weaknesses, and what each costs</h3>
+    <div class="tablewrap"><table>
+      <thead><tr><th>No.</th><th>Weakness</th><th>What it costs</th><th>What decreases the cost</th></tr></thead>
+      <tbody>
+        <tr><td><b>W1</b></td><td><b>I verified no fact about the API.</b> Seven revisions use one document of nine pages. No request went out.</td><td>If A1 or A7 is false, the conversion changes. Then you read and sign one more revision.</td><td>The API test comes before the reader. It costs 20 requests at most.</td></tr>
+        <tr><td><b>W2</b></td><td><b>The pool-only rule has no solution.</b> The old reader sees a tableau round on the page. The API gives no rounds.</td><td>If the API gives no sign, a pool-only SPWS tournament gets points for the ranklist, or a person decides each case by hand. The first is a wrong ranklist. The second is against your rule of a fully automatic system.</td><td>A12 in the API test. If the API gives no sign, you decide: one more field from Fencing Time, or a rule of yours.</td></tr>
+        <tr><td><b>W3</b></td><td><b>A large part of the work moves a reader that reads nothing today.</b> Eighteen places in fourteen files move. The old reader is off, and FencingTimeLive refused the account two times.</td><td>Steps 1 to 3 are approximately half of the implementation. They carry the largest risk of a regression. Their tests use saved pages only, because <code>FTL_READS</code> permits no read of a real page.</td><td>The code moves with no change of its logic, and the tests come first. The gain is your order: one door, and no reader call out of the black box.</td></tr>
+        <tr><td><b>W4</b></td><td><b>The FTL_API reader makes rows in the form of a page.</b> It converts the API data to that form. Then <code>ftl.parse_json</code> converts the rows again.</td><td>A maintainer must know the page form to read <code>ftl_api.py</code>. The page form stays as an internal form, also if the old reader goes one day.</td><td>The alternative writes each rule two times. I think that is worse. A test for each field keeps the two readers equal.</td></tr>
+        <tr><td><b>W5</b></td><td><b>There is no second source in practice.</b> If the API stops, the other reader is the old reader, and FencingTimeLive blocks it.</td><td>No automatic results from FencingTimeLive until the API is back. The ingest from XML files exists in the code (ADR-067). I did not verify it for the season of today.</td><td>None in this plan. The configuration makes the return to the old reader possible, not useful.</td></tr>
+        <tr><td><b>W6</b></td><td><b>The evening read has one fixed hour in UTC.</b> 20:13 UTC is 21:13 or 22:13 in Warsaw. That is not "just before midnight".</td><td>A final that ends after the read comes with the morning check, or with your command. COMPLETED can then come one day later. An SPWS event west of Poland has the same effect each day.</td><td>Your <code>ingest</code> at each time. Q3 B moves the read one hour later.</td></tr>
+        <tr><td><b>W7</b></td><td><b>The stored Tournament Events List can be 15 minutes old.</b></td><td>An <code>ingest</code> that comes some minutes after a read does not see an SPWS tournament that became finished in between. You send <code>ingest</code> again.</td><td>The log of the run gives the age of the stored Tournament Events List.</td></tr>
+        <tr><td><b>W8</b></td><td><b>The unit tests use saved responses.</b> No unit test sends a request.</td><td>If Fencing Time changes a field, the tests stay green and the evening run fails. We learn it from one failed run.</td><td>The workflow of the API test stays. You can start it again at each time.</td></tr>
+        <tr><td><b>W9</b></td><td><b>With the API, three functions stop</b> (Q9).</td><td>No program checks that a made results URL opens. The tool for team matches does not work. The EVF repair finds no date for an SPWS event with no URL.</td><td>You validate each made URL by hand (F3). The value <code>web_scrape</code> gives the functions back, if <code>FTL_READS</code> permits.</td></tr>
+        <tr><td><b>W10</b></td><td><b>The plan is long, and it is its seventh revision in two days.</b> This page has more than 100 000 characters.</td><td>Your time for each read. A wrong sentence can stay hidden in a long page.</td><td>The build refuses a forbidden term and a long sentence. It cannot find a wrong fact. The revision after the API test keeps only the validated design.</td></tr>
+      </tbody>
+    </table></div>
+
+    <h3>The bottlenecks</h3>
+    <div class="tablewrap"><table>
+      <thead><tr><th>No.</th><th>Bottleneck</th><th>Its effect</th></tr></thead>
+      <tbody>
+        <tr><td><b>B1</b></td><td><b>The key.</b></td><td>No fact about the API is possible before you make the key. Each day with no key is a day with no results from FencingTimeLive, because <code>FTL_READS</code> is off.</td></tr>
+        <tr><td><b>B2</b></td><td><b>CERT and the Management API of Supabase.</b></td><td>Each run of each environment asks CERT for the configuration, the ledger and the stored Tournament Events List. If CERT, that API or the access token fails, no reader opens. That includes a run for PROD and a run on LOCAL. The old reader has this dependency since 4 Nov. This plan adds two more reads on the same path.</td></tr>
+        <tr><td><b>B3</b></td><td><b>The requests go one after the other.</b></td><td>The reader keeps 1 second between two requests, as the old reader does. An SPWS event with 25 SPWS tournaments needs approximately one minute for <code>ingest</code> and one minute for <code>promote</code>. That is not a problem at our size.</td></tr>
+        <tr><td><b>B4</b></td><td><b>The quota of Fencing Time has no number.</b></td><td>Our daily cap is 1200. If their number is lower, their limit stops a run before ours does. A15 looks for the number in the response headers.</td></tr>
+        <tr><td><b>B5</b></td><td><b>The administrator.</b></td><td>By your rule R17, you enter the URL, and you start each read out of the timers. You also validate each made results URL by hand (F3). For an SPWS event in which you fence, nothing reads before you have time. This is your decision. I name it because it sets the speed of the results more than each technical limit does.</td></tr>
+      </tbody>
+    </table></div>
+
+    <h3>The vulnerabilities</h3>
+    <div class="tablewrap"><table>
+      <thead><tr><th>No.</th><th>Vulnerability</th><th>What can occur</th><th>The protection, and what is open</th></tr></thead>
+      <tbody>
+        <tr><td><b>V1</b></td><td><b>The key is in nine workflow steps of a public repository.</b></td><td>GitHub hides a secret in a log only if the exact text is there. An error message that prints a request can show the key. A later workflow change can give a secret to code from a pull request.</td><td>The reader puts the key in a header only, never in a URL. It never writes a header to a log. A test proves that no error text has the key or the base URL. None of the eight workflows starts from a pull request today.</td></tr>
+        <tr><td><b>V2</b></td><td><b>The access token of Supabase.</b></td><td>That token can run each SQL statement on CERT and on PROD. Each step that opens a reader holds it, for one small read.</td><td>The plan adds no new holder, but it uses the token more. A smaller right for that read is possible. It is not in this plan (issue I50).</td></tr>
+        <tr><td><b>V3</b></td><td><b>One row changes the reader for each environment.</b></td><td>One statement on CERT changes it, with no release and no approval. A wrong value stops each read, because the old reader is off.</td><td>The function accepts only the two values and records the time. Each run names its reader at the end of its log. Thus a wrong value shows in the first run.</td></tr>
+        <tr><td><b>V4</b></td><td><b>The system trusts one response.</b></td><td>The Tournament Events List can come short: a fault at Fencing Time, a hidden entry, or <code>finished</code> set back for a correction. The evening run then ingests and promotes with no person. The SPWS tournaments that the response lacks leave CERT and PROD until the next read.</td><td>This behaviour exists for the old reader too (ADR-119 §3). I did not verify if the gate stops it (issue I39). I verify it in phase 4. If the gate does not stop it, you decide on a guard. A guard is a rule for each source, thus it is a plan of its own.</td></tr>
+        <tr><td><b>V5</b></td><td><b>Personal data in a public repository.</b></td><td>The API gives names and licence numbers. One careless print in a workflow, or one real saved response in a test, publishes personal data.</td><td>Each name in a saved response is an invented name. The tool of the API test prints forms and counts only, and a test checks its output.</td></tr>
+        <tr><td><b>V6</b></td><td><b>One company, and one person there.</b></td><td>One person made the offer by mail. The document names one approved use: national rankings. It gives no service level. The price is US$25 each month. If the terms change, W5 applies.</td><td>None in this plan.</td></tr>
+        <tr><td><b>V7</b></td><td><b>A user of Admin can spend the daily cap.</b></td><td>Each push of a button starts a read. Many pushes fill the daily cap, and then the evening run reads nothing.</td><td>A button of Admin needs a sign-in with a second factor. The daily cap protects the quota of Fencing Time, not our evening run.</td></tr>
+      </tbody>
+    </table></div>
+
+    <h3>My conclusion</h3>
+    <ul>
+      <li><b>The design is correct for your orders.</b> The black box copies the internal schema, and the row on CERT copies the ledger. The two exist and work today.</li>
+      <li><b>The two largest risks are about data, not about code:</b> W2 and V4. The API test and one check of the gate give those two facts. I write no reader before them.</li>
+      <li><b>One thing I would do in a different sequence.</b> I would move the eleven other places after the start of use. You decided Q6 B, and the plan obeys it. Its cost is W3.</li>
+      <li><b>The first bottleneck is the key (B1).</b> All the other work waits for it.</li>
+    </ul>
+  </section>
+
+  <p class="foot">plan · ftl-results-api-reader · rev 7 · 28 Nov 2026 · no code, no request to Fencing Time</p>
+</div>

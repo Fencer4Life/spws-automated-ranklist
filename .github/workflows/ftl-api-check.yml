@@ -1,0 +1,95 @@
+name: FTL API check
+
+# The API test of Fencing Time's Final Results API (plan rev 7, section 10).
+# A person starts it. It has no timer. One run sends at most 20 requests with the
+# key from the repository secrets, compares each response with the stored CERT
+# runs, and prints a report with no fencer name, no key and no base URL. It writes
+# no database: CERT is read in a read-only transaction
+# (python/tools/ftl_api_check.py, FTLCHK.01-14).
+
+run-name: FTL API check · ${{ inputs.full }} · ${{ inputs.one }} · ${{ inputs.shared }} · ${{ inputs.list }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      full:
+        description: 'SPWS event of SPWS with a stored CERT run (the full check, 9 requests)'
+        required: true
+        default: 'PPW1-2026-2027'
+      one:
+        description: 'SPWS event of PZSz with a stored CERT run (one listing, 3 requests)'
+        required: true
+        default: 'PPS1f-2026-2027'
+      shared:
+        description: 'SPWS event with a shared place in its stored CERT run (3 requests)'
+        required: true
+        default: 'MSW-2026-2027'
+      list:
+        description: 'The oldest SPWS event with a FencingTimeLive URL (the list only, 1 request)'
+        required: true
+        default: 'PEW1e-2023-2024'
+
+# ADR-083: least-privilege GITHUB_TOKEN. The job reads the repository only.
+permissions:
+  contents: read
+
+concurrency:
+  group: ftl-api-check
+  cancel-in-progress: false
+
+jobs:
+  check:
+    name: API test
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+
+      # Inputs reach the scripts only through env, never as an expression in a
+      # script (test_workflow_shell_safety.py WFINJ.01).
+      - name: Validate inputs
+        env:
+          FULL: ${{ inputs.full }}
+          ONE: ${{ inputs.one }}
+          SHARED: ${{ inputs.shared }}
+          LIST: ${{ inputs.list }}
+        run: |
+          for EVENT_CODE in "$FULL" "$ONE" "$SHARED" "$LIST"; do
+            if ! [[ "$EVENT_CODE" =~ ^[A-Za-z0-9_-]+$ ]]; then
+              echo "::error::each event code must match [A-Za-z0-9_-]+, got: $EVENT_CODE"
+              exit 1
+            fi
+          done
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: pip install httpx pyyaml rapidfuzz beautifulsoup4
+
+      - name: Run the API test
+        env:
+          FTL_API_KEY: ${{ secrets.FTL_API_KEY }}
+          FTL_API_BASE: ${{ secrets.FTL_API_BASE }}
+          # CERT is read through the Management API, read only.
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          FULL: ${{ inputs.full }}
+          ONE: ${{ inputs.one }}
+          SHARED: ${{ inputs.shared }}
+          LIST: ${{ inputs.list }}
+        run: |
+          python -m python.tools.ftl_api_check \
+            --full "$FULL" --one "$ONE" --shared "$SHARED" --list "$LIST"
+
+      - name: Notify Telegram
+        if: always()
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          STATUS: ${{ job.status }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          "$GITHUB_WORKSPACE/scripts/telegram-send.sh" --html "<b>FTL API check</b>
+          <i>Status: ${STATUS}</i>
+          The report is in the log of the run: ${RUN_URL}"
