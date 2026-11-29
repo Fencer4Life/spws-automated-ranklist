@@ -296,6 +296,9 @@ class TelegramNotifier:
             parts.append(f"{extras['pending_aliases']} ❌ aliases pending")
         if "changes" in extras:
             parts.append(f"{extras['changes']} changes")
+        # I135 (ADR-111): skipped PZSz rows whose name is a fencer of ours.
+        if extras.get("rows_to_check"):
+            parts.append(f"⚠ {extras['rows_to_check']} PZSz rows to check")
         if "reason" in extras:
             parts.append(f"reason: {extras['reason']}")
         caption = " · ".join(parts) + "\n<i>Save to Obsidian vault if needed.</i>"

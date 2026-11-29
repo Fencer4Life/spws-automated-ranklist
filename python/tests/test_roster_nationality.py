@@ -319,7 +319,29 @@ def test_rnat_16_the_seed_export_writes_admin_season_rows_only() -> None:
     assert export_seed.ADMIN_NATIONALITY_SQL.count("enum_source = 'ADMIN'") == 1
 
 
+# The administrator's season nationalities of 22 Nov 2026 on PROD: the two of the
+# migration 20261122000002 (#140), and six registration edits for PEW5efs-2026-2027
+# (FR-170, fn_update_registration_as_admin). I138: the test checks each decision by
+# its content, so a later decision of an administrator does not break it.
+DECISIONS_OF_22_NOV = (
+    (140, "SPWS-2024-2025", "POL"),
+    (140, "SPWS-2025-2026", "POL"),
+    (76, "SPWS-2026-2027", "GER"),
+    (87, "SPWS-2026-2027", "POL"),
+    (103, "SPWS-2026-2027", "POL"),
+    (151, "SPWS-2026-2027", "POL"),
+    (216, "SPWS-2026-2027", "POL"),
+    (282, "SPWS-2026-2027", "POL"),
+)
+
+
 def test_rnat_16_the_current_seed_carries_the_decisions_of_22_nov() -> None:
     text = (REPO / "supabase/seed_prod_latest.sql").read_text(encoding="utf-8")
     assert '"txt_nationality": "PL"' not in text
-    assert text.count("'ADMIN')") == 2
+    missing = [
+        (fencer, season, country)
+        for fencer, season, country in DECISIONS_OF_22_NOV
+        if f"({fencer}, (SELECT id_season FROM tbl_season WHERE txt_code = '{season}'), "
+        f"'{country}', 'ADMIN')" not in text
+    ]
+    assert missing == []

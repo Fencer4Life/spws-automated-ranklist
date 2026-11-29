@@ -1,6 +1,6 @@
 # ADR-111: PZSz Results Are Admitted Only on Surname, First Name and Birth Year; Ingest for CERT, Promote for PROD, for Every Organizer
 
-**Status:** Accepted (decided by the user in chat on 2026-10-06: the admission rule, the copy of the EVF admission, Q1 "ingest for CERT, promote for PROD — the same thing", Q2 A, Q3 A, Q4 A). Implemented and rehearsed on LOCAL on 2026-10-06 (`doc/plans/pzsz-results-plugin-2026-10-06.html` §5a), and released to CERT and PROD the same day (main `ed1df094`). The first CERT ingest, of `PPS1s-2026-2027`, met pzszerm.pl's JavaScript check and wrote nothing; under D1 A it is sent again later. Amended 2026-10-07 by [ADR-112](112-pzsz-start-lists-are-stored-inputs.md): the start list is a stored input. The CERT ingest reads the newest stored version on a gated day, and promote reads the lists CERT used from CERT by their hashes and never contacts pzszerm.pl (§6). D1's "send it again later" applies only while no list of the event has ever been stored. Amended 2026-10-17 by [ADR-113](113-ingest-and-promote-carry-every-organizer.md): EVF and FIE are on the route (§6), and the daily close covers PZSz, EVF and FIE events. Amended 2026-10-25 (K1 A, signed off in chat): a user-confirmed alias counts when no fencer of ours carries the name, with the start list's birth year read under our canonical name; see the amendment at the end.
+**Status:** Accepted (decided by the user in chat on 2026-10-06: the admission rule, the copy of the EVF admission, Q1 "ingest for CERT, promote for PROD — the same thing", Q2 A, Q3 A, Q4 A). Implemented and rehearsed on LOCAL on 2026-10-06 (`doc/plans/pzsz-results-plugin-2026-10-06.html` §5a), and released to CERT and PROD the same day (main `ed1df094`). The first CERT ingest, of `PPS1s-2026-2027`, met pzszerm.pl's JavaScript check and wrote nothing; under D1 A it is sent again later. Amended 2026-10-07 by [ADR-112](112-pzsz-start-lists-are-stored-inputs.md): the start list is a stored input. The CERT ingest reads the newest stored version on a gated day, and promote reads the lists CERT used from CERT by their hashes and never contacts pzszerm.pl (§6). D1's "send it again later" applies only while no list of the event has ever been stored. Amended 2026-10-17 by [ADR-113](113-ingest-and-promote-carry-every-organizer.md): EVF and FIE are on the route (§6), and the daily close covers PZSz, EVF and FIE events. Amended 2026-10-25 (K1 A, signed off in chat): a user-confirmed alias counts when no fencer of ours carries the name, with the start list's birth year read under our canonical name; see the amendment at the end. Amended 2026-11-29 (I135, I136, signed off in chat as Q1–Q4 A). The rule reads the start list under each name of our fencer. The report shows each skipped row that names a fencer of ours. See the last amendment.
 **Date:** 2026-10-06
 **Amends:** [ADR-100](100-pzsz-senior-result-ingestion.md) (the matching rule for a PZSz bracket, the review queue no longer written, the source of the birth year), [ADR-108](108-promote-replays-verified-cert-ingestion.md) (promote replays a PZSz run too; one route to PROD for every organizer)
 **Relates to:** [ADR-106](106-international-intake-by-identity-nationality-per-season.md) (the EVF admission that is copied, left unchanged), [ADR-105](105-international-results-keep-source-bracket.md) (the whole field's N and the original place), [ADR-110](110-ranking-entry-by-roster.md) (the fencer table is the ranking entry), [ADR-087](087-pzsz-senior-calendar-source.md) (the PZSz calendar and `id_pzsz_event`), [ADR-103](103-spws-place-medal-engine-per-type.md) and [ADR-104](104-spws-evf-joined-engine-replaces-place-medal.md) (PPS and MPS stay on EVF classic, unchanged), [ADR-025](025-event-centric-ingestion-telegram.md) (the `ingest` and `promote` commands, unchanged)
@@ -145,3 +145,49 @@ In PPS1e-2026-2027 (men's épée, Szczecin) FencingTimeLive printed `KORONA-TRZE
 **Effect.** PPS1e-2026-2027 men's épée stores one more row: place 37, our #139, born 1976. Both events were re-ingested on LOCAL under the rule: PPS1e gains only this row, and PPS1f is unchanged (2 rows).
 
 **Tests.** pytest PZSZ.ADM.09–11 (`python/tests/test_pzsz_admission.py`): stored through a confirmed alias; a revoked alias, a wrong year under our name, our name missing from the start list and an alias shared by two fencers are skipped; a canonical namesake is not overridden; our name printed by another FTL row is skipped; two rows resolving to one fencer are both skipped.
+
+## Amendment (2026-11-29) — the start list is read under each name of our fencer, and the report shows the rows to check (I135, I136)
+
+**What happened.** In PPS2e-2026-2027 (Warsaw, 21–22 November), FencingTimeLive printed the double surname of our fencer #295 at women's épée place 61 of 91. That name is her user-confirmed alias.
+
+All 11 stored versions of the women's start list print the same alias, with 1992, our birth year of #295. No version prints our canonical name. K1 reads the start list only under our canonical name. Thus the rule skipped the row as "confirmed alias of #295, whose own name is not on the start list".
+
+**The same gap at PPS1e.** The newest PPS1e-2026-2027 women's start list (76 starters) prints her under the same alias. PROD has no PPS1e women's épée tournament. Of the 43 fencers with a confirmed alias, only #295 is on a start list of 2026/27 under an alias.
+
+**The report.** At PPS2e men's épée place 67, the row name is the canonical name of our #232. The start list does not have that name. The column "Ours" of the report showed nothing for this row. The head of the report said "No automation gaps detected — nothing needs admin attention".
+
+The user signed off Q1–Q4 A on 29 November 2026 (`doc/plans/pzsz-admission-every-name-and-rows-to-check-2026-11-29.html`).
+
+**Rule (I136, Q1 A).** The names of a fencer of ours are the canonical surname and first name, and each user-confirmed, unrevoked alias. A plain matcher alias is not a name.
+
+The rule finds the candidates of a row as before. These are the fencers who carry the row name canonically. If there is none, the candidate is the one fencer whose confirmed alias is the row name (K1). Then the rule does these steps:
+
+1. The rule reads the start list under the row name first, as §2 does.
+2. If the row name is on the start list, that entry decides the row. The rule reads no other name. Thus §2's protection against a junior namesake holds.
+3. If the row name is not on the start list, the rule counts the candidates.
+4. If there is exactly one candidate, the rule reads the start list under the other names of that fencer.
+5. If two names are on the start list, the rule skips the row.
+6. If another FTL row of the listing prints the name of the entry, the rule skips the row.
+7. If the entry's name is twice on the start list, the rule skips the row.
+8. If the year of the entry equals ours exactly, the rule keeps the row.
+9. If the year is different, the rule skips the row and reports a namesake.
+
+K1's guard stays. The rule skips an alias row when another FTL row prints our canonical name.
+
+**Cases.** For a row with a second given name, the rule reads our canonical name. For a row with our canonical name, it reads the confirmed alias. For an alias row, it reads the row name first. The K1 case gives the same result as before. In that case, FencingTimeLive prints the alias, and the start list prints our canonical name.
+
+**Rows to check (I135, Q2 A).** Each skipped row with a candidate fencer names that fencer in `namesakes`, with our birth year. This includes a row that is not on the start list or is twice on it. It also includes two fencers of ours who match, and each skip through a confirmed alias. The two rows of the rule of once per listing are rows to check too. The column "Ours" of the report shows these fencers.
+
+The head of the report, *Detected automation gaps*, gets one item. The item gives the number of PZSz rows to check. Then it gives each row with its listing, place, reason and fencers. The Telegram caption of the report gives the number when the number is more than 0.
+
+**Unchanged.** The rule creates no fencer, writes no alias, changes no birth year and queues no review. The rule keeps a fencer at most once in each listing. The rule compares an estimated year of ours exactly. PZSZ.ADM.01–11 pass with no edit.
+
+**Effect (Q3 A).** After the release, PPS2e-2026-2027 and PPS1e-2026-2027 get a new ingest. LOCAL is first. CERT and PROD follow, with the user's word for each event.
+
+**Tests.** The pytest tests are PZSZ.ADM.12–16 in `python/tests/test_pzsz_admission.py`:
+
+- PZSZ.ADM.12: the rule keeps an alias row under its own name, and the row name decides first.
+- PZSZ.ADM.13: the rule keeps a row with our canonical name under our confirmed alias. It keeps a row with a second given name under our canonical name. With two candidates, the rule reads no other name.
+- PZSZ.ADM.14: the rule skips another year, an entry that another FTL row prints, a name twice on the start list and two names on it.
+- PZSZ.ADM.15: each skipped row names its candidates, and the column "Ours" shows them.
+- PZSZ.ADM.16: the head of the report gives the rows to check. The staging step counts them, and the caption gives the number.

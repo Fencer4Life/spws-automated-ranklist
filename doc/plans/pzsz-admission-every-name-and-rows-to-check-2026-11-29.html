@@ -1,0 +1,378 @@
+<meta charset="utf-8">
+<title>PZSz admission: every name of our fencer, and the rows to check (rev 6)</title>
+<style>
+  :root{
+    --bg:#e8ecf3; --surface:#ffffff; --surface-2:#dce2ec;
+    --ink:#0f1319; --muted:#414b59; --faint:#6b7482;
+    --line:#c9d1dc; --line-strong:#b3bdcc;
+    --accent:#12467e; --accent-ink:#0d3763; --accent-soft:#dbe7f5;
+    --danger:#9e2418; --danger-soft:#f7ddd9;
+    --good:#0f5f37; --good-soft:#d8eede;
+    --warn:#7a4d02; --warn-soft:#f4e6c8;
+    --serif:"Iowan Old Style","Charter","Palatino Linotype",Palatino,Georgia,serif;
+    --sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,"Cascadia Code",Consolas,monospace;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --bg:#12151b; --surface:#1b2029; --surface-2:#232935;
+      --ink:#f1f4f8; --muted:#aeb8c6; --faint:#7c8797;
+      --line:#2c333f; --line-strong:#3c4552;
+      --accent:#8cbdec; --accent-ink:#a9d0f5; --accent-soft:#1a2a3c;
+      --danger:#f59a90; --danger-soft:#331d1a;
+      --good:#6cdc98; --good-soft:#15271b;
+      --warn:#e6bd6f; --warn-soft:#282011;
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#12151b; --surface:#1b2029; --surface-2:#232935;
+    --ink:#f1f4f8; --muted:#aeb8c6; --faint:#7c8797;
+    --line:#2c333f; --line-strong:#3c4552;
+    --accent:#8cbdec; --accent-ink:#a9d0f5; --accent-soft:#1a2a3c;
+    --danger:#f59a90; --danger-soft:#331d1a;
+    --good:#6cdc98; --good-soft:#15271b;
+    --warn:#e6bd6f; --warn-soft:#282011;
+  }
+  :root[data-theme="light"]{
+    --bg:#e8ecf3; --surface:#ffffff; --surface-2:#dce2ec;
+    --ink:#0f1319; --muted:#414b59; --faint:#6b7482;
+    --line:#c9d1dc; --line-strong:#b3bdcc;
+    --accent:#12467e; --accent-ink:#0d3763; --accent-soft:#dbe7f5;
+    --danger:#9e2418; --danger-soft:#f7ddd9;
+    --good:#0f5f37; --good-soft:#d8eede;
+    --warn:#7a4d02; --warn-soft:#f4e6c8;
+  }
+
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:20px;line-height:1.62;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:56rem;margin:0 auto;padding:60px 30px 110px}
+  code,.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+  code{background:var(--surface-2);color:var(--ink);padding:.1em .4em;border-radius:5px;font-size:.82em;font-weight:600;border:1px solid var(--line)}
+  a{color:var(--accent)}
+  a:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:2px}
+
+  .eyebrow{font-family:var(--mono);font-size:14px;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);margin:0 0 16px;font-weight:700}
+  h1{font-family:var(--serif);font-weight:700;font-size:clamp(38px,6vw,56px);line-height:1.06;letter-spacing:-.015em;margin:0 0 20px;text-wrap:balance;max-width:19ch;color:var(--ink)}
+  .dek{font-size:23px;line-height:1.5;color:var(--muted);margin:0 0 28px;max-width:56ch}
+  .dek b{color:var(--ink);font-weight:700}
+  .meta{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 8px}
+  .pill{display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);font-size:14px;letter-spacing:.02em;font-weight:600;padding:7px 13px;border-radius:7px;border:1px solid var(--line-strong);background:var(--surface);color:var(--muted)}
+  .pill .dot{width:8px;height:8px;border-radius:50%;background:var(--accent)}
+  .pill.warn .dot{background:var(--warn)}
+  .pill.danger .dot{background:var(--danger)}
+
+  .rule{height:2px;background:var(--line);border:0;margin:48px 0}
+  section{margin-top:52px}
+  .kicker{font-family:var(--mono);font-size:14px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:700;margin:0 0 10px}
+  h2{font-family:var(--serif);font-weight:700;font-size:33px;line-height:1.14;letter-spacing:-.012em;margin:0 0 18px;text-wrap:balance;color:var(--ink)}
+  h3{font-size:20px;font-weight:800;margin:26px 0 10px;letter-spacing:.005em;color:var(--ink)}
+  p{margin:0 0 16px;max-width:64ch}
+  ul,ol{margin:0 0 16px;padding-left:1.4em;max-width:64ch}
+  li{margin:9px 0}
+  li::marker{color:var(--accent)}
+  strong{font-weight:700;color:var(--ink)}
+  em{font-style:italic;color:var(--ink)}
+
+  .note{border:1px solid var(--line);border-left-width:5px;border-radius:10px;background:var(--surface);padding:18px 22px;margin:20px 0;max-width:none}
+  .note>:last-child{margin-bottom:0}
+  .note .lede{font-weight:800;font-size:19px;margin:0 0 8px;display:flex;align-items:center;gap:11px}
+  .note p{max-width:62ch}
+  .note.danger{border-left-color:var(--danger);background:var(--danger-soft)}
+  .note.danger .lede{color:var(--danger)}
+  .note.good{border-left-color:var(--good);background:var(--good-soft)}
+  .note.good .lede{color:var(--good)}
+  .note.warn{border-left-color:var(--warn);background:var(--warn-soft)}
+  .note.warn .lede{color:var(--warn)}
+  .note.accent{border-left-color:var(--accent);background:var(--accent-soft)}
+  .note.accent .lede{color:var(--accent-ink)}
+  .tick{font-family:var(--mono);font-weight:800;font-size:17px}
+
+  .op{margin:22px 0}
+  .op-tag{display:inline-block;font-family:var(--mono);font-size:14px;font-weight:800;letter-spacing:.09em;padding:5px 12px;border-radius:6px;margin-bottom:2px;background:var(--surface-2);border:1px solid var(--line);color:var(--muted)}
+  .op-tag.c{color:var(--good);background:var(--good-soft);border-color:transparent}
+  .op-tag.u{color:var(--accent);background:var(--accent-soft);border-color:transparent}
+  .op-tag.d{color:var(--danger);background:var(--danger-soft);border-color:transparent}
+  .op .set{font-family:var(--mono);font-size:16px;color:var(--faint);margin-left:10px}
+
+  .tablewrap{overflow-x:auto;margin:18px 0;border:1px solid var(--line);border-radius:10px}
+  table{border-collapse:collapse;width:100%;font-size:17px;min-width:560px}
+  th,td{text-align:left;vertical-align:top;padding:13px 16px;border-bottom:1px solid var(--line)}
+  tr:last-child td{border-bottom:0}
+  thead th{background:var(--surface-2);font-family:var(--mono);font-size:13px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:700}
+  tbody tr:hover{background:var(--surface-2)}
+  td code{background:transparent;border:0;padding:0;font-size:.9em;color:var(--muted)}
+  .chip{font-family:var(--mono);font-size:13px;font-weight:800;letter-spacing:.03em;padding:3px 9px;border-radius:6px;white-space:nowrap}
+  .chip.over{color:var(--danger);background:var(--danger-soft)}
+  .chip.fill{color:var(--accent);background:var(--accent-soft)}
+  .chip.never{color:var(--good);background:var(--good-soft)}
+  .chip.warn{color:var(--warn);background:var(--warn-soft)}
+  .chip.plain{color:var(--muted);background:var(--surface-2);border:1px solid var(--line)}
+  .strike{text-decoration:line-through;color:var(--faint)}
+
+  pre.trace{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-left:5px solid var(--warn);border-radius:10px;padding:16px 20px;margin:18px 0;font-family:var(--mono);font-size:15px;line-height:1.7;color:var(--ink)}
+  pre.trace b{color:var(--danger)}
+
+  ol.steps{counter-reset:step;list-style:none;padding-left:0;max-width:64ch}
+  ol.steps>li{position:relative;padding-left:48px;margin:15px 0;min-height:32px}
+  ol.steps>li::before{counter-increment:step;content:counter(step);position:absolute;left:0;top:-2px;width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:16px;font-weight:800;background:var(--accent);color:#fff;border:0}
+  .foot{margin-top:60px;padding-top:24px;border-top:2px solid var(--line);font-size:15px;color:var(--faint);font-family:var(--mono)}
+</style>
+
+<div class="wrap">
+
+  <p class="eyebrow">PZSz admission · ADR-111 · fix plan for I135 to I138 · rev 6 · 29 Nov 2026 · signed, preflight passed</p>
+  <h1>The PZSz admission reads the start list under each name of our fencer, and the report shows each row to check</h1>
+  <p class="dek">The PPS2e ingest skipped two rows that can be results of our fencers. One of them, #295, is on the start list under her confirmed alias, with our birth year. The rule of ADR-111 K1 looks only for our canonical name, so it skipped her. The report then said that nothing needs the admin. This plan corrects the rule and the report, test first, and then corrects PPS2e and PPS1e.</p>
+  <div class="meta">
+    <span class="pill"><span class="dot"></span>Signed: Q1 A, Q2 A, Q3 A, Q4 A</span>
+    <span class="pill"><span class="dot"></span>Built and proved on LOCAL</span>
+    <span class="pill"><span class="dot"></span>Q5 A signed</span>
+    <span class="pill"><span class="dot"></span>Q6 A signed</span>
+    <span class="pill"><span class="dot"></span>CERT, PROD: no change</span>
+  </div>
+
+  <div class="note accent">
+    <p class="lede">Your words, 29 Nov</p>
+    <p><q>give me the names, (#232, #295) this is cryptic for humans</q>, <q>did they start last season in any SPWS organized event?</q>, then <q>Yes, one plan</q> for I135 and I136.</p>
+    <p>This page is in the public repository. Thus it names each fencer by the fencer ID only. The chat of 29 Nov gives the two names.</p>
+  </div>
+
+  <hr class="rule">
+
+  <section id="terms">
+    <p class="kicker">00 · Terms</p>
+    <h2>Each term has a source</h2>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Term</th><th>Definition</th><th>Source</th></tr></thead>
+      <tbody>
+        <tr><td>Start list</td><td>The starters of one PZSz tournament, with the birth date of each starter. CERT stores it in <code>tbl_pzsz_start_list</code>, one version for each capture.</td><td>ADR-112</td></tr>
+        <tr><td>Kept row</td><td>A row of a listing that exactly one fencer of ours matches by surname, first name and the birth year of the start list.</td><td>ADR-111 §2</td></tr>
+        <tr><td>Canonical name</td><td>Our surname and first name of the fencer: <code>txt_surname</code> and <code>txt_first_name</code>.</td><td><code>tbl_fencer</code></td></tr>
+        <tr><td>Confirmed alias</td><td>A name in <code>json_user_confirmed_aliases</code> that is not in <code>json_revoked_aliases</code>. A plain matcher alias (<code>json_name_aliases</code>) is not a confirmed alias.</td><td>ADR-111 amendment K1</td></tr>
+        <tr><td>Row name</td><td>The name that FencingTimeLive prints on the row of the listing.</td><td><code>ParsedResult.fencer_name</code></td></tr>
+        <tr><td>Namesake</td><td>A fencer of ours whose canonical name is the row name. The admission reports the namesakes of a skipped row in its field <code>namesakes</code>.</td><td><code>pzsz_admission.Admission</code></td></tr>
+        <tr><td>Row to check</td><td>A skipped row of a PZSz listing whose row name is the canonical name or a confirmed alias of a fencer of ours. This plan makes the name.</td><td>This plan, Q2</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section id="facts">
+    <p class="kicker">01 · The facts</p>
+    <h2>What the data shows, 29 Nov</h2>
+    <div class="tablewrap"><table>
+      <thead><tr><th>No.</th><th>Fact</th><th>Where I read it</th></tr></thead>
+      <tbody>
+        <tr><td>F1</td><td>PPS2e women's épée, place 61 of 91: the row name is a confirmed alias of #295. The run skipped it as <q>confirmed alias of #295, whose own name is not on the start list</q>.</td><td>The staging report of the LOCAL trial</td></tr>
+        <tr><td>F2</td><td>All 11 stored versions of the PPS2e women's start list print that same alias, with the birth year 1992. Our birth year of #295 is 1992. No version prints our canonical name.</td><td>LOCAL, the copy of CERT's start lists</td></tr>
+        <tr><td>F3</td><td>The newest PPS1e women's start list (76 starters, version 14) prints the same alias with 1992, and not our canonical name.</td><td>LOCAL, the script <code>alias_on_start_list.py</code></td></tr>
+        <tr><td>F4</td><td>PROD has no PPS1e women's épée tournament. ADR-111 creates no tournament when the rule keeps nobody.</td><td>PROD, read only</td></tr>
+        <tr><td>F5</td><td>Of the 43 fencers with a confirmed alias, only #295 is on a start list of this season under an alias. I compared the 8 newest start lists of 4 PZSz events.</td><td>LOCAL, the script <code>alias_on_start_list.py</code></td></tr>
+        <tr><td>F6</td><td>#295 fenced two SPWS events in 2025-2026: PPW3 and PPW4, women's épée V0.</td><td>PROD, <code>tbl_result</code></td></tr>
+        <tr><td>F7</td><td>PPS2e men's épée, place 67 of 142: the row name is the canonical name of #232 (born 1994), with the Polish letters folded. No version of the men's start list prints this surname. The run skipped the row as <q>not on the start list</q>.</td><td>The staging report and LOCAL</td></tr>
+        <tr><td>F8</td><td>#232 has no SPWS start since GP8-2023-2024 (22 Jun 2024).</td><td>PROD, <code>tbl_result</code></td></tr>
+        <tr><td>F9</td><td>The report said <q>No automation gaps detected — nothing needs admin attention.</q> Its column <q>Ours</q> showed nothing for F1 and F7.</td><td>The staging report of the LOCAL trial</td></tr>
+        <tr><td>F10</td><td>The RCA plan of 25 Oct says of PPS1e women's épée: <q>validated: nobody of ours on the start list (76)</q>. F3 shows that this is not correct.</td><td><code>doc/plans/pzsz-results-url-rca-2026-10-25.html</code>, row of PPS1e</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section id="cause">
+    <p class="kicker">02 · The cause in the code</p>
+    <h2>The rule looks under one name, and the report hides what the rule found</h2>
+    <p>The graph located the rule in <code>python/pipeline/plugins/pzsz_admission.py</code>. The function <code>admit()</code> decides each row.</p>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Issue</th><th>The code today</th><th>The result</th></tr></thead>
+      <tbody>
+        <tr><td><b>I136</b></td><td><code>_admit_by_alias()</code> reads the start list only under <code>_canonical_key(f)</code>, our canonical name (<code>:144</code> and <code>:148</code>). It never reads the start list under the row name. The plain path does read under the row name (<code>:181</code>).</td><td>F1: the start list prints the row name with our year, but the rule does not look there.</td></tr>
+        <tr><td><b>I135</b>, part 1</td><td><code>name_matches()</code> finds #232 (<code>:174</code>). For <q>not on the start list</q> and <q>twice on the start list</q>, <code>admit()</code> returns no <code>namesakes</code> (<code>:183</code> and <code>:185</code>).</td><td>F7: the column <q>Ours</q> of the report shows nothing.</td></tr>
+        <tr><td><b>I135</b>, part 2</td><td><code>_render_automation_gaps()</code> (<code>staging_formatter.py:150-235</code>) has no item for a skipped PZSz row.</td><td>F9: the head of the report says that nothing needs the admin.</td></tr>
+        <tr><td><b>I135</b>, part 3</td><td>The caption of the Telegram document gives the tournaments and the pending aliases only (<code>notifications.py:291-301</code>).</td><td>The admin sees no sign in Telegram before the file is open.</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section id="design">
+    <p class="kicker">03 · The design</p>
+    <h2>One rule for the start list, and one item in the report</h2>
+
+    <h3>03.1 · I136: the rule reads the start list under each name of our fencer</h3>
+    <p>The names of a fencer are the canonical name and each confirmed alias. The design is option A of Q1.</p>
+    <ol>
+      <li>The rule finds the candidate fencers of the row as today. First it finds the fencers whose canonical name is the row name. If there is none, it finds the one fencer whose confirmed alias is the row name.</li>
+      <li>The rule reads the start list under the row name first, as §2 does today.</li>
+      <li>If the row name is on the start list, that entry decides the row. The rule reads no other name.</li>
+      <li>If the row name is not on the start list, the rule counts the candidates.</li>
+      <li>If there is exactly one candidate, the rule reads the start list under the other names of that fencer.</li>
+      <li>If exactly one entry has one of these names, the rule takes that entry.</li>
+      <li>If another FTL row of the listing prints the name of that entry, the rule skips the row.</li>
+      <li>If the year of the entry equals ours exactly, the rule keeps the row.</li>
+      <li>If the year is different, the rule skips the row and reports a namesake.</li>
+      <li>In all other cases, the rule skips the row with its reason.</li>
+    </ol>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Case</th><th>Row name</th><th>Start list prints</th><th>Today</th><th>After the fix</th></tr></thead>
+      <tbody>
+        <tr><td>K1 example, PPS1e men 2026-2027 (#139)</td><td>The alias</td><td>Our canonical name, our year</td><td>Kept</td><td>Kept, no change</td></tr>
+        <tr><td>F1, PPS2e women (#295)</td><td>The alias</td><td>The alias, our year</td><td>Skipped</td><td>Kept</td></tr>
+        <tr><td>The reverse case</td><td>Our canonical name</td><td>Only the alias, our year</td><td>Skipped</td><td>Kept</td></tr>
+        <tr><td>A junior namesake</td><td>Our canonical name</td><td>Our canonical name, another year</td><td>Skipped, namesake</td><td>Skipped, namesake, no change</td></tr>
+        <tr><td>Two candidates</td><td>Our canonical name of two fencers</td><td>No entry under the row name</td><td>Skipped</td><td>Skipped, and the report names both</td></tr>
+        <tr><td>Another FTL row prints the name of the entry</td><td>The alias</td><td>Our canonical name, also on another row</td><td>Skipped</td><td>Skipped, no change</td></tr>
+        <tr><td>F7, PPS2e men (#232)</td><td>Our canonical name</td><td>No name of #232</td><td>Skipped</td><td>Skipped, and the report names #232</td></tr>
+      </tbody>
+    </table></div>
+
+    <h3>03.2 · I135: the report shows each row to check</h3>
+    <ol>
+      <li><code>admit()</code> gives the field <code>namesakes</code> to each skipped row that has a candidate fencer.</li>
+      <li>The field holds the fencer ID and our birth year.</li>
+      <li>The column <q>Ours</q> of the PZSz section shows them. The code of that column stays as it is.</li>
+      <li><code>_render_automation_gaps()</code> gets one new item. The item gives the number of rows to check.</li>
+      <li>For each row, the item gives the listing, the place, the reason and the fencer ID.</li>
+      <li>The caption of the Telegram document gives the number of rows to check, when the number is more than 0.</li>
+    </ol>
+
+    <h3>03.3 · What does not change</h3>
+    <ul>
+      <li>The rule creates no fencer, writes no alias, changes no birth year and queues no review.</li>
+      <li>A plain matcher alias (<code>json_name_aliases</code>) never counts.</li>
+      <li>The rule keeps a fencer at most once in each listing (ADR-111 §3).</li>
+      <li>The birth year must equal ours exactly. The rule compares an estimated year of ours exactly too.</li>
+      <li>The tests PZSZ.ADM.01 to PZSZ.ADM.11 pass with no edit. I read each one against the design.</li>
+    </ul>
+  </section>
+
+  <section id="build">
+    <p class="kicker">04 · The build, test first</p>
+    <h2>The steps after your sign-off</h2>
+    <ol>
+      <li>Create the branch <code>claude/pzsz-start-list-under-each-name-of-our-fencer</code> from <code>origin/main</code>.</li>
+      <li>Write the tests PZSZ.ADM.12 to PZSZ.ADM.16 of section 05.</li>
+      <li>Run them, and record the red result.</li>
+      <li>Change <code>admit()</code> and <code>_admit_by_alias()</code> as 03.1 tells.</li>
+      <li>Give the field <code>namesakes</code> to the skipped rows, as 03.2 tells.</li>
+      <li>Add the item for the rows to check to <code>_render_automation_gaps()</code>.</li>
+      <li>Add the number of rows to check to the caption.</li>
+      <li>Run the new tests, and record the green result.</li>
+      <li>Run the full pytest, Ruff and BasedPyright.</li>
+      <li>Do the documentation of section 06.</li>
+      <li>Run <code>scripts/refresh-graph.sh</code> and <code>python3 tools/docs-search/ingest.py</code>.</li>
+      <li>If you said that your check of the LOCAL trial is over (Q4), re-ingest PPS2e on LOCAL.</li>
+      <li>Re-ingest PPS1e on LOCAL.</li>
+      <li>Write the LOCAL result in this page.</li>
+      <li>Give you the copy command for the branch description.</li>
+      <li>Run <code>scripts/preflight.sh</code> until its exit code is 0.</li>
+      <li>Commit the explicit paths, as Fencer4Life.</li>
+      <li>Release on your word: integration checkout, push to main, CI and Release in the foreground.</li>
+      <li>Check CERT and PROD at the new commit.</li>
+      <li>For each event of Q3, wait for your word, then follow the Telegram steps of PPS2e on 29 Nov.</li>
+    </ol>
+    <p>The LOCAL steps 12 and 13 send about 10 requests to the FTL_API reader, of a cap of 1200 each day. No step reads an FTL page (<code>FTL_READS=off</code>).</p>
+  </section>
+
+  <section id="tests">
+    <p class="kicker">05 · The new tests</p>
+    <h2>Five tests, red before the change</h2>
+    <p>Each test uses synthetic names, as the existing tests of <code>python/tests/test_pzsz_admission.py</code> do.</p>
+    <div class="tablewrap"><table>
+      <thead><tr><th>ID</th><th>Case</th><th>Expected</th></tr></thead>
+      <tbody>
+        <tr><td>PZSZ.ADM.12</td><td>The row name is a confirmed alias, and the start list prints the row name with our year (F1).</td><td>Kept, with the start list's year</td></tr>
+        <tr><td>PZSZ.ADM.13</td><td>The row name is our canonical name, and the start list prints only a confirmed alias with our year (the reverse case).</td><td>Kept. With two candidates: skipped, and the report names both.</td></tr>
+        <tr><td>PZSZ.ADM.14</td><td>The entry under the other name has another year, or another FTL row prints that name, or the name is twice on the start list.</td><td>Skipped. The report gives another year as a namesake.</td></tr>
+        <tr><td>PZSZ.ADM.15</td><td>A row not on the start list whose row name is the canonical name of a fencer of ours (F7).</td><td>Skipped, with the fencer in <code>namesakes</code> and in the column <q>Ours</q></td></tr>
+        <tr><td>PZSZ.ADM.16</td><td>A report with rows to check, and a report with none.</td><td>The head shows each row to check, and the caption gives the number. With none, the head and the caption stay as today.</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section id="proof">
+    <p class="kicker">04.1 · The build and the LOCAL proof, 29 Nov</p>
+    <h2>The new rule keeps #295 at PPS2e and at PPS1e, and changes nothing else</h2>
+    <p>Branch <code>claude/pzsz-start-list-under-each-name-of-our-fencer</code>, from main <code>29281131</code>, not committed. Steps 1 to 14 are done.</p>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Check</th><th>Result</th></tr></thead>
+      <tbody>
+        <tr><td>The new tests before the change</td><td>Red: 16 of 18 failed, each for the reason of section 02. Two tests passed, because they protect a skip that the rule already made.</td></tr>
+        <tr><td>The new tests after the change</td><td>Green: 43 of 43 in <code>test_pzsz_admission.py</code>. PZSZ.ADM.01 to 11 pass with no edit.</td></tr>
+        <tr><td>The full pytest</td><td>Before Q5: 3334 passed, 1 failed (RNAT.16, I138). It fails on main too, since <code>29281131</code>.</td></tr>
+        <tr><td>Ruff and BasedPyright</td><td>0 findings</td></tr>
+        <tr><td>RNAT.16 after Q5 A</td><td>The new check by content is red on the seed of 17 Nov (6 decisions not there) and green on the seed of 29 Nov.</td></tr>
+        <tr><td>Preflight</td><td>27 of 28 gates passed. The pytest gate failed only in <code>test_prod_mirror.py</code>: LOCAL has 1 tournament and 2 results more than PROD, from the LOCAL proof. Q6.</td></tr>
+        <tr><td>Preflight after Q6 A</td><td>LOCAL mirrors PROD again (373 fencers, 229 registrations, 47 versions of the start lists). Exit code 0: all 24 gates passed, pytest 3335 passed.</td></tr>
+        <tr><td>The FTL_API reader</td><td>197 requests today, of 1200. No FTL page request.</td></tr>
+      </tbody>
+    </table></div>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Event on LOCAL</th><th>Before</th><th>After</th><th>Rows to check in the report</th></tr></thead>
+      <tbody>
+        <tr><td>PPS2e-2026-2027, run record 28</td><td>Women: 1 result. Men: 7 results.</td><td>Women: 2 results, #295 added at place 61 of 91 with 16.88 points. Men: the same 7 results and points. Gate passed.</td><td>2: #232 at men's place 67 (not on the start list), #298 at men's place 85 (another birth year)</td></tr>
+        <tr><td>PPS1e-2026-2027, run record 29</td><td>Women: no tournament. Men: 4 results.</td><td>Women: a new tournament, #295 at place 42 of 80 with 20.03 points. Men: the same 4 results and points. Gate passed.</td><td>4 in men's épée: #129 at place 40 and #163 at place 71 (another birth year), #232 at place 55 and #270 at place 88 (not on the start list)</td></tr>
+      </tbody>
+    </table></div>
+    <p>#232 and #270 are on no version of the men's start lists of PPS1e or PPS2e under their surnames. Thus the rule cannot keep these rows. You can check them in the private reports on this computer.</p>
+  </section>
+
+  <section id="docs">
+    <p class="kicker">06 · The documentation</p>
+    <h2>What the change updates</h2>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Document</th><th>Change</th></tr></thead>
+      <tbody>
+        <tr><td>ADR-111, <code>.md</code> and the generated <code>.html</code></td><td>An amendment of 29 Nov 2026. The rule reads the start list under each name of our fencer. The report shows the rows to check. It amends the K1 amendment.</td></tr>
+        <tr><td>Specification, Appendix C</td><td>The entry of ADR-111 gives the amendment.</td></tr>
+        <tr><td>RTM</td><td>The rows PZSZ.ADM.12 to PZSZ.ADM.16. The row PZSZ.ADM.10 says that the rule reads the start list under each name.</td></tr>
+        <tr><td>Handbook, <code>subsystems/ingestion.html</code></td><td>The paragraph on the PZSz admission, in the present tense</td></tr>
+        <tr><td>The docstring of <code>pzsz_admission.py</code></td><td>Point 2 gives the new rule.</td></tr>
+        <tr><td>The RCA plan of 25 Oct</td><td>A dated note at the row of PPS1e: the claim of F10 is not correct, with a pointer to this plan (I137).</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section id="questions">
+    <p class="kicker">07 · Decide this first</p>
+    <h2>Six questions, each with my recommendation</h2>
+    <div class="note accent"><p class="lede">Signed in chat, 29 Nov</p><p><q>Signed, all A</q></p><p>Then, after the LOCAL proof: <q>Q5 A</q>, and <q>Q6 A, mirror it</q>.</p><p>Thus the build uses the rule of 03.1 and shows every row to check. PPS2e and PPS1e get a new ingest. The LOCAL trial of PPS2e is over.</p></div>
+    <div class="tablewrap"><table>
+      <thead><tr><th>No.</th><th>Question</th><th>The options</th></tr></thead>
+      <tbody>
+        <tr><td><b>Q1</b></td><td>How wide is the new rule? <b>My recommendation: A.</b></td><td><b>A:</b> the rule of 03.1. It covers F1 and the reverse case. F3 does not tell which name FencingTimeLive prints at PPS1e, thus the reverse case is possible there. <b>B:</b> the alias path also reads under the row name, and nothing more. It covers F1 only.</td></tr>
+        <tr><td><b>Q2</b></td><td>Which skipped rows does the report show as rows to check? <b>My recommendation: A.</b></td><td><b>A:</b> each skipped row with a candidate fencer, a namesake of another year too. This follows your rule: all data, and an error for the admin. <b>B:</b> only the rows that the rule could not decide, without the namesakes of another year.</td></tr>
+        <tr><td><b>Q3</b></td><td>Which events get a new ingest and promote after the release? <b>My recommendation: A.</b></td><td><b>A:</b> PPS2e-2026-2027 and PPS1e-2026-2027, each on LOCAL first, then on CERT and PROD with your word for each event. <b>B:</b> PPS2e-2026-2027 only.</td></tr>
+        <tr><td><b>Q4</b></td><td>Is your check of the PPS2e LOCAL trial over? <b>My recommendation: A.</b></td><td><b>A:</b> yes. Step 12 replaces the trial on LOCAL with the result of the new rule. <b>B:</b> no. Step 12 waits until you say that your check is over.</td></tr>
+        <tr><td><b>Q5</b></td><td>How do I correct the test RNAT.16 (I138)? <b>My recommendation: A.</b></td><td><b>A:</b> the test checks that the seed carries each decision of 22 Nov by its content: fencer, season and country. A later decision of an administrator does not break it. <b>B:</b> the test expects 8 rows. The next decision breaks it again.</td></tr>
+        <tr><td><b>Q6</b></td><td>Can I mirror LOCAL from PROD now? <b>My recommendation: A.</b></td><td><b>A:</b> yes. Preflight needs LOCAL equal to PROD (<code>test_prod_mirror.py</code>). The mirror removes the LOCAL proof of 04.1 from LOCAL. This page, the run logs and the private reports keep the proof. <b>B:</b> no. You check LOCAL first, and preflight waits.</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section id="issues">
+    <p class="kicker">08 · Issues</p>
+    <h2>The four issues of this plan</h2>
+    <div class="tablewrap"><table>
+      <thead><tr><th>No.</th><th>Issue</th><th>Fix</th></tr></thead>
+      <tbody>
+        <tr><td><b>I135</b></td><td>For a skipped row with a fencer of ours of the same name, the report shows no fencer (F7). It also says that nothing needs the admin (F9).</td><td>03.2, tests PZSZ.ADM.15 and PZSZ.ADM.16</td></tr>
+        <tr><td><b>I136</b></td><td>The K1 rule reads the start list only under our canonical name. It skips our fencer when the start list prints her under her confirmed alias (F1, F2, F3).</td><td>03.1, tests PZSZ.ADM.12 to PZSZ.ADM.14</td></tr>
+        <tr><td><b>I137</b></td><td>The RCA plan of 25 Oct says that nobody of ours is on the PPS1e women's start list. The check compared our canonical names only (F10).</td><td>A dated note in that plan (section 06)</td></tr>
+        <tr><td><b>I138</b></td><td>The test RNAT.16 expects exactly 2 decisions of an administrator in the seed. The export of 29 Nov after the promote of PPS2e carries 8. All 8 have the date 22 Nov on PROD. Six of them come from the edit of a registration (FR-170), for PEW5efs-2026-2027. Thus the seed is correct, and the test is wrong. The commit <code>29281131</code> has <code>[skip ci]</code>, so CI did not see it.</td><td>Q5</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section id="review">
+    <p class="kicker">09 · Self-review</p>
+    <h2>The risks, and what limits them</h2>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Risk</th><th>What limits it</th></tr></thead>
+      <tbody>
+        <tr><td>The rule keeps the result of another person under our fencer.</td><td>The rule reads another name only with exactly one candidate and exactly one entry. The year must equal ours exactly. No other FTL row can print the name of the entry.</td></tr>
+        <tr><td>PPS1e women's épée has no row of #295.</td><td>Then the LOCAL re-ingest changes nothing, and step 14 says so. F3 shows a start, not a result.</td></tr>
+        <tr><td>The new item in the report gives noise.</td><td>Of the 233 PPS2e rows, 3 are rows to check under option A of Q2: F1, F7 and the namesake of another year.</td></tr>
+        <tr><td>A re-ingest of PPS2e or PPS1e changes the results of other fencers.</td><td>The LOCAL result shows each change before CERT. The gate and promote compare the run with PROD.</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+</div>
