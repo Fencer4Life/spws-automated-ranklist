@@ -28,9 +28,9 @@
       "schema_fingerprint": "644d12d0d03ce614fbcfb14afa234402"
     },
     "prod": {
-      "at": "2026-11-29T09:57:27Z",
-      "sha": "a517ba3efab7f65ab564d52133356decaa34956c",
-      "schema_fingerprint": "13c6a0341efbb694a707f1bb6b51baf4"
+      "at": "2026-11-29T14:16:27Z",
+      "sha": "4e612d7e0acf75306860ebfcf2229c0eeb3a5a41",
+      "schema_fingerprint": "644d12d0d03ce614fbcfb14afa234402"
     }
   }
 }
