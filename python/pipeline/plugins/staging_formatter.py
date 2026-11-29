@@ -227,6 +227,21 @@ def _render_automation_gaps(m) -> str:
             "support Ophardt yet (NOT DONE; fencingworldwide.com index discovery unimplemented). "
             "`url_results` is populated during full ingestion only; the button is not a fallback here."
         )
+    to_check = _pzsz_rows_to_check(m["brackets"])
+    if to_check:
+        gaps.append(
+            f"- **{len(to_check)} PZSz row(s) to check** — skipped, but the name is a fencer "
+            "of ours (ADR-111; see the PZSz senior field below): "
+            + "; ".join(
+                f"{b.get('source_name') or b['label']}, place {s.get('place')}: "
+                f"{s.get('scraped_name')} — {s.get('reason')} — "
+                + ", ".join(
+                    f"#{n.get('id_fencer')} born {n.get('birth_year') or '—'}"
+                    for n in s["namesakes"]
+                )
+                for b, s in to_check
+            )
+        )
     if not gaps:
         return "_No automation gaps detected — nothing needs admin attention._"
     return (
@@ -574,6 +589,25 @@ def _render_source_split(m) -> str:
     return "\n".join(out)
 
 
+def _pzsz_rows_to_check(brackets) -> list[tuple[dict, dict]]:
+    """ADR-111 (I135, Q2 A): every skipped row of a PZSz field that names a
+    fencer of ours, a namesake of another birth year too, with its bracket."""
+    return [(b, s) for b in brackets for s in b.get("pzsz_skipped") or [] if s.get("namesakes")]
+
+
+def count_rows_to_check(bracket_reports) -> int:
+    """The number of PZSz rows to check in one event's reports, for the
+    Telegram caption (I135): the skipped rows that name a fencer of ours."""
+    return sum(
+        1
+        for report in bracket_reports
+        for f in report
+        if f.section == Section.IDENTITY
+        for s in f.payload.get("skipped") or []
+        if s.get("namesakes")
+    )
+
+
 def _render_pzsz_field(b) -> list[str]:
     """ADR-111: a PZSz senior field is one competition, never split by
     category. Its rows are the stored veterans, then every skipped starter
@@ -918,5 +952,7 @@ class StagingFormatter(BasePlugin):
         ctx.data["_rendered_md"] = md
         ctx.data["_rendered_diff"] = diff_md
         ctx.data["_staging_stamp"] = stamp
+        # I135: the caption says how many PZSz rows to check before the file is open.
+        ctx.data["_rows_to_check"] = count_rows_to_check(reports)
 
         self.report(ctx, Section.REACTION, staging_md=True, staging_diff=True, timestamp=stamp)

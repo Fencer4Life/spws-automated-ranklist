@@ -462,6 +462,9 @@ def _send_staging_via_telegram(
                 extras["promote_hint"] = hint or f"reply `promote {event_code}` to push to PROD"
             if n_tournaments is not None:
                 extras["tournament_count"] = n_tournaments
+            # I135: the PZSz rows to check, counted by the StagingFormatter.
+            if post_ctx.get("_rows_to_check"):
+                extras["rows_to_check"] = post_ctx.get("_rows_to_check")
             notifier.send_staging_report(
                 event_code=event_code, md_bytes=md.encode("utf-8"), kind="full", extras=extras
             )

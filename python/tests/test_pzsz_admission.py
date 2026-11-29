@@ -1,6 +1,6 @@
 """PZSz admission — surname, first name and birth year, or a confirmed alias (ADR-111).
 
-RTM PZSZ.ADM.01–11. A PZSz (PPS, MPS) row is kept only when exactly one
+RTM PZSZ.ADM.01–16. A PZSz (PPS, MPS) row is kept only when exactly one
 fencer in the fencer table matches its surname, its first name and the birth
 year from the PZSz start list. Everything else is skipped: no fencer is
 created, no alias written, no birth year changed and nothing queued for
@@ -16,7 +16,7 @@ from __future__ import annotations
 import ast
 from datetime import date
 from pathlib import Path
-from unittest.mock import MagicMock
+from unittest.mock import MagicMock, patch
 
 from python.pipeline.core.contract import Context, Services
 from python.pipeline.ir import ParsedResult, ParsedTournament, SourceKind
@@ -386,6 +386,249 @@ class TestPluginAndCommit:
             assert "start list" in str(exc)
         else:
             raise AssertionError("AdmitPzszRoster ran without a start list")
+
+
+# ---------------------------------------------------------------------------
+# admit() — the start list read under each name of our fencer (ADR-111
+# amendment of 29 Nov 2026, I136; plan pzsz-admission-every-name-and-rows-
+# to-check-2026-11-29, Q1 A)
+# ---------------------------------------------------------------------------
+
+
+def _double(id_=160, **kw):
+    """Mirrors PPS2e 2026/27 with synthetic names: FencingTimeLive and the
+    start list both print the hyphenated surname that is our confirmed alias,
+    1992; our canonical name is the first surname only. The alias is stored
+    twice, once with the "(0)" mark, as the real one is."""
+    return _fencer(
+        id_,
+        "PRZYKŁADOWA",
+        "Ewa",
+        1992,
+        confirmed=["PRZYKŁADOWA - DRUGA (0) Ewa", "PRZYKŁADOWA - DRUGA Ewa"],
+        **kw,
+    )
+
+
+class TestEveryNameOfOurFencer:
+    def test_the_start_list_prints_the_alias_that_ftl_prints(self):
+        """PZSZ.ADM.12: the row name is our confirmed alias and the start list
+        prints that same name with our birth year: stored."""
+        a = admit(
+            "Przykładowa - Druga Ewa",
+            years=_years(_starter("Przykładowa - Druga Ewa", 1992)),
+            roster=[_double()],
+        )
+        assert (a.decision, a.id_fencer, a.birth_year) == (STORED, 160, 1992)
+        assert "alias" in a.reason
+
+    def test_the_row_name_on_the_start_list_decides_first(self):
+        """PZSZ.ADM.12: the entry under the row name decides, as §2 does: its
+        other year is a namesake, although our canonical name is on the start
+        list in our year."""
+        years = _years(_starter("Przykładowa - Druga Ewa", 2009), _starter("Przykładowa Ewa", 1992))
+        a = admit("Przykładowa - Druga Ewa", years=years, roster=[_double()])
+        assert (a.decision, a.id_fencer) == (SKIPPED, None)
+        assert a.namesakes == ((160, 1992),)
+
+    def test_our_canonical_row_name_reads_the_start_list_under_our_alias(self):
+        """PZSZ.ADM.13: the reverse case. FencingTimeLive prints our canonical
+        name, the start list only our confirmed alias with our year: stored."""
+        a = admit(
+            "PRZYKŁADOWA Ewa",
+            years=_years(_starter("Przykładowa - Druga Ewa", 1992)),
+            roster=[_double()],
+        )
+        assert (a.decision, a.id_fencer, a.birth_year) == (STORED, 160, 1992)
+
+    def test_a_second_given_name_reads_the_start_list_under_our_name(self):
+        """PZSZ.ADM.13: FencingTimeLive adds a second given name, the start
+        list prints our canonical name with our year: stored."""
+        roster = [_fencer(101, "WZORCOWY", "Jan", 1971)]
+        a = admit("WZORCOWY Jan Maria", years=_years(_starter("Wzorcowy Jan", 1971)), roster=roster)
+        assert (a.decision, a.id_fencer, a.birth_year) == (STORED, 101, 1971)
+
+    def test_two_candidates_read_no_other_name(self):
+        """PZSZ.ADM.13: two fencers of ours carry the row name; no other name
+        is read, and both are reported."""
+        roster = [_double(), _fencer(161, "Przykładowa", "Ewa", 1980)]
+        a = admit(
+            "PRZYKŁADOWA Ewa",
+            years=_years(_starter("Przykładowa - Druga Ewa", 1992)),
+            roster=roster,
+        )
+        assert (a.decision, a.id_fencer) == (SKIPPED, None)
+        assert set(a.namesakes) == {(160, 1992), (161, 1980)}
+
+    def test_another_year_under_the_other_name_is_a_namesake(self):
+        """PZSZ.ADM.14: the entry under the other name has another year (a
+        junior): skipped and reported as a namesake."""
+        a = admit(
+            "PRZYKŁADOWA Ewa",
+            years=_years(_starter("Przykładowa - Druga Ewa", 2009)),
+            roster=[_double()],
+        )
+        assert (a.decision, a.id_fencer) == (SKIPPED, None)
+        assert a.namesakes == ((160, 1992),)
+        assert "another birth year" in a.reason
+
+    def test_another_ftl_row_prints_the_other_name(self):
+        """PZSZ.ADM.14: the entry under the other name belongs to another FTL
+        row of the listing, so this row cannot claim its birth year."""
+        a = admit(
+            "PRZYKŁADOWA Ewa",
+            years=_years(_starter("Przykładowa - Druga Ewa", 1992)),
+            roster=[_double()],
+            listing=["PRZYKŁADOWA Ewa", "Przykładowa - Druga Ewa"],
+        )
+        assert (a.decision, a.id_fencer) == (SKIPPED, None)
+
+    def test_the_other_name_twice_on_the_start_list_is_skipped(self):
+        """PZSZ.ADM.14: two starters print the other name; which birth year
+        belongs to this row cannot be told."""
+        years = _years(
+            _starter("Przykładowa - Druga Ewa", 1992), _starter("PRZYKŁADOWA-DRUGA Ewa", 2009)
+        )
+        a = admit("PRZYKŁADOWA Ewa", years=years, roster=[_double()])
+        assert (a.decision, a.id_fencer) == (SKIPPED, None)
+        assert "twice" in a.reason
+
+    def test_two_other_names_on_the_start_list_are_skipped(self):
+        """PZSZ.ADM.14: the start list prints two other names of our fencer;
+        which entry belongs to this row cannot be told."""
+        roster = [
+            _fencer(139, "WZOROWY", "Adam", 1976, confirmed=["WZOROWY-DŁUGI Adam", "DŁUGI Adam"])
+        ]
+        years = _years(_starter("Wzorowy Adam", 1976), _starter("Długi Adam", 1976))
+        a = admit("WZOROWY-DŁUGI Adam", years=years, roster=roster)
+        assert (a.decision, a.id_fencer) == (SKIPPED, None)
+        assert a.namesakes == ((139, 1976),)
+
+
+# ---------------------------------------------------------------------------
+# The rows to check: a skipped row with a fencer of ours (I135, Q2 A)
+# ---------------------------------------------------------------------------
+
+
+def _gaps(md):
+    return md.split("## Detected automation gaps", 1)[1].split("\n## ", 1)[0]
+
+
+class TestRowsToCheck:
+    def test_a_row_not_on_the_start_list_names_our_fencer(self):
+        """PZSZ.ADM.15: as PPS2e men's place 67, the row name is our fencer's,
+        the start list has no entry: skipped, and the fencer is named."""
+        roster = [_fencer(101, "WZORCOWY", "Jan", 1971)]
+        a = admit("WZORCOWY Jan", years=_years(_starter("Inny Ktoś", 1971)), roster=roster)
+        assert (a.decision, a.id_fencer) == (SKIPPED, None)
+        assert "not on the start list" in a.reason
+        assert a.namesakes == ((101, 1971),)
+
+    def test_a_row_twice_on_the_start_list_names_our_fencer(self):
+        """PZSZ.ADM.15: the row name twice on the start list."""
+        roster = [_fencer(101, "WZORCOWY", "Jan", 1971)]
+        years = _years(_starter("Wzorcowy Jan", 1971), _starter("WZORCOWY JAN", 2005))
+        a = admit("WZORCOWY Jan", years=years, roster=roster)
+        assert "twice on the start list" in a.reason
+        assert a.namesakes == ((101, 1971),)
+
+    def test_two_fencers_of_ours_who_match_are_named(self):
+        """PZSZ.ADM.15: two fencers of ours with one identity are both named."""
+        roster = [_fencer(101, "WZORCOWY", "Jan", 1971), _fencer(102, "Wzorcowy", "Jan", 1971)]
+        a = admit("WZORCOWY Jan", years=_years(_starter("Wzorcowy Jan", 1971)), roster=roster)
+        assert "two fencers" in a.reason
+        assert set(a.namesakes) == {(101, 1971), (102, 1971)}
+
+    def test_two_rows_of_one_fencer_name_the_fencer(self):
+        """PZSZ.ADM.15: the two rows skipped by the rule of once per listing
+        name the fencer, with our birth year."""
+        parsed = _parsed(
+            [("WZORCOWY Jan", 3), ("WZOROWY Adam Jan", 10), ("WZOROWY-DŁUGI Adam", 37)]
+        )
+        start = [*START, _starter("Wzorowy Adam Jan", 1976), _starter("Wzorowy Adam", 1976)]
+        ctx, _ = _run(parsed, [*ROSTER, _hyphenated()], start)
+        (identity,) = [f for f in ctx.report if f.section == "IDENTITY"]
+        twice = [s for s in identity.payload["skipped"] if s["place"] in (10, 37)]
+        assert [s["namesakes"] for s in twice] == [[{"id_fencer": 139, "birth_year": 1976}]] * 2
+
+    def test_the_staging_report_shows_our_fencer_in_the_column_ours(self):
+        """PZSZ.ADM.15: the PZSz section names our fencer on the row, and the
+        row comes before a stranger."""
+        from python.pipeline.plugins.staging_formatter import render_staging_md
+
+        parsed = _parsed([("SZYBKI Adam", 1), ("WZORCOWY Jan", 3)])
+        ctx, _ = _run(parsed, ROSTER, [_starter("Szybki Adam", 2004)])
+        md = render_staging_md("PPS1s-2026-2027", None, [ctx.report], [], "stamp")
+        section = md.split("## Category split per source listing", 1)[1]
+        assert "| 3 | WZORCOWY Jan | — | not on the start list | #101 born 1971 |" in section
+        assert section.index("WZORCOWY Jan") < section.index("SZYBKI Adam")
+
+    def test_the_head_lists_each_row_to_check(self):
+        """PZSZ.ADM.16 (Q2 A): the head of the report gives the number of rows
+        to check and each row, a namesake of another year too."""
+        from python.pipeline.plugins.staging_formatter import render_staging_md
+
+        parsed = _parsed([("SZYBKI Adam", 1), ("PRÓBNY Jakub", 2), ("WZORCOWY Jan", 3)])
+        ctx, _ = _run(
+            parsed, ROSTER, [_starter("Szybki Adam", 2004), _starter("Próbny Jakub", 2008)]
+        )
+        gaps = _gaps(render_staging_md("PPS1s-2026-2027", None, [ctx.report], [], "stamp"))
+        assert "No automation gaps detected" not in gaps
+        assert "**2 PZSz row(s) to check**" in gaps
+        assert "place 2: PRÓBNY Jakub" in gaps and "#156 born 1976" in gaps
+        assert "place 3: WZORCOWY Jan" in gaps and "#101 born 1971" in gaps
+        assert "SZYBKI Adam" not in gaps
+
+    def test_a_report_with_no_row_to_check_keeps_its_head(self):
+        """PZSZ.ADM.16: a stranger and a stored row are not rows to check."""
+        from python.pipeline.plugins.staging_formatter import render_staging_md
+
+        parsed = _parsed([("SZYBKI Adam", 1), ("WZORCOWY Jan", 3)])
+        ctx, _ = _run(parsed, ROSTER, START)
+        gaps = _gaps(render_staging_md("PPS1s-2026-2027", None, [ctx.report], [], "stamp"))
+        assert "No automation gaps detected" in gaps
+
+    def test_the_formatter_counts_the_rows_to_check(self):
+        """PZSZ.ADM.16: the staging step keeps the number for the caption."""
+        from python.pipeline.plugins.staging_formatter import StagingFormatter
+
+        parsed = _parsed([("SZYBKI Adam", 1), ("PRÓBNY Jakub", 2), ("WZORCOWY Jan", 3)])
+        run_ctx, _ = _run(
+            parsed, ROSTER, [_starter("Szybki Adam", 2004), _starter("Próbny Jakub", 2008)]
+        )
+        ctx = Context()
+        ctx.data["_bracket_reports"] = [run_ctx.report]
+        ctx.data["event"] = {"txt_code": "PPS1s-2026-2027"}
+        plugin = StagingFormatter()
+        ctx._begin(plugin)
+        try:
+            plugin.run(ctx, Services(db=None, config={"md_target": "none"}))
+        finally:
+            ctx._end()
+        assert ctx.get("_rows_to_check") == 2
+
+    def test_the_caption_gives_the_number_of_rows_to_check(self):
+        """PZSZ.ADM.16: Telegram shows the number before the file is open; with
+        none, the caption stays as it is."""
+        from python.pipeline import ingest_cli
+        from python.pipeline.notifications import TelegramNotifier
+
+        notifier = MagicMock()
+        post = MagicMock()
+        post.get.side_effect = lambda k, *a: {"_rendered_md": "# r", "_rows_to_check": 3}.get(k)
+        ingest_cli._send_staging_via_telegram(notifier, "PPS2e-2026-2027", post, n_tournaments=2)
+        assert notifier.send_staging_report.call_args.kwargs["extras"]["rows_to_check"] == 3
+
+        notif = TelegramNotifier(bot_token="ABC", chat_id="123")
+        captions = []
+        for extras in ({"rows_to_check": 3}, {"rows_to_check": 0}, {}):
+            with patch.object(notif, "send_document") as send:
+                notif.send_staging_report(
+                    event_code="PPS2e-2026-2027", md_bytes=b"# r", kind="full", extras=extras
+                )
+                captions.append(send.call_args.args[2])
+        assert "3 PZSz rows to check" in captions[0]
+        assert "to check" not in captions[1] and "to check" not in captions[2]
 
 
 class TestIndependence:

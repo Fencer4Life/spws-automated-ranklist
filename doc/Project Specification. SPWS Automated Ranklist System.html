@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="doc-source" content="Project Specification. SPWS Automated Ranklist System.md">
-<meta name="doc-source-sha256" content="a981872154690df89440cf0bbe1a429131df5eaf963368dfc36a0c9be3d45a6c">
+<meta name="doc-source-sha256" content="050b1010af0ed92e766df9d1b4f04bb8ef481f825981c387839e17ccfef02244">
 <title>Project Specification: SPWS Automated Ranklist System · SPWS</title>
 <link rel="stylesheet" href="adr/assets/adr.css">
 </head>
@@ -2954,7 +2954,7 @@ Season folder naming: <code>{start_year}_{end_year_short}</code> (e.g. <code>202
 </tr>
 <tr>
 <td><a href="adr/111-pzsz-results-admitted-by-surname-name-birth-year.html">ADR-111</a></td>
-<td><strong>Accepted (decided by the user in chat 2026-10-06); implemented, rehearsed on LOCAL and released to CERT and PROD 2026-10-06 (main <code>ed1df094</code>); the first CERT ingest met pzszerm.pl's JavaScript check. Amended 2026-10-07 by ADR-112: the start list is a stored input.</strong> PPS and MPS are not PPW: a PZSz result is imported similarly to EVF, not exactly like it. A row is kept only when exactly one fencer in the fencer table matches its surname, first name and birth year — the year of the birth date on the PZSz start list, as FencingTimeLive carries none; everything else is skipped (no fencer, alias, birth-year change or review row). The matcher is <code>AdmitPzszRoster</code>, first a copy of the EVF admission, then changed; it replaces <code>ResolveFencers</code> in the PZSz flow. Nobody matched → nothing is written and the event is closed. One route to PROD for every organizer: ingest for CERT, promote for PROD, the same ingestion. <strong>Amended 2026-10-17 by <a href="adr/113-ingest-and-promote-carry-every-organizer.html">ADR-113</a>:</strong> EVF and FIE are on the route, and the daily close covers PZSz, EVF and FIE events. <strong>Amended 2026-10-25 (K1 A):</strong> a user-confirmed, unrevoked alias counts when no fencer of ours carries the name; the start list's birth year is read under our canonical name and must equal ours; a fencer is stored at most once per listing (PZSZ.ADM.09–11).</td>
+<td><strong>Accepted (decided by the user in chat 2026-10-06); implemented, rehearsed on LOCAL and released to CERT and PROD 2026-10-06 (main <code>ed1df094</code>); the first CERT ingest met pzszerm.pl's JavaScript check. Amended 2026-10-07 by ADR-112: the start list is a stored input.</strong> PPS and MPS are not PPW: a PZSz result is imported similarly to EVF, not exactly like it. A row is kept only when exactly one fencer in the fencer table matches its surname, first name and birth year — the year of the birth date on the PZSz start list, as FencingTimeLive carries none; everything else is skipped (no fencer, alias, birth-year change or review row). The matcher is <code>AdmitPzszRoster</code>, first a copy of the EVF admission, then changed; it replaces <code>ResolveFencers</code> in the PZSz flow. Nobody matched → nothing is written and the event is closed. One route to PROD for every organizer: ingest for CERT, promote for PROD, the same ingestion. <strong>Amended 2026-10-17 by <a href="adr/113-ingest-and-promote-carry-every-organizer.html">ADR-113</a>:</strong> EVF and FIE are on the route, and the daily close covers PZSz, EVF and FIE events. <strong>Amended 2026-10-25 (K1 A):</strong> a user-confirmed, unrevoked alias counts when no fencer of ours carries the name; the start list's birth year is read under our canonical name and must equal ours; a fencer is stored at most once per listing (PZSZ.ADM.09–11). <strong>Amended 2026-11-29 (I135, I136, Q1–Q4 A):</strong> the rule reads the start list under the row name first, and else under each other name of the one candidate: our canonical name and each confirmed alias. Each skipped row that names a fencer of ours is a row to check. The report head and the Telegram caption give them (PZSZ.ADM.12–16). Implemented test-first, not released.</td>
 <td>ADR-100, ADR-108, ADR-106, ADR-105, ADR-110, ADR-087</td>
 </tr>
 <tr>
@@ -3136,5 +3136,5 @@ Season folder naming: <code>{start_year}_{end_year_short}</code> (e.g. <code>202
 </section></main>
 </div>
 <nav class="pager" aria-label="Documentation navigation"><a class="registry" href="handbook/index.html">← Current handbook</a><a class="next" href="adr/index.html">ADR registry →</a></nav>
-<footer class="foot">Generated from <code>Project Specification. SPWS Automated Ranklist System.md</code> · source SHA-256 <code>a981872154690df89440cf0bbe1a429131df5eaf963368dfc36a0c9be3d45a6c</code></footer>
+<footer class="foot">Generated from <code>Project Specification. SPWS Automated Ranklist System.md</code> · source SHA-256 <code>050b1010af0ed92e766df9d1b4f04bb8ef481f825981c387839e17ccfef02244</code></footer>
 </div></body></html>
