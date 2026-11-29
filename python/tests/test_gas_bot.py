@@ -6,6 +6,7 @@ does: every command documented once, every documented command handled, every
 workflow it starts declaring the inputs it sends, and every line naming where it acts.
 """
 
+import hashlib
 import json
 import os
 import re
@@ -514,3 +515,57 @@ def test_GAS_SEND_03_a_failed_send_gives_an_error_without_the_token():
     assert re.search(
         r"function telegramFetch\(token, method, options\) \{[^}]*api\.telegram\.org", src
     )
+
+
+# --------------------------------------------------------------------------
+# GAS.VER.01-02 — help shows which file runs (GAS errors after the release,
+# plan of 2026-11-29, H6 A)
+# --------------------------------------------------------------------------
+
+VERSION_LINE = re.compile(r"^var BOT_VERSION = '([0-9a-f]{8})';\n", re.M)
+
+HELP_HARNESS = r"""
+const vm = require('vm');
+const fs = require('fs');
+const src = fs.readFileSync(process.argv[1], 'utf8');
+const version = src.match(/^var BOT_VERSION = '[0-9a-f]{8}';$/m);
+const fn = src.match(/function handleCommand\([^)]*\) \{[\s\S]*?\n\}\n/);
+const ctx = {};
+vm.createContext(ctx);
+vm.runInContext((version ? version[0] : '') + '\n' + fn[0], ctx);
+console.log(JSON.stringify(ctx.handleCommand({}, 'help', '')));
+"""
+
+
+def _version_of(src: str) -> str:
+    """The first 8 hex characters of the SHA-256 of the file without its BOT_VERSION line."""
+    return hashlib.sha256(VERSION_LINE.sub("", src, count=1).encode("utf-8")).hexdigest()[:8]
+
+
+def test_GAS_VER_01_bot_version_is_the_hash_of_the_file():
+    """GAS.VER.01: the file has one BOT_VERSION line, and its value is the start of the
+    SHA-256 of the file without that line. A change to the file without a new value fails."""
+    src = _source()
+    found = VERSION_LINE.findall(src)
+    assert len(found) == 1, (
+        "scripts/gas_telegram_bot.js needs exactly one line: var BOT_VERSION = '<8 hex>';"
+    )
+    expected = _version_of(src)
+    assert found[0] == expected, f"set BOT_VERSION to '{expected}' in scripts/gas_telegram_bot.js"
+    assert _version_of(src.replace("case 'help':", "case  'help':", 1)) != expected
+
+
+def test_GAS_VER_02_help_ends_with_the_bot_version():
+    """GAS.VER.02: the last line of help gives BOT_VERSION, so one look at help in
+    Telegram names the file that runs. The reply still fits one Telegram message."""
+    out = subprocess.run(
+        ["node", "-e", HELP_HARNESS, str(BOT)],
+        check=True,
+        capture_output=True,
+        text=True,
+        timeout=30,
+    ).stdout
+    reply: str = json.loads(out)
+    (value,) = VERSION_LINE.findall(_source())
+    assert reply.splitlines()[-1] == f"<i>Bot version {value}</i>"
+    assert len(reply) <= 4000
