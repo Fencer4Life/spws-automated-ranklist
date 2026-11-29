@@ -258,8 +258,8 @@
     "schema_fingerprint": "0dbc0085cb7761083ad2ba539b830ac2"
   },
   "prod": {
-    "last_updated": "2026-11-29T18:28:10Z",
-    "last_sha": "1b311ec83698f7695ef5e7c9355c1ee8743d6a20",
+    "last_updated": "2026-11-29T19:48:31Z",
+    "last_sha": "c196427117d53671b4fc2d7d94351ea122f9c056",
     "applied": [
       "20250301000001_enums_tables_indexes.sql",
       "20250301000002_rls_policies.sql",
@@ -510,8 +510,9 @@
       "20261122000006_evf_ranking_places_and_seed_ranks.sql",
       "20261122000007_entry_list_ranks.sql",
       "20261122000008_event_revenue_report.sql",
-      "20261129000001_ftl_api_ledger_and_kept_events_list.sql"
+      "20261129000001_ftl_api_ledger_and_kept_events_list.sql",
+      "20261129000002_renamed_event_input_and_mirror_dry_run.sql"
     ],
-    "schema_fingerprint": "644d12d0d03ce614fbcfb14afa234402"
+    "schema_fingerprint": "0dbc0085cb7761083ad2ba539b830ac2"
   }
 }
