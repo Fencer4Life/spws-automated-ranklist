@@ -1,7 +1,7 @@
 {
   "cert": {
-    "last_updated": "2026-11-29T09:56:22Z",
-    "last_sha": "a517ba3efab7f65ab564d52133356decaa34956c",
+    "last_updated": "2026-11-29T14:15:26Z",
+    "last_sha": "4e612d7e0acf75306860ebfcf2229c0eeb3a5a41",
     "applied": [
       "20250301000001_enums_tables_indexes.sql",
       "20250301000002_rls_policies.sql",
@@ -251,9 +251,10 @@
       "20261122000005_registration_name_suggestions.sql",
       "20261122000006_evf_ranking_places_and_seed_ranks.sql",
       "20261122000007_entry_list_ranks.sql",
-      "20261122000008_event_revenue_report.sql"
+      "20261122000008_event_revenue_report.sql",
+      "20261129000001_ftl_api_ledger_and_kept_events_list.sql"
     ],
-    "schema_fingerprint": "13c6a0341efbb694a707f1bb6b51baf4"
+    "schema_fingerprint": "644d12d0d03ce614fbcfb14afa234402"
   },
   "prod": {
     "last_updated": "2026-11-29T09:57:27Z",
