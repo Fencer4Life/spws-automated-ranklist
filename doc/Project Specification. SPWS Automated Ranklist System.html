@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="doc-source" content="Project Specification. SPWS Automated Ranklist System.md">
-<meta name="doc-source-sha256" content="1bda8ad01403df99c61dc0efcc2082e3718db3bc400593dcc46e25f23ebb2bd9">
+<meta name="doc-source-sha256" content="1707fbb0818b636f6c537e764f65056d943829eb33a9a64068c8fb700a40a3ab">
 <title>Project Specification: SPWS Automated Ranklist System · SPWS</title>
 <link rel="stylesheet" href="adr/assets/adr.css">
 </head>
@@ -3009,7 +3009,7 @@ Season folder naming: <code>{start_year}_{end_year_short}</code> (e.g. <code>202
 </tr>
 <tr>
 <td><a href="adr/122-listings-from-local-files.html">ADR-122</a></td>
-<td><strong>Accepted</strong> (the user signed plan rev 2 of <code>doc/plans/budapest-listings-from-screenshots-2026-11-29.html</code> on 2026-11-29). Implemented test-first. Not released. <strong>A listing that the Final Results API does not give comes from a local file, in each run</strong> — a listing without the status Finished is absent from the API (I79). The operator writes one JSON file of its final ranking (title, URL as pasted, rows) in <code>local-inputs/ftl/&lt;ID&gt;/</code> of the checkout, which git ignores. Each run reads the files beside the API listings; the API listing wins (Q3 A); each tournament keeps its URL in <code>url_results</code>; a run without the files of the last finished run stops (I121); promote reads the same files.</td>
+<td><strong>Accepted</strong> (the user signed plan rev 2 of <code>doc/plans/budapest-listings-from-screenshots-2026-11-29.html</code> on 2026-11-29). Implemented test-first. Released 2026-11-29 (main <code>0c0b0c5e</code>). Amended 2026-11-29 (plan rev 3, Q8 A): the run on the computer reaches CERT and PROD through <code>scripts/cloud-run.sh</code>, which gives one command the URL and the service-role key from the Management API and prints no key (CLOUDRUN.01–05). <strong>A listing that the Final Results API does not give comes from a local file, in each run</strong> — a listing without the status Finished is absent from the API (I79). The operator writes one JSON file of its final ranking (title, URL as pasted, rows) in <code>local-inputs/ftl/&lt;ID&gt;/</code> of the checkout, which git ignores. Each run reads the files beside the API listings; the API listing wins (Q3 A); each tournament keeps its URL in <code>url_results</code>; a run without the files of the last finished run stops (I121); promote reads the same files.</td>
 <td>ADR-073, ADR-108, ADR-119, ADR-121, ADR-055, ADR-105, ADR-117</td>
 </tr>
 <tr>
@@ -3136,5 +3136,5 @@ Season folder naming: <code>{start_year}_{end_year_short}</code> (e.g. <code>202
 </section></main>
 </div>
 <nav class="pager" aria-label="Documentation navigation"><a class="registry" href="handbook/index.html">← Current handbook</a><a class="next" href="adr/index.html">ADR registry →</a></nav>
-<footer class="foot">Generated from <code>Project Specification. SPWS Automated Ranklist System.md</code> · source SHA-256 <code>1bda8ad01403df99c61dc0efcc2082e3718db3bc400593dcc46e25f23ebb2bd9</code></footer>
+<footer class="foot">Generated from <code>Project Specification. SPWS Automated Ranklist System.md</code> · source SHA-256 <code>1707fbb0818b636f6c537e764f65056d943829eb33a9a64068c8fb700a40a3ab</code></footer>
 </div></body></html>

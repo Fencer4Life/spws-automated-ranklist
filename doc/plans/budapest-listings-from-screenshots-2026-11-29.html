@@ -1,5 +1,5 @@
 <meta charset="utf-8">
-<title>The listings of Budapest that the API does not give (plan, rev 2, signed)</title>
+<title>The listings of Budapest that the API does not give (plan, rev 3, Q8 A signed)</title>
 <style>
   :root{
     --bg:#e8ecf3; --surface:#ffffff; --surface-2:#dce2ec;
@@ -121,14 +121,25 @@
 
 <div class="wrap">
 
-  <p class="eyebrow">Budapest · results from screenshots · plan · rev 2 · signed 29 Nov 2026</p>
+  <p class="eyebrow">Budapest · results from screenshots · plan · rev 3 · 29 Nov 2026 · Q8 A signed</p>
   <h1>The listings of Budapest that the API does not give</h1>
-  <p class="dek">The Final Results API gives 14 listings of Budapest, and 9 listings are absent. This plan brings the 9 listings into the ingest from your screenshots, through local files. Each tournament keeps its URL as the evidence of its results. <b>You signed it on 29 Nov. The build follows section 05, with each test first. Each write on CERT or PROD waits for your word.</b></p>
+  <p class="dek">The Final Results API gives 14 listings of Budapest, and 9 listings are absent. This plan brings the 9 listings into the ingest from your screenshots, through local files. Each tournament keeps its URL as the evidence of its results. <b>Rev 2 is released, and the trial on LOCAL passed your check. The ingest on CERT did not start, because this computer has no key of CERT. You signed Q8 A, and the build follows section 05.2.</b></p>
   <div class="meta">
-    <span class="pill"><span class="dot"></span>Rev 2 · signed 29 Nov</span>
+    <span class="pill"><span class="dot"></span>Rev 3 · Q8 A signed</span>
     <span class="pill"><span class="dot"></span>9 listings absent</span>
     <span class="pill"><span class="dot"></span>The URL in each tournament</span>
-    <span class="pill"><span class="dot"></span>Each question decided</span>
+    <span class="pill"><span class="dot"></span>LOCAL trial checked</span>
+  </div>
+
+  <div class="note accent">
+    <p class="lede">What changed in rev 3</p>
+    <ul>
+      <li>The trial on LOCAL is done, and you checked it: <q>Yes, go to CERT</q>.</li>
+      <li>The 6 joint listings of the trial: you checked the URLs. <q>ok... these are poules only they are correctly skipped</q>. Each of their 137 fencers has a final place in the listing of their own age category.</li>
+      <li>I stopped before the ingest on CERT. On this computer, <code>SUPABASE_URL</code> names LOCAL, and no service-role key of CERT or PROD exists (<a href="#issues">I127</a>). Rev 2 did not see this gap.</li>
+      <li>Q8 asks how the run on this computer reaches CERT and PROD (<a href="#key">section 05.2</a>). My recommendation is A.</li>
+      <li>The EVF sync failed today. Budapest is not the cause (<a href="#issues">I126</a>).</li>
+    </ul>
   </div>
 
   <div class="note accent">
@@ -282,7 +293,60 @@
       <li>The event is <code>PEW3efs-2026-2027</code>, COMPLETED, with EPEE, FOIL and SABRE. Telegram gets no error of an absent weapon.</li>
       <li>The gate stops on 1 precondition: the roster of PROD differs from the roster of LOCAL. LOCAL starts from the PROD seed of the repository, and the earlier LOCAL proofs stopped on the same kind of check.</li>
     </ul>
-    <p>Nothing is committed.</p>
+    <p><b>Released, 29 Nov:</b> main <code>0c0b0c5e</code>. CI and the Release run passed, and CERT and PROD are at that commit.</p>
+  </section>
+
+  <section id="way">
+    <p class="kicker">05.1 · The way to PROD</p>
+    <h2>A trial on LOCAL first, then CERT, then PROD</h2>
+    <div class="note accent"><p class="lede">Your words, 29 Nov</p><p><q>lets have a try run and ingest to local. i will verify manually the log files and the ranking. only after that we would go to CERT and then PROD</q></p></div>
+    <ol>
+      <li>I run the trial on LOCAL. One run reads the 14 listings of the API and the 9 files, and one apply writes them. <b>Done, 29 Nov.</b></li>
+      <li>LOCAL keeps the result of the trial. <b>Done.</b></li>
+      <li>I put the log of the run, the staging report, the diff and a page of the tournaments in <code>local-inputs/budapest-trial/</code>. <b>Done.</b></li>
+      <li>You check the logs and the ranking on LOCAL. <b>Done: <q>Yes, go to CERT</q>.</b></li>
+      <li>I build the way of Q8. <b>It waits for your sign-off of Q8.</b></li>
+      <li>I start the ingest on CERT from this computer. <b>Your word for it is given.</b></li>
+      <li>The gate runs.</li>
+      <li>On your word, I start promote to PROD from this computer.</li>
+    </ol>
+    <p>The API listings and the files go in one run, never in two. A run with the API listings only would delete the tournaments of the files at the next run (ADR-119 §3 b).</p>
+  </section>
+
+  <section id="key">
+    <p class="kicker">05.2 · Q8</p>
+    <h2>How the run on this computer reaches CERT and PROD</h2>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Fact</th><th>Source</th></tr></thead>
+      <tbody>
+        <tr><td>The ingest opens its database client with <code>SUPABASE_URL</code> and <code>SUPABASE_KEY</code>. The key must be the service-role key of the project.</td><td><code>python/pipeline/ingest_cli.py:1836</code>, <code>python/pipeline/db_connector.py:1059</code></td></tr>
+        <tr><td>Promote stops when <code>SUPABASE_URL</code> is not the API of PROD.</td><td><code>python/pipeline/promotion/replay.py:313</code></td></tr>
+        <tr><td>On this computer, <code>SUPABASE_URL</code> names LOCAL. The file <code>.env</code> holds the access token of the Management API and the refs of CERT and PROD. It holds no service-role key of CERT or PROD.</td><td>The names in <code>.env</code>, read on 29 Nov with no value</td></tr>
+        <tr><td>GitHub Actions holds the two keys as secrets. Its runner does not hold the local files (I121).</td><td><code>.github/workflows/ingest-event.yml</code></td></tr>
+        <tr><td>No script of the repository gets a service-role key. The rule of the repository: each credential step is in a reviewed file, never in a command that I type for one run.</td><td>Skill <code>cloud-db-ops</code>, <code>scripts/cloud-sql.sh</code></td></tr>
+      </tbody>
+    </table></div>
+    <h3>The build of A, each test first</h3>
+    <ol>
+      <li>I write the tests CLOUDRUN.01 to CLOUDRUN.05 in <code>python/tests/test_cloud_run_script.py</code>. I see each test fail.
+        <ul>
+          <li>CLOUDRUN.01: the script refuses a target that is not <code>cert</code> or <code>prod</code>, and starts no command.</li>
+          <li>CLOUDRUN.02: the command gets the URL of the project and the service-role key that a fake Management API gives.</li>
+          <li>CLOUDRUN.03: no key is in the output or in the error output. This is also true when the command fails.</li>
+          <li>CLOUDRUN.04: if the Management API refuses the request, the script stops, starts no command and names no key.</li>
+          <li>CLOUDRUN.05: the access token comes from the shared reader <code>scripts/supabase-token.sh</code>, thus <code>.env</code> wins.</li>
+        </ul>
+      </li>
+      <li>I write <code>scripts/cloud-run.sh</code>. Then each test passes.</li>
+      <li>I send one real request to CERT through the script. The command prints the environment of the URL and the count of the events that the key reads.</li>
+      <li>I add the commands of the script to the runbook section <q>A listing that the API does not give</q>.</li>
+      <li>I run <code>scripts/preflight.sh</code>.</li>
+      <li>I commit the change and release it to main. I watch CI and the Release run in the foreground.</li>
+      <li>From a checkout of main, I run the ingest: <code>scripts/cloud-run.sh cert -- python -m python.pipeline.ingest_cli --flow ingest_domestic --event-code PEW3ef-2026-2027 --season-end-year 2027 --from-url --md-target storage --record-run cert --send-telegram</code>. These are the arguments of a manual run of <code>ingest-event.yml</code>, with no refresh of CERT (I91).</li>
+      <li>I read the gate, and I write the result into this page.</li>
+    </ol>
+    <p>Your sign-off of Q8 A is your word for steps 1 to 6: the build and the release of the script. The ingest on CERT has your word already. Promote waits for your next word.</p>
+    <p><b>Progress, 29 Nov:</b> your sign-off is <q>Q8 A</q>. Steps 1 to 4 are done. The 13 tests of CLOUDRUN.01–05 failed first, then passed. One real read of CERT through the script gave a key with the role claim <code>service_role</code>, and no key in the output.</p>
   </section>
 
   <section id="questions">
@@ -291,6 +355,7 @@
     <div class="tablewrap"><table>
       <thead><tr><th>No.</th><th>Question</th><th>The options, or your decision</th></tr></thead>
       <tbody>
+        <tr><td><b>Q8</b></td><td>How does the run on this computer reach CERT, and later PROD? <b>Your decision: A.</b></td><td><b>A:</b> a new script, <code>scripts/cloud-run.sh &lt;cert|prod&gt; -- &lt;command&gt;</code>. It reads the access token through the shared reader and the ref of the project from <code>.env</code>. It asks the Management API for the service-role key of that project. It starts the one command with the URL and the key of that project. It prints no key and writes no key to a file. Thus no key stays on this computer, and you do no step by hand. <b>B:</b> you copy four values from the dashboard of Supabase into <code>.env</code>. They are the URL and the service-role key of CERT and of PROD. No new code. Then two service-role keys stay on the disk of this computer. <b>C:</b> the ingest runs on GitHub Actions with the files. I do not recommend it: the files name fencers, and the repository and its logs are public.</td></tr>
         <tr><td><b>Q1</b></td><td>Which way? <b>Your decision: A.</b></td><td><b>A:</b> a local file of each listing, in each run (section 03). <b>B:</b> a separate ingest. <b>C:</b> wait for Fencing Time.</td></tr>
         <tr><td><b>Q2</b></td><td>Where do the files live? <b>Your decision of Q4 gives it.</b></td><td>A local file, in this checkout. No bucket.</td></tr>
         <tr><td><b>Q3</b></td><td>Later, the API can give a listing that a file holds too. <b>Your decision: A.</b></td><td><b>A:</b> the listing of the API wins. The run reads it, does not read the file, and Telegram names the file. <b>B:</b> the run stops, and Telegram names the two sources (ADR-105 refuses two sources for one bracket).</td></tr>
@@ -318,6 +383,8 @@
     <div class="tablewrap"><table>
       <thead><tr><th>No.</th><th>Issue</th><th>In this plan</th></tr></thead>
       <tbody>
+        <tr><td><b>I127</b></td><td>The runbook says: run the ingest on CERT on the computer that holds the files. This computer has no service-role key of CERT or PROD, and <code>SUPABASE_URL</code> names LOCAL. Rev 2 did not see this gap.</td><td>Q8. No write on CERT before your sign-off of Q8.</td></tr>
+        <tr><td><b>I126</b></td><td>The workflow <q>EVF Calendar + Results Sync</q> failed on 27 Nov and on 29 Nov (runs 46037031197 and 46279991738). Each time, the EVF site gave its bot-verification page to the GitHub runner (<code>EvfAccessBlocked</code>). On 29 Nov, one Management API request also gave HTTP 504. The two runs wrote nothing. 8 of the last 10 runs passed.</td><td>Budapest is not the cause. No document covers this block. I propose a separate session for it.</td></tr>
         <tr><td><b>I119</b></td><td>The Commit plugin writes <code>url_results</code> only for a web source (ADR-073 N14). Rev 1 gave the 9 tournaments no URL, and thus no evidence of their results.</td><td>Step 3 of section 05: a <code>FILE_IMPORT</code> listing with a URL writes it.</td></tr>
         <tr><td><b>I120</b></td><td>Rev 1 said that the check page shows each screenshot. I have no tool that saves a picture of the chat as a file.</td><td>No check page now (your decision of Q4). You compare the files with your screenshots.</td></tr>
         <tr><td><b>I121</b></td><td>A workflow of GitHub Actions does not hold the local files. Its run of Budapest would delete the 9 tournaments (ADR-119 §3 b).</td><td>Step 5 of section 05: such a run stops before a write.</td></tr>
