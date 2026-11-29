@@ -555,7 +555,8 @@ class TestDriver:
         out: list = []
         run = {"txt_status": "FINISHED", "jsonb_input_parts": {}, "txt_git_commit": "c"}
         prod = SimpleNamespace(parts={}, taken_ids=set())
-        gate._preconditions(out, run, listings, listings["rounds"], {}, {}, prod, "c")
+        env = gate._ENVS["cert"]  # I116: the environment of the run, as evaluate gives it
+        gate._preconditions(out, run, listings, listings["rounds"], {}, {}, prod, "c", env)
         assert not [f for f in out if f.check == "run.listing_not_committed"]
 
 

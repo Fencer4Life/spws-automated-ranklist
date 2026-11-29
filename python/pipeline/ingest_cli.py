@@ -1813,7 +1813,9 @@ def main() -> None:
             # on the run row and in Telegram, the log gets its kind and listing.
             if args.record_run and _is_recorded_refusal(e):
                 print(
-                    f"{_refusal_head(e)} (the rows are named on the CERT run's row)",
+                    # I116: the environment of the run, LOCAL or CERT.
+                    f"{_refusal_head(e)} (the rows are named on the "
+                    f"{args.record_run.upper()} run's row)",
                     file=sys.stderr,
                 )
                 sys.exit(1)

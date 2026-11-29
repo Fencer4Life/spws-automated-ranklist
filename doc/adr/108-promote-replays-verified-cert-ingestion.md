@@ -368,6 +368,6 @@ The CERT ingest becomes the plan and one `fn_promote_event_apply`, the path prom
 
 - §4: the hash of a listing and of the Tournament Events List has one canonical form for the two readers of FencingTimeLive (`run_record.canonical_name`). A run that gave the event a new code keeps the change in `jsonb_listings.event_weapons`.
 - §6: the plan can start with the operation `set_event_weapons`, and the replay applies it on PROD (`fn_set_event_weapons`). Promote finds the PROD event by the code of CERT, else by an old code that a CERT run keeps (`run_record.old_codes_sql`).
-- §5: the gate reads the run on CERT by the code of CERT, and PROD by the code that PROD holds.
+- §5: the gate reads the run on CERT by the code of CERT, and PROD by the code that PROD holds. Each text of the gate names the environment of the run, LOCAL or CERT (I116). The advice of a LOCAL run names `./scripts/reset-dev.sh` in place of the refresh of CERT.
 
 The rule of §1 stands: promote copies nothing, and it uses no ID of the other database.

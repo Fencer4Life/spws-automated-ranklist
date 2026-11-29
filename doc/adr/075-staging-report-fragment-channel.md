@@ -88,3 +88,11 @@ one event-scoped POST_COMMIT seeded with all bracket reports; timestamped filena
 ## Amendment (2026-10-31, [ADR-119](119-partial-ingest-promote-and-organizer-registry.md) §3, G19) — the diff file follows `md_target`
 
 The `.diff.md` names fencers, and `StagingFormatter` wrote it to the repository's `doc/staging` whatever `md_target` said, while the full `.md` went through `md_writer.write_for_event`. A LOCAL rehearsal run with `md_target="none"` left ten such files, with scraped names, untracked in the public repository's tree. They were deleted and none was committed. The diff file is now written only where a local file is wanted, `md_target` `local` or `both`. `none` and `storage` write no diff file, and the rendered diff still reaches Telegram from the context (`_rendered_diff`), as before. Signed B by the user in chat (plan `doc/plans/partial-ingest-promote-results-sync-2026-10-31.html` §03d). Test: N11.8 (`test_staging_report.py`), one case per target.
+
+
+## Amendment (2026-11-29, [ADR-121](121-ftl-final-results-api-reader.md), I115 and I117) — the message of an event, and Git ignores the reports of an event
+
+The LOCAL proof of ADR-121 found two defects of the event scope of this record (plan `doc/plans/ftl-results-api-reader-2026-11-27.html` rev 14). The user signed the fix on 2026-11-29: "Q24 A".
+
+- **I115.** The post-commit flow of an event gets the bracket reports and no `committed`, so `Notify` sent `event committed: []` after each manual ingest. At the event scope, the message now gives the event and the number of its committed tournaments: `PPW1-2026-2027: 25 tournaments committed`. The number comes from the COMMIT fragment of each bracket report. The post-commit run of a bracket keeps its message. Tests: NOTIFY.EVENT.01–03.
+- **I117.** A LOCAL ingest writes the report of an event and its diff to the top of `doc/staging/`, and the diff names fencers (G19). `.gitignore` now holds `doc/staging/*.md`, so Git ignores both. The files that Git held stay tracked. The reports of the event mirror in `doc/staging/reconcile/` stay in Git. Tests: REPO.02, REPO.03.

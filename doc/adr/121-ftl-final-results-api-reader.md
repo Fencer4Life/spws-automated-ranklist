@@ -1,12 +1,12 @@
 # ADR-121: FencingTimeLive Is Read Through Its Final Results API, and a Weapon in the Results Joins the Event
 
-**Status:** Accepted (the user signed plan rev 8 on 2026-11-28 and rev 9 on 2026-11-29, and decided Q21 B, I105, I106 and Q22 A on 2026-11-29). The words of each sign-off are in section 06 of the plan. Implemented test-first on branch `claude/ftl-api-reader-local-ingest-test`. Not released.
+**Status:** Accepted (the user signed plan rev 8 on 2026-11-28 and rev 9 on 2026-11-29, and decided Q21 B, I105, I106 and Q22 A on 2026-11-29). The words of each sign-off are in section 06 of the plan. Implemented test-first on branch `claude/ftl-results-api-reader`. Not released.
 
 **Date:** 2026-11-29
 
 **Supersedes:** [ADR-119](119-partial-ingest-promote-and-organizer-registry.md) G52 A (the route reads only the listings of the weapons of the event). §6 of this record replaces it. The rest of ADR-119 stands, with the amendments below.
 
-**Amends:** [ADR-120](120-ftl-read-cap-and-reused-session.md) (§1, §3), [ADR-119](119-partial-ingest-promote-and-organizer-registry.md) (§1, G44 A, §4), [ADR-108](108-promote-replays-verified-cert-ingestion.md) (§7, the plan, promote), [ADR-105](105-international-results-keep-source-bracket.md), [ADR-050](050-unified-ingestion-pipeline.md), [ADR-029](029-tournament-url-auto-population.md), [ADR-089](089-event-weapons-and-card-header.md), [ADR-086](086-evf-weapon-evidence-ladder-strict-skip.md), [ADR-087](087-pzsz-senior-calendar-source.md) (§2), [ADR-081](081-cert-prod-event-reconciler.md). Each amended record has its own amendment section.
+**Amends:** [ADR-120](120-ftl-read-cap-and-reused-session.md) (§1, §3), [ADR-119](119-partial-ingest-promote-and-organizer-registry.md) (§1, G44 A, §4), [ADR-108](108-promote-replays-verified-cert-ingestion.md) (§7, the plan, promote), [ADR-105](105-international-results-keep-source-bracket.md), [ADR-050](050-unified-ingestion-pipeline.md), [ADR-029](029-tournament-url-auto-population.md), [ADR-089](089-event-weapons-and-card-header.md), [ADR-086](086-evf-weapon-evidence-ladder-strict-skip.md), [ADR-087](087-pzsz-senior-calendar-source.md) (§2), [ADR-081](081-cert-prod-event-reconciler.md), [ADR-075](075-staging-report-fragment-channel.md) (I115, I117). Each amended record has its own amendment section.
 
 **Relates to:** [ADR-046](046-pew-weapon-suffix.md) (the code letters), [ADR-096](096-no-bracket-stubs-before-results.md) (`fn_rebuild_tournament_codes`), [ADR-043](043-evf-event-allocator.md) (the EVF sync and an event with results), [ADR-068](068-ftl-www-host-and-session-cache.md) (the old reader), [ADR-106](106-international-intake-by-identity-nationality-per-season.md) (a fencer out of our fencer table), [ADR-117](117-results-links-admin-only.md) (the stored URL text), [ADR-083](083-server-enforced-authorization.md) (closed to `anon` and `authenticated`), [ADR-036](036-prod-export-local-mirror.md) (the PROD seed export).
 
@@ -112,6 +112,7 @@ The user, 29 Nov 2026: "An event with no weapons means ALL WEAPONS." The one Pyt
 - **The first comparison after the release.** A CERT run from before the release holds the old form of the hash. For an event that is open at the release, the first comparison says "changed". One more ingest and one more promote follow, and no result changes.
 - **The doc/overrides file** `PEW3ef-2026-2027.yaml` goes into the release (I106). Each ingest of Budapest reads it, on CERT and on PROD.
 - **Not tested with real data:** team data, an excluded fencer and a fencer with no place. No test ran a full ingest of a PZSz event or of an FIE event through the API.
+- **Found by the LOCAL proof and fixed here** (plan rev 14, Q24 A). The message of the post-commit flow of an event was `event committed: []` (I115). The texts of the gate named CERT in a LOCAL run (I116). Git did not ignore the reports of an event in `doc/staging/` (I117). The amendments of ADR-075 and ADR-108 record the fixes.
 - **Defects found and not fixed here:** `ingest_cli._ftl_has_direct_elimination` and `ingest_cli._FTL_DATA` have no user in the product code (I92). A branch of `check_event_sources` never runs after §8 (I109). Each removal waits for the word of the user.
 
 ## Open items
