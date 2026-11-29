@@ -530,7 +530,66 @@ def _ftl_schedule(
                 parsed_date=_day(b.get("day")),
             )
             recs.append(_listing(parsed, name=b["name"], uuid=b["uuid"]))
+    given = {str(b["uuid"]).upper() for b in final} | {
+        str(s["uuid"]).upper()
+        for s in skipped
+        if s.get("uuid") and not lifecycle.is_not_final(str(s.get("reason") or ""))
+    }
+    recs += _local_files(url, excluded, given, recs)
     return recs, final, skipped
+
+
+def _local_files(
+    schedule_url: str,
+    excluded: frozenset[str] | None,
+    given: set[str],
+    recs: list[dict],
+) -> list[dict]:
+    """The listings of the local files of one Tournament Events List
+    (`local_listings`; plan budapest-listings-from-screenshots-2026-11-29.html
+    rev 2). They join the listings of the API in the same run, and they do not
+    change the list that the run record hashes. Q3 A: the API wins. A file of a
+    listing that the API gives (`given`) is not read, and the API listing names
+    the file. A file of a weapon of a second event is not read (Q14 A). A file
+    holds one listing of one age category."""
+    from python.pipeline import local_listings
+    from python.tools.scrape_ftl_event_urls import parse_tournament_name
+
+    schedule_id = local_listings.tournament_id(schedule_url)
+    if schedule_id is None:
+        return []
+    by_uuid = {str(r["uuid"]).upper(): r for r in recs}
+    out: list[dict] = []
+    for found in local_listings.read_folder(schedule_id):
+        if found.uuid in given:
+            if found.uuid in by_uuid:
+                by_uuid[found.uuid]["superseded_file"] = found.file
+            print(f"  local file {found.file}: the API gives {found.title!r}; the file is not read")
+            continue
+        pn = parse_tournament_name(found.title)
+        if pn is None or isinstance(pn, list):
+            raise SourceRefused(
+                "local_file",
+                f"The title of the local file {found.file} ({found.title!r}) names no single "
+                "weapon, gender and age category. A file holds one listing of one age category.",
+            )
+        weapon, gender, category = pn
+        if _foreign(excluded, weapon):
+            print(f"  local file {found.file}: {OTHER_WEAPON}; the file is not read")
+            continue
+        _refuse_uncategorised(found.title, found.url, category)
+        parsed = replace(
+            found.parsed,
+            raw_pool_size=len(found.parsed.results),
+            weapon=weapon,
+            gender=gender,
+            category_hint=category,
+            tournament_name=found.title,
+        )
+        rec = _listing(parsed, name=found.title, uuid=found.uuid)
+        rec.update(source=local_listings.SOURCE, file=found.file, problems=list(found.problems))
+        out.append(rec)
+    return out
 
 
 def _other_source(

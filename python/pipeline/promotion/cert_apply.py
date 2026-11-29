@@ -70,6 +70,13 @@ class EventCodeTaken(RecordedRunError):
     03.11): the run stops before a write."""
 
 
+class LocalFilesAbsent(RecordedRunError):
+    """The last finished run of the event read local files of listings, and this
+    run has none of them (I121, plan budapest-listings-from-screenshots rev 2).
+    The apply would delete their tournaments (ADR-119 §3 b): the run stops before
+    a write."""
+
+
 class GateUnavailable(RecordedRunError):
     """The gate cannot read PROD, so the run does not start."""
 
@@ -189,6 +196,61 @@ def _refuse_a_taken_code(event: dict, read: Any, db: Any, notifier: Any, target:
     raise refused
 
 
+def _refuse_absent_files(event_code: str, read: Any, db: Any, notifier: Any, target: str) -> None:
+    """I121: stop the run before a write when the last finished run of the event
+    read local files of listings (local_listings) and this run reads none of their
+    listings, from a file or from the API (Q3 A). A workflow of GitHub Actions does
+    not hold the files, and the apply would delete their tournaments (ADR-119 §3 b)."""
+    from python.pipeline.local_listings import SOURCE
+
+    last = db.last_finished_run(event_code, target.lower())
+    rounds = ((last or {}).get("jsonb_listings") or {}).get("rounds") or []
+    now = {str(rec.get("uuid")).upper() for rec in read.listings}
+    absent = [
+        r
+        for r in rounds
+        if r.get("source") == SOURCE
+        and r.get("status") == "committed"
+        and str(r.get("uuid")).upper() not in now
+    ]
+    if not absent:
+        return
+    names = ", ".join(f"{r.get('file')} ({r.get('name')})" for r in absent)
+    message = (
+        f"{event_code} on {target}: the last run read the local files {names}, and this run "
+        "has none of them. The files stay in local-inputs/ftl/ of the computer that holds "
+        "them, and git does not hold them. The apply would delete their tournaments. Nothing "
+        "was written. Start the run on the computer that holds the files."
+    )
+    print(message)
+    if notifier is not None:
+        notifier.error(message)
+    stopped = LocalFilesAbsent(message)
+    stopped.reported = notifier is not None
+    raise stopped
+
+
+def _send_file_notes(event_code: str, read: Any, notifier: Any) -> None:
+    """The local files of the run (plan budapest-listings-from-screenshots rev 2):
+    a file with no URL is an error for the admin, and its rows are read (the
+    user's rule: take all the data). A file of a listing that the API gives is not
+    read, and Telegram names it (Q3 A). A message names a file, never a fencer."""
+    for rec in read.listings:
+        for problem in rec.get("problems") or []:
+            text = f"{event_code}: {problem}"
+            print(text)
+            if notifier is not None:
+                notifier.error(text)
+        if superseded := rec.get("superseded_file"):
+            text = (
+                f"{event_code}: the API gives {rec.get('name')!r}, so the local file "
+                f"{superseded} is not read."
+            )
+            print(text)
+            if notifier is not None:
+                notifier.warning(text)
+
+
 # ---------------------------------------------------------------- the seams
 
 
@@ -295,6 +357,10 @@ def ingest_recorded(
     )
     # Q18 B: a weapon read whose new code a second event holds stops the run here.
     _refuse_a_taken_code(event, read, db, notifier, target)
+    # I121: a run without the local files of the last run stops here; then the
+    # notes of the local files go to Telegram.
+    _refuse_absent_files(event_code, read, db, notifier, target)
+    _send_file_notes(event_code, read, notifier)
 
     # 2) A link given with the command is the administrator's write (N15),
     # saved once the listings it names were read.

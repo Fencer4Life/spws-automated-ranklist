@@ -48,3 +48,11 @@ def test_REPO_02_git_ignores_the_reports_of_an_event_in_staging():
 def test_REPO_03_the_reconcile_reports_stay_in_git():
     """REPO.03: the event mirror commits its reports to doc/staging/reconcile/."""
     assert not _ignored("doc/staging/reconcile/2026-2027.20261129-120000Z.md")
+
+
+def test_REPO_04_git_ignores_the_local_files_of_a_listing():
+    """REPO.04 (plan budapest-listings-from-screenshots rev 2, Q4 and Q7 A): the local
+    file of a listing that the API does not give names fencers. It stays in
+    local-inputs/ of the checkout, and git ignores each path there."""
+    assert _ignored("local-inputs/ftl/0123456789ABCDEF0123456789ABCDEF/vet50-womens-foil.json")
+    assert _ignored("local-inputs/notes.txt")

@@ -350,3 +350,11 @@ The previous amendment put the past-season pass in the daily close, which runs e
 - G44 A: a weapon of the event with no listing that the run read acts as a listing that is not final ("absent from the source"). It holds the event through the day after the end date. Each CERT ingest and the daily close send a Telegram error, and the error stops nothing.
 - G52 A is superseded. The route reads each listing of the source. A weapon that no second event on the same result URL names joins the event, and the code gets its letter (ADR-121 §6).
 - §4: the message of a cycle of the results sync gives a weapon that the run added, with the old code and the new code. It also gives the error of a weapon absent from the source.
+
+
+## Amendment (2026-11-29, by ADR-122) — a listing from a local file, and a run without the files
+
+[ADR-122](122-listings-from-local-files.md) changes two parts of this record.
+
+- §1: a listing from a local file is final, by the user's rule of 28 Nov 2026 (a ranking with a place 1 is a finished ranking). It joins the listings of the API in the same run, and it does not change the Tournament Events List that the run record hashes.
+- §3 b: the apply deletes each tournament that the plan does not name. Thus a run that reads none of the listings of the local files of the last finished run stops before it opens a run record (`LocalFilesAbsent`, I121, LFILE.STOP.01–05). Telegram names each file. A listing that the API gives now counts as read.

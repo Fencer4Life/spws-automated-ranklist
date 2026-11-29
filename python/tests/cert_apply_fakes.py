@@ -56,6 +56,20 @@ class CertMemoryDb(MemoryDb):
     def ingest_run_input_parts(self, run_id):
         return {"schema": "s", "roster": f"r{run_id}", "event": "e"}
 
+    def last_finished_run(self, event_code, environment):
+        """DbConnector.last_finished_run: the latest FINISHED run of the code in
+        this environment, with its listings, or None (I121)."""
+        for run_id in sorted(self.runs, reverse=True):
+            run = self.runs[run_id]
+            params = run["params"]
+            if (
+                run["status"] == "FINISHED"
+                and params.get("p_event_code") == event_code
+                and params.get("p_environment", environment) == environment
+            ):
+                return {"id_ingest_run": run_id, "jsonb_listings": run["listings"]}
+        return None
+
     def _close(self, run_id, status, listings, error=None):
         run = self.runs[run_id]
         if run["status"] != "RUNNING":

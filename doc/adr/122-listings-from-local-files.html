@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="adr-source" content="122-listings-from-local-files.md">
+<meta name="adr-source-sha256" content="4b17fd9d37d81ca70159388f60ad41beb21baad7340441d81b29cbd8e08f9acc">
+<title>ADR-122 · A Listing That the Final Results API Does Not Give Comes From a Local File, in Each Run</title>
+<link rel="stylesheet" href="assets/adr.css">
+</head>
+<body><div class="page">
+<header class="mast">
+  <div><p class="eyebrow">Architecture Decision Record · 122</p><h1>A Listing That the Final Results API Does Not Give Comes From a Local File, in Each Run</h1><p class="dek">Official architecture decision record for the SPWS Automated Ranklist System.</p></div>
+  <aside class="facts" aria-label="Decision metadata"><dl><div><dt>Status</dt><dd class="accepted">Accepted (the user signed plan rev 2 on 2026-11-29, with the words in the Context). Implemented test-first on branch <code>claude/ingest-absent-listings-from-local-files</code>. Not released.</dd></div><div><dt>Date</dt><dd class="">2026-11-29</dd></div><div><dt>Source</dt><dd class=""><code>122-listings-from-local-files.md</code></dd></div><div><dt>Length</dt><dd class="">86 lines</dd></div></dl></aside>
+  <div class="source-note"><p><strong>Status:</strong> Accepted (the user signed plan rev 2 on 2026-11-29, with the words in the Context). Implemented test-first on branch <code>claude/ingest-absent-listings-from-local-files</code>. Not released.</p>
+<p><strong>Date:</strong> 2026-11-29</p>
+<p><strong>Amends:</strong> <a href="073-plugin-rule-engine-architecture.html">ADR-073</a> (amendment N14: a file with the URL of its results page writes <code>url_results</code>), <a href="108-promote-replays-verified-cert-ingestion.html">ADR-108</a> (§6: promote reads the same local files), <a href="119-partial-ingest-promote-and-organizer-registry.html">ADR-119</a> (§1 and §3 b: a listing from a file is final, and a run without the files of the last run stops), <a href="121-ftl-final-results-api-reader.html">ADR-121</a> (§2: a listing without the status Finished can come from a file). Each amended record has its own amendment section.</p>
+<p><strong>Relates to:</strong> <a href="055-ingest-traceability.html">ADR-055</a> (the source kind <code>FILE_IMPORT</code> stays the record of the source), <a href="105-international-results-keep-source-bracket.html">ADR-105</a> (two sources for one bracket are refused), <a href="117-results-links-admin-only.html">ADR-117</a> (the URL text stays as the operator entered it), <a href="112-pzsz-start-lists-are-stored-inputs.html">ADR-112</a> (an input that a run stores and promote reads again), <a href="120-ftl-read-cap-and-reused-session.html">ADR-120</a> (no page read of FencingTimeLive).</p>
+<p><strong>Source:</strong> <code>doc/plans/budapest-listings-from-screenshots-2026-11-29.html</code> (rev 2, signed), <code>python/pipeline/local_listings.py</code></p>
+</div>
+</header>
+<div class="layout">
+  <nav class="toc" aria-label="Contents"><p class="kicker">On this record</p><ol><li class="depth-2"><a href="#context">Context</a></li><li class="depth-2"><a href="#decision">Decision</a></li><li class="depth-3"><a href="#1-a-local-file-of-each-absent-listing">1 · A local file of each absent listing</a></li><li class="depth-3"><a href="#2-the-files-join-the-listings-of-the-api-in-the-same-run">2 · The files join the listings of the API in the same run</a></li><li class="depth-3"><a href="#3-the-listing-of-the-api-wins-q3-a">3 · The listing of the API wins (Q3 A)</a></li><li class="depth-3"><a href="#4-each-tournament-keeps-its-url">4 · Each tournament keeps its URL</a></li><li class="depth-3"><a href="#5-a-run-without-the-files-stops-i121">5 · A run without the files stops (I121)</a></li><li class="depth-3"><a href="#6-where-the-run-starts">6 · Where the run starts</a></li><li class="depth-2"><a href="#alternatives-considered">Alternatives considered</a></li><li class="depth-2"><a href="#consequences">Consequences</a></li><li class="depth-2"><a href="#open-items">Open items</a></li></ol></nav>
+  <main><section class="section-card adr-section context"><p class="kicker">context</p><h2 id="context">Context</h2>
+<p>The Final Results API gives a listing only when the operator sets the status Finished in the Fencing Time software (ADR-121 §2). At the EVF event of Budapest (15 Nov 2026), 9 listings did not get the status: 8 of épée and &quot;Vet-50 Women's Foil&quot;. Their direct elimination is complete, and their final results are on their pages. The API gives nothing for them: on 28 Nov 2026, Get Event Results gave HTTP 403 for each of the 9 IDs (I79). The user asked Fencing Time on 28 Nov 2026.</p>
+<p>Three rules decide the design:</p>
+<ul>
+<li><strong>A recorded run replaces the event.</strong> Before its operations, the apply deletes each tournament of the event that the plan does not name (ADR-119 §3 b). A bracket that one run writes alone goes away at the next run of the event.</li>
+<li><strong>Results reach PROD only through promote,</strong> and promote replays the recorded run of CERT. The replay reads the sources again and compares the hash of each listing (ADR-108 §6, <code>replay.source_differences</code>).</li>
+<li><strong>The URL is the evidence of the results.</strong> The user, 29 Nov 2026: &quot;you need to save the URL in the turnament table. this is our evidence based rankning assumption&quot;. Before this record, the Commit plugin wrote <code>url_results</code> only for a web source (ADR-073 N14, <code>_url_results_for</code> in <code>python/pipeline/plugins/ingest.py</code>). A file source wrote nothing (I119).</li>
+</ul>
+<p>The rows of a listing name fencers, and the repository is public.</p>
+<p>The user signed plan rev 2 on 2026-11-29 with these words:</p>
+<blockquote>
+<p>Q1 A / Q3 A / Q4 we are not using mailbox folder. we use local folder / Q5 Budapest for now. / Q6 YOU ARE DOING it, but I will give the URLs once we ingest Budapest with success. / Q7 A</p>
+</blockquote>
+</section>
+<section class="section-card adr-section decision"><p class="kicker">decision</p><h2 id="decision">Decision</h2>
+<h3 id="1-a-local-file-of-each-absent-listing">1 · A local file of each absent listing</h3>
+<p>The operator sends the name of each listing, its URL and a screenshot of its final ranking. One JSON file of each listing holds the title, the URL as the operator pasted it, and the rows (place, name, country):</p>
+<pre><code class="language-json">{&quot;title&quot;: &quot;Vet-50 Women's Foil&quot;,
+ &quot;url&quot;: &quot;https://www.fencingtimelive.com/events/results/&lt;ID&gt;&quot;,
+ &quot;results&quot;: [{&quot;place&quot;: 1, &quot;name&quot;: &quot;SURNAME Name&quot;, &quot;country&quot;: &quot;HUN&quot;}]}
+</code></pre>
+<p>The files stay on the computer of the operator, in <code>local-inputs/ftl/&lt;the ID of the Tournament Events List&gt;/</code> of the checkout. Git ignores <code>local-inputs/</code> (<code>.gitignore</code>, REPO.04). No copy goes to the repository, to a bucket or to the mailbox folder (the user's decision of Q4). The reader is <code>python/pipeline/local_listings.py</code>. It reads the rows through <code>file_import.parse</code>, and the source kind stays <code>FILE_IMPORT</code> (ADR-055).</p>
+<h3 id="2-the-files-join-the-listings-of-the-api-in-the-same-run">2 · The files join the listings of the API in the same run</h3>
+<p><code>international_sources._ftl_schedule</code> reads the listings of the API, then the files of the same Tournament Events List (<code>_local_files</code>). A listing from a file is final, by the user's rule of 28 Nov 2026: a ranking with a place 1 is a finished ranking. The title gives the weapon, the gender and the age category, with the rules of the route. A file holds one listing of one age category. The run record keeps each file listing as a listing of the run, with its hash, <code>&quot;source&quot;: &quot;file&quot;</code> and the file name.</p>
+<p>The files do not change the Tournament Events List that the run record hashes. Thus the daily close, which has no local files, hashes it as the run did.</p>
+<h3 id="3-the-listing-of-the-api-wins-q3-a">3 · The listing of the API wins (Q3 A)</h3>
+<p>If the API gives a listing that a file holds too, the run reads the API listing and does not read the file. Telegram names the file (<code>cert_apply._send_file_notes</code>). A file of a weapon of a second event on the same URL is not read (ADR-119 Q14 A).</p>
+<h3 id="4-each-tournament-keeps-its-url">4 · Each tournament keeps its URL</h3>
+<p>A listing of the API has no page URL in the response. The FTL_API reader builds it from the ID of the listing: <code>https://www.fencingtimelive.com/events/results/&lt;ID&gt;</code> (<code>RESULTS_URL</code> in <code>python/scrapers/ftl_api.py</code>). Both routes keep it as the <code>source_url</code> of the listing. The source kind is <code>FTL</code>, so the Commit plugin writes it into <code>url_results</code> (tests: FTLAPI in <code>test_ftl_api_reader.py</code>, INTL.API.01, DOM.API.01, N14.5).</p>
+<p>The Commit plugin writes the URL of a <code>FILE_IMPORT</code> listing into <code>url_results</code> when the URL starts with http (ADR-073 N14, amended). The text stays as the file gives it, and no tool reads it (ADR-120). A <code>file://</code> path or no URL writes nothing, as before. Promote carries the same text to PROD, because the apply takes <code>url_results</code> from the operation of each tournament. A file with no URL gives its rows, and Telegram gets an error for the admin (the user's rule: take all the data, and send an error).</p>
+<h3 id="5-a-run-without-the-files-stops-i121">5 · A run without the files stops (I121)</h3>
+<p>A workflow of GitHub Actions does not hold the local files. The last finished run of the event can read files. Then a new run that reads none of their listings stops before it opens a run record (<code>cert_apply._refuse_absent_files</code>, <code>LocalFilesAbsent</code>). Telegram names each file. A listing that the API gives now counts as read. Promote needs no new rule: a file listing that is absent or changed is a difference of <code>replay.source_differences</code>, and promote stops.</p>
+<h3 id="6-where-the-run-starts">6 · Where the run starts</h3>
+<p>The ingest on CERT starts on the computer that holds the files: <code>ingest_cli --flow ingest_domestic --from-url --event-code &lt;code&gt; --record-run cert</code>. Promote starts there too: <code>python -m python.pipeline.promotion.replay</code>, the command of <code>promote.yml</code>. Each write on CERT or PROD waits for the user's word. The ingest from this computer does not run the steps of <code>ingest-event.yml</code>, so it does not refresh CERT from PROD (I91).</p>
+</section>
+<section class="section-card adr-section alternatives"><p class="kicker">alternatives</p><h2 id="alternatives-considered">Alternatives considered</h2>
+<ol>
+<li><strong>A private bucket on CERT for the files</strong> (plan rev 1, Q2 A). Rejected by the user's decision of Q4: the files are local. A bucket also needs a migration and an upload step.</li>
+<li><strong>A separate ingest of the 9 brackets with the review tool</strong> (Q1 B). Rejected. The next run of the event deletes them (ADR-119 §3 b). Promote cannot carry them, because no recorded run holds them.</li>
+<li><strong>Wait for Fencing Time</strong> (Q1 C). Rejected for now: the time is not known (I79). If the organizer sets the status, the API listing wins (§3).</li>
+<li><strong>Give a file listing the source kind <code>FTL</code>,</strong> so that the old N14 rule writes its URL. Rejected: the record of the source would be false (ADR-055).</li>
+<li><strong>Put the file listings into the hashed Tournament Events List.</strong> Rejected: the daily close on GitHub Actions has no files, so its hash would always differ.</li>
+</ol>
+</section>
+<section class="section-card adr-section consequences"><p class="kicker">consequences</p><h2 id="consequences">Consequences</h2>
+<ul>
+<li>New: <code>python/pipeline/local_listings.py</code>, <code>python/tests/test_local_listings.py</code> (LFILE.READ.01–11, LFILE.ROUTE.01–07, LFILE.NOTE.01–02, LFILE.STOP.01–05, LFILE.PROMOTE.01–04), REPO.04 in <code>python/tests/test_repo_hygiene.py</code>, the rule <code>local-inputs/</code> in <code>.gitignore</code>, the refusal kind <code>local_file</code> (<code>core/contract.py</code>), <code>DbConnector.last_finished_run</code>.</li>
+<li>Changed: <code>_WEB_SOURCE_KINDS</code> holds <code>FILE_IMPORT</code> (LFILE.URL.01–02). The N14.5 test no longer names <code>FILE_IMPORT</code>. <code>ListingLog.add_round</code> keeps <code>source</code> and <code>file</code>. <code>ingest_recorded</code> calls the stop and the notes after the read. The conftest points <code>local_listings.ROOT</code> at the folder of each test, so no test reads a real file.</li>
+<li>No migration and no new database object.</li>
+<li>The session cleanup removes a checkout after 30 days, and its files with it (I122). After promote, the evidence of each tournament is its URL, and the rows are in the database. A later run of the event needs new files.</li>
+<li>The way serves Budapest now (the user's decision of Q5). If the same operator error comes again at a later event, the same steps serve it.</li>
+</ul>
+</section>
+<section class="section-card adr-section detail"><p class="kicker">Decision record</p><h2 id="open-items">Open items</h2>
+<ul>
+<li>The LOCAL proof with the 9 files of Budapest waits for the user's screenshots.</li>
+<li>The release, the ingest on CERT and promote each wait for the user's word.</li>
+</ul>
+</section></main>
+</div>
+<nav class="pager" aria-label="ADR navigation"><a class="previous" href="121-ftl-final-results-api-reader.html">← ADR-121: FencingTimeLive Is Read Through Its Final Results API, and a Weapon in the Results Joins the Event</a><a class="registry" href="index.html">ADR registry</a><span class="next"></span></nav>
+<footer class="foot">Generated from <code>122-listings-from-local-files.md</code> · source SHA-256 <code>4b17fd9d37d81ca70159388f60ad41beb21baad7340441d81b29cbd8e08f9acc</code></footer>
+</div></body></html>

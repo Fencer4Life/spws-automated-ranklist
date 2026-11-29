@@ -30,8 +30,12 @@ from python.pipeline.plugins.bridge import ensure_pctx, get_pctx, run_stage
 from python.pipeline.stages import vcat_for_age
 
 # N14 (ADR-073): tbl_tournament.url_results is populated during commit ONLY from
-# viewable WEB results pages. XML / EVF-API / file sources never write it (the
-# EVF API URL is a JSON endpoint, not a page; url_event stays admin-managed).
+# viewable WEB results pages. XML / EVF-API sources never write it (the EVF API
+# URL is a JSON endpoint, not a page; url_event stays admin-managed). A local
+# file of a listing that the Final Results API does not give carries the URL of
+# its results page, the evidence of its rows (the user, 29 Nov 2026; plan
+# budapest-listings-from-screenshots rev 2, I119). A file with a file:// path or
+# no URL writes nothing.
 _WEB_SOURCE_KINDS = frozenset(
     {
         SourceKind.FTL,
@@ -39,6 +43,7 @@ _WEB_SOURCE_KINDS = frozenset(
         SourceKind.FOURFENCE,
         SourceKind.DARTAGNAN,
         SourceKind.OPHARDT_HTML,
+        SourceKind.FILE_IMPORT,
     }
 )
 
