@@ -1,13 +1,11 @@
 {
   "version": "0.1.0",
-  "sha": "4e612d7e0acf75306860ebfcf2229c0eeb3a5a41",
-  "created": "2026-11-29T14:15:24Z",
+  "sha": "0c0b0c5e9e2f2adefef72986a908c9fbf27c1c7c",
+  "created": "2026-11-29T16:08:14Z",
   "schema_fingerprint": "644d12d0d03ce614fbcfb14afa234402",
   "migrations": {
     "total": 250,
-    "new_since_last": [
-      "20261129000001_ftl_api_ledger_and_kept_events_list.sql"
-    ]
+    "new_since_last": []
   },
   "tests": {
     "pgtap": {
@@ -15,7 +13,7 @@
       "assertions": 1973
     },
     "pytest": {
-      "files": 195
+      "files": 196
     },
     "vitest": {
       "files": 88
@@ -23,8 +21,8 @@
   },
   "deployed": {
     "cert": {
-      "at": "2026-11-29T14:15:26Z",
-      "sha": "4e612d7e0acf75306860ebfcf2229c0eeb3a5a41",
+      "at": "2026-11-29T16:08:15Z",
+      "sha": "0c0b0c5e9e2f2adefef72986a908c9fbf27c1c7c",
       "schema_fingerprint": "644d12d0d03ce614fbcfb14afa234402"
     },
     "prod": {
