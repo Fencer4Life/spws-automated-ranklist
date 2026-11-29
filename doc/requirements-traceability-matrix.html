@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="doc-source" content="requirements-traceability-matrix.md">
-<meta name="doc-source-sha256" content="44cd2b3ac98a8a96ce4192f4aa758a6dab7e5691d97d05e5dab52ccaec2b34bb">
+<meta name="doc-source-sha256" content="28b3e42fc2a5f4c793dcfb5ebc0cf30cd5e3e08aaef3127b68723eea970bb1ec">
 <title>Requirements Traceability Matrix (RTM) · SPWS</title>
 <link rel="stylesheet" href="adr/assets/adr.css">
 </head>
 <body><div class="page">
 <header class="mast">
   <div><p class="eyebrow">SPWS · Project Documentation</p><h1>Requirements Traceability Matrix (RTM)</h1><p class="dek">Project documentation for the SPWS Automated Ranklist System — generated from the retained Markdown source.</p></div>
-  <aside class="facts" aria-label="Document metadata"><dl><div><dt>Source</dt><dd><code>requirements-traceability-matrix.md</code></dd></div><div><dt>Length</dt><dd>1464 lines</dd></div><div><dt>Kind</dt><dd>Project documentation</dd></div></dl></aside>
+  <aside class="facts" aria-label="Document metadata"><dl><div><dt>Source</dt><dd><code>requirements-traceability-matrix.md</code></dd></div><div><dt>Length</dt><dd>1469 lines</dd></div><div><dt>Kind</dt><dd>Project documentation</dd></div></dl></aside>
 </header>
 <div class="layout">
   <nav class="toc" aria-label="Contents"><p class="kicker">On this page</p><ol><li class="depth-2"><a href="#functional-requirements">Functional Requirements</a></li><li class="depth-2"><a href="#non-functional-requirements">Non-Functional Requirements</a></li><li class="depth-2"><a href="#coverage-summary">Coverage Summary</a></li><li class="depth-2"><a href="#rebuild-infrastructure-phase-2b-adr-050-adr-055">Rebuild Infrastructure (Phase 2b — ADR-050 / ADR-055)</a></li><li class="depth-2"><a href="#versioned-season-scoring-and-pzsz-ranking-ss26">Versioned season scoring and PZSz ranking (SS26.*)</a></li><li class="depth-3"><a href="#migration-preflight-over-existing-constants-and-data">Migration preflight over existing constants and data</a></li><li class="depth-2"><a href="#2026-2027-scoring-engine-se27">2026/2027 scoring engine (SE27.*)</a></li><li class="depth-2"><a href="#admin-ranking-buckets-and-the-season-edit-card-adm27">Admin ranking buckets and the season edit card (ADM27.*)</a></li><li class="depth-2"><a href="#international-field-size-and-recompute-provenance-intl-recomp-prov">International field size and recompute provenance (INTL.*, RECOMP.PROV.*)</a></li><li class="depth-2"><a href="#international-admission-and-nationality-per-season-adm-id-nat">International admission and nationality per season (ADM.ID.*, NAT.*)</a></li><li class="depth-2"><a href="#wordpress-site-navigation-and-the-environment-split-wp-ce-demo">WordPress site navigation and the environment split (WP.*, CE.DEMO.*)</a></li><li class="depth-2"><a href="#calendar-drum-step-buttons-and-translation-completeness-cm-cb-tr-title">Calendar drum, step buttons and translation completeness (CM.*, CB.*, TR.*, TITLE.*)</a></li><li class="depth-2"><a href="#active-season-computed-on-read-as">Active season computed on read (AS.*)</a></li><li class="depth-2"><a href="#pzsz-results-by-surname-first-name-and-birth-year-pzsz-adm-pzsz-sl-pzsz-route-pzsz-js-pzsz-cal-pzsz-date-pzsz-cap-pzsz-store-pzsz-let-pzsz-prov-pzsz-mirror">PZSz results by surname, first name and birth year (PZSZ.ADM.*, PZSZ.SL.*, PZSZ.ROUTE.*, PZSZ.JS.*, PZSZ.CAL.*, PZSZ.DATE.*, PZSZ.CAP.*, PZSZ.STORE.*, PZSZ.LET.*, PZSZ.PROV.*, PZSZ.MIRROR.*)</a></li><li class="depth-2"><a href="#ingest-and-promote-for-every-organizer-route">Ingest and promote for every organizer (ROUTE.*)</a></li><li class="depth-2"><a href="#ranklist-points-display-rt-round">Ranklist points display (RT.ROUND.*)</a></li><li class="depth-2"><a href="#equal-totals-share-a-place-rank-tie">Equal totals share a place (RANK.TIE.*)</a></li><li class="depth-2"><a href="#github-actions-workflows-and-the-repository-wf-repo-fetool">GitHub Actions workflows and the repository (WF*, REPO.*, FETOOL.*)</a></li><li class="depth-2"><a href="#results-links-set-in-admin-only-calurl">Results links set in Admin only (CALURL.*)</a></li><li class="depth-2"><a href="#first-names-in-capitals-and-local-s-start-lists-namecase-localsl">First names in capitals and LOCAL&#x27;s start lists (NAMECASE.*, LOCALSL.*)</a></li><li class="depth-2"><a href="#event-details-from-cert-to-prod-one-contract-for-every-calendar-scraper-calsync">Event details from CERT to PROD, one contract for every calendar scraper (CALSYNC.*)</a></li><li class="depth-2"><a href="#branch-merge-and-release-names-naming">Branch, merge and release names (NAMING.*)</a></li><li class="depth-2"><a href="#release-notes-on-every-release-run-relnotes">Release notes on every Release run (RELNOTES.*)</a></li><li class="depth-2"><a href="#ci-test-summaries-cisum">CI test summaries (CISUM.*)</a></li><li class="depth-2"><a href="#final-brackets-the-organizer-registry-and-run-names-final-engine-route-org-runname">Final brackets, the organizer registry and run names (FINAL.*, ENGINE.*, ROUTE.ORG.*, RUNNAME.*)</a></li><li class="depth-2"><a href="#one-apply-on-both-sides-and-the-promote-ledger-certapply-apply-replace-apply-reserve-ledger-run-prior">One apply on both sides and the promote ledger (CERTAPPLY.*, APPLY.REPLACE.*, APPLY.RESERVE.*, LEDGER.*, RUN.PRIOR.*)</a></li><li class="depth-2"><a href="#the-hourly-results-sync-sync">The hourly results sync (SYNC.*)</a></li><li class="depth-2"><a href="#stuck-competitions-and-repeated-name-cells-stuck-name-cells">Stuck competitions and repeated name cells (STUCK.*, NAME.CELLS.*)</a></li><li class="depth-2"><a href="#override-drift-linked-rows-and-an-event-s-weapons-ovr-drift-excluded-weapon-event">Override drift, linked rows and an event&#x27;s weapons (OVR.DRIFT.*, EXCLUDED.*, WEAPON.EVENT.*)</a></li><li class="depth-2"><a href="#source-consistency-and-the-source-re-read-src-cons-src-regr">Source consistency and the source re-read (SRC.CONS.*, SRC.REGR.*)</a></li><li class="depth-2"><a href="#each-fencer-once-and-refusals-that-say-what-they-mean-identity-once-refusal-say">Each fencer once, and refusals that say what they mean (IDENTITY.ONCE.*, REFUSAL.SAY.*)</a></li><li class="depth-2"><a href="#a-run-that-writes-nothing-says-so-plan-line">A run that writes nothing says so (PLAN.LINE.*)</a></li><li class="depth-2"><a href="#a-past-season-s-open-event-4fence-s-second-bronze-every-known-combined-bracket-a-refused-ftl-sign-in-promo-life-18-fourfence-bronze-03-07-src-regr-05-ftl-refused-01-04">A past season&#x27;s open event, 4fence&#x27;s second bronze, every known combined bracket, a refused FTL sign-in (PROMO.LIFE.18, FOURFENCE.BRONZE.03–07, SRC.REGR.05, FTL.REFUSED.01–04)</a></li><li class="depth-2"><a href="#fencingtimelive-read-under-a-daily-cap-with-one-reused-session-and-a-name-ftl-sync-ftl-01-sync-sel-06-09-sync-cycle-10-16-src-regr-10-13">FencingTimeLive read under a daily cap, with one reused session and a name (FTL.*, SYNC.FTL.01, SYNC.SEL.06–09, SYNC.CYCLE.10–16, SRC.REGR.10–13)</a></li><li class="depth-2"><a href="#the-closing-plan-of-4-november-2026-past-season-events-closed-pool-rounds-known-by-content-the-second-ftl-block-close-past-01-05-event-past-ftl-de-01-05-intl-sched-03-04-and-06-07-ftl-off-01-02-ftl-403-01-ftl-budget-10-ftl-wf-02-src-regr-14">The closing plan of 4 November 2026: past-season events closed, pool rounds known by content, the second FTL block (CLOSE.PAST.01–05, EVENT.PAST, FTL.DE.01–05, INTL.SCHED.03–04 and 06–07, FTL.OFF.01–02, FTL.403.01, FTL.BUDGET.10, FTL.WF.02, SRC.REGR.14)</a></li><li class="depth-2"><a href="#when-the-daily-close-looks-at-past-seasons-4-november-2026-close-win-01-02-close-seed-01-02-life-season-01-07">When the daily close looks at past seasons, 4 November 2026 (CLOSE.WIN.01–02, CLOSE.SEED.01–02, LIFE.SEASON.01–07)</a></li><li class="depth-2"><a href="#the-entry-list-s-tiles-show-the-selection-fold-elsel">The entry list&#x27;s tiles show the selection (FOLD.*, ELSEL.*)</a></li><li class="depth-2"><a href="#an-administrator-removes-an-entry-regdel-elrem">An administrator removes an entry (REGDEL.*, ELREM.*)</a></li><li class="depth-2"><a href="#registration-names-one-form-titles-apart-reversed-fields-caught-rfname">Registration names: one form, titles apart, reversed fields caught (RFNAME.*)</a></li><li class="depth-2"><a href="#registration-birth-year-a-decade-grid-inside-the-season-s-range-rfyear">Registration birth year: a decade grid inside the season&#x27;s range (RFYEAR.*)</a></li><li class="depth-2"><a href="#registration-country-a-pick-list-a-flag-and-a-filter-rfctry">Registration country: a pick-list, a flag and a filter (RFCTRY.*)</a></li><li class="depth-2"><a href="#the-evf-ranking-s-countries-fill-entries-without-one-evfctry">The EVF ranking&#x27;s countries fill entries without one (EVFCTRY.*)</a></li><li class="depth-2"><a href="#the-roster-s-nationality-one-spelling-kept-to-the-evf-ranking-rnat">The roster&#x27;s nationality: one spelling, kept to the EVF ranking (RNAT.*)</a></li><li class="depth-2"><a href="#an-administrator-edits-an-entry-rfadm">An administrator edits an entry (RFADM.*)</a></li><li class="depth-2"><a href="#the-name-list-under-surname-rfac-01-30-rfac-34-35">The name list under SURNAME (RFAC.01–30, RFAC.34–35)</a></li><li class="depth-2"><a href="#name-folding-repaired-every-accented-letter-folds-to-its-base-i27-rfac-31-33">Name folding repaired: every accented letter folds to its base (I27, RFAC.31–33)</a></li><li class="depth-2"><a href="#seeding-by-the-organiser-s-ranking-evfseed">Seeding by the organiser&#x27;s ranking (EVFSEED.*)</a></li><li class="depth-2"><a href="#the-entry-list-shows-the-ranking-place-elrank">The entry list shows the ranking place (ELRANK.*)</a></li><li class="depth-2"><a href="#event-revenue-forecast-revfc">Event revenue forecast (REVFC.*)</a></li><li class="depth-2"><a href="#preflight-s-whitespace-gate-sees-uncommitted-and-new-files-wsgate">Preflight&#x27;s whitespace gate sees uncommitted and new files (WSGATE.*)</a></li><li class="depth-2"><a href="#the-api-test-of-fencing-time-s-final-results-api-ftlchk">The API test of Fencing Time&#x27;s Final Results API (FTLCHK.*)</a></li><li class="depth-2"><a href="#fencingtimelive-read-through-the-final-results-api-and-a-weapon-in-the-results-joins-the-event-adr-121">FencingTimeLive read through the Final Results API, and a weapon in the results joins the event (ADR-121)</a></li><li class="depth-2"><a href="#a-listing-that-the-final-results-api-does-not-give-from-a-local-file-adr-122">A listing that the Final Results API does not give, from a local file (ADR-122)</a></li><li class="depth-2"><a href="#cross-references">Cross-references</a></li></ol></nav>
@@ -3426,7 +3426,7 @@
 <td>Git ignores <code>local-inputs/</code> of the checkout: the local file of a listing names fencers (ADR-122).</td>
 <td>pytest</td>
 <td><code>python/tests/test_repo_hygiene.py</code></td>
-<td>Covered (branch <code>claude/ingest-absent-listings-from-local-files</code>, not released)</td>
+<td>Covered (released 2026-11-29, main 0c0b0c5e)</td>
 </tr>
 <tr>
 <td>SS.01–21</td>
@@ -8053,91 +8053,126 @@
 <td>One JSON file in <code>local-inputs/ftl/&lt;the ID of the Tournament Events List&gt;/</code> gives one listing: its title, its URL, its tournament ID and its rows, read by <code>file_import.parse</code> (<code>FILE_IMPORT</code>). No folder gives no listing. The files come in the order of their names.</td>
 <td>pytest</td>
 <td><code>python/tests/test_local_listings.py</code></td>
-<td>Covered (branch <code>claude/ingest-absent-listings-from-local-files</code>, not released)</td>
+<td>Covered (released 2026-11-29, main 0c0b0c5e)</td>
 </tr>
 <tr>
 <td>LFILE.READ.04</td>
 <td>The URL text stays as the file gives it. Only the tournament ID is read from it.</td>
 <td>pytest</td>
 <td><code>python/tests/test_local_listings.py</code></td>
-<td>Covered (branch <code>claude/ingest-absent-listings-from-local-files</code>, not released)</td>
+<td>Covered (released 2026-11-29, main 0c0b0c5e)</td>
 </tr>
 <tr>
 <td>LFILE.READ.05</td>
 <td>A file with no URL gives its rows and a problem for the admin.</td>
 <td>pytest</td>
 <td><code>python/tests/test_local_listings.py</code></td>
-<td>Covered (branch <code>claude/ingest-absent-listings-from-local-files</code>, not released)</td>
+<td>Covered (released 2026-11-29, main 0c0b0c5e)</td>
 </tr>
 <tr>
 <td>LFILE.READ.06–09</td>
 <td>A URL with no tournament ID, a file with no title and two files of one tournament are refused (kind <code>local_file</code>). A refusal names the file, never a fencer.</td>
 <td>pytest</td>
 <td><code>python/tests/test_local_listings.py</code></td>
-<td>Covered (branch <code>claude/ingest-absent-listings-from-local-files</code>, not released)</td>
+<td>Covered (released 2026-11-29, main 0c0b0c5e)</td>
 </tr>
 <tr>
 <td>LFILE.READ.10–11</td>
 <td>The folder is <code>local-inputs/ftl/</code> of the checkout, and each test reads its own folder. The refusal has a public summary.</td>
 <td>pytest</td>
 <td><code>python/tests/test_local_listings.py</code></td>
-<td>Covered (branch <code>claude/ingest-absent-listings-from-local-files</code>, not released)</td>
+<td>Covered (released 2026-11-29, main 0c0b0c5e)</td>
 </tr>
 <tr>
 <td>LFILE.URL.01–02</td>
 <td>A file listing with an http URL writes <code>url_results</code>, with its text as given. A <code>file://</code> path or no URL writes nothing (ADR-073 N14, I119).</td>
 <td>pytest</td>
 <td><code>python/tests/test_url_results_on_ingest.py</code></td>
-<td>Covered (branch <code>claude/ingest-absent-listings-from-local-files</code>, not released)</td>
+<td>Covered (released 2026-11-29, main 0c0b0c5e)</td>
 </tr>
 <tr>
 <td>LFILE.ROUTE.01–02</td>
 <td>One run reads the API listings and the files of the same Tournament Events List. The files do not change the list that the run record hashes.</td>
 <td>pytest</td>
 <td><code>python/tests/test_local_listings.py</code></td>
-<td>Covered (branch <code>claude/ingest-absent-listings-from-local-files</code>, not released)</td>
+<td>Covered (released 2026-11-29, main 0c0b0c5e)</td>
 </tr>
 <tr>
 <td>LFILE.ROUTE.03</td>
 <td>The API listing wins over a file of the same tournament, and it names the file (Q3 A).</td>
 <td>pytest</td>
 <td><code>python/tests/test_local_listings.py</code></td>
-<td>Covered (branch <code>claude/ingest-absent-listings-from-local-files</code>, not released)</td>
+<td>Covered (released 2026-11-29, main 0c0b0c5e)</td>
 </tr>
 <tr>
 <td>LFILE.ROUTE.04–05</td>
 <td>A file holds one listing of one age category. A file of a weapon of a second event is not read (Q14 A).</td>
 <td>pytest</td>
 <td><code>python/tests/test_local_listings.py</code></td>
-<td>Covered (branch <code>claude/ingest-absent-listings-from-local-files</code>, not released)</td>
+<td>Covered (released 2026-11-29, main 0c0b0c5e)</td>
 </tr>
 <tr>
 <td>LFILE.ROUTE.06–07</td>
 <td>The run record keeps a file listing with its URL, its hash, <code>source</code> and <code>file</code>. A file with no URL gives its rows.</td>
 <td>pytest</td>
 <td><code>python/tests/test_local_listings.py</code></td>
-<td>Covered (branch <code>claude/ingest-absent-listings-from-local-files</code>, not released)</td>
+<td>Covered (released 2026-11-29, main 0c0b0c5e)</td>
 </tr>
 <tr>
 <td>LFILE.NOTE.01–02</td>
 <td>Telegram gets an error for a file with no URL, and a warning that names a file that the API replaces.</td>
 <td>pytest</td>
 <td><code>python/tests/test_local_listings.py</code></td>
-<td>Covered (branch <code>claude/ingest-absent-listings-from-local-files</code>, not released)</td>
+<td>Covered (released 2026-11-29, main 0c0b0c5e)</td>
 </tr>
 <tr>
 <td>LFILE.STOP.01–05</td>
 <td>A run that reads none of the listings of the local files of the last finished run stops before it opens a run record (I121). <code>DbConnector.last_finished_run</code> reads that run.</td>
 <td>pytest</td>
 <td><code>python/tests/test_local_listings.py</code></td>
-<td>Covered (branch <code>claude/ingest-absent-listings-from-local-files</code>, not released)</td>
+<td>Covered (released 2026-11-29, main 0c0b0c5e)</td>
 </tr>
 <tr>
 <td>LFILE.PROMOTE.01–04</td>
 <td>Promote with the same files finds no difference. With no file or a changed file, it stops. The plan carries the URL text of a file to PROD.</td>
 <td>pytest</td>
 <td><code>python/tests/test_local_listings.py</code></td>
-<td>Covered (branch <code>claude/ingest-absent-listings-from-local-files</code>, not released)</td>
+<td>Covered (released 2026-11-29, main 0c0b0c5e)</td>
+</tr>
+<tr>
+<td>CLOUDRUN.01</td>
+<td><code>scripts/cloud-run.sh</code> refuses a target that is not <code>cert</code> or <code>prod</code>, and no command after <code>--</code>, before a request and before the command (ADR-122 amendment, Q8 A).</td>
+<td>pytest</td>
+<td><code>python/tests/test_cloud_run_script.py</code></td>
+<td>Covered</td>
+</tr>
+<tr>
+<td>CLOUDRUN.02</td>
+<td>The command gets the API URL of the project and the service-role key of the answer of the Management API, never the anon key, and its own arguments.</td>
+<td>pytest</td>
+<td><code>python/tests/test_cloud_run_script.py</code></td>
+<td>Covered</td>
+</tr>
+<tr>
+<td>CLOUDRUN.03</td>
+<td>No key and no token is in an output, also when the command fails. The token goes to <code>curl</code> on its standard input. The exit code is the exit code of the command.</td>
+<td>pytest</td>
+<td><code>python/tests/test_cloud_run_script.py</code></td>
+<td>Covered</td>
+</tr>
+<tr>
+<td>CLOUDRUN.04</td>
+<td>A refusal of the Management API, or an answer with no service-role key, starts no command. The message gives the status, never the body.</td>
+<td>pytest</td>
+<td><code>python/tests/test_cloud_run_script.py</code></td>
+<td>Covered</td>
+</tr>
+<tr>
+<td>CLOUDRUN.05</td>
+<td>The token comes from <code>scripts/supabase-token.sh</code>, so <code>.env</code> wins. With no token, nothing is sent.</td>
+<td>pytest</td>
+<td><code>python/tests/test_cloud_run_script.py</code></td>
+<td>Covered</td>
 </tr>
 </tbody>
 </table></div>
@@ -8152,5 +8187,5 @@
 </section></main>
 </div>
 <nav class="pager" aria-label="Documentation navigation"><a class="registry" href="handbook/index.html">← Current handbook</a><a class="next" href="adr/index.html">ADR registry →</a></nav>
-<footer class="foot">Generated from <code>requirements-traceability-matrix.md</code> · source SHA-256 <code>44cd2b3ac98a8a96ce4192f4aa758a6dab7e5691d97d05e5dab52ccaec2b34bb</code></footer>
+<footer class="foot">Generated from <code>requirements-traceability-matrix.md</code> · source SHA-256 <code>28b3e42fc2a5f4c793dcfb5ebc0cf30cd5e3e08aaef3127b68723eea970bb1ec</code></footer>
 </div></body></html>

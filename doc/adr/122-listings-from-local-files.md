@@ -1,6 +1,6 @@
 # ADR-122: A Listing That the Final Results API Does Not Give Comes From a Local File, in Each Run
 
-**Status:** Accepted (the user signed plan rev 2 on 2026-11-29, with the words in the Context). Implemented test-first on branch `claude/ingest-absent-listings-from-local-files`. Not released.
+**Status:** Accepted (the user signed plan rev 2 on 2026-11-29, with the words in the Context). Implemented test-first. Released on 2026-11-29 (main `0c0b0c5e`). Amended on 2026-11-29 (plan rev 3, Q8 A): the run on the computer reaches CERT and PROD through `scripts/cloud-run.sh`.
 
 **Date:** 2026-11-29
 
@@ -82,5 +82,31 @@ The ingest on CERT starts on the computer that holds the files: `ingest_cli --fl
 
 ## Open items
 
-- The LOCAL proof with the 9 files of Budapest waits for the user's screenshots.
-- The release, the ingest on CERT and promote each wait for the user's word.
+- The ingest of Budapest on CERT has the word of the user (29 Nov 2026: "Yes, go to CERT"). Promote waits for the next word of the user.
+
+## Amendment (2026-11-29, plan rev 3, Q8 A) — the run on the computer reaches CERT and PROD through `scripts/cloud-run.sh`
+
+**Status:** Signed by the user in chat on 2026-11-29 ("Q8 A"). Built test-first.
+
+**Context.** The runbook says: run the ingest on CERT on the computer that holds the files. The pipeline opens its database client with `SUPABASE_URL` and `SUPABASE_KEY` (`python/pipeline/db_connector.py`, `python/pipeline/ingest_cli.py`). On that computer they name LOCAL. Its `.env` holds the access token of the Management API and the refs of CERT and PROD. It holds no service-role key of CERT or PROD (I127).
+
+GitHub Actions holds the keys, but its runner does not hold the files (I121).
+
+**Decision.** `scripts/cloud-run.sh <cert|prod> -- <command>` runs one command with the API URL and the service-role key of that project:
+
+- It reads the access token through the shared reader `scripts/supabase-token.sh`, so `.env` wins. It reads the ref from the environment, else from `.env`.
+- It asks the Management API for the keys of the project (`GET /v1/projects/<ref>/api-keys`), and it takes the key with the name `service_role`, never the anon key.
+- It gives `SUPABASE_URL` and `SUPABASE_KEY` to the one command, in its environment only, and the command replaces the script (`exec`). The exit code is the exit code of the command.
+- It prints no key and writes no key to a file. The token goes to `curl` on its standard input (`-H @-`), so it is not on a command line either.
+- The script stops before the command in five cases. Its message gives the status and the project, never the body of the answer.
+  - The target is not `cert` or `prod`.
+  - No command follows `--`.
+  - No token exists.
+  - The Management API refuses the request.
+  - The answer holds no service-role key.
+
+The runbook commands load `.env` in a subshell for the Telegram token, and set `FTL_READS=off` as the repository variable does. Then they call the script for the ingest on CERT and for promote on PROD.
+
+**Rejected.** The user copies the two service-role keys into `.env` (B): then the keys stay on the disk of the computer. A run on GitHub Actions with the files (C): the files name fencers, and the repository and its logs are public.
+
+**Tests.** CLOUDRUN.01–05 in `python/tests/test_cloud_run_script.py` run the script with a stub `curl` and a stub command on a PATH that holds nothing else, as `python/tests/test_schema_fingerprint.py` does. On 2026-11-29 one real read of CERT through the script gave a key with the role claim `service_role`, and no key in the output.
