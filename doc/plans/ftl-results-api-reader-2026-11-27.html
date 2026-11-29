@@ -598,6 +598,14 @@
         <li><b>I start no ingest on CERT</b> before you give your word for it. This plan does not change that workflow step.</li>
       </ul>
     </div>
+    <p><b>After the release: the facts of 29 Nov.</b> The release puts the FTL_API reader into each workflow, and <code>FTL_READS=off</code> does not stop that reader.</p>
+    <ul>
+      <li><b>The results sync is on</b> (<code>RESULTS_SYNC</code> = <code>on</code>). A run of the results sync reads an event from its first day to the day after its end (<code>in_window</code>).</li>
+      <li><b>In sync mode, <code>ingest-event.yml</code> runs the refresh of CERT</b> before the ingest of an event that changed. Then the ingest and promote follow.</li>
+      <li><b>On 29 Nov, a run of the results sync selects no event.</b> No open event with a URL is in its window. Budapest ended on 15 Nov. The daily close has no IN_PROGRESS event on CERT.</li>
+      <li><b>The next open events have no URL yet.</b> The first is <code>PPS2f-2026-2027</code> on 5 Dec. Thus the first refresh of CERT by the results sync comes when a person enters the URL of such an event.</li>
+      <li><b>Before that day, I91 needs your decision:</b> <code>RESULTS_SYNC</code> stays on, or goes off until the data of CERT for the PZSz import is safe.</li>
+    </ul>
   </section>
 
   <section id="questions">
