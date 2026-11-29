@@ -16,6 +16,10 @@
  * Every request to Telegram goes through telegramFetch(), which keeps the bot token
  * out of every error text (GAS.SEND.03).
  *
+ * BOT_VERSION is the first 8 characters of the SHA-256 of this file without its
+ * BOT_VERSION line, and the last line of help shows it (GAS.VER.01–02). After a
+ * change to this file, GAS.VER.01 fails and names the new value.
+ *
  * Setup (Script Properties):
  *   SUPABASE_PROJECT_REF   — CERT project ref; the database commands run there
  *   SUPABASE_PROD_REF      — PROD project ref, for the read-only *-prod commands
@@ -32,7 +36,10 @@
  *   1. Create GAS project linked to spws.weterani@gmail.com
  *   2. Set Script Properties above
  *   3. Run createTimeTrigger() once to start both timers
+ *   4. Send help: its last line gives the same BOT_VERSION as this file on main
  */
+
+var BOT_VERSION = '9f60bc11';
 
 
 // ═══════════════════════════════════════════════════════════════
@@ -417,6 +424,7 @@ function handleCommand(props, command, arg) {
         'Export the seed files from PROD into the repository',
         '',
         '<i>Database commands use the Supabase token in Script Properties; "Unauthorized" means it is stale.</i>',
+        '<i>Bot version ' + BOT_VERSION + '</i>',
       ].join('\n');
 
     default:
