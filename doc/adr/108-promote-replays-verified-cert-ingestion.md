@@ -361,3 +361,13 @@ The CERT ingest becomes the plan and one `fn_promote_event_apply`, the path prom
 ## Amendment (2026-11-01, [ADR-119](119-partial-ingest-promote-and-organizer-registry.md) §4) — the results sync holds no lane
 
 §9's lanes are unchanged in membership. `results-sync.yml` holds no lane of its own: its cycle job calls `ingest-event.yml` in mode `sync`, whose ingest job keeps `cert-write` with `queue: max`, and that workflow's promote job calls `promote.yml`, whose promote job keeps `prod-write` with `queue: max`. A called workflow's job keeps its own concurrency block, so a cycle waits in the same queue as a manual ingest or promote (WFLANE.01–02). The cycles run one event at a time (`max-parallel: 1`).
+
+## Amendment (2026-11-29, by ADR-121) — one form of the hash, a change of the event header, and the code that PROD holds
+
+[ADR-121](121-ftl-final-results-api-reader.md) changes three parts of this record.
+
+- §4: the hash of a listing and of the Tournament Events List has one canonical form for the two readers of FencingTimeLive (`run_record.canonical_name`). A run that gave the event a new code keeps the change in `jsonb_listings.event_weapons`.
+- §6: the plan can start with the operation `set_event_weapons`, and the replay applies it on PROD (`fn_set_event_weapons`). Promote finds the PROD event by the code of CERT, else by an old code that a CERT run keeps (`run_record.old_codes_sql`).
+- §5: the gate reads the run on CERT by the code of CERT, and PROD by the code that PROD holds.
+
+The rule of §1 stands: promote copies nothing, and it uses no ID of the other database.

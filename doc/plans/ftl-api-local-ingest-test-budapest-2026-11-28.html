@@ -1,0 +1,343 @@
+<meta charset="utf-8">
+<title>LOCAL ingest test: Budapest through the API</title>
+<style>
+  :root{
+    --bg:#e8ecf3; --surface:#ffffff; --surface-2:#dce2ec;
+    --ink:#0f1319; --muted:#414b59; --faint:#6b7482;
+    --line:#c9d1dc; --line-strong:#b3bdcc;
+    --accent:#12467e; --accent-ink:#0d3763; --accent-soft:#dbe7f5;
+    --danger:#9e2418; --danger-soft:#f7ddd9;
+    --good:#0f5f37; --good-soft:#d8eede;
+    --warn:#7a4d02; --warn-soft:#f4e6c8;
+    --serif:"Iowan Old Style","Charter","Palatino Linotype",Palatino,Georgia,serif;
+    --sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,"Cascadia Code",Consolas,monospace;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --bg:#12151b; --surface:#1b2029; --surface-2:#232935;
+      --ink:#f1f4f8; --muted:#aeb8c6; --faint:#7c8797;
+      --line:#2c333f; --line-strong:#3c4552;
+      --accent:#8cbdec; --accent-ink:#a9d0f5; --accent-soft:#1a2a3c;
+      --danger:#f59a90; --danger-soft:#331d1a;
+      --good:#6cdc98; --good-soft:#15271b;
+      --warn:#e6bd6f; --warn-soft:#282011;
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#12151b; --surface:#1b2029; --surface-2:#232935;
+    --ink:#f1f4f8; --muted:#aeb8c6; --faint:#7c8797;
+    --line:#2c333f; --line-strong:#3c4552;
+    --accent:#8cbdec; --accent-ink:#a9d0f5; --accent-soft:#1a2a3c;
+    --danger:#f59a90; --danger-soft:#331d1a;
+    --good:#6cdc98; --good-soft:#15271b;
+    --warn:#e6bd6f; --warn-soft:#282011;
+  }
+  :root[data-theme="light"]{
+    --bg:#e8ecf3; --surface:#ffffff; --surface-2:#dce2ec;
+    --ink:#0f1319; --muted:#414b59; --faint:#6b7482;
+    --line:#c9d1dc; --line-strong:#b3bdcc;
+    --accent:#12467e; --accent-ink:#0d3763; --accent-soft:#dbe7f5;
+    --danger:#9e2418; --danger-soft:#f7ddd9;
+    --good:#0f5f37; --good-soft:#d8eede;
+    --warn:#7a4d02; --warn-soft:#f4e6c8;
+  }
+
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:20px;line-height:1.62;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:56rem;margin:0 auto;padding:60px 30px 110px}
+  code,.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+  code{background:var(--surface-2);color:var(--ink);padding:.1em .4em;border-radius:5px;font-size:.82em;font-weight:600;border:1px solid var(--line)}
+  a{color:var(--accent)}
+  a:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:2px}
+
+  .eyebrow{font-family:var(--mono);font-size:14px;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);margin:0 0 16px;font-weight:700}
+  h1{font-family:var(--serif);font-weight:700;font-size:clamp(38px,6vw,56px);line-height:1.06;letter-spacing:-.015em;margin:0 0 20px;text-wrap:balance;max-width:19ch;color:var(--ink)}
+  .dek{font-size:23px;line-height:1.5;color:var(--muted);margin:0 0 28px;max-width:56ch}
+  .dek b{color:var(--ink);font-weight:700}
+  .meta{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 8px}
+  .pill{display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);font-size:14px;letter-spacing:.02em;font-weight:600;padding:7px 13px;border-radius:7px;border:1px solid var(--line-strong);background:var(--surface);color:var(--muted)}
+  .pill .dot{width:8px;height:8px;border-radius:50%;background:var(--accent)}
+  .pill.warn .dot{background:var(--warn)}
+  .pill.danger .dot{background:var(--danger)}
+
+  .rule{height:2px;background:var(--line);border:0;margin:48px 0}
+  section{margin-top:52px}
+  .kicker{font-family:var(--mono);font-size:14px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:700;margin:0 0 10px}
+  h2{font-family:var(--serif);font-weight:700;font-size:33px;line-height:1.14;letter-spacing:-.012em;margin:0 0 18px;text-wrap:balance;color:var(--ink)}
+  h3{font-size:20px;font-weight:800;margin:26px 0 10px;letter-spacing:.005em;color:var(--ink)}
+  p{margin:0 0 16px;max-width:64ch}
+  ul,ol{margin:0 0 16px;padding-left:1.4em;max-width:64ch}
+  li{margin:9px 0}
+  li::marker{color:var(--accent)}
+  strong{font-weight:700;color:var(--ink)}
+  em{font-style:italic;color:var(--ink)}
+
+  .note{border:1px solid var(--line);border-left-width:5px;border-radius:10px;background:var(--surface);padding:18px 22px;margin:20px 0;max-width:none}
+  .note>:last-child{margin-bottom:0}
+  .note .lede{font-weight:800;font-size:19px;margin:0 0 8px;display:flex;align-items:center;gap:11px}
+  .note p{max-width:62ch}
+  .note.danger{border-left-color:var(--danger);background:var(--danger-soft)}
+  .note.danger .lede{color:var(--danger)}
+  .note.good{border-left-color:var(--good);background:var(--good-soft)}
+  .note.good .lede{color:var(--good)}
+  .note.warn{border-left-color:var(--warn);background:var(--warn-soft)}
+  .note.warn .lede{color:var(--warn)}
+  .note.accent{border-left-color:var(--accent);background:var(--accent-soft)}
+  .note.accent .lede{color:var(--accent-ink)}
+  .tick{font-family:var(--mono);font-weight:800;font-size:17px}
+
+  .op{margin:22px 0}
+  .op-tag{display:inline-block;font-family:var(--mono);font-size:14px;font-weight:800;letter-spacing:.09em;padding:5px 12px;border-radius:6px;margin-bottom:2px;background:var(--surface-2);border:1px solid var(--line);color:var(--muted)}
+  .op-tag.c{color:var(--good);background:var(--good-soft);border-color:transparent}
+  .op-tag.u{color:var(--accent);background:var(--accent-soft);border-color:transparent}
+  .op-tag.d{color:var(--danger);background:var(--danger-soft);border-color:transparent}
+  .op .set{font-family:var(--mono);font-size:16px;color:var(--faint);margin-left:10px}
+
+  .tablewrap{overflow-x:auto;margin:18px 0;border:1px solid var(--line);border-radius:10px}
+  table{border-collapse:collapse;width:100%;font-size:17px;min-width:560px}
+  th,td{text-align:left;vertical-align:top;padding:13px 16px;border-bottom:1px solid var(--line)}
+  tr:last-child td{border-bottom:0}
+  thead th{background:var(--surface-2);font-family:var(--mono);font-size:13px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:700}
+  tbody tr:hover{background:var(--surface-2)}
+  td code{background:transparent;border:0;padding:0;font-size:.9em;color:var(--muted)}
+  .chip{font-family:var(--mono);font-size:13px;font-weight:800;letter-spacing:.03em;padding:3px 9px;border-radius:6px;white-space:nowrap}
+  .chip.over{color:var(--danger);background:var(--danger-soft)}
+  .chip.fill{color:var(--accent);background:var(--accent-soft)}
+  .chip.never{color:var(--good);background:var(--good-soft)}
+  .chip.warn{color:var(--warn);background:var(--warn-soft)}
+  .chip.plain{color:var(--muted);background:var(--surface-2);border:1px solid var(--line)}
+  .strike{text-decoration:line-through;color:var(--faint)}
+
+  pre.trace{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-left:5px solid var(--warn);border-radius:10px;padding:16px 20px;margin:18px 0;font-family:var(--mono);font-size:15px;line-height:1.7;color:var(--ink)}
+  pre.trace b{color:var(--danger)}
+
+  ol.steps{counter-reset:step;list-style:none;padding-left:0;max-width:64ch}
+  ol.steps>li{position:relative;padding-left:48px;margin:15px 0;min-height:32px}
+  ol.steps>li::before{counter-increment:step;content:counter(step);position:absolute;left:0;top:-2px;width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:16px;font-weight:800;background:var(--accent);color:#fff;border:0}
+  .foot{margin-top:60px;padding-top:24px;border-top:2px solid var(--line);font-size:15px;color:var(--faint);font-family:var(--mono)}
+</style>
+
+<div class="wrap">
+
+  <p class="eyebrow">FencingTimeLive · Final Results API · LOCAL ingest test · plan · 28 Nov 2026</p>
+  <h1>Ingest Budapest on LOCAL through the API</h1>
+  <p class="dek">You ordered a real test: the ingest of <code>PEW3ef-2026-2027</code> on LOCAL with the data of the Final Results API. This page is the plan of that test. <b>You signed it on 28 Nov 2026</b>, with your own rule for decision D3.</p>
+  <div class="meta">
+    <span class="pill"><span class="dot"></span>Signed 28 Nov</span>
+    <span class="pill"><span class="dot"></span>D1 A · D2 A</span>
+    <span class="pill"><span class="dot"></span>D3 · your rule</span>
+  </div>
+
+  <div class="note accent">
+    <p class="lede">Your sign-off and your decisions, 28 Nov 2026</p>
+    <ul>
+      <li><b>D3, your rule:</b> <q>the gender field value is the signal when gender=mixed this is the pool only and we skip but it is SPWS specific. EVF turnaments do not have it</q></li>
+      <li><b>D1 and D2:</b> <q>the rest as recommended</q>. Thus D1 is A and D2 is A.</li>
+      <li><b>The sign-off:</b> <q>I sign off Budapest for local test</q>, then <q>TDD !!!</q>. I write each test first, and I see it fail before I write the code.</li>
+      <li><b>Your action:</b> you put the key into <code>.env</code>. I checked the two names and the form of each value. I read no value.</li>
+    </ul>
+  </div>
+
+  <div class="note">
+    <p class="lede">Your two instructions, and what I did with them</p>
+    <ul>
+      <li><q>the Letter Casing for the two ways we receive data does not have to be identical. do not loose your mind over it</q><br>The FTL_API reader gives each name as the API gives it. No code compares the case. I stopped the build of the second API test, because its first part compared the case.</li>
+      <li><q>the real test is for Budapest</q>, <q>lets ingest this one on Local as a test</q><br>This page. The second API test waits. Its two new files stay in the working tree, and Git does not hold them.</li>
+    </ul>
+  </div>
+
+  <hr class="rule">
+
+  <section id="facts">
+    <p class="kicker">01 · The facts of today</p>
+    <h2>What I checked before I wrote this page</h2>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Fact</th><th>Source</th></tr></thead>
+      <tbody>
+        <tr><td><code>PEW3ef-2026-2027</code> is <q>EVF Circuit – Budapest (HUN)</q>, 14 to 15 Nov 2026, weapons EPEE and FOIL, status PLANNED. Its organiser is EVF.</td><td><code>tbl_event</code> on CERT, read 28 Nov.</td></tr>
+        <tr><td>CERT holds your URL for it since 28 Nov, 17:04 UTC. The ID in the URL is <code>0940B4B2C9074F098DB3F6EF7576D9F0</code>.</td><td>The same read. <code>extract_ftl_uuid</code> gives the ID.</td></tr>
+        <tr><td>CERT holds no SPWS tournament, no result and no ingest run for it.</td><td>The same read.</td></tr>
+        <tr><td>LOCAL holds the SPWS event with no URL, no SPWS tournament and no result.</td><td><code>tbl_event</code> on LOCAL, read through the Docker container.</td></tr>
+        <tr><td>An SPWS event of EVF goes through the international route. One function reads a FencingTimeLive URL for this route: <code>international_sources._ftl_schedule</code>.</td><td>The code graph, then the source file.</td></tr>
+        <tr><td>That function sends three kinds of request: the Tournament Events List, each results page, and each results data.</td><td>The source file.</td></tr>
+        <tr><td>The API gives the first and the third. The API gives no rounds. Thus it cannot show a direct-elimination round, which is the purpose of the second.</td><td>The document of Fencing Time, 12 May 2026.</td></tr>
+        <tr><td>For an international SPWS event, the intake keeps the fencers of ours. N is the full source bracket. Each fencer keeps the place of the source.</td><td>ADR-105, ADR-106, the handbook page of the ingestion.</td></tr>
+        <tr><td>The matcher compares names in small letters. Thus the case of a surname does not change a match.</td><td><code>fuzzy_match.normalize_name</code>.</td></tr>
+        <tr><td>The existing name parser reads a name of the form that the API gave for the FIE championship. I tried the invented name <q>Vet-50 Mens Epee</q>: EPEE, M, V2.</td><td><code>parse_tournament_name</code>, run today with no request.</td></tr>
+        <tr><td>The file <code>.env</code> of this computer has no <code>FTL_API_KEY</code> and no <code>FTL_API_BASE</code>.</td><td>The names in the file. I read no value.</td></tr>
+        <tr><td>The key never reached an SPWS event of EVF. The first API test sent one request for an SPWS event of 2023, and the API gave HTTP 403. Thus the reach to Budapest is not known.</td><td>Run 46157488668.</td></tr>
+        <tr><td>I tried to send 2 requests for Budapest with the released workflow. The permission system of this app stopped the command. I sent no request.</td><td>This session.</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section id="sequence">
+    <p class="kicker">02 · The sequence</p>
+    <h2>What occurs after your sign-off</h2>
+    <ol class="steps">
+      <li>I check that <code>.env</code> holds the two names. I read no value.</li>
+      <li>I write the tests of the FTL_API reader and of the route.</li>
+      <li>I run the tests and see them fail.</li>
+      <li>I write the code of section 03.</li>
+      <li>I run all tests of the old reader, the new tests and the linters.</li>
+      <li>I send 2 requests: the Tournament Events List of Budapest and <code>Get Tournament by ID</code>.</li>
+      <li>If the API refuses, I stop and report the HTTP status.</li>
+      <li>I show you each entry in full, with the verdict of the existing rules.</li>
+      <li>If the rules refuse one entry, I stop before the write and show you that entry.</li>
+      <li>I start the ingest on LOCAL with the command that CERT uses.</li>
+      <li>The ingest sends 2 requests for each kept entry: the fencers and the results.</li>
+      <li>The ingest writes LOCAL: the SPWS tournaments, the results of our fencers and the run record.</li>
+      <li>I read LOCAL and write the test report as an <code>.html</code> page.</li>
+      <li>You look at Budapest on LOCAL in your browser.</li>
+    </ol>
+    <h3>The count of requests</h3>
+    <p>Budapest has 2 weapons, 2 genders and 5 age categories. That gives a maximum of 20 entries with a result. Step 6 sends 2 requests. The ingest sends 1 request for the Tournament Events List and 2 for each kept entry. The total is a maximum of 43. The FTL_API reader stops at 60 requests in one run.</p>
+    <h3>What the test does not touch</h3>
+    <ul>
+      <li><b>CERT and PROD get no write.</b> The gate of a recorded run reads PROD, and it writes nothing there.</li>
+      <li><b>No page of FencingTimeLive gets a request.</b> The run sets <code>FTL_READS=off</code> for itself, thus the old reader stops before it sends.</li>
+      <li><b>I release nothing.</b> The code stays on a branch of this worktree. No workflow changes.</li>
+      <li><b>No Telegram message.</b></li>
+    </ul>
+  </section>
+
+  <section id="code">
+    <p class="kicker">03 · The code</p>
+    <h2>The black box, at the one place that this test needs</h2>
+    <p>Plan rev 7 has a reader contract with four operations and eighteen places that call it. You did not sign that design. This test builds the black box for <b>one</b> of the eighteen places, and three of the four operations. The other seventeen places keep the old reader.</p>
+    <div class="tablewrap"><table>
+      <thead><tr><th>File</th><th>What it is</th></tr></thead>
+      <tbody>
+        <tr><td><b>New:</b> <code>python/scrapers/ftl_api.py</code></td><td>The FTL_API reader. Its three operations are <code>tournament_events_list(url)</code>, <code>has_direct_elimination(uuid)</code> and <code>results(uuid)</code>. Each gives the internal schema of today. No caller sees a name of the API.</td></tr>
+        <tr><td><b>New:</b> <code>python/scrapers/ftl_source.py</code></td><td>One function, <code>open_reader()</code>. It gives the old reader or the FTL_API reader. The old reader gets a class with the same three operations. Its requests move there with no change.</td></tr>
+        <tr><td><b>Changed:</b> <code>python/pipeline/international_sources.py</code></td><td><code>_ftl_schedule</code> and <code>_de_only</code> call the three operations. They no longer open a client. Their rules do not change. The read of the daily close, <code>read_schedule</code>, gives <code>_de_only</code> the old reader on its open client. Its requests do not change.</td></tr>
+        <tr><td><b>Changed:</b> <code>python/tools/scrape_ftl_event_urls.py</code></td><td><code>parse_event_schedule</code> becomes two functions: the rows of the page, and the skip rules. Its output does not change. The FTL_API reader uses the same skip rules.</td></tr>
+        <tr><td><b>Changed:</b> <code>python/tools/ftl_api_check.py</code></td><td>Its HTTP client moves into <code>ftl_api.py</code>, and the tool imports it. Thus one client holds the key, the pace and the request limit.</td></tr>
+        <tr><td><b>New tests</b></td><td><code>python/tests/test_ftl_api_reader.py</code>, and new cases in the tests of the international route. Each name in a saved response is an invented name. No test sends a request.</td></tr>
+      </tbody>
+    </table></div>
+    <h3>What the FTL_API reader gives</h3>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Internal schema</th><th>From the API</th><th>Owner of the rule</th></tr></thead>
+      <tbody>
+        <tr><td>An entry: <code>uuid</code>, <code>name</code>, <code>finished</code>, <code>day</code></td><td><code>event_id</code>, <code>name</code>, <code>finished</code>, <code>date</code></td><td>The skip rules of today: a team entry, a junior entry, a mixed entry, a guest entry.</td></tr>
+        <tr><td>Weapon, gender and age category of an entry</td><td>The name of the entry.</td><td><code>parse_tournament_name</code>, not changed.</td></tr>
+        <tr><td>A row: <code>id</code>, <code>name</code>, <code>place</code>, <code>country</code>, <code>excluded</code></td><td><code>competitor_id</code>, <code>last_name</code> then a space then <code>first_name</code>, <code>place</code>, <code>country</code>, <code>excluded</code></td><td><code>ftl.parse_json</code>, not changed. It drops a row with no place, and it reads <q>3T</q> as 3.</td></tr>
+        <tr><td>N of the bracket</td><td>The count of the rows with a place.</td><td>ADR-105, not changed.</td></tr>
+        <tr><td>Direct elimination: yes or no</td><td>The field <code>gender</code> of the entry. The value <code>Mixed</code> gives no. Each other value gives yes.</td><td>Your rule of 28 Nov 2026 (D3).</td></tr>
+      </tbody>
+    </table></div>
+    <h3>How one run names its reader</h3>
+    <ul>
+      <li>The run reads the environment variable <code>FTL_SOURCE</code>. With no value, <code>open_reader()</code> gives the old reader, as today.</li>
+      <li>With the value of decision D2, <code>open_reader()</code> gives the FTL_API reader.</li>
+      <li>On GitHub Actions, <code>open_reader()</code> refuses the variable. Thus no workflow can use the FTL_API reader before you sign the design.</li>
+      <li>The row on CERT that names the reader (your decision Q4 A) is not part of this test.</li>
+    </ul>
+    <h3>What the FTL_API reader never does</h3>
+    <ul>
+      <li>It never prints the key or the base URL. An error of the reader names the request and the HTTP status only.</li>
+      <li>It keeps no cookie between requests.</li>
+      <li>It sends no request to a page of FencingTimeLive.</li>
+    </ul>
+  </section>
+
+  <section id="key">
+    <p class="kicker">04 · Your action</p>
+    <h2>Put the key into <code>.env</code> of this computer</h2>
+    <p>A run on GitHub Actions cannot write LOCAL. Thus the run of this test starts on this computer, and it needs the two values here. Git does not hold <code>.env</code>. The file of each worktree points to the file of the primary checkout.</p>
+    <ol class="steps">
+      <li>Open the file <code>/Users/aleks/coding/SPWSranklist/.env</code> in your editor.</li>
+      <li>Add the entry <code>FTL_API_KEY=</code> with the key after the equals sign.</li>
+      <li>Add the entry <code>FTL_API_BASE=</code> with the base URL after the equals sign.</li>
+      <li>Save the file.</li>
+      <li>Write <q>key in .env</q> in chat. Do not write a value in chat.</li>
+    </ol>
+    <p>The two values are the values of the two repository secrets. The base URL is on page 1 of the document of Fencing Time, below <q>Technical Details</q>.</p>
+  </section>
+
+  <section id="decide">
+    <p class="kicker">05 · Decisions</p>
+    <h2>Three decisions, all given</h2>
+    <h3>D1 · How the data of the API gets into the pipeline</h3>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Option</th><th>What it is</th><th>Cost</th></tr></thead>
+      <tbody>
+        <tr><td><b>A (my recommendation)</b></td><td>The black box of section 03. The test runs the code that the design will use.</td><td>Product code changes on a branch before you sign the design. I change it again if rev 8 gives a different design.</td></tr>
+        <tr><td><b>B</b></td><td>A tool for this test only. At the start of the run, it replaces <code>_ftl_schedule</code> with a function that reads the API. Product code does not change.</td><td>The test runs a copy of the route function. A defect of the real change stays hidden until the implementation.</td></tr>
+      </tbody>
+    </table></div>
+    <h3>D2 · The value that names the FTL_API reader</h3>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Option</th><th>What it is</th></tr></thead>
+      <tbody>
+        <tr><td><b>A (my recommendation)</b></td><td><code>final_results_api</code> for the FTL_API reader, and <code>web_scrape</code> for the old reader. These are the names of question Q8 of rev 7.</td></tr>
+        <tr><td><b>B</b></td><td>You give the two names.</td></tr>
+      </tbody>
+    </table></div>
+    <h3>D3 · Direct elimination, which the API cannot show</h3>
+    <p><b>Your rule of 28 Nov 2026 replaces my two options.</b> Your words: <q>the gender field value is the signal when gender=mixed this is the pool only and we skip but it is SPWS specific. EVF turnaments do not have it</q></p>
+    <ul>
+      <li>The FTL_API reader reads the field <code>gender</code> of each entry of the Tournament Events List.</li>
+      <li>If the value is <code>Mixed</code>, the entry is pool-only. The route skips it with the reason of today, and it sends no request for its results.</li>
+      <li>Each other entry has a direct-elimination round.</li>
+      <li>An SPWS event of EVF has no such entry. Thus the rule skips nothing at Budapest.</li>
+      <li>An entry with two age categories still stops the run before the write. That is the existing refusal of the international route (ADR-105).</li>
+    </ul>
+    <p>The data of the first API test agrees with your rule. The pool-only entry <q>Szpada kobiet i mężczyzn - eliminacje grupowe</q> of <code>PPW1-2026-2027</code> has <code>gender=Mixed</code>. The single entry <q>Szpada Mężczyzn V2</q> has <code>gender=Mens</code>.</p>
+    <h3>The sign-off</h3>
+    <p>Your words of 28 Nov 2026: <q>I sign off Budapest for local test</q>. The sign-off does not approve a release, a write of CERT or the design of rev 7.</p>
+  </section>
+
+  <section id="limits">
+    <p class="kicker">06 · Limits</p>
+    <h2>What this test does not prove</h2>
+    <ul>
+      <li><b>Your pool-only rule on real data.</b> Budapest is an SPWS event of EVF, and it has no pool-only entry. Thus this test does not skip an entry by your rule. The tests of the code prove the rule with invented data. An ingest of an SPWS event of SPWS proves it with real data.</li>
+      <li><b>The hash of a listing.</b> The API gives the surname in title case, and the page gives capital letters. Thus a hash from the API differs from a hash from the page. Budapest has no earlier run, so this test compares no hash. Rev 8 must say what occurs when the reader of an SPWS event changes between two runs.</li>
+      <li><b>CERT and PROD.</b> The ingest of Budapest on CERT needs the FTL_API reader in a release, and the key in the ingest workflow. That is the implementation, after rev 8.</li>
+      <li><b>The quota.</b> Fencing Time gave no number. The test sends a maximum of 43 requests.</li>
+      <li><b>The ledger on CERT.</b> This test counts its requests in the run only.</li>
+      <li><b>The other seventeen places.</b> The daily close, the buttons of Admin and the tools keep the old reader.</li>
+    </ul>
+  </section>
+
+  <section id="issues">
+    <p class="kicker">07 · Issues</p>
+    <h2>Three issues found today</h2>
+    <div class="tablewrap"><table>
+      <thead><tr><th>No.</th><th>Issue</th><th>What I do</th></tr></thead>
+      <tbody>
+        <tr><td><b>I66</b></td><td>The file <code>.env</code> of this computer has no key of the API. LOCAL cannot read the API.</td><td>Your action of section 04.</td></tr>
+        <tr><td><b>I67</b></td><td>The URL of Budapest on CERT ends with <code>#today</code>. The code reads the ID correctly. The run record of an ingest stores the URL with that end.</td><td>The FTL_API reader reads only the ID. The test report says if the end has an effect.</td></tr>
+        <tr><td><b>I68</b></td><td>The released tool of the API test and the FTL_API reader would each have an HTTP client for the API.</td><td>One client, in <code>ftl_api.py</code> (section 03).</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section id="after">
+    <p class="kicker">08 · After the test</p>
+    <h2>What comes next</h2>
+    <ol class="steps">
+      <li>You read the test report and look at LOCAL.</li>
+      <li>You tell me if the second API test is still necessary, and which parts.</li>
+      <li>I write plan rev 8 from the facts of the two tests.</li>
+      <li>You sign rev 8.</li>
+      <li>I do the implementation, and then the ingest of Budapest on CERT is possible.</li>
+    </ol>
+  </section>
+
+  <section id="sources">
+    <p class="kicker">09 · Sources</p>
+    <h2>Where each fact comes from</h2>
+    <ul>
+      <li>CERT and LOCAL, read on 28 Nov 2026: <code>tbl_event</code>, <code>tbl_tournament</code>, <code>tbl_ingest_run</code>.</li>
+      <li>The source files <code>python/pipeline/ingest_cli.py</code>, <code>python/pipeline/international_sources.py</code>, <code>python/pipeline/promotion/cert_apply.py</code>, <code>python/tools/scrape_ftl_event_urls.py</code>, <code>python/scrapers/ftl.py</code> and <code>python/matcher/fuzzy_match.py</code>.</li>
+      <li>ADR-105, ADR-106, ADR-108, ADR-113, ADR-119 and ADR-120, and the handbook pages of the ingestion and of the operator runbooks.</li>
+      <li>Plan rev 7: <code>doc/plans/ftl-results-api-reader-2026-11-27.html</code>. The report of the first API test: <code>doc/plans/ftl-api-test-report-2026-11-28.html</code>.</li>
+    </ul>
+  </section>
+
+</div>

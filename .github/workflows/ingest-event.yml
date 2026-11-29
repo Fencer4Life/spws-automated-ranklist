@@ -97,6 +97,11 @@ jobs:
       error: ${{ steps.compare.outputs.error || steps.ingest.outputs.error }}
       run_id: ${{ steps.ingest.outputs.run_id }}
       finished: ${{ steps.ingest.outputs.finished }}
+      # Q22 A (plan ftl-results-api-reader rev 11, 03.13): the code of the event
+      # after the apply. It is the new code when the ingest read a weapon that the
+      # event did not have. CERT then holds only that code, so promote and the
+      # outcome use it. Empty when the run stopped before the apply.
+      event_code: ${{ steps.ingest.outputs.event_code }}
       gate: ${{ steps.ingest.outputs.gate }}
       refresh_status: ${{ steps.refresh_report.outputs.status }}
       refresh_counts: ${{ steps.refresh_report.outputs.counts }}
@@ -161,6 +166,9 @@ jobs:
           FTL_USERNAME: ${{ secrets.FTL_USERNAME }}
           FTL_READS: ${{ vars.FTL_READS }}
           FTL_PASSWORD: ${{ secrets.FTL_PASSWORD }}
+          # The FTL_API reader, the reader in use (plan ftl-results-api-reader rev 8).
+          FTL_API_KEY: ${{ secrets.FTL_API_KEY }}
+          FTL_API_BASE: ${{ secrets.FTL_API_BASE }}
         run: |
           python -m python.pipeline.promotion.results_sync compare \
             --code "$EVENT_CODE" --season-end-year "$SEASON_END_YEAR"
@@ -211,6 +219,9 @@ jobs:
           FTL_USERNAME: ${{ secrets.FTL_USERNAME }}
           FTL_READS: ${{ vars.FTL_READS }}
           FTL_PASSWORD: ${{ secrets.FTL_PASSWORD }}
+          # The FTL_API reader, the reader in use (plan ftl-results-api-reader rev 8).
+          FTL_API_KEY: ${{ secrets.FTL_API_KEY }}
+          FTL_API_BASE: ${{ secrets.FTL_API_BASE }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: |
@@ -274,7 +285,7 @@ jobs:
       contents: write
     uses: ./.github/workflows/promote.yml
     with:
-      event_code: ${{ inputs.event_code }}
+      event_code: ${{ needs.ingest-event.outputs.event_code || inputs.event_code }}
       quiet: true
     secrets: inherit
 
@@ -287,7 +298,7 @@ jobs:
     if: always() && inputs.mode == 'sync'
     runs-on: ubuntu-24.04
     env:
-      EVENT_CODE: ${{ inputs.event_code }}
+      EVENT_CODE: ${{ needs.ingest-event.outputs.event_code || inputs.event_code }}
       SEASON_END_YEAR: ${{ inputs.season_end_year }}
       MOMENT: ${{ inputs.moment }}
       DRY_RUN: ${{ inputs.dry_run }}

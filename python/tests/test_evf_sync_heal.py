@@ -12,7 +12,15 @@ Plan test IDs:
 from datetime import date, timedelta
 from unittest.mock import patch
 
+import pytest
+
 import python.scrapers.evf_sync as evf_sync
+
+# These tests drive a route with fakes of the client of the old reader of
+# FencingTimeLive, so they read through the old reader, as FTL_SOURCE=web_scrape
+# does for one run on LOCAL (conftest.py). The FTL_API reader of the same routes
+# has its own tests (plan ftl-results-api-reader rev 8).
+pytestmark = pytest.mark.old_reader
 
 
 class _DummyClient:
@@ -49,8 +57,8 @@ def _run_heal(existing, cal_events, fetch_meta_return):
 
     with (
         patch.object(evf_sync, "_management_query", side_effect=fake_query),
-        patch.object(evf_sync, "get_authed_ftl_client", return_value=_DummyClient()),
-        patch.object(evf_sync, "fetch_ftl_event_metadata", return_value=fetch_meta_return),
+        patch("python.scrapers.ftl_auth.get_authed_ftl_client", return_value=_DummyClient()),
+        patch("python.scrapers.ftl.fetch_ftl_event_metadata", return_value=fetch_meta_return),
         patch.object(evf_sync, "_telegram"),
     ):
         evf_sync._heal_future_completed(

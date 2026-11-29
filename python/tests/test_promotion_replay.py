@@ -98,6 +98,7 @@ class FakeSide:
         self.ids = over.pop("ids", {})
         self.fps = over.pop("fps", {})
         self.stored = over.pop("stored", [])
+        self.olds = over.pop("olds", None)
         self.calls: list[str] = []
 
     def codes(self, text: str) -> tuple[bool, list[str]]:
@@ -109,6 +110,14 @@ class FakeSide:
 
     def earlier_fingerprints(self, code: str, before: int) -> list[str]:
         return list(self.earlier)
+
+    def old_codes(self, code: str) -> list[str]:
+        """The old codes of the event (Q22 A): `olds`, else the one that the
+        latest run keeps when it gave the event its code."""
+        if self.olds is not None:
+            return list(self.olds)
+        change = ((self.run or {}).get("jsonb_listings") or {}).get("event_weapons") or {}
+        return [change["old_code"]] if change.get("old_code") else []
 
     def event_state(self, code: str) -> dict | None:
         return self.state

@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="adr-source" content="089-event-weapons-and-card-header.md">
-<meta name="adr-source-sha256" content="0a3358f418a25ed4d7e23392fa85280d1de7048d214abb545debf24abdac7e2a">
+<meta name="adr-source-sha256" content="b7e77eb440abdb676403e2fec1824219327bd9441e01ac740276d6d5a9e626b8">
 <title>ADR-089 · The event&#x27;s weapons live on the event, and the card header carries identity</title>
 <link rel="stylesheet" href="assets/adr.css">
 </head>
 <body><div class="page">
 <header class="mast">
   <div><p class="eyebrow">Architecture Decision Record · 089</p><h1>The event's weapons live on the event, and the card header carries identity</h1><p class="dek">Official architecture decision record for the SPWS Automated Ranklist System.</p></div>
-  <aside class="facts" aria-label="Decision metadata"><dl><div><dt>Status</dt><dd class="accepted">Accepted (proposed 2026-09-04, accepted 2026-09-04). Implemented and released to CERT and PROD.</dd></div><div><dt>Date</dt><dd class="">2026-09-04</dd></div><div><dt>Source</dt><dd class=""><code>089-event-weapons-and-card-header.md</code></dd></div><div><dt>Length</dt><dd class="">230 lines</dd></div></dl></aside>
+  <aside class="facts" aria-label="Decision metadata"><dl><div><dt>Status</dt><dd class="accepted">Accepted (proposed 2026-09-04, accepted 2026-09-04). Implemented and released to CERT and PROD.</dd></div><div><dt>Date</dt><dd class="">2026-09-04</dd></div><div><dt>Source</dt><dd class=""><code>089-event-weapons-and-card-header.md</code></dd></div><div><dt>Length</dt><dd class="">240 lines</dd></div></dl></aside>
   <div class="source-note"><p><strong>Status:</strong> Accepted (proposed 2026-09-04, accepted 2026-09-04). Implemented and released to CERT and PROD.
 <strong>Date:</strong> 2026-09-04
 <strong>Amends:</strong> <a href="084-calendar-quarter-barrel-event-card.html">ADR-084</a> §8 and its registry-from-code assumption (the card's field order and its registry chip), <a href="086-evf-weapon-evidence-ladder-strict-skip.html">ADR-086</a> (the resolved weapon set now reaches <code>arr_weapons</code>, not only the event code)
@@ -20,7 +20,7 @@
 </div>
 </header>
 <div class="layout">
-  <nav class="toc" aria-label="Contents"><p class="kicker">On this record</p><ol><li class="depth-2"><a href="#context">Context</a></li><li class="depth-3"><a href="#a-fill-blank-guard-that-could-never-fire">A fill-blank guard that could never fire</a></li><li class="depth-2"><a href="#decision">Decision</a></li><li class="depth-3"><a href="#1-drop-the-default-the-guard-is-fine">1 · Drop the default; the guard is fine</a></li><li class="depth-3"><a href="#2-the-card-reads-the-field-not-the-code">2 · The card reads the field, not the code</a></li><li class="depth-3"><a href="#3-close-the-create-then-refresh-gap">3 · Close the create-then-refresh gap</a></li><li class="depth-3"><a href="#4-the-header-carries-identity-the-date-gets-its-own-row">4 · The header carries identity; the date gets its own row</a></li><li class="depth-3"><a href="#5-the-organizer-is-read-from-the-row-not-inferred-from-the-code">5 · The organizer is read from the row, not inferred from the code</a></li><li class="depth-2"><a href="#alternatives-considered">Alternatives considered</a></li><li class="depth-2"><a href="#consequences">Consequences</a></li><li class="depth-2"><a href="#open-items">Open items</a></li><li class="depth-2"><a href="#amendment-2026-10-06-the-calendar-ingest-writes-the-weapons-with-the-code">Amendment (2026-10-06) — the calendar ingest writes the weapons with the code</a></li></ol></nav>
+  <nav class="toc" aria-label="Contents"><p class="kicker">On this record</p><ol><li class="depth-2"><a href="#context">Context</a></li><li class="depth-3"><a href="#a-fill-blank-guard-that-could-never-fire">A fill-blank guard that could never fire</a></li><li class="depth-2"><a href="#decision">Decision</a></li><li class="depth-3"><a href="#1-drop-the-default-the-guard-is-fine">1 · Drop the default; the guard is fine</a></li><li class="depth-3"><a href="#2-the-card-reads-the-field-not-the-code">2 · The card reads the field, not the code</a></li><li class="depth-3"><a href="#3-close-the-create-then-refresh-gap">3 · Close the create-then-refresh gap</a></li><li class="depth-3"><a href="#4-the-header-carries-identity-the-date-gets-its-own-row">4 · The header carries identity; the date gets its own row</a></li><li class="depth-3"><a href="#5-the-organizer-is-read-from-the-row-not-inferred-from-the-code">5 · The organizer is read from the row, not inferred from the code</a></li><li class="depth-2"><a href="#alternatives-considered">Alternatives considered</a></li><li class="depth-2"><a href="#consequences">Consequences</a></li><li class="depth-2"><a href="#open-items">Open items</a></li><li class="depth-2"><a href="#amendment-2026-10-06-the-calendar-ingest-writes-the-weapons-with-the-code">Amendment (2026-10-06) — the calendar ingest writes the weapons with the code</a></li><li class="depth-2"><a href="#amendment-2026-11-29-by-adr-121-the-results-can-add-a-weapon-to-the-event">Amendment (2026-11-29, by ADR-121) — the results can add a weapon to the event</a></li></ol></nav>
   <main><section class="section-card adr-section context"><p class="kicker">context</p><h2 id="context">Context</h2>
 <p>The weapon pills were missing from the upcoming <code>PPW1-2026-2027</code> card. Not
 obscured — never rendered.</p>
@@ -217,8 +217,17 @@ suffix (ADR-043 amendment 2026-10-06), so its weapons live in this column alone.
 <p><strong>Consequences.</strong> Madrid self-heals on the next run; a weapon change upstream moves the suffix and
 the column together. Pinned by pgTAP 107.3. See
 <a href="../../supabase/migrations/20261006000002_evf_singleton_championships.sql"><code>20261006000002_evf_singleton_championships.sql</code></a>.</p>
+</section>
+<section class="section-card adr-section detail"><p class="kicker">Decision record</p><h2 id="amendment-2026-11-29-by-adr-121-the-results-can-add-a-weapon-to-the-event">Amendment (2026-11-29, by ADR-121) — the results can add a weapon to the event</h2>
+<p>The weapons still live on the event. <a href="121-ftl-final-results-api-reader.html">ADR-121</a> adds one writer. An ingest can read a listing of a weapon that the event does not have. If no second event on the same result URL names it, the weapon joins the event (Q18 B):</p>
+<ul>
+<li>A code with the weapon letters of ADR-046 gets the letter in its sequence: PEW3ef-2026-2027 becomes PEW3efs-2026-2027.</li>
+<li>A code with no letters keeps its code, as the amendment of 2026-10-06 says, and only the weapons change.</li>
+<li><code>fn_set_event_weapons</code> writes the weapons and the code together, on CERT in the ingest and on PROD in promote.</li>
+</ul>
+<p>An event with no weapons has each weapon (I105): the one Python reader <code>source_identity.event_weapons</code> gives EPEE, FOIL and SABRE, and the column stays blank.</p>
 </section></main>
 </div>
 <nav class="pager" aria-label="ADR navigation"><a class="previous" href="088-calendar-location-contract.html">← ADR-088: One location contract for every calendar scraper — city, venue and address</a><a class="registry" href="index.html">ADR registry</a><a class="next" href="090-prod-surface-as-wordpress-menu-item.html">→ ADR-090: Publishing a PROD surface as a full-screen WordPress menu item</a></nav>
-<footer class="foot">Generated from <code>089-event-weapons-and-card-header.md</code> · source SHA-256 <code>0a3358f418a25ed4d7e23392fa85280d1de7048d214abb545debf24abdac7e2a</code></footer>
+<footer class="foot">Generated from <code>089-event-weapons-and-card-header.md</code> · source SHA-256 <code>b7e77eb440abdb676403e2fec1824219327bd9441e01ac740276d6d5a9e626b8</code></footer>
 </div></body></html>

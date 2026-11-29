@@ -491,6 +491,8 @@ class TestInformationAndRecord:
 
             def fetch_json(self, sql: str) -> Any:
                 self.sql.append(sql)
+                if "event_weapons" in sql:
+                    return []  # the event was never renamed (Q22 A)
                 if "FROM tbl_ingest_run" in sql:
                     return _run()
                 if "fn_promote_gate_checks" in sql:

@@ -13,7 +13,10 @@ organiser's schedule, and completes the event on CERT and then on PROD when:
   - CERT and PROD both hold that run's result (`fn_event_result_fingerprint`).
 
 Otherwise it changes nothing and says on Telegram what to do: wait, ingest CERT
-and promote again, promote, or correct the event's dates. It is idempotent: an
+and promote again, promote, or correct the event's dates. A weapon of the event
+absent from the source is an error: each morning the close looks at the event,
+and on the morning it completes it, Telegram gets it (plan
+ftl-results-api-reader rev 9, 03.12, Q13, Q20 A). It is idempotent: an
 environment already COMPLETED is not written again, so a close that stopped
 after CERT is finished by the next run, and a failure raises (the workflow
 alerts).
@@ -105,7 +108,13 @@ def check(
 ) -> list[str]:
     """Why the event cannot be closed today; empty when it can. An
     international run is checked against the result slots it read
-    (`read_sources`, ADR-113); every other run against its FTL schedule."""
+    (`read_sources`, ADR-113); every other run against its FTL schedule. A
+    weapon of the event of which the run read no listing is absent from the
+    source: it waits as a listing that is not final (plan ftl-results-api-reader
+    rev 8, 03.7, Q13 A), and the last reason, `Absent`, carries it to the error
+    (rev 9, 03.12)."""
+    from python.pipeline.source_identity import event_weapons
+
     cert_event, prod_event = cert.event(code), prod.event(code)
     if prod_event is None or cert_event is None:
         return [f"the event is missing on {'PROD' if prod_event is None else 'CERT'}"]
@@ -127,8 +136,14 @@ def check(
             from python.pipeline.international_sources import read_schedule as _read_sources
 
             read_sources = _read_sources
-        # The event's weapons too, so the re-read classifies as the run's read (G52 A).
-        event_row = {"txt_code": code, "arr_weapons": cert_event.get("arr_weapons")}
+        # The event's weapons and those of the events on the same link, so the
+        # re-read classifies as the run's read (Q14 A).
+        from python.pipeline.international_sources import with_others
+
+        event_row = with_others(
+            {"txt_code": code, "arr_weapons": cert_event.get("arr_weapons")},
+            cert_event.get("events_sharing_a_link") or [],
+        )
         kept, skipped = read_sources([s["url"] for s in listings["sources"]], event=event_row)
     else:
         kept, skipped = read_schedule(run["url_event"])
@@ -137,8 +152,11 @@ def check(
     # Every engine's not-final bracket: FTL's from its schedule row, and an
     # Engarde competition still running, which the reader already skipped.
     waiting = [s for s in skipped if lifecycle.is_not_final(s.get("reason"))]
-    if waiting:
-        names = ", ".join(s["name"] for s in waiting)
+    weapons = event_weapons({"txt_code": code, "arr_weapons": cert_event.get("arr_weapons")})
+    absent = lifecycle.absent_weapons(listings, weapons)
+    unread = [lifecycle.WEAPON_ABSENT.format(w) for w in absent]
+    if waiting or unread:
+        names = ", ".join([*(s["name"] for s in waiting), *unread])
         if lifecycle.holds_open(end, today):
             reasons.append(f"not final yet: {names}")
         else:
@@ -154,7 +172,7 @@ def check(
             "the schedule changed since the CERT run (a listing was added, removed, renamed "
             "or finished): ingest CERT and promote again"
         )
-    verdict = lifecycle.event_status(listings, dt_end=end, today=today)
+    verdict = lifecycle.event_status(listings, dt_end=end, today=today, weapons=weapons)
     if verdict.status != lifecycle.COMPLETED:
         reasons.extend(f"the CERT run: {r}" for r in verdict.reasons)
     fingerprint = run.get("result_fingerprint")
@@ -162,6 +180,8 @@ def check(
         reasons.append("CERT no longer holds its run's result: ingest CERT again")
     if prod.result_fingerprint(code) != fingerprint:
         reasons.append(_promote_reason(run.get("promote")))
+    if absent:
+        reasons.append(Absent(absent, end))
     return reasons
 
 
@@ -174,6 +194,29 @@ class LeftOut(str):
         return (
             f"completed without {self}: still not final at the source after the day after "
             "the end date; a manual ingest takes their results if they appear"
+        )
+
+
+class Absent(str):
+    """The weapons of the event absent from the source (plan
+    ftl-results-api-reader rev 9, 03.12, Q13): an error that the close sends
+    each morning it looks at the event, and on the morning it completes it. It
+    holds nothing by itself: the listing it stands for waits (`not final yet`),
+    or the close leaves it out (`LeftOut`)."""
+
+    weapons: tuple[str, ...]
+    end: dt.date
+
+    def __new__(cls, weapons: Iterable[str], end: dt.date) -> Absent:
+        names = tuple(weapons)
+        absent = super().__new__(cls, "absent from the source: " + ", ".join(names))
+        absent.weapons = names
+        absent.end = end
+        return absent
+
+    def message(self, code: str, *, today: dt.date, completed: bool) -> str:
+        return lifecycle.weapon_absent_error(
+            code, self.weapons, dt_end=self.end, today=today, completed=completed
         )
 
 
@@ -223,7 +266,8 @@ def close_events(
             failures.append(f"{code}: {type(e).__name__}: {e}")
             continue
         left_out = [r for r in found if isinstance(r, LeftOut)]
-        reasons = [r for r in found if not isinstance(r, LeftOut)]
+        absent = next((r for r in found if isinstance(r, Absent)), None)
+        reasons = [r for r in found if not isinstance(r, (LeftOut, Absent))]
         if reasons:
             outcomes.append(Outcome(code, False, reasons))
             head = f"Daily close: {code} stays IN_PROGRESS.\n"
@@ -231,6 +275,7 @@ def close_events(
             print(head + "\n".join(f"• {getattr(r, 'public', r)}" for r in reasons))
             if notifier is not None and write:
                 notifier.warning(message)
+            _absent_error(absent, code, today, notifier, write, completed=False)
             continue
         outcome = Outcome(code, True)
         where = cert.name
@@ -251,6 +296,7 @@ def close_events(
         print(message if write else f"(dry run) {message}")
         if notifier is not None and write:
             notifier.success(message)
+        _absent_error(absent, code, today, notifier, write, completed=True)
     if failures:
         message = "Daily close failed:\n" + "\n".join(f"• {f}" for f in failures)
         print(message, file=sys.stderr)
@@ -258,6 +304,25 @@ def close_events(
             notifier.error(message)
         raise CloseFailed(message)
     return outcomes
+
+
+def _absent_error(
+    absent: Absent | None,
+    code: str,
+    today: dt.date,
+    notifier: Notifier | None,
+    write: bool,
+    *,
+    completed: bool,
+) -> None:
+    """The error of the weapons absent from the source, if any (rev 9, 03.12).
+    It names the event and its weapons only, so the public log gets it too."""
+    if absent is None:
+        return
+    text = absent.message(code, today=today, completed=completed)
+    print(text if write else f"(dry run) {text}")
+    if notifier is not None and write:
+        notifier.error(text)
 
 
 class PastSeasons(Protocol):
@@ -380,7 +445,8 @@ class SqlEnv:
     def event(self, code: str) -> dict | None:
         return self.transport.fetch_json(
             "SELECT jsonb_build_object('code', txt_code, 'status', enum_status, "
-            "'dt_end', dt_end, 'url_event', url_event, 'arr_weapons', arr_weapons) AS j "
+            "'dt_end', dt_end, 'url_event', url_event, 'arr_weapons', arr_weapons, "
+            "'events_sharing_a_link', fn_events_sharing_a_link(txt_code)) AS j "
             f"FROM tbl_event WHERE txt_code = '{_code(code)}'"
         )
 
@@ -411,14 +477,13 @@ class SqlEnv:
 
 
 def read_ftl_schedule(url: str) -> Schedule:
-    """The organiser's schedule as the ingestion reads it."""
-    from python.scrapers.ftl_auth import get_authed_ftl_client, normalize_ftl_url
-    from python.tools.scrape_ftl_event_urls import parse_event_schedule
+    """The organiser's Tournament Events List as the ingestion reads it: through
+    the reader of the run (python/scrapers/ftl_source.py; plan
+    ftl-results-api-reader-2026-11-27 rev 8, step 8)."""
+    from python.scrapers import ftl_source
 
-    with get_authed_ftl_client() as client:
-        resp = client.get(normalize_ftl_url(url))
-        resp.raise_for_status()
-        return parse_event_schedule(resp.text, with_skips=True)
+    with ftl_source.open_reader() as reader:
+        return reader.tournament_events_list(url)
 
 
 def _github_output(**values: str) -> None:

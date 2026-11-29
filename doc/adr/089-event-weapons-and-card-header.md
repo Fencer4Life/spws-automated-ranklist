@@ -228,3 +228,13 @@ suffix (ADR-043 amendment 2026-10-06), so its weapons live in this column alone.
 **Consequences.** Madrid self-heals on the next run; a weapon change upstream moves the suffix and
 the column together. Pinned by pgTAP 107.3. See
 [`20261006000002_evf_singleton_championships.sql`](../../supabase/migrations/20261006000002_evf_singleton_championships.sql).
+
+## Amendment (2026-11-29, by ADR-121) — the results can add a weapon to the event
+
+The weapons still live on the event. [ADR-121](121-ftl-final-results-api-reader.md) adds one writer. An ingest can read a listing of a weapon that the event does not have. If no second event on the same result URL names it, the weapon joins the event (Q18 B):
+
+- A code with the weapon letters of ADR-046 gets the letter in its sequence: PEW3ef-2026-2027 becomes PEW3efs-2026-2027.
+- A code with no letters keeps its code, as the amendment of 2026-10-06 says, and only the weapons change.
+- `fn_set_event_weapons` writes the weapons and the code together, on CERT in the ingest and on PROD in promote.
+
+An event with no weapons has each weapon (I105): the one Python reader `source_identity.event_weapons` gives EPEE, FOIL and SABRE, and the column stays blank.

@@ -28,7 +28,7 @@ KEY = "test-key-0f1e2d3c4b5a"
 BASE = "https://api.example.test/v2"
 ENV = {"FTL_API_KEY": KEY, "FTL_API_BASE": BASE}
 
-# The four SPWS events of the API test (plan rev 7 §10, instructions page Part C).
+# The four events of the API test (plan rev 7 §10, instructions page Part C).
 FULL, ONE, SHARED, LIST = "PPW1-2026-2027", "PPS1f-2026-2027", "MSW-2026-2027", "PEW1e-2023-2024"
 ROLES = chk.Roles(full=FULL, one=ONE, shared=SHARED, list_only=LIST)
 
@@ -286,6 +286,9 @@ class FakeApi:
         return [r.url.path for r in self.requests]
 
 
+from python.tests.test_ftl_api_ledger_and_kept_list import Kept, Ledger  # noqa: E402
+
+
 def _client(api: FakeApi, sleeps: list[float] | None = None, limit: int = 20) -> chk.ApiClient:
     record = sleeps if sleeps is not None else []
     return chk.ApiClient(
@@ -445,6 +448,7 @@ def test_FTLCHK_10_an_unexpected_error_prints_its_type_and_frames_only(capsys):
         cert=Broken({}, {}),
         transport=httpx.MockTransport(FakeApi(_responses())),
         sleep=lambda _s: None,
+        stores=(Ledger(), Kept()),
     )
     out = capsys.readouterr()
     text = out.out + out.err
@@ -535,3 +539,48 @@ def test_FTLCHK_14_the_made_results_url_and_the_ids():
     a2 = [f for f in report.findings if f.assumption == "A2" and f.code == FULL]
     assert [f.verdict for f in a2] == ["equal after case and dashes", "equal"]
     assert f"https://www.fencingtimelive.com/events/results/{U_JOINT}" in "\n".join(lines)
+
+
+def test_FTLCHK_15_the_api_test_draws_from_the_ledger_and_obeys_the_15_minutes(capsys):
+    """FTLCHK.15 (plan ftl-results-api-reader rev 8, step 12, issue I98): each request
+    of the API test is drawn from the day's ledger, and the Tournament Events List
+    of an event that the reader read in the last 15 minutes is not sent again."""
+    api, ledger = FakeApi(_responses()), Ledger()
+    kept = Kept({T_FULL: [{"event_id": "1A" * 16, "name": "Vet-50 Mens Epee"}]})
+    code = chk.main(
+        ["--full", FULL, "--one", ONE, "--shared", SHARED, "--list", LIST],
+        env=ENV,
+        cert=_cert(),
+        transport=httpx.MockTransport(api),
+        sleep=lambda _s: None,
+        stores=(ledger, kept),
+    )
+    out = capsys.readouterr().out
+    assert code == 0
+    assert f"/tournaments/{T_FULL}/events" not in "".join(api.paths)
+    assert "the kept response of the last 15 minutes (not sent)" in out
+    assert ledger.calls[0] == ("take", 10) and ledger.calls[-1][0] == "give_back"
+    assert ledger.used == len(api.requests)
+
+
+def test_FTLCHK_16_the_report_and_the_help_name_an_event_by_its_organizer():
+    """FTLCHK.16 (plan ftl-results-api-reader, I73): an event is named by its
+    organizer. The tool reads an event of each organizer, so its report and its
+    help say "event", never "SPWS event" for each of them."""
+    no_url = dict(_cert().events[FULL], url_event=None)
+    report, _lines = _run(FakeApi(_responses()), FakeCert({FULL: no_url}, {}))
+    skipped = {f.code: f.detail for f in report.findings if f.verdict == "skipped"}
+    assert skipped[FULL] == "the event has no FencingTimeLive URL"
+    assert skipped[ONE] == "no such event on CERT"
+    assert "SPWS event" not in (chk.__doc__ or "")
+    helps = {
+        a.dest: a.help
+        for a in chk._parser()._actions
+        if a.dest in ("full", "one", "shared", "list")
+    }
+    assert helps == {
+        "full": "an SPWS event with a stored run",
+        "one": "one PZSz event with a stored run",
+        "shared": "an event with a shared place",
+        "list": "the oldest event with an FTL URL",
+    }

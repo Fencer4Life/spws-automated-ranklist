@@ -215,9 +215,9 @@ def recorded(
         calls["drain"].append(db)
         return list(drained)
 
-    def gate_for(event_code, environment):
+    def gate_for(event_code, environment, **kw):
         order.append("gate")
-        calls["gate"].append((event_code, environment))
+        calls["gate"].append((event_code, environment, kw) if kw else (event_code, environment))
         return gate
 
     with (

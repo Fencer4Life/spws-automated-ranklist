@@ -341,3 +341,12 @@ The previous amendment put the past-season pass in the daily close, which runs e
 3. **A roster correction carries its override keys (Q3 A).** Before a fencer's name or birth year is corrected on CERT or PROD, `doc/overrides/` and the LOCAL seed are searched for that fencer and changed in the same work (`.claude/skills/cloud-db-ops/SKILL.md`).
 
 **Consequences.** A commit that passes preflight passes CI's override check. Preflight needs the token in `.env` and the network. Tests: OVR.DRIFT.07 amended, OVR.DRIFT.08 new (`python/tests/test_override_drift.py`). Proven on 21 Nov against CERT, read only: a scratch copy of the override files with 1971 planted back failed the CERT gate on that file and line; the real files passed.
+
+## Amendment (2026-11-29, by ADR-121) — a final listing of the API, a weapon absent from the source, and each weapon of the source
+
+[ADR-121](121-ftl-final-results-api-reader.md) changes four parts of this record. The FTL_API reader is the reader in use for FencingTimeLive.
+
+- §1: for the FTL_API reader, a listing of the response is final, because the API gives a listing only with the status Finished. The two readers give one form of the hash (ADR-121 §3).
+- G44 A: a weapon of the event with no listing that the run read acts as a listing that is not final ("absent from the source"). It holds the event through the day after the end date. Each CERT ingest and the daily close send a Telegram error, and the error stops nothing.
+- G52 A is superseded. The route reads each listing of the source. A weapon that no second event on the same result URL names joins the event, and the code gets its letter (ADR-121 §6).
+- §4: the message of a cycle of the results sync gives a weapon that the run added, with the old code and the new code. It also gives the error of a weapon absent from the source.

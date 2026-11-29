@@ -28,6 +28,7 @@ from dataclasses import asdict, dataclass
 from typing import Any, Protocol
 
 from python.pipeline.name_classify import classify_alias_pair
+from python.pipeline.promotion.run_record import old_codes_sql
 from python.supabase_token import supabase_access_token
 
 # The input-fingerprint parts compared value by value, in reporting order. The
@@ -536,12 +537,22 @@ def run_gate(
     *,
     main_commit: str,
     environment: str,
+    prod_code: str | None = None,
 ) -> GateResult:
-    """Run the gate on the latest recorded run of the event and record its outcome."""
+    """Run the gate on the latest recorded run of the event and record its
+    outcome. `prod_code` is the code that PROD holds when the run gave the event
+    a new code and PROD has the old one still (Q22 A, plan
+    ftl-results-api-reader rev 11, 03.13). With no `prod_code`, the gate finds
+    it (`code_on_prod`, I110)."""
     if not getattr(prod, "read_only", False):
         raise GateError("PROD is read through a read-only transport only")
-    if not _EVENT_CODE.match(event_code or "") or environment not in ("local", "cert"):
+    if (
+        not _EVENT_CODE.match(event_code or "")
+        or not _EVENT_CODE.match(prod_code or event_code or "")
+        or environment not in ("local", "cert")
+    ):
         raise GateError(f"not an exact event code and environment: {event_code!r}, {environment!r}")
+    on_prod = prod_code or code_on_prod(event_code, target, prod, environment=environment)
     run = target.fetch_json(
         "SELECT to_jsonb(r) AS j FROM tbl_ingest_run r "
         f"WHERE r.txt_event_code = '{event_code}' AND r.txt_environment = '{environment}' "
@@ -560,7 +571,7 @@ def run_gate(
         f"SELECT fn_promote_gate_checks('{event_code}', {_int_array(touched)}) AS j"
     )
     roster = target.fetch_json("SELECT fn_roster_snapshot() AS j") or []
-    fingerprint = prod.fetch_json(f"SELECT fn_event_input_fingerprint('{event_code}') AS j") or {}
+    fingerprint = prod.fetch_json(f"SELECT fn_event_input_fingerprint('{on_prod}') AS j") or {}
     created = [
         int(c["id_fencer"]) for c in master.get("created") or [] if c.get("id_fencer") is not None
     ]
@@ -581,6 +592,33 @@ def run_gate(
             f"(SELECT fn_ingest_run_gate({int(run['id_ingest_run'])}, {_literal(result.to_json())})) x"
         )
     return result
+
+
+def code_on_prod(event_code: str, target: Transport, prod: Transport, *, environment: str) -> str:
+    """The code of the event on PROD (Q22 A; I110): `event_code` when the run
+    records of the event keep no old code or PROD holds `event_code`, else the
+    latest old code that PROD holds. A later CERT run before promote is such a
+    case: it gave the event no new code, but an earlier run did. With no old
+    code, the gate sends no extra read to PROD."""
+    got = target.fetch_json(old_codes_sql(event_code, environment))
+    olds = [
+        str(c)
+        for c in (got if isinstance(got, list) else [])
+        if c and c != event_code and _EVENT_CODE.match(str(c))
+    ]
+    if not olds:
+        return event_code
+    listed = ", ".join(f"'{c}'" for c in [event_code, *olds])
+    held = set(
+        prod.fetch_json(
+            "SELECT coalesce(jsonb_agg(txt_code), '[]'::jsonb) AS j FROM tbl_event "
+            f"WHERE txt_code IN ({listed})"
+        )
+        or []
+    )
+    if event_code in held:
+        return event_code
+    return next((c for c in olds if c in held), event_code)
 
 
 def _main_commit() -> str:

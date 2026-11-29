@@ -815,8 +815,12 @@ class _Sql:
         fingerprints=None,
         begun=None,
         ftl=None,
+        weapons=None,
+        ends=None,
     ):
         self._events = [dict(e) for e in events]
+        self._weapons = dict(weapons or {})
+        self._ends = dict(ends or {})
         self._pauses = dict(pauses or {})
         self._links = dict(links or {})
         self._runs = dict(runs or {})
@@ -828,6 +832,12 @@ class _Sql:
 
     def ftl_today(self, _day):
         return self._ftl
+
+    def event_weapons(self, code):
+        return self._weapons.get(code)
+
+    def event_end(self, code):
+        return self._ends.get(code)
 
     def begin(self, trigger, morning, day):
         self.writes.append(("begin", trigger, morning, day))
@@ -1425,7 +1435,13 @@ class TestScheduleUnchanged:
             return list(kept), []
 
         assert rs.schedule_unchanged(PEW, row, run, read_sources=read_sources)
-        assert seen == [([FTL_SCHEDULE], {"txt_code": PEW, "arr_weapons": ["EPEE"]})]
+        # Q14 A: the event's row also gives the weapons of the events on the same link.
+        assert seen == [
+            (
+                [FTL_SCHEDULE],
+                {"txt_code": PEW, "arr_weapons": ["EPEE"], "weapons_of_others": None},
+            )
+        ]
         moved = {**row, "url_event_2": FTL_SCHEDULE + "B"}
         assert not rs.schedule_unchanged(PEW, moved, run, read_sources=read_sources)
         assert len(seen) == 1
@@ -1439,7 +1455,16 @@ class TestScheduleUnchanged:
 
 
 class TestFtlOutcome:
-    def _run(self, *, run=None, comparison: rs.Comparison | None = CHANGED, error=None, ftl=None):
+    def _run(
+        self,
+        *,
+        run=None,
+        comparison: rs.Comparison | None = CHANGED,
+        error=None,
+        ftl=None,
+        weapons=None,
+        ends=None,
+    ):
         sent: list[str] = []
         previous = {
             "id": 14,
@@ -1450,7 +1475,7 @@ class TestFtlOutcome:
             },
         }
         runs = {14: previous, **({run["id"]: run} if run else {})}
-        cert = _Sql(runs=runs, ftl=ftl)
+        cert = _Sql(runs=runs, ftl=ftl, weapons=weapons, ends=ends)
         rs.run_outcome(
             PPW,
             cert=cert,
@@ -1491,8 +1516,119 @@ class TestFtlOutcome:
         assert sent[0].startswith(f"⏸ {PPW} · cycle 14:13 · FTL's daily cap is reached")
         assert "120/120 requests" in sent[0] and "PAUSED" not in sent[0]
 
+    @pytest.mark.old_reader
     def test_SYNC_CYCLE_16_from_80_percent_a_sent_line_carries_the_days_count(self):
+        """The count of the old reader (FTL_SOURCE=web_scrape, LOCAL only)."""
         sent, _ = self._run(run=self._promoted(), ftl={"used_requests": 97, "used_sign_ins": 1})
         assert sent[0].endswith("· FTL today: 97/120 requests, 1/2 sign-ins")
         quiet = self._run(run=self._promoted(), ftl={"used_requests": 95, "used_sign_ins": 0})[0]
         assert "FTL today" not in quiet[0]
+
+    def test_SYNC_CYCLE_19_the_line_names_a_weapon_of_the_event_with_no_listing_read(self):
+        """Plan ftl-results-api-reader rev 8, 03.7 (Q13 A): on the day after the end
+        date the line names what the close leaves out, a weapon with no listing too."""
+        run = self._promoted()
+        for r in run["listings"]["rounds"]:
+            r.update(weapon="EPEE" if "Epee" in r["name"] else "FOIL", status="committed")
+        sent, _ = self._run(run=run, weapons={PPW: ["EPEE", "FOIL", "SABRE"]})
+        assert "1 listing not final: the weapon SABRE (absent from the source)" in sent[0]
+        # A run that read each weapon of the event names none. An event with no
+        # weapons has all three (I105), so the event names its two weapons here.
+        quiet, _ = self._run(run=run, weapons={PPW: ["EPEE", "FOIL"]})
+        assert "not final" not in quiet[0]
+
+    def _two_weapons_read(self):
+        run = self._promoted()
+        for r in run["listings"]["rounds"]:
+            r.update(weapon="EPEE" if "Epee" in r["name"] else "FOIL", status="committed")
+        return run
+
+    def test_SYNC_CYCLE_20_a_cycle_that_ingested_sends_the_error_also_during_the_event(self):
+        """Plan ftl-results-api-reader rev 11, 03.12 (Q21 B, the user, 29 Nov 2026:
+        "send a Telegram error. let the admin look"). The cycle runs on 14 Nov,
+        before the end date; its message carries the error after its own text."""
+        sent, writes = self._run(
+            run=self._two_weapons_read(),
+            weapons={PPW: ["EPEE", "FOIL", "SABRE"]},
+            ends={PPW: "2026-11-15"},
+        )
+        assert writes == [("cycle", PPW, "promoted")]
+        head, error = sent[0].split("\n❌ ", 1)
+        assert head.startswith(f"✅ {PPW}")
+        assert error == (
+            f"{PPW}: the source gives no listing of SABRE, a weapon of the event. "
+            "A person at the event possibly did not mark its tournaments finished.\n"
+            "The event waits for it through 2026-11-16."
+        )
+
+    def test_SYNC_CYCLE_21_a_cycle_that_only_promotes_and_a_run_that_read_each_weapon_send_none(
+        self,
+    ):
+        promote_only = rs.Comparison(changed=False, promote_only=True, previous_run=14, new=[])
+        sent, _ = self._run(
+            run=self._two_weapons_read(),
+            comparison=promote_only,
+            weapons={PPW: ["EPEE", "FOIL", "SABRE"]},
+            ends={PPW: "2026-11-15"},
+        )
+        assert "❌" not in sent[0]
+        sent, _ = self._run(
+            run=self._two_weapons_read(),
+            weapons={PPW: ["EPEE", "FOIL"]},
+            ends={PPW: "2026-11-15"},
+        )
+        assert "❌" not in sent[0]
+
+    def test_SYNC_CYCLE_22_the_line_names_the_weapon_the_old_code_and_the_new_code(self):
+        """Plan ftl-results-api-reader rev 11, 03.13 (Q22 A): in the results sync the
+        ingest is quiet, and the cycle's line is the one message. A run that gave the
+        event a weapon and a new code keeps the change (jsonb_listings.event_weapons),
+        and the line gives the text that a manual CERT ingest sends. It changes no
+        verdict and no pause."""
+        from python.pipeline.promotion import cert_apply
+
+        run = self._promoted()
+        change = {
+            "old_code": "PEW3ef-2026-2027",
+            "new_code": "PEW3efs-2026-2027",
+            "weapons": ["EPEE", "FOIL", "SABRE"],
+            "added": ["SABRE"],
+        }
+        run["listings"]["event_weapons"] = change
+        sent, writes = self._run(run=run)
+        assert writes == [("cycle", PPW, "promoted")]
+        head, said = sent[0].split("\n⚠ ", 1)
+        assert head.startswith(f"✅ {PPW}")
+        assert (
+            said
+            == cert_apply.change_text("CERT", change)
+            == (
+                "PEW3ef-2026-2027 on CERT: the results hold SABRE, a weapon that the event "
+                "did not have. The event now has the weapons EPEE, FOIL, SABRE and the code "
+                "PEW3efs-2026-2027."
+            )
+        )
+        # A run that changed nothing adds no line.
+        assert "⚠" not in self._run(run=self._promoted())[0][0]
+
+    def test_SYNC_CYCLE_17_the_daily_cap_of_the_api_is_a_cycle_of_its_own(self):
+        """Plan ftl-results-api-reader rev 8, step 12: the FTL_API reader has its
+        own cap (Q5 A); a run at the cap is the cycle "budget", as for the old reader."""
+        error = (
+            "FtlApiBudgetSpent: the daily cap of the FTL_API reader is reached: "
+            "1200/1200 requests today; Get Tournament Events was not sent "
+            "(ADR-120: the next day reads it)"
+        )
+        sent, writes = self._run(comparison=None, error=error)
+        assert writes == [("cycle", PPW, "budget")]
+        assert sent[0].startswith(f"⏸ {PPW} · cycle 14:13 · FTL's daily cap is reached")
+        assert "1200/1200 requests" in sent[0] and "PAUSED" not in sent[0]
+
+    def test_SYNC_CYCLE_18_with_the_api_a_sent_line_carries_the_count_of_the_api(self):
+        """The reader in use is the FTL_API reader: the line gives its count and cap."""
+        busy = {"used_requests": 0, "used_sign_ins": 0, "used_api_requests": 1000}
+        sent, _ = self._run(run=self._promoted(), ftl=busy)
+        assert sent[0].endswith("· FTL API today: 1000/1200 requests")
+        calm = {"used_requests": 119, "used_sign_ins": 2, "used_api_requests": 950}
+        quiet = self._run(run=self._promoted(), ftl=calm)[0]
+        assert "FTL" not in quiet[0].split("·")[-1]

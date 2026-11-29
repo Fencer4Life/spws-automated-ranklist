@@ -467,15 +467,21 @@ def test_FTL_BUDGET_07_no_sign_in_left_no_sign_in_tried(ftl_creds):
     assert not page.called and not login.called
 
 
+@pytest.mark.old_reader
 @respx.mock
 def test_FTL_BUDGET_08_the_audit_tool_reads_ftl_through_the_gate(ftl_creds, ledger):
     """B9: audit_results fetched FTL's data with a bare httpx.get, uncounted and
-    under the library's name FTL refuses."""
+    under the library's name FTL refuses. The tool reads through the reader of
+    the run, which needs the 32-character ID of a listing (plan
+    ftl-results-api-reader rev 8, step 11)."""
     from python.tools import audit_results
 
+    listing = "AB" * 16
     _signs_in()
-    data = respx.get(DATA).mock(return_value=httpx.Response(200, json=[]))
-    audit_results.scrape_url(f"{FTL}/events/results/ABC")
+    data = respx.get(f"{FTL}/events/results/data/{listing}").mock(
+        return_value=httpx.Response(200, json=[])
+    )
+    audit_results.scrape_url(f"{FTL}/events/results/{listing}")
     assert data.called
     assert ledger.takes == [(10, 0), (0, 1)]
 
@@ -670,6 +676,7 @@ def test_FTL_403_01_a_refusal_is_recorded_without_the_cookie(ftl_creds, ledger, 
 
 
 @respx.mock
+@pytest.mark.old_reader
 def test_FTL_BUDGET_10_the_legacy_fetcher_reads_ftl_through_the_gate(ftl_creds, ledger):
     """B12: review_cli.Fetcher built without a client fetched an FTL results page
     with a plain httpx client, uncounted and under the library's name."""

@@ -4,21 +4,21 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="adr-source" content="029-tournament-url-auto-population.md">
-<meta name="adr-source-sha256" content="889ff18f297a5c86966fa2ed416a71bb478ca1d14a69bb96a2c5050ff8bb0db1">
+<meta name="adr-source-sha256" content="b181122b9e08c609e353617ff7fa8623347730a5b87d0a6fc7cd91ff15dcada0">
 <title>ADR-029 · Tournament URL Auto-Population + Admin CRUD</title>
 <link rel="stylesheet" href="assets/adr.css">
 </head>
 <body><div class="page">
 <header class="mast">
   <div><p class="eyebrow">Architecture Decision Record · 029</p><h1>Tournament URL Auto-Population + Admin CRUD</h1><p class="dek">Official architecture decision record for the SPWS Automated Ranklist System.</p></div>
-  <aside class="facts" aria-label="Decision metadata"><dl><div><dt>Status</dt><dd class="accepted">Accepted</dd></div><div><dt>Date</dt><dd class="">2026-04-07 (updated) <strong>Relates to:</strong> FR-53, FR-54, ADR-025 (Event-Centric Ingestion)</dd></div><div><dt>Source</dt><dd class=""><code>029-tournament-url-auto-population.md</code></dd></div><div><dt>Length</dt><dd class="">87 lines</dd></div></dl></aside>
+  <aside class="facts" aria-label="Decision metadata"><dl><div><dt>Status</dt><dd class="accepted">Accepted</dd></div><div><dt>Date</dt><dd class="">2026-04-07 (updated) <strong>Relates to:</strong> FR-53, FR-54, ADR-025 (Event-Centric Ingestion)</dd></div><div><dt>Source</dt><dd class=""><code>029-tournament-url-auto-population.md</code></dd></div><div><dt>Length</dt><dd class="">94 lines</dd></div></dl></aside>
   <div class="source-note"><p><strong>Status:</strong> Accepted
 <strong>Date:</strong> 2026-04-07 (updated)
 <strong>Relates to:</strong> FR-53, FR-54, ADR-025 (Event-Centric Ingestion)</p>
 </div>
 </header>
 <div class="layout">
-  <nav class="toc" aria-label="Contents"><p class="kicker">On this record</p><ol><li class="depth-2"><a href="#context">Context</a></li><li class="depth-2"><a href="#decision">Decision</a></li><li class="depth-3"><a href="#1-url-auto-population">1. URL Auto-Population</a></li><li class="depth-3"><a href="#2-tournament-admin-crud">2. Tournament Admin CRUD</a></li><li class="depth-3"><a href="#3-promotion-url-carry">3. Promotion URL Carry</a></li><li class="depth-3"><a href="#4-prod-read-only-commands">4. PROD Read-Only Commands</a></li><li class="depth-2"><a href="#alternatives-considered">Alternatives Considered</a></li><li class="depth-2"><a href="#consequences">Consequences</a></li></ol></nav>
+  <nav class="toc" aria-label="Contents"><p class="kicker">On this record</p><ol><li class="depth-2"><a href="#context">Context</a></li><li class="depth-2"><a href="#decision">Decision</a></li><li class="depth-3"><a href="#1-url-auto-population">1. URL Auto-Population</a></li><li class="depth-3"><a href="#2-tournament-admin-crud">2. Tournament Admin CRUD</a></li><li class="depth-3"><a href="#3-promotion-url-carry">3. Promotion URL Carry</a></li><li class="depth-3"><a href="#4-prod-read-only-commands">4. PROD Read-Only Commands</a></li><li class="depth-2"><a href="#alternatives-considered">Alternatives Considered</a></li><li class="depth-2"><a href="#consequences">Consequences</a></li><li class="depth-2"><a href="#amendment-2026-11-29-by-adr-121-the-two-tools-of-admin-read-through-the-reader-contract">Amendment (2026-11-29, by ADR-121) — the two tools of Admin read through the reader contract</a></li></ol></nav>
   <main><section class="section-card adr-section context"><p class="kicker">context</p><h2 id="context">Context</h2>
 <p>Each PPW event contains 28+ individual tournaments. After results are published on FencingTimeLive, Engarde, or 4Fence, the admin must manually enter <code>url_results</code> for every tournament — a tedious and error-prone process.</p>
 <p>All three platforms follow predictable URL patterns that can be derived from the event-level <code>url_event</code> already stored in <code>tbl_event</code>.</p>
@@ -97,8 +97,15 @@
 <li>Admin UI requires <code>github-pat</code> and <code>github-repo</code> attributes for GHA trigger</li>
 <li>15 pytest tests (url_discovery + scrape_tournament), 2 pgTAP tests (txt_code update), 4 vitest tests (edit/create forms)</li>
 </ul>
+</section>
+<section class="section-card adr-section detail"><p class="kicker">Decision record</p><h2 id="amendment-2026-11-29-by-adr-121-the-two-tools-of-admin-read-through-the-reader-contract">Amendment (2026-11-29, by ADR-121) — the two tools of Admin read through the reader contract</h2>
+<p><a href="121-ftl-final-results-api-reader.html">ADR-121</a> puts each read of FencingTimeLive behind one reader contract. The two tools of this record read through it:</p>
+<ul>
+<li><code>populate_tournament_urls</code> takes the URLs of the tournaments from the Tournament Events List (URLS.API.01).</li>
+<li><code>scrape_tournament</code> takes the rows of one listing from the reader, and reads a name with the parser of the pipeline (IMPORT.API.01, IMPORT.API.02).</li>
+</ul>
 </section></main>
 </div>
 <nav class="pager" aria-label="ADR navigation"><a class="previous" href="028-evf-calendar-results-import.html">← ADR-028: EVF Calendar + Results Import</a><a class="registry" href="index.html">ADR registry</a><a class="next" href="030-event-registration-url-deadline.html">→ ADR-030: Event Registration URL + Deadline</a></nav>
-<footer class="foot">Generated from <code>029-tournament-url-auto-population.md</code> · source SHA-256 <code>889ff18f297a5c86966fa2ed416a71bb478ca1d14a69bb96a2c5050ff8bb0db1</code></footer>
+<footer class="foot">Generated from <code>029-tournament-url-auto-population.md</code> · source SHA-256 <code>b181122b9e08c609e353617ff7fa8623347730a5b87d0a6fc7cd91ff15dcada0</code></footer>
 </div></body></html>

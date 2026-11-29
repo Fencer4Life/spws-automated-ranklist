@@ -207,3 +207,16 @@ def test_SYNC_CYCLE_07_a_called_promote_is_quiet_and_hands_back_its_writes():
     assert promote["jobs"]["promote"]["outputs"]["writes"] == "${{ steps.replay.outputs.writes }}"
     assert "!inputs.quiet" in promote["jobs"]["notify"]["if"]
     assert "--quiet" in _step(promote["jobs"]["promote"], "replay")["run"]
+
+
+def test_EVENT_HEADER_19_the_later_jobs_use_the_code_that_the_ingest_gives():
+    """Q22 A (plan ftl-results-api-reader rev 11, 03.13): an ingest that reads a
+    weapon that the event does not have gives the event a new code, and it puts
+    that code in its output `event_code`. Promote and the outcome then use it,
+    because CERT holds only the new code. A run that changed no code, or that
+    stopped before its apply, gives no output, and the input code is used."""
+    jobs = _spec("ingest-event.yml")["jobs"]
+    given = "${{ needs.ingest-event.outputs.event_code || inputs.event_code }}"
+    assert jobs["ingest-event"]["outputs"]["event_code"] == "${{ steps.ingest.outputs.event_code }}"
+    assert jobs["promote"]["with"]["event_code"] == given
+    assert jobs["outcome"]["env"]["EVENT_CODE"] == given

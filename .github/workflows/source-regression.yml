@@ -58,6 +58,9 @@ jobs:
           FTL_USERNAME: ${{ secrets.FTL_USERNAME }}
           FTL_READS: ${{ vars.FTL_READS }}
           FTL_PASSWORD: ${{ secrets.FTL_PASSWORD }}
+          # The FTL_API reader, the reader in use (plan ftl-results-api-reader rev 8).
+          FTL_API_KEY: ${{ secrets.FTL_API_KEY }}
+          FTL_API_BASE: ${{ secrets.FTL_API_BASE }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: |

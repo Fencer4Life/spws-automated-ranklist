@@ -9,9 +9,10 @@ defect — invisible to a HEAD check — is FTL serving HTTP 200 with the
 LOGIN WALL when accessed anonymously. The HTML body's `og:url` meta tag
 redirects to `/account/login` even though the status code lies.
 
-This validator authenticates against FTL when needed (re-using the
-existing `python.scrapers.ftl_auth.get_authed_ftl_client`), follows
-redirects, and inspects the response body for two failure modes:
+This validator reads an FTL page through the reader of the run
+(`python.scrapers.ftl_source`: the old reader signs in; the FTL_API reader
+reads no page, so the URL is NOT_CHECKED), follows redirects, and inspects
+the response body for two failure modes:
 
   * Domain redirect to `/account/login` → REDIRECTED_TO_LOGIN
   * 404 / 403 / 5xx                       → HTTP_ERROR
@@ -40,7 +41,8 @@ class URLCheckResult:
         url: The URL that was checked (input).
         ok: True iff the URL fetched to a real results page.
         reason: Short stable code: OK, REDIRECTED_TO_LOGIN, HTTP_ERROR,
-                UNREACHABLE, NO_RESULTS_INDICATOR, INVALID_FORMAT.
+                UNREACHABLE, NO_RESULTS_INDICATOR, INVALID_FORMAT, NOT_CHECKED
+                (the FTL_API reader reads no page: page-only function P1).
         status_code: HTTP status (None if request failed before status).
         evidence: One-line excerpt explaining the verdict (og:url meta,
                   exception message, etc.).
@@ -156,6 +158,8 @@ def check_results_url(
     fetch = http_get or _default_fetch_for_url(url)
     try:
         status, body = fetch(url)
+    except NotChecked as exc:
+        return URLCheckResult(url=url, ok=False, reason="NOT_CHECKED", evidence=str(exc))
     except Exception as exc:  # noqa: BLE001
         return URLCheckResult(
             url=url,
@@ -230,13 +234,23 @@ def _default_fetch_for_url(url: str) -> Callable[[str], tuple[int, str]]:
     return _plain_fetch
 
 
-def _authed_ftl_fetch(url: str) -> tuple[int, str]:
-    """Fetch via authed FTL session (cookie-based login)."""
-    from python.scrapers.ftl_auth import get_authed_ftl_client
+class NotChecked(Exception):
+    """The reader of the run reads no page (page-only function P1)."""
 
-    with get_authed_ftl_client() as client:
-        resp = client.get(url, follow_redirects=True)
-        return resp.status_code, resp.text
+
+def _authed_ftl_fetch(url: str) -> tuple[int, str]:
+    """The page through the reader of the run (plan ftl-results-api-reader-
+    2026-11-27 rev 8, 03.2, P1): the old reader opens it with its session; the
+    FTL_API reader reads no page, so the URL is not checked."""
+    from python.scrapers import ftl_source
+
+    with ftl_source.open_reader() as reader:
+        page = reader.results_page(url)
+    if page is None:
+        raise NotChecked(
+            "the FTL_API reader reads no page (page-only function P1); nothing was sent"
+        )
+    return page
 
 
 def _plain_fetch(url: str) -> tuple[int, str]:

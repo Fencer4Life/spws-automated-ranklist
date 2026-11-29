@@ -42,13 +42,12 @@ def stored_urls(event: dict) -> list[str]:
 def fetch_source_identity(url: str) -> SourceIdentity:
     """GET the page (FTL through the logged-in client) and read it."""
     if "fencingtimelive.com" in url:
-        from python.pipeline.review_cli import _normalize_ftl_url
-        from python.scrapers.ftl_auth import get_authed_ftl_client
+        # Through the reader of the run (plan ftl-results-api-reader-2026-11-27
+        # rev 8, step 11, place 17): the identity of the event.
+        from python.scrapers import ftl_source
 
-        with get_authed_ftl_client() as client:
-            resp = client.get((_normalize_ftl_url(url) or url).split("#")[0])
-            resp.raise_for_status()
-            return read_source_identity(url, resp.text)
+        with ftl_source.open_reader() as reader:
+            return reader.event_identity(url)
     import httpx
     from python.scrapers.engarde import ENGARDE_LIST_URL, engarde_tournament
 

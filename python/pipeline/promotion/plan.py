@@ -41,6 +41,7 @@ PASS_THROUGH = (
     "find_seasons_containing_dates",
     "call_age_categories_batch",
     "get_type_engine",
+    "events_sharing_a_link",  # Q14 A: a read, never a write
 )
 
 _FENCER_DEFAULTS = {
@@ -96,6 +97,9 @@ class RecordingConnector:
         self._new: dict[int, dict] = {}
         self._birth_years: dict[int, tuple[int | None, bool]] = {}
         self._events: dict[int, dict] = {}
+        # Q18 B: a code that the run's set_event_weapons gave, to the code
+        # that the target still holds.
+        self._renamed: dict[str, str] = {}
         self._tournaments: dict[tuple, int] = {}
         self._existing: dict[int, dict[tuple, int]] = {}
         self._prod_ids: set[int] | None = None
@@ -144,11 +148,14 @@ class RecordingConnector:
         return out
 
     def find_event_by_code(self, event_code: str) -> dict | None:
-        event = self._prod.find_event_by_code(event_code)
+        event = self._prod.find_event_by_code(self._renamed.get(event_code, event_code))
         if event is not None:
             event = dict(event)
             event.update(self._events.get(event["id_event"], {}))
         return event
+
+    def fetch_registration_birth_years(self, event_code: str) -> list[dict]:
+        return self._prod.fetch_registration_birth_years(self._renamed.get(event_code, event_code))
 
     # -- writes, recorded -----------------------------------------------------
 
@@ -274,6 +281,27 @@ class RecordingConnector:
             {"op": "set_event_source_url", "id_event": id_event, "slot": slot, "url_event": url}
         )
         self._events.setdefault(id_event, {})[slot] = url
+
+    def set_event_weapons(
+        self, id_event: int, old_code: str, new_code: str, weapons: Iterable[str]
+    ) -> dict:
+        """Q18 B (plan ftl-results-api-reader rev 9, 03.11): the weapons and the
+        code of the event, written together by fn_set_event_weapons. The
+        recorder then answers for the new code from the code the target holds."""
+        ordered = sorted({str(w).upper() for w in weapons})
+        self.ops.append(
+            {
+                "op": "set_event_weapons",
+                "id_event": id_event,
+                "old_code": old_code,
+                "new_code": new_code,
+                "weapons": ordered,
+            }
+        )
+        self._events.setdefault(id_event, {}).update(txt_code=new_code, arr_weapons=ordered)
+        if new_code != old_code:
+            self._renamed[new_code] = self._renamed.get(old_code, old_code)
+        return {"event": new_code, "old_code": old_code, "weapons": ordered, "changed": True}
 
     def set_event_ingest_sources(self, id_event: int, sources: list) -> None:
         self.ops.append(
@@ -534,6 +562,12 @@ def apply_plan(
             db.set_event_source_url(op["id_event"], op["slot"], op["url_event"])
         elif kind == "set_event_ingest_sources":
             db.set_event_ingest_sources(op["id_event"], op["sources"])
+        elif kind == "set_event_weapons":
+            # Q18 B: the status below is set under the code the operation gives.
+            done = db.set_event_weapons(
+                op["id_event"], op["old_code"], op["new_code"], op["weapons"]
+            )
+            event_code = (done or {}).get("event") or op["new_code"]
         else:
             raise ValueError(f"unknown plan operation {kind!r}")
     if status is not None:

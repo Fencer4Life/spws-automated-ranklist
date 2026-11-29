@@ -27,12 +27,13 @@ def _ftl_auth_patch(mock_resp):
     def _factory(timeout: float = 15.0):
         yield fake_client
 
-    return patch("python.tools.scrape_tournament.get_authed_ftl_client", _factory)
+    return patch("python.scrapers.ftl_auth.get_authed_ftl_client", _factory)
 
 
 class TestScrapeTournament:
     """Test the scrape-from-URL glue logic."""
 
+    @pytest.mark.old_reader
     def test_ftl_url_scraped_and_parsed(self):
         """3.17a: FTL url_results → fetched → parsed into results list."""
         from python.tools.scrape_tournament import scrape_and_parse
@@ -144,6 +145,7 @@ SCRAPER_FIXTURES = [
 ]
 
 
+@pytest.mark.old_reader
 @pytest.mark.parametrize("platform,url,fixture,expected_n", SCRAPER_FIXTURES)
 def test_every_scraper_returns_full_field_size(platform, url, fixture, expected_n):
     """3.18: Every parser returns one row per ranking row — length equals

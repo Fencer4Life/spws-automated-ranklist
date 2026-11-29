@@ -316,7 +316,7 @@ def promote_calendar(
     # Read the full promotable event set on both sides for the active season.
     cert_events = _read_cert_promotable_events(cert_query_fn, cert_season["id_season"])
     prod_existing = prod_query_fn(
-        f"SELECT id_event, txt_code, id_evf_calendar_event FROM tbl_event "
+        f"SELECT id_event, txt_code, id_evf_calendar_event, id_pzsz_event FROM tbl_event "
         f"WHERE id_season = {prod_season['id_season']}"
     )
     prod_by_code = {row["txt_code"]: row["id_event"] for row in prod_existing}
@@ -332,11 +332,23 @@ def promote_calendar(
         for row in prod_existing
         if row.get("id_evf_calendar_event") is not None
     }
+    # Q22 A, part (b) (plan ftl-results-api-reader rev 11, 03.13; I107): the PZSz
+    # ID is a durable identity too. idx_tbl_event_pzsz_season makes it unique in
+    # a season. An ingest can give a PZSz event a new code (03.11), and keyed on
+    # the code alone the mirror then created a second event on PROD.
+    prod_by_pzsz_id = {
+        int(row["id_pzsz_event"]): row["id_event"]
+        for row in prod_existing
+        if row.get("id_pzsz_event") is not None
+    }
     cert_codes = {evt["txt_code"] for evt in cert_events}
     cert_calendar_ids = {
         int(evt["id_evf_calendar_event"])
         for evt in cert_events
         if evt.get("id_evf_calendar_event") is not None
+    }
+    cert_pzsz_ids = {
+        int(evt["id_pzsz_event"]) for evt in cert_events if evt.get("id_pzsz_event") is not None
     }
 
     # Resolve organizer + prior-event codes to PROD ids in bulk (by code,
@@ -357,6 +369,7 @@ def promote_calendar(
         id_organizer = org_map.get(org_code) if org_code else None
         id_prior_event = prior_map.get(prior_code) if prior_code else None
         calendar_id = evt.get("id_evf_calendar_event")
+        pzsz_id = evt.get("id_pzsz_event")
         # Identity FIRST, code only as the fallback for rows that have no
         # calendar identity (domestic PPW/MSW events). Code-first is actively
         # wrong mid-reflow: after a renumbering CERT's Dublin carries the code
@@ -366,6 +379,8 @@ def promote_calendar(
         prod_id = None
         if calendar_id is not None:
             prod_id = prod_by_calendar_id.get(int(calendar_id))
+        if prod_id is None and pzsz_id is not None:
+            prod_id = prod_by_pzsz_id.get(int(pzsz_id))  # Q22 A, part (b)
         if prod_id is None:
             prod_id = prod_by_code.get(code)
         if prod_id is not None:
@@ -376,11 +391,12 @@ def promote_calendar(
             )
 
     # A PROD row is orphaned only when neither its code NOR its durable calendar
-    # identity appears in CERT. Without the identity arm, every renamed event
-    # would be proposed for deletion the moment its code changed.
+    # identity (the EVF calendar ID or the PZSz ID) appears in CERT. Without the
+    # identity arm, every renamed event would be proposed for deletion the moment
+    # its code changed.
     matched_prod_ids = {
         prod_by_calendar_id[cid] for cid in cert_calendar_ids if cid in prod_by_calendar_id
-    }
+    } | {prod_by_pzsz_id[pid] for pid in cert_pzsz_ids if pid in prod_by_pzsz_id}
     deletes: list[int] = [
         prod_id
         for code, prod_id in prod_by_code.items()

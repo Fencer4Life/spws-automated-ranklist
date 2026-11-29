@@ -35,7 +35,7 @@ import re
 import sys
 import uuid
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
@@ -169,12 +169,21 @@ class Fetcher:
         if self._http is None:
             raise RuntimeError("Fetcher: no HTTP client available")
         if self._http is self._default and "fencingtimelive.com" in url:
-            from python.scrapers.ftl_auth import get_authed_ftl_client
+            # Through the reader of the run: page-only function P1 (plan
+            # ftl-results-api-reader-2026-11-27 rev 8, 03.2).
+            from python.scrapers import ftl_source
 
-            with get_authed_ftl_client() as authed:
-                resp = authed.get(_normalize_ftl_url(url) or url)
-                resp.raise_for_status()
-                return resp.text
+            with ftl_source.open_reader() as reader:
+                page = reader.results_page(_normalize_ftl_url(url) or url)
+            if page is None:
+                raise RuntimeError(
+                    f"Fetcher: {url} is a page of FencingTimeLive, and the FTL_API reader "
+                    "reads no page; nothing was sent"
+                )
+            status, text = page
+            if status >= 400:
+                raise RuntimeError(f"Fetcher: HTTP {status} for {url}")
+            return text
         resp = self._http.get(url)
         resp.raise_for_status()
         return resp.text
@@ -182,6 +191,17 @@ class Fetcher:
     def fetch_url(self, url: str):
         """Fetch a URL and dispatch to the matching parser by hostname pattern."""
         kind = _detect_source_kind_from_url(url)
+        if kind == "FTL" and self._http is self._default and "fencingtimelive.com" in url:
+            # The URL names one listing: its results through the reader of the
+            # run (plan ftl-results-api-reader-2026-11-27 rev 8, step 10). A
+            # results page URL reads the results data too (I95).
+            from python.scrapers import ftl_source
+            from python.scrapers.ftl import extract_ftl_uuid
+
+            listing = extract_ftl_uuid(url)
+            if listing is not None:
+                with ftl_source.open_reader() as reader:
+                    return replace(reader.results(listing), source_url=url)
         if kind == "FTL":
             # FTL JSON API: results endpoint typically returns JSON list
             import json as _json
@@ -297,11 +317,8 @@ class Fetcher:
         """
         skipped: list[dict] = []
         if _is_ftl_event_schedule(event_url):
-            from python.scrapers.ftl_auth import get_authed_ftl_client
-            from python.tools.scrape_ftl_event_urls import (
-                parse_event_schedule,
-                parse_tournament_name,
-            )
+            from python.scrapers import ftl_source
+            from python.tools.scrape_ftl_event_urls import parse_tournament_name
 
             FTL_DATA_PREFIX = "https://www.fencingtimelive.com/events/results/data/"
             results: list = []
@@ -309,13 +326,13 @@ class Fetcher:
             # pass None; this caller's own signature guarantees a str, so the
             # `or` fallback here is unreachable in practice, not a real null case.
             event_url = _normalize_ftl_url(event_url) or event_url
-            with get_authed_ftl_client() as authed:
-                resp = authed.get(event_url)
-                resp.raise_for_status()
-                # parse_event_schedule(with_skips=True) returns BOTH the
-                # kept brackets and the splitter-rejected ones (Mixed / DE /
+            # Through the reader of the run (plan ftl-results-api-reader rev 8,
+            # step 10): the Tournament Events List, then the results of each
+            # kept listing.
+            with ftl_source.open_reader() as reader:
+                # The kept brackets and the splitter-rejected ones (Mixed / DE /
                 # etc.) so we can surface them in the per-event summary.
-                raw_entries, name_skips = parse_event_schedule(resp.text, with_skips=True)
+                raw_entries, name_skips = reader.tournament_events_list(event_url)
 
                 # Splitter-time name-pattern skips → record with weapon probe
                 for sk in name_skips:
@@ -373,12 +390,7 @@ class Fetcher:
                         category = None
                     else:
                         weapon, gender, category = parsed_name
-                    saved_http = self._http
-                    try:
-                        self._http = authed
-                        per_parsed = self.fetch_url(per_url)
-                    finally:
-                        self._http = saved_http
+                    per_parsed = replace(reader.results(raw["uuid"]), source_url=per_url)
                     # ADR-065 (2026-05-08): per-fencer V-cat marker check.
                     # When the bracket name parses to a single V-cat but
                     # the fencers' embedded markers span multiple V-cats
@@ -603,20 +615,15 @@ class Fetcher:
             ValueError if the event URL produces zero parseable tournaments.
         """
         if _is_ftl_event_schedule(event_url):
-            from python.scrapers.ftl_auth import get_authed_ftl_client
-            from python.tools.scrape_ftl_event_urls import (
-                parse_event_schedule,
-                parse_tournament_name,
-            )
+            from python.scrapers import ftl_source
+            from python.tools.scrape_ftl_event_urls import parse_tournament_name
 
             FTL_DATA_PREFIX = "https://www.fencingtimelive.com/events/results/data/"
             # See comment on the identical pattern in fetch_event_url_with_skips.
             event_url = _normalize_ftl_url(event_url) or event_url
-            with get_authed_ftl_client() as authed:
-                # 1. Discover per-tournament UUIDs from the eventSchedule page
-                resp = authed.get(event_url)
-                resp.raise_for_status()
-                raw_entries = parse_event_schedule(resp.text)
+            with ftl_source.open_reader() as reader:
+                # 1. The kept listings of the Tournament Events List
+                raw_entries, _skips = reader.tournament_events_list(event_url)
 
                 # 2. Map names → (weapon, gender, category) and per-tournament URL.
                 #    A tuple means a single-V-cat bracket — emit one IR with
@@ -641,12 +648,7 @@ class Fetcher:
 
                     # 3. Fetch + parse each per-tournament results page
                     #    via the authed client (FTL JSON API endpoint)
-                    saved_http = self._http
-                    try:
-                        self._http = authed
-                        per_parsed = self.fetch_url(per_url)
-                    finally:
-                        self._http = saved_http
+                    per_parsed = replace(reader.results(raw["uuid"]), source_url=per_url)
 
                     annotated = _annotate_parsed(
                         per_parsed,

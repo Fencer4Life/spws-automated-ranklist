@@ -85,3 +85,10 @@ Telegram commands for querying PROD without writes:
 - `--dry-run` mode allows safe preview
 - Admin UI requires `github-pat` and `github-repo` attributes for GHA trigger
 - 15 pytest tests (url_discovery + scrape_tournament), 2 pgTAP tests (txt_code update), 4 vitest tests (edit/create forms)
+
+## Amendment (2026-11-29, by ADR-121) — the two tools of Admin read through the reader contract
+
+[ADR-121](121-ftl-final-results-api-reader.md) puts each read of FencingTimeLive behind one reader contract. The two tools of this record read through it:
+
+- `populate_tournament_urls` takes the URLs of the tournaments from the Tournament Events List (URLS.API.01).
+- `scrape_tournament` takes the rows of one listing from the reader, and reads a name with the parser of the pipeline (IMPORT.API.01, IMPORT.API.02).

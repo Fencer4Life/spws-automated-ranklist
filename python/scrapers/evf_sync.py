@@ -19,7 +19,7 @@ import sys
 import traceback
 import uuid
 
-from python.scrapers import calendar_write
+from python.scrapers import calendar_write, ftl_source
 from python.scrapers._supabase import _get_active_season as _shared_get_active_season
 from python.scrapers._supabase import (
     _management_query,
@@ -43,12 +43,8 @@ from python.scrapers.evf_results import (
     EvfApiClient,
     scrape_event_results,
 )
-from python.scrapers.ftl import fetch_ftl_event_metadata
-from python.scrapers.ftl_auth import (
-    FtlAuthError,
-    get_authed_ftl_client,
-    normalize_ftl_url,
-)
+from python.scrapers.ftl_api import FtlApiError
+from python.scrapers.ftl_auth import FtlAuthError
 from python.supabase_token import supabase_access_token
 
 
@@ -101,8 +97,25 @@ def _scraped_event_url(violator: dict, cal_events: list[dict]) -> str | None:
     return None
 
 
+def _event_url_dates(reader, url_event: str) -> list[str]:
+    """The days of an event from its FencingTimeLive URL, through the reader of
+    the run: the date of the page (page-only function P2, the old reader), else
+    the days of the identity of the event (an eventSchedule URL)."""
+    meta = reader.results_page_metadata(url_event)
+    if meta and meta.get("date"):
+        return [meta["date"]]
+    if "/tournaments/eventschedule/" not in url_event.lower():
+        return []
+    try:
+        ident = reader.event_identity(url_event)
+    except Exception as exc:  # noqa: BLE001 — no date is the outcome, as for a page
+        print(f"    the identity of {url_event[:70]} gave no date ({type(exc).__name__})")
+        return []
+    return sorted(d.isoformat() for d in ident.dates)
+
+
 def _resolve_event_date(
-    ref: str, token: str, violator: dict, cal_events: list[dict], ftl_client
+    ref: str, token: str, violator: dict, cal_events: list[dict], reader
 ) -> tuple[list[str], str | None]:
     """Recover a future-COMPLETED event's real date(s) and event URL (ADR-039 rev 2).
 
@@ -119,10 +132,10 @@ def _resolve_event_date(
             print(f"    {code}: matched EVF calendar → {url_event[:70]}")
 
     if url_event and "fencingtimelive" in url_event.lower():
-        meta = fetch_ftl_event_metadata(normalize_ftl_url(url_event), ftl_client)
-        if meta and meta.get("date"):
-            print(f"    {code}: date {meta['date']} from event URL")
-            return [meta["date"]], url_event
+        found = _event_url_dates(reader, url_event)
+        if found:
+            print(f"    {code}: date {found[0]} from event URL")
+            return found, url_event
         print(f"    {code}: event URL gave no date ({url_event[:70]})")
 
     # (c) FTL fallback — tournament results URLs on this event.
@@ -138,7 +151,7 @@ def _resolve_event_date(
         u = row.get("url_results")
         if not u:
             continue
-        meta = fetch_ftl_event_metadata(normalize_ftl_url(u), ftl_client)
+        meta = reader.results_page_metadata(u)  # page-only function P2
         if meta and meta.get("date"):
             dates.append(meta["date"])
     if dates:
@@ -188,14 +201,16 @@ def _heal_future_completed(
     )
 
     try:
-        with get_authed_ftl_client() as ftl_client:
+        # Through the reader of the run (plan ftl-results-api-reader-2026-11-27
+        # rev 8, step 10, place 12).
+        with ftl_source.open_reader() as reader:
 
             def date_lookup(ev):
-                dates, _url = _resolve_event_date(ref, token, ev, cal_events, ftl_client)
+                dates, _url = _resolve_event_date(ref, token, ev, cal_events, reader)
                 return dates
 
             corrections, status_flips = compute_future_completed_corrections(violators, date_lookup)
-    except FtlAuthError as exc:
+    except (FtlAuthError, FtlApiError) as exc:
         # No authed session → can't read any date, but we can still demote every
         # violator so the pipeline survives (URL/date filled in later).
         print(f"  Self-heal: FTL auth failed ({exc}); demoting all violators")
@@ -458,6 +473,9 @@ def _sync_calendar_snapshot(
     # fencer who has entered holds a code we must not move under them, and
     # results are anchored through the child tournament codes. A row without
     # these counts is treated as unsafe -- unknown is not the same as zero.
+    # arr_result_weapons: the weapons of its tournaments that hold results, the
+    # first rung of ADR-086 (plan ftl-results-api-reader rev 9, 03.11), so a
+    # weapon that an ingest gave the event keeps its letter in the code.
     roster_sql = (
         f"SELECT e.id_event, e.txt_code, e.txt_name, "
         f"e.dt_start::TEXT, e.dt_end::TEXT, "
@@ -467,7 +485,11 @@ def _sync_calendar_snapshot(
         f"  AS num_registrations, "
         f"(SELECT COUNT(*) FROM tbl_tournament t JOIN tbl_result res "
         f"   ON res.id_tournament = t.id_tournament WHERE t.id_event = e.id_event) "
-        f"  AS num_results "
+        f"  AS num_results, "
+        f"(SELECT COALESCE(array_agg(DISTINCT t.enum_weapon::TEXT ORDER BY t.enum_weapon::TEXT), "
+        f"   '{{}}') FROM tbl_tournament t JOIN tbl_result res "
+        f"   ON res.id_tournament = t.id_tournament WHERE t.id_event = e.id_event) "
+        f"  AS arr_result_weapons "
         f"FROM tbl_event e WHERE e.id_season = {season['id_season']}"
     )
     existing = _management_query(ref, token, roster_sql)

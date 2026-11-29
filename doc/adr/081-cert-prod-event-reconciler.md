@@ -4,6 +4,7 @@
 **Date:** 2026-07-11
 **Source:** CERT→PROD calendar promotion (spec §; migrations `20260711000001`, `20260711000002`). Supersedes the calendar-delta half of ADR-026; amends ADR-028, ADR-039 (rev 3), ADR-077.
 **Amended by:** [ADR-117](117-results-links-admin-only.md) (§3: the mirror carries no results slot, in CREATE or UPDATE).
+**Amended by:** [ADR-121](121-ftl-final-results-api-reader.md) (a renamed event takes its tournaments with it).
 
 ## Context
 
@@ -157,3 +158,7 @@ Scope unchanged — the calendar only (`fn_mirror_events_to_prod`). Start lists 
 ## Amendment (2026-10-31, [ADR-118](118-event-details-cert-to-prod-scraper-contract.md)) — CERT's newer details reach PROD
 
 §3's split no longer applies to the nine event details: the name, dates, city, country, weapons, venue address, letter, the organizer's registration link, and the fee with its currency. The UPDATE compares when each side last wrote them (CERT's time arrives in the payload as `ts_details_set`; PROD's is the latest change a person made there, `fn_event_details_set_at`, so the mirror's own copies do not count; ADR-118 amendment F9). When CERT wrote later, PROD takes every one CERT holds; when PROD wrote later, PROD keeps its values and only an empty field is filled. A blank on CERT never clears PROD, our own `register.html?event=` link is never copied or replaced, and a calendar page on PROD still gives way to a letter (ADR-117 D7 A). The other fields keep §3 as amended. An event with nothing to change is no longer written: the UPDATE set `ts_updated` on every event on every run (ADR-118 F2). A payload without `ts_details_set` keeps the earlier rules.
+
+## Amendment (2026-11-29, by ADR-121) — a renamed event takes its tournaments with it
+
+When `fn_mirror_events_to_prod` gives a PROD event a new code, it also gives the new code to its tournaments (`fn_rebuild_tournament_codes`, ADR-096). Before, the tournaments kept the old code, and each later promote reached a different result fingerprint. [ADR-121](121-ftl-final-results-api-reader.md) §7 gives the cause: an ingest can give an event a new code, and the mirror can reach PROD before promote. An update that keeps the code leaves the tournaments (MIRROR.RENAME.01 to MIRROR.RENAME.04).

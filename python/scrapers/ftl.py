@@ -143,7 +143,7 @@ def parse_ftl_with_marker(data: list[dict]) -> list[dict]:
 
 
 _FTL_RESULTS_URL_RE = re.compile(
-    r"fencingtimelive\.com/(?:events/results|tournaments/eventSchedule)/([0-9A-F]{32})",
+    r"fencingtimelive\.com/(?:events/results(?:/data)?|tournaments/eventSchedule)/([0-9A-F]{32})",
     re.IGNORECASE,
 )
 _FTL_DATE_RE = re.compile(

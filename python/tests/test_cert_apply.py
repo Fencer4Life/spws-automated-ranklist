@@ -44,6 +44,12 @@ from python.tests.test_promotion_plan import (
     _ReadOnly,
 )
 
+# These tests drive a route with fakes of the client of the old reader of
+# FencingTimeLive, so they read through the old reader, as FTL_SOURCE=web_scrape
+# does for one run on LOCAL (conftest.py). The FTL_API reader of the same routes
+# has its own tests (DOM.API.*, INTL.API.*; plan ftl-results-api-reader rev 8).
+pytestmark = pytest.mark.old_reader
+
 ROOT = Path(__file__).resolve().parents[2]
 CODE = "PPW4-2026-2027"
 
@@ -833,3 +839,31 @@ def test_LOG_PRIV_02_a_pzsz_cycle_logs_no_starter(capsys):
     assert "starters" in text or "start list" in text  # the capture is logged, by count
     for leak in ("PRZYKŁADOW", "WZORCOWY", "TESTOWSKA", "1971", "1976", "1969"):
         assert leak not in text, leak
+
+
+# ---------------------------------------------------------------------------
+# FINAL.WPN.12 — the ingest takes each listing and sends the error (plan
+# ftl-results-api-reader rev 11, 03.12, Q21 B)
+# ---------------------------------------------------------------------------
+
+
+def test_FINAL_WPN_12_the_ingest_takes_each_listing_and_sends_the_error_during_the_event():
+    """The user, 29 Nov 2026: "send a Telegram error. let the admin look. but make
+    sure you accept ALL data that comes regardless of what you expect". The event
+    of the fixture has no weapons, so it has all three (I105); the source gives
+    épée and sabre. On the end date the run takes both, finishes, and sends one
+    error for FOIL."""
+    from datetime import date
+
+    db = _cert()
+    notifier = MagicMock()
+    with patch("python.pipeline.promotion.lifecycle.warsaw_today", return_value=date(2027, 2, 14)):
+        _record(db, notifier=notifier)
+    assert _run(db)["status"] == "FINISHED"
+    held = {db.tournaments[t]["enum_weapon"] for t, rows in db.results.items() if rows}
+    assert held == {"EPEE", "SABRE"}
+    assert [c.args[0] for c in notifier.error.call_args_list] == [
+        f"{CODE}: the source gives no listing of FOIL, a weapon of the event. "
+        "A person at the event possibly did not mark its tournaments finished.\n"
+        "The event waits for it through 2027-02-15."
+    ]

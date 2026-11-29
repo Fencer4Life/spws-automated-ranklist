@@ -7,14 +7,14 @@
 <meta name="doc-status" content="current">
 <meta name="doc-type" content="reference">
 <meta name="doc-owner" content="Pipeline">
-<meta name="last-verified" content="2026-10-31">
+<meta name="last-verified" content="2026-11-29">
 <meta name="source-globs" content="python/pipeline/organizers.py; python/pipeline/international_sources.py; python/pipeline/promotion/lifecycle.py; supabase/migrations/*listing_sighting*">
 <meta name="review-triggers" content="An organizer, code family, tournament type or results engine added or changed; a finality rule or the settle time changed; any new code that reads an event-code prefix">
 <title>Organizers and Results Engines · SPWS Handbook</title>
 <link rel="stylesheet" href="../../adr/assets/adr.css"><link rel="stylesheet" href="../assets/handbook.css">
 </head>
 <body><div class="page">
-<header class="handbook-header mast"><div class="mast-main"><nav class="breadcrumb"><a href="../index.html">Handbook</a><span>Reference</span></nav><p class="eyebrow">Reference · Results route · Registries</p><h1>Organizers and results engines</h1><p class="dek">Who organizes an event, what its code stands for, how its results are ingested, and when one of its brackets counts as final.</p><div class="doc-meta"><span>Two registries, one page</span><span>Checked by ROUTE.ORG.13 and ENGINE.03</span></div></div><aside class="facts" data-frame="handbook" aria-label="Page metadata"><dl><div><dt>Status</dt><dd class="current">Current</dd></div><div><dt>Owner</dt><dd class="">Pipeline</dd></div><div><dt>Type</dt><dd class="">Reference</dd></div><div><dt>Last verified</dt><dd class="">31 October 2026</dd></div><div><dt>Page id</dt><dd class="">HB-REF-ORGANIZERS</dd></div></dl></aside></header>
+<header class="handbook-header mast"><div class="mast-main"><nav class="breadcrumb"><a href="../index.html">Handbook</a><span>Reference</span></nav><p class="eyebrow">Reference · Results route · Registries</p><h1>Organizers and results engines</h1><p class="dek">Who organizes an event, what its code stands for, how its results are ingested, and when one of its brackets counts as final.</p><div class="doc-meta"><span>Two registries, one page</span><span>Checked by ROUTE.ORG.13 and ENGINE.03</span></div></div><aside class="facts" data-frame="handbook" aria-label="Page metadata"><dl><div><dt>Status</dt><dd class="current">Current</dd></div><div><dt>Owner</dt><dd class="">Pipeline</dd></div><div><dt>Type</dt><dd class="">Reference</dd></div><div><dt>Last verified</dt><dd class="">29 November 2026</dd></div><div><dt>Page id</dt><dd class="">HB-REF-ORGANIZERS</dd></div></dl></aside></header>
 <div class="layout" data-frame="handbook"><nav class="toc" aria-label="Contents"><p class="kicker">On this page</p><ol><li class="depth-2"><a href="#purpose">Purpose</a></li><li class="depth-2"><a href="#routes">Route classes</a></li><li class="depth-2"><a href="#organizers">The organizers</a></li><li class="depth-2"><a href="#families">The code families</a></li><li class="depth-2"><a href="#engines">The results engines</a></li><li class="depth-2"><a href="#finality">When a bracket is final</a></li><li class="depth-2"><a href="#adding-an-organizer">Adding an organizer</a></li><li class="depth-2"><a href="#adding-an-engine">Adding a results engine</a></li><li class="depth-2"><a href="#look-alikes">Sets that look like the registry and are not</a></li><li class="depth-2"><a href="#tests">Tests</a></li><li class="depth-2"><a href="#decisions">Related decisions</a></li><li class="depth-2"><a href="#change-triggers">Change triggers</a></li></ol></nav><main>
 
 <section id="purpose">
@@ -86,7 +86,7 @@
 <div class="tablewrap"><table id="engines">
 <thead><tr><th>Engine</th><th>Recognised by</th><th>Says when a bracket is final</th><th>A bracket that is not final yet</th></tr></thead>
 <tbody>
-<tr data-engine="ftl" data-signal="yes"><td>FencingTimeLive</td><td>a tournament schedule link (<code>/tournaments/eventSchedule/</code>)</td><td>yes: its schedule row says Finished</td><td>skipped as “not final (its schedule row does not say Finished)”</td></tr>
+<tr data-engine="ftl" data-signal="yes"><td>FencingTimeLive</td><td>a tournament schedule link (<code>/tournaments/eventSchedule/</code>)</td><td>yes: with the FTL_API reader, each listing of the response is final, because the API gives a listing only with the status Finished. With the old reader, its schedule row says Finished (<a href="../../adr/121-ftl-final-results-api-reader.html">ADR-121</a> &sect;2).</td><td>not in the response of the API. A weapon of the event of which the run read no listing is &ldquo;absent from the source&rdquo;. It holds the event as a listing that is not final (ADR-121 &sect;5). With the old reader: skipped as “not final (its schedule row does not say Finished)”</td></tr>
 <tr data-engine="engarde" data-signal="yes"><td>Engarde</td><td>a competition link (<code>/tournament/</code>)</td><td>yes: the competition's state is completed</td><td>skipped as “not final (Engarde shows it …)”, with the state Engarde shows</td></tr>
 <tr data-engine="fourfence" data-signal="no"><td>4fence</td><td>a 4fence event link</td><td>no</td><td>the 60-minute rule</td></tr>
 <tr data-engine="ophardt" data-signal="no"><td>Ophardt</td><td>an Ophardt tournament link</td><td>no</td><td>the 60-minute rule</td></tr>
@@ -167,7 +167,7 @@
 <ul>
 <li><a href="../../adr/119-partial-ingest-promote-and-organizer-registry.html">ADR-119</a>: final brackets only, the organizer registry and the engine contract.</li>
 <li><a href="../../adr/113-ingest-and-promote-carry-every-organizer.html">ADR-113</a>: ingest and promote carry every organizer's event.</li>
-<li><a href="../../adr/108-promote-replays-verified-cert-ingestion.html">ADR-108</a> §7: FTL's Finished flag and the schedule hash.</li>
+<li><a href="../../adr/108-promote-replays-verified-cert-ingestion.html">ADR-108</a> §7: FTL's Finished flag and the schedule hash.</li><li><a href="../../adr/121-ftl-final-results-api-reader.html">ADR-121</a>: FencingTimeLive through the Final Results API, a final listing of the API, one form of the hash, and a weapon absent from the source.</li>
 <li><a href="../../adr/105-international-results-keep-source-bracket.html">ADR-105</a> and <a href="../../adr/106-international-intake-by-identity-nationality-per-season.html">ADR-106</a>: the international route's brackets and admission.</li>
 <li><a href="../../adr/111-pzsz-results-admitted-by-surname-name-birth-year.html">ADR-111</a> and <a href="../../adr/112-pzsz-start-lists-are-stored-inputs.html">ADR-112</a>: the roster route.</li>
 <li><a href="../../adr/008-psw-msw-international-pool.html">ADR-008</a>: MSW and PSW are the FIE's.</li>

@@ -22,6 +22,12 @@ from python.pipeline.ir import ParsedResult, ParsedTournament, SourceKind
 from python.pipeline.stages import s6_resolve_identity, s7_validate
 from python.pipeline.types import HaltError, Overrides, PipelineContext
 
+# These tests drive a route with fakes of the client of the old reader of
+# FencingTimeLive, so they read through the old reader, as FTL_SOURCE=web_scrape
+# does for one run on LOCAL (conftest.py). The FTL_API reader of the same routes
+# has its own tests (DOM.API.*, INTL.API.*; plan ftl-results-api-reader rev 8).
+pytestmark = pytest.mark.old_reader
+
 KOWALSKI = {
     "id_fencer": 42,
     "txt_surname": "KOWALSKI",

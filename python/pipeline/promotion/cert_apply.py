@@ -64,6 +64,12 @@ class ApplyUnanswered(RecordedRunError):
     """The apply's call ended without an answer, and the database holds what it held."""
 
 
+class EventCodeTaken(RecordedRunError):
+    """A listing read gives the event a weapon, and the code of ADR-046 for its
+    weapons is the code of a second event (plan ftl-results-api-reader rev 9,
+    03.11): the run stops before a write."""
+
+
 class GateUnavailable(RecordedRunError):
     """The gate cannot read PROD, so the run does not start."""
 
@@ -85,6 +91,102 @@ class Recorded:
     contexts: list = field(default_factory=list)
     drained: list[int] = field(default_factory=list)
     gate_passed: bool | None = None
+
+
+def weapons_message(target: str, op: dict, event: dict) -> str:
+    """What the operation set_event_weapons of a run changed (plan
+    ftl-results-api-reader rev 9, 03.11): the weapon, the old code and the new
+    code. `event` is the event as the run read it."""
+    from python.pipeline.source_identity import event_weapons
+
+    added = sorted(set(op["weapons"]) - event_weapons(dict(event)))
+    return change_text(target, {**op, "added": added})
+
+
+def change_text(target: str, change: dict) -> str:
+    """The text of a change of the event header: the weapon, the old code and
+    the new code. `change` is the change as the run keeps it
+    (`jsonb_listings.event_weapons`: old_code, new_code, weapons, added). The
+    manual CERT ingest sends it, and the cycle line of the results sync gives
+    it (Q22 A, plan ftl-results-api-reader rev 11, 03.13)."""
+    weapons = ", ".join(change["weapons"])
+    head = (
+        f"{change['old_code']} on {target}: the results hold "
+        f"{', '.join(change.get('added') or [])}, a weapon that the event did not have."
+    )
+    if change["new_code"] == change["old_code"]:
+        return f"{head} The event now has the weapons {weapons}; its code stays."
+    return f"{head} The event now has the weapons {weapons} and the code {change['new_code']}."
+
+
+def absent_error(event: dict, plan: Any, today: Any) -> str | None:
+    """The error of the weapons of the event absent from the source (plan
+    ftl-results-api-reader rev 9, 03.12), or None. Each CERT ingest that finds
+    them sends it, also during the event (Q21 B, the user, 29 Nov 2026:
+    "send a Telegram error. let the admin look. but make sure you accept ALL
+    data that comes regardless of what you expect"). It stops nothing: the run took each listing that the source gave."""
+    from python.pipeline.promotion import lifecycle
+    from python.pipeline.source_identity import event_weapons
+
+    op = next((o for o in plan.ops if o.get("op") == "set_event_weapons"), None)
+    weapons = op["weapons"] if op else event_weapons(dict(event))
+    absent = lifecycle.absent_weapons(plan.listings, weapons)
+    end = event.get("dt_end") or event.get("dt_start")
+    if not absent or not end:
+        return None
+    code = op["new_code"] if op else str(event.get("txt_code") or plan.event_code)
+    return lifecycle.weapon_absent_error(
+        code,
+        absent,
+        dt_end=lifecycle.as_date(end),
+        today=today,
+        completed=plan.status == lifecycle.COMPLETED,
+    )
+
+
+def _code_after(plan: Any, event_code: str) -> str:
+    """The code of the event after its plan: the new code of set_event_weapons,
+    else `event_code` (Q22 A)."""
+    return next(
+        (str(op["new_code"]) for op in plan.ops if op.get("op") == "set_event_weapons"),
+        event_code,
+    )
+
+
+def _send_absent_error(event: dict, plan: Any, notifier: Any) -> None:
+    from python.pipeline.promotion import lifecycle
+
+    text = absent_error(event, plan, lifecycle.warsaw_today())
+    if text is None:
+        return
+    print(text)
+    if notifier is not None:
+        notifier.error(text)
+
+
+def _refuse_a_taken_code(event: dict, read: Any, db: Any, notifier: Any, target: str) -> None:
+    """Stop the run before a write when the weapons read give the event the
+    code of a second event (plan ftl-results-api-reader rev 9, 03.11). Telegram
+    names the two events."""
+    from python.pipeline.source_identity import header_change
+
+    change = header_change(event, read.listings)
+    if change is None or change["new_code"] == change["old_code"]:
+        return
+    other = db.find_event_by_code(change["new_code"])
+    if other is None or other.get("id_event") == event.get("id_event"):
+        return
+    message = (
+        f"{change['old_code']} on {target}: a listing of {', '.join(change['added'])} gives "
+        f"the event the code {change['new_code']}, and {change['new_code']} is the code of a "
+        "second event. Nothing was written. Look at the two events, then ingest again."
+    )
+    print(message)
+    if notifier is not None:
+        notifier.error(message)
+    refused = EventCodeTaken(message)
+    refused.reported = notifier is not None
+    raise refused
 
 
 # ---------------------------------------------------------------- the seams
@@ -124,11 +226,12 @@ def require_gate(environment: str) -> None:
         )
 
 
-def gate_for(event_code: str, environment: str) -> Any:
+def gate_for(event_code: str, environment: str, *, prod_code: str | None = None) -> Any:
     """The gate on the run just recorded: the database writable (its outcome
     lands on the run row), PROD read-only (ADR-108 §5). The run was made by
     this checkout, so the commit it is checked against is this checkout's;
-    promote's own gate checks main's."""
+    promote's own gate checks main's. `prod_code` is the code that PROD holds
+    when the run gave the event a new code (Q22 A)."""
     from python.pipeline.promotion.gate import run_gate
     from python.pipeline.promotion.refresh import (
         CERT_REF,
@@ -145,7 +248,10 @@ def gate_for(event_code: str, environment: str) -> Any:
         if environment == "local"
         else ManagementTransport(CERT_REF, token, read_only=False)
     )
-    return run_gate(event_code, target, prod, main_commit=git_commit(), environment=environment)
+    other = {"prod_code": prod_code} if prod_code and prod_code != event_code else {}
+    return run_gate(
+        event_code, target, prod, main_commit=git_commit(), environment=environment, **other
+    )
 
 
 def _lift_pause(db: Any, event_code: str) -> None:
@@ -187,6 +293,8 @@ def ingest_recorded(
     read = ingest_cli.read_event(
         event, event_code, season_end_year, url_event, url_event_override, db=db
     )
+    # Q18 B: a weapon read whose new code a second event holds stops the run here.
+    _refuse_a_taken_code(event, read, db, notifier, target)
 
     # 2) A link given with the command is the administrator's write (N15),
     # saved once the listings it names were read.
@@ -245,6 +353,7 @@ def ingest_recorded(
         ingest_cli._github_output(finished="true", gate="")
         _lift_pause(db, event_code)
         print(f"nothing is final yet in {event_code}: nothing was written (run {run.run_id})")
+        _send_absent_error(event, plan, notifier)  # Q21 B
         return Recorded(run.run_id, None, state.get("fingerprint"), contexts=plan.contexts)
 
     # 6) One apply.
@@ -272,8 +381,11 @@ def ingest_recorded(
             ingest_cli._github_output(finished="false", gate="")
             raise ApplyRefused(message) from e
         # B5: only the apply writes the event inside the cert-write lane, so an
-        # event that moved from the prior is the apply's commit.
-        now = db.event_result_state(event_code)
+        # event that moved from the prior is the apply's commit. A committed
+        # set_event_weapons gave the event its new code (Q22 A).
+        renamed = _code_after(plan, event_code)
+        holder = renamed if db.find_event_by_code(renamed) else event_code
+        now = db.event_result_state(holder)
         if (now.get("fingerprint"), bool(now.get("has_results"))) == (
             state.get("fingerprint"),
             bool(state.get("has_results")),
@@ -286,12 +398,17 @@ def ingest_recorded(
             ingest_cli._github_output(finished="false", gate="")
             raise ApplyUnanswered(message) from e
         print(f"the apply's call ended without an answer ({e}); {target} moved, so it committed")
-        result = {"fingerprint": now.get("fingerprint"), "writes": None}
+        result = {"fingerprint": now.get("fingerprint"), "writes": None, "event": holder}
 
     # 7) The run closes on what the apply wrote; a finished run lifts the
     # results sync's pause of the event (D8).
     run.finish()
-    ingest_cli._github_output(finished="true")
+    # Q22 A: the apply follows the code that set_event_weapons gave. From here
+    # the event and each of its records have it; PROD keeps the old code until
+    # promote replays the run, so the gate reads PROD by that one.
+    prod_code = event_code
+    event_code = str(result.get("event") or _code_after(plan, event_code))
+    ingest_cli._github_output(finished="true", event_code=event_code)
     _lift_pause(db, event_code)
     reached = result.get("fingerprint")
     print(
@@ -299,6 +416,16 @@ def ingest_recorded(
         f"{result.get('deleted') or 0} tournament(s) the plan does not name deleted; "
         f"{target} holds {str(reached)[:12]}, status {plan.status}"
     )
+    # Q18 B: the run changed the weapons of the event, and possibly its code.
+    for op in plan.ops:
+        if op.get("op") == "set_event_weapons":
+            text = weapons_message(target, op, event)
+            print(text)
+            if notifier is not None:
+                notifier.warning(text)
+    # Q13, Q21 B: a weapon of the event absent from the source is an error, also
+    # during the event; the run took each listing that the source gave.
+    _send_absent_error(event, plan, notifier)
     # S2 A: an event of an ended season was completed although something would
     # have kept it open; the warning names listings and dates, never a fencer.
     for warning in plan.listings.get("lifecycle_warnings") or []:
@@ -318,7 +445,11 @@ def ingest_recorded(
 
     # 8) After the commit: the drain, the gate, the report, the joining check.
     drained = drain(db)
-    gate = gate_for(event_code, environment)
+    gate = gate_for(
+        event_code,
+        environment,
+        **({"prod_code": prod_code} if prod_code != event_code else {}),
+    )
     counts = Counter(f.kind for f in gate.findings if f.blocking)
     summary = ", ".join(f"{n} {kind}" for kind, n in counts.items())
     print(f"gate: {'passed' if gate.passed else 'BLOCKED'}" + (f" ({summary})" if summary else ""))

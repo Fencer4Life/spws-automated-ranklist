@@ -1005,12 +1005,13 @@ def s4_split_via_batch(ctx: PipelineContext, db: Any) -> None:
 
     for r in ctx.parsed.results:
         # vcat override wins (no birth_year computation needed)
-        if r.fencer_name in so.vcat_overrides:
-            splits[so.vcat_overrides[r.fencer_name]].append(r)
+        vcat = so.vcat_for(r.fencer_name)
+        if vcat is not None:
+            splits[vcat].append(r)
             continue
 
         # birth_year override replaces row value
-        by = so.birth_year_overrides.get(r.fencer_name)
+        by = so.birth_year_for(r.fencer_name)
         if by is None:
             by = r.birth_year
         if by is None:

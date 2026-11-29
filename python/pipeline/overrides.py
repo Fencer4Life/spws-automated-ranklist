@@ -25,6 +25,7 @@ Tests: python/tests/test_overrides.py (15 assertions P3.OV1-P3.OV15).
 from __future__ import annotations
 
 import logging
+import re
 from pathlib import Path
 from typing import Any
 
@@ -76,7 +77,13 @@ def load_for_event(event_code: str, overrides_dir: Path | None = None) -> Overri
 
     path = Path(overrides_dir) / f"{event_code}.yaml"
     if not path.exists():
-        return Overrides()
+        old = _file_of_the_old_code(Path(overrides_dir), event_code)
+        if old is None:
+            return Overrides()
+        log.info(
+            "Override file %s: the file of %s before its weapons changed", old.name, event_code
+        )
+        path = old
 
     try:
         raw = yaml.safe_load(path.read_text())
@@ -102,6 +109,21 @@ def load_for_event(event_code: str, overrides_dir: Path | None = None) -> Overri
         match_method=_parse_match_method(raw.get("match_method"), path),
         joint_pool=_parse_joint_pool(raw.get("joint_pool"), path),
     )
+
+
+def _file_of_the_old_code(overrides_dir: Path, event_code: str) -> Path | None:
+    """The override file of the event under its old code (plan
+    ftl-results-api-reader rev 9, 03.11, Q18 B): an ingest that gave the event a
+    weapon gave its code the letter (PEW3ef-2026-2027 became PEW3efs-2026-2027),
+    and the file keeps its name. The one file with the same number and season
+    and other weapon letters is the file of the event; with two, none is."""
+    head, sep, season = event_code.partition("-")
+    m = re.fullmatch(r"(.*\d)[efs]+", head)
+    if m is None or not sep:
+        return None
+    stem = re.compile(rf"{re.escape(m.group(1))}[efs]+-{re.escape(season)}\.yaml")
+    found = sorted(p for p in overrides_dir.glob("*.yaml") if stem.fullmatch(p.name))
+    return found[0] if len(found) == 1 else None
 
 
 # ---------------------------------------------------------------------------

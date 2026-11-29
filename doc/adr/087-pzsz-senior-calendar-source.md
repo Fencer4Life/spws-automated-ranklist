@@ -7,6 +7,7 @@
 **Source:** `doc/plans/pzsz-kalendarz-seniorski-2026-09-03.html`, `supabase/migrations/20260903000001_pzsz_organizer_and_event_id.sql`, `python/scrapers/pzsz_calendar.py`, `python/scrapers/pzsz_sync.py`
 **Amended by:** [ADR-117](117-results-links-admin-only.md) (§7: the create writes no results slot; the event page is not stored, and can be rebuilt from `id_pzsz_event`).
 **Amended by:** [ADR-088](088-calendar-location-contract.md) (PZSz adopts the shared location contract and gains venue-title extraction from the komunikat's `Miejsce Zawodów` line, which §7 here read past and discarded; the city path is unchanged in output), [ADR-116](116-pzsz-calendar-browser-read-and-letter-passes.md) (§4: a headless browser engine reads past the JavaScript check, superseding the 2026-10-06 amendment's "the check fails the run"; §7: the letter is read for the venue address, fee and dates by four abstaining passes, not the single `Miejsce Zawodów` line; §9: the run processes each event and field independently and never stops part-way).
+**Amended by:** [ADR-121](121-ftl-final-results-api-reader.md) (§2: promote finds a PZSz event on PROD by its PZSz ID, before the code).
 
 ## Context
 
@@ -538,3 +539,7 @@ Nothing else here changes: the organizer migration, `id_pzsz_event` identity, th
 ## Amendment (2026-10-25, ADR-117) — the create writes no results link
 
 From the first commit (`034f41fa`, 3 September 2026) the create wrote the pzszerm.pl event page, `…/zawody/?id=<id>`, into `url_event`. No section of this ADR decided it. [ADR-117](117-results-links-admin-only.md) ends it: the create writes no results slot. The listing parser's key for the page is renamed `url_page`; the page is not stored, and can be rebuilt from `id_pzsz_event`. The letter keeps going to `url_invitation` under §7's fill rule. Results links are set in Admin.
+
+## Amendment (2026-11-29, by ADR-121) — promote finds a PZSz event on PROD by its PZSz ID
+
+§2 says: by source ID first, by code only as a fallback. `promote.py --mode calendar` carried `id_pzsz_event` to PROD, but it found the PROD event by its code. An ingest can now give a PZSz event a new code ([ADR-121](121-ftl-final-results-api-reader.md) §6). Keyed on the code, promote then created a second event on PROD. Now it finds the PROD event by the EVF calendar ID, then by the PZSz ID, then by the code (prom.5f). A PROD row that a CERT PZSz ID finds is never proposed for a delete.

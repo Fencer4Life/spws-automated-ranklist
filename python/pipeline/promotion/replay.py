@@ -104,6 +104,8 @@ class Side(Protocol):
 
     def earlier_fingerprints(self, code: str, before: int) -> list[str]: ...
 
+    def old_codes(self, code: str) -> list[str]: ...
+
     def event_state(self, code: str) -> dict | None: ...
 
     def codes_of(self, ids: list[int]) -> list[str]: ...
@@ -342,6 +344,7 @@ def replay(
         outcome = _replay_run(
             code,
             run,
+            prod_code=prod_code_of(code, cert, prod),
             cert=cert,
             prod=prod,
             prod_db=prod_db,
@@ -379,10 +382,23 @@ def _record(ledger: Ledger | None, run_id: int, entry: dict, log: Callable[[str]
         log(f"(promote ledger not written: {type(e).__name__}: {e})")
 
 
+def prod_code_of(code: str, cert: Side, prod: Side) -> str:
+    """The code of the event on PROD (Q22 A, plan ftl-results-api-reader rev 11,
+    03.13; I110): `code` when PROD holds it, else the latest old code that a
+    CERT run of the event keeps (`run_record.old_codes_sql`) and PROD holds.
+    The replay then gives PROD the new code. Else `code`, and the check of
+    PROD's event refuses as before."""
+    olds = [c for c in cert.old_codes(code) if c and c != code]
+    if not olds or prod.event_state(code) is not None:
+        return code  # an event that was never renamed reads PROD as before
+    return next((c for c in olds if prod.event_state(c) is not None), code)
+
+
 def _replay_run(
     code: str,
     run: Mapping[str, Any],
     *,
+    prod_code: str | None = None,
     cert: Side,
     prod: Side,
     prod_db: Any,
@@ -401,12 +417,17 @@ def _replay_run(
     gate_call = gate_fn or run_gate
     plan_call = plan_fn or plan_event
     run_id = int(run["id_ingest_run"])
+    # Q22 A: PROD's code of the event, the old one until the replay renames it.
+    on_prod = prod_code or code
+    other = {"prod_code": on_prod} if on_prod != code else {}
     if run.get("txt_git_commit") != commit:
         raise PromoteRefused(
             f"The CERT run {run_id} used commit {run.get('txt_git_commit')}, but {commit} is checked "
             "out. Promote runs the code the CERT run ran: promote.yml checks that commit out."
         )
-    gate = gate_call(code, cert.transport, prod.transport, main_commit=commit, environment="cert")
+    gate = gate_call(
+        code, cert.transport, prod.transport, main_commit=commit, environment="cert", **other
+    )
     if not gate.passed:
         raise PromoteRefused(
             f"The gate blocks promote of {code} (CERT run {run_id}).", gate.lines()
@@ -420,7 +441,7 @@ def _replay_run(
     prior = prior_fingerprint(
         code,
         run_fp=fingerprint,
-        state=prod.event_state(code),
+        state=prod.event_state(on_prod),
         earlier=cert.earlier_fingerprints(code, run_id),
         run_prior=run.get("txt_prior_fingerprint"),
     )
@@ -433,7 +454,7 @@ def _replay_run(
     extra = {"sources": listings["sources"]} if listings.get("sources") is not None else {}
     try:
         plan = plan_call(
-            code,
+            on_prod,
             int(run["int_season_end_year"]),
             prod_db,
             url_event=run["url_event"],
@@ -468,7 +489,7 @@ def _replay_run(
     log(f"plan: {len(plan.ops)} operation(s), status {plan.status}, prior {prior or 'none'}")
 
     params = {
-        "p_event_code": code,
+        "p_event_code": on_prod,
         "p_plan": json.loads(json.dumps(plan.to_json(), default=str)),
         "p_expected_fingerprint": fingerprint,
         "p_expected_inputs": run.get("jsonb_input_parts") or {},
@@ -498,7 +519,11 @@ def _replay_run(
         result = applier.apply({**params, "p_dry_run": False}) or {}
     except ApplyError as e:
         if e.uncertain:
-            held = (prod.event_state(code) or {}).get("fingerprint")
+            # A committed apply gave PROD the new code; else PROD keeps the old one.
+            now = prod.event_state(code)
+            if now is None and on_prod != code:
+                now = prod.event_state(on_prod)
+            held = (now or {}).get("fingerprint")
             if held != fingerprint:
                 raise PromoteRefused(
                     f"The apply of {code} ended without an answer ({e}). PROD's event now holds "
@@ -616,6 +641,12 @@ class SqlSide:
             )
             or []
         )
+
+    def old_codes(self, code: str) -> list[str]:
+        from python.pipeline.promotion.run_record import old_codes_sql
+
+        got = self.transport.fetch_json(old_codes_sql(self._code(code), "cert"))
+        return [str(c) for c in (got if isinstance(got, list) else []) if _CODE.match(str(c))]
 
     def event_state(self, code: str) -> dict | None:
         return self.transport.fetch_json(

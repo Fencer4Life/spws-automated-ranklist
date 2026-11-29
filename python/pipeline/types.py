@@ -86,6 +86,21 @@ class SplitterOverrides:
     birth_year_overrides: dict[str, int] = field(default_factory=dict)  # scraped_name → birth_year
     vcat_overrides: dict[str, str] = field(default_factory=dict)  # scraped_name → V-cat
 
+    def birth_year_for(self, scraped_name: str) -> int | None:
+        """The birth year of an entry for a scraped name (case-insensitive exact
+        match, as Overrides.identity_for). The two readers of FencingTimeLive
+        give a surname in two cases (issue I77)."""
+        return _by_name(self.birth_year_overrides, scraped_name)
+
+    def vcat_for(self, scraped_name: str) -> str | None:
+        """The V-cat of an entry for a scraped name (case-insensitive exact match)."""
+        return _by_name(self.vcat_overrides, scraped_name)
+
+
+def _by_name(entries: dict, scraped_name: str):
+    target = scraped_name.upper()
+    return next((v for k, v in entries.items() if k.upper() == target), None)
+
 
 @dataclass(frozen=True)
 class UrlOverride:
