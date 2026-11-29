@@ -648,3 +648,182 @@ def test_EVENT_HEADER_18_a_later_run_finds_the_prod_event_by_an_earlier_rename()
     assert [c["code"] for c in plan_fn.calls] == [OLD]
     assert {c["p_event_code"] for c in applier.calls} == {OLD}
     assert outcome.event_code == NEW
+
+
+# --------------------------------------------------------------------------
+# GATE.RENAME.01-04 — I129 (plan renamed-event-gate-mirror-dry-run-and-report
+# rev 3, Q1 A): the part event of the input fingerprint hashes the code. The
+# gate hashes the event of PROD with the code that the CERT run hashed, so a
+# rename alone gives no input.event. EVENT.HEADER.17 checked only by which
+# code the gate reads PROD; these tests compare the real part event.
+# --------------------------------------------------------------------------
+
+
+class _RenameTarget(_GateTarget):
+    """CERT with one run record: the code that its input hashed, its own
+    rename (or none), and the old codes that the run records keep."""
+
+    def __init__(
+        self, olds: list[str], *, hashed: str, column: bool = True, own_old: str | None = None
+    ):
+        super().__init__(olds)
+        from python.tests import test_promotion_gate as tg
+
+        listings = dict(tg._run()["jsonb_listings"])
+        if own_old:
+            listings["event_weapons"] = {
+                "old_code": own_old,
+                "new_code": NEW,
+                "weapons": ["EPEE", "FOIL", "SABRE"],
+                "added": ["SABRE"],
+            }
+        self.run = tg._run(
+            txt_event_code=NEW,
+            jsonb_input_parts={**tg.PARTS, "event": f"event:{hashed}"},
+            jsonb_listings=listings,
+            **({"txt_input_event_code": hashed} if column else {}),
+        )
+
+    def fetch_json(self, sql: str):
+        if "FROM tbl_ingest_run" in sql and "event_weapons" not in sql:
+            self.sql.append(sql)
+            return self.run
+        return super().fetch_json(sql)
+
+
+class _HashProd(_GateProd):
+    """PROD that hashes its part event as the code given, else as its own."""
+
+    def fetch_json(self, sql: str):
+        import re
+
+        from python.tests import test_promotion_gate as tg
+
+        if "fn_event_input_fingerprint" in sql:
+            self.sql.append(sql)
+            args = re.findall(r"'([^']*)'", sql.split("fn_event_input_fingerprint(", 1)[1])
+            self.read_by.append(args[0])
+            return {"fingerprint": "f", "parts": {**tg.PARTS, "event": f"event:{args[-1]}"}}
+        return super().fetch_json(sql)
+
+
+def _input_findings(result) -> list[str]:
+    return [f.check for f in result.findings if f.check.startswith("input.")]
+
+
+def _fingerprint_reads(prod: _HashProd) -> list[str]:
+    return [s for s in prod.sql if "fn_event_input_fingerprint" in s]
+
+
+def test_GATE_RENAME_01_a_later_cert_run_passes_while_prod_holds_the_old_code():
+    from python.pipeline.promotion import gate as g
+    from python.tests import test_promotion_gate as tg
+
+    target, prod = _RenameTarget([OLD], hashed=NEW), _HashProd({OLD})
+    result = g.run_gate(NEW, target, prod, main_commit=tg.COMMIT, environment="cert")
+    assert _input_findings(result) == []
+    assert _fingerprint_reads(prod) == [f"SELECT fn_event_input_fingerprint('{OLD}', '{NEW}') AS j"]
+
+
+def test_GATE_RENAME_02_the_run_that_renamed_the_event_passes_after_the_mirror():
+    from python.pipeline.promotion import gate as g
+    from python.tests import test_promotion_gate as tg
+
+    target = _RenameTarget([OLD], hashed=OLD, own_old=OLD)
+    prod = _HashProd({NEW})
+    result = g.run_gate(NEW, target, prod, main_commit=tg.COMMIT, environment="cert")
+    assert _input_findings(result) == []
+    assert _fingerprint_reads(prod) == [f"SELECT fn_event_input_fingerprint('{NEW}', '{OLD}') AS j"]
+
+
+@pytest.mark.parametrize(
+    ("own_old", "holds", "expected"),
+    [
+        (OLD, {NEW}, f"SELECT fn_event_input_fingerprint('{NEW}', '{OLD}') AS j"),
+        (None, {OLD}, f"SELECT fn_event_input_fingerprint('{OLD}', '{NEW}') AS j"),
+    ],
+    ids=["its own rename", "no own rename"],
+)
+def test_GATE_RENAME_03_a_run_from_before_the_fix_takes_its_own_old_code_else_its_code(
+    own_old, holds, expected
+):
+    from python.pipeline.promotion import gate as g
+    from python.tests import test_promotion_gate as tg
+
+    target = _RenameTarget([OLD], hashed=own_old or NEW, column=False, own_old=own_old)
+    prod = _HashProd(holds)
+    result = g.run_gate(NEW, target, prod, main_commit=tg.COMMIT, environment="cert")
+    assert _input_findings(result) == []
+    assert _fingerprint_reads(prod) == [expected]
+
+
+def test_GATE_RENAME_03_the_code_that_the_run_hashed():
+    from python.pipeline.promotion.run_record import input_event_code
+
+    assert input_event_code({"txt_input_event_code": OLD, "txt_event_code": NEW}) == OLD
+    own = {"jsonb_listings": {"event_weapons": {"old_code": OLD}}, "txt_event_code": NEW}
+    assert input_event_code(own) == OLD
+    assert input_event_code({"jsonb_listings": {}, "txt_event_code": NEW}) == NEW
+    assert input_event_code({}) is None
+
+
+def test_GATE_RENAME_03_a_hashed_code_that_is_not_an_exact_code_is_refused():
+    from python.pipeline.promotion import gate as g
+    from python.tests import test_promotion_gate as tg
+
+    target = _RenameTarget([OLD], hashed="x'; --")
+    with pytest.raises(g.GateError):
+        g.run_gate(NEW, target, _HashProd({OLD}), main_commit=tg.COMMIT, environment="cert")
+
+
+def test_GATE_RENAME_04_with_no_rename_the_gate_sends_the_same_single_read_as_before():
+    from python.pipeline.promotion import gate as g
+    from python.tests import test_promotion_gate as tg
+
+    target, prod = _RenameTarget([], hashed=NEW), _HashProd({NEW})
+    result = g.run_gate(NEW, target, prod, main_commit=tg.COMMIT, environment="cert")
+    assert _input_findings(result) == []
+    assert _fingerprint_reads(prod) == [f"SELECT fn_event_input_fingerprint('{NEW}') AS j"]
+    assert not [s for s in prod.sql if "FROM tbl_event " in s]
+
+
+# GATE.RENAME.05 — I132 (Q4 A): the apply on PROD compares the part event too.
+# The replay sends the code that the CERT run hashed as the key as_code of
+# p_expected_inputs, only when that code differs from the code on PROD.
+
+
+@pytest.mark.parametrize(
+    ("prod_holds", "renamed_by_this_run", "as_code"),
+    [
+        (OLD, True, None),
+        (NEW, True, OLD),
+        (OLD, False, NEW),
+        (NEW, False, None),
+    ],
+    ids=[
+        "this run renamed, prod old",
+        "this run renamed, mirror first",
+        "later run, prod old",
+        "later run, prod renamed",
+    ],
+)
+def test_GATE_RENAME_05_the_replay_sends_as_code_only_when_the_codes_differ(
+    prod_holds, renamed_by_this_run, as_code
+):
+    from python.pipeline.promotion.gate import GateResult
+    from python.tests import test_promotion_replay as tr
+
+    cert, prod, listings = _replay_sides(prod_holds, renamed_by_this_run=renamed_by_this_run)
+
+    def gate(code, target, prod_t, *, main_commit, environment, prod_code=None):
+        return GateResult([])
+
+    plan_fn = tr._plan_fn(tr._plan(event_code=prod_holds, listings=listings))
+    applier = tr.FakeApplier()
+    tr._replay(code=NEW, cert=cert, prod=prod, gate_fn=gate, plan_fn=plan_fn, applier=applier)
+    assert applier.calls
+    for call in applier.calls:
+        sent = dict(call["p_expected_inputs"])
+        assert sent.pop("as_code", None) == as_code
+        assert sent == tr.INPUTS
+        assert call["p_event_code"] == prod_holds

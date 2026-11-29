@@ -1,5 +1,5 @@
 <meta charset="utf-8">
-<title>The listings of Budapest that the API does not give (plan, rev 3, Q8 A signed)</title>
+<title>The listings of Budapest that the API does not give (plan, rev 8, on PROD)</title>
 <style>
   :root{
     --bg:#e8ecf3; --surface:#ffffff; --surface-2:#dce2ec;
@@ -121,17 +121,57 @@
 
 <div class="wrap">
 
-  <p class="eyebrow">Budapest · results from screenshots · plan · rev 3 · 29 Nov 2026 · Q8 A signed</p>
+  <p class="eyebrow">Budapest · results from screenshots · plan · rev 8 · 29 Nov 2026 · Budapest is on PROD</p>
   <h1>The listings of Budapest that the API does not give</h1>
-  <p class="dek">The Final Results API gives 14 listings of Budapest, and 9 listings are absent. This plan brings the 9 listings into the ingest from your screenshots, through local files. Each tournament keeps its URL as the evidence of its results. <b>Rev 2 is released, and the trial on LOCAL passed your check. The ingest on CERT did not start, because this computer has no key of CERT. You signed Q8 A, and the build follows section 05.2.</b></p>
+  <p class="dek">The Final Results API gives 14 listings of Budapest, and 9 listings are absent. This plan brings the 9 listings into the ingest from your screenshots, through local files. Each tournament keeps its URL as the evidence of its results. <b>Budapest is on PROD: 14 tournaments and 45 results, each tournament with its URL. PROD holds the result of CERT run record 15, and the ranking of the site shows each result.</b></p>
   <div class="meta">
-    <span class="pill"><span class="dot"></span>Rev 3 · Q8 A signed</span>
+    <span class="pill"><span class="dot"></span>Rev 8 · on PROD</span>
     <span class="pill"><span class="dot"></span>9 listings absent</span>
     <span class="pill"><span class="dot"></span>The URL in each tournament</span>
-    <span class="pill"><span class="dot"></span>LOCAL trial checked</span>
+    <span class="pill"><span class="dot"></span>CERT: 14 tournaments, 45 results</span>
   </div>
 
   <div class="note accent">
+    <p class="lede">What changed in rev 8</p>
+    <ul>
+      <li>Your word: <q>Yes, promote it</q>. Promote replayed CERT run record 15 on PROD at 18:37 UTC, 29 Nov, from this computer at commit <code>aeca9ea6</code>: 29 writes, status COMPLETED.</li>
+      <li>PROD holds <code>PEW3efs-2026-2027</code>, COMPLETED, with EPEE, FOIL and SABRE: 14 tournaments, 45 results, each with its points. Each tournament has its URL. The result fingerprint is <code>21e4d07c4cfe</code>, as on CERT. The recompute queue of PROD has no open entry.</li>
+      <li>The ranking of the site (<code>fn_ranking_full</code>, the active season, rolling) holds the fencer of each of the 45 results. The EVF+ total of each fencer covers the Budapest score.</li>
+      <li>Next: your two event URLs (Q6) and your word on I125. I129, I130 and I131 are in <a href="renamed-event-gate-mirror-dry-run-and-report-2026-11-29.html">the fix plan of 29 Nov</a> (signed Q1 A to Q4 A).</li>
+    </ul>
+  </div>
+
+  <div class="note">
+    <p class="lede">What changed in rev 7</p>
+    <ul>
+      <li>You signed Q10 A. The event mirror changed 1 PROD event: Budapest got the code <code>PEW3efs-2026-2027</code> and the weapons EPEE, FOIL and SABRE, on the same row. Its status stays PLANNED. The other 36 events are unchanged in each field, and Łomianki too.</li>
+      <li>Run record 15 on CERT: the same 14 tournaments and 45 results. Its gate passed, with no finding.</li>
+      <li>The dry run of promote: 29 operations, status COMPLETED. The dry apply on PROD ends on <code>21e4d07c4cfe</code>, the fingerprint of CERT.</li>
+      <li>The report of the mirror shows the rename as a new event and a deleted event (<a href="#issues">I131</a>).</li>
+    </ul>
+  </div>
+
+  <div class="note">
+    <p class="lede">What changed in rev 6</p>
+    <ul>
+      <li>You signed Q9 A. The refresh changed 27 fencer rows of CERT and nothing else. The plan of the refresh now finds 0 changes. The registrations of CERT (PPW1: 90) and the 8 PZSz start lists (47 rows) are as before. Łomianki has 137 registrations on PROD.</li>
+      <li>Run record 14 on CERT wrote the same 14 tournaments again, in place. Its gate stops on <code>input.event</code>: the run recorded the new code, and PROD holds the old code (<a href="#issues">I129</a>).</li>
+      <li>Q10 asks how PROD gets the new code first (<a href="#mirror">section 05.4</a>). My recommendation is A, the event mirror.</li>
+    </ul>
+  </div>
+
+  <div class="note">
+    <p class="lede">What changed in rev 4 and rev 5</p>
+    <ul>
+      <li>Rev 5: the refresh of Q9 A has no <code>--event</code>. Then the refresh copies no registration and no result URL. Its only write is the 27 fencer rows. Section 05.3 shows that the refresh deletes no registration and no PZSz start list.</li>
+      <li>The script of Q8 A is released: main <code>1b311ec8</code>. CI passed (run 46287036734). The Release run 46287267141 waits for your approval of <code>production</code>.</li>
+      <li>The ingest on CERT is done: run record 13, at commit <code>aeca9ea6</code>. It wrote 14 tournaments and 45 results, and each tournament has its URL. Vet-50 Men's Saber has its 7 results.</li>
+      <li>The gate stops on one precondition: the roster of PROD changed since the roster of CERT (<a href="#issues">I128</a>). Q9 asks if I refresh CERT from PROD (<a href="#refresh">section 05.3</a>). My recommendation is A.</li>
+      <li>I reset LOCAL from PROD for preflight, before you said that your check of LOCAL was over. Thus the trial is no longer on LOCAL. Its page and its logs stay in <code>local-inputs/budapest-trial/</code>.</li>
+    </ul>
+  </div>
+
+  <div class="note">
     <p class="lede">What changed in rev 3</p>
     <ul>
       <li>The trial on LOCAL is done, and you checked it: <q>Yes, go to CERT</q>.</li>
@@ -305,10 +345,10 @@
       <li>LOCAL keeps the result of the trial. <b>Done.</b></li>
       <li>I put the log of the run, the staging report, the diff and a page of the tournaments in <code>local-inputs/budapest-trial/</code>. <b>Done.</b></li>
       <li>You check the logs and the ranking on LOCAL. <b>Done: <q>Yes, go to CERT</q>.</b></li>
-      <li>I build the way of Q8. <b>It waits for your sign-off of Q8.</b></li>
-      <li>I start the ingest on CERT from this computer. <b>Your word for it is given.</b></li>
-      <li>The gate runs.</li>
-      <li>On your word, I start promote to PROD from this computer.</li>
+      <li>I build the way of Q8. <b>Done: main <code>1b311ec8</code>.</b></li>
+      <li>I start the ingest on CERT from this computer. <b>Done: run record 13.</b></li>
+      <li>The gate runs. <b>It stopped on the roster of PROD. You signed Q9 A, and I refreshed CERT. Run record 14 stopped on the code of the event. You signed Q10 A: the event mirror gave PROD the new code. Run record 15 passed the gate.</b></li>
+      <li>On your word, I start promote to PROD from this computer. <b>Done, 18:37 UTC: 29 writes. PROD holds the fingerprint of CERT.</b></li>
     </ol>
     <p>The API listings and the files go in one run, never in two. A run with the API listings only would delete the tournaments of the files at the next run (ADR-119 §3 b).</p>
   </section>
@@ -349,12 +389,69 @@
     <p><b>Progress, 29 Nov:</b> your sign-off is <q>Q8 A</q>. Steps 1 to 4 are done. The 13 tests of CLOUDRUN.01–05 failed first, then passed. One real read of CERT through the script gave a key with the role claim <code>service_role</code>, and no key in the output.</p>
   </section>
 
+  <section id="refresh">
+    <p class="kicker">05.3 · Q9</p>
+    <h2>The refresh of CERT from PROD</h2>
+    <p>The gate of run record 13 gives one finding, <code>input.roster</code>: <q>PROD's roster changed since the CERT run. Refresh CERT from PROD, then re-ingest CERT and run the gate again.</q> CERT had no refresh before this ingest (I91). The cause is your data for the PZSz import on CERT. I ran the refresh in its mode <code>plan</code>. It reads PROD in a read-only transaction and writes nothing.</p>
+    <div class="tablewrap"><table>
+      <thead><tr><th>What the refresh does</th><th>Count</th></tr></thead>
+      <tbody>
+        <tr><td>Fencers on CERT, and on PROD</td><td>373 and 373</td></tr>
+        <tr><td>Fencers paired, each with the same ID</td><td>373</td></tr>
+        <tr><td>Fencers renumbered, created or deleted</td><td>0</td></tr>
+        <tr><td>Fencers with a value that changes</td><td>27</td></tr>
+        <tr><td>Registrations and result URLs that change</td><td>0</td></tr>
+      </tbody>
+    </table></div>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Field</th><th>Fencers (ID)</th><th>The change</th></tr></thead>
+      <tbody>
+        <tr><td><code>json_user_confirmed_aliases</code></td><td>21: 7, 15, 21, 41, 60, 116, 136, 137, 143, 147, 160, 237, 260, 279, 294, 305, 311, 337, 341, 342, 346</td><td>CERT gets the aliases of PROD. Each alias of CERT is also an alias on PROD.</td></tr>
+        <tr><td><code>int_birth_year</code></td><td>6: 80 (CERT 1984, PROD 1980), 103 (1990, 1993), 176 (1991, 1990), 234 (1991, 1992), 264 (1980, 1984), 345 (1991, 1994)</td><td>CERT gets the birth year of PROD.</td></tr>
+        <tr><td><code>bool_birth_year_estimated</code></td><td>2: 234, 345</td><td>CERT says estimated, and PROD says confirmed. CERT gets the value of PROD.</td></tr>
+      </tbody>
+    </table></div>
+    <p>The refresh writes a snapshot of CERT before its write. The mode <code>restore</code> of the refresh puts the snapshot back.</p>
+    <h3>The registration data, and what the refresh does to it</h3>
+    <div class="note accent"><p class="lede">Your words, 29 Nov</p><p><q>I need to know Cert will not delete the registration data</q></p></div>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Data</th><th>Where it is, 29 Nov</th><th>What the refresh does</th><th>Source</th></tr></thead>
+      <tbody>
+        <tr><td>The entry list of <code>PEW5efs-2026-2027</code> (Łomianki)</td><td>PROD: 136 registrations. CERT: 0.</td><td>Nothing. The refresh reads PROD in a read-only transaction and writes only CERT.</td><td><code>python/pipeline/promotion/refresh.py</code>, step 1 and step 3 of its description</td></tr>
+        <tr><td>The registrations of <code>PPW1-2026-2027</code></td><td>CERT: 90. PROD: 90.</td><td>Nothing. Only an apply with <code>--event X</code> replaces registrations, and only of the event X. Q9 A has no <code>--event</code>.</td><td><code>refresh.py:716</code>. <code>fn_replace_event_registrations</code> deletes <code>WHERE id_event = v_event</code> only.</td></tr>
+        <tr><td>The PZSz start lists, with the birth years</td><td>CERT only, in <code>tbl_pzsz_start_list</code>: 8 start lists of 4 PZSz events (<code>PPS1f</code>, <code>PPS1e</code>, <code>PPS2s</code>, <code>PPS2e</code>). PROD: 0.</td><td>Nothing. The refresh never names the table. <code>fn_align_fencers_to</code> follows only the tables with a foreign key to <code>tbl_fencer</code>, and this table has none.</td><td>ADR-112. Migration <code>20261003000010_align_fencers_to.sql</code>.</td></tr>
+        <tr><td>The 6 birth years that change on CERT</td><td>Fencers 80, 103, 176, 234, 264 and 345</td><td>None of the 6 is in the newest version of a PZSz start list. The same name test finds 16 of our fencers in the start lists, each with the same birth year as on CERT.</td><td>A read of CERT, 29 Nov. The output gave IDs only.</td></tr>
+        <tr><td>The result URLs of Budapest</td><td>Equal on CERT and PROD</td><td>Nothing. With no <code>--event</code>, the refresh copies no URL.</td><td>A hash of the 5 URL slots on each side</td></tr>
+      </tbody>
+    </table></div>
+    <p>The aliases of CERT become the aliases of PROD. The PZSz route also reads a confirmed alias (ADR-111). Thus a later PZSz ingest on CERT decides each row as promote decides it on PROD. That ingest also needs the roster of CERT to equal the roster of PROD, because the gate checks <code>input.roster</code> for each event.</p>
+  </section>
+
+  <section id="mirror">
+    <p class="kicker">05.4 · Q10</p>
+    <h2>PROD holds the old code of Budapest</h2>
+    <p>The gate compares the input that the run recorded on CERT with the input of PROD (<code>python/pipeline/promotion/gate.py</code>, <code>run_gate</code>). The event part of the input hashes the code, the dates, the season, the prior event and the source overrides (<code>fn_event_input_fingerprint</code>). Run record 13 recorded its input before it gave the event the new code. Run record 14 recorded the new code, <code>PEW3efs-2026-2027</code>. PROD holds <code>PEW3ef-2026-2027</code>. <code>code_on_prod</code> finds the event on PROD by the old code (I110), but the two hashes still differ (I129).</p>
+    <p>The runbook gives the way: <q>If the event mirror gives it to PROD first, the next promote stops one time. The next CERT ingest opens a run with the new code, and its promote works.</q> The event mirror is <code>fn_mirror_events_to_prod</code> (ADR-081, ADR-118). The daily EVF and PZSz syncs run it. Both ran it at about 15:46 today, before run record 13 gave Budapest its new code.</p>
+    <div class="tablewrap"><table>
+      <thead><tr><th>What the mirror does on PROD</th><th>Source</th></tr></thead>
+      <tbody>
+        <tr><td>Budapest gets the code <code>PEW3efs-2026-2027</code>, and its tournaments get the new code. PROD has no tournament of Budapest now.</td><td>The code follows the row, and <code>fn_rebuild_tournament_codes</code> runs (migration <code>20261129000001</code>, part 7).</td></tr>
+        <tr><td>Budapest gets the weapons EPEE, FOIL and SABRE. The details of CERT are newer: 29 Nov 17:14 UTC on CERT, and 5 Sep 2026 for the last change by a person on PROD.</td><td>The rule <code>v_cert_newer</code> (ADR-118).</td></tr>
+        <tr><td>The status of Budapest stays PLANNED. The mirror carries only a planning step of the status. Promote gives COMPLETED.</td><td>The rule for <code>enum_status</code>.</td></tr>
+        <tr><td>No registration field of Łomianki, PPW2 or PPW3 changes. A blank on CERT never clears PROD. The mirror does not copy <code>bool_use_spws_registration</code>, which turns the registration on or off. The deadline and the URL of the entry list keep the PROD value. The mirror never copies or replaces the URL of our own registration form.</td><td>The same migration. The two mirror runs of today left these fields as they are.</td></tr>
+      </tbody>
+    </table></div>
+    <p>The dry run of the mirror printed 0 created, 0 updated and 0 deleted, because it stops before it counts (<a href="#issues">I130</a>). Thus I compared the 37 event rows of the season on CERT and on PROD myself. 6 events differ, and the rules above decide each field.</p>
+  </section>
+
   <section id="questions">
     <p class="kicker">06 · Decide this first</p>
     <h2>Your decisions</h2>
     <div class="tablewrap"><table>
       <thead><tr><th>No.</th><th>Question</th><th>The options, or your decision</th></tr></thead>
       <tbody>
+        <tr><td><b>Q10</b></td><td>How does PROD get the new code of Budapest? <b>Your decision: A.</b></td><td><b>A:</b> I run the event mirror now from this computer: <code>( set -a; . ./.env; set +a; python -m python.pipeline.promote --mode calendar )</code>. It changes PROD as in section 05.4. Then I compare the event rows again, and I report each change. Then I start the CERT ingest again, and the gate runs. Promote waits for your word. Do not approve the Release during the mirror, because both write PROD. <b>B:</b> I wait for the daily mirror. The EVF sync starts at 06:23 UTC tomorrow, and its mirror ran today also when its read of the EVF site failed. Then the CERT ingest, the gate, and promote on your word. <b>C:</b> first I fix I129, test first, with a migration and a release. Then a new CERT run passes with no mirror. This takes the longest.</td></tr>
+        <tr><td><b>Q9</b></td><td>Do I refresh CERT from PROD now? <b>Your decision: A.</b></td><td><b>A:</b> I refresh CERT from PROD with <code>--mode apply --auto</code> and no <code>--event</code>. The snapshot goes to <code>local-inputs/budapest-cert/</code>. The only write is the 27 fencer rows. <code>--auto</code> stops the refresh if a fencer is renumbered or not paired. Then I start the ingest on CERT again, with the same command and the same files, and the gate runs. Promote waits for your word. No registration and no start list changes (section 05.3). <b>B:</b> first, tell me which data on CERT is the data for the PZSz import. I compare it with section 05.3 and write the result into this page. Then you decide. <b>C:</b> no refresh. The gate then stays blocked, and Budapest does not reach PROD.</td></tr>
         <tr><td><b>Q8</b></td><td>How does the run on this computer reach CERT, and later PROD? <b>Your decision: A.</b></td><td><b>A:</b> a new script, <code>scripts/cloud-run.sh &lt;cert|prod&gt; -- &lt;command&gt;</code>. It reads the access token through the shared reader and the ref of the project from <code>.env</code>. It asks the Management API for the service-role key of that project. It starts the one command with the URL and the key of that project. It prints no key and writes no key to a file. Thus no key stays on this computer, and you do no step by hand. <b>B:</b> you copy four values from the dashboard of Supabase into <code>.env</code>. They are the URL and the service-role key of CERT and of PROD. No new code. Then two service-role keys stay on the disk of this computer. <b>C:</b> the ingest runs on GitHub Actions with the files. I do not recommend it: the files name fencers, and the repository and its logs are public.</td></tr>
         <tr><td><b>Q1</b></td><td>Which way? <b>Your decision: A.</b></td><td><b>A:</b> a local file of each listing, in each run (section 03). <b>B:</b> a separate ingest. <b>C:</b> wait for Fencing Time.</td></tr>
         <tr><td><b>Q2</b></td><td>Where do the files live? <b>Your decision of Q4 gives it.</b></td><td>A local file, in this checkout. No bucket.</td></tr>
@@ -383,7 +480,11 @@
     <div class="tablewrap"><table>
       <thead><tr><th>No.</th><th>Issue</th><th>In this plan</th></tr></thead>
       <tbody>
-        <tr><td><b>I127</b></td><td>The runbook says: run the ingest on CERT on the computer that holds the files. This computer has no service-role key of CERT or PROD, and <code>SUPABASE_URL</code> names LOCAL. Rev 2 did not see this gap.</td><td>Q8. No write on CERT before your sign-off of Q8.</td></tr>
+        <tr><td><b>I131</b></td><td>The report of the event mirror (<code>doc/staging/reconcile/SPWS-2026-2027.20261129-183024Z.md</code>) shows the rename of Budapest as a new event and a deleted event. The database changed the code of the same row. I compared PROD before and after by <code>id_event</code>: 37 events on each side, and 1 changed event.</td><td>Fixed in <a href="renamed-event-gate-mirror-dry-run-and-report-2026-11-29.html">the fix plan of 29 Nov</a>, with I129 and I130.</td></tr>
+        <tr><td><b>I130</b></td><td>The dry run of the event mirror prints 0 created, 0 updated and 0 deleted. It returns before it counts, and the planned changes are only in the result fields <code>new_codes</code>, <code>updated_codes</code> and <code>deleted_codes</code> (<code>python/pipeline/promote.py</code>, <code>promote_calendar</code>).</td><td>Fixed in <a href="renamed-event-gate-mirror-dry-run-and-report-2026-11-29.html">the fix plan of 29 Nov</a>.</td></tr>
+        <tr><td><b>I129</b></td><td>A second CERT run after a rename, and before promote, never passes the gate. The event part of the input hashes the code, and PROD holds the old code. <code>code_on_prod</code> (I110) finds the event, but it does not make the two hashes equal.</td><td>Q10 for Budapest. Fixed in <a href="renamed-event-gate-mirror-dry-run-and-report-2026-11-29.html">the fix plan of 29 Nov</a>, with I132: the apply on PROD compares the same part.</td></tr>
+        <tr><td><b>I128</b></td><td>The gate of the CERT ingest (run record 13) stops on <code>input.roster</code>: the roster of PROD changed since the roster of CERT. CERT had no refresh before the ingest (I91).</td><td><b>Closed, 29 Nov.</b> Q9 A: the refresh, with no <code>--event</code>.</td></tr>
+        <tr><td><b>I127</b></td><td>The runbook says: run the ingest on CERT on the computer that holds the files. This computer has no service-role key of CERT or PROD, and <code>SUPABASE_URL</code> names LOCAL. Rev 2 did not see this gap.</td><td><b>Closed, 29 Nov.</b> Q8 A: <code>scripts/cloud-run.sh</code>, released on main <code>1b311ec8</code>.</td></tr>
         <tr><td><b>I126</b></td><td>The workflow <q>EVF Calendar + Results Sync</q> failed on 27 Nov and on 29 Nov (runs 46037031197 and 46279991738). Each time, the EVF site gave its bot-verification page to the GitHub runner (<code>EvfAccessBlocked</code>). On 29 Nov, one Management API request also gave HTTP 504. The two runs wrote nothing. 8 of the last 10 runs passed.</td><td>Budapest is not the cause. No document covers this block. I propose a separate session for it.</td></tr>
         <tr><td><b>I119</b></td><td>The Commit plugin writes <code>url_results</code> only for a web source (ADR-073 N14). Rev 1 gave the 9 tournaments no URL, and thus no evidence of their results.</td><td>Step 3 of section 05: a <code>FILE_IMPORT</code> listing with a URL writes it.</td></tr>
         <tr><td><b>I120</b></td><td>Rev 1 said that the check page shows each screenshot. I have no tool that saves a picture of the chat as a file.</td><td>No check page now (your decision of Q4). You compare the files with your screenshots.</td></tr>

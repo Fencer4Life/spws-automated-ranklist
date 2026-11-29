@@ -1461,6 +1461,21 @@ Acceptance IDs for [ADR-122](adr/122-listings-from-local-files.md) (plan `doc/pl
 | CLOUDRUN.04 | A refusal of the Management API, or an answer with no service-role key, starts no command. The message gives the status, never the body. | pytest | `python/tests/test_cloud_run_script.py` | Covered |
 | CLOUDRUN.05 | The token comes from `scripts/supabase-token.sh`, so `.env` wins. With no token, nothing is sent. | pytest | `python/tests/test_cloud_run_script.py` | Covered |
 
+## A renamed event: the gate, the apply, the dry run of the mirror and its report (ADR-121, ADR-108, ADR-081 amendments of 2026-11-29)
+
+Acceptance IDs of plan `doc/plans/renamed-event-gate-mirror-dry-run-and-report-2026-11-29.html` (rev 7, Q1 A to Q5 A signed 2026-11-29; I129 to I134). No FR or NFR text changes.
+
+| Acceptance IDs | Contract | Layer | File | Status |
+|----------------|----------|-------|------|--------|
+| INPUT.ASCODE.01–05 | `fn_event_input_fingerprint(p_event_code, p_as_code)`: with no code, each hash stays. The old event hashed as the new code equals the event after the rename. A different date still differs. The code changes no other part. `fn_ingest_run_open` keeps the code that the input hashed (I129). | pgTAP | `supabase/tests/145_input_fingerprint_as_code.sql` | Covered |
+| INPUT.ASCODE.06 | Without `as_code`, the apply of a renamed event stops on the part event. With `as_code`, its dry run ends (I132). | pgTAP | `supabase/tests/145_input_fingerprint_as_code.sql` | Covered |
+| GATE.RENAME.01–04 | The gate hashes PROD's part event as the code that the run hashed: a later CERT run passes while PROD holds the old code, and the run that renamed the event passes after the mirror. A run from before the column takes its own old code, else its code. With no rename, the read is the same (I129). | pytest | `python/tests/test_event_header_weapons.py` | Covered |
+| GATE.RENAME.05 | The replay sends `as_code` in `p_expected_inputs` only when the code that the run hashed differs from the code on PROD (I132). | pytest | `python/tests/test_event_header_weapons.py` | Covered |
+| MIRROR.DRY.01–04 | `fn_mirror_events_to_prod(..., p_dry_run)`: a dry run raises `MIRROR_DRY_RUN_OK` and writes no event row and no audit row. Its counts and changed events equal those of the real run. A changed event names its old code, its new code and each changed field. A call with three arguments writes as before (I130). | pgTAP | `supabase/tests/146_mirror_dry_run.sql` | Covered |
+| MIRROR.DRY.05–07 | `promote.py --mode calendar --dry-run` returns and prints the real counts and each changed event, with no field value. A dry run that returns stops with an error, and another error stays as it is. A dry run writes no report (I130). | pytest | `python/tests/test_promote.py` | Covered |
+| RECON.RENAME.01–03 | The reconcile report compares PROD before and after by `id_event`: a rename is one changed event, `txt_code` old → new. A new and a deleted event stay new and deleted. The divergences of CERT and PROD stay keyed by the code (I131). | pytest | `python/tests/test_reconcile_report.py` | Covered |
+| RECON.EOF.01 | A reconcile report ends with one newline, so `git diff --check` accepts it in an integrated commit (I134, Q5 A). | pytest | `python/tests/test_reconcile_report.py` | Covered |
+
 ## Cross-references
 
 - ADR registry: Project Specification Appendix C — Architecture Decisions

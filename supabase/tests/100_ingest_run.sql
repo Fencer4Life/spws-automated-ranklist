@@ -51,7 +51,8 @@ SELECT ok(NOT has_table_privilege('anon', 'tbl_ingest_run', 'SELECT')
   'RUN.01 only the service role reads or writes run records');
 
 SELECT is((SELECT count(*)::INT FROM unnest(ARRAY[
-             'fn_schema_fingerprint()', 'fn_roster_snapshot()', 'fn_event_input_fingerprint(text)',
+             'fn_schema_fingerprint()', 'fn_roster_snapshot()',
+             'fn_event_input_fingerprint(text,text)',  -- the code that the part event hashes since I129
              'fn_roster_changes(jsonb,jsonb)',
              'fn_ingest_run_open(text,text,text,integer,text,text,text,text)',  -- the prior since ADR-119 G17
              'fn_ingest_run_close(bigint,text,jsonb,text)', 'fn_ingest_run_finish(bigint,jsonb)',

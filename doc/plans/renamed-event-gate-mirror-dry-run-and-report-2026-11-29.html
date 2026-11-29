@@ -1,0 +1,447 @@
+<meta charset="utf-8">
+<title>A renamed event: the gate, the mirror dry run, the report (plan, rev 7, built)</title>
+<style>
+  :root{
+    --bg:#e8ecf3; --surface:#ffffff; --surface-2:#dce2ec;
+    --ink:#0f1319; --muted:#414b59; --faint:#6b7482;
+    --line:#c9d1dc; --line-strong:#b3bdcc;
+    --accent:#12467e; --accent-ink:#0d3763; --accent-soft:#dbe7f5;
+    --danger:#9e2418; --danger-soft:#f7ddd9;
+    --good:#0f5f37; --good-soft:#d8eede;
+    --warn:#7a4d02; --warn-soft:#f4e6c8;
+    --serif:"Iowan Old Style","Charter","Palatino Linotype",Palatino,Georgia,serif;
+    --sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,"Cascadia Code",Consolas,monospace;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --bg:#12151b; --surface:#1b2029; --surface-2:#232935;
+      --ink:#f1f4f8; --muted:#aeb8c6; --faint:#7c8797;
+      --line:#2c333f; --line-strong:#3c4552;
+      --accent:#8cbdec; --accent-ink:#a9d0f5; --accent-soft:#1a2a3c;
+      --danger:#f59a90; --danger-soft:#331d1a;
+      --good:#6cdc98; --good-soft:#15271b;
+      --warn:#e6bd6f; --warn-soft:#282011;
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#12151b; --surface:#1b2029; --surface-2:#232935;
+    --ink:#f1f4f8; --muted:#aeb8c6; --faint:#7c8797;
+    --line:#2c333f; --line-strong:#3c4552;
+    --accent:#8cbdec; --accent-ink:#a9d0f5; --accent-soft:#1a2a3c;
+    --danger:#f59a90; --danger-soft:#331d1a;
+    --good:#6cdc98; --good-soft:#15271b;
+    --warn:#e6bd6f; --warn-soft:#282011;
+  }
+  :root[data-theme="light"]{
+    --bg:#e8ecf3; --surface:#ffffff; --surface-2:#dce2ec;
+    --ink:#0f1319; --muted:#414b59; --faint:#6b7482;
+    --line:#c9d1dc; --line-strong:#b3bdcc;
+    --accent:#12467e; --accent-ink:#0d3763; --accent-soft:#dbe7f5;
+    --danger:#9e2418; --danger-soft:#f7ddd9;
+    --good:#0f5f37; --good-soft:#d8eede;
+    --warn:#7a4d02; --warn-soft:#f4e6c8;
+  }
+
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:20px;line-height:1.62;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:56rem;margin:0 auto;padding:60px 30px 110px}
+  code,.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+  code{background:var(--surface-2);color:var(--ink);padding:.1em .4em;border-radius:5px;font-size:.82em;font-weight:600;border:1px solid var(--line)}
+  a{color:var(--accent)}
+  a:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:2px}
+
+  .eyebrow{font-family:var(--mono);font-size:14px;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);margin:0 0 16px;font-weight:700}
+  h1{font-family:var(--serif);font-weight:700;font-size:clamp(38px,6vw,56px);line-height:1.06;letter-spacing:-.015em;margin:0 0 20px;text-wrap:balance;max-width:19ch;color:var(--ink)}
+  .dek{font-size:23px;line-height:1.5;color:var(--muted);margin:0 0 28px;max-width:56ch}
+  .dek b{color:var(--ink);font-weight:700}
+  .meta{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 8px}
+  .pill{display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);font-size:14px;letter-spacing:.02em;font-weight:600;padding:7px 13px;border-radius:7px;border:1px solid var(--line-strong);background:var(--surface);color:var(--muted)}
+  .pill .dot{width:8px;height:8px;border-radius:50%;background:var(--accent)}
+  .pill.warn .dot{background:var(--warn)}
+  .pill.danger .dot{background:var(--danger)}
+
+  .rule{height:2px;background:var(--line);border:0;margin:48px 0}
+  section{margin-top:52px}
+  .kicker{font-family:var(--mono);font-size:14px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:700;margin:0 0 10px}
+  h2{font-family:var(--serif);font-weight:700;font-size:33px;line-height:1.14;letter-spacing:-.012em;margin:0 0 18px;text-wrap:balance;color:var(--ink)}
+  h3{font-size:20px;font-weight:800;margin:26px 0 10px;letter-spacing:.005em;color:var(--ink)}
+  p{margin:0 0 16px;max-width:64ch}
+  ul,ol{margin:0 0 16px;padding-left:1.4em;max-width:64ch}
+  li{margin:9px 0}
+  li::marker{color:var(--accent)}
+  strong{font-weight:700;color:var(--ink)}
+  em{font-style:italic;color:var(--ink)}
+
+  .note{border:1px solid var(--line);border-left-width:5px;border-radius:10px;background:var(--surface);padding:18px 22px;margin:20px 0;max-width:none}
+  .note>:last-child{margin-bottom:0}
+  .note .lede{font-weight:800;font-size:19px;margin:0 0 8px;display:flex;align-items:center;gap:11px}
+  .note p{max-width:62ch}
+  .note.danger{border-left-color:var(--danger);background:var(--danger-soft)}
+  .note.danger .lede{color:var(--danger)}
+  .note.good{border-left-color:var(--good);background:var(--good-soft)}
+  .note.good .lede{color:var(--good)}
+  .note.warn{border-left-color:var(--warn);background:var(--warn-soft)}
+  .note.warn .lede{color:var(--warn)}
+  .note.accent{border-left-color:var(--accent);background:var(--accent-soft)}
+  .note.accent .lede{color:var(--accent-ink)}
+  .tick{font-family:var(--mono);font-weight:800;font-size:17px}
+
+  .op{margin:22px 0}
+  .op-tag{display:inline-block;font-family:var(--mono);font-size:14px;font-weight:800;letter-spacing:.09em;padding:5px 12px;border-radius:6px;margin-bottom:2px;background:var(--surface-2);border:1px solid var(--line);color:var(--muted)}
+  .op-tag.c{color:var(--good);background:var(--good-soft);border-color:transparent}
+  .op-tag.u{color:var(--accent);background:var(--accent-soft);border-color:transparent}
+  .op-tag.d{color:var(--danger);background:var(--danger-soft);border-color:transparent}
+  .op .set{font-family:var(--mono);font-size:16px;color:var(--faint);margin-left:10px}
+
+  .tablewrap{overflow-x:auto;margin:18px 0;border:1px solid var(--line);border-radius:10px}
+  table{border-collapse:collapse;width:100%;font-size:17px;min-width:560px}
+  th,td{text-align:left;vertical-align:top;padding:13px 16px;border-bottom:1px solid var(--line)}
+  tr:last-child td{border-bottom:0}
+  thead th{background:var(--surface-2);font-family:var(--mono);font-size:13px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:700}
+  tbody tr:hover{background:var(--surface-2)}
+  td code{background:transparent;border:0;padding:0;font-size:.9em;color:var(--muted)}
+  .chip{font-family:var(--mono);font-size:13px;font-weight:800;letter-spacing:.03em;padding:3px 9px;border-radius:6px;white-space:nowrap}
+  .chip.over{color:var(--danger);background:var(--danger-soft)}
+  .chip.fill{color:var(--accent);background:var(--accent-soft)}
+  .chip.never{color:var(--good);background:var(--good-soft)}
+  .chip.warn{color:var(--warn);background:var(--warn-soft)}
+  .chip.plain{color:var(--muted);background:var(--surface-2);border:1px solid var(--line)}
+  .strike{text-decoration:line-through;color:var(--faint)}
+
+  pre.trace{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-left:5px solid var(--warn);border-radius:10px;padding:16px 20px;margin:18px 0;font-family:var(--mono);font-size:15px;line-height:1.7;color:var(--ink)}
+  pre.trace b{color:var(--danger)}
+
+  ol.steps{counter-reset:step;list-style:none;padding-left:0;max-width:64ch}
+  ol.steps>li{position:relative;padding-left:48px;margin:15px 0;min-height:32px}
+  ol.steps>li::before{counter-increment:step;content:counter(step);position:absolute;left:0;top:-2px;width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:16px;font-weight:800;background:var(--accent);color:#fff;border:0}
+  .foot{margin-top:60px;padding-top:24px;border-top:2px solid var(--line);font-size:15px;color:var(--faint);font-family:var(--mono)}
+</style>
+
+<div class="wrap">
+
+  <p class="eyebrow">Promote · I129, I130, I131 · plan · rev 7 · 29 Nov 2026 · Q1 to Q5 signed · built</p>
+  <h1>A renamed event: the gate, the dry run of the mirror, and its report</h1>
+  <p class="dek">Budapest got a new code when its results gave it the weapon SABRE. Then the gate stopped a later CERT run before promote. The dry run of the event mirror printed zeros, and its report showed the rename as a new event and a deleted event. This plan fixes the three defects, each test first. <b>You signed Q1 to Q5 in chat on 29 Nov, and the build and the documents are done. Preflight waits for the branch description.</b></p>
+  <div class="meta">
+    <span class="pill"><span class="dot"></span>Rev 7 · built</span>
+    <span class="pill"><span class="dot"></span>6 issues</span>
+    <span class="pill"><span class="dot"></span>1 migration</span>
+    <span class="pill"><span class="dot"></span>Q1 A to Q5 A</span>
+  </div>
+
+  <div class="note accent">
+    <p class="lede">Your words, 29 Nov</p>
+    <p>My question: <q>Shall I write the fix plan for I129, I130 and I131 next?</q> Your decision: <q>Yes, write it</q>.</p>
+    <p>Your sign-off, 29 Nov: <q>Q1 A, Q2 A, Q3 A</q>. Each decision is in <a href="#questions">section 08</a>.</p>
+  </div>
+
+  <hr class="rule">
+
+  <section id="terms">
+    <p class="kicker">00 · Terms</p>
+    <h2>Each term has a source</h2>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Term</th><th>Definition</th><th>Source</th></tr></thead>
+      <tbody>
+        <tr><td>Event</td><td>One entry of the Event database table (<code>tbl_event</code>). Its organizer names it.</td><td>Your words, 28 Nov</td></tr>
+        <tr><td>Rename</td><td>The change of the code of an event when its results give it a weapon that it did not have. <code>PEW3ef-2026-2027</code> became <code>PEW3efs-2026-2027</code>.</td><td>ADR-121 §6 and §7 (Q18 B, Q22 A)</td></tr>
+        <tr><td>Run record</td><td>One entry of <code>tbl_ingest_run</code>: the record of one ingest, with its input parts and its hashes.</td><td>ADR-108 §4</td></tr>
+        <tr><td>Input part</td><td>One hash of <code>fn_event_input_fingerprint</code>: <code>schema</code>, <code>roster</code>, <code>registrations</code>, <code>season</code>, <code>lock</code> or <code>event</code>. The part <code>event</code> hashes the code, the dates, the season, the prior event and the source overrides.</td><td>ADR-108 §4. Migration <code>20261003000014_ingest_run.sql:139</code></td></tr>
+        <tr><td>Gate</td><td>The check before promote. It compares the input parts that the CERT run recorded with the input parts of PROD.</td><td><code>python/pipeline/promotion/gate.py</code>, <code>run_gate</code></td></tr>
+        <tr><td>Event mirror</td><td>The copy of the event rows of the active season from CERT to PROD: <code>fn_mirror_events_to_prod</code>, called by <code>promote.py --mode calendar</code>.</td><td>ADR-081, ADR-118</td></tr>
+        <tr><td>Dry run</td><td>A run that writes nothing and shows what a real run does.</td><td><code>--dry-run</code> of <code>promote.py</code> and of <code>replay.py</code></td></tr>
+        <tr><td>Reconcile report</td><td>The report of each run of the event mirror, in <code>doc/staging/reconcile/</code>.</td><td><code>python/pipeline/reconcile_report.py</code></td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section id="facts">
+    <p class="kicker">01 · Facts</p>
+    <h2>What happened with Budapest, 29 Nov</h2>
+    <div class="tablewrap"><table>
+      <thead><tr><th>UTC</th><th>Step</th><th>Result</th></tr></thead>
+      <tbody>
+        <tr><td>17:14</td><td>CERT run record 13</td><td>The listings of SABRE gave the event the code <code>PEW3efs-2026-2027</code>. The gate stopped on <code>input.roster</code>.</td></tr>
+        <tr><td>18:15</td><td>The refresh of CERT from PROD (Q9 A)</td><td>27 fencer rows. The roster of CERT then equals the roster of PROD.</td></tr>
+        <tr><td>18:17</td><td>CERT run record 14</td><td>The gate stopped on <code>input.event</code> (I129).</td></tr>
+        <tr><td>18:30</td><td>The dry run of the event mirror</td><td>It printed 0 created, 0 updated and 0 deleted (I130).</td></tr>
+        <tr><td>18:30</td><td>The event mirror (Q10 A)</td><td>PROD got the new code. The report showed a new event and a deleted event (I131). The database changed 1 row.</td></tr>
+        <tr><td>18:31</td><td>CERT run record 15</td><td>The gate passed.</td></tr>
+        <tr><td>18:37</td><td>Promote</td><td>PROD holds the result of run record 15.</td></tr>
+      </tbody>
+    </table></div>
+    <p>Budapest is on PROD. This plan does not change its data.</p>
+  </section>
+
+  <section id="i129">
+    <p class="kicker">02 · I129</p>
+    <h2>A later CERT run after a rename never passes the gate</h2>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Fact</th><th>Source</th></tr></thead>
+      <tbody>
+        <tr><td>A run records its input parts when it opens, on CERT.</td><td>ADR-108 §4, <code>fn_ingest_run_open</code></td></tr>
+        <tr><td>The gate reads the input parts of PROD by the code that PROD holds. It finds that code from the old codes of the run records.</td><td><code>gate.py:603</code>, <code>code_on_prod</code> at <code>gate.py:627</code> (I110)</td></tr>
+        <tr><td>The gate compares each part. A part that differs gives a finding <code>input.&lt;part&gt;</code>.</td><td><code>gate.py:240</code></td></tr>
+        <tr><td>The part <code>event</code> hashes the code. Run record 14 hashed <code>PEW3efs-2026-2027</code>, and PROD hashed <code>PEW3ef-2026-2027</code>. Thus the two parts differ, and the other fields of the part are equal.</td><td>Migration <code>20261003000014_ingest_run.sql:139</code></td></tr>
+        <tr><td>ADR-121 §7 intends this case to pass: <q>A later CERT run before promote gives no new code, but an earlier run keeps the old one.</q> The gate then reads PROD by the old code.</td><td>ADR-121 §7</td></tr>
+        <tr><td>ADR-121 §7 also accepts a second case: <q>The event mirror can give PROD the new code before promote. Then the next promote stops one time, because the part <code>event</code> of the input fingerprint holds the code.</q></td><td>ADR-121 §7</td></tr>
+        <tr><td>EVENT.HEADER.17 checks only by which code the gate reads PROD. EVENT.HEADER.18 replaces the gate with a fake that passes. No test compares the real part <code>event</code> of a renamed event.</td><td><code>python/tests/test_event_header_weapons.py:600</code> and <code>:631</code></td></tr>
+      </tbody>
+    </table></div>
+    <p>In the results sync, a blocked gate pauses the event. Thus the defect can stop the automatic path of an event, and a person must then act.</p>
+  </section>
+
+  <section id="i132">
+    <p class="kicker">02.1 · I132 · found in the build, 29 Nov</p>
+    <h2>The apply on PROD also compares the part event</h2>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Fact</th><th>Source</th></tr></thead>
+      <tbody>
+        <tr><td>The replay calls <code>fn_promote_event_apply</code> on PROD with the code that PROD holds, and with the input parts of the run.</td><td><code>python/pipeline/promotion/replay.py:492</code> and <code>:495</code></td></tr>
+        <tr><td>The apply hashes the event of PROD with that code. If a part differs, the apply stops with <code>PROMOTE_INPUT_CHANGED</code>.</td><td>Migration <code>20261129000001_ftl_api_ledger_and_kept_events_list.sql:458</code></td></tr>
+        <tr><td>Thus a fix of the gate alone does not close I129. The gate passes, and then the dry apply stops.</td><td>Sections 02 and 05.1</td></tr>
+        <tr><td>Section 05.1 did not name the apply. I found it when I read each caller of <code>fn_event_input_fingerprint</code>.</td><td><code>gate.py:603</code>, <code>plan_check.py:131</code>, <code>refresh.py:503</code>, six migrations</td></tr>
+      </tbody>
+    </table></div>
+    <p>The other callers do not compare a renamed event. <code>fn_ingest_run_open</code> and the CERT apply hash the event of CERT with the code that CERT holds at that time. <code>refresh.py</code> reads only the part <code>registrations</code>, and <code>plan_check.py</code> runs on LOCAL.</p>
+  </section>
+
+  <section id="i130">
+    <p class="kicker">03 · I130</p>
+    <h2>The dry run of the event mirror prints zeros</h2>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Fact</th><th>Source</th></tr></thead>
+      <tbody>
+        <tr><td>A dry run returns before the counts get their values. The CLI then prints <q>Created: 0</q>, <q>Updated: 0</q> and <q>Deleted: 0</q>.</td><td><code>python/pipeline/promote.py:416</code> and <code>:567</code></td></tr>
+        <tr><td>Python sends an update for each matched event. The database writes a row only where a field differs, by the rules of ADR-118.</td><td><code>promote.py</code>, <code>promote_calendar</code>. Migration <code>20261129000001</code>, part 7</td></tr>
+        <tr><td>Thus only the database knows which rows change. A prediction in Python copies the rules of ADR-118, and the copy can drift from the rules.</td><td>ADR-118</td></tr>
+        <tr><td>The promote replay already has a real dry apply. The function does each write, then raises <code>PROMOTE_DRY_RUN_OK</code> with its result, and PostgreSQL rolls back each write.</td><td><code>python/pipeline/promotion/replay.py:67</code> and <code>:498</code></td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section id="i131">
+    <p class="kicker">04 · I131</p>
+    <h2>The reconcile report shows a rename as a new event and a deleted event</h2>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Fact</th><th>Source</th></tr></thead>
+      <tbody>
+        <tr><td><code>_read_full_events</code> keys the snapshots of PROD before and after the mirror by the code, and it removes the ID of the event.</td><td><code>promote.py:230</code>, <code>_read_full_events</code></td></tr>
+        <tr><td>The comparison finds the code of before only in the first snapshot, and the code of after only in the second snapshot.</td><td><code>python/pipeline/reconcile_report.py:39</code>, <code>compute_changes</code>. <code>promote.py:446</code></td></tr>
+        <tr><td>The database changed the code of one row. I compared PROD before and after by <code>id_event</code>: 37 events on each side, and 1 changed event.</td><td>The read of PROD, 29 Nov 18:30 UTC</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section id="design">
+    <p class="kicker">05 · The design</p>
+    <h2>The fixes of my recommendations</h2>
+    <h3>05.1 · I129: the gate hashes the event of PROD with the code that the run hashed (Q1 A)</h3>
+    <ul>
+      <li><code>fn_event_input_fingerprint</code> gets a second argument, <code>p_as_code</code>, with the default NULL. With a value, the part <code>event</code> hashes that value in place of the code of the row. Each other part stays as it is. With no value, each hash stays as it is today.</li>
+      <li>The run record keeps the code that its input hashed. <code>fn_ingest_run_open</code> writes it in a new column. My proposed name is <code>txt_input_event_code</code>.</li>
+      <li>The gate reads PROD with <code>fn_event_input_fingerprint('&lt;code on PROD&gt;', '&lt;code that the run hashed&gt;')</code> when the two codes differ.</li>
+      <li>A run record from before the fix has no such column value. For it, the code that the run hashed is the old code of its own rename in <code>jsonb_listings.event_weapons</code>, else its event code.</li>
+      <li>Thus both cases of ADR-121 §7 pass. The later CERT run passes, and the run that renamed the event passes after the mirror. A difference in the dates, the season, the prior event or the source overrides still stops the gate.</li>
+    </ul>
+    <h3>05.2 · I130: the dry run of the mirror is a real dry apply (Q2 A)</h3>
+    <ul>
+      <li><code>fn_mirror_events_to_prod</code> gets a fourth argument, <code>p_dry_run</code>, with the default FALSE. The daily syncs call it as today.</li>
+      <li>The function collects each changed event: its ID, its code before, its code after and the names of the changed fields. It returns this with its counts in each run.</li>
+      <li>With <code>p_dry_run</code> TRUE, the function does each write. Then it raises <code>MIRROR_DRY_RUN_OK</code> with its result, and PostgreSQL rolls back each write.</li>
+      <li><code>promote.py --mode calendar --dry-run</code> reads the result and prints the counts and each changed event with its fields. It prints no field value, because a field can hold personal data.</li>
+      <li>If the function returns in place of the raise, the dry run stops with an error, as the dry run of the replay does.</li>
+    </ul>
+    <h3>05.3 · I131: the report keys PROD by the ID of the event</h3>
+    <ul>
+      <li><code>_read_full_events</code> keys the snapshots of PROD before and after the mirror by <code>id_event</code>. The report shows the code of the row after.</li>
+      <li>A rename is then one changed event, with the field <code>txt_code</code> from the old code to the new code.</li>
+      <li>The divergences of CERT and PROD stay keyed by the code, because the IDs of CERT and PROD are different.</li>
+    </ul>
+  </section>
+
+    <h3>05.4 · I132: the apply hashes the event of PROD with the code that the run hashed (Q4 A)</h3>
+    <ul>
+      <li>The replay adds the key <code>as_code</code> to <code>p_expected_inputs</code>: the code that the run hashed. It adds the key only when that code differs from the code on PROD.</li>
+      <li><code>fn_promote_event_apply</code> hashes the event of PROD with <code>fn_event_input_fingerprint(p_event_code, p_expected_inputs-&gt;&gt;'as_code')</code>. Each other statement of the function stays as it is.</li>
+      <li>The function keeps its arguments. Thus the order of the release does not matter. An apply before the migration ignores the new key, as today.</li>
+    </ul>
+  </section>
+
+  <section id="build">
+    <p class="kicker">06 · The build</p>
+    <h2>Each step test first: red, then green</h2>
+    <ol>
+      <li>I write the pgTAP file <code>supabase/tests/145_input_fingerprint_as_code.sql</code> (INPUT.ASCODE.01–05). I see it fail.</li>
+      <li>I write the migration of <code>fn_event_input_fingerprint</code>, the new column and <code>fn_ingest_run_open</code>. Then the pgTAP file passes.</li>
+      <li>I write the pytest tests GATE.RENAME.01–04. I see them fail.</li>
+      <li>I change <code>gate.py</code>. Then the tests pass.</li>
+      <li>I write INPUT.ASCODE.06 and GATE.RENAME.05 (Q4 A). I see them fail.</li>
+      <li>I change <code>fn_promote_event_apply</code> and <code>replay.py</code>. Then the tests pass.</li>
+      <li>I write the pgTAP file <code>supabase/tests/146_mirror_dry_run.sql</code> (MIRROR.DRY.01–04). I see it fail.</li>
+      <li>I add <code>p_dry_run</code> and the changed events to <code>fn_mirror_events_to_prod</code>, in the same migration. Then the pgTAP file passes.</li>
+      <li>I write the pytest tests MIRROR.DRY.05–07 and RECON.RENAME.01–03. I see them fail.</li>
+      <li>I change <code>promote.py</code> and <code>reconcile_report.py</code>. Then the tests pass.</li>
+      <li>I run <code>postgrestools</code> on each changed SQL file, with zero findings.</li>
+      <li>I run each earlier pgTAP file of the mirror and of the run record. They pass with no change.</li>
+      <li>I update the documents of section 07.</li>
+      <li>I run <code>scripts/preflight.sh</code> to exit 0.</li>
+    </ol>
+  </section>
+
+  <section id="tests">
+    <p class="kicker">06.1 · The tests</p>
+    <h2>What each new test proves</h2>
+    <div class="tablewrap"><table>
+      <thead><tr><th>ID</th><th>What it proves</th><th>Where</th></tr></thead>
+      <tbody>
+        <tr><td>INPUT.ASCODE.01</td><td>With no second argument, each part and the whole hash are equal to the hashes of today.</td><td>pgTAP 145</td></tr>
+        <tr><td>INPUT.ASCODE.02</td><td>The part <code>event</code> of an event with the old code, hashed as the new code, equals the part of the same event after the rename.</td><td>pgTAP 145</td></tr>
+        <tr><td>INPUT.ASCODE.03</td><td>A different date still gives a different part <code>event</code>, with the same second argument.</td><td>pgTAP 145</td></tr>
+        <tr><td>INPUT.ASCODE.04</td><td>The second argument changes no part except <code>event</code>.</td><td>pgTAP 145</td></tr>
+        <tr><td>INPUT.ASCODE.05</td><td><code>fn_ingest_run_open</code> writes the code that the input hashed.</td><td>pgTAP 145</td></tr>
+        <tr><td>GATE.RENAME.01</td><td>PROD holds the old code, and a later CERT run follows a rename. Then the gate hashes the event of PROD as the code that the run hashed, and gives no <code>input.event</code>.</td><td><code>python/tests/test_event_header_weapons.py</code></td></tr>
+        <tr><td>GATE.RENAME.02</td><td>The mirror gave PROD the new code before promote. Then the gate hashes the event of PROD as the old code for the run that renamed the event, and gives no <code>input.event</code>.</td><td>The same file</td></tr>
+        <tr><td>GATE.RENAME.03</td><td>A run record from before the fix takes the old code of its own rename, else its event code.</td><td>The same file</td></tr>
+        <tr><td>GATE.RENAME.04</td><td>With no rename, the gate sends the same single read to PROD as today.</td><td>The same file</td></tr>
+        <tr><td>INPUT.ASCODE.06</td><td>The apply with <code>as_code</code> passes the input check of a renamed event. Without the key, it stops with <code>PROMOTE_INPUT_CHANGED</code>.</td><td>pgTAP 145</td></tr>
+        <tr><td>GATE.RENAME.05</td><td>The replay sends <code>as_code</code> only when the code that the run hashed differs from the code on PROD.</td><td><code>python/tests/test_event_header_weapons.py</code></td></tr>
+        <tr><td>MIRROR.DRY.01</td><td>A dry run writes no row and no audit row on PROD.</td><td>pgTAP 146</td></tr>
+        <tr><td>MIRROR.DRY.02</td><td>The counts of a dry run equal the counts of the real run on the same data.</td><td>pgTAP 146</td></tr>
+        <tr><td>MIRROR.DRY.03</td><td>The changed events name each changed field, and a rename names <code>txt_code</code>.</td><td>pgTAP 146</td></tr>
+        <tr><td>MIRROR.DRY.04</td><td>A call with three arguments works as today.</td><td>pgTAP 146</td></tr>
+        <tr><td>MIRROR.DRY.05</td><td>The CLI prints the real counts and each changed event of a dry run, with no field value.</td><td><code>python/tests/test_promote.py</code></td></tr>
+        <tr><td>MIRROR.DRY.06</td><td>A dry run that returns in place of the raise stops with an error.</td><td>The same file</td></tr>
+        <tr><td>MIRROR.DRY.07</td><td>A dry run writes no report file.</td><td>The same file</td></tr>
+        <tr><td>RECON.RENAME.01</td><td>A rename is one changed event with <code>txt_code</code> from the old code to the new code.</td><td><code>python/tests/test_reconcile_report.py</code></td></tr>
+        <tr><td>RECON.RENAME.02</td><td>A new event and a deleted event still show as new and deleted.</td><td>The same file</td></tr>
+        <tr><td>RECON.RENAME.03</td><td>The divergences of CERT and PROD stay keyed by the code.</td><td>The same file</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section id="progress">
+    <p class="kicker">06.2 · Progress, 29 Nov</p>
+    <h2>What I built, and what waits</h2>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Part</th><th>Status</th><th>Proof</th></tr></thead>
+      <tbody>
+        <tr><td>I129: <code>fn_event_input_fingerprint</code>, the column, <code>fn_ingest_run_open</code></td><td>Built, LOCAL only</td><td>pgTAP 145 (INPUT.ASCODE.01–05): 8 fail, then 8 pass. Files 100, 103, 110, 120 and 143 pass.</td></tr>
+        <tr><td>I129: the gate</td><td>Built</td><td>GATE.RENAME.01–04: 6 fail with <code>input.event</code>, then 7 pass. GATE.RENAME.04 passes before and after: with no rename, the read is the same.</td></tr>
+        <tr><td>I130: <code>fn_mirror_events_to_prod</code></td><td>Built, LOCAL only</td><td>pgTAP 146: 9 fail, then 9 pass. The 17 earlier files of the mirror pass with no change (160 tests).</td></tr>
+        <tr><td>I130: <code>promote.py</code></td><td>Built</td><td>MIRROR.DRY.05–07: 4 fail, then 5 pass. MIRROR.DRY.07 passes before and after: it guards that a dry run writes no report.</td></tr>
+        <tr><td>I131: the reconcile report</td><td>Built</td><td>RECON.RENAME.01–03: 3 fail, then 3 pass.</td></tr>
+        <tr><td>R3: the length of a raised text</td><td>Closed</td><td>A read on CERT on 29 Nov raised a text of 6000 characters. The Management API returned it in full, in the <code>message</code> of its JSON body.</td></tr>
+        <tr><td>Checks</td><td>Zero findings</td><td><code>postgrestools</code>, <code>ruff</code> and <code>basedpyright</code> on each changed file. 284 Python tests of the changed code pass.</td></tr>
+        <tr><td>I132: <code>fn_promote_event_apply</code></td><td>Built, LOCAL only</td><td>INPUT.ASCODE.06: with <code>as_code</code>, the dry apply stopped with <code>PROMOTE_INPUT_CHANGED: event</code>. Then file 145 passes, 10 of 10. The copy of the function differs from its last definition in one statement only (R6).</td></tr>
+        <tr><td>I132: <code>replay.py</code></td><td>Built</td><td>GATE.RENAME.05: the two cases that need <code>as_code</code> fail, then 4 of 4 pass. 288 Python tests of the changed code pass.</td></tr>
+        <tr><td>The documents of section 07</td><td>Done</td><td><code>render_adrs.py</code>, <code>render_docs.py</code>, <code>check_docs.py</code>, <code>check-coherence.sh</code> and <code>check-spec-sync.sh</code>: 0 errors. The pgTAP total is 1992. The STE checker gives 0 errors on the new ADR text.</td></tr>
+        <tr><td>Preflight, first run</td><td>3 of 24 gates fail</td><td>Section 06.3 gives each failure and what it needs.</td></tr>
+        <tr><td>I134: <code>render_report</code></td><td>Built</td><td>RECON.EOF.01 failed (the report ended with two newlines), then passed. The report of Q3 now ends with one newline, and its text did not change.</td></tr>
+        <tr><td>LOCAL from PROD</td><td>Done</td><td><code>scripts/mirror-prod-local.sh</code>, with the new migration. The roster equals PROD's ID for ID, and LOCAL holds 228 registrations and 8 start lists of CERT. The script left a PROD dump, <code>supabase/seed_prod_2026-11-29.sql</code>, outside Git. I do not commit it.</td></tr>
+        <tr><td>The commit, the release</td><td>Wait</td><td>Preflight must exit 0 first. The release waits for your word.</td></tr>
+      </tbody>
+    </table></div>
+    <p>Five earlier tests in <code>python/tests/test_promote.py</code> got new fakes. In four, PROD now raises <code>MIRROR_DRY_RUN_OK</code> for a dry run, as the function does. In one, the PROD snapshot now gives <code>id_event</code>. Each of their assertions stays as it was.</p>
+  </section>
+
+  <section id="preflight">
+    <p class="kicker">06.3 · Preflight, 29 Nov</p>
+    <h2>Three gates fail, and each one needs you</h2>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Gate</th><th>Cause</th><th>What it needs</th></tr></thead>
+      <tbody>
+        <tr><td><code>branch, merge and release named</code></td><td>The branch has no description. A hook stops me from writing the shared git config.</td><td>You run the command that I give in chat.</td></tr>
+        <tr><td><code>pytest</code>: <code>test_prod_mirror</code></td><td>LOCAL has 864 tournaments and PROD has 878. The 14 tournaments of Budapest went to PROD after my reset of LOCAL. The fix does not cause it.</td><td><code>scripts/mirror-prod-local.sh</code> copies PROD to LOCAL. It replaces LOCAL, so I run it only on your word that no check on LOCAL is open.</td></tr>
+        <tr><td><code>git diff --check</code></td><td>The report of the mirror ends with two newlines (I134). Q3 A puts it into this commit.</td><td>Q5.</td></tr>
+      </tbody>
+    </table></div>
+    <p>Each other gate passes: 21 of 24.</p>
+  </section>
+
+  <section id="docs">
+    <p class="kicker">07 · Documentation coherence gate</p>
+    <h2>The documents that change</h2>
+    <ul>
+      <li>ADR-121: an amendment of §7. The later run and the run that renamed the event both pass. The text <q>the next promote stops one time</q> goes.</li>
+      <li>ADR-108: an amendment of §4 to §6. <code>fn_event_input_fingerprint</code> has <code>p_as_code</code>, and the run record keeps the code that its input hashed. The gate and the apply hash the event of PROD as that code.</li>
+      <li>ADR-081: an amendment. The dry run of the mirror is a real dry apply, and the report keys PROD by the ID of the event.</li>
+      <li>The handbook:
+        <ul>
+          <li>the runbook section <q>The results hold a weapon that the event did not have</q></li>
+          <li>the event mirror in the workflow catalog and in <q>Environments and Release</q></li>
+          <li>the entries of <code>promote.py</code> and <code>gate.py</code> in the codebase map</li>
+          <li>the rename in the ingestion subsystem.</li>
+        </ul>
+      </li>
+      <li>The RTM: the new test IDs of section 06.1.</li>
+      <li>The specification: Appendix C for the three ADRs, and the pgTAP total of Appendix D, which CI checks.</li>
+      <li>The Budapest plan <code>doc/plans/budapest-listings-from-screenshots-2026-11-29.html</code>: I129, I130 and I131 point to this plan.</li>
+    </ul>
+  </section>
+
+  <section id="way">
+    <p class="kicker">07.1 · The way to PROD</p>
+    <h2>One release, on your word</h2>
+    <ol>
+      <li>I set the branch <code>claude/renamed-event-gate-and-mirror-dry-run</code> from origin/main.</li>
+      <li>You run the command of the branch description that I give you.</li>
+      <li>I commit the change with Fencer4Life as the author.</li>
+      <li>I release it to main, and I watch CI and the Release run in the foreground.</li>
+      <li>You approve the deploy to PROD, because the release has a migration.</li>
+      <li>I check that CERT and PROD hold the new schema fingerprint.</li>
+      <li>I run the dry run of the mirror from CERT to PROD. It must print real counts and write nothing.</li>
+    </ol>
+  </section>
+
+  <section id="questions">
+    <p class="kicker">08 · Decide this first</p>
+    <h2>Three questions, each with my recommendation</h2>
+    <div class="tablewrap"><table>
+      <thead><tr><th>No.</th><th>Question</th><th>The options</th></tr></thead>
+      <tbody>
+        <tr><td><b>Q1</b></td><td>What does the fix of I129 cover? <b>My recommendation: A.</b></td><td><b>A:</b> the design of section 05.1. The gate hashes the event of PROD with the code that the run hashed, and both cases of ADR-121 §7 pass. It needs one new column of the run record. <b>B:</b> only the later run. When PROD holds an old code, the gate hashes the event of PROD with the event code of the run. No new column. The run that renamed the event still stops one time after the mirror, as ADR-121 §7 says, and the results sync then pauses the event. <b>C:</b> the part <code>event</code> no longer hashes the code. I do not recommend it. Each stored run record then differs from PROD until a new ingest. Also, the gate no longer sees a code that differs for another cause.</td></tr>
+        <tr><td><b>Q2</b></td><td>What does the dry run of the mirror show? <b>My recommendation: A.</b></td><td><b>A:</b> the design of section 05.2. The database does each write and rolls back, and the dry run shows the real counts and the changed events. It changes <code>fn_mirror_events_to_prod</code>, which the daily syncs call. <b>B:</b> no migration. The dry run prints the codes of the new and the deleted events, and the number of updates that Python sends. It says that the database writes only the rows that differ. It does not show which rows those are.</td></tr>
+        <tr><td><b>Q3</b></td><td>Which commit holds the open documents of Budapest? <b>My recommendation: A.</b></td><td>The open documents are rev 8 of the Budapest plan and the report of the mirror, <code>doc/staging/reconcile/SPWS-2026-2027.20261129-183024Z.md</code>. <b>A:</b> the commit of this fix, in one release. <b>B:</b> a separate commit and release now, before the fix.</td></tr>
+        <tr><td><b>Q5</b> · new, I134</td><td>How do I close I134? <b>My recommendation: A.</b></td><td><b>A:</b> <code>render_report</code> ends a report with one newline, test first (RECON.EOF.01). I also remove the second newline at the end of the one report of Q3. The 367 reports in Git stay as they are. <b>B:</b> I remove the second newline of the one report only. Each new report of the mirror still ends with two newlines.</td></tr>
+        <tr><td><b>Q4</b> · new, I132</td><td>How does the apply on PROD get the code that the run hashed? <b>My recommendation: A.</b></td><td><b>A:</b> the key <code>as_code</code> in <code>p_expected_inputs</code>, as section 05.4 says. The function keeps its arguments, and the migration and the Python can land in either order. <b>B:</b> a new argument <code>p_as_code</code> of <code>fn_promote_event_apply</code>. It is clearer to read. But a call of the new Python to PROD before the PROD migration fails.</td></tr>
+      </tbody>
+    </table></div>
+    <p>Signed in chat, 29 Nov: <q>Q1 A, Q2 A, Q3 A</q>, then <q>Q4 A</q>. To Q5 and to the copy of PROD to LOCAL, your word was <q>proceed</q>. I read it as Q5 A and as your word that no check on LOCAL was open.</p>
+  </section>
+
+  <section id="issues">
+    <p class="kicker">09 · Issues</p>
+    <h2>The issues of this plan</h2>
+    <div class="tablewrap"><table>
+      <thead><tr><th>No.</th><th>Issue</th><th>In this plan</th></tr></thead>
+      <tbody>
+        <tr><td><b>I129</b></td><td>A later CERT run after a rename, and before promote, never passes the gate. The part <code>event</code> hashes the code, and PROD holds the old code. No test compares the real part <code>event</code> of a renamed event.</td><td>Sections 02 and 05.1, Q1</td></tr>
+        <tr><td><b>I130</b></td><td>The dry run of the event mirror prints 0 created, 0 updated and 0 deleted. It returns before it counts.</td><td>Sections 03 and 05.2, Q2</td></tr>
+        <tr><td><b>I131</b></td><td>The reconcile report shows a rename as a new event and a deleted event. <code>_read_full_events</code> keys the snapshots of PROD by the code.</td><td>Sections 04 and 05.3</td></tr>
+        <tr><td><b>I132</b></td><td>The apply on PROD also compares the part <code>event</code> by the code that PROD holds. Section 05.1 did not name it, so a fix of the gate alone does not close I129.</td><td>Sections 02.1 and 05.4, Q4</td></tr>
+        <tr><td><b>I133</b></td><td>Step 10 says that each earlier pgTAP file passes with no change. RUN.01 of <code>supabase/tests/100_ingest_run.sql</code> names the signature <code>fn_event_input_fingerprint(text)</code>. It now names <code>(text,text)</code>, and the file passes (30 of 30).</td><td>Section 06.2</td></tr>
+        <tr><td><b>I134</b></td><td><code>render_report</code> ends each report of the mirror with two newlines (<code>python/pipeline/reconcile_report.py:229</code> and <code>:230</code>). Each of the 367 reports in <code>doc/staging/reconcile/</code> has it. The workflow commits them with no check, but <code>git diff --check</code> refuses the report of Q3 in an integrated commit.</td><td>Section 06.3, Q5</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section id="review">
+    <p class="kicker">10 · Critical self-review</p>
+    <h2>The risks, and how the build finds them</h2>
+    <div class="tablewrap"><table>
+      <thead><tr><th>No.</th><th>Risk</th><th>How the build finds it</th></tr></thead>
+      <tbody>
+        <tr><td>R1</td><td>A new argument of a function makes a second version of the function in PostgreSQL. Then a call with fewer arguments is ambiguous.</td><td>The migration drops the old version first and grants the new version again. INPUT.ASCODE.01 and MIRROR.DRY.04 call each function as today.</td></tr>
+        <tr><td>R2</td><td>The daily EVF and PZSz syncs call <code>fn_mirror_events_to_prod</code>. A change can break the copy of the event rows to PROD.</td><td>Each earlier pgTAP file of the mirror runs with no change. The default of <code>p_dry_run</code> is FALSE.</td></tr>
+        <tr><td>R3</td><td>The Management API can return the text of a raised message only in part. Then the dry run cannot read its result.</td><td>Step 7 tests the read of the message. If the API cuts the text, the message holds only the counts and the codes, and the plan comes back to you.</td></tr>
+        <tr><td>R4</td><td>A run record from before the fix has no code of its input.</td><td>GATE.RENAME.03 proves the rule of section 05.1 for such a run.</td></tr>
+        <tr><td>R5</td><td>The gate gets weaker.</td><td>INPUT.ASCODE.03 proves that a different date still stops the gate. The gate replaces only the code of a known rename.</td></tr>
+        <tr><td>R6</td><td>The copy of <code>fn_promote_event_apply</code> in the new migration can differ from its last definition.</td><td>The migration copies the definition of <code>20261129000001</code> and changes one statement. A comparison of the two bodies in the build shows only that statement.</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+</div>

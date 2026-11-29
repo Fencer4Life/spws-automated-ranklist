@@ -28,7 +28,7 @@ from dataclasses import asdict, dataclass
 from typing import Any, Protocol
 
 from python.pipeline.name_classify import classify_alias_pair
-from python.pipeline.promotion.run_record import old_codes_sql
+from python.pipeline.promotion.run_record import input_event_code, old_codes_sql
 from python.supabase_token import supabase_access_token
 
 # The input-fingerprint parts compared value by value, in reporting order. The
@@ -600,7 +600,7 @@ def run_gate(
         f"SELECT fn_promote_gate_checks('{event_code}', {_int_array(touched)}) AS j"
     )
     roster = target.fetch_json("SELECT fn_roster_snapshot() AS j") or []
-    fingerprint = prod.fetch_json(f"SELECT fn_event_input_fingerprint('{on_prod}') AS j") or {}
+    fingerprint = prod.fetch_json(prod_input_sql(on_prod, run)) or {}
     created = [
         int(c["id_fencer"]) for c in master.get("created") or [] if c.get("id_fencer") is not None
     ]
@@ -622,6 +622,21 @@ def run_gate(
             f"(SELECT fn_ingest_run_gate({int(run['id_ingest_run'])}, {_literal(result.to_json())})) x"
         )
     return result
+
+
+def prod_input_sql(on_prod: str, run: Mapping[str, Any] | None) -> str:
+    """The read of PROD's input fingerprint (I129, plan
+    renamed-event-gate-mirror-dry-run-and-report rev 3, Q1 A). The part event
+    hashes the code. When the run hashed a code that differs from PROD's, a
+    rename alone made the difference: PROD's part event then hashes the code
+    of the run, and each other field of the event still counts. With no such
+    difference, the read is the same as before."""
+    hashed = input_event_code(run or {})
+    if not hashed or hashed == on_prod:
+        return f"SELECT fn_event_input_fingerprint('{on_prod}') AS j"
+    if not _EVENT_CODE.match(hashed):
+        raise GateError(f"the run hashed a code that is not an exact event code: {hashed!r}")
+    return f"SELECT fn_event_input_fingerprint('{on_prod}', '{hashed}') AS j"
 
 
 def code_on_prod(event_code: str, target: Transport, prod: Transport, *, environment: str) -> str:

@@ -382,6 +382,22 @@ def _record(ledger: Ledger | None, run_id: int, entry: dict, log: Callable[[str]
         log(f"(promote ledger not written: {type(e).__name__}: {e})")
 
 
+def expected_inputs(run: Mapping[str, Any], on_prod: str) -> dict[str, Any]:
+    """The input parts that the apply on PROD compares (I132, plan
+    renamed-event-gate-mirror-dry-run-and-report rev 4, Q4 A): the parts of
+    the CERT run, and the key `as_code` when the run hashed a code that differs
+    from the code on PROD. The apply then hashes PROD's part event as that
+    code, as the gate does. An apply before migration 20261129000002 ignores
+    the key."""
+    from python.pipeline.promotion.run_record import input_event_code
+
+    inputs = dict(run.get("jsonb_input_parts") or {})
+    hashed = input_event_code(run)
+    if hashed and hashed != on_prod:
+        inputs["as_code"] = hashed
+    return inputs
+
+
 def prod_code_of(code: str, cert: Side, prod: Side) -> str:
     """The code of the event on PROD (Q22 A, plan ftl-results-api-reader rev 11,
     03.13; I110): `code` when PROD holds it, else the latest old code that a
@@ -492,7 +508,7 @@ def _replay_run(
         "p_event_code": on_prod,
         "p_plan": json.loads(json.dumps(plan.to_json(), default=str)),
         "p_expected_fingerprint": fingerprint,
-        "p_expected_inputs": run.get("jsonb_input_parts") or {},
+        "p_expected_inputs": expected_inputs(run, on_prod),
         "p_prior_fingerprint": prior,
         "p_status": plan.status,
         "p_dry_run": True,
