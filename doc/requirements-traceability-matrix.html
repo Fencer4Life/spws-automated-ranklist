@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="doc-source" content="requirements-traceability-matrix.md">
-<meta name="doc-source-sha256" content="e40d2f3dfaada22a969f6bb2941efd071051a51f8dee5235895a4d05799ab916">
+<meta name="doc-source-sha256" content="0ad9ead45783cd55094e573a10ed35c6fb360751d335cdc82058bce4a2f5c63c">
 <title>Requirements Traceability Matrix (RTM) · SPWS</title>
 <link rel="stylesheet" href="adr/assets/adr.css">
 </head>
@@ -8144,41 +8144,41 @@
 <td><code>scripts/cloud-run.sh</code> refuses a target that is not <code>cert</code> or <code>prod</code>, and no command after <code>--</code>, before a request and before the command (ADR-122 amendment, Q8 A).</td>
 <td>pytest</td>
 <td><code>python/tests/test_cloud_run_script.py</code></td>
-<td>Covered</td>
+<td>Covered (released 2026-11-29, main 1b311ec8)</td>
 </tr>
 <tr>
 <td>CLOUDRUN.02</td>
 <td>The command gets the API URL of the project and the service-role key of the answer of the Management API, never the anon key, and its own arguments.</td>
 <td>pytest</td>
 <td><code>python/tests/test_cloud_run_script.py</code></td>
-<td>Covered</td>
+<td>Covered (released 2026-11-29, main 1b311ec8)</td>
 </tr>
 <tr>
 <td>CLOUDRUN.03</td>
 <td>No key and no token is in an output, also when the command fails. The token goes to <code>curl</code> on its standard input. The exit code is the exit code of the command.</td>
 <td>pytest</td>
 <td><code>python/tests/test_cloud_run_script.py</code></td>
-<td>Covered</td>
+<td>Covered (released 2026-11-29, main 1b311ec8)</td>
 </tr>
 <tr>
 <td>CLOUDRUN.04</td>
 <td>A refusal of the Management API, or an answer with no service-role key, starts no command. The message gives the status, never the body.</td>
 <td>pytest</td>
 <td><code>python/tests/test_cloud_run_script.py</code></td>
-<td>Covered</td>
+<td>Covered (released 2026-11-29, main 1b311ec8)</td>
 </tr>
 <tr>
 <td>CLOUDRUN.05</td>
 <td>The token comes from <code>scripts/supabase-token.sh</code>, so <code>.env</code> wins. With no token, nothing is sent.</td>
 <td>pytest</td>
 <td><code>python/tests/test_cloud_run_script.py</code></td>
-<td>Covered</td>
+<td>Covered (released 2026-11-29, main 1b311ec8)</td>
 </tr>
 </tbody>
 </table></div>
 </section>
 <section class="section-card detail"><h2 id="a-renamed-event-the-gate-the-apply-the-dry-run-of-the-mirror-and-its-report-adr-121-adr-108-adr-081-amendments-of-2026-11-29">A renamed event: the gate, the apply, the dry run of the mirror and its report (ADR-121, ADR-108, ADR-081 amendments of 2026-11-29)</h2>
-<p>Acceptance IDs of plan <code>doc/plans/renamed-event-gate-mirror-dry-run-and-report-2026-11-29.html</code> (rev 7, Q1 A to Q5 A signed 2026-11-29; I129 to I134). No FR or NFR text changes.</p>
+<p>Acceptance IDs of plan <code>doc/plans/renamed-event-gate-mirror-dry-run-and-report-2026-11-29.html</code> (rev 7, Q1 A to Q5 A signed 2026-11-29; I129 to I134; released 2026-11-29, main c1964271). No FR or NFR text changes.</p>
 <div class="tablewrap"><table>
 <thead>
 <tr>
@@ -8195,56 +8195,56 @@
 <td><code>fn_event_input_fingerprint(p_event_code, p_as_code)</code>: with no code, each hash stays. The old event hashed as the new code equals the event after the rename. A different date still differs. The code changes no other part. <code>fn_ingest_run_open</code> keeps the code that the input hashed (I129).</td>
 <td>pgTAP</td>
 <td><code>supabase/tests/145_input_fingerprint_as_code.sql</code></td>
-<td>Covered</td>
+<td>Covered (released 2026-11-29, main c1964271)</td>
 </tr>
 <tr>
 <td>INPUT.ASCODE.06</td>
 <td>Without <code>as_code</code>, the apply of a renamed event stops on the part event. With <code>as_code</code>, its dry run ends (I132).</td>
 <td>pgTAP</td>
 <td><code>supabase/tests/145_input_fingerprint_as_code.sql</code></td>
-<td>Covered</td>
+<td>Covered (released 2026-11-29, main c1964271)</td>
 </tr>
 <tr>
 <td>GATE.RENAME.01–04</td>
 <td>The gate hashes PROD's part event as the code that the run hashed: a later CERT run passes while PROD holds the old code, and the run that renamed the event passes after the mirror. A run from before the column takes its own old code, else its code. With no rename, the read is the same (I129).</td>
 <td>pytest</td>
 <td><code>python/tests/test_event_header_weapons.py</code></td>
-<td>Covered</td>
+<td>Covered (released 2026-11-29, main c1964271)</td>
 </tr>
 <tr>
 <td>GATE.RENAME.05</td>
 <td>The replay sends <code>as_code</code> in <code>p_expected_inputs</code> only when the code that the run hashed differs from the code on PROD (I132).</td>
 <td>pytest</td>
 <td><code>python/tests/test_event_header_weapons.py</code></td>
-<td>Covered</td>
+<td>Covered (released 2026-11-29, main c1964271)</td>
 </tr>
 <tr>
 <td>MIRROR.DRY.01–04</td>
 <td><code>fn_mirror_events_to_prod(..., p_dry_run)</code>: a dry run raises <code>MIRROR_DRY_RUN_OK</code> and writes no event row and no audit row. Its counts and changed events equal those of the real run. A changed event names its old code, its new code and each changed field. A call with three arguments writes as before (I130).</td>
 <td>pgTAP</td>
 <td><code>supabase/tests/146_mirror_dry_run.sql</code></td>
-<td>Covered</td>
+<td>Covered (released 2026-11-29, main c1964271)</td>
 </tr>
 <tr>
 <td>MIRROR.DRY.05–07</td>
 <td><code>promote.py --mode calendar --dry-run</code> returns and prints the real counts and each changed event, with no field value. A dry run that returns stops with an error, and another error stays as it is. A dry run writes no report (I130).</td>
 <td>pytest</td>
 <td><code>python/tests/test_promote.py</code></td>
-<td>Covered</td>
+<td>Covered (released 2026-11-29, main c1964271)</td>
 </tr>
 <tr>
 <td>RECON.RENAME.01–03</td>
 <td>The reconcile report compares PROD before and after by <code>id_event</code>: a rename is one changed event, <code>txt_code</code> old → new. A new and a deleted event stay new and deleted. The divergences of CERT and PROD stay keyed by the code (I131).</td>
 <td>pytest</td>
 <td><code>python/tests/test_reconcile_report.py</code></td>
-<td>Covered</td>
+<td>Covered (released 2026-11-29, main c1964271)</td>
 </tr>
 <tr>
 <td>RECON.EOF.01</td>
 <td>A reconcile report ends with one newline, so <code>git diff --check</code> accepts it in an integrated commit (I134, Q5 A).</td>
 <td>pytest</td>
 <td><code>python/tests/test_reconcile_report.py</code></td>
-<td>Covered</td>
+<td>Covered (released 2026-11-29, main c1964271)</td>
 </tr>
 </tbody>
 </table></div>
@@ -8259,5 +8259,5 @@
 </section></main>
 </div>
 <nav class="pager" aria-label="Documentation navigation"><a class="registry" href="handbook/index.html">← Current handbook</a><a class="next" href="adr/index.html">ADR registry →</a></nav>
-<footer class="foot">Generated from <code>requirements-traceability-matrix.md</code> · source SHA-256 <code>e40d2f3dfaada22a969f6bb2941efd071051a51f8dee5235895a4d05799ab916</code></footer>
+<footer class="foot">Generated from <code>requirements-traceability-matrix.md</code> · source SHA-256 <code>0ad9ead45783cd55094e573a10ed35c6fb360751d335cdc82058bce4a2f5c63c</code></footer>
 </div></body></html>

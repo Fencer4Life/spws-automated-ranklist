@@ -1,5 +1,5 @@
 <meta charset="utf-8">
-<title>A renamed event: the gate, the mirror dry run, the report (plan, rev 7, built)</title>
+<title>A renamed event: the gate, the mirror dry run, the report (plan, rev 9, released)</title>
 <style>
   :root{
     --bg:#e8ecf3; --surface:#ffffff; --surface-2:#dce2ec;
@@ -121,11 +121,11 @@
 
 <div class="wrap">
 
-  <p class="eyebrow">Promote · I129, I130, I131 · plan · rev 7 · 29 Nov 2026 · Q1 to Q5 signed · built</p>
+  <p class="eyebrow">Promote · I129, I130, I131 · plan · rev 9 · 29 Nov 2026 · released on CERT and PROD</p>
   <h1>A renamed event: the gate, the dry run of the mirror, and its report</h1>
-  <p class="dek">Budapest got a new code when its results gave it the weapon SABRE. Then the gate stopped a later CERT run before promote. The dry run of the event mirror printed zeros, and its report showed the rename as a new event and a deleted event. This plan fixes the three defects, each test first. <b>You signed Q1 to Q5 in chat on 29 Nov, and the build and the documents are done. Preflight waits for the branch description.</b></p>
+  <p class="dek">Budapest got a new code when its results gave it the weapon SABRE. Then the gate stopped a later CERT run before promote. The dry run of the event mirror printed zeros, and its report showed the rename as a new event and a deleted event. This plan fixes the three defects, each test first. <b>You signed Q1 to Q5 in chat on 29 Nov. The fix is on CERT and PROD since 29 Nov, 19:48 UTC.</b></p>
   <div class="meta">
-    <span class="pill"><span class="dot"></span>Rev 7 · built</span>
+    <span class="pill"><span class="dot"></span>Rev 9 · released</span>
     <span class="pill"><span class="dot"></span>6 issues</span>
     <span class="pill"><span class="dot"></span>1 migration</span>
     <span class="pill"><span class="dot"></span>Q1 A to Q5 A</span>
@@ -341,7 +341,8 @@
         <tr><td>Preflight, first run</td><td>3 of 24 gates fail</td><td>Section 06.3 gives each failure and what it needs.</td></tr>
         <tr><td>I134: <code>render_report</code></td><td>Built</td><td>RECON.EOF.01 failed (the report ended with two newlines), then passed. The report of Q3 now ends with one newline, and its text did not change.</td></tr>
         <tr><td>LOCAL from PROD</td><td>Done</td><td><code>scripts/mirror-prod-local.sh</code>, with the new migration. The roster equals PROD's ID for ID, and LOCAL holds 228 registrations and 8 start lists of CERT. The script left a PROD dump, <code>supabase/seed_prod_2026-11-29.sql</code>, outside Git. I do not commit it.</td></tr>
-        <tr><td>The commit, the release</td><td>Wait</td><td>Preflight must exit 0 first. The release waits for your word.</td></tr>
+        <tr><td>Preflight, second run</td><td>24 of 24 gates pass</td><td>LOCAL equals PROD, you set the branch description, and the report ends with one newline.</td></tr>
+        <tr><td>The commit</td><td>Done</td><td><code>21262baa</code>, author Fencer4Life, 32 paths.</td></tr>
       </tbody>
     </table></div>
     <p>Five earlier tests in <code>python/tests/test_promote.py</code> got new fakes. In four, PROD now raises <code>MIRROR_DRY_RUN_OK</code> for a dry run, as the function does. In one, the PROD snapshot now gives <code>id_event</code>. Each of their assertions stays as it was.</p>
@@ -359,6 +360,25 @@
       </tbody>
     </table></div>
     <p>Each other gate passes: 21 of 24.</p>
+  </section>
+
+  <section id="released">
+    <p class="kicker">06.4 · The release, 29 Nov</p>
+    <h2>On CERT and PROD, and verified</h2>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Step</th><th>Result</th></tr></thead>
+      <tbody>
+        <tr><td>Your word</td><td><q>Yes, release it</q></td></tr>
+        <tr><td>The merge on main</td><td><code>c1964271</code>. Its tree equals the tree of the branch, so the second preflight run covers it.</td></tr>
+        <tr><td>CI 46302339192</td><td>Success in each of its 5 jobs.</td></tr>
+        <tr><td>Release 46302511967</td><td>Success in each of its 6 jobs. You approved the deployment to PROD.</td></tr>
+        <tr><td>The release record</td><td>CERT at 19:46:28 UTC and PROD at 19:48:31 UTC, both at <code>c1964271</code>. 251 migrations, the new one <code>20261129000002</code>. pgTAP: 147 files, 1992 assertions.</td></tr>
+        <tr><td>The schema of CERT and PROD</td><td>The same fingerprint, <code>0dbc0085cb7761083ad2ba539b830ac2</code>.</td></tr>
+        <tr><td>The new objects on CERT and PROD</td><td><code>fn_event_input_fingerprint(text,text)</code>, <code>fn_mirror_events_to_prod(jsonb,jsonb,jsonb,boolean)</code>, the column <code>txt_input_event_code</code>, and the apply reads <code>as_code</code>. <code>anon</code> cannot run the mirror, and <code>authenticated</code> cannot run the fingerprint.</td></tr>
+        <tr><td>The dry run of the mirror, CERT to PROD</td><td>It ended on <code>MIRROR_DRY_RUN_OK</code>. Python sent 37 updates, and the database wrote 0 of them: 0 created, 0 updated, 0 deleted, no changed event. Thus PROD equals CERT for each field that the mirror writes. Before the fix, the zeros came from no count.</td></tr>
+      </tbody>
+    </table></div>
+    <p>Your word for the commit of documents: <q>Yes, do it here</q>. On branch <code>claude/mark-renamed-event-fix-released</code>, ADR-121, Appendix C and the RTM give the release facts above in place of <q>not released</q>. The RTM rows CLOUDRUN.01–05 also give their release, main <code>1b311ec8</code>.</p>
   </section>
 
   <section id="docs">
