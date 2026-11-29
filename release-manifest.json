@@ -1,7 +1,7 @@
 {
   "version": "0.1.0",
-  "sha": "f91ad96d284954894684fae3b3575e484731e108",
-  "created": "2026-11-28T14:49:04Z",
+  "sha": "a517ba3efab7f65ab564d52133356decaa34956c",
+  "created": "2026-11-29T09:56:21Z",
   "schema_fingerprint": "13c6a0341efbb694a707f1bb6b51baf4",
   "migrations": {
     "total": 249,
@@ -21,8 +21,8 @@
   },
   "deployed": {
     "cert": {
-      "at": "2026-11-28T14:49:05Z",
-      "sha": "f91ad96d284954894684fae3b3575e484731e108",
+      "at": "2026-11-29T09:56:22Z",
+      "sha": "a517ba3efab7f65ab564d52133356decaa34956c",
       "schema_fingerprint": "13c6a0341efbb694a707f1bb6b51baf4"
     },
     "prod": {
