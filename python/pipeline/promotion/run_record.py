@@ -76,6 +76,20 @@ def old_codes_sql(event_code: str, environment: str) -> str:
     )
 
 
+def input_event_code(run: Mapping[str, Any]) -> str | None:
+    """The code that the input parts of a run hashed (I129, plan
+    renamed-event-gate-mirror-dry-run-and-report rev 3, Q1 A). The run keeps
+    it in `txt_input_event_code` at the open; `txt_event_code` follows a later
+    rename. A run recorded before that column hashed the code that it opened
+    with: the old code of its own rename (`jsonb_listings.event_weapons`),
+    else its event code. None for no run."""
+    if run.get("txt_input_event_code"):
+        return str(run["txt_input_event_code"])
+    change = (run.get("jsonb_listings") or {}).get("event_weapons") or {}
+    code = change.get("old_code") or run.get("txt_event_code")
+    return str(code) if code else None
+
+
 def listing_sha256(name: str, uuid: str, has_de: bool, results: Sequence[ParsedResult]) -> str:
     """One source listing as parsed: its ID, its canonical name, whether it has
     a direct-elimination tableau (the keep-rule reads it), and every parsed row.

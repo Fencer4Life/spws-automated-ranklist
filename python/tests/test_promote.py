@@ -42,6 +42,14 @@ def _active_season_row(id_season: int) -> dict:
     }
 
 
+def _mirror_rpc(sql: str, result: dict) -> list[dict]:
+    """PROD's answer to fn_mirror_events_to_prod. A dry run (the fourth
+    argument TRUE) raises its result, as the function does (I130)."""
+    if sql.rstrip().endswith(", TRUE) AS r"):
+        raise _raised(result)
+    return [{"r": result}]
+
+
 class TestPromoteCalendar:
     """Plan test IDs prom.5–prom.7 — see doc/archive/evf_calendar_promote_plan.md
     (superseded by the reconciler design; test names kept stable)."""
@@ -229,7 +237,9 @@ class TestPromoteCalendar:
                 return [{"txt_code": "EVF", "id": 7}]
             if "FROM tbl_event WHERE txt_code IN" in sql:
                 return []
-            return [{"r": {"created": 0, "updated": 1, "deleted": 0, "delete_skipped": []}}]
+            return _mirror_rpc(
+                sql, {"created": 0, "updated": 1, "deleted": 0, "delete_skipped": []}
+            )
 
         summary = promote_calendar(
             cert_query_fn=cert_query,
@@ -309,7 +319,9 @@ class TestPromoteCalendar:
                 return [{"txt_code": "EVF", "id": 9}]
             if "FROM tbl_event WHERE txt_code IN" in sql:
                 return []
-            return [{"r": {"created": 0, "updated": 1, "deleted": 0, "delete_skipped": []}}]
+            return _mirror_rpc(
+                sql, {"created": 0, "updated": 1, "deleted": 0, "delete_skipped": []}
+            )
 
         summary = promote_calendar(
             cert_query_fn=cert_query,
@@ -367,7 +379,9 @@ class TestPromoteCalendar:
                 return [{"txt_code": "PZSZ", "id": 4}]
             if "FROM tbl_event WHERE txt_code IN" in sql:
                 return []
-            return [{"r": {"created": 0, "updated": 1, "deleted": 0, "delete_skipped": []}}]
+            return _mirror_rpc(
+                sql, {"created": 0, "updated": 1, "deleted": 0, "delete_skipped": []}
+            )
 
         return cert_query, prod_query, prod_sql
 
@@ -488,7 +502,9 @@ class TestPromoteCalendar:
                 return [{"txt_code": "EVF", "id": 9}]
             if "FROM tbl_event WHERE txt_code IN" in sql:
                 return []
-            return [{"r": {"created": 0, "updated": 1, "deleted": 0, "delete_skipped": []}}]
+            return _mirror_rpc(
+                sql, {"created": 0, "updated": 1, "deleted": 0, "delete_skipped": []}
+            )
 
         summary = promote_calendar(
             cert_query_fn=cert_query,
@@ -567,7 +583,9 @@ class TestPromoteCalendar:
                 return [{"txt_code": "SPWS", "id": 7}]
             if "FROM tbl_event WHERE txt_code IN" in sql:
                 return [{"txt_code": "PPW1-2025-2026", "id": 61}]
-            return [{"r": {"created": 0, "updated": 1, "deleted": 0, "delete_skipped": []}}]
+            return _mirror_rpc(
+                sql, {"created": 0, "updated": 1, "deleted": 0, "delete_skipped": []}
+            )
 
         promote_calendar(cert_query_fn=cert_query, prod_query_fn=prod_query, dry_run=False)
 
@@ -645,7 +663,9 @@ class TestPromoteCalendar:
                 return [{"txt_code": "SPWS", "id": 7}]
             if "FROM tbl_event WHERE txt_code IN" in sql:
                 return []
-            return [{"r": {"created": 0, "updated": 1, "deleted": 0, "delete_skipped": []}}]
+            return _mirror_rpc(
+                sql, {"created": 0, "updated": 1, "deleted": 0, "delete_skipped": []}
+            )
 
         promote_calendar(cert_query_fn=cert_query, prod_query_fn=prod_query, dry_run=False)
 
@@ -760,9 +780,16 @@ class TestPromoteCalendar:
             ]
 
         prod_states = [
-            [{"txt_code": "MPW-2025-2026", "j": {"txt_name": "MPW", "organizer_code": "SPWS"}}],
             [
                 {
+                    "id_event": 84,
+                    "txt_code": "MPW-2025-2026",
+                    "j": {"txt_name": "MPW", "organizer_code": "SPWS"},
+                }
+            ],
+            [
+                {
+                    "id_event": 84,
                     "txt_code": "MPW-2025-2026",
                     "j": {"txt_name": "Mistrzostwa Polski Weteranów", "organizer_code": "SPWS"},
                 }
@@ -783,7 +810,9 @@ class TestPromoteCalendar:
                 idx = min(prod_snap_calls[0], 1)
                 prod_snap_calls[0] += 1
                 return prod_states[idx]
-            return [{"r": {"created": 0, "updated": 1, "deleted": 0, "delete_skipped": []}}]
+            return _mirror_rpc(
+                sql, {"created": 0, "updated": 1, "deleted": 0, "delete_skipped": []}
+            )
 
         summary = promote_calendar(
             cert_query_fn=cert_query,
@@ -878,7 +907,9 @@ class TestPromoteCalendarMultiUrl:
                 return [{"txt_code": "EVF", "id": 7}]
             if "FROM tbl_event WHERE txt_code IN" in sql:
                 return []
-            return [{"r": {"created": 0, "updated": 1, "deleted": 0, "delete_skipped": []}}]
+            return _mirror_rpc(
+                sql, {"created": 0, "updated": 1, "deleted": 0, "delete_skipped": []}
+            )
 
         summary = promote_calendar(
             cert_query_fn=cert_query,
@@ -893,3 +924,160 @@ class TestPromoteCalendarMultiUrl:
         assert "https://e/p1" not in body and "https://e/p2" not in body
         assert "https://e/p3" not in body
         assert summary["updated"] == 1
+
+
+# --------------------------------------------------------------------------
+# MIRROR.DRY.05-07 — I130 (plan renamed-event-gate-mirror-dry-run-and-report
+# rev 3, Q2 A): the dry run of the event mirror is a real dry apply. It sends
+# fn_mirror_events_to_prod(..., TRUE), which does each write, raises
+# MIRROR_DRY_RUN_OK <result> and rolls back. The Management API returns the
+# raised text in the "message" of its error body (read on CERT, 29 Nov 2026:
+# 6000 characters came back in full).
+# --------------------------------------------------------------------------
+
+_OLD, _NEW = "PEW3ef-2026-2027", "PEW3efs-2026-2027"
+_DRY = {
+    "created": 0,
+    "updated": 1,
+    "deleted": 0,
+    "delete_skipped": [],
+    "changed": [
+        {
+            "id_event": 77,
+            "code_before": _OLD,
+            "code_after": _NEW,
+            "fields": ["arr_weapons", "txt_code"],
+        }
+    ],
+}
+
+
+def _raised(result: dict) -> RuntimeError:
+    """The error of _management_query for a raised MIRROR_DRY_RUN_OK."""
+    import json
+
+    message = (
+        "Failed to run sql query: ERROR:  P0001: MIRROR_DRY_RUN_OK "
+        + json.dumps(result)
+        + "\nCONTEXT:  PL/pgSQL function fn_mirror_events_to_prod(jsonb,jsonb,jsonb,boolean) "
+        "line 380 at RAISE\n"
+    )
+    return RuntimeError("Management API error (400): " + json.dumps({"message": message}))
+
+
+def _rename_sides(answer):
+    """CERT holds Budapest under the new code; PROD holds it under the old
+    code with the same calendar identity. `answer(sql)` answers the mirror."""
+
+    def cert_query(sql: str):
+        if "s.bool_active" in sql:
+            return [_active_season_row(3)]
+        return [
+            {
+                "txt_code": _NEW,
+                "txt_name": "Budapest",
+                "enum_status": "COMPLETED",
+                "dt_start": "2026-11-20",
+                "dt_end": "2026-11-22",
+                "txt_location": "Budapest",
+                "txt_country": "HUN",
+                "txt_venue_address": "",
+                "url_event": None,
+                "url_invitation": None,
+                "url_registration": None,
+                "dt_registration_deadline": None,
+                "num_entry_fee": None,
+                "txt_entry_fee_currency": "EUR",
+                "weapons": ["EPEE", "FOIL", "SABRE"],
+                "id_evf_event": None,
+                "id_evf_calendar_event": 4900,
+                "txt_evf_slug": "budapest",
+                "organizer_code": "EVF",
+                "prior_code": None,
+            }
+        ]
+
+    sent: list[str] = []
+
+    def prod_query(sql: str):
+        if "s.bool_active" in sql:
+            return [_active_season_row(5)]
+        if "FROM tbl_event WHERE id_season" in sql:
+            return [{"id_event": 77, "txt_code": _OLD, "id_evf_calendar_event": 4900}]
+        if "FROM tbl_organizer WHERE txt_code IN" in sql:
+            return [{"txt_code": "EVF", "id": 9}]
+        if "FROM tbl_event WHERE txt_code IN" in sql:
+            return []
+        sent.append(sql)
+        return answer(sql)
+
+    return cert_query, prod_query, sent
+
+
+def _always_raise(sql: str):
+    raise _raised(_DRY)
+
+
+class TestMirrorDryRun:
+    def test_MIRROR_DRY_05_the_dry_run_returns_the_real_counts_and_changed_events(self):
+        from python.pipeline.promote import promote_calendar
+
+        cert_query, prod_query, sent = _rename_sides(_always_raise)
+        summary = promote_calendar(cert_query_fn=cert_query, prod_query_fn=prod_query, dry_run=True)
+        assert [s.rstrip().endswith(", TRUE) AS r") for s in sent] == [True]
+        assert (summary["created"], summary["updated"], summary["deleted"]) == (0, 1, 0)
+        assert summary["changed"] == _DRY["changed"]
+        assert summary["updated_codes"] == [77]
+
+    def test_MIRROR_DRY_05_the_cli_prints_the_counts_and_each_changed_event_with_no_value(
+        self, monkeypatch, capsys
+    ):
+        from python.pipeline import promote
+
+        monkeypatch.setenv("SUPABASE_CERT_REF", "cert")
+        monkeypatch.setenv("SUPABASE_PROD_REF", "prod")
+        monkeypatch.setattr(promote, "supabase_access_token", lambda: "x")
+        summary = {
+            **_DRY,
+            "new_codes": [],
+            "updated_codes": [77],
+            "deleted_codes": [],
+        }
+        monkeypatch.setattr(promote, "promote_calendar", lambda **_: summary)
+        promote.main(["--mode", "calendar", "--dry-run"])
+        out = capsys.readouterr().out
+        assert "  Updated: 1 existing event(s)" in out
+        assert f"  Changed: {_OLD} → {_NEW}: arr_weapons, txt_code" in out
+        assert "SABRE" not in out and "Budapest" not in out
+
+    def test_MIRROR_DRY_06_a_dry_run_that_returns_stops_with_an_error(self):
+        from python.pipeline.promote import promote_calendar
+
+        cert_query, prod_query, _ = _rename_sides(lambda sql: [{"r": _DRY}])
+        with pytest.raises(RuntimeError, match="returned instead of raising MIRROR_DRY_RUN_OK"):
+            promote_calendar(cert_query_fn=cert_query, prod_query_fn=prod_query, dry_run=True)
+
+    def test_MIRROR_DRY_06_another_error_of_the_dry_run_stays_as_it_is(self):
+        from python.pipeline.promote import promote_calendar
+
+        def answer(sql: str):
+            raise RuntimeError("Management API error (400): function does not exist")
+
+        cert_query, prod_query, _ = _rename_sides(answer)
+        with pytest.raises(RuntimeError, match="function does not exist"):
+            promote_calendar(cert_query_fn=cert_query, prod_query_fn=prod_query, dry_run=True)
+
+    def test_MIRROR_DRY_07_a_dry_run_writes_no_report_file(self, tmp_path):
+        from python.pipeline.promote import promote_calendar
+
+        cert_query, prod_query, sent = _rename_sides(_always_raise)
+        promote_calendar(
+            cert_query_fn=cert_query,
+            prod_query_fn=prod_query,
+            dry_run=True,
+            report_target="local",
+            staging_dir=tmp_path,
+            timestamp="20261129-183024Z",
+        )
+        assert list(tmp_path.iterdir()) == []
+        assert not [s for s in sent if "to_jsonb(e)" in s]

@@ -32,8 +32,60 @@ import httpx
 from python.pipeline import md_writer
 from python.pipeline.calendar_details import DETAIL_FIELDS
 from python.pipeline.md_writer import Target
-from python.pipeline.reconcile_report import compute_changes, render_report
+from python.pipeline.reconcile_report import compute_changes, compute_changes_by_id, render_report
 from python.supabase_token import supabase_access_token
+
+# I130: the text that fn_mirror_events_to_prod raises with its result in a dry run.
+MIRROR_DRY_RUN_OK = "MIRROR_DRY_RUN_OK "
+
+
+def mirror_dry_run_result(error_text: str) -> dict | None:
+    """The result of a dry run of the event mirror, read from the text of its
+    error (I130, plan renamed-event-gate-mirror-dry-run-and-report rev 3, Q2 A),
+    or None when the error is not MIRROR_DRY_RUN_OK. The Management API returns
+    a raised text in the "message" of its JSON body, then a CONTEXT line."""
+    text = error_text
+    start = text.find("{")
+    if start >= 0:
+        try:
+            body = json.loads(text[start:])
+        except json.JSONDecodeError:
+            body = None
+        if isinstance(body, dict) and isinstance(body.get("message"), str):
+            text = body["message"]
+    at = text.find(MIRROR_DRY_RUN_OK)
+    if at < 0:
+        return None
+    result, _ = json.JSONDecoder().raw_decode(text[at + len(MIRROR_DRY_RUN_OK) :])
+    return result if isinstance(result, dict) else None
+
+
+def calendar_lines(summary: dict) -> list[str]:
+    """The lines that the CLI prints for one run of the event mirror. A changed
+    event shows its codes and the names of its changed fields, never a value:
+    a field can hold personal data (I130)."""
+    lines = [
+        f"  Created: {summary['created']} new event(s)",
+        f"  Updated: {summary['updated']} existing event(s)",
+        f"  Deleted: {summary['deleted']} orphaned event(s)",
+    ]
+    if summary.get("new_codes"):
+        lines.append("  New: " + ", ".join(summary["new_codes"]))
+    if summary.get("deleted_codes"):
+        lines.append("  Deleted: " + ", ".join(summary["deleted_codes"]))
+    for c in summary.get("changed") or []:
+        codes = (
+            c["code_after"]
+            if c.get("code_before") == c.get("code_after")
+            else f"{c.get('code_before')} → {c.get('code_after')}"
+        )
+        lines.append(f"  Changed: {codes}: " + ", ".join(c.get("fields") or []))
+    if summary.get("delete_skipped"):
+        lines.append(
+            "  Delete SKIPPED (results-bearing, needs investigation): "
+            + ", ".join(str(x) for x in summary["delete_skipped"])
+        )
+    return lines
 
 
 def _management_query(ref: str, access_token: str, sql: str) -> list[dict]:
@@ -227,16 +279,21 @@ def _build_update_payload(
     }
 
 
-def _read_full_events(query_fn, id_season: int) -> dict[str, dict]:
+def _read_full_events(query_fn, id_season: int, *, by_id: bool = False) -> dict[str, dict]:
     """Snapshot every event in a season as a comparable projection keyed by txt_code.
 
     Column-agnostic: ``to_jsonb(row)`` minus env-local noise (raw ids,
     timestamps), with ``id_organizer``/``id_prior_event`` resolved to codes — so
     the reconcile-report diff picks up ANY field, including columns a future
     migration adds, with no change here.
+
+    ``by_id`` keys the snapshot by ``id_event`` instead, with the code in each
+    row (I131): the snapshots of PROD before and after the mirror, so a rename
+    is one changed event. CERT and PROD have different IDs, so a comparison of
+    the two environments stays keyed by the code.
     """
     rows = query_fn(
-        "SELECT e.txt_code, "
+        "SELECT e.id_event, e.txt_code, "
         "  to_jsonb(e) "
         "    - 'id_event' - 'id_season' - 'id_organizer' - 'id_prior_event' "
         "    - 'ts_created' - 'ts_updated' "
@@ -251,7 +308,12 @@ def _read_full_events(query_fn, id_season: int) -> dict[str, dict]:
     out: dict[str, dict] = {}
     for r in rows:
         j = r["j"]
-        out[r["txt_code"]] = json.loads(j) if isinstance(j, str) else dict(j)
+        row = json.loads(j) if isinstance(j, str) else dict(j)
+        if by_id:
+            row.setdefault("txt_code", r["txt_code"])
+            out[str(r["id_event"])] = row
+        else:
+            out[r["txt_code"]] = row
     return out
 
 
@@ -411,19 +473,48 @@ def promote_calendar(
         "new_codes": [e["txt_code"] for e in creates],
         "updated_codes": [u_evt["id_event"] for u_evt in updates],
         "deleted_codes": [code for code, pid in prod_by_code.items() if pid in deletes],
+        "changed": [],
     }
-
-    if dry_run:
-        return summary
-
-    # Snapshot PROD BEFORE (full projections) for the run report — only when a
-    # report is actually wanted, to avoid the extra read otherwise.
-    want_report = report_target != "none"
-    prod_before = _read_full_events(prod_query_fn, prod_season["id_season"]) if want_report else {}
 
     creates_json = json.dumps(creates).replace("'", "''")
     updates_json = json.dumps(updates).replace("'", "''")
     deletes_json = json.dumps(deletes).replace("'", "''")
+
+    if dry_run:
+        # I130: a real dry apply. The function does each write, raises its
+        # result and rolls back, so the counts are the ones of a real run.
+        try:
+            prod_query_fn(
+                "SELECT fn_mirror_events_to_prod("
+                f"'{creates_json}'::JSONB, '{updates_json}'::JSONB, '{deletes_json}'::JSONB, TRUE"
+                ") AS r"
+            )
+        except Exception as e:  # noqa: BLE001 — only MIRROR_DRY_RUN_OK is the dry run's end
+            rpc = mirror_dry_run_result(str(e))
+            if rpc is None:
+                raise
+        else:
+            raise RuntimeError(
+                "The dry run of the event mirror returned instead of raising "
+                f"{MIRROR_DRY_RUN_OK.strip()}: PROD has not the function of I130, or it wrote."
+            )
+        summary["created"] = int(rpc.get("created", 0))
+        summary["updated"] = int(rpc.get("updated", 0))
+        summary["deleted"] = int(rpc.get("deleted", 0))
+        summary["delete_skipped"] = rpc.get("delete_skipped", [])
+        summary["changed"] = rpc.get("changed", [])
+        return summary
+
+    # Snapshot PROD BEFORE (full projections) for the run report — only when a
+    # report is actually wanted, to avoid the extra read otherwise. Keyed by
+    # id_event, so a rename is one changed event (I131).
+    want_report = report_target != "none"
+    prod_before = (
+        _read_full_events(prod_query_fn, prod_season["id_season"], by_id=True)
+        if want_report
+        else {}
+    )
+
     result = prod_query_fn(
         "SELECT fn_mirror_events_to_prod("
         f"'{creates_json}'::JSONB, '{updates_json}'::JSONB, '{deletes_json}'::JSONB"
@@ -437,16 +528,20 @@ def promote_calendar(
     summary["updated"] = int(rpc.get("updated", 0))
     summary["deleted"] = int(rpc.get("deleted", 0))
     summary["delete_skipped"] = rpc.get("delete_skipped", [])
+    summary["changed"] = rpc.get("changed", [])
 
     if want_report:
         # PROD after + CERT snapshots → applied changes (before→after) and
         # divergences-not-synced (CERT vs PROD-after). Column-agnostic diffs.
-        prod_after = _read_full_events(prod_query_fn, prod_season["id_season"])
+        # PROD's two snapshots compare by id_event (I131); CERT and PROD by code.
+        prod_after_by_id = _read_full_events(prod_query_fn, prod_season["id_season"], by_id=True)
+        prod_after = {r["txt_code"]: r for r in prod_after_by_id.values()}
+        before_by_code = {r["txt_code"]: r for r in prod_before.values()}
         cert_full = _read_full_events(cert_query_fn, cert_season["id_season"])
-        applied = compute_changes(prod_before, prod_after)
+        applied = compute_changes_by_id(prod_before, prod_after_by_id)
         divergences = compute_changes(prod_after, cert_full)
         deleted_evidence = {
-            code: f"{prod_before[code].get('enum_status', '?')}, 0 results"
+            code: f"{before_by_code[code].get('enum_status', '?')}, 0 results"
             for code in applied["deleted"]
         }
         created_rows = {code: prod_after[code] for code in applied["created"]}
@@ -563,18 +658,8 @@ def main(argv: list[str] | None = None) -> None:
             raise
         if summary.get("report_path"):
             print(f"  Report: {summary['report_path']}")
-        print(f"  Created: {summary['created']} new event(s)")
-        print(f"  Updated: {summary['updated']} existing event(s)")
-        print(f"  Deleted: {summary['deleted']} orphaned event(s)")
-        if summary["new_codes"]:
-            print("  New: " + ", ".join(summary["new_codes"]))
-        if summary["deleted_codes"]:
-            print("  Deleted: " + ", ".join(summary["deleted_codes"]))
-        if summary["delete_skipped"]:
-            print(
-                "  Delete SKIPPED (results-bearing, needs investigation): "
-                + ", ".join(str(x) for x in summary["delete_skipped"])
-            )
+        for line in calendar_lines(summary):
+            print(line)
         if not args.dry_run:
             notify(
                 f"<b>Calendar reconcile → PROD</b>\n"

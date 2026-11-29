@@ -1,6 +1,6 @@
 # ADR-121: FencingTimeLive Is Read Through Its Final Results API, and a Weapon in the Results Joins the Event
 
-**Status:** Accepted (the user signed plan rev 8 on 2026-11-28 and rev 9 on 2026-11-29, and decided Q21 B, I105, I106 and Q22 A on 2026-11-29). The words of each sign-off are in section 06 of the plan. Implemented test-first on branch `claude/ftl-results-api-reader`. Released on 2026-11-29 (main `4e612d7e`; CERT and PROD at that commit).
+**Status:** Accepted (the user signed plan rev 8 on 2026-11-28 and rev 9 on 2026-11-29, and decided Q21 B, I105, I106 and Q22 A on 2026-11-29). The words of each sign-off are in section 06 of the plan. Implemented test-first on branch `claude/ftl-results-api-reader`. Released on 2026-11-29 (main `4e612d7e`; CERT and PROD at that commit). Amended on 2026-11-29 (§7: a renamed event passes the gate and the apply; I129, I132), implemented test-first on branch `claude/renamed-event-gate-and-mirror-dry-run`.
 
 **Date:** 2026-11-29
 
@@ -88,7 +88,7 @@ A real change still changes the hash: a place, a letter of a name, a country, a 
 - One rule gives the old codes of an event, the latest first (`run_record.old_codes_sql`, I110). A later CERT run before promote gives no new code, but an earlier run keeps the old one. With no old code, the gate and promote send no extra read to PROD.
 - In the results sync the ingest is quiet. Thus the message of the sync gives the weapon, the old code and the new code (`cert_apply.change_text`). It has the text of a manual ingest.
 - **(a)** When the event mirror gives a PROD event a new code, it also rebuilds the codes of its tournaments (`fn_mirror_events_to_prod`). **(b)** `promote.py --mode calendar` finds a PZSz event on PROD by its PZSz ID, as it finds an EVF event by its EVF calendar ID ([ADR-087](087-pzsz-senior-calendar-source.md) §2).
-- The event mirror can give PROD the new code before promote. Then the next promote stops one time, because the part `event` of the input fingerprint holds the code. The next CERT ingest opens a run with the new code, and its promote works.
+- The part `event` of the input fingerprint holds the code. The gate and the apply on PROD hash the event of PROD with the code that the CERT run hashed (`txt_input_event_code`). Thus a later CERT run before promote passes. The run that gave the new code also passes after the event mirror gave PROD the new code (amendment of 2026-11-29).
 
 ### 8 · An event with no weapons has each weapon (I105)
 
@@ -124,3 +124,17 @@ The user, 29 Nov 2026: "An event with no weapons means ALL WEAPONS." The one Pyt
 ## Amendment (2026-11-29, by ADR-122) — a listing without the status Finished, from a local file
 
 [ADR-122](122-listings-from-local-files.md) amends §2. A listing without the status Finished is absent from the API. When the operator writes a local file of its final ranking, the run reads it beside the listings of the API. If the API gives the listing later, the API listing wins, and Telegram names the file (Q3 A).
+
+## Amendment (2026-11-29, plan renamed-event-gate-mirror-dry-run-and-report) — a renamed event passes the gate and the apply
+
+**Source:** `doc/plans/renamed-event-gate-mirror-dry-run-and-report-2026-11-29.html` rev 4, signed Q1 A and Q4 A.
+
+On 2026-11-29 the gate stopped a later CERT run of `PEW3efs-2026-2027` on `input.event` (I129). Section 7 said that this case passes. It also said that the case of the mirror first stops one time. The part `event` of `fn_event_input_fingerprint` hashes the code, so the two cases had one cause. The apply on PROD compares the same part (I132).
+
+- `fn_event_input_fingerprint(p_event_code, p_as_code DEFAULT NULL)`: with `p_as_code`, the part `event` hashes that code in place of the code of the row. Each other part stays as it was.
+- The run record keeps the code that its input hashed, `tbl_ingest_run.txt_input_event_code`. For a run from before this amendment, that code is the old code of its own rename, else its event code (`run_record.input_event_code`).
+- The gate reads PROD with that code when it differs from the code on PROD (`gate.prod_input_sql`). With no difference, the read is the same as before.
+- The replay sends that code as the key `as_code` of `p_expected_inputs` (`replay.expected_inputs`). `fn_promote_event_apply` then hashes the event of PROD as that code. The function keeps its arguments, so an apply before the migration ignores the key.
+- A different date, season, prior event or source override still stops the gate and the apply (INPUT.ASCODE.03).
+
+pgTAP tests: INPUT.ASCODE.01–06 (`supabase/tests/145_input_fingerprint_as_code.sql`). pytest tests: GATE.RENAME.01–05 (`python/tests/test_event_header_weapons.py`). Migration: `supabase/migrations/20261129000002_renamed_event_input_and_mirror_dry_run.sql`.

@@ -62,6 +62,30 @@ def compute_changes(before: dict[str, dict], after: dict[str, dict]) -> dict[str
     return {"created": created, "deleted": deleted, "updated": updated}
 
 
+def compute_changes_by_id(before: dict[str, dict], after: dict[str, dict]) -> dict[str, list]:
+    """:func:`compute_changes` of two {id_event: projected_row} maps of one
+    environment (I131, plan renamed-event-gate-mirror-dry-run-and-report rev 3).
+
+    A rename is then one changed event: the field ``txt_code`` from the old
+    code to the new code, not a created and a deleted event. The output names
+    each event by its code: the code after for a created or changed event, the
+    code before for a deleted event. Each row holds its ``txt_code``.
+    """
+    raw = compute_changes(before, after)
+
+    def code(rows: dict[str, dict], key: str) -> str:
+        return str(rows[key].get("txt_code") or key)
+
+    return {
+        "created": sorted(code(after, k) for k in raw["created"]),
+        "deleted": sorted(code(before, k) for k in raw["deleted"]),
+        "updated": sorted(
+            ({**u, "code": code(after, u["code"])} for u in raw["updated"]),
+            key=lambda u: (u["code"], u["field"]),
+        ),
+    }
+
+
 def _cell(value) -> str:
     """Render a JSONB value for a markdown table cell."""
     if value is None or value == "":
@@ -202,5 +226,5 @@ def render_report(
     converged = "✓" if (prod_count == cert_count and not skipped) else "⚠"
     lines.append(f"| Converged | PROD {prod_count} == CERT {cert_count} {converged} |")
 
-    lines.append("")
+    # One newline at the end: `git diff --check` refuses a blank last row (I134).
     return "\n".join(lines) + "\n"

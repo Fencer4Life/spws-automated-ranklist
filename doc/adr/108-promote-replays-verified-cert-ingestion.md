@@ -376,3 +376,13 @@ The rule of §1 stands: promote copies nothing, and it uses no ID of the other d
 ## Amendment (2026-11-29, by ADR-122) — promote reads the same local files
 
 [ADR-122](122-listings-from-local-files.md) lets a recorded run read a listing from a local file in `local-inputs/ftl/` of the checkout. §6 stands: the replay reads the same files through the same route, and `source_differences` compares the hash of each file listing as it compares a listing of the API. A file that is absent or changed is a difference, and promote stops (LFILE.PROMOTE.01–03). Thus promote of such an event starts on the computer that holds the files, with `python -m python.pipeline.promotion.replay`, the command of `promote.yml`. The apply carries the URL text of each file listing in `url_results` (LFILE.PROMOTE.04).
+
+## Amendment (2026-11-29, plan renamed-event-gate-mirror-dry-run-and-report) — the input of a renamed event
+
+**Source:** `doc/plans/renamed-event-gate-mirror-dry-run-and-report-2026-11-29.html` rev 4, signed Q1 A and Q4 A.
+
+- §4: `fn_event_input_fingerprint` takes a second argument, `p_as_code`. With it, the part `event` hashes that code in place of the code of the row. The run record keeps the code that its input hashed (`txt_input_event_code`), because `fn_set_event_weapons` moves `txt_event_code` to the new code.
+- §5: the gate hashes the event of PROD as the code that the run hashed, when that code differs from the code on PROD.
+- §6: the replay sends that code as the key `as_code` of `p_expected_inputs`, and the apply hashes the event of PROD as that code.
+
+[ADR-121](121-ftl-final-results-api-reader.md) §7 and its amendment of 2026-11-29 give the cause (I129, I132). Each other rule of §4 to §6 stands.

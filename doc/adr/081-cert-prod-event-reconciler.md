@@ -162,3 +162,13 @@ Scope unchanged — the calendar only (`fn_mirror_events_to_prod`). Start lists 
 ## Amendment (2026-11-29, by ADR-121) — a renamed event takes its tournaments with it
 
 When `fn_mirror_events_to_prod` gives a PROD event a new code, it also gives the new code to its tournaments (`fn_rebuild_tournament_codes`, ADR-096). Before, the tournaments kept the old code, and each later promote reached a different result fingerprint. [ADR-121](121-ftl-final-results-api-reader.md) §7 gives the cause: an ingest can give an event a new code, and the mirror can reach PROD before promote. An update that keeps the code leaves the tournaments (MIRROR.RENAME.01 to MIRROR.RENAME.04).
+
+## Amendment (2026-11-29, plan renamed-event-gate-mirror-dry-run-and-report) — a real dry run, and the report by event ID
+
+**Source:** `doc/plans/renamed-event-gate-mirror-dry-run-and-report-2026-11-29.html` rev 4, signed Q2 A.
+
+- `fn_mirror_events_to_prod` takes a fourth argument, `p_dry_run` (default FALSE). It returns its counts and each changed event (`changed`): its ID, its code before and after, and the names of its changed fields. With `p_dry_run` TRUE, the function does each write, then raises `MIRROR_DRY_RUN_OK <result>`, and PostgreSQL rolls back each write. That is the way of `PROMOTE_DRY_RUN_OK` ([ADR-108](108-promote-replays-verified-cert-ingestion.md) §6).
+- `promote.py --mode calendar --dry-run` prints the counts and each changed event with the names of its fields, never a value (I130). Before, it returned before it counted and printed zeros. A dry run writes no report. A dry run that returns in place of the raise stops with an error.
+- The reconcile report compares PROD before and after by `id_event` (`reconcile_report.compute_changes_by_id`). A rename is one changed event, the field `txt_code` from the old code to the new code (I131). The divergences of CERT and PROD stay keyed by the code, because the IDs of the two environments are different.
+
+pgTAP tests: MIRROR.DRY.01–04 (`supabase/tests/146_mirror_dry_run.sql`). pytest tests: MIRROR.DRY.05–07 (`python/tests/test_promote.py`) and RECON.RENAME.01–03 (`python/tests/test_reconcile_report.py`). Migration: `supabase/migrations/20261129000002_renamed_event_input_and_mirror_dry_run.sql`.
