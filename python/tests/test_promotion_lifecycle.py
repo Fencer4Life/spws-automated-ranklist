@@ -28,6 +28,12 @@ from python.tests.test_promotion_plan import (
 )
 from python.tools.scrape_ftl_event_urls import parse_event_schedule
 
+# These tests drive a route with fakes of the client of the old reader of
+# FencingTimeLive, so they read through the old reader, as FTL_SOURCE=web_scrape
+# does for one run on LOCAL (conftest.py). The FTL_API reader of the same routes
+# has its own tests (DOM.API.*, INTL.API.*; plan ftl-results-api-reader rev 8).
+pytestmark = pytest.mark.old_reader
+
 FIXTURE = Path(__file__).parent / "fixtures" / "ftl" / "event_schedule_PPW2.html"
 
 FINISHED = '<i class="fas fa-check green-text mr-1"></i>Finished at 12:53 PM<span class="ml-3">(10 competitors)</span>'

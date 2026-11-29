@@ -28,7 +28,6 @@ from python.pipeline import organizers
 from python.scrapers.base import detect_platform
 from python.scrapers.engarde import parse_engarde_html
 from python.scrapers.fourfence import parse_fourfence_html
-from python.scrapers.ftl import parse_ftl_json
 from python.supabase_token import supabase_access_token
 
 # ---------------------------------------------------------------------------
@@ -50,9 +49,6 @@ ENVS = {
 }
 
 MGMT_API = "https://api.supabase.com/v1/projects"
-
-FTL_DATA_PREFIX = "https://www.fencingtimelive.com/events/results/data/"
-FTL_RESULTS_PREFIX = "https://www.fencingtimelive.com/events/results/"
 
 
 # ---------------------------------------------------------------------------
@@ -164,17 +160,11 @@ def scrape_url(url: str) -> list[dict]:
     """Scrape a tournament URL and return standardized results."""
     platform = detect_platform(url)
     if platform == "ftl":
-        data_url = url
-        if FTL_RESULTS_PREFIX in url and "/data/" not in url:
-            uuid = url.split(FTL_RESULTS_PREFIX)[-1].split("?")[0].split("#")[0]
-            data_url = f"{FTL_DATA_PREFIX}{uuid}"
-        # ADR-120: FTL only through the gate (the day's cap, the session, the name).
-        from python.scrapers.ftl_auth import get_authed_ftl_client
+        # Through the reader of the run (python/scrapers/ftl_source.py; plan
+        # ftl-results-api-reader-2026-11-27 rev 8, step 11, place 13).
+        from python.scrapers import ftl_source
 
-        with get_authed_ftl_client() as client:
-            resp = client.get(data_url)
-        resp.raise_for_status()
-        return parse_ftl_json(resp.json())
+        return ftl_source.read_result_rows(url)
     elif platform == "engarde":
         resp = httpx.get(url, follow_redirects=True, timeout=15)
         resp.raise_for_status()

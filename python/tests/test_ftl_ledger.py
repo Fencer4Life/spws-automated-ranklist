@@ -6,6 +6,9 @@ FTL.STORE.03  the stored session is read with its expiry; none is None
 FTL.STORE.04  a failed store or drop never repeats the cookie
 FTL.STORE.05  without the access token there is no ledger, so no read
 FTL.SEED.01   the PROD seed export never names the two tables
+FTL.STORE.06 to FTL.STORE.11  the count of the FTL_API reader and the kept
+              Tournament Events List (plan ftl-results-api-reader rev 8, step 12)
+FTL.SEED.02   the PROD seed export never names the kept list
 """
 
 from __future__ import annotations
@@ -118,6 +121,37 @@ def test_FTL_WF_01_every_step_that_holds_the_ftl_login_holds_the_ledgers_token()
     assert missing == []
 
 
+def test_FTL_WF_02_every_step_that_reads_fencingtimelive_holds_the_api_secrets():
+    """The FTL_API reader is the reader in use (plan ftl-results-api-reader rev 8,
+    step 16): each step that holds the login of the old reader also holds the
+    two secrets of the API, from the repository secrets, and the token of the
+    ledger. GitHub Actions refuses FTL_SOURCE, so such a step reads the API."""
+    import yaml
+
+    want = {
+        "FTL_API_KEY": "${{ secrets.FTL_API_KEY }}",
+        "FTL_API_BASE": "${{ secrets.FTL_API_BASE }}",
+    }
+    missing, steps = [], 0
+    for path in sorted((ROOT / ".github/workflows").glob("*.yml")):
+        doc = yaml.safe_load(path.read_text(encoding="utf-8"))
+        for job_name, job in (doc.get("jobs") or {}).items():
+            outer = {**(doc.get("env") or {}), **(job.get("env") or {})}
+            for step in job.get("steps") or []:
+                env = {**outer, **(step.get("env") or {})}
+                if "FTL_USERNAME" not in env and "FTL_API_KEY" not in env:
+                    continue
+                steps += 1
+                where = f"{path.name} :: {job_name} :: {step.get('name')}"
+                for name, value in want.items():
+                    if env.get(name) != value:
+                        missing.append(f"{where} :: {name}")
+                if "SUPABASE_ACCESS_TOKEN" not in env:
+                    missing.append(f"{where} :: SUPABASE_ACCESS_TOKEN")
+    assert missing == []
+    assert steps == 10  # nine steps of eight workflows, and the API test
+
+
 def test_FTL_SEED_01_the_ledger_and_the_session_never_enter_the_prod_seed():
     """ADR-120: both tables are CERT's; the export names its tables one by one."""
     source = (ROOT / "python/pipeline/export_seed.py").read_text(encoding="utf-8")
@@ -140,3 +174,84 @@ def test_FTL_WF_02_every_step_that_holds_the_ftl_login_honours_the_switch():
                 if "FTL_USERNAME" in env and env.get("FTL_READS") != "${{ vars.FTL_READS }}":
                     missing.append(f"{path.name} :: {job_name} :: {step.get('name')}")
     assert missing == []
+
+
+# The FTL_API reader (plan ftl-results-api-reader-2026-11-27 rev 8, step 12:
+# Q5 A, the cap of 1200 in the same ledger; Q17 A, the kept Tournament Events List).
+
+
+def test_FTL_STORE_06_an_api_draw_names_the_day_and_the_cap_of_the_api():
+    from python.scrapers.ftl_api import DAILY_REQUESTS, ApiGrant
+    from python.scrapers.ftl_ledger import CertApiLedger
+
+    t = _Transport({"requests": 10, "used_requests": 40, "cap_requests": 1200})
+    grant = CertApiLedger(t, today=lambda: dt.date(2026, 11, 29)).take(10)
+    assert grant == ApiGrant(10, 40, 1200)
+    assert t.sql == [
+        f"SELECT fn_ftl_api_ledger_take('2026-11-29'::date, 10, {DAILY_REQUESTS}) AS j"
+    ]
+
+
+def test_FTL_STORE_07_an_api_give_back_returns_the_days_count():
+    from python.scrapers.ftl_ledger import CertApiLedger
+
+    t = _Transport({"used_requests": 33})
+    assert CertApiLedger(t, today=lambda: dt.date(2026, 11, 29)).give_back(7) == 33
+    assert t.sql == ["SELECT fn_ftl_api_ledger_give_back('2026-11-29'::date, 7) AS j"]
+
+
+def test_FTL_STORE_08_a_kept_list_is_read_with_its_age_and_none_is_none():
+    from python.scrapers.ftl_ledger import CertKeptLists
+
+    tid = "AB" * 16
+    entries = [{"event_id": "1A" * 16, "name": "Vet-50 Men's Epee"}]
+    t = _Transport(entries)
+    assert CertKeptLists(t).get(tid, 900) == entries
+    assert len(t.sql) == 1
+    assert "fn_ftl_events_list_get(p->>'id', (p->>'age')::integer)" in t.sql[0]
+    assert f'"id": "{tid}"' in t.sql[0] and '"age": 900' in t.sql[0]
+    assert CertKeptLists(_Transport(None)).get(tid, 900) is None
+    assert CertKeptLists(_Transport([])).get(tid, 900) == []
+
+
+def test_FTL_STORE_09_a_kept_list_goes_to_cert_as_one_jsonb_literal():
+    from python.scrapers.ftl_ledger import CertKeptLists
+
+    tid = "AB" * 16
+    t = _Transport({"kept": True, "entries": 1})
+    CertKeptLists(t).put(tid, [{"event_id": "1A" * 16, "name": "Vet-50 Men's Epee"}])
+    assert len(t.sql) == 1
+    sql = t.sql[0]
+    assert "fn_ftl_events_list_put(p->>'id', p->'entries')" in sql
+    assert "Vet-50 Men's Epee" in sql and "::jsonb" in sql
+    assert "'Vet-50 Men" not in sql  # the name is inside a dollar-quoted literal
+
+
+def test_FTL_STORE_10_a_failed_kept_store_names_the_kind_only():
+    from python.scrapers.ftl_api import FtlApiError
+    from python.scrapers.ftl_ledger import CertKeptLists
+
+    store = CertKeptLists(_Transport(fail="ERROR"))
+    for act in (
+        lambda: store.get("AB" * 16, 900),
+        lambda: store.put("AB" * 16, [{"name": "Vet-50 Men's Epee"}]),
+    ):
+        with pytest.raises(FtlApiError) as failed:
+            act()
+        assert "SqlError" in str(failed.value)
+        assert "Epee" not in str(failed.value) and "SELECT" not in str(failed.value)
+        assert failed.value.__suppress_context__
+
+
+def test_FTL_STORE_11_without_the_token_the_api_reader_has_no_ledger():
+    from python.scrapers.ftl_api import FtlApiError
+    from python.scrapers.ftl_ledger import cert_api_stores
+
+    with pytest.raises(FtlApiError, match="only with the ledger"):
+        cert_api_stores()
+
+
+def test_FTL_SEED_02_the_kept_list_never_enters_the_prod_seed():
+    """Q11 B: the kept list is CERT's; the export names its tables one by one."""
+    source = (ROOT / "python/pipeline/export_seed.py").read_text(encoding="utf-8")
+    assert "ftl_events_list" not in source

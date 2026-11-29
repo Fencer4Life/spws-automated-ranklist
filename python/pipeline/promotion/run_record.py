@@ -8,6 +8,10 @@ same way. This module adds what only the run knows: the commit that ran, the
 URL it ingested, and a hash of the schedule and of every source listing as
 parsed. Promote recomputes those hashes with the functions below before it
 replays, so a listing the organiser changed after the CERT run is refused.
+
+The two hashes have one form for each reader of one source: FencingTimeLive has
+two readers (python/scrapers/ftl_source.py), and one listing must give one hash
+through each of them. `canonical_name` is the one owner of that form of a name.
 """
 
 from __future__ import annotations
@@ -33,12 +37,63 @@ def _sha256(obj: Any) -> str:
     return hashlib.sha256(text.encode("utf-8")).hexdigest()
 
 
+# The marks that one reader writes in a name and the other does not: "Men's"
+# and "Mens" are one listing (an FIE event of the API test of 28 Nov 2026).
+_APOSTROPHES = str.maketrans("", "", "'\u2019\u2018`\u00b4")
+
+
+def canonical_name(text: object) -> str:
+    """A name as the hashes compare it: the case folded, one space between two
+    words, no apostrophe. A letter with a diacritic stays, so a changed letter
+    is a change. The old reader of FencingTimeLive gives a surname in capital
+    letters and the FTL_API reader gives title case: one source, one name."""
+    return " ".join(str(text or "").translate(_APOSTROPHES).casefold().split())
+
+
+def _hashed_row(result: ParsedResult) -> dict:
+    """One parsed row as the hash holds it: each fact of the row, the name in
+    its canonical form, and no row ID. The row ID is the reader's own (the ID of
+    a page, the ID of the API, or a number of the sequence)."""
+    row = dataclasses.asdict(result)
+    del row["source_row_id"]
+    row["fencer_name"] = canonical_name(result.fencer_name)
+    return row
+
+
+def old_codes_sql(event_code: str, environment: str) -> str:
+    """The SQL of the old codes of an event, the latest first (Q22 A, plan
+    ftl-results-api-reader rev 11, 03.13; I110). A run that gave the event a new
+    code moved each run record of the event to it, and it keeps the code that it
+    opened with (`jsonb_listings.event_weapons`). PROD holds one of these codes
+    until promote or the event mirror gives it the new one. The caller checks
+    both values against its exact-code pattern first."""
+    return (
+        "SELECT coalesce(jsonb_agg(x.old ORDER BY x.id DESC), '[]'::jsonb) AS j FROM ("
+        "SELECT r.id_ingest_run AS id, r.jsonb_listings->'event_weapons'->>'old_code' AS old "
+        "FROM tbl_ingest_run r "
+        f"WHERE r.txt_event_code = '{event_code}' AND r.txt_environment = '{environment}' "
+        "AND r.jsonb_listings ? 'event_weapons') x WHERE x.old IS NOT NULL"
+    )
+
+
 def listing_sha256(name: str, uuid: str, has_de: bool, results: Sequence[ParsedResult]) -> str:
-    """One source listing as parsed: its name and FTL id, whether it has a
-    direct-elimination tableau (the keep-rule reads it), and every parsed row
-    in source order."""
-    rows = [dataclasses.asdict(r) for r in results]
-    return _sha256({"name": name, "uuid": uuid, "has_de": has_de, "results": rows})
+    """One source listing as parsed: its ID, its canonical name, whether it has
+    a direct-elimination tableau (the keep-rule reads it), and every parsed row.
+
+    The form is equal for each reader of one source (plan
+    ftl-results-api-reader-2026-11-27 rev 8, 03.6; issues I62, I88): the rows
+    are in the sequence of place, then name, and a row has no row ID. A place,
+    a letter of a name, a country, the excluded flag, the age mark, a birth
+    year, a new row and a removed row each change it."""
+    rows = sorted(
+        (_hashed_row(r) for r in results),
+        key=lambda row: (
+            row["place"],
+            row["fencer_name"],
+            json.dumps(row, sort_keys=True, default=str),
+        ),
+    )
+    return _sha256({"name": canonical_name(name), "uuid": uuid, "has_de": has_de, "results": rows})
 
 
 def start_list_sha256(starters: Iterable[Any]) -> str:
@@ -48,15 +103,32 @@ def start_list_sha256(starters: Iterable[Any]) -> str:
     return _sha256([[s.name, s.birth_year] for s in starters])
 
 
+def _hashed_entries(entries: Iterable[Mapping], *, state: bool) -> list[dict]:
+    from python.pipeline.promotion.lifecycle import is_not_final
+
+    rows = []
+    for e in entries:
+        row = {"uuid": e.get("uuid"), "name": canonical_name(e.get("name"))}
+        if state:
+            row["not_final"] = is_not_final(e.get("reason"))
+        rows.append(row)
+    return sorted(rows, key=lambda row: (str(row["uuid"]), row["name"]))
+
+
 def schedule_sha256(kept: Iterable[Mapping], skipped: Iterable[Mapping]) -> str:
-    """The event schedule as parsed: the rounds kept and the rounds skipped, with why."""
+    """The Tournament Events List as parsed: the ID and the canonical name of
+    each entry kept and of each entry skipped.
+
+    The form is equal for each reader of one source (plan
+    ftl-results-api-reader-2026-11-27 rev 8, 03.6; issues I62, I70): each group
+    is in the sequence of the ID, and the words of a skip reason are not in it.
+    One state of a skipped entry is: it waits for a final listing, which holds
+    its event open (ADR-119 G44 A). Thus an entry added, removed, renamed or
+    finished changes the hash."""
     return _sha256(
         {
-            "kept": [{"uuid": k.get("uuid"), "name": k.get("name")} for k in kept],
-            "skipped": [
-                {"uuid": s.get("uuid"), "name": s.get("name"), "reason": s.get("reason")}
-                for s in skipped
-            ],
+            "kept": _hashed_entries(kept, state=False),
+            "skipped": _hashed_entries(skipped, state=True),
         }
     )
 
@@ -141,6 +213,11 @@ class ListingLog:
         # S2 A: why an event of an ended season would have stayed open; it is
         # COMPLETED. Not hashed, and compared by nothing.
         self.lifecycle_warnings: list[str] = []
+        # Q22 A (plan ftl-results-api-reader rev 11, 03.13): the change of the
+        # event header that the run made (old code, new code, weapons, added).
+        # The run then holds the new code; promote finds the PROD event by the
+        # old code until PROD has the new one. Not hashed, and compared by nothing.
+        self.event_weapons: dict | None = None
         # Each listing's entry, by the record it was read from, so the commit
         # adds its outcome to the entry the read made (ADR-119 §3, B9).
         self._entries: dict[int, dict] = {}
@@ -249,6 +326,8 @@ class ListingLog:
             out["refusal"] = self.refusal
         if self.lifecycle_warnings:
             out["lifecycle_warnings"] = list(self.lifecycle_warnings)
+        if self.event_weapons:
+            out["event_weapons"] = dict(self.event_weapons)
         return out
 
 

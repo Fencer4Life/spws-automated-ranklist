@@ -32,7 +32,12 @@ from python.tools.scrape_ftl_event_urls import (
 
 def _discover_ftl(html: str) -> list[dict]:
     """Discover tournament URLs from FTL event schedule HTML."""
-    tournaments = parse_event_schedule(html)
+    return _ftl_urls(parse_event_schedule(html))
+
+
+def _ftl_urls(tournaments: list[dict]) -> list[dict]:
+    """The URL of each tournament of the kept listings of a Tournament Events
+    List, with its weapon, gender and category from the name of the listing."""
     results = []
     for t in tournaments:
         parsed = parse_tournament_name(t["name"])
@@ -300,14 +305,13 @@ def discover_tournament_urls(event_url: str) -> list[dict]:
     platform = detect_platform(event_url)
 
     if platform == "ftl":
-        from python.scrapers.ftl_auth import get_authed_ftl_client, normalize_ftl_url
+        # Through the reader of the run (python/scrapers/ftl_source.py; plan
+        # ftl-results-api-reader-2026-11-27 rev 8, step 9, URLS.API.*).
+        from python.scrapers import ftl_source
 
-        # FTL's session cookie is host-only on www; the DB stores apex URLs.
-        # Normalize so the authed cookie is sent (else the fetch 302s to login).
-        with get_authed_ftl_client() as client:
-            resp = client.get(normalize_ftl_url(event_url))
-        resp.raise_for_status()
-        return _discover_ftl(resp.text)
+        with ftl_source.open_reader() as reader:
+            kept, _skipped = reader.tournament_events_list(event_url)
+        return _ftl_urls(kept)
 
     elif platform == "engarde":
         # Extract org and event from URL: /tournament/{org}/{event}

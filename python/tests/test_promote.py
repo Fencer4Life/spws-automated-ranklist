@@ -321,6 +321,108 @@ class TestPromoteCalendar:
         assert summary["deleted_codes"] == [], "the old code must not be deleted"
         assert summary["updated_codes"] == [77], "matched by calendar identity, updated in place"
 
+    @staticmethod
+    def _pzsz_sides(prod_rows: list[dict]):
+        """CERT holds the PZSz event PPS1fs-2026-2027 (PZSz ID 812): its ingest
+        read a listing of a third weapon and gave it the new code (03.11)."""
+
+        def cert_query(sql: str):
+            if "s.bool_active" in sql:
+                return [_active_season_row(3)]
+            return [
+                {
+                    "txt_code": "PPS1fs-2026-2027",
+                    "txt_name": "Puchar Polski Seniorów 1",
+                    "enum_status": "IN_PROGRESS",
+                    "dt_start": "2026-11-21",
+                    "dt_end": "2026-11-22",
+                    "txt_location": "Warszawa",
+                    "txt_country": "POL",
+                    "txt_venue_address": "",
+                    "url_event": None,
+                    "url_invitation": None,
+                    "url_registration": None,
+                    "dt_registration_deadline": None,
+                    "num_entry_fee": None,
+                    "txt_entry_fee_currency": "PLN",
+                    "weapons": ["EPEE", "FOIL", "SABRE"],
+                    "id_evf_event": None,
+                    "id_evf_calendar_event": None,
+                    "txt_evf_slug": "",
+                    "id_pzsz_event": 812,
+                    "organizer_code": "PZSZ",
+                    "prior_code": None,
+                },
+            ]
+
+        prod_sql: list[str] = []
+
+        def prod_query(sql: str):
+            prod_sql.append(sql)
+            if "s.bool_active" in sql:
+                return [_active_season_row(5)]
+            if "FROM tbl_event WHERE id_season" in sql:
+                return prod_rows
+            if "FROM tbl_organizer WHERE txt_code IN" in sql:
+                return [{"txt_code": "PZSZ", "id": 4}]
+            if "FROM tbl_event WHERE txt_code IN" in sql:
+                return []
+            return [{"r": {"created": 0, "updated": 1, "deleted": 0, "delete_skipped": []}}]
+
+        return cert_query, prod_query, prod_sql
+
+    def test_calendar_renamed_pzsz_event_updates_by_its_pzsz_identity(self):
+        """prom.5f (Q22 A, part (b); plan ftl-results-api-reader rev 11, 03.13; I107):
+        a PZSz event that got a new code on CERT is matched on PROD by its PZSz ID
+        (id_pzsz_event), as an EVF event is matched by its EVF calendar ID. Keyed on
+        the code alone, the event mirror created a second event, PPS1fs, beside
+        PPS1f, and it could not delete PPS1f, because PPS1f holds results."""
+        from python.pipeline.promote import promote_calendar
+
+        cert_query, prod_query, prod_sql = self._pzsz_sides(
+            [
+                {
+                    "id_event": 55,
+                    "txt_code": "PPS1f-2026-2027",
+                    "id_evf_calendar_event": None,
+                    "id_pzsz_event": 812,
+                }
+            ]
+        )
+        summary = promote_calendar(cert_query_fn=cert_query, prod_query_fn=prod_query, dry_run=True)
+
+        assert summary["new_codes"] == [], "a renamed PZSz event must not be re-created"
+        assert summary["deleted_codes"] == [], "its old code must not be deleted"
+        assert summary["updated_codes"] == [55], "matched by its PZSz identity, updated in place"
+        (read,) = [s for s in prod_sql if "FROM tbl_event WHERE id_season" in s]
+        assert "id_pzsz_event" in read
+
+    def test_calendar_pzsz_identity_outranks_a_code_another_event_still_holds(self):
+        """prom.5f: the PZSz ID comes before the code, as the EVF calendar ID does
+        (prom.5c). A second PROD row with the CERT code is not the same event."""
+        from python.pipeline.promote import promote_calendar
+
+        cert_query, prod_query, _ = self._pzsz_sides(
+            [
+                {
+                    "id_event": 55,
+                    "txt_code": "PPS1f-2026-2027",
+                    "id_evf_calendar_event": None,
+                    "id_pzsz_event": 812,
+                },
+                {
+                    "id_event": 56,
+                    "txt_code": "PPS1fs-2026-2027",
+                    "id_evf_calendar_event": None,
+                    "id_pzsz_event": 990,
+                },
+            ]
+        )
+        summary = promote_calendar(cert_query_fn=cert_query, prod_query_fn=prod_query, dry_run=True)
+
+        assert summary["updated_codes"] == [55], "the PZSz ID wins over the code"
+        assert summary["new_codes"] == []
+
     def test_calendar_identity_outranks_a_code_another_event_still_holds(self):
         """prom.5c: mid-reflow, a code on PROD belongs to a DIFFERENT event.
 

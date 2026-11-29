@@ -1,0 +1,257 @@
+<meta charset="utf-8">
+<title>Budapest through the API: test report 1</title>
+<style>
+  :root{
+    --bg:#e8ecf3; --surface:#ffffff; --surface-2:#dce2ec;
+    --ink:#0f1319; --muted:#414b59; --faint:#6b7482;
+    --line:#c9d1dc; --line-strong:#b3bdcc;
+    --accent:#12467e; --accent-ink:#0d3763; --accent-soft:#dbe7f5;
+    --danger:#9e2418; --danger-soft:#f7ddd9;
+    --good:#0f5f37; --good-soft:#d8eede;
+    --warn:#7a4d02; --warn-soft:#f4e6c8;
+    --serif:"Iowan Old Style","Charter","Palatino Linotype",Palatino,Georgia,serif;
+    --sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,"Cascadia Code",Consolas,monospace;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --bg:#12151b; --surface:#1b2029; --surface-2:#232935;
+      --ink:#f1f4f8; --muted:#aeb8c6; --faint:#7c8797;
+      --line:#2c333f; --line-strong:#3c4552;
+      --accent:#8cbdec; --accent-ink:#a9d0f5; --accent-soft:#1a2a3c;
+      --danger:#f59a90; --danger-soft:#331d1a;
+      --good:#6cdc98; --good-soft:#15271b;
+      --warn:#e6bd6f; --warn-soft:#282011;
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#12151b; --surface:#1b2029; --surface-2:#232935;
+    --ink:#f1f4f8; --muted:#aeb8c6; --faint:#7c8797;
+    --line:#2c333f; --line-strong:#3c4552;
+    --accent:#8cbdec; --accent-ink:#a9d0f5; --accent-soft:#1a2a3c;
+    --danger:#f59a90; --danger-soft:#331d1a;
+    --good:#6cdc98; --good-soft:#15271b;
+    --warn:#e6bd6f; --warn-soft:#282011;
+  }
+  :root[data-theme="light"]{
+    --bg:#e8ecf3; --surface:#ffffff; --surface-2:#dce2ec;
+    --ink:#0f1319; --muted:#414b59; --faint:#6b7482;
+    --line:#c9d1dc; --line-strong:#b3bdcc;
+    --accent:#12467e; --accent-ink:#0d3763; --accent-soft:#dbe7f5;
+    --danger:#9e2418; --danger-soft:#f7ddd9;
+    --good:#0f5f37; --good-soft:#d8eede;
+    --warn:#7a4d02; --warn-soft:#f4e6c8;
+  }
+
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:20px;line-height:1.62;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:56rem;margin:0 auto;padding:60px 30px 110px}
+  code,.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+  code{background:var(--surface-2);color:var(--ink);padding:.1em .4em;border-radius:5px;font-size:.82em;font-weight:600;border:1px solid var(--line)}
+  a{color:var(--accent)}
+  a:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:2px}
+
+  .eyebrow{font-family:var(--mono);font-size:14px;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);margin:0 0 16px;font-weight:700}
+  h1{font-family:var(--serif);font-weight:700;font-size:clamp(38px,6vw,56px);line-height:1.06;letter-spacing:-.015em;margin:0 0 20px;text-wrap:balance;max-width:19ch;color:var(--ink)}
+  .dek{font-size:23px;line-height:1.5;color:var(--muted);margin:0 0 28px;max-width:56ch}
+  .dek b{color:var(--ink);font-weight:700}
+  .meta{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 8px}
+  .pill{display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);font-size:14px;letter-spacing:.02em;font-weight:600;padding:7px 13px;border-radius:7px;border:1px solid var(--line-strong);background:var(--surface);color:var(--muted)}
+  .pill .dot{width:8px;height:8px;border-radius:50%;background:var(--accent)}
+  .pill.warn .dot{background:var(--warn)}
+  .pill.danger .dot{background:var(--danger)}
+
+  .rule{height:2px;background:var(--line);border:0;margin:48px 0}
+  section{margin-top:52px}
+  .kicker{font-family:var(--mono);font-size:14px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:700;margin:0 0 10px}
+  h2{font-family:var(--serif);font-weight:700;font-size:33px;line-height:1.14;letter-spacing:-.012em;margin:0 0 18px;text-wrap:balance;color:var(--ink)}
+  h3{font-size:20px;font-weight:800;margin:26px 0 10px;letter-spacing:.005em;color:var(--ink)}
+  p{margin:0 0 16px;max-width:64ch}
+  ul,ol{margin:0 0 16px;padding-left:1.4em;max-width:64ch}
+  li{margin:9px 0}
+  li::marker{color:var(--accent)}
+  strong{font-weight:700;color:var(--ink)}
+  em{font-style:italic;color:var(--ink)}
+
+  .note{border:1px solid var(--line);border-left-width:5px;border-radius:10px;background:var(--surface);padding:18px 22px;margin:20px 0;max-width:none}
+  .note>:last-child{margin-bottom:0}
+  .note .lede{font-weight:800;font-size:19px;margin:0 0 8px;display:flex;align-items:center;gap:11px}
+  .note p{max-width:62ch}
+  .note.danger{border-left-color:var(--danger);background:var(--danger-soft)}
+  .note.danger .lede{color:var(--danger)}
+  .note.good{border-left-color:var(--good);background:var(--good-soft)}
+  .note.good .lede{color:var(--good)}
+  .note.warn{border-left-color:var(--warn);background:var(--warn-soft)}
+  .note.warn .lede{color:var(--warn)}
+  .note.accent{border-left-color:var(--accent);background:var(--accent-soft)}
+  .note.accent .lede{color:var(--accent-ink)}
+  .tick{font-family:var(--mono);font-weight:800;font-size:17px}
+
+  .op{margin:22px 0}
+  .op-tag{display:inline-block;font-family:var(--mono);font-size:14px;font-weight:800;letter-spacing:.09em;padding:5px 12px;border-radius:6px;margin-bottom:2px;background:var(--surface-2);border:1px solid var(--line);color:var(--muted)}
+  .op-tag.c{color:var(--good);background:var(--good-soft);border-color:transparent}
+  .op-tag.u{color:var(--accent);background:var(--accent-soft);border-color:transparent}
+  .op-tag.d{color:var(--danger);background:var(--danger-soft);border-color:transparent}
+  .op .set{font-family:var(--mono);font-size:16px;color:var(--faint);margin-left:10px}
+
+  .tablewrap{overflow-x:auto;margin:18px 0;border:1px solid var(--line);border-radius:10px}
+  table{border-collapse:collapse;width:100%;font-size:17px;min-width:560px}
+  th,td{text-align:left;vertical-align:top;padding:13px 16px;border-bottom:1px solid var(--line)}
+  tr:last-child td{border-bottom:0}
+  thead th{background:var(--surface-2);font-family:var(--mono);font-size:13px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:700}
+  tbody tr:hover{background:var(--surface-2)}
+  td code{background:transparent;border:0;padding:0;font-size:.9em;color:var(--muted)}
+  .chip{font-family:var(--mono);font-size:13px;font-weight:800;letter-spacing:.03em;padding:3px 9px;border-radius:6px;white-space:nowrap}
+  .chip.over{color:var(--danger);background:var(--danger-soft)}
+  .chip.fill{color:var(--accent);background:var(--accent-soft)}
+  .chip.never{color:var(--good);background:var(--good-soft)}
+  .chip.warn{color:var(--warn);background:var(--warn-soft)}
+  .chip.plain{color:var(--muted);background:var(--surface-2);border:1px solid var(--line)}
+  .strike{text-decoration:line-through;color:var(--faint)}
+
+  pre.trace{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-left:5px solid var(--warn);border-radius:10px;padding:16px 20px;margin:18px 0;font-family:var(--mono);font-size:15px;line-height:1.7;color:var(--ink)}
+  pre.trace b{color:var(--danger)}
+
+  ol.steps{counter-reset:step;list-style:none;padding-left:0;max-width:64ch}
+  ol.steps>li{position:relative;padding-left:48px;margin:15px 0;min-height:32px}
+  ol.steps>li::before{counter-increment:step;content:counter(step);position:absolute;left:0;top:-2px;width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:16px;font-weight:800;background:var(--accent);color:#fff;border:0}
+  .foot{margin-top:60px;padding-top:24px;border-top:2px solid var(--line);font-size:15px;color:var(--faint);font-family:var(--mono)}
+</style>
+
+<div class="wrap">
+
+  <p class="eyebrow">FencingTimeLive · Final Results API · LOCAL ingest test · report · rev 2 · 28 Nov 2026</p>
+  <h1>Budapest through the API: what the first read shows</h1>
+  <p class="dek">Rev 1 had a wrong term and a wrong reading. You corrected both, and you told me to read. <b>This revision has what the documents say</b>, your three rules of today, and the three changes that I propose. I write no code for them before your word.</p>
+  <div class="meta">
+    <span class="pill warn"><span class="dot"></span>Stopped before the write</span>
+    <span class="pill"><span class="dot"></span>3 requests sent</span>
+    <span class="pill"><span class="dot"></span>LOCAL not changed</span>
+  </div>
+
+  <div class="note danger">
+    <p class="lede">What rev 1 had wrong</p>
+    <ul>
+      <li><b>The term.</b> Rev 1 said <q>SPWS event of EVF</q>. An event has an organizer: SPWS, EVF, FIE or PZSz. Budapest is an EVF event. An SPWS event is a PPW or an MPW.</li>
+      <li><b>The reading.</b> Rev 1 said that an EVF event has pool-only entries, and that your rule D3 fails. That put two different things under one name. The documents have the two things apart (<a href="#rules">section 01</a>).</li>
+      <li><b>The cause.</b> I did not read the RAG for the listings of an EVF event before I wrote the report. I asked you a question, and the documents already had the reply.</li>
+    </ul>
+  </div>
+
+  <hr class="rule">
+
+  <section id="rules">
+    <p class="kicker">01 · What the documents say</p>
+    <h2>Two things, and each has its rule</h2>
+    <p>A listing is one entry of the Tournament Events List.</p>
+    <div class="tablewrap"><table>
+      <thead><tr><th></th><th>SPWS event (PPW, MPW)</th><th>EVF event (PEW, MEW)</th></tr></thead>
+      <tbody>
+        <tr><td><b>What the organizer publishes beside the results</b></td><td>The pool round of a weapon. All participants are in it: men, women, each age category.</td><td>The joint pool round of two or more age categories of one gender. After it, each age category has its own direct elimination, and that is its result.</td></tr>
+        <tr><td><b>Source</b></td><td>ADR-057, ADR-067, ADR-076 rule 1.</td><td>Your words of 3 Nov 2026 from the EVF Circuit Handbook v6.3, in <code>doc/plans/international-combined-brackets-2026-11-02.html</code>, rev 2. ADR-105, amendment of 4 Nov.</td></tr>
+        <tr><td><b>The name of the listing</b></td><td>The words of the organizer.</td><td>It gives the age categories. Test <code>INTL.SCHED.05</code>: a listing that joins age categories is never read as one age category.</td></tr>
+        <tr><td><b>What the old reader does</b></td><td>It skips the listing, because its results page has no direct-elimination round.</td><td>The same check skips the joint pool round. A listing for two age categories that has a direct elimination is refused. That is the case of one older fencer in the younger direct elimination (decision C3 of that plan, open).</td></tr>
+        <tr><td><b>The signal in the API</b></td><td><code>gender</code> = <code>Mixed</code>. Your rule D3. It is in the FTL_API reader, with its test.</td><td>The name. Your words of today are below.</td></tr>
+      </tbody>
+    </table></div>
+    <p>Your words of 28 Nov 2026: <q>Vet-60-70 Poules Women's Epee mens V3 and V4</q>, <q>Vet-40-50 Poules Men's Foil means V1 and V2</q>, <q>Vet-40-70 Poules Women's Foil means V1, V2, V3 and V4</q>.</p>
+  </section>
+
+  <section id="budapest">
+    <p class="kicker">02 · Budapest</p>
+    <h2>The 20 listings, read by these rules</h2>
+    <p>The API gave HTTP 200 and 20 listings, each with <code>finished</code> = true. The dates of <code>Get Tournament by ID</code> equal CERT: 14 to 15 Nov 2026.</p>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Joint pool round</th><th>Age categories</th><th>Size</th><th>The listings of its age categories in the response</th></tr></thead>
+      <tbody>
+        <tr><td><q>Vet-40-50 Poules Men's Foil</q></td><td>V1, V2</td><td>32</td><td><q>Vet-40 Mens Foil</q> (11), <q>Vet-50 Mens Foil</q> (21).</td></tr>
+        <tr><td><q>Vet-60-70 Poules Men's Foil</q></td><td>V3, V4</td><td>29</td><td><q>Vet-60 Men's Foil</q> (19), <q>Vet-70 Men's Foil</q> (10).</td></tr>
+        <tr><td><q>Vet-40-70 Poules Women's Foil</q></td><td>V1, V2, V3, V4</td><td>22</td><td><q>Vet-40 Womens Foil</q> (3), <q>Vet-60 Womens Foil</q> (6), <q>Vet-70 Womens Foil</q> (2). <b>None for V2.</b></td></tr>
+        <tr><td><q>Vet-60-70 Poules Women's Epee</q></td><td>V3, V4</td><td>16</td><td><b>None.</b></td></tr>
+        <tr><td><q>Vet-40-60 Poules Women's Sabre</q></td><td>V1, V2, V3</td><td>17</td><td><q>Vet-40 Womens Saber</q> (5), <q>Vet-50 Womens Saber</q> (9), <q>Vet-60 Womens Saber</q> (3).</td></tr>
+        <tr><td><q>Vet-60-70 Poules Men's Sabre</q></td><td>V3, V4</td><td>21</td><td><q>Vet-60 Mens Saber</q> (12), <q>Vet-70 Mens Saber</q> (9).</td></tr>
+      </tbody>
+    </table></div>
+    <p>Two more sabre listings have one age category and no joint pool round: <q>Vet-40 Men's Sabre</q> (12) and <q>Vet-50 Mens Saber</q> (22). Thus the response has 14 listings of one age category: 7 foil and 7 sabre.</p>
+    <h3>What is absent from the response</h3>
+    <ul>
+      <li><b>Épée.</b> The response has one épée listing, the joint pool round of women, V3 and V4. It has no épée listing of one age category, and no listing of men's épée.</li>
+      <li><b>Women's foil, V2.</b> The joint pool round has 22 fencers, and the three listings have 11.</li>
+    </ul>
+    <p>I sent the request <code>Get Tournaments</code> for 13 to 16 Nov. It gave one record for Budapest, with the ID of your URL. <b>I do not know why the listings are absent.</b> I cannot read the page. You can: open your URL in your browser and look at the épée of 14 Nov.</p>
+  </section>
+
+  <section id="gaps">
+    <p class="kicker">03 · The code against the rules</p>
+    <h2>Three points where the code does not do what you said</h2>
+    <div class="tablewrap"><table>
+      <thead><tr><th>No.</th><th>Your rule</th><th>What the code does today</th></tr></thead>
+      <tbody>
+        <tr><td><b>G1</b></td><td><q>Vet-40-50</q> means V1 and V2.</td><td><code>parse_tournament_name</code> gives V1. It reads <q>Cat 1-3</q>, <q>Cat 3 and 4</q> and <q>kat. 3-4</q> as several age categories. It does not know the form with two ages.</td></tr>
+        <tr><td><b>G2</b></td><td>The joint pool round of an EVF event is not a result.</td><td>The old reader knows it from the results page. The FTL_API reader has no page. Your rule D3 is for an SPWS event, so it says nothing here.</td></tr>
+        <tr><td><b>G3</b></td><td><q>if there are Sabre events, it means we ingest Sabre as well</q>, <q>we do not skip a turnament we ingest everything</q></td><td>The route skips a listing of a weapon that the event does not have. Budapest has EPEE and FOIL in the Event database table, so the route skips the nine sabre listings.</td></tr>
+      </tbody>
+    </table></div>
+    <p>G3 is a signed decision: ADR-119, G52 A, 1 Nov 2026. It says that the weapons of the event decide, and the event has them from the EVF sync. Its cause was Jabłonna 2025: two EVF events, <code>PEW7es-2024-2025</code> and <code>PEW8f-2024-2025</code>, on one FencingTimeLive record. Your rule of today is option B of G52: take what the organizer publishes, and correct the event when it is wrong. I checked CERT: Budapest is the only EVF event of 14 to 15 Nov 2026. Thus the sabre has no second event.</p>
+  </section>
+
+  <section id="decide">
+    <p class="kicker">04 · What I propose</p>
+    <h2>Three changes, each with its tests first</h2>
+    <div class="tablewrap"><table>
+      <thead><tr><th>No.</th><th>Change</th><th>Effect at Budapest</th></tr></thead>
+      <tbody>
+        <tr><td><b>P1</b></td><td>The name parser reads two ages as their age categories. <q>Vet-40-50</q> is V1 and V2. <q>Vet-60-70</q> is V3 and V4. <q>Vet-40-70</q> is V1 to V4. <q>Vet-40-60</q> is V1 to V3. This extends test <code>INTL.SCHED.05</code>. It applies to the two readers.</td><td>Each of the six joint pool rounds has its age categories.</td></tr>
+        <tr><td><b>P2</b></td><td>This is for the FTL_API reader, at an EVF or FIE event. A listing for two or more age categories is the joint pool round in one condition. One of its age categories has its own listing of the same weapon and gender. The route skips the joint pool round with today's reason. A listing for two or more age categories with no such listing stays refused, as today.</td><td>Five joint pool rounds are skipped. <q>Vet-60-70 Poules Women's Epee</q> has no such listing, so the run stops and names it.</td></tr>
+        <tr><td><b>P3</b></td><td>Your rule of today replaces G52 A. An international event is read for each weapon that its source has. If the source has a weapon that the event does not have, the ingest adds the weapon to the event. The report of the ingest says so. Two events on one record keep today's division by weapon, so Jabłonna stays correct. An amendment of ADR-119 records the rule.</td><td>The 7 sabre listings of one age category are read, with the 7 of foil.</td></tr>
+      </tbody>
+    </table></div>
+    <h3>The one point that I cannot decide from the documents</h3>
+    <p>P2 is my proposal, not your rule. The documents tell a joint pool round from a joined direct elimination by the results page. The API has no page. My reason for P2: if V1 has its own listing, the listing for V1 and V2 cannot be the direct elimination of V1.</p>
+    <p>With P1 to P3, the ingest of Budapest on LOCAL stops at <q>Vet-60-70 Poules Women's Epee</q>. That is correct while the épée listings are absent. The code cannot know if this listing is a pool round or a direct elimination of two age categories. Your look at the page decides the next step.</p>
+    <h3>Your word</h3>
+    <p>An example: <q>P1, P2, P3 approved.</q> If P2 is wrong, tell me the rule for the FTL_API reader at an EVF event.</p>
+  </section>
+
+  <section id="built">
+    <p class="kicker">05 · What exists</p>
+    <h2>The code of the signed plan</h2>
+    <ul>
+      <li><b>The FTL_API reader</b> and the reader contract are built, tests first. 19 new tests pass. The full Python test set passes: 3037 passed, 8 skipped. Ruff and BasedPyright report 0 findings.</li>
+      <li><b>Your rule D3</b> for an SPWS event is in the reader. A listing with <code>gender</code> = <code>Mixed</code> is the pool round. The route skips it with no request for its results.</li>
+      <li><b>Git:</b> branch <code>claude/ftl-api-reader-local-ingest-test</code>. Nothing is committed, and I released nothing.</li>
+      <li><b>Requests to the API for Budapest:</b> 3. No request for fencers or results. No write of LOCAL, CERT or PROD. No request to a page of FencingTimeLive.</li>
+    </ul>
+  </section>
+
+  <section id="issues">
+    <p class="kicker">06 · Issues</p>
+    <h2>Six issues</h2>
+    <div class="tablewrap"><table>
+      <thead><tr><th>No.</th><th>Issue</th><th>What I do</th></tr></thead>
+      <tbody>
+        <tr><td><b>I69</b></td><td><code>parse_tournament_name</code> reads <q>Vet-60-70</q> as V3 (G1).</td><td>P1, with a test first.</td></tr>
+        <tr><td><b>I70</b></td><td>The reason of a skipped pool round says <q>no direct elimination round on its results page</q>. With the FTL_API reader, no page is read.</td><td>One text that is true for the two readers, in the same change as P2.</td></tr>
+        <tr><td><b>I71</b></td><td>The test file of the stopped second API test fails, so <code>scripts/preflight.sh</code> fails on this working tree.</td><td>Before a release, I complete that file or you tell me to remove it.</td></tr>
+        <tr><td><b>I72</b></td><td>I put your sentence about EVF into the plan and did not read the documents for it. Then I read the first response wrongly.</td><td>This revision. Before a plan, I read the RAG for each premise of a decision.</td></tr>
+        <tr><td><b>I73</b></td><td>Released pages, tests and the tool of the API test say <q>SPWS event</q> for an event of each organizer.</td><td>I correct the term in the next signed change: an event has its organizer.</td></tr>
+        <tr><td><b>I74</b></td><td>The Event database table has EPEE and FOIL for Budapest, and the source has sabre (G3).</td><td>P3.</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section id="sources">
+    <p class="kicker">07 · Sources</p>
+    <h2>Where each fact comes from</h2>
+    <ul>
+      <li>The three responses of the API, read on this computer on 28 Nov 2026.</li>
+      <li><code>doc/plans/international-combined-brackets-2026-11-02.html</code>, rev 2: your Handbook rule of 3 Nov, and decisions C1 and C3.</li>
+      <li>ADR-057, ADR-067, ADR-076 with its amendment of 4 Nov, ADR-105 with its amendment of 4 Nov, ADR-119 (G52, G68).</li>
+      <li>The handbook page of the ingestion, and <code>python/tests/test_international_intake.py</code> for <code>INTL.SCHED.05</code>.</li>
+      <li>The source files <code>python/tools/scrape_ftl_event_urls.py</code> and <code>python/pipeline/international_sources.py</code>.</li>
+      <li>CERT, read on 28 Nov 2026: the EVF events of the season 2026/27.</li>
+    </ul>
+  </section>
+
+</div>

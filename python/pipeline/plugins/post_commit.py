@@ -68,7 +68,24 @@ class Notify(BasePlugin):
 
     @staticmethod
     def _summary(ctx: Context) -> str:
-        committed = ctx.get("committed") or {}
+        committed = ctx.get("committed")
+        if committed is None:
+            return Notify._event_summary(ctx)
         if committed.get("skipped"):
             return f"event committed: SKIPPED (dropped {committed.get('dropped')})"
         return f"event committed: {committed.get('vcat_groups', [])}"
+
+    @staticmethod
+    def _event_summary(ctx: Context) -> str:
+        """I115 (plan ftl-results-api-reader rev 14, Q24 A): the post-commit flow of
+        an event has no `committed`. Its bracket reports hold the COMMIT fragment of
+        each bracket, so the message counts the committed tournaments of the run."""
+        event = ctx.get("event") or {}
+        n = sum(
+            len(fragment.payload.get("tournaments") or [])
+            for report in ctx.get("_bracket_reports") or []
+            for fragment in report
+            if fragment.section == "COMMIT" and not fragment.payload.get("skipped")
+        )
+        noun = "tournament" if n == 1 else "tournaments"
+        return f"{event.get('txt_code') or 'the event'}: {n} {noun} committed"

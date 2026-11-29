@@ -25,6 +25,12 @@ IN_PROGRESS on CERT, on PROD and in the daily close.
   ENGINE.02 an engine without a signal cannot be read without the rule;
   ENGINE.03 the handbook's engine table lists exactly the engines the code has.
 
+  FINAL.WPN.01-07  a weapon of the event absent from the source acts as a
+            listing that is not final (plan ftl-results-api-reader rev 8,
+            03.7, Q13 A, issue I76);
+  FINAL.WPN.08-11  the daily close sends an error for it each morning, and on
+            the morning it completes the event (rev 9, 03.12, Q13, Q20 A).
+
 FINAL.05 (the sightings store) is pgTAP 119.
 """
 
@@ -464,7 +470,13 @@ def test_FINAL_04d_the_live_ingest_records_sightings_on_its_own_database():
 
 
 def test_FINAL_06_ftls_not_final_reason_and_schedule_hash_are_unchanged():
-    """Recorded runs hash their schedules with FTL's reason; it must not move."""
+    """Recorded runs hash their schedules; the form must not move with no plan.
+
+    The form moved one time, on purpose: plan ftl-results-api-reader-2026-11-27
+    rev 8, 03.6 (signed 28 Nov 2026) gave the hash one form for the two readers
+    of FencingTimeLive (HASH.*, python/tests/test_run_hashes.py). A CERT run
+    from before that release holds the earlier value, so an event that was open
+    then needed one more ingest."""
     from python.pipeline.promotion import lifecycle
     from python.pipeline.promotion.run_record import schedule_sha256
 
@@ -473,12 +485,14 @@ def test_FINAL_06_ftls_not_final_reason_and_schedule_hash_are_unchanged():
     assert not lifecycle.is_not_final("team event")
     kept = [{"uuid": "A1", "name": "Men's Epee V1", "finished": True}]
     skipped = [{"uuid": "A3", "name": "Men's Epee V3", "reason": lifecycle.NOT_FINAL}]
-    # Computed with the code of main 82b6ba78, before this release.
+    # The form of HASH.* (rev 8, 03.6). Before it, with the code of main
+    # 82b6ba78, the value was 175c7e56582b…9e762ae.
     assert schedule_sha256(kept, skipped) == (
-        "175c7e56582b0ba57ac45c583834cc2901381e62c600be7e1437a0bec9e762ae"
+        "f20dbdec6ca844ad6a80f47132f8d41d08a2809bda0ea9da4a0f1acf1a5f9d42"
     )
 
 
+@pytest.mark.old_reader
 def test_FINAL_07_several_sources_rehash_in_the_daily_close_as_the_run_hashed_them():
     """Two FTL schedules, each with a listing not yet final: the run records
     each source's skips then its not-final listings; the close's re-read must
@@ -654,3 +668,233 @@ def test_SYNC_SEED_01_the_results_sync_pauses_never_enter_the_prod_seed():
         dump = export_seed.export_monolithic("ref", "token")
     assert "tbl_season" in dump
     assert "results_sync" not in dump
+
+
+# --------------------------------------------------------------------------
+# FINAL.WPN.01-11 — a weapon of the event absent from the source (plan
+# ftl-results-api-reader rev 8, 03.7, Q13 A, issue I76; rev 9, 03.12)
+# --------------------------------------------------------------------------
+#
+# The FTL_API reader cannot see a listing that is not final: on 28 Nov 2026 the
+# nine brackets of épée of an EVF event were absent from its Tournament Events
+# List. The weapons of the event in the Event database table are the
+# expectation: a weapon of which the run read no listing acts as a listing that
+# is not final. A listing read with no fencer of ours shows that the source has
+# the weapon; a listing whose name was not understood does not. The user, 29 Nov
+# 2026: "this is an error state for us ... I want a telegram message on this
+# error". The daily close sends it each morning it looks at the event (rev 9,
+# 03.12), and the status rule stays (Q20 A).
+
+EPEE_ABSENT = "the weapon EPEE (absent from the source)"
+WPN_CODE = "PEW3ef-2026-2027"
+ABSENT_HEAD = (
+    f"{WPN_CODE}: the source gives no listing of EPEE, a weapon of the event. "
+    "A person at the event possibly did not mark its tournaments finished."
+)
+
+
+def _weapon_kept(*read):
+    return [
+        {
+            "uuid": f"{i:02d}" * 16,
+            "name": f"Vet-50 Mens {w.title()}",
+            "finished": True,
+            "day": END.isoformat(),
+        }
+        for i, w in enumerate(read)
+    ]
+
+
+def _weapon_run(*read, status="committed"):
+    from python.pipeline.promotion.run_record import ListingLog
+
+    kept = _weapon_kept(*read)
+    log = ListingLog()
+    log.add_schedule(kept, [])
+    log.rounds.extend(
+        {"name": k["name"], "uuid": k["uuid"], "weapon": w, "status": status}
+        for k, w in zip(kept, read, strict=True)
+    )
+    return log.listings()
+
+
+def test_FINAL_WPN_01_a_weapon_with_no_listing_read_holds_the_event_through_the_day_after_its_end():
+    from python.pipeline.promotion import lifecycle
+
+    v = lifecycle.event_status(
+        _weapon_run("FOIL", "SABRE"),
+        dt_end=END,
+        today=END + dt.timedelta(days=1),
+        weapons={"EPEE", "FOIL", "SABRE"},
+    )
+    assert v.status == lifecycle.IN_PROGRESS
+    assert f"not final yet: {EPEE_ABSENT}" in v.reasons
+
+
+def test_FINAL_WPN_02_from_the_second_day_the_event_completes_and_names_the_weapon():
+    from python.pipeline.promotion import lifecycle
+
+    v = lifecycle.event_status(
+        _weapon_run("FOIL", "SABRE"),
+        dt_end=END,
+        today=END + dt.timedelta(days=2),
+        weapons={"EPEE", "FOIL", "SABRE"},
+    )
+    assert v.status == lifecycle.COMPLETED
+    assert v.left_out == [EPEE_ABSENT]
+    assert v.reasons == []
+
+
+def test_FINAL_WPN_03_a_listing_read_with_no_fencer_of_ours_shows_the_weapon():
+    from python.pipeline.promotion import lifecycle
+
+    for status in ("committed", "skipped", "dropped"):
+        listings = _weapon_run("EPEE", status=status)
+        assert lifecycle.absent_weapons(listings, {"EPEE"}) == [], status
+    unread = _weapon_run("EPEE", status="unparseable")
+    assert lifecycle.absent_weapons(unread, {"epee"}) == ["EPEE"]
+    assert lifecycle.absent_names(unread, {"epee"}) == [EPEE_ABSENT]
+
+
+def test_FINAL_WPN_04_with_no_weapons_of_the_event_nothing_changes():
+    from python.pipeline.promotion import lifecycle
+
+    for weapons in (None, set(), []):
+        v = lifecycle.event_status(
+            _weapon_run("FOIL"), dt_end=END, today=END + dt.timedelta(days=1), weapons=weapons
+        )
+        assert (v.status, v.reasons, v.left_out) == (lifecycle.COMPLETED, [], [])
+
+
+def test_FINAL_WPN_05_the_rule_of_a_run_reads_the_weapons_of_the_event():
+    """arr_weapons, else the letters of a PEW code (ADR-046)."""
+    from python.pipeline.promotion import lifecycle
+
+    listings = _weapon_run("FOIL", "SABRE")
+    day_after = END + dt.timedelta(days=1)
+    for stored in (["EPEE", "FOIL", "SABRE"], None):
+        event = {"txt_code": WPN_CODE, "dt_end": END.isoformat(), "arr_weapons": stored}
+        v = lifecycle.run_verdict(object(), event, listings, day_after)
+        assert v is not None and v.status == lifecycle.IN_PROGRESS, stored
+        assert f"not final yet: {EPEE_ABSENT}" in v.reasons, stored
+
+
+def _weapon_close(today, *, read=("FOIL", "SABRE"), write=True, fingerprint="f" * 64):
+    """The daily close of WPN_CODE, whose run read the listings of `read`. A
+    `fingerprint` other than the run's keeps the event open for that reason."""
+    from python.pipeline.promotion import close
+
+    kept = _weapon_kept(*read)
+    run = {
+        "url_event": "https://www.fencingtimelive.com/tournaments/eventSchedule/" + "AB" * 16,
+        "listings": _weapon_run(*read),
+        "result_fingerprint": "f" * 64,
+    }
+    env = MagicMock()
+    env.name = "cert"
+    env.event.return_value = {
+        "status": "IN_PROGRESS",
+        "dt_end": END.isoformat(),
+        "arr_weapons": ["EPEE", "FOIL", "SABRE"],
+    }
+    env.result_fingerprint.return_value = fingerprint
+    env.latest_finished_run.return_value = run
+    env.events_to_close.return_value = [WPN_CODE]
+    notifier = MagicMock()
+    (outcome,) = close.close_events(
+        env,
+        env,
+        read_schedule=lambda _url: ([dict(k) for k in kept], []),
+        notifier=notifier,
+        today=today,
+        write=write,
+    )
+    return outcome, notifier
+
+
+def test_FINAL_WPN_06_the_daily_close_holds_then_completes_and_names_the_weapon():
+    held, _ = _weapon_close(END + dt.timedelta(days=1))
+    assert not held.closed
+    assert f"not final yet: {EPEE_ABSENT}" in held.reasons
+    assert not any("schedule changed" in r for r in held.reasons), held.reasons
+
+    done, notifier = _weapon_close(END + dt.timedelta(days=2))
+    assert done.closed, done.reasons
+    (message,) = notifier.success.call_args.args
+    assert "COMPLETED" in message and f"completed without {EPEE_ABSENT}" in message
+
+
+def test_FINAL_WPN_07_the_cycle_line_names_the_weapon_absent_from_the_source():
+    from python.pipeline.promotion import results_sync as rs
+
+    run = {"listings": _weapon_run("FOIL")}
+    assert rs._not_final_part(run, frozenset({"EPEE", "FOIL"})) == (
+        f"1 listing not final: {EPEE_ABSENT}"
+    )
+    assert rs._not_final_part(run) is None
+
+
+def test_FINAL_WPN_08_the_error_names_the_weapon_then_the_date():
+    """Rev 9, 03.12: then the date, through which day the event waits, or that
+    the event is COMPLETED without the weapon."""
+    from python.pipeline.promotion import lifecycle
+
+    day_after = END + dt.timedelta(days=1)
+    second_day = END + dt.timedelta(days=2)
+
+    def error(weapons, today, completed):
+        return lifecycle.weapon_absent_error(
+            WPN_CODE, weapons, dt_end=END, today=today, completed=completed
+        )
+
+    assert error(["EPEE"], day_after, False) == (
+        f"{ABSENT_HEAD}\nThe event waits for it through {day_after.isoformat()}."
+    )
+    assert error(["EPEE"], second_day, True) == (
+        f"{ABSENT_HEAD}\nThe event is COMPLETED without the weapon."
+    )
+    assert error(["EPEE"], second_day, False) == (
+        f"{ABSENT_HEAD}\nThe event does not wait for it after {day_after.isoformat()}."
+    )
+    two = error(["EPEE", "SABRE"], second_day, True)
+    assert two.count("the source gives no listing of") == 2
+    assert "no listing of SABRE, a weapon of the event" in two
+    assert two.endswith("The event is COMPLETED without these weapons.")
+    assert lifecycle.absent_weapons(_weapon_run("FOIL"), {"epee", "FOIL", "sabre"}) == [
+        "EPEE",
+        "SABRE",
+    ]
+
+
+def test_FINAL_WPN_09_the_close_sends_the_error_on_the_morning_it_holds_the_event():
+    held, notifier = _weapon_close(END + dt.timedelta(days=1))
+    assert not held.closed
+    notifier.warning.assert_called_once()
+    (error,) = notifier.error.call_args.args
+    day_after = (END + dt.timedelta(days=1)).isoformat()
+    assert error == f"{ABSENT_HEAD}\nThe event waits for it through {day_after}."
+
+
+def test_FINAL_WPN_10_and_on_each_later_morning_and_the_one_it_completes_the_event():
+    done, notifier = _weapon_close(END + dt.timedelta(days=2))
+    assert done.closed, done.reasons
+    notifier.success.assert_called_once()
+    (error,) = notifier.error.call_args.args
+    assert error == f"{ABSENT_HEAD}\nThe event is COMPLETED without the weapon."
+
+    # Another reason keeps the event open after the hold: the error still comes.
+    stays, notifier = _weapon_close(END + dt.timedelta(days=3), fingerprint="e" * 64)
+    assert not stays.closed and not any(EPEE_ABSENT in r for r in stays.reasons)
+    (error,) = notifier.error.call_args.args
+    day_after = (END + dt.timedelta(days=1)).isoformat()
+    assert error == f"{ABSENT_HEAD}\nThe event does not wait for it after {day_after}."
+
+
+def test_FINAL_WPN_11_no_error_when_each_weapon_was_read_and_none_on_a_dry_run():
+    done, notifier = _weapon_close(END + dt.timedelta(days=2), read=("EPEE", "FOIL", "SABRE"))
+    assert done.closed, done.reasons
+    notifier.error.assert_not_called()
+
+    _, quiet = _weapon_close(END + dt.timedelta(days=1), write=False)
+    quiet.error.assert_not_called()
+    quiet.warning.assert_not_called()

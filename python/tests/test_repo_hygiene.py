@@ -26,3 +26,25 @@ def test_REPO_01_no_dependency_folder_is_tracked():
         if "node_modules" in Path(path).parts or Path(path).parts[:1] == (".venv",)
     ]
     assert offenders == [], f"{len(offenders)} tracked, e.g. {offenders[:3]}"
+
+
+def _ignored(path: str) -> bool:
+    return (
+        subprocess.run(
+            ["git", "check-ignore", "-q", "--no-index", path], cwd=ROOT, check=False
+        ).returncode
+        == 0
+    )
+
+
+def test_REPO_02_git_ignores_the_reports_of_an_event_in_staging():
+    """REPO.02 (plan ftl-results-api-reader rev 14, Q24 A, I117): a LOCAL ingest writes the
+    report of an event and its diff, which names fencers (ADR-119 G19 B), to the top of
+    doc/staging/. Git ignores both. The files that Git holds there stay tracked."""
+    assert _ignored("doc/staging/PPW1-2026-2027.20261129-131543Z.md")
+    assert _ignored("doc/staging/PPW1-2026-2027.20261129-131543Z.diff.md")
+
+
+def test_REPO_03_the_reconcile_reports_stay_in_git():
+    """REPO.03: the event mirror commits its reports to doc/staging/reconcile/."""
+    assert not _ignored("doc/staging/reconcile/2026-2027.20261129-120000Z.md")

@@ -154,6 +154,7 @@ def _read():
         return src.read_brackets({"txt_code": "PEW9e-2026-2027"}, [SCHEDULE]), client
 
 
+@pytest.mark.old_reader
 def test_INTL_SCHED_06_a_final_listing_without_a_de_round_is_a_pool_round():
     """Its page is read before its data; it is skipped with the reason, its
     data is never fetched, and the skip never holds the event open."""
@@ -169,6 +170,7 @@ def test_INTL_SCHED_06_a_final_listing_without_a_de_round_is_a_pool_round():
     assert "https://www.fencingtimelive.com/events/results/data/P1" not in client.got
 
 
+@pytest.mark.old_reader
 def test_INTL_SCHED_07_the_page_is_read_for_final_listings_only():
     """A listing the schedule shows unfinished stays "not final" without a
     request: its DE may simply not have started."""

@@ -11,14 +11,14 @@ and no base URL. A text that differs is printed as its form: each letter becomes
 "a" or "A", and each digit becomes "9". An unexpected error prints its type and
 its frames, never its message, because a message can name a fencer.
 
-Four roles, one SPWS event each (the workflow ftl-api-check.yml gives them):
+Four roles, one event each (the workflow ftl-api-check.yml gives them):
 
 * ``--full``: the Tournament Events List, Get Tournament by ID, the fencers and
   the results of three entries (one age category, the most age categories, the
   pool-only entry that the old reader skipped), and one second request for results.
 * ``--one``: the Tournament Events List and the first listing (an organiser's reach).
 * ``--shared``: the Tournament Events List and the first listing with a shared place.
-* ``--list``: the Tournament Events List only (the oldest SPWS event, the date range).
+* ``--list``: the Tournament Events List only (the oldest event, the date range).
 
 Usage:
     python -m python.tools.ftl_api_check --full PPW1-2026-2027 --one PPS1f-2026-2027 \\
@@ -46,11 +46,13 @@ import httpx
 from python.pipeline.promotion.refresh import CERT_REF, ManagementTransport
 from python.pipeline.promotion.run_record import listing_sha256, schedule_sha256
 from python.scrapers.ftl import extract_ftl_uuid, parse_json
+from python.scrapers.ftl_api import PACE_SECONDS as PACE_SECONDS  # the one client's pace (I68)
+from python.scrapers.ftl_api import ApiClient as _ApiClient
+from python.scrapers.ftl_api import ApiLedger, FtlApiError, KeptLists, Reply, Stop
+from python.scrapers.ftl_api import items as _items
 from python.supabase_token import supabase_access_token
 
 MAX_REQUESTS = 20
-PACE_SECONDS = 1.0
-TIMEOUT_SECONDS = 30.0
 USER_AGENT = (
     "SPWS-ranklist/1.0 (Polish Veterans Fencing Association ranking; Final Results API test)"
 )
@@ -79,10 +81,6 @@ ROLE_TARGETS: dict[str, tuple[str, ...]] = {
     "shared": ("shared_place",),
     "list": (),
 }
-
-
-class Stop(Exception):
-    """The API test stops. No more request goes out."""
 
 
 # ----------------------------------------------------------------- the forms
@@ -134,29 +132,12 @@ def _counts(counter: Counter[str]) -> str:
 # ----------------------------------------------------------------- the API
 
 
-@dataclass
-class Reply:
-    """One response of the API: its status, its JSON body and its headers."""
-
-    kind: str
-    status: int
-    body: Any = None
-    headers: dict[str, str] = field(default_factory=dict)
-    error: str | None = None
-
-    @property
-    def ok(self) -> bool:
-        return self.status == 200
-
-    def status_text(self) -> str:
-        return f"HTTP {self.status}" if self.status else f"no response ({self.error})"
-
-
-class ApiClient:
-    """GET requests to the Final Results API: at most `limit`, one second apart.
-
-    The key goes in the header X-Api-Key (their document, page 1). A refusal of the
-    first request stops the test, because then the key is wrong."""
+class ApiClient(_ApiClient):
+    """The client of the API test: the client of the FTL_API reader
+    (python/scrapers/ftl_api.py), with the limit and the name of the test. A run
+    draws from the day's count of the FTL_API reader, and a Tournament Events List
+    of the last 15 minutes is not sent again (plan ftl-results-api-reader rev 8,
+    step 12, issue I98)."""
 
     def __init__(
         self,
@@ -166,52 +147,19 @@ class ApiClient:
         transport: httpx.BaseTransport | None = None,
         sleep: Callable[[float], object] = time.sleep,
         limit: int = MAX_REQUESTS,
+        ledger: ApiLedger | None = None,
+        kept: KeptLists | None = None,
     ):
-        self._client = httpx.Client(
-            base_url=base,
-            headers={"X-Api-Key": key, "User-Agent": USER_AGENT, "Accept": "application/json"},
-            timeout=TIMEOUT_SECONDS,
+        super().__init__(
+            base,
+            key,
             transport=transport,
-            follow_redirects=False,
+            sleep=sleep,
+            limit=limit,
+            user_agent=USER_AGENT,
+            ledger=ledger,
+            kept=kept,
         )
-        self._sleep = sleep
-        self.limit = limit
-        self.sent = 0
-
-    def get(self, kind: str, path: str) -> Reply:
-        if self.sent >= self.limit:
-            raise Stop(f"the limit of {self.limit} requests: nothing more was sent")
-        if self.sent:
-            self._sleep(PACE_SECONDS)
-        self.sent += 1
-        try:
-            resp = self._client.get(path)
-        except httpx.HTTPError as e:
-            return Reply(kind, 0, error=type(e).__name__)
-        if self.sent == 1 and resp.status_code in (401, 403):
-            raise Stop(
-                f"the first request was refused (HTTP {resp.status_code}): check the value "
-                "of FTL_API_KEY. 1 request went out"
-            )
-        try:
-            body = resp.json()
-        except ValueError:
-            body = None
-        return Reply(kind, resp.status_code, body, dict(resp.headers))
-
-    def close(self) -> None:
-        self._client.close()
-
-
-def _items(body: Any) -> list[dict[str, Any]]:
-    """The entries of a response: the list itself, or the first list in an object."""
-    if isinstance(body, list):
-        return [x for x in body if isinstance(x, dict)]
-    if isinstance(body, dict):
-        for value in body.values():
-            if isinstance(value, list) and value and all(isinstance(x, dict) for x in value):
-                return value
-    return []
 
 
 def _shape(body: Any) -> str:
@@ -249,7 +197,7 @@ def _checked(code: str) -> str:
 
 
 class CertReader:
-    """The two reads of CERT: the entry of the SPWS event and its last stored run."""
+    """The two reads of CERT: the entry of the event and its last stored run."""
 
     def __init__(self, transport: Transport):
         if not transport.read_only:
@@ -408,7 +356,7 @@ def run(roles: Roles, cert: Cert, client: ApiClient | None, report: Report) -> R
             or "none"
         ),
     )
-    report.finding("A16", "-", "not tested", "a past SPWS event has no unfinished SPWS tournament")
+    report.finding("A16", "-", "not tested", "a past event has no unfinished tournament")
     verdicts = Counter(f.verdict for f in report.findings)
     report.line(f"{client.sent} requests sent; the limit is {client.limit}.")
     report.line(f"Verdicts: {_counts(verdicts)}")
@@ -418,14 +366,14 @@ def run(roles: Roles, cert: Cert, client: ApiClient | None, report: Report) -> R
 def _check_event(
     role: str, code: str, cert: Cert, client: ApiClient | None, report: Report, state: _State
 ) -> int:
-    """One SPWS event of one role. Gives the count of requests (planned or sent)."""
+    """One event of one role. Gives the count of requests (planned or sent)."""
     event = cert.event(code)
     if event is None:
-        report.finding("A1", code, "skipped", "no such SPWS event on CERT")
+        report.finding("A1", code, "skipped", "no such event on CERT")
         return 0
     tid = extract_ftl_uuid(str(event.get("url_event") or ""))
     if tid is None:
-        report.finding("A1", code, "skipped", "the SPWS event has no FencingTimeLive URL")
+        report.finding("A1", code, "skipped", "the event has no FencingTimeLive URL")
         return 0
     listings = cert.stored_run(code) if role != "list" else None
     targets: list[tuple[str, dict[str, Any]]] = []
@@ -617,7 +565,7 @@ def _check_list(
 
 
 def _check_tournament(code: str, event: Mapping[str, Any], reply: Reply, report: Report) -> None:
-    """A17: Get Tournament by ID against the entry of the SPWS event on CERT."""
+    """A17: Get Tournament by ID against the entry of the event on CERT."""
     if not reply.ok or not isinstance(reply.body, dict):
         report.finding("A17", code, "no", f"Get Tournament by ID: {reply.status_text()}")
         return
@@ -787,10 +735,10 @@ def _check_listing(
 
 def _parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawTextHelpFormatter)
-    p.add_argument("--full", required=True, help="the SPWS event of SPWS with a stored run")
-    p.add_argument("--one", required=True, help="one SPWS event of PZSz with a stored run")
-    p.add_argument("--shared", required=True, help="an SPWS event with a shared place")
-    p.add_argument("--list", required=True, help="the oldest SPWS event with an FTL URL")
+    p.add_argument("--full", required=True, help="an SPWS event with a stored run")
+    p.add_argument("--one", required=True, help="one PZSz event with a stored run")
+    p.add_argument("--shared", required=True, help="an event with a shared place")
+    p.add_argument("--list", required=True, help="the oldest event with an FTL URL")
     p.add_argument("--dry-run", action="store_true", help="read CERT; send nothing")
     return p
 
@@ -803,6 +751,7 @@ def main(
     transport: httpx.BaseTransport | None = None,
     sleep: Callable[[float], object] | None = None,
     out: Callable[[str], object] = print,
+    stores: tuple[ApiLedger, KeptLists] | None = None,
 ) -> int:
     args = _parser().parse_args(argv)
     env = os.environ if env is None else env
@@ -822,13 +771,28 @@ def main(
     try:
         reader = cert if cert is not None else cert_reader()
         if not args.dry_run:
-            client = ApiClient(base, key, transport=transport, sleep=sleep or time.sleep)
+            if stores is None:
+                from python.scrapers.ftl_ledger import cert_api_stores
+
+                stores = cert_api_stores()
+            ledger, kept = stores
+            client = ApiClient(
+                base,
+                key,
+                transport=transport,
+                sleep=sleep or time.sleep,
+                ledger=ledger,
+                kept=kept,
+            )
         report.line(
             f"API test of the Final Results API: {roles.full}, {roles.one}, {roles.shared}, "
             f"{roles.list_only}; at most {MAX_REQUESTS} requests"
         )
         run(roles, reader, client, report)
     except Stop as e:
+        report.line(f"Stopped: {e}")
+        return 1
+    except FtlApiError as e:  # its message names a request and a status only
         report.line(f"Stopped: {e}")
         return 1
     except Exception as e:  # noqa: BLE001 - the public log gets the frames only

@@ -13,19 +13,19 @@ on:
   workflow_dispatch:
     inputs:
       full:
-        description: 'SPWS event of SPWS with a stored CERT run (the full check, 9 requests)'
+        description: 'An SPWS event with a stored CERT run (the full check, 9 requests)'
         required: true
         default: 'PPW1-2026-2027'
       one:
-        description: 'SPWS event of PZSz with a stored CERT run (one listing, 3 requests)'
+        description: 'A PZSz event with a stored CERT run (one listing, 3 requests)'
         required: true
         default: 'PPS1f-2026-2027'
       shared:
-        description: 'SPWS event with a shared place in its stored CERT run (3 requests)'
+        description: 'An event with a shared place in its stored CERT run (3 requests)'
         required: true
         default: 'MSW-2026-2027'
       list:
-        description: 'The oldest SPWS event with a FencingTimeLive URL (the list only, 1 request)'
+        description: 'The oldest event with a FencingTimeLive URL (the list only, 1 request)'
         required: true
         default: 'PEW1e-2023-2024'
 

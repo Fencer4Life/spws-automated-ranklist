@@ -4,17 +4,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="doc-source" content="requirements-traceability-matrix.md">
-<meta name="doc-source-sha256" content="488c9372d4dc9a0f5799053c04f07e45963cad701352263fa3082ba312f6a677">
+<meta name="doc-source-sha256" content="eb3a512c930fed9e9891ee074b1bd6a9b8b54b7c041d9015485dbab8f3474cf3">
 <title>Requirements Traceability Matrix (RTM) · SPWS</title>
 <link rel="stylesheet" href="adr/assets/adr.css">
 </head>
 <body><div class="page">
 <header class="mast">
   <div><p class="eyebrow">SPWS · Project Documentation</p><h1>Requirements Traceability Matrix (RTM)</h1><p class="dek">Project documentation for the SPWS Automated Ranklist System — generated from the retained Markdown source.</p></div>
-  <aside class="facts" aria-label="Document metadata"><dl><div><dt>Source</dt><dd><code>requirements-traceability-matrix.md</code></dd></div><div><dt>Length</dt><dd>1399 lines</dd></div><div><dt>Kind</dt><dd>Project documentation</dd></div></dl></aside>
+  <aside class="facts" aria-label="Document metadata"><dl><div><dt>Source</dt><dd><code>requirements-traceability-matrix.md</code></dd></div><div><dt>Length</dt><dd>1443 lines</dd></div><div><dt>Kind</dt><dd>Project documentation</dd></div></dl></aside>
 </header>
 <div class="layout">
-  <nav class="toc" aria-label="Contents"><p class="kicker">On this page</p><ol><li class="depth-2"><a href="#functional-requirements">Functional Requirements</a></li><li class="depth-2"><a href="#non-functional-requirements">Non-Functional Requirements</a></li><li class="depth-2"><a href="#coverage-summary">Coverage Summary</a></li><li class="depth-2"><a href="#rebuild-infrastructure-phase-2b-adr-050-adr-055">Rebuild Infrastructure (Phase 2b — ADR-050 / ADR-055)</a></li><li class="depth-2"><a href="#versioned-season-scoring-and-pzsz-ranking-ss26">Versioned season scoring and PZSz ranking (SS26.*)</a></li><li class="depth-3"><a href="#migration-preflight-over-existing-constants-and-data">Migration preflight over existing constants and data</a></li><li class="depth-2"><a href="#2026-2027-scoring-engine-se27">2026/2027 scoring engine (SE27.*)</a></li><li class="depth-2"><a href="#admin-ranking-buckets-and-the-season-edit-card-adm27">Admin ranking buckets and the season edit card (ADM27.*)</a></li><li class="depth-2"><a href="#international-field-size-and-recompute-provenance-intl-recomp-prov">International field size and recompute provenance (INTL.*, RECOMP.PROV.*)</a></li><li class="depth-2"><a href="#international-admission-and-nationality-per-season-adm-id-nat">International admission and nationality per season (ADM.ID.*, NAT.*)</a></li><li class="depth-2"><a href="#wordpress-site-navigation-and-the-environment-split-wp-ce-demo">WordPress site navigation and the environment split (WP.*, CE.DEMO.*)</a></li><li class="depth-2"><a href="#calendar-drum-step-buttons-and-translation-completeness-cm-cb-tr-title">Calendar drum, step buttons and translation completeness (CM.*, CB.*, TR.*, TITLE.*)</a></li><li class="depth-2"><a href="#active-season-computed-on-read-as">Active season computed on read (AS.*)</a></li><li class="depth-2"><a href="#pzsz-results-by-surname-first-name-and-birth-year-pzsz-adm-pzsz-sl-pzsz-route-pzsz-js-pzsz-cal-pzsz-date-pzsz-cap-pzsz-store-pzsz-let-pzsz-prov-pzsz-mirror">PZSz results by surname, first name and birth year (PZSZ.ADM.*, PZSZ.SL.*, PZSZ.ROUTE.*, PZSZ.JS.*, PZSZ.CAL.*, PZSZ.DATE.*, PZSZ.CAP.*, PZSZ.STORE.*, PZSZ.LET.*, PZSZ.PROV.*, PZSZ.MIRROR.*)</a></li><li class="depth-2"><a href="#ingest-and-promote-for-every-organizer-route">Ingest and promote for every organizer (ROUTE.*)</a></li><li class="depth-2"><a href="#ranklist-points-display-rt-round">Ranklist points display (RT.ROUND.*)</a></li><li class="depth-2"><a href="#equal-totals-share-a-place-rank-tie">Equal totals share a place (RANK.TIE.*)</a></li><li class="depth-2"><a href="#github-actions-workflows-and-the-repository-wf-repo-fetool">GitHub Actions workflows and the repository (WF*, REPO.*, FETOOL.*)</a></li><li class="depth-2"><a href="#results-links-set-in-admin-only-calurl">Results links set in Admin only (CALURL.*)</a></li><li class="depth-2"><a href="#first-names-in-capitals-and-local-s-start-lists-namecase-localsl">First names in capitals and LOCAL&#x27;s start lists (NAMECASE.*, LOCALSL.*)</a></li><li class="depth-2"><a href="#event-details-from-cert-to-prod-one-contract-for-every-calendar-scraper-calsync">Event details from CERT to PROD, one contract for every calendar scraper (CALSYNC.*)</a></li><li class="depth-2"><a href="#branch-merge-and-release-names-naming">Branch, merge and release names (NAMING.*)</a></li><li class="depth-2"><a href="#release-notes-on-every-release-run-relnotes">Release notes on every Release run (RELNOTES.*)</a></li><li class="depth-2"><a href="#ci-test-summaries-cisum">CI test summaries (CISUM.*)</a></li><li class="depth-2"><a href="#final-brackets-the-organizer-registry-and-run-names-final-engine-route-org-runname">Final brackets, the organizer registry and run names (FINAL.*, ENGINE.*, ROUTE.ORG.*, RUNNAME.*)</a></li><li class="depth-2"><a href="#one-apply-on-both-sides-and-the-promote-ledger-certapply-apply-replace-apply-reserve-ledger-run-prior">One apply on both sides and the promote ledger (CERTAPPLY.*, APPLY.REPLACE.*, APPLY.RESERVE.*, LEDGER.*, RUN.PRIOR.*)</a></li><li class="depth-2"><a href="#the-hourly-results-sync-sync">The hourly results sync (SYNC.*)</a></li><li class="depth-2"><a href="#stuck-competitions-and-repeated-name-cells-stuck-name-cells">Stuck competitions and repeated name cells (STUCK.*, NAME.CELLS.*)</a></li><li class="depth-2"><a href="#override-drift-linked-rows-and-an-event-s-weapons-ovr-drift-excluded-weapon-event">Override drift, linked rows and an event&#x27;s weapons (OVR.DRIFT.*, EXCLUDED.*, WEAPON.EVENT.*)</a></li><li class="depth-2"><a href="#source-consistency-and-the-source-re-read-src-cons-src-regr">Source consistency and the source re-read (SRC.CONS.*, SRC.REGR.*)</a></li><li class="depth-2"><a href="#each-fencer-once-and-refusals-that-say-what-they-mean-identity-once-refusal-say">Each fencer once, and refusals that say what they mean (IDENTITY.ONCE.*, REFUSAL.SAY.*)</a></li><li class="depth-2"><a href="#a-run-that-writes-nothing-says-so-plan-line">A run that writes nothing says so (PLAN.LINE.*)</a></li><li class="depth-2"><a href="#a-past-season-s-open-event-4fence-s-second-bronze-every-known-combined-bracket-a-refused-ftl-sign-in-promo-life-18-fourfence-bronze-03-07-src-regr-05-ftl-refused-01-04">A past season&#x27;s open event, 4fence&#x27;s second bronze, every known combined bracket, a refused FTL sign-in (PROMO.LIFE.18, FOURFENCE.BRONZE.03–07, SRC.REGR.05, FTL.REFUSED.01–04)</a></li><li class="depth-2"><a href="#fencingtimelive-read-under-a-daily-cap-with-one-reused-session-and-a-name-ftl-sync-ftl-01-sync-sel-06-09-sync-cycle-10-16-src-regr-10-13">FencingTimeLive read under a daily cap, with one reused session and a name (FTL.*, SYNC.FTL.01, SYNC.SEL.06–09, SYNC.CYCLE.10–16, SRC.REGR.10–13)</a></li><li class="depth-2"><a href="#the-closing-plan-of-4-november-2026-past-season-events-closed-pool-rounds-known-by-content-the-second-ftl-block-close-past-01-05-event-past-ftl-de-01-05-intl-sched-03-04-and-06-07-ftl-off-01-02-ftl-403-01-ftl-budget-10-ftl-wf-02-src-regr-14">The closing plan of 4 November 2026: past-season events closed, pool rounds known by content, the second FTL block (CLOSE.PAST.01–05, EVENT.PAST, FTL.DE.01–05, INTL.SCHED.03–04 and 06–07, FTL.OFF.01–02, FTL.403.01, FTL.BUDGET.10, FTL.WF.02, SRC.REGR.14)</a></li><li class="depth-2"><a href="#when-the-daily-close-looks-at-past-seasons-4-november-2026-close-win-01-02-close-seed-01-02-life-season-01-07">When the daily close looks at past seasons, 4 November 2026 (CLOSE.WIN.01–02, CLOSE.SEED.01–02, LIFE.SEASON.01–07)</a></li><li class="depth-2"><a href="#the-entry-list-s-tiles-show-the-selection-fold-elsel">The entry list&#x27;s tiles show the selection (FOLD.*, ELSEL.*)</a></li><li class="depth-2"><a href="#an-administrator-removes-an-entry-regdel-elrem">An administrator removes an entry (REGDEL.*, ELREM.*)</a></li><li class="depth-2"><a href="#registration-names-one-form-titles-apart-reversed-fields-caught-rfname">Registration names: one form, titles apart, reversed fields caught (RFNAME.*)</a></li><li class="depth-2"><a href="#registration-birth-year-a-decade-grid-inside-the-season-s-range-rfyear">Registration birth year: a decade grid inside the season&#x27;s range (RFYEAR.*)</a></li><li class="depth-2"><a href="#registration-country-a-pick-list-a-flag-and-a-filter-rfctry">Registration country: a pick-list, a flag and a filter (RFCTRY.*)</a></li><li class="depth-2"><a href="#the-evf-ranking-s-countries-fill-entries-without-one-evfctry">The EVF ranking&#x27;s countries fill entries without one (EVFCTRY.*)</a></li><li class="depth-2"><a href="#the-roster-s-nationality-one-spelling-kept-to-the-evf-ranking-rnat">The roster&#x27;s nationality: one spelling, kept to the EVF ranking (RNAT.*)</a></li><li class="depth-2"><a href="#an-administrator-edits-an-entry-rfadm">An administrator edits an entry (RFADM.*)</a></li><li class="depth-2"><a href="#the-name-list-under-surname-rfac-01-30-rfac-34-35">The name list under SURNAME (RFAC.01–30, RFAC.34–35)</a></li><li class="depth-2"><a href="#name-folding-repaired-every-accented-letter-folds-to-its-base-i27-rfac-31-33">Name folding repaired: every accented letter folds to its base (I27, RFAC.31–33)</a></li><li class="depth-2"><a href="#seeding-by-the-organiser-s-ranking-evfseed">Seeding by the organiser&#x27;s ranking (EVFSEED.*)</a></li><li class="depth-2"><a href="#the-entry-list-shows-the-ranking-place-elrank">The entry list shows the ranking place (ELRANK.*)</a></li><li class="depth-2"><a href="#event-revenue-forecast-revfc">Event revenue forecast (REVFC.*)</a></li><li class="depth-2"><a href="#preflight-s-whitespace-gate-sees-uncommitted-and-new-files-wsgate">Preflight&#x27;s whitespace gate sees uncommitted and new files (WSGATE.*)</a></li><li class="depth-2"><a href="#the-api-test-of-fencing-time-s-final-results-api-ftlchk">The API test of Fencing Time&#x27;s Final Results API (FTLCHK.*)</a></li><li class="depth-2"><a href="#cross-references">Cross-references</a></li></ol></nav>
+  <nav class="toc" aria-label="Contents"><p class="kicker">On this page</p><ol><li class="depth-2"><a href="#functional-requirements">Functional Requirements</a></li><li class="depth-2"><a href="#non-functional-requirements">Non-Functional Requirements</a></li><li class="depth-2"><a href="#coverage-summary">Coverage Summary</a></li><li class="depth-2"><a href="#rebuild-infrastructure-phase-2b-adr-050-adr-055">Rebuild Infrastructure (Phase 2b — ADR-050 / ADR-055)</a></li><li class="depth-2"><a href="#versioned-season-scoring-and-pzsz-ranking-ss26">Versioned season scoring and PZSz ranking (SS26.*)</a></li><li class="depth-3"><a href="#migration-preflight-over-existing-constants-and-data">Migration preflight over existing constants and data</a></li><li class="depth-2"><a href="#2026-2027-scoring-engine-se27">2026/2027 scoring engine (SE27.*)</a></li><li class="depth-2"><a href="#admin-ranking-buckets-and-the-season-edit-card-adm27">Admin ranking buckets and the season edit card (ADM27.*)</a></li><li class="depth-2"><a href="#international-field-size-and-recompute-provenance-intl-recomp-prov">International field size and recompute provenance (INTL.*, RECOMP.PROV.*)</a></li><li class="depth-2"><a href="#international-admission-and-nationality-per-season-adm-id-nat">International admission and nationality per season (ADM.ID.*, NAT.*)</a></li><li class="depth-2"><a href="#wordpress-site-navigation-and-the-environment-split-wp-ce-demo">WordPress site navigation and the environment split (WP.*, CE.DEMO.*)</a></li><li class="depth-2"><a href="#calendar-drum-step-buttons-and-translation-completeness-cm-cb-tr-title">Calendar drum, step buttons and translation completeness (CM.*, CB.*, TR.*, TITLE.*)</a></li><li class="depth-2"><a href="#active-season-computed-on-read-as">Active season computed on read (AS.*)</a></li><li class="depth-2"><a href="#pzsz-results-by-surname-first-name-and-birth-year-pzsz-adm-pzsz-sl-pzsz-route-pzsz-js-pzsz-cal-pzsz-date-pzsz-cap-pzsz-store-pzsz-let-pzsz-prov-pzsz-mirror">PZSz results by surname, first name and birth year (PZSZ.ADM.*, PZSZ.SL.*, PZSZ.ROUTE.*, PZSZ.JS.*, PZSZ.CAL.*, PZSZ.DATE.*, PZSZ.CAP.*, PZSZ.STORE.*, PZSZ.LET.*, PZSZ.PROV.*, PZSZ.MIRROR.*)</a></li><li class="depth-2"><a href="#ingest-and-promote-for-every-organizer-route">Ingest and promote for every organizer (ROUTE.*)</a></li><li class="depth-2"><a href="#ranklist-points-display-rt-round">Ranklist points display (RT.ROUND.*)</a></li><li class="depth-2"><a href="#equal-totals-share-a-place-rank-tie">Equal totals share a place (RANK.TIE.*)</a></li><li class="depth-2"><a href="#github-actions-workflows-and-the-repository-wf-repo-fetool">GitHub Actions workflows and the repository (WF*, REPO.*, FETOOL.*)</a></li><li class="depth-2"><a href="#results-links-set-in-admin-only-calurl">Results links set in Admin only (CALURL.*)</a></li><li class="depth-2"><a href="#first-names-in-capitals-and-local-s-start-lists-namecase-localsl">First names in capitals and LOCAL&#x27;s start lists (NAMECASE.*, LOCALSL.*)</a></li><li class="depth-2"><a href="#event-details-from-cert-to-prod-one-contract-for-every-calendar-scraper-calsync">Event details from CERT to PROD, one contract for every calendar scraper (CALSYNC.*)</a></li><li class="depth-2"><a href="#branch-merge-and-release-names-naming">Branch, merge and release names (NAMING.*)</a></li><li class="depth-2"><a href="#release-notes-on-every-release-run-relnotes">Release notes on every Release run (RELNOTES.*)</a></li><li class="depth-2"><a href="#ci-test-summaries-cisum">CI test summaries (CISUM.*)</a></li><li class="depth-2"><a href="#final-brackets-the-organizer-registry-and-run-names-final-engine-route-org-runname">Final brackets, the organizer registry and run names (FINAL.*, ENGINE.*, ROUTE.ORG.*, RUNNAME.*)</a></li><li class="depth-2"><a href="#one-apply-on-both-sides-and-the-promote-ledger-certapply-apply-replace-apply-reserve-ledger-run-prior">One apply on both sides and the promote ledger (CERTAPPLY.*, APPLY.REPLACE.*, APPLY.RESERVE.*, LEDGER.*, RUN.PRIOR.*)</a></li><li class="depth-2"><a href="#the-hourly-results-sync-sync">The hourly results sync (SYNC.*)</a></li><li class="depth-2"><a href="#stuck-competitions-and-repeated-name-cells-stuck-name-cells">Stuck competitions and repeated name cells (STUCK.*, NAME.CELLS.*)</a></li><li class="depth-2"><a href="#override-drift-linked-rows-and-an-event-s-weapons-ovr-drift-excluded-weapon-event">Override drift, linked rows and an event&#x27;s weapons (OVR.DRIFT.*, EXCLUDED.*, WEAPON.EVENT.*)</a></li><li class="depth-2"><a href="#source-consistency-and-the-source-re-read-src-cons-src-regr">Source consistency and the source re-read (SRC.CONS.*, SRC.REGR.*)</a></li><li class="depth-2"><a href="#each-fencer-once-and-refusals-that-say-what-they-mean-identity-once-refusal-say">Each fencer once, and refusals that say what they mean (IDENTITY.ONCE.*, REFUSAL.SAY.*)</a></li><li class="depth-2"><a href="#a-run-that-writes-nothing-says-so-plan-line">A run that writes nothing says so (PLAN.LINE.*)</a></li><li class="depth-2"><a href="#a-past-season-s-open-event-4fence-s-second-bronze-every-known-combined-bracket-a-refused-ftl-sign-in-promo-life-18-fourfence-bronze-03-07-src-regr-05-ftl-refused-01-04">A past season&#x27;s open event, 4fence&#x27;s second bronze, every known combined bracket, a refused FTL sign-in (PROMO.LIFE.18, FOURFENCE.BRONZE.03–07, SRC.REGR.05, FTL.REFUSED.01–04)</a></li><li class="depth-2"><a href="#fencingtimelive-read-under-a-daily-cap-with-one-reused-session-and-a-name-ftl-sync-ftl-01-sync-sel-06-09-sync-cycle-10-16-src-regr-10-13">FencingTimeLive read under a daily cap, with one reused session and a name (FTL.*, SYNC.FTL.01, SYNC.SEL.06–09, SYNC.CYCLE.10–16, SRC.REGR.10–13)</a></li><li class="depth-2"><a href="#the-closing-plan-of-4-november-2026-past-season-events-closed-pool-rounds-known-by-content-the-second-ftl-block-close-past-01-05-event-past-ftl-de-01-05-intl-sched-03-04-and-06-07-ftl-off-01-02-ftl-403-01-ftl-budget-10-ftl-wf-02-src-regr-14">The closing plan of 4 November 2026: past-season events closed, pool rounds known by content, the second FTL block (CLOSE.PAST.01–05, EVENT.PAST, FTL.DE.01–05, INTL.SCHED.03–04 and 06–07, FTL.OFF.01–02, FTL.403.01, FTL.BUDGET.10, FTL.WF.02, SRC.REGR.14)</a></li><li class="depth-2"><a href="#when-the-daily-close-looks-at-past-seasons-4-november-2026-close-win-01-02-close-seed-01-02-life-season-01-07">When the daily close looks at past seasons, 4 November 2026 (CLOSE.WIN.01–02, CLOSE.SEED.01–02, LIFE.SEASON.01–07)</a></li><li class="depth-2"><a href="#the-entry-list-s-tiles-show-the-selection-fold-elsel">The entry list&#x27;s tiles show the selection (FOLD.*, ELSEL.*)</a></li><li class="depth-2"><a href="#an-administrator-removes-an-entry-regdel-elrem">An administrator removes an entry (REGDEL.*, ELREM.*)</a></li><li class="depth-2"><a href="#registration-names-one-form-titles-apart-reversed-fields-caught-rfname">Registration names: one form, titles apart, reversed fields caught (RFNAME.*)</a></li><li class="depth-2"><a href="#registration-birth-year-a-decade-grid-inside-the-season-s-range-rfyear">Registration birth year: a decade grid inside the season&#x27;s range (RFYEAR.*)</a></li><li class="depth-2"><a href="#registration-country-a-pick-list-a-flag-and-a-filter-rfctry">Registration country: a pick-list, a flag and a filter (RFCTRY.*)</a></li><li class="depth-2"><a href="#the-evf-ranking-s-countries-fill-entries-without-one-evfctry">The EVF ranking&#x27;s countries fill entries without one (EVFCTRY.*)</a></li><li class="depth-2"><a href="#the-roster-s-nationality-one-spelling-kept-to-the-evf-ranking-rnat">The roster&#x27;s nationality: one spelling, kept to the EVF ranking (RNAT.*)</a></li><li class="depth-2"><a href="#an-administrator-edits-an-entry-rfadm">An administrator edits an entry (RFADM.*)</a></li><li class="depth-2"><a href="#the-name-list-under-surname-rfac-01-30-rfac-34-35">The name list under SURNAME (RFAC.01–30, RFAC.34–35)</a></li><li class="depth-2"><a href="#name-folding-repaired-every-accented-letter-folds-to-its-base-i27-rfac-31-33">Name folding repaired: every accented letter folds to its base (I27, RFAC.31–33)</a></li><li class="depth-2"><a href="#seeding-by-the-organiser-s-ranking-evfseed">Seeding by the organiser&#x27;s ranking (EVFSEED.*)</a></li><li class="depth-2"><a href="#the-entry-list-shows-the-ranking-place-elrank">The entry list shows the ranking place (ELRANK.*)</a></li><li class="depth-2"><a href="#event-revenue-forecast-revfc">Event revenue forecast (REVFC.*)</a></li><li class="depth-2"><a href="#preflight-s-whitespace-gate-sees-uncommitted-and-new-files-wsgate">Preflight&#x27;s whitespace gate sees uncommitted and new files (WSGATE.*)</a></li><li class="depth-2"><a href="#the-api-test-of-fencing-time-s-final-results-api-ftlchk">The API test of Fencing Time&#x27;s Final Results API (FTLCHK.*)</a></li><li class="depth-2"><a href="#fencingtimelive-read-through-the-final-results-api-and-a-weapon-in-the-results-joins-the-event-adr-121">FencingTimeLive read through the Final Results API, and a weapon in the results joins the event (ADR-121)</a></li><li class="depth-2"><a href="#cross-references">Cross-references</a></li></ol></nav>
   <main><section class="section-card detail"><p><em>Externalized from Project Specification Appendix C in Phase 0.5 (2026-05-01). The spec retains Appendix C as the Architecture Decision registry only.</em></p>
 <p>Every functional and non-functional requirement is listed below with its source section and verifying test(s). Test IDs reference the development plan test numbering; test files are in <code>supabase/tests/</code>, <code>python/tests/</code>, and <code>frontend/tests/</code>.</p>
 <p>For ADR-to-FR cross-references, see Project Specification Appendix C — Architecture Decisions.</p>
@@ -3408,6 +3408,20 @@
 <td><strong>Landed</strong> (2026-10-25)</td>
 </tr>
 <tr>
+<td>REPO.02</td>
+<td>Git ignores the report of an event and its diff at the top of <code>doc/staging/</code>. A LOCAL ingest writes them there, and the diff names fencers (ADR-119 G19 B, I117).</td>
+<td>pytest</td>
+<td><code>python/tests/test_repo_hygiene.py</code></td>
+<td>Covered (branch <code>claude/ftl-results-api-reader</code>, not released)</td>
+</tr>
+<tr>
+<td>REPO.03</td>
+<td>The reports of the event mirror in <code>doc/staging/reconcile/</code> stay in Git (I117).</td>
+<td>pytest</td>
+<td><code>python/tests/test_repo_hygiene.py</code></td>
+<td>Covered (branch <code>claude/ftl-results-api-reader</code>, not released)</td>
+</tr>
+<tr>
 <td>SS.01–21</td>
 <td>The session-start protocol (<code>scripts/session_start.py</code>): a session in a shared checkout gets its own worker cut from <code>origin/main</code>, and a resumed session or one in a worker stays (01–05); a worker gets the primary's <code>.venv</code> and <code>.env</code> as links that stay out of <code>git status</code> (06, 18); cleanup removes only a clean, merged, idle worker, and never Codex's, the session's own or a shared checkout (07–12, 16–17); the RAG is rebuilt only from a checkout not behind <code>origin/main</code> (13–14); a clean worker without commits is fast-forwarded (15); <code>frontend/node_modules</code> is linked only when the lock files match, otherwise npm ci installs the worker's own packages, and a failed npm ci is reported (19–21; mailbox errors plan 2026-11-28, E8, D7 A).</td>
 <td>pytest</td>
@@ -4144,7 +4158,7 @@
 </tr>
 <tr>
 <td>FINAL.06–07</td>
-<td>FTL's not-final reason and a schedule's hash are unchanged; an event of several sources hashes alike in the ingest and the daily close.</td>
+<td>FTL's not-final reason is unchanged. A schedule's hash keeps its form, which moved one time on purpose to the one form of the two readers (HASH.*, ADR-121 §3). An event of several sources hashes alike in the ingest and the daily close.</td>
 <td>pytest</td>
 <td><code>python/tests/test_results_finality.py</code></td>
 <td><strong>Released</strong> (2026-10-31, main 87ec5348, CERT + PROD)</td>
@@ -4339,6 +4353,20 @@
 <td>pytest</td>
 <td><code>python/tests/test_staging_guard.py</code>, <code>python/tests/conftest.py</code></td>
 <td><strong>Released</strong> (2026-11-01, main 644cbc9e, CERT + PROD)</td>
+</tr>
+<tr>
+<td>NOTIFY.EVENT.01–02</td>
+<td>The Telegram message of the post-commit flow of an event gives the event and the number of its committed tournaments. The number comes from the COMMIT fragment of each bracket report. It was <code>event committed: []</code> (I115).</td>
+<td>pytest</td>
+<td><code>python/tests/test_post_commit_event_message.py</code></td>
+<td>Covered (branch <code>claude/ftl-results-api-reader</code>, not released)</td>
+</tr>
+<tr>
+<td>NOTIFY.EVENT.03</td>
+<td>A bracket's own post-commit run keeps its message (<code>event committed: [...]</code>, N10.6).</td>
+<td>pytest</td>
+<td><code>python/tests/test_post_commit_event_message.py</code></td>
+<td>Covered (branch <code>claude/ftl-results-api-reader</code>, not released)</td>
 </tr>
 <tr>
 <td>SCHEMAFP.01–03</td>
@@ -4775,38 +4803,38 @@
 </tr>
 <tr>
 <td>WEAPON.EVENT.01</td>
-<td>The event's weapons, by the rule the Phase 5 runner keeps: <code>arr_weapons</code>, else a PEW code's letters; none named, every weapon is the event's.</td>
+<td>The event's weapons, by the rule the Phase 5 runner keeps: <code>arr_weapons</code>, else a PEW code's letters. With none named, the event has the three weapons (WEAPON.ALL, I105).</td>
 <td>pytest</td>
 <td><code>python/tests/test_event_weapons.py</code></td>
-<td>Covered (released 2026-11-01, main af30c76d)</td>
+<td>Covered (released 2026-11-01, main af30c76d; amended 2026-11-29 by ADR-121, branch <code>claude/ftl-results-api-reader</code>, not released)</td>
 </tr>
 <tr>
 <td>WEAPON.EVENT.02</td>
-<td>An FTL schedule's brackets of another weapon, finished or not, categorised or not, are skipped as &quot;not a weapon of this event&quot; and never fetched.</td>
+<td>A second event on the same result URL can name the weapon of a bracket of an FTL schedule. The route skips that bracket as &quot;not a weapon of this event&quot;, finished or not, categorised or not, and never fetches it. A code without letters reads every weapon.</td>
 <td>pytest</td>
 <td><code>python/tests/test_event_weapons.py</code></td>
-<td>Covered (released 2026-11-01, main af30c76d)</td>
+<td>Covered (released 2026-11-01, main af30c76d; amended 2026-11-29 by ADR-121, branch <code>claude/ftl-results-api-reader</code>, not released)</td>
 </tr>
 <tr>
 <td>WEAPON.EVENT.03</td>
-<td>An Engarde competition of another weapon, running or done, is skipped and never holds the event.</td>
+<td>A second event on the same result URL can name the weapon of an Engarde competition. The route skips that competition, running or done, and it never holds the event.</td>
 <td>pytest</td>
 <td><code>python/tests/test_event_weapons.py</code></td>
-<td>Covered (released 2026-11-01, main af30c76d)</td>
+<td>Covered (released 2026-11-01, main af30c76d; amended 2026-11-29 by ADR-121, branch <code>claude/ftl-results-api-reader</code>, not released)</td>
 </tr>
 <tr>
 <td>WEAPON.EVENT.04</td>
-<td>EVF's results of another weapon are skipped.</td>
+<td>The route skips EVF's results of a weapon that a second event on the same result URL names.</td>
 <td>pytest</td>
 <td><code>python/tests/test_event_weapons.py</code></td>
-<td>Covered (released 2026-11-01, main af30c76d)</td>
+<td>Covered (released 2026-11-01, main af30c76d; amended 2026-11-29 by ADR-121, branch <code>claude/ftl-results-api-reader</code>, not released)</td>
 </tr>
 <tr>
 <td>WEAPON.EVENT.05</td>
-<td>The daily close's re-read, given the event row, classifies as the ingest's read (the schedule hash).</td>
+<td>The daily close's re-read, given the event row and the weapons of the events on the same result URL, classifies as the ingest's read (the schedule hash).</td>
 <td>pytest</td>
 <td><code>python/tests/test_event_weapons.py</code></td>
-<td>Covered (released 2026-11-01, main af30c76d)</td>
+<td>Covered (released 2026-11-01, main af30c76d; amended 2026-11-29 by ADR-121, branch <code>claude/ftl-results-api-reader</code>, not released)</td>
 </tr>
 </tbody>
 </table></div>
@@ -5156,7 +5184,7 @@
 </tr>
 <tr>
 <td>FTL.BUDGET.08</td>
-<td>The audit tool reads FTL's data through the client, counted, never with a bare request.</td>
+<td>The audit tool reads FTL's data through the reader of the run, counted, never with a bare request (ADR-121).</td>
 <td>pytest</td>
 <td><code>python/tests/test_ftl_auth.py</code></td>
 <td><strong>Released</strong> (2026-11-04, main 7f35731a, CERT + PROD)</td>
@@ -5247,7 +5275,7 @@
 </tr>
 <tr>
 <td>SYNC.CYCLE.10–13</td>
-<td>An FTL-only event, a PZSz event excepted, is compared by its schedule alone, as the close checks it: unchanged is nothing to do or promote only; changed or no run is changed, with no listing read; a link changed since the run is a change without a read; the run query carries its link.</td>
+<td>An FTL-only event, a PZSz event excepted, is compared by its schedule alone, as the close checks it: unchanged is nothing to do or promote only; changed or no run is changed, with no listing read; a link changed since the run is a change without a read; the run query carries its link. The row of an international event also gives the weapons of the events on the same result URL (Q14 A, ADR-121).</td>
 <td>pytest</td>
 <td><code>python/tests/test_results_sync.py</code></td>
 <td><strong>Released</strong> (2026-11-04, main 7f35731a, CERT + PROD)</td>
@@ -7657,98 +7685,345 @@
 <td>With no key or no base URL, the tool sends nothing and reads nothing, and exits 1.</td>
 <td>pytest</td>
 <td><code>python/tests/test_ftl_api_check.py</code></td>
-<td>Covered (branch <code>claude/ftl-api-test-tool-and-workflow</code>)</td>
+<td><strong>Released</strong> (2026-11-28, main f91ad96d)</td>
 </tr>
 <tr>
 <td>FTLCHK.02</td>
 <td>Each request is a GET to the base URL, with the key in <code>X-Api-Key</code> and the client name <code>SPWS-ranklist/1.0</code>.</td>
 <td>pytest</td>
 <td><code>python/tests/test_ftl_api_check.py</code></td>
-<td>Covered (branch <code>claude/ftl-api-test-tool-and-workflow</code>)</td>
+<td><strong>Released</strong> (2026-11-28, main f91ad96d)</td>
 </tr>
 <tr>
 <td>FTLCHK.03</td>
 <td>The client sends at most 20 requests, one second apart, with no wait before the first.</td>
 <td>pytest</td>
 <td><code>python/tests/test_ftl_api_check.py</code></td>
-<td>Covered (branch <code>claude/ftl-api-test-tool-and-workflow</code>)</td>
+<td><strong>Released</strong> (2026-11-28, main f91ad96d)</td>
 </tr>
 <tr>
 <td>FTLCHK.04</td>
 <td>A refusal (401 or 403) of the first request stops the test after one request; a refusal later is a finding.</td>
 <td>pytest</td>
 <td><code>python/tests/test_ftl_api_check.py</code></td>
-<td>Covered (branch <code>claude/ftl-api-test-tool-and-workflow</code>)</td>
+<td><strong>Released</strong> (2026-11-28, main f91ad96d)</td>
 </tr>
 <tr>
 <td>FTLCHK.05</td>
 <td>The entries come from the stored CERT run by rule: one age category, the most age categories, the pool-only skip, the first listing, the first listing with a shared place.</td>
 <td>pytest</td>
 <td><code>python/tests/test_ftl_api_check.py</code></td>
-<td>Covered (branch <code>claude/ftl-api-test-tool-and-workflow</code>)</td>
+<td><strong>Released</strong> (2026-11-28, main f91ad96d)</td>
 </tr>
 <tr>
 <td>FTLCHK.06</td>
-<td>The four SPWS events of the inputs take 16 requests in the sequence of the plan.</td>
+<td>The four events of the inputs take 16 requests in the sequence of the plan.</td>
 <td>pytest</td>
 <td><code>python/tests/test_ftl_api_check.py</code></td>
-<td>Covered (branch <code>claude/ftl-api-test-tool-and-workflow</code>)</td>
+<td><strong>Released</strong> (2026-11-28, main f91ad96d)</td>
 </tr>
 <tr>
 <td>FTLCHK.07</td>
 <td>API rows, made into the rows of the results page and parsed by <code>ftl.parse_json</code>, give the hashes of the stored run (A3, A7, A8).</td>
 <td>pytest</td>
 <td><code>python/tests/test_ftl_api_check.py</code></td>
-<td>Covered (branch <code>claude/ftl-api-test-tool-and-workflow</code>)</td>
+<td><strong>Released</strong> (2026-11-28, main f91ad96d)</td>
 </tr>
 <tr>
 <td>FTLCHK.08</td>
 <td>The report holds no fencer name, no key and no base URL; a text that differs is printed as its form.</td>
 <td>pytest</td>
 <td><code>python/tests/test_ftl_api_check.py</code></td>
-<td>Covered (branch <code>claude/ftl-api-test-tool-and-workflow</code>)</td>
+<td><strong>Released</strong> (2026-11-28, main f91ad96d)</td>
 </tr>
 <tr>
 <td>FTLCHK.09</td>
 <td>The form of a text: each letter is a or A, each digit 9; the form of an ID gives its length, hex, case and dashes.</td>
 <td>pytest</td>
 <td><code>python/tests/test_ftl_api_check.py</code></td>
-<td>Covered (branch <code>claude/ftl-api-test-tool-and-workflow</code>)</td>
+<td><strong>Released</strong> (2026-11-28, main f91ad96d)</td>
 </tr>
 <tr>
 <td>FTLCHK.10</td>
 <td>An unexpected error prints its type and its frames, never its message.</td>
 <td>pytest</td>
 <td><code>python/tests/test_ftl_api_check.py</code></td>
-<td>Covered (branch <code>claude/ftl-api-test-tool-and-workflow</code>)</td>
+<td><strong>Released</strong> (2026-11-28, main f91ad96d)</td>
 </tr>
 <tr>
 <td>FTLCHK.11</td>
 <td>CERT is read through a read-only transport only, and an event code is checked before it reaches the SQL.</td>
 <td>pytest</td>
 <td><code>python/tests/test_ftl_api_check.py</code></td>
-<td>Covered (branch <code>claude/ftl-api-test-tool-and-workflow</code>)</td>
+<td><strong>Released</strong> (2026-11-28, main f91ad96d)</td>
 </tr>
 <tr>
 <td>FTLCHK.12</td>
 <td><code>--dry-run</code> reads CERT, prints the planned requests, needs no key and sends nothing.</td>
 <td>pytest</td>
 <td><code>python/tests/test_ftl_api_check.py</code></td>
-<td>Covered (branch <code>claude/ftl-api-test-tool-and-workflow</code>)</td>
+<td><strong>Released</strong> (2026-11-28, main f91ad96d)</td>
 </tr>
 <tr>
 <td>FTLCHK.13</td>
 <td>The workflow starts by hand only, holds the two API secrets and no secret of the old reader, and passes each input through <code>env</code>.</td>
 <td>pytest</td>
 <td><code>python/tests/test_ftl_api_check.py</code></td>
-<td>Covered (branch <code>claude/ftl-api-test-tool-and-workflow</code>)</td>
+<td><strong>Released</strong> (2026-11-28, main f91ad96d)</td>
 </tr>
 <tr>
 <td>FTLCHK.14</td>
 <td>The results URL made from <code>event_id</code> is compared with the stored URL: equal, equal after case and dashes, or not equal (A2).</td>
 <td>pytest</td>
 <td><code>python/tests/test_ftl_api_check.py</code></td>
-<td>Covered (branch <code>claude/ftl-api-test-tool-and-workflow</code>)</td>
+<td><strong>Released</strong> (2026-11-28, main f91ad96d)</td>
+</tr>
+<tr>
+<td>FTLCHK.15</td>
+<td>The API test draws each request from the count of the FTL_API reader in the ledger. It sends the Tournament Events List of an event at most one time in 15 minutes (I98).</td>
+<td>pytest</td>
+<td><code>python/tests/test_ftl_api_check.py</code></td>
+<td>Covered (branch <code>claude/ftl-results-api-reader</code>, not released)</td>
+</tr>
+<tr>
+<td>FTLCHK.16</td>
+<td>The report and the help name an event by its organizer: an SPWS event, a PZSz event, or an event of each organizer (I73).</td>
+<td>pytest</td>
+<td><code>python/tests/test_ftl_api_check.py</code></td>
+<td>Covered (branch <code>claude/ftl-results-api-reader</code>, not released)</td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section class="section-card detail"><h2 id="fencingtimelive-read-through-the-final-results-api-and-a-weapon-in-the-results-joins-the-event-adr-121">FencingTimeLive read through the Final Results API, and a weapon in the results joins the event (ADR-121)</h2>
+<p>Acceptance IDs for <a href="adr/121-ftl-final-results-api-reader.html">ADR-121</a> (plan <code>doc/plans/ftl-results-api-reader-2026-11-27.html</code>: rev 8 signed 2026-11-28, rev 9 signed 2026-11-29, Q21 B and Q22 A decided 2026-11-29). No FR or NFR text changes: FR-162 and FR-164 hold, with the readers of ADR-121.</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>Acceptance IDs</th>
+<th>Contract</th>
+<th>Layer</th>
+<th>File</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>FTLSRC.01–03, 06</td>
+<td>The reader in use is the FTL_API reader (<code>final_results_api</code>), and each value has a meaningful name. GitHub Actions refuses <code>FTL_SOURCE</code>. <code>open_reader</code> gives the reader of the value, with the ledger of CERT. With no key, the reader in use opens nothing and never falls back to the old reader.</td>
+<td>pytest</td>
+<td><code>python/tests/test_ftl_api_reader.py</code></td>
+<td>Covered (branch <code>claude/ftl-results-api-reader</code>, not released)</td>
+</tr>
+<tr>
+<td>FTLSRC.04–05, 07–08</td>
+<td>The old reader behind the reader contract sends the requests of before. These are the schedule page, the results data, the identity of an event and the page requests. It needs no second look at a joined listing.</td>
+<td>pytest</td>
+<td><code>python/tests/test_ftl_api_reader.py</code></td>
+<td>Covered (branch <code>claude/ftl-results-api-reader</code>, not released)</td>
+</tr>
+<tr>
+<td>FTLAPI.01–04</td>
+<td>The FTL_API reader gives the Tournament Events List in the shape of the page parser, with one request by the ID of the URL. Each request names the client, carries the key and no cookie, and waits one second. The results are one parsed tournament, joined by <code>competitor_id</code>. The age mark in the surname is read as before.</td>
+<td>pytest</td>
+<td><code>python/tests/test_ftl_api_reader.py</code></td>
+<td>Covered (branch <code>claude/ftl-results-api-reader</code>, not released)</td>
+</tr>
+<tr>
+<td>FTLAPI.05–07, 11, 16–17</td>
+<td><code>gender</code> = Mixed is the pool round of all participants, and no request asks about it. A joined listing is a direct elimination when two fencers have place 3. A refusal names the request and the HTTP status only. One run stops at 200 requests. <code>listings</code> gives the entries in source order. The three page-only functions send nothing.</td>
+<td>pytest</td>
+<td><code>python/tests/test_ftl_api_reader.py</code></td>
+<td>Covered (branch <code>claude/ftl-results-api-reader</code>, not released)</td>
+</tr>
+<tr>
+<td>FTLAPI.08–10</td>
+<td>The settings come from the <code>.env</code> file of the checkout, then from the environment. No test can open the real API. The API test tool uses the client of the reader (I68).</td>
+<td>pytest</td>
+<td><code>python/tests/test_ftl_api_reader.py</code></td>
+<td>Covered (branch <code>claude/ftl-results-api-reader</code>, not released)</td>
+</tr>
+<tr>
+<td>FTLAPI.12–15</td>
+<td>The identity of an event comes from Get Tournament by ID. A run that read the Tournament Events List sends no request for it. The days of the event are its start to its end only when the range is valid. A refused identity names the request and the status only.</td>
+<td>pytest</td>
+<td><code>python/tests/test_ftl_api_reader.py</code></td>
+<td>Covered (branch <code>claude/ftl-results-api-reader</code>, not released)</td>
+</tr>
+<tr>
+<td>SCHED.SPLIT.01–02</td>
+<td><code>parse_event_schedule</code> is the rows of the page, then the skip rules. The skip rules read plain rows, so the two readers share them.</td>
+<td>pytest</td>
+<td><code>python/tests/test_ftl_api_reader.py</code></td>
+<td>Covered (branch <code>claude/ftl-results-api-reader</code>, not released)</td>
+</tr>
+<tr>
+<td>INTL.API.01–05, INTL.SCHED.05b–05c</td>
+<td>The international route reads an event through the FTL_API reader with its rules of before. A joined direct elimination stops the read (ADR-105). The route opens the reader of the run and closes it. The joint pool round of an EVF event is skipped, and two ages are the age categories between them.</td>
+<td>pytest</td>
+<td><code>python/tests/test_ftl_api_reader.py</code></td>
+<td>Covered (branch <code>claude/ftl-results-api-reader</code>, not released)</td>
+</tr>
+<tr>
+<td>INTL.API.06–08, FINAL.API.01</td>
+<td>The daily close reads the Tournament Events List through the reader of the run, and hashes it with the rules of the ingest (I94). A weapon that no second event names is read (Q14 A).</td>
+<td>pytest</td>
+<td><code>python/tests/test_ftl_api_reader.py</code></td>
+<td>Covered (branch <code>claude/ftl-results-api-reader</code>, not released)</td>
+</tr>
+<tr>
+<td>FTLOLD.00–18</td>
+<td>The record of the old reader at each of the 18 places that read FTL, from saved pages: the requests that each place sends.</td>
+<td>pytest</td>
+<td><code>python/tests/test_ftl_old_reader_record.py</code></td>
+<td>Covered (branch <code>claude/ftl-results-api-reader</code>, not released)</td>
+</tr>
+<tr>
+<td>DOM.API.01–06, PZSZ.API.01–02</td>
+<td>The two readers of one SPWS event and of one PZSz event give one plan. The routes send the requests of the FTL_API reader. A pool round of all participants is not committed. The route closes the reader when a request is refused. A splitter entry of the override file serves each case of a name (I77).</td>
+<td>pytest</td>
+<td><code>python/tests/test_route_domestic_api.py</code></td>
+<td>Covered (branch <code>claude/ftl-results-api-reader</code>, not released)</td>
+</tr>
+<tr>
+<td>URLS.API.01, IMPORT.API.01–02</td>
+<td>The two tools of Admin read through the reader contract. The URLs of the tournaments come from the Tournament Events List. The rows of one tournament come from the reader, with the name parser of the pipeline.</td>
+<td>pytest</td>
+<td><code>python/tests/test_admin_tools_api.py</code></td>
+<td>Covered (branch <code>claude/ftl-results-api-reader</code>, not released)</td>
+</tr>
+<tr>
+<td>REVIEW.API.01–05, URLCHK.API.01, EVFREPAIR.API.01–02, FTL.ID.01</td>
+<td>The review tool reads an event and one URL through the reader of the run, and an injected client keeps the requests of before (I95). The URL check does not check a results page with the FTL_API reader. The EVF repair takes the days of an event from its identity. <code>extract_ftl_uuid</code> reads each URL form of one listing.</td>
+<td>pytest</td>
+<td><code>python/tests/test_review_tools_api.py</code></td>
+<td>Covered (branch <code>claude/ftl-results-api-reader</code>, not released)</td>
+</tr>
+<tr>
+<td>TOOLS.API.13–18, FTL.GUARD.01</td>
+<td>The six tools that a person starts read through the reader contract, and the team results tool stops with the FTL_API reader (P3). No file out of <code>python/scrapers/</code> opens the old reader.</td>
+<td>pytest</td>
+<td><code>python/tests/test_hand_tools_api.py</code></td>
+<td>Covered (branch <code>claude/ftl-results-api-reader</code>, not released)</td>
+</tr>
+<tr>
+<td>HASH.01–09</td>
+<td>The two readers give one hash of a listing and of the Tournament Events List. The case of a name, the row ID, the sequence of the entries and the reason text do not change it. A real change does. Each reason that waits for a final listing is one state. The form does not move with no plan.</td>
+<td>pytest</td>
+<td><code>python/tests/test_run_hashes.py</code></td>
+<td>Covered (branch <code>claude/ftl-results-api-reader</code>, not released)</td>
+</tr>
+<tr>
+<td>FTLAPI.CAP.01–06</td>
+<td>A run draws ten requests before its first request and gives back what it did not send. At the cap nothing is sent. The cap is 1200 a day for the FTL_API reader and 120 for the old reader. With a key and no token the reader opens nothing. The limit of one run stops before a draw.</td>
+<td>pytest</td>
+<td><code>python/tests/test_ftl_api_ledger_and_kept_list.py</code></td>
+<td>Covered (branch <code>claude/ftl-results-api-reader</code>, not released)</td>
+</tr>
+<tr>
+<td>FTLAPI.KEPT.01–07</td>
+<td>The first read keeps the entries with six fields and no fencer. In 15 minutes the kept list goes out again with no request, for each operation of the event. A refused read keeps nothing. The fencers and the results are never kept.</td>
+<td>pytest</td>
+<td><code>python/tests/test_ftl_api_ledger_and_kept_list.py</code></td>
+<td>Covered (branch <code>claude/ftl-results-api-reader</code>, not released)</td>
+</tr>
+<tr>
+<td>FTL.STORE.06–11, FTL.SEED.02, FTL.WF.02</td>
+<td>The FTL_API reader draws and gives back its count. The kept list goes to CERT as one JSONB literal, and a failed store names its kind only. The kept list never enters the PROD seed. Each step that reads FTL holds the two secrets of the API.</td>
+<td>pytest</td>
+<td><code>python/tests/test_ftl_ledger.py</code></td>
+<td>Covered (branch <code>claude/ftl-results-api-reader</code>, not released)</td>
+</tr>
+<tr>
+<td>142.1–142.24</td>
+<td>pgTAP: the count of the FTL_API reader, the kept Tournament Events List (closed to <code>anon</code> and <code>authenticated</code>), and <code>fn_events_sharing_a_link</code>.</td>
+<td>pgTAP</td>
+<td><code>supabase/tests/142_ftl_api_ledger_and_kept_list.sql</code></td>
+<td>Covered (branch <code>claude/ftl-results-api-reader</code>, not released)</td>
+</tr>
+<tr>
+<td>SYNC.CYCLE.17–18</td>
+<td>A run at the cap of the FTL_API reader is the cycle <code>budget</code>. A sent message carries the count and the cap of the API.</td>
+<td>pytest</td>
+<td><code>python/tests/test_results_sync.py</code></td>
+<td>Covered (branch <code>claude/ftl-results-api-reader</code>, not released)</td>
+</tr>
+<tr>
+<td>FINAL.WPN.01–12</td>
+<td>A weapon of the event with no listing that the run read holds the event through the day after the end date. From the second day the event completes and the close names the weapon (&quot;absent from the source&quot;). The error names the weapon, then the date. The close and each CERT ingest send it, and the ingest takes each listing.</td>
+<td>pytest</td>
+<td><code>python/tests/test_results_finality.py</code>, <code>python/tests/test_cert_apply.py</code></td>
+<td>Covered (branch <code>claude/ftl-results-api-reader</code>, not released)</td>
+</tr>
+<tr>
+<td>SYNC.CYCLE.19–22</td>
+<td>The message of a cycle names a weapon absent from the source, and adds the error also during the event. A cycle that only promotes adds none. A run that gave the event a new code adds the weapon, the old code and the new code.</td>
+<td>pytest</td>
+<td><code>python/tests/test_results_sync.py</code></td>
+<td>Covered (branch <code>claude/ftl-results-api-reader</code>, not released)</td>
+</tr>
+<tr>
+<td>WEAPON.ALL.01–04</td>
+<td>An event with no weapons and no letters has the three weapons, and the rule of a run expects them. No listing is of another weapon, and the event gets no new weapon.</td>
+<td>pytest</td>
+<td><code>python/tests/test_event_weapons.py</code></td>
+<td>Covered (branch <code>claude/ftl-results-api-reader</code>, not released)</td>
+</tr>
+<tr>
+<td>INTL.WEAPON.01–07, 04b, 05b</td>
+<td>A weapon that no second event on the same result URL names is read, from Engarde and from EVF. The weapons of the second events come from one database function, for the ingest, the plan of promote, the daily close and the results sync.</td>
+<td>pytest</td>
+<td><code>python/tests/test_event_weapons.py</code></td>
+<td>Covered (branch <code>claude/ftl-results-api-reader</code>, not released)</td>
+</tr>
+<tr>
+<td>EVENT.HEADER.01–12</td>
+<td>A weapon read that the event does not have gives the code of ADR-046 and the plan operation <code>set_event_weapons</code>, before the commit. One database function writes it. A code that a second event holds stops the run before a write. The message gives the weapon, the old code and the new code. The EVF sync keeps the weapon of the stored results, and the override file of the old code stays the file of the event.</td>
+<td>pytest</td>
+<td><code>python/tests/test_event_header_weapons.py</code></td>
+<td>Covered (branch <code>claude/ftl-results-api-reader</code>, not released)</td>
+</tr>
+<tr>
+<td>EVENT.HEADER.13–19</td>
+<td>The run keeps the old code. After the apply, the CERT ingest and the next jobs of <code>ingest-event.yml</code> use the new code. The gate and promote read PROD by the code that PROD holds: the new code, else an old code of a run of the event.</td>
+<td>pytest</td>
+<td><code>python/tests/test_event_header_weapons.py</code>, <code>python/tests/test_workflow_lanes.py</code></td>
+<td>Covered (branch <code>claude/ftl-results-api-reader</code>, not released)</td>
+</tr>
+<tr>
+<td>GATE.ENV.01–04, 06</td>
+<td>Each text of the gate names the environment of the run, LOCAL or CERT. The advice of a LOCAL run names <code>./scripts/reset-dev.sh</code> in place of the refresh of CERT. A CERT run keeps its texts. <code>run_gate</code> gives its environment to the texts (I116).</td>
+<td>pytest</td>
+<td><code>python/tests/test_promotion_gate.py</code></td>
+<td>Covered (branch <code>claude/ftl-results-api-reader</code>, not released)</td>
+</tr>
+<tr>
+<td>GATE.ENV.05</td>
+<td>The stop message of a recorded run names the environment of the run: <code>the rows are named on the LOCAL run's row</code> (I116).</td>
+<td>pytest</td>
+<td><code>python/tests/test_record_run_stop_message.py</code></td>
+<td>Covered (branch <code>claude/ftl-results-api-reader</code>, not released)</td>
+</tr>
+<tr>
+<td>EVENT.WEAPONS.01–17</td>
+<td>pgTAP: <code>fn_event_code_with_weapons</code>, and <code>fn_set_event_weapons</code> with its refusals. The apply of the plan operation, and the records of the event that follow the new code.</td>
+<td>pgTAP</td>
+<td><code>supabase/tests/143_event_weapons_from_results.sql</code></td>
+<td>Covered (branch <code>claude/ftl-results-api-reader</code>, not released)</td>
+</tr>
+<tr>
+<td>MIRROR.RENAME.01–04</td>
+<td>pgTAP: the event mirror gives a renamed event's tournaments the new code, and an update that keeps the code leaves them.</td>
+<td>pgTAP</td>
+<td><code>supabase/tests/144_mirror_renamed_event.sql</code></td>
+<td>Covered (branch <code>claude/ftl-results-api-reader</code>, not released)</td>
+</tr>
+<tr>
+<td>prom.5f</td>
+<td>The promote of the events finds a renamed PZSz event on PROD by its PZSz ID, before the code.</td>
+<td>pytest</td>
+<td><code>python/tests/test_promote.py</code></td>
+<td>Covered (branch <code>claude/ftl-results-api-reader</code>, not released)</td>
 </tr>
 </tbody>
 </table></div>
@@ -7763,5 +8038,5 @@
 </section></main>
 </div>
 <nav class="pager" aria-label="Documentation navigation"><a class="registry" href="handbook/index.html">← Current handbook</a><a class="next" href="adr/index.html">ADR registry →</a></nav>
-<footer class="foot">Generated from <code>requirements-traceability-matrix.md</code> · source SHA-256 <code>488c9372d4dc9a0f5799053c04f07e45963cad701352263fa3082ba312f6a677</code></footer>
+<footer class="foot">Generated from <code>requirements-traceability-matrix.md</code> · source SHA-256 <code>eb3a512c930fed9e9891ee074b1bd6a9b8b54b7c041d9015485dbab8f3474cf3</code></footer>
 </div></body></html>

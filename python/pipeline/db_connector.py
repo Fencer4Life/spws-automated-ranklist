@@ -101,6 +101,13 @@ class DbConnector:
             return resp.data[0]
         return None
 
+    def events_sharing_a_link(self, event_code: str) -> list[dict]:
+        """The other events that hold one of the result links of the event, with
+        their weapons ({txt_code, arr_weapons}; fn_events_sharing_a_link, plan
+        ftl-results-api-reader rev 8, 03.9, Q14 A)."""
+        resp = self._sb.rpc("fn_events_sharing_a_link", {"p_code": event_code}).execute()
+        return list(resp.data or [])
+
     def find_event_by_code(self, event_code: str) -> dict | None:
         """Find an event by txt_code (Phase 3 ADR-050 — review_cli lookup).
 
@@ -208,6 +215,23 @@ class DbConnector:
         if slot not in SLOTS:
             raise ValueError(f"{slot!r} is not a result slot")
         self._sb.table("tbl_event").update({slot: url}).eq("id_event", id_event).execute()
+
+    def set_event_weapons(
+        self, id_event: int, old_code: str, new_code: str, weapons: list[str]
+    ) -> dict:
+        """Write the weapons and the code of an event together, and rebuild the
+        codes of its tournaments (fn_set_event_weapons; plan
+        ftl-results-api-reader rev 9, 03.11, Q18 B)."""
+        resp = self._sb.rpc(
+            "fn_set_event_weapons",
+            {
+                "p_id_event": id_event,
+                "p_old_code": old_code,
+                "p_new_code": new_code,
+                "p_weapons": list(weapons),
+            },
+        ).execute()
+        return dict(resp.data or {})
 
     def set_event_ingest_sources(self, id_event: int, sources: list) -> None:
         """Persist the from-URL ingest's discovered rounds + status for the event

@@ -25,6 +25,12 @@ import pytest
 from python.pipeline.promotion import plan as pl
 from python.pipeline.stages import vcat_for_age
 
+# These tests drive a route with fakes of the client of the old reader of
+# FencingTimeLive, so they read through the old reader, as FTL_SOURCE=web_scrape
+# does for one run on LOCAL (conftest.py). The FTL_API reader of the same routes
+# has its own tests (DOM.API.*, INTL.API.*; plan ftl-results-api-reader rev 8).
+pytestmark = pytest.mark.old_reader
+
 SCHEDULE = "https://www.fencingtimelive.com/tournaments/eventSchedule/ABC"
 
 SEASONS = [

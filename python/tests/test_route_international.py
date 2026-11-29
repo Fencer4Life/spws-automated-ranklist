@@ -206,6 +206,7 @@ def _read_schedule(kept, skipped, data):
         return src.read_brackets({"txt_code": "MSW-2026-2027"}, [SCHEDULE]), client
 
 
+@pytest.mark.old_reader
 class TestFtlSchedule:
     KEPT = [
         {"uuid": "A1", "name": "Vet-40 Men's Foil", "finished": True, "day": "2026-10-10"},
@@ -353,6 +354,7 @@ class TestOtherSources:
         with pytest.raises(ValueError, match="no result URL"):
             src.read_brackets({"txt_code": "MSW-2026-2027"}, [])
 
+    @pytest.mark.old_reader
     def test_an_unparseable_bracket_name_is_listed_as_such(self):
         """ROUTE.SRC.09 a finished FTL bracket whose name is not understood is
         kept in the schedule and marked, so the run records it as not read and
@@ -365,6 +367,7 @@ class TestOtherSources:
         assert recs == [] and [k["uuid"] for k in kept_out] == ["Z1"]
         assert skipped == [{"uuid": "Z1", "name": "Something odd", "reason": src.UNPARSEABLE}]
 
+    @pytest.mark.old_reader
     def test_the_schedule_reread_hashes_as_the_run_recorded_it(self):
         """ROUTE.SRC.10 the daily close re-reads an international run's sources:
         FTL's schedule with its Finished flags, and every other source's
@@ -552,7 +555,8 @@ class TestDriver:
         out: list = []
         run = {"txt_status": "FINISHED", "jsonb_input_parts": {}, "txt_git_commit": "c"}
         prod = SimpleNamespace(parts={}, taken_ids=set())
-        gate._preconditions(out, run, listings, listings["rounds"], {}, {}, prod, "c")
+        env = gate._ENVS["cert"]  # I116: the environment of the run, as evaluate gives it
+        gate._preconditions(out, run, listings, listings["rounds"], {}, {}, prod, "c", env)
         assert not [f for f in out if f.check == "run.listing_not_committed"]
 
 

@@ -87,3 +87,12 @@ With no FTL event in progress (most days): nothing, or one schedule read for an 
 - **§4, a recorded refusal.** On a 403 the client prints the status, the URL and the body's first 300 characters to the run's log, never the cookie; the caller's error is unchanged (FTL.403.01). The 403 of 4 November kept no body.
 - **One gate for every reader (B12).** A sweep of every FTL read found one path outside the gate: `review_cli.Fetcher`, built without a client, fetched an FTL results page with a plain `httpx.Client` (the fallback for a URL that is no schedule and no other engine, reached by the international reader's other-engine path, the Phase 5 runner and the interactive review). No event held such a link. `Fetcher._get` now sends every `fencingtimelive.com` URL through `get_authed_ftl_client` when it holds the default client (FTL.BUDGET.10). Every scheduled reader (the domestic and international ingest, the sync's compare, the daily close, the EVF sync's repair, the link checks and the tools) was already gated, and all eight workflows holding the login carry the access token the ledger needs.
 - **Open items, updated.** The live proof is done (above). What waits for FTL's answer: Liège's re-ingest (ADR-119 G67), the Plovdiv proof read of ADR-105's amendment, and the reuse proof across two runs.
+
+## Amendment (2026-11-29, by ADR-121) — the FTL_API reader has its own cap, and the Tournament Events List is kept
+
+[ADR-121](121-ftl-final-results-api-reader.md) gives FencingTimeLive a second reader, the FTL_API reader, and makes it the reader in use. Two parts of this record change:
+
+- §1: the FTL_API reader draws each request from the same ledger, in its own column `int_api_requests` (`fn_ftl_api_ledger_take`, `fn_ftl_api_ledger_give_back`). Its cap is 1200 requests a day. The old reader keeps its column and its cap of 120.
+- §3: the Tournament Events List of one event goes out at most one time in 15 minutes, as the document of the API asks. The reader keeps the last response on CERT (`tbl_ftl_events_list`) and gives it again in those 15 minutes. It never waits.
+
+The switch `FTL_READS` stays `off`, so no run reads an FTL page. §2 and §4 apply to the old reader only.

@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="adr-source" content="121-ftl-final-results-api-reader.md">
+<meta name="adr-source-sha256" content="3b9858df3f0a4f7818e4fb30df2cb1833748c86da7693f501c247ae52e3fd73f">
+<title>ADR-121 · FencingTimeLive Is Read Through Its Final Results API, and a Weapon in the Results Joins the Event</title>
+<link rel="stylesheet" href="assets/adr.css">
+</head>
+<body><div class="page">
+<header class="mast">
+  <div><p class="eyebrow">Architecture Decision Record · 121</p><h1>FencingTimeLive Is Read Through Its Final Results API, and a Weapon in the Results Joins the Event</h1><p class="dek">Official architecture decision record for the SPWS Automated Ranklist System.</p></div>
+  <aside class="facts" aria-label="Decision metadata"><dl><div><dt>Status</dt><dd class="accepted">Accepted (the user signed plan rev 8 on 2026-11-28 and rev 9 on 2026-11-29, and decided Q21 B, I105, I106 and Q22 A on 2026-11-29). The words of each sign-off are in section 06 of the plan. Implemented test-first on branch <code>claude/ftl-results-api-reader</code>. Not released.</dd></div><div><dt>Date</dt><dd class="">2026-11-29</dd></div><div><dt>Source</dt><dd class=""><code>121-ftl-final-results-api-reader.md</code></dd></div><div><dt>Length</dt><dd class="">121 lines</dd></div></dl></aside>
+  <div class="source-note"><p><strong>Status:</strong> Accepted (the user signed plan rev 8 on 2026-11-28 and rev 9 on 2026-11-29, and decided Q21 B, I105, I106 and Q22 A on 2026-11-29). The words of each sign-off are in section 06 of the plan. Implemented test-first on branch <code>claude/ftl-results-api-reader</code>. Not released.</p>
+<p><strong>Date:</strong> 2026-11-29</p>
+<p><strong>Supersedes:</strong> <a href="119-partial-ingest-promote-and-organizer-registry.html">ADR-119</a> G52 A (the route reads only the listings of the weapons of the event). §6 of this record replaces it. The rest of ADR-119 stands, with the amendments below.</p>
+<p><strong>Amends:</strong> <a href="120-ftl-read-cap-and-reused-session.html">ADR-120</a> (§1, §3), <a href="119-partial-ingest-promote-and-organizer-registry.html">ADR-119</a> (§1, G44 A, §4), <a href="108-promote-replays-verified-cert-ingestion.html">ADR-108</a> (§7, the plan, promote), <a href="105-international-results-keep-source-bracket.html">ADR-105</a>, <a href="050-unified-ingestion-pipeline.html">ADR-050</a>, <a href="029-tournament-url-auto-population.html">ADR-029</a>, <a href="089-event-weapons-and-card-header.html">ADR-089</a>, <a href="086-evf-weapon-evidence-ladder-strict-skip.html">ADR-086</a>, <a href="087-pzsz-senior-calendar-source.html">ADR-087</a> (§2), <a href="081-cert-prod-event-reconciler.html">ADR-081</a>, <a href="075-staging-report-fragment-channel.html">ADR-075</a> (I115, I117). Each amended record has its own amendment section.</p>
+<p><strong>Relates to:</strong> <a href="046-pew-weapon-suffix.html">ADR-046</a> (the code letters), <a href="096-no-bracket-stubs-before-results.html">ADR-096</a> (<code>fn_rebuild_tournament_codes</code>), <a href="043-evf-event-allocator.html">ADR-043</a> (the EVF sync and an event with results), <a href="068-ftl-www-host-and-session-cache.html">ADR-068</a> (the old reader), <a href="106-international-intake-by-identity-nationality-per-season.html">ADR-106</a> (a fencer out of our fencer table), <a href="117-results-links-admin-only.html">ADR-117</a> (the stored URL text), <a href="083-server-enforced-authorization.html">ADR-083</a> (closed to <code>anon</code> and <code>authenticated</code>), <a href="036-prod-export-local-mirror.html">ADR-036</a> (the PROD seed export).</p>
+<p><strong>Source:</strong> <code>doc/plans/ftl-results-api-reader-2026-11-27.html</code> (rev 12), <code>python/scrapers/ftl_source.py</code>, <code>python/scrapers/ftl_api.py</code>, <code>python/pipeline/promotion/run_record.py</code>, <code>python/pipeline/promotion/cert_apply.py</code>, <code>python/pipeline/promotion/replay.py</code>, <code>python/pipeline/promotion/gate.py</code>, <code>python/pipeline/promotion/lifecycle.py</code>, <code>python/pipeline/promotion/close.py</code>, <code>python/pipeline/promotion/results_sync.py</code>, <code>python/pipeline/source_identity.py</code>, <code>python/pipeline/promote.py</code>, <code>supabase/migrations/20261129000001_ftl_api_ledger_and_kept_events_list.sql</code></p>
+</div>
+</header>
+<div class="layout">
+  <nav class="toc" aria-label="Contents"><p class="kicker">On this record</p><ol><li class="depth-2"><a href="#context">Context</a></li><li class="depth-2"><a href="#decision">Decision</a></li><li class="depth-3"><a href="#1-one-reader-contract-two-readers-and-the-ftl-api-reader-is-in-use">1 · One reader contract, two readers, and the FTL_API reader is in use</a></li><li class="depth-3"><a href="#2-a-final-listing-and-the-two-ways-of-a-pool-round">2 · A final listing, and the two ways of a pool round</a></li><li class="depth-3"><a href="#3-one-form-of-the-hash-for-the-two-readers">3 · One form of the hash for the two readers</a></li><li class="depth-3"><a href="#4-the-requests">4 · The requests</a></li><li class="depth-3"><a href="#5-a-weapon-of-the-event-that-is-absent-from-the-source">5 · A weapon of the event that is absent from the source</a></li><li class="depth-3"><a href="#6-a-weapon-in-the-results-that-the-event-does-not-have">6 · A weapon in the results that the event does not have</a></li><li class="depth-3"><a href="#7-the-code-of-the-event-after-the-change-q22-a">7 · The code of the event after the change (Q22 A)</a></li><li class="depth-3"><a href="#8-an-event-with-no-weapons-has-each-weapon-i105">8 · An event with no weapons has each weapon (I105)</a></li><li class="depth-2"><a href="#alternatives-considered">Alternatives considered</a></li><li class="depth-2"><a href="#consequences">Consequences</a></li><li class="depth-2"><a href="#open-items">Open items</a></li></ol></nav>
+  <main><section class="section-card adr-section context"><p class="kicker">context</p><h2 id="context">Context</h2>
+<p>FencingTimeLive (FTL) refused the sign-in of the pipeline two times in November 2026. Since 4 Nov 2026 the switch <code>FTL_READS</code> is <code>off</code>, and no run reads an FTL page (<a href="120-ftl-read-cap-and-reused-session.html">ADR-120</a>). On 27 Nov 2026 Fencing Time offered its paid Final Results API, and the user accepted it. The user, 28 Nov 2026: &quot;the sccrape reader is OFF the API reader is on. the pipeline needs to work through the API do it!!&quot;</p>
+<p>Three tests with real data gave the facts (28 Nov 2026, 143 requests in all):</p>
+<ul>
+<li><strong>The IDs.</strong> The ID in an FTL URL is the ID of the API, for an event and for a listing.</li>
+<li><strong>The result.</strong> PPW1-2026-2027 through the API gives the result that CERT holds: 25 tournaments, 102 results, each place, each points value and each age category.</li>
+<li><strong>The names.</strong> The API gives the surname in title case, and the page gives capital letters. The age mark of our seed form is in <code>last_name</code>, and the parser of the pipeline reads it (102 of 102).</li>
+<li><strong>The pool rounds.</strong> The pool round of all participants of an SPWS event has <code>gender</code> = Mixed (3 of 3). The joint pool round of an EVF event has one fencer at place 3, and a direct elimination has two (6 of 6, 11 of 11).</li>
+<li><strong>A listing with no status Finished.</strong> It is not in the response, and each request about it gets HTTP 403. Budapest 2026 (PEW3ef-2026-2027) has 9 such listings of 29. Thus 8 listings of épée are absent, although each is a complete bracket (I79).</li>
+<li><strong>A weapon that the event does not have.</strong> Budapest has listings of sabre, and the event had the weapons épée and foil.</li>
+<li><strong>No person data.</strong> The API gives no birth year, no age category and no key of a person.</li>
+</ul>
+<p>These facts break two rules of the old design. A listing that is not final held its event open (ADR-119 G44 A), but the API does not show such a listing. A run read only the listings of the weapons of the event (ADR-119 G52 A). The user wants each weapon of the source (28 Nov 2026): &quot;if there are Sabre events, it means we ingest Sabre as well, we do not skip a turnament we ingest everything&quot;.</p>
+</section>
+<section class="section-card adr-section decision"><p class="kicker">decision</p><h2 id="decision">Decision</h2>
+<h3 id="1-one-reader-contract-two-readers-and-the-ftl-api-reader-is-in-use">1 · One reader contract, two readers, and the FTL_API reader is in use</h3>
+<ul>
+<li><code>python/scrapers/ftl_source.py</code> holds the reader contract. Its operations are <code>tournament_events_list(url)</code>, <code>listings(url)</code>, <code>has_direct_elimination(uuid)</code>, <code>joined_listing_has_direct_elimination(uuid)</code>, <code>results(uuid)</code> and <code>event_identity(url)</code>. Each operation gives the internal schema (<code>python/pipeline/ir.py</code>) or the type <code>SourceIdentity</code>.</li>
+<li>Two readers implement the contract. The old reader reads the pages, as before. The FTL_API reader (<code>python/scrapers/ftl_api.py</code>) reads Get Tournament Events, Get Event Fencers, Get Event Results and Get Tournament by ID. The functions of before keep each rule of a row: <code>ftl.parse_json</code>, <code>vcat_marker.py</code> and the skip rules of <code>parse_event_schedule</code>.</li>
+<li>Each of the 18 places that read FTL reads through the contract (Q6 B). The guard test FTL.GUARD.01 proves that no file out of <code>python/scrapers/</code> opens the old reader.</li>
+<li>Three functions need a page. P1 checks a results page, P2 reads the date on one results page, and P3 reads the bout pages of team matches. With the FTL_API reader they send nothing: P1 gives &quot;not checked&quot;, P2 gives no date, and P3 stops with a clear message.</li>
+<li><code>ftl_source.configured_source()</code> gives <code>final_results_api</code>. On LOCAL, the variable <code>FTL_SOURCE=web_scrape</code> names the old reader for one run, and a run on GitHub Actions refuses that variable. No database row names the reader (Q11 B): a change of the reader is a release.</li>
+<li>The key and the base URL are the repository secrets <code>FTL_API_KEY</code> and <code>FTL_API_BASE</code>, and the <code>.env</code> file of a checkout on LOCAL. Nine steps of eight workflows get them. With no key, a run stops before its first request. An error names the request and the HTTP status only, and never the key, the base URL or a fencer.</li>
+<li>The old reader stays in the code, and <code>FTL_READS</code> stays <code>off</code>.</li>
+</ul>
+<h3 id="2-a-final-listing-and-the-two-ways-of-a-pool-round">2 · A final listing, and the two ways of a pool round</h3>
+<ul>
+<li>A listing of the response is final, because the API gives a listing only with the status Finished (03.4 of the plan). The user gave a different rule: &quot;if the result list has number one result it means it is equal to FINISHED&quot;. That rule needs the results of a listing with no status, and the API refuses them.</li>
+<li><strong>SPWS:</strong> an entry with <code>gender</code> = Mixed is the pool round of all participants, and the route skips it. The name rule of before agrees.</li>
+<li><strong>EVF:</strong> the name of a joint pool round gives two or more age categories (&quot;Vet-40-50&quot; is V1 and V2, INTL.SCHED.05b). Its results have one fencer at place 3, and the route skips it (Q12 A). The route reads each listing of one age category.</li>
+<li><strong>PZSz and FIE:</strong> the rules of before. No test with real data saw a pool round of these organizers.</li>
+</ul>
+<h3 id="3-one-form-of-the-hash-for-the-two-readers">3 · One form of the hash for the two readers</h3>
+<p>For one listing, the two readers give a different case of the surname and a different row ID. For a shared place, the sequence of the rows can differ too. Thus <code>run_record.py</code> has one canonical form (I88, the user: &quot;so what? fix it.&quot;):</p>
+<ul>
+<li><strong>A listing:</strong> its ID, its canonical name, the direct elimination flag, and each row. A row has the place, the canonical name of the fencer, the country, the excluded flag and the age mark. The rows are in the sequence of place, then name, with no row ID.</li>
+<li><strong>The Tournament Events List:</strong> the ID and the canonical name of each kept entry and of each skipped entry. Each group is in the sequence of the ID, with no reason text.</li>
+<li><strong>A canonical name:</strong> the case folded, one space between two words, and no apostrophe (<code>canonical_name</code>).</li>
+</ul>
+<p>A real change still changes the hash: a place, a letter of a name, a country, a new row or a new entry.</p>
+<h3 id="4-the-requests">4 · The requests</h3>
+<ul>
+<li>The FTL_API reader draws each request from the ledger of ADR-120 §1, in its own column <code>int_api_requests</code>, before it sends the request. Its cap is 1200 requests a day (Q5 A). The old reader keeps its cap of 120.</li>
+<li>One second goes between two requests, and one run stops at 200 requests. The reader sends no cookie of a response with a later request.</li>
+<li>The document of the API asks for a minimum of 15 minutes between two requests for the Tournament Events List of one event. The reader never waits (Q2 B). It keeps the last response of each event with its time on CERT (<code>tbl_ftl_events_list</code>). While that response is younger than 15 minutes, the reader gives it again (Q17 A, the user: &quot;A, keep it&quot;).</li>
+<li>The kept response is master data: six fields of each entry, and no fencer. The table is on CERT only, and the PROD seed export never names it.</li>
+</ul>
+<h3 id="5-a-weapon-of-the-event-that-is-absent-from-the-source">5 · A weapon of the event that is absent from the source</h3>
+<ul>
+<li>The weapons of the event in <code>tbl_event</code> are the expectation (Q13 A). A weapon of the event with no listing that the run read acts as a listing that is not final. It holds the event IN_PROGRESS through the day after the end date. Then the event completes, and the daily close names the weapon. The name of the state is &quot;absent from the source&quot;.</li>
+<li>The user, 29 Nov 2026: &quot;this is an error state for us&quot;. Each CERT ingest that finds the state sends a Telegram error, also during the event (Q21 B). The daily close sends it each morning that it holds the event, and on the morning that it completes the event. The error gives the weapon, then the date: through which day the event waits, or that the event is COMPLETED without the weapon.</li>
+<li>The error stops nothing. The user, 29 Nov 2026: &quot;send a Telegram error. let the admin look. but make sure you accept ALL data that comes regardless of what you expect&quot;. The ingest takes each listing that the source gives.</li>
+<li>The status rule stays as built (Q20 A). A fallback for the absent results is a separate plan, later.</li>
+</ul>
+<h3 id="6-a-weapon-in-the-results-that-the-event-does-not-have">6 · A weapon in the results that the event does not have</h3>
+<ul>
+<li>The route reads each listing of the source (Q14 A). If a second event holds one of the same result URLs and names the weapon, the listing belongs to that event (<code>fn_events_sharing_a_link</code>). The stored URL text stays as a person entered it (Q19).</li>
+<li>Else the weapon joins the event (Q18 B, the user: &quot;add sabre and change the event code to reflect it&quot;). A code with the weapon letters of <a href="046-pew-weapon-suffix.html">ADR-046</a> gets the letter in its sequence: PEW3ef-2026-2027 becomes PEW3efs-2026-2027. A code with no letters keeps its code, and only the weapons change (<a href="089-event-weapons-and-card-header.html">ADR-089</a>, amendment of 2026-10-06).</li>
+<li>The plan of the ingest gets a first operation, <code>set_event_weapons</code>: the event, the old code, the new code and the weapons. <code>fn_promote_event_apply</code> applies it through <code>fn_set_event_weapons</code>, on CERT in the ingest and on PROD when promote replays the run. The function writes the code and <code>arr_weapons</code> together and rebuilds the codes of the tournaments (<code>fn_rebuild_tournament_codes</code>, <a href="096-no-bracket-stubs-before-results.html">ADR-096</a>). Thus pgTAP 71.5 stays true: the weapons agree with the letters of the code.</li>
+<li><code>fn_set_event_weapons</code> refuses six cases: an event that does not exist, no weapons, a code that moved, and a code that the weapons do not give. It also refuses a weapon removed, and a new code that a second event or a record holds. A code of a second event stops the CERT ingest before a write, and Telegram names the two events.</li>
+<li>The EVF sync adds the weapons of the stored results of an event to the weapons that EVF publishes (I102). Without this, it wants the old code again, and for an event with results it stops (<a href="043-evf-event-allocator.html">ADR-043</a>).</li>
+<li>With no override file of the new code, <code>load_for_event</code> takes the file of the old code.</li>
+</ul>
+<h3 id="7-the-code-of-the-event-after-the-change-q22-a">7 · The code of the event after the change (Q22 A)</h3>
+<ul>
+<li><code>fn_set_event_weapons</code> gives the new code to each record of the event. These are the run records (<code>tbl_ingest_run</code>), the sightings (<code>tbl_listing_sighting</code>) and the row of the results sync (<code>tbl_results_sync_event</code>). The run keeps the change in <code>jsonb_listings.event_weapons</code>: the old code, the new code, the weapons and the added weapons.</li>
+<li>After the apply, the CERT ingest uses the new code. It gives the new code to the promote job and the outcome job of <code>ingest-event.yml</code> (output <code>event_code</code>).</li>
+<li>The gate reads the run on CERT by the new code, and PROD by the code that PROD holds. Promote finds the PROD event by the new code, else by an old code. The replay then gives PROD the new code.</li>
+<li>One rule gives the old codes of an event, the latest first (<code>run_record.old_codes_sql</code>, I110). A later CERT run before promote gives no new code, but an earlier run keeps the old one. With no old code, the gate and promote send no extra read to PROD.</li>
+<li>In the results sync the ingest is quiet. Thus the message of the sync gives the weapon, the old code and the new code (<code>cert_apply.change_text</code>). It has the text of a manual ingest.</li>
+<li><strong>(a)</strong> When the event mirror gives a PROD event a new code, it also rebuilds the codes of its tournaments (<code>fn_mirror_events_to_prod</code>). <strong>(b)</strong> <code>promote.py --mode calendar</code> finds a PZSz event on PROD by its PZSz ID, as it finds an EVF event by its EVF calendar ID (<a href="087-pzsz-senior-calendar-source.html">ADR-087</a> §2).</li>
+<li>The event mirror can give PROD the new code before promote. Then the next promote stops one time, because the part <code>event</code> of the input fingerprint holds the code. The next CERT ingest opens a run with the new code, and its promote works.</li>
+</ul>
+<h3 id="8-an-event-with-no-weapons-has-each-weapon-i105">8 · An event with no weapons has each weapon (I105)</h3>
+<p>The user, 29 Nov 2026: &quot;An event with no weapons means ALL WEAPONS.&quot; The one Python reader of the weapons of an event (<code>source_identity.event_weapons</code>) gives <code>arr_weapons</code>, else the letters of a PEW code, else EPEE, FOIL and SABRE. The column stays blank, and the site shows the event as before.</p>
+</section>
+<section class="section-card adr-section alternatives"><p class="kicker">alternatives</p><h2 id="alternatives-considered">Alternatives considered</h2>
+<ol>
+<li><strong>Keep the page reader, with a lower cap.</strong> Rejected: FTL refused the sign-in two times under a cap (ADR-120), and Fencing Time offered the API for this use.</li>
+<li><strong>A row on CERT that names the reader in use (Q4 A of rev 6).</strong> The user rejected it on 28 Nov 2026 (Q11 B). No row can drift from the code, and a change of the reader is a release.</li>
+<li><strong>A reader that waits 15 minutes (Q2 A).</strong> Rejected (Q2 B). The user: &quot;we agreed not to wait 15 minutes&quot;. The kept response serves the reads of those 15 minutes.</li>
+<li><strong>Read the weapons of the event only (ADR-119 G52 A).</strong> Rejected by the user on 28 Nov 2026: &quot;we ingest everything&quot;. The second event on one FTL record, the cause of G52 A, gets its listings through <code>fn_events_sharing_a_link</code>.</li>
+<li><strong>Add the weapon and keep the code (Q18 A).</strong> The user chose Q18 B. The code must show its weapons, as pgTAP 71.5 checks.</li>
+<li><strong>Each run record keeps the code that it opened with (Q22 B).</strong> The example of 03.13 showed the fault. Promote and the gate read the run by its code. After the apply CERT holds only the new code, so promote of either code stops.</li>
+<li><strong>Complete an event with an absent weapon in silence.</strong> Rejected by the user: an absent weapon is an error state, and the admin gets a Telegram error.</li>
+</ol>
+</section>
+<section class="section-card adr-section consequences"><p class="kicker">consequences</p><h2 id="consequences">Consequences</h2>
+<ul>
+<li><strong>New files:</strong> <code>python/scrapers/ftl_source.py</code>, <code>python/scrapers/ftl_api.py</code>, the migration <code>20261129000001_ftl_api_ledger_and_kept_events_list.sql</code>, and pgTAP 142, 143 and 144.</li>
+<li><strong>New test files:</strong> <code>test_ftl_api_reader.py</code>, <code>test_ftl_old_reader_record.py</code>, <code>test_route_domestic_api.py</code>, <code>test_admin_tools_api.py</code> and <code>test_review_tools_api.py</code>. Also <code>test_hand_tools_api.py</code>, <code>test_run_hashes.py</code>, <code>test_ftl_api_ledger_and_kept_list.py</code> and <code>test_event_header_weapons.py</code>.</li>
+<li><strong>The tests of the old reader</strong> have the mark <code>old_reader</code>. They read through the old reader, as <code>FTL_SOURCE=web_scrape</code> does on LOCAL. FTLOLD.00 to FTLOLD.18 record the requests of the old reader at each of the 18 places, from saved pages.</li>
+<li><strong>The first comparison after the release.</strong> A CERT run from before the release holds the old form of the hash. For an event that is open at the release, the first comparison says &quot;changed&quot;. One more ingest and one more promote follow, and no result changes.</li>
+<li><strong>The doc/overrides file</strong> <code>PEW3ef-2026-2027.yaml</code> goes into the release (I106). Each ingest of Budapest reads it, on CERT and on PROD.</li>
+<li><strong>Not tested with real data:</strong> team data, an excluded fencer and a fencer with no place. No test ran a full ingest of a PZSz event or of an FIE event through the API.</li>
+<li><strong>Found by the LOCAL proof and fixed here</strong> (plan rev 14, Q24 A). The message of the post-commit flow of an event was <code>event committed: []</code> (I115). The texts of the gate named CERT in a LOCAL run (I116). Git did not ignore the reports of an event in <code>doc/staging/</code> (I117). The amendments of ADR-075 and ADR-108 record the fixes.</li>
+<li><strong>Defects found and not fixed here:</strong> <code>ingest_cli._ftl_has_direct_elimination</code> and <code>ingest_cli._FTL_DATA</code> have no user in the product code (I92). A branch of <code>check_event_sources</code> never runs after §8 (I109). Each removal waits for the word of the user.</li>
+</ul>
+</section>
+<section class="section-card adr-section detail"><p class="kicker">Decision record</p><h2 id="open-items">Open items</h2>
+<ul>
+<li><strong>The 9 listings of Budapest with no status Finished (I79).</strong> The user wrote to Fencing Time on 28 Nov 2026. If the reply changes what the API gives, a new revision of the plan takes it.</li>
+<li><strong>The fallback for the results of an absent weapon.</strong> The user, 29 Nov 2026: &quot;we will be implementing a fallback plan to overcome this API limitation&quot;. It is a separate plan.</li>
+</ul>
+</section></main>
+</div>
+<nav class="pager" aria-label="ADR navigation"><a class="previous" href="120-ftl-read-cap-and-reused-session.html">← ADR-120: FencingTimeLive Is Read Under a Daily Cap, With One Reused Session and a Name</a><a class="registry" href="index.html">ADR registry</a><span class="next"></span></nav>
+<footer class="foot">Generated from <code>121-ftl-final-results-api-reader.md</code> · source SHA-256 <code>3b9858df3f0a4f7818e4fb30df2cb1833748c86da7693f501c247ae52e3fd73f</code></footer>
+</div></body></html>

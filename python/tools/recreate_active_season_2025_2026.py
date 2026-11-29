@@ -491,7 +491,6 @@ def _post_commit_validate_counts(db, id_event: int, *, season_end_year: int):
     from python.pipeline.participant_count_validation import (
         validate_event_participant_counts,
     )
-    from python.scrapers.ftl_auth import get_authed_ftl_client
 
     rows = (
         db._sb.table("tbl_tournament")
@@ -500,13 +499,14 @@ def _post_commit_validate_counts(db, id_event: int, *, season_end_year: int):
         .execute()
     ).data or []
     try:
-        with get_authed_ftl_client() as client:
-            vfetcher = Fetcher(http_client=client)
-            return validate_event_participant_counts(
-                rows,
-                vfetcher,
-                season_end_year=season_end_year,
-            )
+        # The fetcher reads a FencingTimeLive listing through the reader of the
+        # run (plan ftl-results-api-reader-2026-11-27 rev 8, step 11, place 14):
+        # the results data of the listing, not its page (I95).
+        return validate_event_participant_counts(
+            rows,
+            Fetcher(),
+            season_end_year=season_end_year,
+        )
     except Exception as e:  # noqa: BLE001 — fetcher/auth unavailable → skip, warn
         print(
             f"  ⚠ participant-count URL validation skipped (fetcher unavailable): {e}", flush=True

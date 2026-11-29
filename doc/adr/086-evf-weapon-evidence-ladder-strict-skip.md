@@ -7,6 +7,7 @@
 **Relates to:** [ADR-028](028-evf-calendar-results-import.md) (EVF calendar/results import), [ADR-039](039-stale-event-gate.md) (stale-event gate), [ADR-081](081-cert-prod-event-reconciler.md) (CERT→PROD reconciler carries the renames), [ADR-036](036-prod-export-local-mirror.md) (monolithic seed dump loaded by `db reset`, after migrations)
 **Source:** `python/scrapers/evf_calendar.py`, `supabase/migrations/20260828000004_evf_event_weapons_lifecycle_gate.sql`
 **Amended by:** [ADR-089](089-event-weapons-and-card-header.md) (the weapon set this ADR's evidence ladder resolves now reaches `tbl_event.arr_weapons` as well as the event code — a fill-blank guard written against NULL on a column carrying a non-null DEFAULT meant it never landed, leaving 35 events contradicting their own code).
+**Amended by:** [ADR-121](121-ftl-final-results-api-reader.md) (a new first rung of the evidence ladder: the weapons of the stored results of an event).
 
 ## Context
 
@@ -264,3 +265,7 @@ real end dates. Pinned by `python/tests/test_evf_calendar.py` evf.76–evf.78.
 ## Amendment (2026-10-31, [ADR-118](118-event-details-cert-to-prod-scraper-contract.md)) — the nine event details form a fourth tier
 
 The 2026-08-29 table's first two tiers lose the nine event details: `txt_name`, `dt_start`, `dt_end`, `txt_location`, `txt_country`, `arr_weapons` (from "Scraped from EVF") and `txt_venue_address`, `url_invitation`, `url_registration`, `num_entry_fee`, `txt_entry_fee_currency` (from "Admin enrichment"). They follow the side that wrote them last: CERT's newer details overwrite PROD, PROD's newer ones stay, and a blank never clears. Our own registration link is never copied or replaced. The rest of the table stands: `txt_code`, the source identities and `id_prior_event` overwrite; the deadline, fee tiers, entry list, organizer e-mail and payment account fill a blank; the registration switch, `ts_ftl_sent`, the provenance block and the results half of `enum_status` are not synced.
+
+## Amendment (2026-11-29, by ADR-121) — the results that we hold are the first rung
+
+[ADR-121](121-ftl-final-results-api-reader.md) lets an ingest add a weapon to an event (ADR-121 §6). Then the EVF sync wants the old code again, and for an event with results it stops (ADR-043). Thus §1 gets a new first rung: the weapons of the stored results of the event join the weapons that EVF publishes (`evf_calendar._with_result_weapons`, I102). The other rungs do not change.

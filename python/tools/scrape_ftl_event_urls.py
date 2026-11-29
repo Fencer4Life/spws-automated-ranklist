@@ -13,8 +13,9 @@ from __future__ import annotations
 
 import re
 import sys
+from collections.abc import Iterable, Mapping
 from datetime import datetime
-from typing import Literal, overload
+from typing import Any, Literal, overload
 
 from bs4 import BeautifulSoup
 
@@ -138,6 +139,9 @@ SPWS_BRACKET_FIRST_TOKEN = re.compile(
 # "Vet-70" → V4, "Vet-40" → V1; bare "Vet" without number = combined-pool
 # (all V-cats present; Stage 4 splits by per-fencer marker).
 VET_AGE_RE = re.compile(r"\bVet[-\s]?(\d{2})\b", re.IGNORECASE)
+# Two ages: "Vet-40-50", "Vet 60-70". The listing joins the age categories from
+# the first age to the second.
+VET_AGE_RANGE_RE = re.compile(r"\bVet[-\s]?(\d{2})\s*-\s*(\d{2})\b", re.IGNORECASE)
 VET_BARE_RE = re.compile(r"\bVet\b", re.IGNORECASE)
 # `Vet-ABC` (and any `Vet-<alpha>` suffix that isn't an age) is a combined-
 # V-cat veterans bracket: A/B/C designate categories, NOT a specific age.
@@ -192,17 +196,42 @@ def parse_event_schedule(html: str, *, with_skips: bool = False):
     With `with_skips=True`: returns ``(kept, skipped)`` where each entry in
     `skipped` is ``{uuid, name, reason}``. Used by Phase 5 runner so the
     operator can verify pool-round detection in the staging summary.
+
+    The page gives the rows (`schedule_rows`) and the skip rules decide
+    (`classify_schedule`); the FTL_API reader gives its rows to the same rules
+    (python/scrapers/ftl_api.py).
     """
+    kept, skipped = classify_schedule(schedule_rows(html))
+    if with_skips:
+        return kept, skipped
+    return kept
+
+
+def schedule_rows(html: str) -> list[dict]:
+    """The rows of an FTL event schedule page, in page order: ``{uuid, name,
+    finished, day}`` for every entry, before any skip rule."""
     soup = BeautifulSoup(html, "html.parser")
     links = soup.find_all("a", href=lambda h: bool(h) and "/events/view/" in h)
+    return [
+        {
+            "uuid": str(link["href"]).split("/events/view/")[-1],
+            "name": link.get_text(strip=True),
+            # ADR-108 §7: whether the row says Finished, and the day it is listed on.
+            "finished": _row_finished(link),
+            "day": _row_day(link),
+        }
+        for link in links
+    ]
 
+
+def classify_schedule(rows: Iterable[Mapping[str, Any]]) -> tuple[list[dict], list[dict]]:
+    """The skip rules of a Tournament Events List: ``(kept, skipped)`` from its
+    rows, whatever reader gave them. A skipped entry carries its ``reason``."""
     kept: list[dict] = []
     skipped: list[dict] = []
-    for link in links:
-        name = link.get_text(strip=True)
-        uuid = str(link["href"]).split("/events/view/")[-1]
-        # ADR-108 §7: whether the row says Finished, and the day it is listed on.
-        finished, day = _row_finished(link), _row_day(link)
+    for row in rows:
+        uuid, name = row["uuid"], row["name"]
+        finished, day = row["finished"], row["day"]
         reason = _skip_reason(name)
         if reason:
             skipped.append(
@@ -237,9 +266,7 @@ def parse_event_schedule(html: str, *, with_skips: bool = False):
             twin["day"] = max(filter(None, (twin["day"], day)), default=None)
             continue
         kept.append({"uuid": uuid, "name": name, "finished": finished, "day": day})
-    if with_skips:
-        return kept, skipped
-    return kept
+    return kept, skipped
 
 
 def _row_finished(link) -> bool:
@@ -351,6 +378,18 @@ def parse_tournament_name(
     if len(v_combined) == 1:
         return (weapon, gender, f"V{v_combined[0]}")
 
+    # Two ages are the age categories between them: "Vet-40-50" is V1 and V2,
+    # "Vet-40-70" is V1 to V4 (the user, 28 Nov 2026; INTL.SCHED.05b). At an EVF
+    # event this is the joint pool round, and each age category has its own
+    # listing. Read as its first age, it took the code of "Vet-40 Mens Foil"
+    # (Budapest 2026).
+    vet_range_match = VET_AGE_RANGE_RE.search(name)
+    if vet_range_match:
+        first, last = sorted(int(g) for g in vet_range_match.groups())
+        cats = [_vet_age_to_vcat(str(age)) for age in range(first, last + 1, 10)]
+        if len(cats) >= 2 and all(cats):
+            return [(weapon, gender, c) for c in cats if c]
+
     # FTL English veteran convention: "Vet-50" / "Vet-60" / "Vet-70" / "Vet-40"
     vet_age_match = VET_AGE_RE.search(name)
     if vet_age_match:
@@ -415,17 +454,16 @@ SEASON = "2025-2026"
 
 
 def scrape_all() -> list[dict[str, str]]:
-    """Fetch all event schedule pages and return tournament URL mappings."""
-    from python.scrapers.ftl_auth import get_authed_ftl_client, normalize_ftl_url
+    """Read the Tournament Events List of each event, through the reader of the
+    run (plan ftl-results-api-reader-2026-11-27 rev 8, step 11, place 15), and
+    return tournament URL mappings."""
+    from python.scrapers import ftl_source
 
     mappings = []
-    with get_authed_ftl_client() as client:
+    with ftl_source.open_reader() as reader:
         for event_prefix, url in EVENT_URLS.items():
-            print(f"Fetching {event_prefix}: {url}", file=sys.stderr)
-            resp = client.get(normalize_ftl_url(url))
-            resp.raise_for_status()
-
-            tournaments = parse_event_schedule(resp.text)
+            print(f"Reading {event_prefix}: {url}", file=sys.stderr)
+            tournaments, _skipped = reader.tournament_events_list(url)
             for t in tournaments:
                 parsed = parse_tournament_name(t["name"])
                 if parsed is None:

@@ -71,7 +71,8 @@ def validate_event_participant_counts(
                    int_participant_count.
       fetcher:     object exposing fetch_url(url) -> ParsedTournament whose
                    .results entries carry .birth_year (e.g.
-                   Fetcher(http_client=get_authed_ftl_client())).
+                   review_cli.Fetcher(), which reads FencingTimeLive through
+                   the reader of the run).
       season_end_year: season end year for the V-cat split.
 
     Returns a list of findings; only mismatches are halt-severity. An empty

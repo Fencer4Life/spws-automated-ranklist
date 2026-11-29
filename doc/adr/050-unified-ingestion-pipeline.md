@@ -6,6 +6,7 @@
 
 **Supersedes:** ADR-024 (Combined Category Splitting), ADR-025 (Event-Centric Ingestion + Telegram Admin — **narrowed by ADR-077 (2026-06-28) to the *ingestion mechanism* only; ADR-025's event-status lifecycle + Telegram admin surface live on, carried forward by ADR-077**), ADR-039 (EVF Scraper Dedup + Stale-Event Gate), ADR-049 (Joint-Pool Split Flag).
 **Amended by:** ADR-052 (URL→data validation), ADR-053 (EVF backup-source + parity gate + EVF_PUBLISHED promotion), ADR-054 (Carry-over FK + 366-day cap), ADR-055 (Ingest traceability — parser-kind enum + cap-6 history tables).
+**Amended by:** [ADR-121](121-ftl-final-results-api-reader.md) (each read of FencingTimeLive goes through one reader contract, `python/scrapers/ftl_source.py`).
 **Superseded concepts:** Frozen-snapshot status was retired 2026-05-02 — cert_ref fallback became just-another-parser through the standard pipeline; no special status needed. ADR-051 was reserved for that policy and is now empty.
 
 ## Context
@@ -282,3 +283,7 @@ Phase 5.5 closes the remaining gaps preventing CERT-only operation:
 ## Amendment (2026-10-31) — FencingTime XML: the weapon `AltName` names wins over `Arme`
 
 A FencingTime XML file states its weapon twice, `Arme` and the typed `AltName` ("SZPADA MĘŻCZYZN v2"). When `AltName` names exactly one weapon, that weapon is the bracket's, and an override is reported (`ParsedTournament.weapon_note`, the ingest log and the staging report); otherwise `Arme` stands. `parse` and `parse_xml_metadata` in `python/scrapers/fencingtime_xml.py` both follow it. The rule, its reason (PEW Madrid 2026) and the other engines are in [ADR-105](105-international-results-keep-source-bracket.md), amendment of 2026-10-31. Tests: WPN.TITLE.05.
+
+## Amendment (2026-11-29, by ADR-121) — FencingTimeLive behind one reader contract
+
+[ADR-121](121-ftl-final-results-api-reader.md) puts each read of FencingTimeLive behind one reader contract (`python/scrapers/ftl_source.py`). The contract has two readers: the old reader of the pages and the FTL_API reader. The routes of this pipeline name no client, and they open the reader of the run. The internal schema of the pipeline (`python/pipeline/ir.py`) does not change. The functions of before keep each rule of a row.

@@ -491,6 +491,8 @@ class TestInformationAndRecord:
 
             def fetch_json(self, sql: str) -> Any:
                 self.sql.append(sql)
+                if "event_weapons" in sql:
+                    return []  # the event was never renamed (Q22 A)
                 if "FROM tbl_ingest_run" in sql:
                     return _run()
                 if "fn_promote_gate_checks" in sql:
@@ -532,3 +534,122 @@ class TestInformationAndRecord:
             g.run_gate(
                 "PPW1-2026-2027", Writable(), Writable(), main_commit=COMMIT, environment="cert"
             )
+
+
+class TestTheEnvironmentOfTheRun:
+    """GATE.ENV.* (plan ftl-results-api-reader rev 14, Q24 A, I116): each text of the
+    gate names the environment of the run, LOCAL or CERT. The advice of a LOCAL run
+    names ./scripts/reset-dev.sh in place of the refresh of CERT."""
+
+    def test_a_local_run_names_local_in_the_input_findings(self):
+        """GATE.ENV.01"""
+        prod = _prod(parts=dict(PARTS, roster="r2", schema="s2"))
+        schema, roster = _eval(prod=prod, environment="local").findings
+        assert schema.message == (
+            "The schemas of LOCAL's run and PROD differ. Release the same migrations to both."
+        )
+        assert roster.message == (
+            "PROD's roster changed since the LOCAL run. Reset LOCAL from PROD "
+            "(./scripts/reset-dev.sh), then re-ingest LOCAL and run the gate again."
+        )
+
+    def test_no_text_of_a_local_run_names_cert(self):
+        """GATE.ENV.02"""
+        run = _run(txt_status="FAILED", txt_error="boom", txt_git_commit="b" * 40)
+        run["jsonb_master_data"]["created"] = [
+            {"id_fencer": 7, "surname": "GATEX", "first_name": "Xawery", "gender": "M"},
+            {
+                "id_fencer": 400,
+                "surname": "GATEA",
+                "first_name": "Adan",
+                "gender": "M",
+                "birth_year": 1975,
+                "estimated": True,
+            },
+        ]
+        roster = ROSTER + [
+            {"id_fencer": 400, "txt_surname": "GATEA", "txt_first_name": "Adan", "enum_gender": "M"}
+        ]
+        checks = _checks(
+            queue=[{"event": "PPW1-2026-2027", "status": "PENDING", "n": 1}],
+            estimated_years=[
+                {"id_fencer": 1, "surname": "GATEA", "first_name": "Adam", "birth_year": 1970}
+            ],
+        )
+        prod = _prod(parts=dict(PARTS, lock="locked", roster="r2"), taken=(7,))
+        local = _eval(run=run, checks=checks, prod=prod, roster=roster, environment="local")
+        cert = _eval(run=run, checks=checks, prod=prod, roster=roster, environment="cert")
+        assert {f.check for f in local.findings} >= {
+            "run.finished",
+            "queue.drained",
+            "input.roster",
+            "input.lock",
+            "code.commit",
+            "fencer.id_taken",
+            "identity.estimated_year",
+            "identity.possible_duplicate",
+        }
+        assert [f.message for f in local.findings if "CERT" in f.message] == []
+        named = {f.check for f in cert.findings if "CERT" in f.message}
+        assert named and all("LOCAL" in f.message for f in local.findings if f.check in named)
+
+    def test_no_recorded_local_run_names_the_local_command(self):
+        """GATE.ENV.03"""
+        result = g.evaluate(
+            None, _checks(), _prod(), main_commit=COMMIT, roster=ROSTER, environment="local"
+        )
+        assert result.findings[0].message == (
+            "No recorded LOCAL run of PPW1-2026-2027. Record a run on LOCAL first: "
+            "ingest_cli --flow ingest_domestic --from-url --record-run local."
+        )
+
+    def test_a_cert_run_keeps_its_texts(self):
+        """GATE.ENV.04"""
+        prod = _prod(parts=dict(PARTS, roster="r2"))
+        default, cert = _eval(prod=prod), _eval(prod=prod, environment="cert")
+        assert default.lines() == cert.lines()
+        assert cert.findings[0].message == (
+            "PROD's roster changed since the CERT run. Refresh CERT from PROD, "
+            "then re-ingest CERT and run the gate again."
+        )
+        missing = g.evaluate(None, _checks(), _prod(), main_commit=COMMIT, roster=ROSTER)
+        assert missing.findings[0].message == (
+            "No recorded CERT run of PPW1-2026-2027. Run ingest-event.yml with target cert first."
+        )
+
+    def test_run_gate_gives_the_environment_to_the_texts(self):
+        """GATE.ENV.06"""
+
+        class FakeTarget:
+            read_only = False
+
+            def fetch_json(self, sql: str) -> Any:
+                if "event_weapons" in sql:
+                    return []
+                if "FROM tbl_ingest_run" in sql:
+                    return _run()
+                if "fn_promote_gate_checks" in sql:
+                    return _checks()
+                if "fn_roster_snapshot" in sql:
+                    return ROSTER
+                if "fn_ingest_run_gate" in sql:
+                    return None
+                raise AssertionError(sql)
+
+        class FakeProd:
+            read_only = True
+
+            def fetch_json(self, sql: str) -> Any:
+                if "fn_event_input_fingerprint" in sql:
+                    return {"fingerprint": "f", "parts": dict(PARTS, roster="r2")}
+                if "FROM tbl_fencer" in sql:
+                    return []
+                raise AssertionError(sql)
+
+        result = g.run_gate(
+            "PPW1-2026-2027", FakeTarget(), FakeProd(), main_commit=COMMIT, environment="local"
+        )
+        assert [f.message for f in result.findings] == [
+            "PROD's roster changed since the LOCAL run. Reset LOCAL from PROD "
+            "(./scripts/reset-dev.sh), then re-ingest LOCAL and run the gate again."
+        ]

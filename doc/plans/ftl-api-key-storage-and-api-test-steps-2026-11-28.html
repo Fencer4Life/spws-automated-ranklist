@@ -127,7 +127,7 @@
   <div class="meta">
     <span class="pill"><span class="dot"></span>Secrets stored</span>
     <span class="pill"><span class="dot"></span>API test approved</span>
-    <span class="pill warn"><span class="dot"></span>Tool on a branch, not on main</span>
+    <span class="pill"><span class="dot"></span>Tool on main</span>
     <span class="pill"><span class="dot"></span>No request sent to Fencing Time</span>
   </div>
 
@@ -147,7 +147,7 @@
       <li>Store the two secrets in GitHub Actions (<a href="#store">Part A</a>). <b>Done on 28 Nov.</b></li>
       <li>Tell me in chat that the two secrets exist. <b>Done on 28 Nov.</b></li>
       <li>Give your sign-off for the API test (<a href="#sign">Part B</a>). <b>Done on 28 Nov:</b> <q>API test approved.The six questions wait.</q></li>
-      <li>Approve the four SPWS events of the API test (<a href="#events">Part C</a>).</li>
+      <li>Approve the four events of the API test (<a href="#events">Part C</a>).</li>
     </ol>
     <p>After these four steps, the next work is mine (<a href="#next">Parts D to F</a>).</p>
   </div>
@@ -298,16 +298,16 @@
   </section>
 
   <section id="events">
-    <p class="kicker">05 · Part C · The four SPWS events of the API test</p>
+    <p class="kicker">05 · Part C · The four events of the API test</p>
     <h2>My proposal, from the stored runs on CERT</h2>
-    <p>Step 1 of the procedure in section 10 of the plan is mine: I propose four SPWS events. I read CERT today, read only. A stored run is one entry of the table <code>tbl_ingest_run</code>.</p>
+    <p>Step 1 of the procedure in section 10 of the plan is mine: I propose four events. I read CERT today, read only. A stored run is one entry of the table <code>tbl_ingest_run</code>.</p>
     <div class="tablewrap"><table>
       <thead><tr><th>SPWS event</th><th>Organiser</th><th>Dates</th><th>Why this one</th><th>Requests</th><th>Assumptions</th></tr></thead>
       <tbody>
-        <tr><td><code>PPW1-2026-2027</code></td><td>SPWS</td><td>26 to 27 Sep 2026</td><td>Of the SPWS events of SPWS with a FencingTimeLive URL, only this one has a stored run. The run kept 14 entries and skipped 3 pool-only entries.</td><td>8</td><td>A1 to A8, A11, A12, A17 to A19</td></tr>
+        <tr><td><code>PPW1-2026-2027</code></td><td>SPWS</td><td>26 to 27 Sep 2026</td><td>Of the SPWS events with a FencingTimeLive URL, only this one has a stored run. The run kept 14 entries and skipped 3 pool-only entries.</td><td>8</td><td>A1 to A8, A11, A12, A17 to A19</td></tr>
         <tr><td><code>PPS1f-2026-2027</code></td><td>PZSz</td><td>24 Oct 2026</td><td>It has a stored run. The run kept 2 entries.</td><td>3</td><td>A13</td></tr>
         <tr><td><code>MSW-2026-2027</code></td><td>FIE</td><td>9 to 17 Oct 2026</td><td>It has a stored run with 24 kept entries and 12 skipped team entries. Its first entry has two fencers at place 3.</td><td>3</td><td>A9, A13, A19</td></tr>
-        <tr><td><code>PEW1e-2023-2024</code></td><td>EVF</td><td>7 to 8 Jan 2023</td><td>It is the oldest SPWS event with a FencingTimeLive URL.</td><td>1</td><td>A14</td></tr>
+        <tr><td><code>PEW1e-2023-2024</code></td><td>EVF</td><td>7 to 8 Jan 2023</td><td>It is the oldest event with a FencingTimeLive URL.</td><td>1</td><td>A14</td></tr>
         <tr><td colspan="4">One second request for the results of one entry, sent at once.</td><td>1</td><td>A10</td></tr>
         <tr><td colspan="4"><b>Total.</b> The tool stops at 20.</td><td><b>16</b></td><td></td></tr>
       </tbody>
@@ -328,10 +328,10 @@
     </ul>
 
     <h3>One difference from rev 7</h3>
-    <p>Rev 7 took the entry with a tie from the SPWS event of SPWS. The stored run of <code>PPW1-2026-2027</code> has no repeated place in its 14 entries and 102 rows. Thus the entry with a tie comes from <code>MSW-2026-2027</code>. The count of the requests does not change (issue I51).</p>
+    <p>Rev 7 took the entry with a tie from the SPWS event. The stored run of <code>PPW1-2026-2027</code> has no repeated place in its 14 entries and 102 rows. Thus the entry with a tie comes from <code>MSW-2026-2027</code>. The count of the requests does not change (issue I51).</p>
 
     <h3>Your approval</h3>
-    <p>Approve the four SPWS events by their codes, or name a different SPWS event. An example of your words: <q>The four SPWS events are approved.</q></p>
+    <p>Approve the four events by their codes, or name a different event. An example of your words: <q>The four events are approved.</q></p>
   </section>
 
   <section id="next">
@@ -350,6 +350,15 @@
       <li>I do the release through the integration checkout.</li>
       <li>I watch CI and the Release workflow in the foreground.</li>
     </ol>
+    <div class="note accent">
+      <p class="lede">I finished Part D on 28 Nov</p>
+      <ul>
+        <li>Main is <code>f91ad96d</code>. The commit of the change is <code>5a8dd6b8</code>.</li>
+        <li>CI run 46156243314 and Release run 46156400933 are green.</li>
+        <li>The release record shows CERT and PROD at <code>f91ad96d</code>, with no new migration.</li>
+        <li>GitHub shows the workflow <q>FTL API check</q> with 0 runs.</li>
+      </ul>
+    </div>
     <ul>
       <li><b>No request goes to Fencing Time in Part D.</b> The tests use invented responses.</li>
       <li><b>The release is necessary.</b> GitHub starts a workflow by hand only if its file is on the default branch.</li>
@@ -401,7 +410,7 @@
     <div class="tablewrap"><table>
       <thead><tr><th>No.</th><th>Issue</th><th>What I do</th></tr></thead>
       <tbody>
-        <tr><td><b>I51</b></td><td>Rev 7 takes the entry with a tie from the SPWS event of SPWS. The stored run of <code>PPW1-2026-2027</code> has no repeated place.</td><td>This page takes the entry from <code>MSW-2026-2027</code>. The next revision of the plan corrects section 10.</td></tr>
+        <tr><td><b>I51</b></td><td>Rev 7 takes the entry with a tie from the SPWS event. The stored run of <code>PPW1-2026-2027</code> has no repeated place.</td><td>This page takes the entry from <code>MSW-2026-2027</code>. The next revision of the plan corrects section 10.</td></tr>
         <tr><td><b>I52</b></td><td>The handbook says that the repository holds 13 secrets and no variables (checked on 24 Oct). Today it holds 13 secrets and 2 variables: <code>FTL_READS</code> and <code>RESULTS_SYNC</code>. After Part A it holds 15 secrets.</td><td>I correct the handbook page in the change that adds the tool. Plan mode permits no edit of the handbook today.</td></tr>
         <tr><td><b>I53</b></td><td>ADR-120 (amendment of 4 Nov) says that you remove the two secrets of the old reader. The two secrets exist today. With <code>FTL_READS</code> at <code>off</code>, the old reader sends nothing.</td><td>I change nothing, and I propose no removal. The decision is yours. The next revision of the plan records it.</td></tr>
         <tr><td><b>I54</b></td><td>Rev 7 says <q>No API key</q> and puts the key after the tool.</td><td>This page gives the state of today. The next revision of the plan corrects the header and section 10.</td></tr>

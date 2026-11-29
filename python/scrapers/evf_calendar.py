@@ -246,6 +246,27 @@ def _is_safe_to_renumber(existing_row: dict | None) -> bool:
         return False
 
 
+def _with_result_weapons(
+    event: dict, by_calendar_id: dict[int, dict], by_id: dict[int, dict]
+) -> dict:
+    """The first rung of ADR-086, the results that we hold (plan
+    ftl-results-api-reader rev 9, 03.11, Q18 B): the weapons of the stored
+    tournaments of an event with results join the weapons that EVF publishes.
+    An ingest that read a weapon that the event did not have gave the event
+    the weapon and the letter of its code; without this rung the sync wants the
+    old code again and, for an event with results, stops (ADR-043)."""
+    cal_id = event.get("evf_calendar_id")
+    prior = by_calendar_id.get(int(cal_id)) if cal_id is not None else None
+    if prior is None and event.get("existing_id_event") is not None:
+        prior = by_id.get(event["existing_id_event"])
+    held = [str(w).upper() for w in (prior or {}).get("arr_result_weapons") or []]
+    if not held or int((prior or {}).get("num_results") or 0) == 0:
+        return event
+    published = [str(w).upper() for w in event.get("weapons") or []]
+    event["weapons"] = [*published, *sorted(set(held) - set(published))]
+    return event
+
+
 def plan_calendar_codes(events: list[dict], existing: list[dict], season_code: str) -> list[dict]:
     """Return a complete deterministic EVF code plan in chronological order.
 
@@ -267,8 +288,13 @@ def plan_calendar_codes(events: list[dict], existing: list[dict], season_code: s
         for row in existing
         if row.get("id_evf_calendar_event") is not None
     }
+    existing_by_id = {row["id_event"]: row for row in existing if row.get("id_event")}
     ordered = sorted(
-        (dict(event) for event in events if not is_ignored_calendar_entry(event)),
+        (
+            _with_result_weapons(dict(event), existing_by_calendar_id, existing_by_id)
+            for event in events
+            if not is_ignored_calendar_entry(event)
+        ),
         key=lambda event: (str(event.get("dt_start") or ""), int(event["evf_calendar_id"])),
     )
 

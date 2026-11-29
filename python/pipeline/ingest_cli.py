@@ -714,8 +714,10 @@ def ingest_event_from_url(
     """NEW pipeline ingest of a whole SPWS FTL event from its `url_event`
     (eventSchedule) — the URL entry the engine previously lacked (§3.2 gap).
 
-    REUSES the existing scrapers end-to-end: `get_authed_ftl_client` (auth),
-    `parse_event_schedule` (bracket discovery + MIKST/DE/guest skip filters),
+    REUSES the existing scrapers end-to-end: the reader of the run
+    (`python.scrapers.ftl_source`: the FTL_API reader, or the old reader for
+    one run on LOCAL), the skip rules of the Tournament Events List
+    (bracket discovery + MIKST/DE/guest skip filters),
     `parse_tournament_name` (name → weapon/gender/V-cat, combined → split-by-BY),
     `ftl.parse_json` (FTL data → IR). Each discovered bracket is routed through
     `run_flow(INGEST_DOMESTIC)` (Step B), so `Commit` writes live per V-cat bracket.
@@ -883,19 +885,20 @@ def read_event(
 def _read_domestic(event, event_code, season_end_year, url_event) -> EventRead:
     """An SPWS event: every final listing of its FTL schedule, the keep-rule's
     one source per category (N13.3), each listing to commit only the
-    categories it owns."""
+    categories it owns.
+
+    The route reads through the reader of the run (python/scrapers/ftl_source.py;
+    plan ftl-results-api-reader-2026-11-27 rev 8, step 6): the Tournament Events
+    List, whether a listing has a direct elimination, and its results. The rules
+    of the route do not depend on the reader (DOM.API.*)."""
     from datetime import date as _date
 
     from python.pipeline import organizers, source_consistency
     from python.pipeline.ir import ParsedTournament, SourceKind
     from python.pipeline.overrides import load_for_event
     from python.pipeline.promotion.lifecycle import split_final
-    from python.scrapers import ftl
-    from python.scrapers.ftl_auth import get_authed_ftl_client, normalize_ftl_url
-    from python.tools.scrape_ftl_event_urls import (
-        parse_event_schedule,
-        parse_tournament_name,
-    )
+    from python.scrapers import ftl_source
+    from python.tools.scrape_ftl_event_urls import parse_tournament_name
 
     overrides = load_for_event(event_code)  # identity/alias overrides
     src_overrides = event.get(
@@ -906,10 +909,8 @@ def _read_domestic(event, event_code, season_end_year, url_event) -> EventRead:
     unparseable = []
     round_recs = []
 
-    with get_authed_ftl_client() as client:
-        sched = client.get(normalize_ftl_url(url_event))
-        sched.raise_for_status()
-        kept, skipped = parse_event_schedule(sched.text, with_skips=True)
+    with ftl_source.open_reader() as reader:
+        kept, skipped = reader.tournament_events_list(url_event)
         _require_listings(kept, skipped, url_event)
         # ADR-108 §7: a listing whose schedule row does not say Finished is
         # skipped and listed; it keeps the event IN_PROGRESS.
@@ -930,14 +931,10 @@ def _read_domestic(event, event_code, season_end_year, url_event) -> EventRead:
             weapon, gender = (pn[0][0], pn[0][1]) if combined else (pn[0], pn[1])
             cats = [t[2] for t in pn] if combined else [pn[2]]
             url = f"{_FTL_RESULTS}{b['uuid']}"
-            has_de = _ftl_has_direct_elimination(client, b["uuid"])  # Rule 1 (pools-only drop)
-            resp = client.get(f"{_FTL_DATA}{b['uuid']}")
-            resp.raise_for_status()
+            has_de = reader.has_direct_elimination(b["uuid"])  # Rule 1 (pools-only drop)
             # SRC.CONS (G42 A): the bracket is whole, so its places are checked;
             # SPWS admits every participant, so its countries are not.
-            base = source_consistency.checked(
-                ftl.parse_json(resp.json(), source_url=url), international=False
-            )
+            base = source_consistency.checked(reader.results(b["uuid"]), international=False)
             for line in source_consistency.lines(b["name"], base):
                 print(line)
             round_recs.append(
@@ -1020,6 +1017,31 @@ def _commit_event(read: EventRead, event_code, season_end_year, *, db, run) -> l
     return contexts
 
 
+def _set_event_weapons(event: dict, read: EventRead, db, run=None) -> str | None:
+    """Give the event each weapon that a listing read has and the event does
+    not, and the code of ADR-046 for them (plan ftl-results-api-reader rev 9,
+    03.11, Q18 B). Returns the new code, or None when nothing changes or the
+    connector cannot write it."""
+    from python.pipeline.source_identity import header_change
+
+    change = header_change(event, read.listings)
+    if change is None or not hasattr(db, "set_event_weapons"):
+        return None
+    done = db.set_event_weapons(
+        event["id_event"], change["old_code"], change["new_code"], change["weapons"]
+    )
+    code = (done or {}).get("event") or change["new_code"]
+    event.update(txt_code=code, arr_weapons=change["weapons"])
+    if run is not None and hasattr(run, "event_weapons"):
+        run.event_weapons = dict(change)  # Q22 A: the run keeps the old code
+    print(
+        f"weapons: {change['old_code']} has a listing of {', '.join(change['added'])}, "
+        f"a weapon that the event did not have; the event is now {code}, "
+        f"weapons {', '.join(change['weapons'])}"
+    )
+    return code
+
+
 def _ingest_event_rounds(
     event,
     event_code,
@@ -1071,6 +1093,11 @@ def _ingest_event_rounds(
     if replace:
         nr, nt = _wipe_event_live(db, event["id_event"])
         print(f"replace: deleted {nr} results + {nt} tournaments\n")
+
+    # Q18 B (plan ftl-results-api-reader rev 9, 03.11): a weapon read that the
+    # event does not have. The operation comes before the commit, so each
+    # tournament gets the new code; the commit runs under it.
+    event_code = _set_event_weapons(event, read, db, run) or event_code
 
     contexts = _commit_event(read, event_code, season_end_year, db=db, run=run)
 
@@ -1144,8 +1171,14 @@ def _read_international(
         sources = international_sources.event_sources(event, url_event_override)
     if finality is None:
         finality = international_sources.sightings_for(db, event)
+    # Q14 A: a listing of a weapon that a second event on the same link names,
+    # and the event does not have, belongs to that event. Promote's plan asks
+    # PROD through its recorder.
+    read_as = international_sources.with_others(
+        event, international_sources.events_sharing_a_link(db, event)
+    )
     recs, kept, skipped = international_sources.read_brackets(
-        event, [s["url"] for s in sources], finality=finality
+        read_as, [s["url"] for s in sources], finality=finality
     )
     # A finished FTL bracket whose name is not understood is recorded as not
     # read, as the domestic driver does, so the event stays IN_PROGRESS.
@@ -1295,9 +1328,7 @@ def _read_pzsz(
     from python.pipeline.overrides import load_for_event
     from python.pipeline.promotion.lifecycle import split_final
     from python.pipeline.promotion.run_record import start_list_sha256
-    from python.scrapers import ftl
-    from python.scrapers.ftl_auth import get_authed_ftl_client, normalize_ftl_url
-    from python.tools.scrape_ftl_event_urls import parse_event_schedule
+    from python.scrapers import ftl_source
 
     id_pzsz = event.get("id_pzsz_event")
     if not id_pzsz:
@@ -1315,10 +1346,10 @@ def _read_pzsz(
     unparseable = []
     round_recs = []
 
-    with get_authed_ftl_client() as client:
-        sched = client.get(normalize_ftl_url(url_event))
-        sched.raise_for_status()
-        kept, skipped = parse_event_schedule(sched.text, with_skips=True)
+    # Through the reader of the run (python/scrapers/ftl_source.py; plan
+    # ftl-results-api-reader-2026-11-27 rev 8, step 7, PZSZ.API.*).
+    with ftl_source.open_reader() as reader:
+        kept, skipped = reader.tournament_events_list(url_event)
         _require_listings(kept, skipped, url_event)
         kept, not_final = split_final(kept)
         skipped = [*skipped, *not_final]
@@ -1344,13 +1375,9 @@ def _read_pzsz(
                     raise PlanRefused("precondition", message)
                 raise ValueError(message)
             url = f"{_FTL_RESULTS}{b['uuid']}"
-            has_de = _ftl_has_direct_elimination(client, b["uuid"])
-            resp = client.get(f"{_FTL_DATA}{b['uuid']}")
-            resp.raise_for_status()
+            has_de = reader.has_direct_elimination(b["uuid"])
             # SRC.CONS (G42 A): a whole senior bracket; its places are checked.
-            base = source_consistency.checked(
-                ftl.parse_json(resp.json(), source_url=url), international=False
-            )
+            base = source_consistency.checked(reader.results(b["uuid"]), international=False)
             for line in source_consistency.lines(b["name"], base):
                 print(line)
             starters = start_lists[(weapon, gender)].starters
@@ -1786,7 +1813,9 @@ def main() -> None:
             # on the run row and in Telegram, the log gets its kind and listing.
             if args.record_run and _is_recorded_refusal(e):
                 print(
-                    f"{_refusal_head(e)} (the rows are named on the CERT run's row)",
+                    # I116: the environment of the run, LOCAL or CERT.
+                    f"{_refusal_head(e)} (the rows are named on the "
+                    f"{args.record_run.upper()} run's row)",
                     file=sys.stderr,
                 )
                 sys.exit(1)

@@ -28,6 +28,7 @@ from dataclasses import asdict, dataclass
 from typing import Any, Protocol
 
 from python.pipeline.name_classify import classify_alias_pair
+from python.pipeline.promotion.run_record import old_codes_sql
 from python.supabase_token import supabase_access_token
 
 # The input-fingerprint parts compared value by value, in reporting order. The
@@ -93,8 +94,35 @@ def _who(row: Mapping[str, Any]) -> str:
     return f"{name} (#{row['id_fencer']})" if row.get("id_fencer") is not None else name
 
 
-def _reingest(fix: str) -> str:
-    return f"{fix}, then re-ingest CERT and run the gate again."
+@dataclass(frozen=True)
+class _Env:
+    """The environment of the run in the texts of the gate (I116, plan
+    ftl-results-api-reader rev 14, Q24 A): LOCAL or CERT, and how that environment
+    gets PROD's data again."""
+
+    name: str
+    refresh: str
+    refresh_step: str
+    record_first: str
+
+    def reingest(self, fix: str) -> str:
+        return f"{fix}, then re-ingest {self.name} and run the gate again."
+
+
+_ENVS = {
+    "cert": _Env(
+        "CERT",
+        "Refresh CERT from PROD",
+        "refresh CERT",
+        "Run ingest-event.yml with target cert first.",
+    ),
+    "local": _Env(
+        "LOCAL",
+        "Reset LOCAL from PROD (./scripts/reset-dev.sh)",
+        "reset LOCAL (./scripts/reset-dev.sh)",
+        "Record a run on LOCAL first: ingest_cli --flow ingest_domestic --from-url --record-run local.",
+    ),
+}
 
 
 def evaluate(
@@ -104,16 +132,18 @@ def evaluate(
     *,
     main_commit: str,
     roster: Sequence[Mapping[str, Any]],
+    environment: str = "cert",
 ) -> GateResult:
-    """Every finding for one run; pure, so each check is tested on its own."""
+    """Every finding for one run; pure, so each check is tested on its own.
+    `environment` is the environment of the run, which its texts name (I116)."""
+    env = _ENVS[environment]
     if run is None:
         return GateResult(
             [
                 Finding(
                     "run.missing",
                     PRECONDITION,
-                    f"No recorded CERT run of {checks.get('event')}. "
-                    "Run ingest-event.yml with target cert first.",
+                    f"No recorded {env.name} run of {checks.get('event')}. {env.record_first}",
                 )
             ]
         )
@@ -122,10 +152,10 @@ def evaluate(
     rounds = [r for r in listings.get("rounds") or [] if isinstance(r, Mapping)]
     master = run.get("jsonb_master_data") or {}
 
-    _preconditions(out, run, listings, rounds, master, checks, prod, main_commit)
-    _identity(out, rounds, master, checks, roster)
-    _scoring(out, checks)
-    _joined(out, rounds, checks)
+    _preconditions(out, run, listings, rounds, master, checks, prod, main_commit, env)
+    _identity(out, rounds, master, checks, roster, env)
+    _scoring(out, checks, env)
+    _joined(out, rounds, checks, env)
     for j in checks.get("joining") or []:
         out.append(
             Finding(
@@ -138,7 +168,7 @@ def evaluate(
     return GateResult(out)
 
 
-def _preconditions(out, run, listings, rounds, master, checks, prod, main_commit) -> None:
+def _preconditions(out, run, listings, rounds, master, checks, prod, main_commit, env) -> None:
     status = run.get("txt_status")
     if status != "FINISHED":
         refusal = listings.get("refusal") or {}
@@ -148,7 +178,7 @@ def _preconditions(out, run, listings, rounds, master, checks, prod, main_commit
                 Finding(
                     "identity.listing_refused",
                     IDENTITY,
-                    _reingest(
+                    env.reingest(
                         f"{where} was not written: {refusal.get('message')}. Resolve the identity"
                     ),
                 )
@@ -158,7 +188,7 @@ def _preconditions(out, run, listings, rounds, master, checks, prod, main_commit
                 Finding(
                     "joined.listing_refused",
                     JOINED,
-                    _reingest(
+                    env.reingest(
                         f"{where} was not written: {refusal.get('message')}. "
                         "Get the fenced order from the organiser"
                     ),
@@ -169,8 +199,8 @@ def _preconditions(out, run, listings, rounds, master, checks, prod, main_commit
                 Finding(
                     "run.finished",
                     PRECONDITION,
-                    _reingest(
-                        f"The CERT run {run.get('id_ingest_run')} is {status}: "
+                    env.reingest(
+                        f"The {env.name} run {run.get('id_ingest_run')} is {status}: "
                         f"{run.get('txt_error') or 'no error recorded'}. Fix the cause"
                     ),
                 )
@@ -184,7 +214,7 @@ def _preconditions(out, run, listings, rounds, master, checks, prod, main_commit
                 Finding(
                     "run.listing_not_committed",
                     PRECONDITION,
-                    _reingest(f"{r.get('name')} was kept but not committed"),
+                    env.reingest(f"{r.get('name')} was kept but not committed"),
                 )
             )
         elif "rows" not in r:
@@ -192,7 +222,7 @@ def _preconditions(out, run, listings, rounds, master, checks, prod, main_commit
                 Finding(
                     "run.listing_without_rows",
                     PRECONDITION,
-                    _reingest(f"The run record holds no source rows for {r.get('name')}"),
+                    env.reingest(f"The run record holds no source rows for {r.get('name')}"),
                 )
             )
     queue = checks.get("queue") or []
@@ -202,7 +232,7 @@ def _preconditions(out, run, listings, rounds, master, checks, prod, main_commit
             Finding(
                 "queue.drained",
                 PRECONDITION,
-                f"CERT's recompute queue is not drained for {events}. Let the drain finish, "
+                f"{env.name}'s recompute queue is not drained for {events}. Let the drain finish, "
                 "then run the gate again.",
             )
         )
@@ -210,15 +240,15 @@ def _preconditions(out, run, listings, rounds, master, checks, prod, main_commit
     for part in INPUT_PARTS:
         if recorded.get(part) != prod.parts.get(part):
             message = (
-                "The schemas of CERT's run and PROD differ. Release the same migrations to both."
+                f"The schemas of {env.name}'s run and PROD differ. Release the same migrations to both."
                 if part == "schema"
-                else f"PROD's {part} changed since the CERT run. Refresh CERT from PROD"
+                else f"PROD's {part} changed since the {env.name} run. {env.refresh}"
             )
             out.append(
                 Finding(
                     f"input.{part}",
                     PRECONDITION,
-                    message if part == "schema" else _reingest(message),
+                    message if part == "schema" else env.reingest(message),
                 )
             )
     if prod.parts.get("lock") == "locked" and recorded.get("lock") != "locked":
@@ -226,9 +256,9 @@ def _preconditions(out, run, listings, rounds, master, checks, prod, main_commit
             Finding(
                 "input.lock",
                 PRECONDITION,
-                _reingest(
-                    "PROD's season is locked and CERT's was not when it ran: PROD holds scored "
-                    "results CERT never had. Refresh CERT from PROD"
+                env.reingest(
+                    f"PROD's season is locked and {env.name}'s was not when it ran: PROD holds scored "
+                    f"results {env.name} never had. {env.refresh}"
                 ),
             )
         )
@@ -237,9 +267,9 @@ def _preconditions(out, run, listings, rounds, master, checks, prod, main_commit
             Finding(
                 "code.commit",
                 PRECONDITION,
-                _reingest(
-                    f"main is at {main_commit}, but the CERT run used "
-                    f"{run.get('txt_git_commit')}. CERT must run the code promote runs"
+                env.reingest(
+                    f"main is at {main_commit}, but the {env.name} run used "
+                    f"{run.get('txt_git_commit')}. {env.name} must run the code promote runs"
                 ),
             )
         )
@@ -249,15 +279,15 @@ def _preconditions(out, run, listings, rounds, master, checks, prod, main_commit
                 Finding(
                     "fencer.id_taken",
                     PRECONDITION,
-                    _reingest(
-                        f"The CERT run created {_who(c)}, but PROD already uses id {c['id_fencer']}. "
-                        "Refresh CERT from PROD"
+                    env.reingest(
+                        f"The {env.name} run created {_who(c)}, but PROD already uses id {c['id_fencer']}. "
+                        f"{env.refresh}"
                     ),
                 )
             )
 
 
-def _identity(out, rounds, master, checks, roster) -> None:
+def _identity(out, rounds, master, checks, roster, env) -> None:
     fitting = checks.get("fitting_years") or {}
     for r in rounds:
         ident = r.get("identity") or {}
@@ -266,7 +296,7 @@ def _identity(out, rounds, master, checks, roster) -> None:
                 Finding(
                     "identity.pending",
                     IDENTITY,
-                    _reingest(
+                    env.reingest(
                         f"{p.get('scraped_name')} (place {p.get('place')}) in {r.get('name')} is PENDING: "
                         f"{p.get('notes') or 'unresolved identity'}. Resolve it on the roster or in the override file"
                     ),
@@ -278,14 +308,14 @@ def _identity(out, rounds, master, checks, roster) -> None:
                     Finding(
                         "identity.declared_vs_bracket",
                         IDENTITY,
-                        _reingest(
+                        env.reingest(
                             f"{_who(c)} declared {c.get('declared_birth_year')} ({c.get('first_vcat')}) "
                             f"but fenced {c.get('second_vcat')} in {r.get('name')}. Decide the year"
                         ),
                     )
                 )
         for m in ident.get("reconciled") or []:
-            _reconciled(out, m, fitting)
+            _reconciled(out, m, fitting, env)
         for c in ident.get("created") or []:
             near = c.get("near_miss") or {}
             if near.get("name"):
@@ -302,7 +332,7 @@ def _identity(out, rounds, master, checks, roster) -> None:
             Finding(
                 "identity.pending",
                 IDENTITY,
-                _reingest(
+                env.reingest(
                     f"{p.get('scraped_name')} in {p.get('tournament')} has a PENDING match candidate. "
                     "Decide it"
                 ),
@@ -313,16 +343,16 @@ def _identity(out, rounds, master, checks, roster) -> None:
             Finding(
                 "identity.estimated_year",
                 IDENTITY,
-                _reingest(
+                env.reingest(
                     f"{_who(f)} has birth year {f.get('birth_year') or 'unknown'}, an estimate. "
-                    "Confirm the year on PROD in the Birth-year review tab, refresh CERT"
+                    f"Confirm the year on PROD in the Birth-year review tab, {env.refresh_step}"
                 ),
             )
         )
-    _duplicates(out, master, roster)
+    _duplicates(out, master, roster, env)
 
 
-def _reconciled(out, m, fitting) -> None:
+def _reconciled(out, m, fitting, env) -> None:
     """G2 A (decided 3 Oct): a declaration overwrites a confirmed year only when
     the fencer's results leave no other year; any other overwrite blocks."""
     move = f"{_who(m)} moved from {m.get('old_birth_year')} to {m.get('new_birth_year')}"
@@ -337,7 +367,7 @@ def _reconciled(out, m, fitting) -> None:
             Finding(
                 "identity.confirmed_moved_by_bracket",
                 IDENTITY,
-                _reingest(
+                env.reingest(
                     f"{move}: a confirmed year moved by the bracket alone ({m.get('anchor')}). "
                     "Decide the year on PROD"
                 ),
@@ -359,7 +389,7 @@ def _reconciled(out, m, fitting) -> None:
             Finding(
                 "identity.declaration_over_confirmed",
                 IDENTITY,
-                _reingest(
+                env.reingest(
                     f"{move}: a declaration overwrote a confirmed year, and their results allow {span}. "
                     "Decide the year by name on PROD"
                 ),
@@ -375,7 +405,7 @@ def _told_apart(c: Mapping[str, Any], r: Mapping[str, Any]) -> bool:
     return a is not None and b is not None and confirmed and a != b
 
 
-def _duplicates(out, master, roster) -> None:
+def _duplicates(out, master, roster, env) -> None:
     created = [c for c in master.get("created") or [] if c.get("id_fencer") is not None]
     new_ids = {c["id_fencer"] for c in created}
     for c in created:
@@ -415,22 +445,22 @@ def _duplicates(out, master, roster) -> None:
                 Finding(
                     "identity.possible_duplicate",
                     IDENTITY,
-                    _reingest(
-                        f"The CERT run created {_who(c)}, whom the alias checker calls the same person as "
+                    env.reingest(
+                        f"The {env.name} run created {_who(c)}, whom the alias checker calls the same person as "
                         f"{existing}. Link the name in the override file or on the roster"
                     ),
                 )
             )
 
 
-def _scoring(out, checks) -> None:
+def _scoring(out, checks, env) -> None:
     def rows(check: str, key: str, what: str) -> None:
         for x in checks.get(key) or []:
             out.append(
                 Finding(
                     check,
                     SCORING,
-                    _reingest(
+                    env.reingest(
                         f"Result of fencer #{x.get('id_fencer')} at place {x.get('place')} in "
                         f"{x.get('tournament')} {what}. Find the cause"
                     ),
@@ -452,7 +482,7 @@ def _scoring(out, checks) -> None:
             Finding(
                 "scoring.parity",
                 SCORING,
-                _reingest(
+                env.reingest(
                     f"Result of fencer #{x.get('id_fencer')} at place {x.get('place')} in {x.get('tournament')}: "
                     f"stored {json.dumps(x.get('stored'))}, the engine's preview gives {json.dumps(x.get('preview'))}. "
                     "Find the cause"
@@ -464,14 +494,14 @@ def _scoring(out, checks) -> None:
             Finding(
                 "scoring.type_code",
                 SCORING,
-                _reingest(
+                env.reingest(
                     f"{x.get('tournament')} is typed {x.get('type')}, its code says {x.get('expected')}. Correct it"
                 ),
             )
         )
 
 
-def _joined(out, rounds, checks) -> None:
+def _joined(out, rounds, checks, env) -> None:
     stored = checks.get("stored") or []
     for r in rounds:
         if r.get("status") != "committed" or "rows" not in r or not r.get("url"):
@@ -486,7 +516,7 @@ def _joined(out, rounds, checks) -> None:
                     Finding(
                         "joined.source_n",
                         JOINED,
-                        _reingest(
+                        env.reingest(
                             f"{t.get('tournament')} stores N = {t.get('n')}, but the source listing "
                             f"{r.get('name')} has {len(source)} fencers. Find the cause"
                         ),
@@ -500,7 +530,7 @@ def _joined(out, rounds, checks) -> None:
                         Finding(
                             "joined.source_place",
                             JOINED,
-                            _reingest(
+                            env.reingest(
                                 f"{name} stands at place {place} in {t.get('tournament')}, but at "
                                 f"{seen or 'no place'} in the source listing {r.get('name')}. Find the cause"
                             ),
@@ -511,7 +541,7 @@ def _joined(out, rounds, checks) -> None:
             Finding(
                 "joined.order",
                 JOINED,
-                _reingest(f"{x.get('tournament')}: {x.get('problem')}. Find the cause"),
+                env.reingest(f"{x.get('tournament')}: {x.get('problem')}. Find the cause"),
             )
         )
 
@@ -536,12 +566,22 @@ def run_gate(
     *,
     main_commit: str,
     environment: str,
+    prod_code: str | None = None,
 ) -> GateResult:
-    """Run the gate on the latest recorded run of the event and record its outcome."""
+    """Run the gate on the latest recorded run of the event and record its
+    outcome. `prod_code` is the code that PROD holds when the run gave the event
+    a new code and PROD has the old one still (Q22 A, plan
+    ftl-results-api-reader rev 11, 03.13). With no `prod_code`, the gate finds
+    it (`code_on_prod`, I110)."""
     if not getattr(prod, "read_only", False):
         raise GateError("PROD is read through a read-only transport only")
-    if not _EVENT_CODE.match(event_code or "") or environment not in ("local", "cert"):
+    if (
+        not _EVENT_CODE.match(event_code or "")
+        or not _EVENT_CODE.match(prod_code or event_code or "")
+        or environment not in ("local", "cert")
+    ):
         raise GateError(f"not an exact event code and environment: {event_code!r}, {environment!r}")
+    on_prod = prod_code or code_on_prod(event_code, target, prod, environment=environment)
     run = target.fetch_json(
         "SELECT to_jsonb(r) AS j FROM tbl_ingest_run r "
         f"WHERE r.txt_event_code = '{event_code}' AND r.txt_environment = '{environment}' "
@@ -560,7 +600,7 @@ def run_gate(
         f"SELECT fn_promote_gate_checks('{event_code}', {_int_array(touched)}) AS j"
     )
     roster = target.fetch_json("SELECT fn_roster_snapshot() AS j") or []
-    fingerprint = prod.fetch_json(f"SELECT fn_event_input_fingerprint('{event_code}') AS j") or {}
+    fingerprint = prod.fetch_json(f"SELECT fn_event_input_fingerprint('{on_prod}') AS j") or {}
     created = [
         int(c["id_fencer"]) for c in master.get("created") or [] if c.get("id_fencer") is not None
     ]
@@ -574,6 +614,7 @@ def run_gate(
         ProdState(parts=fingerprint.get("parts") or {}, taken_ids=frozenset(taken or [])),
         main_commit=main_commit,
         roster=roster,
+        environment=environment,
     )
     if run and not target.read_only:
         target.fetch_json(
@@ -581,6 +622,33 @@ def run_gate(
             f"(SELECT fn_ingest_run_gate({int(run['id_ingest_run'])}, {_literal(result.to_json())})) x"
         )
     return result
+
+
+def code_on_prod(event_code: str, target: Transport, prod: Transport, *, environment: str) -> str:
+    """The code of the event on PROD (Q22 A; I110): `event_code` when the run
+    records of the event keep no old code or PROD holds `event_code`, else the
+    latest old code that PROD holds. A later CERT run before promote is such a
+    case: it gave the event no new code, but an earlier run did. With no old
+    code, the gate sends no extra read to PROD."""
+    got = target.fetch_json(old_codes_sql(event_code, environment))
+    olds = [
+        str(c)
+        for c in (got if isinstance(got, list) else [])
+        if c and c != event_code and _EVENT_CODE.match(str(c))
+    ]
+    if not olds:
+        return event_code
+    listed = ", ".join(f"'{c}'" for c in [event_code, *olds])
+    held = set(
+        prod.fetch_json(
+            "SELECT coalesce(jsonb_agg(txt_code), '[]'::jsonb) AS j FROM tbl_event "
+            f"WHERE txt_code IN ({listed})"
+        )
+        or []
+    )
+    if event_code in held:
+        return event_code
+    return next((c for c in olds if c in held), event_code)
 
 
 def _main_commit() -> str:

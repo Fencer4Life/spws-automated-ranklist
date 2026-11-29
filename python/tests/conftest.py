@@ -34,6 +34,27 @@ def the_checkouts_token_stays_out_of_the_test(
 
 
 @pytest.fixture(autouse=True)
+def the_api_key_stays_out_of_the_test(
+    request: pytest.FixtureRequest, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The FTL_API reader takes the key of Fencing Time's Final Results API from
+    the checkout's .env before the environment (python/scrapers/ftl_api.py), and a
+    run names its reader with FTL_SOURCE. Here the reader reads a .env that does
+    not exist and the environment holds none of the names, so a test that injects
+    no response opens no reader and sends nothing to the real API (FTLAPI.09).
+
+    A test marked old_reader reads through the old reader, as FTL_SOURCE=web_scrape
+    does for one run on LOCAL. GitHub Actions refuses that variable, so such a test
+    runs as on LOCAL there too."""
+    monkeypatch.setenv("FTL_API_ENV_FILE", str(tmp_path / "no-such-api.env"))
+    for name in ("FTL_API_KEY", "FTL_API_BASE", "FTL_SOURCE"):
+        monkeypatch.delenv(name, raising=False)
+    if request.node.get_closest_marker("old_reader") is not None:
+        monkeypatch.setenv("FTL_SOURCE", "web_scrape")
+        monkeypatch.delenv("GITHUB_ACTIONS", raising=False)
+
+
+@pytest.fixture(autouse=True)
 def each_test_signs_in_to_ftl_afresh(monkeypatch: pytest.MonkeyPatch) -> None:
     """ADR-119 G71: a refused FTL sign-in is remembered for the rest of the
     process, so one test's refusal would answer the next test's sign-in. Each

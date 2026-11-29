@@ -34,8 +34,9 @@ from pathlib import Path
 from typing import Any
 
 import httpx
+from python.scrapers import ftl_source
 from python.scrapers.ftl import fetch_ftl_event_metadata
-from python.scrapers.ftl_auth import get_authed_ftl_client, normalize_ftl_url
+from python.scrapers.ftl_auth import normalize_ftl_url
 
 FTL = "https://www.fencingtimelive.com"
 
@@ -479,8 +480,12 @@ def main() -> None:
     ap.add_argument("--out", required=True, help="Output JSON path")
     args = ap.parse_args()
 
-    with get_authed_ftl_client(timeout=30.0) as client:
-        data = scrape_championship(client, args.schedule.upper(), args.name, args.country)
+    # The pages of team matches are page-only (P3 of plan ftl-results-api-reader
+    # rev 8, 03.2): the old reader gives its client, the FTL_API reader stops.
+    with ftl_source.open_reader(timeout=30.0) as reader:
+        data = scrape_championship(
+            reader.page_client(), args.schedule.upper(), args.name, args.country
+        )
 
     out = Path(args.out)
     out.parent.mkdir(parents=True, exist_ok=True)

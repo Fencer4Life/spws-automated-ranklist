@@ -43,3 +43,10 @@ tools/docs-search/.readonly-key
 # committed (public repository, ADR-111).
 doc/staging/PPS*
 doc/staging/MPS*
+
+# The report of an event and its diff at the top of doc/staging/ name fencers
+# (ADR-119 G19 B). A LOCAL ingest writes them here. CERT keeps them in Storage
+# and Telegram. The files that Git holds already stay tracked. The reports of
+# the event mirror in doc/staging/reconcile/ stay in Git (I117, plan
+# ftl-results-api-reader rev 14, Q24 A).
+doc/staging/*.md

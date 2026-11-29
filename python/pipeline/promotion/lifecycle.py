@@ -11,6 +11,12 @@ which is why the end date matters.
 The same rule runs on CERT (the ingestion), in promote's plan (the status its
 apply sets on PROD) and in the daily close (`promotion/close.py`).
 
+The weapons of the event in the Event database table are the expectation
+(plan ftl-results-api-reader rev 8, 03.7, Q13 A, issue I76): the FTL_API reader
+cannot see a listing that is not final, so a weapon of the event of which the run
+read no listing acts as a listing that is not final. It holds the event through
+the day after the end date; then the event completes, and the close names it.
+
 An event whose season has ended is never left open by a run (the user's rule of
 4 Nov 2026, S2 A on doc/plans/past-season-close-when-2026-11-04.html): what
 would have kept it IN_PROGRESS becomes a warning, and it is COMPLETED. The daily
@@ -33,6 +39,14 @@ WARSAW = ZoneInfo("Europe/Warsaw")
 NOT_FINAL_PREFIX = "not final"
 NOT_FINAL = "not final (its schedule row does not say Finished)"
 SEEN_ONCE = "not final (no finished signal; its content is not yet 60 minutes old)"
+# A weapon of the event of which the run read no listing: the weapon is
+# absent from the source (Q13 A). The user, 29 Nov 2026: "this is an error
+# state for us" (plan ftl-results-api-reader rev 9, 03.12).
+WEAPON_ABSENT = "the weapon {} (absent from the source)"
+ABSENT_ERROR = (
+    "{code}: the source gives no listing of {weapon}, a weapon of the event. "
+    "A person at the event possibly did not mark its tournaments finished."
+)
 IN_PROGRESS = "IN_PROGRESS"
 COMPLETED = "COMPLETED"
 # S1 A: the daily close looks at a season on the three mornings after its end date.
@@ -73,6 +87,47 @@ def split_final(kept: Iterable[Mapping[str, Any]]) -> tuple[list[dict], list[dic
     return final, skips
 
 
+def absent_weapons(listings: Mapping[str, Any], weapons: Iterable[Any] | None) -> list[str]:
+    """Each weapon of the event (`weapons`: tbl_event.arr_weapons, else the
+    letters of a PEW code) of which the run read no listing: the weapon is
+    absent from the source. A listing read with no fencer of ours (dropped) or
+    skipped by the keep-rule shows that the source has the weapon; a listing
+    whose name was not understood does not."""
+    read = {
+        str(r.get("weapon") or "").upper()
+        for r in listings.get("rounds") or []
+        if r.get("status") != "unparseable"
+    }
+    expected = sorted({str(w).upper() for w in weapons or [] if w})
+    return [w for w in expected if w not in read]
+
+
+def absent_names(listings: Mapping[str, Any], weapons: Iterable[Any] | None) -> list[str]:
+    """Each weapon absent from the source, as the name of a listing that is not
+    final (Q13 A)."""
+    return [WEAPON_ABSENT.format(w) for w in absent_weapons(listings, weapons)]
+
+
+def weapon_absent_error(
+    code: str, weapons: Iterable[str], *, dt_end: dt.date, today: dt.date, completed: bool
+) -> str:
+    """The error for the weapons of the event absent from the source (plan
+    ftl-results-api-reader rev 9, 03.12): one line for each weapon, then the
+    date. While the event waits, the day it waits through (`holds_open`); on the
+    morning it completes, that it is COMPLETED without them; after the hold,
+    while another reason keeps it open, the last day it waited (Q20 A)."""
+    absent = list(weapons)
+    one = len(absent) == 1
+    last = (dt_end + dt.timedelta(days=1)).isoformat()
+    if completed:
+        tail = f"The event is COMPLETED without {'the weapon' if one else 'these weapons'}."
+    elif holds_open(dt_end, today):
+        tail = f"The event waits for {'it' if one else 'them'} through {last}."
+    else:
+        tail = f"The event does not wait for {'it' if one else 'them'} after {last}."
+    return "\n".join([*(ABSENT_ERROR.format(code=code, weapon=w) for w in absent), tail])
+
+
 def last_day(entries: Iterable[Mapping[str, Any]]) -> str | None:
     """The latest ISO day among the entries, or None."""
     return max((e["day"] for e in entries if e.get("day")), default=None)
@@ -103,16 +158,20 @@ def event_status(
     dt_end: dt.date,
     today: dt.date,
     season_end: dt.date | None = None,
+    weapons: Iterable[Any] | None = None,
 ) -> Verdict:
     """The rule over what a run read (`ListingLog.listings()`). `season_end` is
     the end date of the event's season, when known: once it has passed, the
-    event is COMPLETED and the reasons become one warning (S2 A)."""
+    event is COMPLETED and the reasons become one warning (S2 A). `weapons` are
+    the weapons of the event: one of which the run read no listing acts as a
+    listing that is not final (Q13 A)."""
     schedule = listings.get("schedule") or {}
     rounds = listings.get("rounds") or []
     reasons: list[str] = []
     left_out: list[str] = []
 
     not_final = [s["name"] for s in schedule.get("skipped") or [] if is_not_final(s.get("reason"))]
+    not_final += absent_names(listings, weapons)
     if not_final and holds_open(dt_end, today):
         reasons.append(f"not final yet: {', '.join(not_final)}")
     else:
@@ -153,10 +212,11 @@ def target_status(
     dt_end: dt.date,
     today: dt.date,
     season_end: dt.date | None = None,
+    weapons: Iterable[Any] | None = None,
 ) -> str | None:
     """The status a run leaves the event in, or None when it committed nothing
     (an event without a result is not moved to IN_PROGRESS, ADR-037)."""
-    v = event_status(listings, dt_end=dt_end, today=today, season_end=season_end)
+    v = event_status(listings, dt_end=dt_end, today=today, season_end=season_end, weapons=weapons)
     return v.status if v.committed else None
 
 
@@ -180,12 +240,19 @@ def run_verdict(
     db: Any, event: Mapping[str, Any], listings: Mapping[str, Any], today: dt.date
 ) -> Verdict | None:
     """The rule for one run of `event`, with its season's end date read from
-    `db`; None when the event has no date."""
+    `db` and the event's weapons (arr_weapons, else a PEW code's letters, Q13 A);
+    None when the event has no date."""
+    from python.pipeline.source_identity import event_weapons
+
     end = event.get("dt_end") or event.get("dt_start")
     if not end:
         return None
     return event_status(
-        listings, dt_end=as_date(end), today=today, season_end=season_end(db, event)
+        listings,
+        dt_end=as_date(end),
+        today=today,
+        season_end=season_end(db, event),
+        weapons=event_weapons(dict(event)),
     )
 
 

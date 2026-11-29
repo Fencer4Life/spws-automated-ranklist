@@ -10,6 +10,11 @@ holds; without the token there is no ledger, and nothing reads FTL.
 
 The cookie is a credential: it is passed as a jsonb literal and never repeated
 in an error (a failed store raises with the error's kind only).
+
+The FTL_API reader (plan ftl-results-api-reader-2026-11-27 rev 8, step 12) draws
+from its own count in the same row (`fn_ftl_api_ledger_take`, `_give_back`; Q5 A),
+and keeps the last Tournament Events List of each event (`fn_ftl_events_list_get`,
+`_put`; Q17 A). `cert_api_stores` builds the two for a run.
 """
 
 from __future__ import annotations
@@ -19,6 +24,8 @@ from collections.abc import Callable
 from typing import Any
 from zoneinfo import ZoneInfo
 
+from python.scrapers.ftl_api import DAILY_REQUESTS as API_DAILY_REQUESTS
+from python.scrapers.ftl_api import ApiGrant, FtlApiError
 from python.scrapers.ftl_auth import (
     DAILY_REQUESTS,
     DAILY_SIGN_INS,
@@ -97,6 +104,94 @@ class CertSessionStore:
         self._call(
             "SELECT fn_ftl_session_drop(p->>'cookie') AS j FROM {p}", "dropped", cookie=cookie
         )
+
+
+class CertApiLedger:
+    """The day's count of the FTL_API reader on CERT
+    (tbl_ftl_read_ledger.int_api_requests)."""
+
+    def __init__(self, transport: Any, *, today: Callable[[], dt.date] = _warsaw_today):
+        self.transport = transport
+        self.today = today
+
+    def _fetch(self, sql: str, what: str) -> Any:
+        try:
+            return self.transport.fetch_json(sql)
+        except Exception as e:
+            raise FtlApiError(
+                f"the count of the FTL_API reader could not be {what} on CERT ({type(e).__name__})"
+            ) from None
+
+    def take(self, requests: int) -> ApiGrant:
+        j = self._fetch(
+            f"SELECT fn_ftl_api_ledger_take('{self.today().isoformat()}'::date, "
+            f"{int(requests)}, {API_DAILY_REQUESTS}) AS j",
+            "drawn",
+        )
+        return ApiGrant(int(j["requests"]), int(j["used_requests"]), int(j["cap_requests"]))
+
+    def give_back(self, requests: int) -> int:
+        j = self._fetch(
+            f"SELECT fn_ftl_api_ledger_give_back('{self.today().isoformat()}'::date, "
+            f"{int(requests)}) AS j",
+            "given back",
+        )
+        return int(j["used_requests"])
+
+
+class CertKeptLists:
+    """The last Tournament Events List of each event on CERT (tbl_ftl_events_list).
+    CERT's clock decides the age."""
+
+    def __init__(self, transport: Any):
+        self.transport = transport
+
+    def _call(self, sql: str, what: str, **params: Any) -> Any:
+        from python.pipeline.promotion.refresh import _literal as literal
+
+        try:
+            return self.transport.fetch_json(
+                sql.replace("{p}", f"(SELECT {literal(params)} AS p) a")
+            )
+        except Exception as e:  # the message could repeat the statement and its names
+            raise FtlApiError(
+                f"the kept Tournament Events List could not be {what} on CERT ({type(e).__name__})"
+            ) from None
+
+    def get(self, tournament_id: str, max_age_seconds: int) -> list[dict[str, Any]] | None:
+        j = self._call(
+            "SELECT fn_ftl_events_list_get(p->>'id', (p->>'age')::integer) AS j FROM {p}",
+            "read",
+            id=tournament_id,
+            age=int(max_age_seconds),
+        )
+        return None if j is None else list(j)
+
+    def put(self, tournament_id: str, entries: list[dict[str, Any]]) -> None:
+        self._call(
+            "SELECT fn_ftl_events_list_put(p->>'id', p->'entries') AS j FROM {p}",
+            "kept",
+            id=tournament_id,
+            entries=entries,
+        )
+
+
+def cert_api_stores() -> tuple[CertApiLedger, CertKeptLists]:
+    """CERT's count of the FTL_API reader and its kept lists, through the
+    Management API. Without the access token there is no ledger, and nothing is
+    sent (ADR-120 §1)."""
+    from python.pipeline.promotion.refresh import CERT_REF, ManagementTransport
+    from python.supabase_token import supabase_access_token
+
+    token = supabase_access_token()
+    if not token:
+        raise FtlApiError(
+            "the FTL_API reader reads only with the ledger (ADR-120): "
+            "SUPABASE_ACCESS_TOKEN is not set, so CERT's ledger cannot be reached; "
+            "nothing was sent"
+        )
+    transport = ManagementTransport(CERT_REF, token, read_only=False)
+    return CertApiLedger(transport), CertKeptLists(transport)
 
 
 def cert_stores() -> tuple[CertLedger, CertSessionStore]:

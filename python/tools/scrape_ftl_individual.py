@@ -29,12 +29,10 @@ import sys
 from pathlib import Path
 from typing import Any
 
-import httpx
 from python.matcher.fuzzy_match import find_best_match
-from python.scrapers.ftl import fetch_ftl_event_metadata
-from python.scrapers.ftl_auth import get_authed_ftl_client, normalize_ftl_url
+from python.scrapers import ftl_source
 from python.tools.scrape_evf_individual import TIER_ORDER, classify_tier
-from python.tools.scrape_team_events import FTL, classify_event, parse_event_list
+from python.tools.scrape_team_events import FTL, classify_event
 
 # Championship-code -> ladder tier. MSW = Mistrzostwa Świata (FIE World
 # Championships), MEW = Mistrzostwa Europy (European Championships).
@@ -55,41 +53,44 @@ def is_team_event(name: str) -> bool:
 
 
 def scrape_individual(
-    client: httpx.Client, schedule: str, championship: str, country: str
+    reader: Any, schedule: str, championship: str, country: str
 ) -> list[dict[str, Any]]:
-    """Pull every individual tournament's results for ``country``."""
-    page = client.get(normalize_ftl_url(f"{FTL}/tournaments/eventSchedule/{schedule}")).text
-    events = [e for e in parse_event_list(page) if not is_team_event(e["name"])]
+    """Pull every individual tournament's results for ``country``, through the
+    reader of the run (plan ftl-results-api-reader-2026-11-27 rev 8, step 11,
+    place 16): each listing of the Tournament Events List in source order, its
+    results, and the date of its results page (page-only function P2; the
+    FTL_API reader gives none). The parser of the pipeline owns each rule of a
+    row: the name with no age mark, the place, the placed fencers (N)."""
+    listed = reader.listings(f"{FTL}/tournaments/eventSchedule/{schedule}")
+    events = [e for e in listed if not is_team_event(e["name"])]
     print(f"{championship}: {len(events)} individual tournament(s)", file=sys.stderr)
 
     rows: list[dict[str, Any]] = []
     for ev in events:
-        eid = ev["eid"]
+        eid, name = ev["uuid"], " ".join(ev["name"].split())
         try:
-            data = client.get(normalize_ftl_url(f"{FTL}/events/results/data/{eid}")).json()
-        except (ValueError, httpx.HTTPError):
+            entries = reader.results(eid).results
+        except ftl_source.read_errors():
             continue
-        entries = [r for r in data if not r.get("excluded")]
         if not entries:
             continue
-        meta = fetch_ftl_event_metadata(f"{FTL}/events/results/{eid}", client) or {}
-        mine = [r for r in entries if str(r.get("country", "")).upper() == country.upper()]
+        meta = reader.results_page_metadata(f"{FTL}/events/results/{eid}") or {}
+        mine = [r for r in entries if str(r.fencer_country or "").upper() == country.upper()]
         if mine:
             print(
-                f"  ✓ {ev['name'][:34]:34s} {len(mine):2d}/{len(entries):3d} {country}",
+                f"  ✓ {name[:34]:34s} {len(mine):2d}/{len(entries):3d} {country}",
                 file=sys.stderr,
             )
         for r in mine:
-            place = str(r.get("place") or "").strip()
             rows.append(
                 {
                     "eid": eid,
-                    "event_name": ev["name"],
+                    "event_name": name,
                     "championship": championship,
                     "date": meta.get("date") or "",
-                    **classify_event(ev["name"]),
-                    "scraped_name": r.get("name") or "",
-                    "place": int("".join(ch for ch in place if ch.isdigit()) or 0) or None,
+                    **classify_event(name),
+                    "scraped_name": r.fencer_name,
+                    "place": r.place,
                     "entry": len(entries),
                     "tier": tier_for(championship, len(entries)),
                 }
@@ -165,8 +166,8 @@ def main() -> None:
     ap.add_argument("--out", required=True)
     args = ap.parse_args()
 
-    with get_authed_ftl_client(timeout=30.0) as client:
-        rows = scrape_individual(client, args.schedule.upper(), args.name, args.country)
+    with ftl_source.open_reader(timeout=30.0) as reader:
+        rows = scrape_individual(reader, args.schedule.upper(), args.name, args.country)
 
     from python.pipeline.db_connector import create_db_connector
 

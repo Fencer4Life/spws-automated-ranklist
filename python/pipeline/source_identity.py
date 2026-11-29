@@ -223,12 +223,62 @@ def read_source_identity(url: str, html: str, competitions: str | None = None) -
 
 
 def event_weapons(event: dict) -> set[str]:
-    """The event's weapons: `arr_weapons`, else a PEW code's letters (ADR-046)."""
+    """The event's weapons: `arr_weapons`, else a PEW code's letters (ADR-046),
+    else all three. The user, 29 Nov 2026: "An event with no weapons means ALL
+    WEAPONS" (plan ftl-results-api-reader rev 11, I105). The column stays
+    blank; this one reader gives each place of the pipeline the rule."""
     stored = event.get("arr_weapons") or []
     if stored:
         return {str(w).upper() for w in stored}
     m = re.match(r"PEW\d+([efs]+)-", str(event.get("txt_code") or ""))
-    return {_CODE_LETTERS[c] for c in m.group(1)} if m else set()
+    return {_CODE_LETTERS[c] for c in m.group(1)} if m else set(_CODE_LETTERS.values())
+
+
+_WEAPON_LETTERS = {w: c for c, w in _CODE_LETTERS.items()}
+
+
+def code_with_weapons(code: str, weapons) -> str:
+    """The event code of ADR-046 for `weapons`, as fn_event_code_with_weapons
+    gives it (plan ftl-results-api-reader rev 9, 03.11, Q18 B): a code whose
+    first part ends with weapon letters gets the letters of the weapons, in
+    alphabetical order (the rule of pgTAP 71.5); any other code stays (MSW,
+    IMEW, PPW1)."""
+    head, sep, rest = code.partition("-")
+    m = re.fullmatch(r"(.*\d)[efs]+", head)
+    if m is None:
+        return code
+    letters = sorted(
+        {_WEAPON_LETTERS[str(w).upper()] for w in weapons if str(w).upper() in _WEAPON_LETTERS}
+    )
+    return f"{m.group(1)}{''.join(letters)}{sep}{rest}"
+
+
+def header_change(event: dict, listings) -> dict | None:
+    """The change of the event header that the listings read ask for (plan
+    ftl-results-api-reader rev 9, 03.11, Q18 B), or None. A listing of a weapon
+    that the event does not have and that no second event on one of the same
+    result links names (step 14 already skipped those) is a weapon of the
+    event: its weapons get it, and its code the letter (`code_with_weapons`).
+    The user, 29 Nov 2026: "add sabre and change the event code to reflect
+    it"."""
+    # No weapons and no letters: all weapons (I105), so nothing is added.
+    have = event_weapons(event)
+    read = {
+        str(r.get("weapon") or "").upper()
+        for r in listings
+        if str(r.get("weapon") or "").upper() in _WEAPON_LETTERS
+    }
+    added = sorted(read - have)
+    if not added:
+        return None
+    weapons = sorted(have | read)
+    old = str(event["txt_code"])
+    return {
+        "old_code": old,
+        "new_code": code_with_weapons(old, weapons),
+        "weapons": weapons,
+        "added": added,
+    }
 
 
 def _as_date(v) -> date | None:

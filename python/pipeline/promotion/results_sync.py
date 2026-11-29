@@ -334,7 +334,11 @@ def schedule_unchanged(
         urls = [s["url"] for s in event_sources(row)]
         if urls != [s["url"] for s in listings.get("sources") or []]:
             return False
-        event = {"txt_code": code, "arr_weapons": row.get("arr_weapons")}
+        event = {
+            "txt_code": code,
+            "arr_weapons": row.get("arr_weapons"),
+            "weapons_of_others": row.get("weapons_of_others"),  # Q14 A
+        }
         kept, skipped = (read_sources or read_schedule)(urls, event=event)
     else:
         url = (row.get("url_event") or "").strip()
@@ -367,6 +371,12 @@ class Cycle:
     promote: Mapping[str, Any] | None = None
     error: str | None = None
     prod_holds_previous: bool = True
+    # The weapons of the event (Q13 A): one of which the run read no listing is
+    # named with the listings not final.
+    weapons: frozenset[str] | None = None
+    # The end date of the event, for the date of the error of a weapon absent
+    # from the source (plan ftl-results-api-reader rev 9, 03.12).
+    dt_end: dt.date | None = None
 
 
 @dataclass(frozen=True)
@@ -398,15 +408,19 @@ def _plural(n: int, word: str) -> str:
     return f"{n} {word}{'' if n == 1 else 's'}"
 
 
-def _not_final(run: Mapping[str, Any]) -> list[str]:
-    skipped = ((run.get("listings") or {}).get("schedule") or {}).get("skipped") or []
-    return [str(s.get("name")) for s in skipped if lifecycle.is_not_final(s.get("reason"))]
+def _not_final(run: Mapping[str, Any], weapons: Iterable[str] | None = None) -> list[str]:
+    listings = run.get("listings") or {}
+    skipped = (listings.get("schedule") or {}).get("skipped") or []
+    names = [str(s.get("name")) for s in skipped if lifecycle.is_not_final(s.get("reason"))]
+    return names + lifecycle.absent_names(listings, weapons)
 
 
-def _not_final_part(run: Mapping[str, Any]) -> str | None:
+def _not_final_part(run: Mapping[str, Any], weapons: Iterable[str] | None = None) -> str | None:
     """The listings not final, by name, as the cycle's line gives them (G44 A
-    (3)): on the day after the end date they are what the close leaves out."""
-    names = _not_final(run)
+    (3)): on the day after the end date they are what the close leaves out. A
+    weapon of the event of which the run read no listing is one of them
+    (`weapons`, plan ftl-results-api-reader rev 8, Q13 A)."""
+    names = _not_final(run, weapons)
     if not names:
         return None
     return f"{_plural(len(names), 'listing')} not final: {', '.join(names)}"
@@ -433,6 +447,55 @@ def _paused(code: str, fix: str = "Fix it") -> str:
 
 
 def _said(c: Cycle) -> _Said:
+    """The verdict, the message and the pause of a cycle. A cycle that ingested
+    a run in which a weapon of the event is absent from the source adds the
+    error to its message, also during the event (plan ftl-results-api-reader
+    rev 11, 03.12, Q21 B, the user, 29 Nov 2026: "send a Telegram error. let
+    the admin look"). A cycle whose run gave the event a weapon and a new code
+    names them before the error (Q22 A, 03.13): the ingest of the sync is
+    quiet. The two lines change no verdict and no pause."""
+    said = _said_of_the_run(c)
+    if said.line is None:
+        return said
+    line = said.line
+    if (change := _header_change(c)) is not None:
+        line = f"{line}\n⚠ {change}"
+    if (error := _absent_error(c)) is not None:
+        line = f"{line}\n❌ {error}"
+    return _Said(said.verdict, line, said.pause)
+
+
+def _header_change(c: Cycle) -> str | None:
+    """The weapons change of the cycle's run, as a manual CERT ingest sends it."""
+    from python.pipeline.promotion.cert_apply import change_text
+
+    cmp, run = c.comparison, c.run
+    if cmp is None or not cmp.changed or run is None or run.get("status") != "FINISHED":
+        return None
+    change = (run.get("listings") or {}).get("event_weapons")
+    return change_text("CERT", change) if change else None
+
+
+def _absent_error(c: Cycle) -> str | None:
+    cmp, run = c.comparison, c.run
+    if cmp is None or not cmp.changed or run is None or run.get("status") != "FINISHED":
+        return None
+    listings = run.get("listings") or {}
+    absent = lifecycle.absent_weapons(listings, c.weapons)
+    if not absent or c.dt_end is None:
+        return None
+    today = c.moment.astimezone(lifecycle.WARSAW).date()
+    status = lifecycle.event_status(listings, dt_end=c.dt_end, today=today, weapons=c.weapons)
+    return lifecycle.weapon_absent_error(
+        c.code,
+        absent,
+        dt_end=c.dt_end,
+        today=today,
+        completed=status.status == lifecycle.COMPLETED,
+    )
+
+
+def _said_of_the_run(c: Cycle) -> _Said:
     head = f"{c.code} · cycle {c.moment.astimezone(lifecycle.WARSAW):%H:%M}"
     stop = _refresh_stop(c.refresh)
     if stop is not None:
@@ -462,7 +525,11 @@ def _said(c: Cycle) -> _Said:
             ),
             f"refresh: {status}",
         )
-    if c.error is not None and c.run is None and _error_type(c.error) == "FtlBudgetSpent":
+    if (
+        c.error is not None
+        and c.run is None
+        and _error_type(c.error) in ("FtlBudgetSpent", "FtlApiBudgetSpent")
+    ):
         # ADR-120 §1: nothing was read or written, and nothing is paused: the
         # next day's allowance reads the event.
         detail = c.error.split(":", 1)[1].strip()
@@ -534,7 +601,7 @@ def _said(c: Cycle) -> _Said:
         return _Said(
             NOTHING_FINAL,
             f"⏳ {run_head} · nothing final yet, nothing written · "
-            f"{_not_final_part(run) or '0 listings not final'}",
+            f"{_not_final_part(run, c.weapons) or '0 listings not final'}",
         )
     # A promote-only cycle replays the run whatever its stored gate said;
     # promote's own gate decides, and its refusal is on the ledger (S3).
@@ -596,7 +663,7 @@ def _said(c: Cycle) -> _Said:
     parts = []
     if cmp.new:
         parts.append("new: " + ", ".join(f"{name} ({n})" for name, n in cmp.new))
-    if waiting := _not_final_part(run):
+    if waiting := _not_final_part(run, c.weapons):
         parts.append(waiting)
     parts.append(f"report: staging-reports/{c.code}/full.md")
     return _Said(PROMOTED, f"✅ {run_head} · {done}\n   " + " · ".join(parts))
@@ -765,11 +832,28 @@ class SyncSql:
             code=code,
         )
 
+    def event_end(self, code: str) -> str | None:
+        """The end date of the event (else its start date), or None."""
+        return self._call(
+            "SELECT to_jsonb(COALESCE(dt_end, dt_start)::TEXT) AS j FROM tbl_event, {p} "
+            "WHERE txt_code = p->>'code'",
+            code=code,
+        )
+
+    def event_weapons(self, code: str) -> list[str] | None:
+        """The weapons of the event (tbl_event.arr_weapons), or None."""
+        return self._call(
+            "SELECT to_jsonb(arr_weapons) AS j FROM tbl_event, {p} WHERE txt_code = p->>'code'",
+            code=code,
+        )
+
     def ftl_today(self, day: dt.date) -> dict | None:
-        """The day's FTL count (ADR-120 §1): requests and sign-ins used, or None."""
+        """The day's FTL count (ADR-120 §1): the requests and sign-ins of the
+        old reader and the requests of the FTL_API reader, or None."""
         return self._call(
             "SELECT jsonb_build_object('used_requests', int_requests, "
-            "'used_sign_ins', int_sign_ins) AS j FROM tbl_ftl_read_ledger, {p} "
+            "'used_sign_ins', int_sign_ins, 'used_api_requests', int_api_requests) AS j "
+            "FROM tbl_ftl_read_ledger, {p} "
             "WHERE dt_day = (p->>'day')::date",
             day=day.isoformat(),
         )
@@ -979,6 +1063,9 @@ def run_outcome(
         else None
     )
     writes = str((promote or {}).get("writes") or "").strip()
+    from python.pipeline.source_identity import event_weapons
+
+    weapons = event_weapons({"txt_code": code, "arr_weapons": cert.event_weapons(code)})
     cycle = Cycle(
         code,
         moment,
@@ -991,6 +1078,8 @@ def run_outcome(
             "writes": int(writes) if writes.isdigit() else None,
         },
         error=error or None,
+        weapons=frozenset(weapons) or None,
+        dt_end=_end_of(cert, code),
         prod_holds_previous=previous is not None
         and prod.result_fingerprint(code) == previous.get("result_fingerprint"),
     )
@@ -1006,15 +1095,33 @@ def run_outcome(
     return 0
 
 
+def _end_of(cert: Any, code: str) -> dt.date | None:
+    """The end date of the event as CERT gives it (a date or ISO text, as
+    `lifecycle.season_end` reads one), or None."""
+    end = cert.event_end(code)
+    if isinstance(end, dt.date):
+        return end
+    return lifecycle.as_date(end) if isinstance(end, str) and end else None
+
+
 def _ftl_count(cert: Any, moment: dt.datetime) -> str | None:
-    """The day's FTL count once it reaches FTL_WARN_SHARE of the cap (ADR-120 §1),
-    for the cycle's line; None below it, or when it cannot be read."""
+    """The day's count of the reader in use once it reaches FTL_WARN_SHARE of its
+    cap (ADR-120 §1), for the cycle's line; None below it, or when it cannot be
+    read. The FTL_API reader has its own count and cap (plan
+    ftl-results-api-reader rev 8, Q5 A)."""
+    from python.scrapers import ftl_api, ftl_source
     from python.scrapers.ftl_auth import DAILY_REQUESTS, DAILY_SIGN_INS
 
     try:
         got = cert.ftl_today(moment.astimezone(lifecycle.WARSAW).date())
+        api = ftl_source.configured_source() == ftl_source.FINAL_RESULTS_API
     except Exception:  # the count is a courtesy; the cycle's line goes out without it
         return None
+    if api:
+        used = int((got or {}).get("used_api_requests") or 0)
+        if used < FTL_WARN_SHARE * ftl_api.DAILY_REQUESTS:
+            return None
+        return f"FTL API today: {used}/{ftl_api.DAILY_REQUESTS} requests"
     used = int((got or {}).get("used_requests") or 0)
     if used < FTL_WARN_SHARE * DAILY_REQUESTS:
         return None
@@ -1071,12 +1178,16 @@ def _read_for(code: str, season_end_year: int) -> Callable[[], Any]:
 
 def _event_for(code: str) -> Callable[[], Mapping[str, Any] | None]:
     """The event's CERT row, which tells the compare whether it is read from
-    FTL alone and so compared by its schedule (ADR-120 §3)."""
+    FTL alone and so compared by its schedule (ADR-120 §3), with the weapons of
+    the events on the same result link (Q14 A)."""
 
     def event() -> Mapping[str, Any] | None:
         from python.pipeline.db_connector import create_db_connector
+        from python.pipeline.international_sources import events_sharing_a_link, with_others
 
-        return create_db_connector().find_event_by_code(code)
+        db = create_db_connector()
+        row = db.find_event_by_code(code)
+        return None if row is None else with_others(row, events_sharing_a_link(db, row))
 
     return event
 
