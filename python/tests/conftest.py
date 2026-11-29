@@ -20,6 +20,18 @@ def staging_writes_stay_in_the_test(tmp_path: Path, monkeypatch: pytest.MonkeyPa
 
 
 @pytest.fixture(autouse=True)
+def local_listing_files_stay_out_of_the_test(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The local files of a listing (python/pipeline/local_listings.py) name fencers
+    and stay on the operator's computer. A test reads none of them: the folder is
+    the test's own temporary folder (plan budapest-listings-from-screenshots rev 2)."""
+    from python.pipeline import local_listings
+
+    monkeypatch.setattr(local_listings, "ROOT", tmp_path / "local-inputs" / "ftl")
+
+
+@pytest.fixture(autouse=True)
 def the_checkouts_token_stays_out_of_the_test(
     request: pytest.FixtureRequest, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:

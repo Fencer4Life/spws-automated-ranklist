@@ -371,3 +371,8 @@ The CERT ingest becomes the plan and one `fn_promote_event_apply`, the path prom
 - §5: the gate reads the run on CERT by the code of CERT, and PROD by the code that PROD holds. Each text of the gate names the environment of the run, LOCAL or CERT (I116). The advice of a LOCAL run names `./scripts/reset-dev.sh` in place of the refresh of CERT.
 
 The rule of §1 stands: promote copies nothing, and it uses no ID of the other database.
+
+
+## Amendment (2026-11-29, by ADR-122) — promote reads the same local files
+
+[ADR-122](122-listings-from-local-files.md) lets a recorded run read a listing from a local file in `local-inputs/ftl/` of the checkout. §6 stands: the replay reads the same files through the same route, and `source_differences` compares the hash of each file listing as it compares a listing of the API. A file that is absent or changed is a difference, and promote stops (LFILE.PROMOTE.01–03). Thus promote of such an event starts on the computer that holds the files, with `python -m python.pipeline.promotion.replay`, the command of `promote.yml`. The apply carries the URL text of each file listing in `url_results` (LFILE.PROMOTE.04).

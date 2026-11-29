@@ -1,6 +1,6 @@
 # ADR-121: FencingTimeLive Is Read Through Its Final Results API, and a Weapon in the Results Joins the Event
 
-**Status:** Accepted (the user signed plan rev 8 on 2026-11-28 and rev 9 on 2026-11-29, and decided Q21 B, I105, I106 and Q22 A on 2026-11-29). The words of each sign-off are in section 06 of the plan. Implemented test-first on branch `claude/ftl-results-api-reader`. Not released.
+**Status:** Accepted (the user signed plan rev 8 on 2026-11-28 and rev 9 on 2026-11-29, and decided Q21 B, I105, I106 and Q22 A on 2026-11-29). The words of each sign-off are in section 06 of the plan. Implemented test-first on branch `claude/ftl-results-api-reader`. Released on 2026-11-29 (main `4e612d7e`; CERT and PROD at that commit).
 
 **Date:** 2026-11-29
 
@@ -119,3 +119,8 @@ The user, 29 Nov 2026: "An event with no weapons means ALL WEAPONS." The one Pyt
 
 - **The 9 listings of Budapest with no status Finished (I79).** The user wrote to Fencing Time on 28 Nov 2026. If the reply changes what the API gives, a new revision of the plan takes it.
 - **The fallback for the results of an absent weapon.** The user, 29 Nov 2026: "we will be implementing a fallback plan to overcome this API limitation". It is a separate plan.
+
+
+## Amendment (2026-11-29, by ADR-122) — a listing without the status Finished, from a local file
+
+[ADR-122](122-listings-from-local-files.md) amends §2. A listing without the status Finished is absent from the API. When the operator writes a local file of its final ranking, the run reads it beside the listings of the API. If the API gives the listing later, the API listing wins, and Telegram names the file (Q3 A).

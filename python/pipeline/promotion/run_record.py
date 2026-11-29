@@ -301,6 +301,10 @@ class ListingLog:
         }
         if rec.get("start_list_sha256"):
             entry["start_list_sha256"] = rec["start_list_sha256"]
+        if rec.get("source"):
+            # A listing from a local file (local_listings): its source and file name.
+            entry["source"] = rec["source"]
+            entry["file"] = rec.get("file")
         if weapon_note := getattr(rec["_base"], "weapon_note", None):
             entry["weapon_note"] = weapon_note  # WPN.TITLE: the title's weapon won
         if exceptions := getattr(rec["_base"], "source_exceptions", None):

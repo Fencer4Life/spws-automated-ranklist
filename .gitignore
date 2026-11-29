@@ -50,3 +50,8 @@ doc/staging/MPS*
 # the event mirror in doc/staging/reconcile/ stay in Git (I117, plan
 # ftl-results-api-reader rev 14, Q24 A).
 doc/staging/*.md
+
+# The local file of a listing that the Final Results API does not give names
+# fencers. It stays on this computer, in local-inputs/ of the checkout (plan
+# budapest-listings-from-screenshots-2026-11-29.html rev 2, Q4 and Q7 A).
+local-inputs/

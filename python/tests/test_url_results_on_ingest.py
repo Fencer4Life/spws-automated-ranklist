@@ -131,12 +131,27 @@ def test_web_source_writes_url(kind):
     [
         SourceKind.FENCINGTIME_XML,
         SourceKind.EVF_API,
-        SourceKind.FILE_IMPORT,
     ],
 )
 def test_non_web_source_writes_none(kind):
-    """N14.5 XML / EVF-API / file sources never write url_results (None → preserve)."""
+    """N14.5 XML and EVF-API sources never write url_results (None → preserve). A
+    file source with the URL of its results page writes it (LFILE.URL.01)."""
     assert _commit_with(kind, "https://host/results/U1") is None
+
+
+def test_LFILE_URL_01_a_file_listing_with_its_results_url_writes_it():
+    """LFILE.URL.01 (plan budapest-listings-from-screenshots rev 2, I119): the URL of a
+    listing's results page is the evidence of its results (the user, 29 Nov 2026), also
+    when the rows come from a local file. The text stays as the file gives it."""
+    pasted = "https://fencingtimelive.com/events/view/fedcba9876543210fedcba9876543210#today"
+    assert _commit_with(SourceKind.FILE_IMPORT, pasted) == pasted
+
+
+def test_LFILE_URL_02_a_file_with_a_path_and_not_a_url_writes_nothing():
+    """LFILE.URL.02: the review tool gives a file:// path (review_cli), and a file with
+    no URL gives none. Neither writes url_results (None → preserve)."""
+    assert _commit_with(SourceKind.FILE_IMPORT, "file:///tmp/results.csv") is None
+    assert _commit_with(SourceKind.FILE_IMPORT, None) is None
 
 
 def test_non_http_source_url_writes_none():

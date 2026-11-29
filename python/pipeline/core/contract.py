@@ -71,6 +71,7 @@ REFUSAL_MEANING = {
     "no_link": "no results link",
     "combined": "a combined bracket (no single category)",
     "two_sources": "two sources for one bracket",
+    "local_file": "a local file of a listing cannot be read",
 }
 
 

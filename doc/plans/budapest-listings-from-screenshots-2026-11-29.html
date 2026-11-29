@@ -1,5 +1,5 @@
 <meta charset="utf-8">
-<title>The listings of Budapest that the API does not give (plan, rev 1)</title>
+<title>The listings of Budapest that the API does not give (plan, rev 2, signed)</title>
 <style>
   :root{
     --bg:#e8ecf3; --surface:#ffffff; --surface-2:#dce2ec;
@@ -121,19 +121,34 @@
 
 <div class="wrap">
 
-  <p class="eyebrow">Budapest · results from screenshots · plan · rev 1 · 29 Nov 2026</p>
+  <p class="eyebrow">Budapest · results from screenshots · plan · rev 2 · signed 29 Nov 2026</p>
   <h1>The listings of Budapest that the API does not give</h1>
-  <p class="dek">The Final Results API gives 14 listings of Budapest, and 9 listings are absent. This plan brings the 9 listings into the ingest from your screenshots. <b>It is not signed. No code and no write starts before your sign-off.</b></p>
+  <p class="dek">The Final Results API gives 14 listings of Budapest, and 9 listings are absent. This plan brings the 9 listings into the ingest from your screenshots, through local files. Each tournament keeps its URL as the evidence of its results. <b>You signed it on 29 Nov. The build follows section 05, with each test first. Each write on CERT or PROD waits for your word.</b></p>
   <div class="meta">
-    <span class="pill"><span class="dot"></span>Rev 1 · not signed</span>
+    <span class="pill"><span class="dot"></span>Rev 2 · signed 29 Nov</span>
     <span class="pill"><span class="dot"></span>9 listings absent</span>
-    <span class="pill"><span class="dot"></span>Q1 to Q6 open</span>
+    <span class="pill"><span class="dot"></span>The URL in each tournament</span>
+    <span class="pill"><span class="dot"></span>Each question decided</span>
   </div>
 
   <div class="note accent">
     <p class="lede">Your words, 29 Nov</p>
     <p><q>and Budapest. we need to ingest budapest from screen shots</q></p>
-    <p>You also have two event URLs for me. They are not in the chat yet (<a href="#questions">Q6</a>).</p>
+    <p><q>you need to save the URL in the turnament table. this is our evidence based rankning assumption</q></p>
+    <p>Your sign-off: <q>Q1 A / Q3 A / Q4 we are not using mailbox folder. we use local folder / Q5 Budapest for now. / Q6 YOU ARE DOING it, but I will give the URLs once we ingest Budapest with success. / Q7 A</q></p>
+    <p>Each decision is in <a href="#questions">section 06</a>.</p>
+  </div>
+
+  <div class="note">
+    <p class="lede">What changed in rev 2</p>
+    <ul>
+      <li>Each tournament from a file keeps the URL that you paste, in <code>tbl_tournament.url_results</code>. Rev 1 gave these tournaments no URL (<a href="#issues">I119</a>).</li>
+      <li>The files stay on this computer, in a folder of this checkout that git ignores (your decision of Q4). The bucket on CERT, its migration and the check page in the mailbox folder go away.</li>
+      <li>The ingest on CERT and promote to PROD start from this computer, because only this computer holds the files.</li>
+      <li>A run of Budapest without the files stops before a write (<a href="#issues">I121</a>).</li>
+      <li>The file of each listing is a JSON file with the title, the URL and the rows. Rev 1 had a CSV file with the rows only.</li>
+      <li>The way serves Budapest only (your decision of Q5).</li>
+    </ul>
   </div>
 
   <hr class="rule">
@@ -145,11 +160,14 @@
       <thead><tr><th>Term</th><th>Definition</th><th>Source</th></tr></thead>
       <tbody>
         <tr><td>Event</td><td>One entry of the Event database table (<code>tbl_event</code>). Its organizer names it: Budapest is an EVF event.</td><td>The user, 28 Nov. The glossary.</td></tr>
+        <tr><td>Tournament</td><td>One entry of the Tournament database table (<code>tbl_tournament</code>).</td><td>The database schema.</td></tr>
+        <tr><td><code>url_results</code></td><td>The column of <code>tbl_tournament</code> that holds the URL of the results page of the tournament. The fencer Drilldown shows it with each result.</td><td>ADR-029. ADR-073, amendment N14.</td></tr>
         <tr><td>Tournament Events List</td><td>The entries that Fencing Time gives for one event. The API request is Get Tournament Events.</td><td>The user, 28 Nov. ADR-121.</td></tr>
         <tr><td>Listing</td><td>One entry of the Tournament Events List.</td><td>ADR-119.</td></tr>
         <tr><td>Status Finished</td><td>The status that the operator sets for a listing in the Fencing Time software. The API gives a listing only with this status.</td><td>ADR-121 §2.</td></tr>
         <tr><td>Recorded run</td><td>One ingest of an event on CERT, kept in <code>tbl_ingest_run</code>. Promote replays it on PROD.</td><td>ADR-108 §4, §6.</td></tr>
         <tr><td><code>FILE_IMPORT</code></td><td>The source kind of a file: CSV, XLSX or JSON, with the place, the name and the country of each row (<code>python/scrapers/file_import.py</code>).</td><td>The code.</td></tr>
+        <tr><td>This checkout</td><td>The git worktree of this session: <code>/Users/aleks/coding/SPWSranklist-claude-session-20261025-1059-3818cd</code>.</td><td>The session-start protocol (<code>doc/claude/session-start.md</code>).</td></tr>
       </tbody>
     </table></div>
   </section>
@@ -164,6 +182,7 @@
       <li><b>Your rule, 28 Nov:</b> <q>if the result list has number one result it means it is equal to FINISHED</q>. The 9 brackets are complete.</li>
       <li><b>The end date of Budapest is 15 Nov.</b> The results sync reads an event only through the day after its end, and the daily close reads only an IN_PROGRESS event. Thus no automatic run reads Budapest again.</li>
       <li><b>You wrote to Fencing Time on 28 Nov</b> (I79). If the organizer marks the 9 listings Finished, the API gives them.</li>
+      <li><b>Promote has a local start.</b> <code>python -m python.pipeline.promotion.replay</code> is the command that <code>promote.yml</code> runs.</li>
     </ul>
   </section>
 
@@ -171,6 +190,8 @@
     <p class="kicker">02 · The rules that decide the design</p>
     <h2>A listing from a screenshot must be part of each run of the event</h2>
     <ul>
+      <li><b>Each tournament keeps the URL of its results page</b> in <code>url_results</code>. The URL is the evidence of the ranking (your rule, 29 Nov).</li>
+      <li><b>Today a file source writes no URL.</b> The Commit plugin writes <code>url_results</code> only for a web source (ADR-073 N14, <code>_url_results_for</code> in <code>python/pipeline/plugins/ingest.py</code>). For <code>FILE_IMPORT</code>, it writes nothing.</li>
       <li><b>A recorded run replaces the event.</b> Before its operations, the apply deletes each tournament of the event that the plan does not name (ADR-119 §3 b). Thus a bracket that one run wrote alone goes away at the next run of the event.</li>
       <li><b>Results reach PROD only through promote,</b> and promote replays the recorded run of CERT (ADR-108 §6). The replay reads the sources of the run again, and it compares their hashes with the run record.</li>
       <li><b>No file with names goes into the public repository.</b> A screenshot and its rows name fencers.</li>
@@ -184,32 +205,52 @@
     <div class="tablewrap"><table>
       <thead><tr><th>Way</th><th>What it does</th><th>What it costs</th></tr></thead>
       <tbody>
-        <tr><td><b>A (recommended)</b>: a file of each listing, in each run</td><td>I write one file for each absent listing from your screenshot. The file goes to a private bucket on CERT, under the FTL tournament ID of the event. Each run of the event reads the listings of the API and the files of the event, as listings that are final. Promote reads the same files.</td><td>New code: a reader of the files in the route, and a new private bucket (one migration). Tests first. One new ADR.</td></tr>
+        <tr><td><b>A (recommended)</b>: a local file of each listing, in each run</td><td>I write one file for each absent listing from your screenshot, with the URL that you paste. The file stays in a folder of this checkout that git ignores. The ingest of Budapest on CERT starts from this computer. It reads the listings of the API and the files, as listings that are final. Promote starts from this computer too, and reads the same files. Each tournament keeps its URL.</td><td>New code: a reader of the local files in the route, and the URL rule of the Commit plugin. A run without the files stops. No migration. Tests first. One new ADR.</td></tr>
         <tr><td><b>B</b>: a separate ingest of the 9 brackets</td><td>The review tool ingests the 9 files on CERT after the API run.</td><td>The next run of Budapest deletes the 9 brackets (ADR-119 §3 b). Promote cannot carry them to PROD, because no recorded run holds them. Thus B breaks two rules.</td></tr>
         <tr><td><b>C</b>: wait for Fencing Time</td><td>The organizer marks the 9 listings Finished. Then one ingest reads all of Budapest through the API.</td><td>No code. The time is not known (I79).</td></tr>
       </tbody>
     </table></div>
-    <p><b>Reason for A:</b> it keeps the rules of ADR-108 and ADR-119, and it serves each later event that has the same problem. The code is small, because <code>FILE_IMPORT</code> already reads the rows.</p>
+    <p><b>Reason for A:</b> it keeps the rules of ADR-108 and ADR-119. The code is small, because <code>FILE_IMPORT</code> already reads the rows. If the same operator error comes again at a later event, the same steps serve it (your decision of Q5).</p>
   </section>
 
   <section id="design">
     <p class="kicker">04 · The design of A</p>
     <h2>From your screenshot to PROD</h2>
     <ol>
-      <li>You send one screenshot of each absent listing. It shows the title of the listing and the whole final ranking. The ranking gives the place, the name and the country of each fencer.</li>
-      <li>I write one CSV file of each listing, in the form that <code>FILE_IMPORT</code> reads. It holds the place, the name and the country.</li>
-      <li>I write a check page in the mailbox folder, out of the repository, because it holds names. The page shows each row next to its screenshot.</li>
-      <li>You check the page, and you approve the files in chat.</li>
-      <li>On your word, the files go to the private bucket on CERT, under the FTL tournament ID of Budapest.</li>
-      <li>On your word, one ingest of Budapest runs on CERT. It reads 14 listings from the API and 9 listings from the files. The weapon EPEE is then not absent.</li>
-      <li>The gate runs. Then, on your word, promote replays the run on PROD with the same files.</li>
+      <li>You send the name of each tournament, its URL, and the screenshots from place 1 to place N.</li>
+      <li>I write one JSON file of each listing, in the folder <code>local-inputs/ftl/&lt;the FTL tournament ID of Budapest&gt;/</code> of this checkout. The file holds the title, the URL as you paste it, and the rows. Each row has the place, the name and the country.</li>
+      <li>I check each file: the places, N, the title, and the tournament ID in the URL. I tell you the result in chat.</li>
+      <li>You open the files and compare them with your screenshots.</li>
+      <li>You approve the files in chat.</li>
+      <li>On your word, I start the ingest of Budapest on CERT from this computer. It reads 14 listings from the API and 9 listings from the files. The weapon EPEE is then not absent.</li>
+      <li>The gate runs.</li>
+      <li>On your word, I start promote from this computer. It replays the run on PROD with the same files.</li>
     </ol>
     <p><b>The rules of the reader:</b></p>
     <ul>
       <li>A listing from a file is final, by your rule of 28 Nov.</li>
-      <li>The name of the file gives the listing: its title, as the Tournament Events List would give it. The rules of the route for a name apply: the weapon, the gender and the age category.</li>
+      <li>The title in the file gives the listing, as the Tournament Events List would give it. The rules of the route for a title apply: the weapon, the gender and the age category.</li>
+      <li>The reader gives the rows to <code>file_import.parse</code>, with the URL of the file as <code>source_url</code>. The source kind stays <code>FILE_IMPORT</code> (ADR-055). Thus the record shows that the rows came from a file.</li>
       <li>The run record keeps the hash of each file. A file that changed after the run stops promote, as a listing of the API does.</li>
       <li>The name of a fencer goes through the same identity rules as a name from the API. The override file of Budapest stays in force.</li>
+    </ul>
+    <p><b>The rules of the URL:</b></p>
+    <ul>
+      <li>A listing of the API has a URL too. The FTL_API reader builds it from the ID of the listing: <code>https://www.fencingtimelive.com/events/results/&lt;ID&gt;</code>. The Commit plugin writes it into <code>url_results</code>, as it writes the URL of a file. The LOCAL proof shows the URL on each of the 8 API tournaments of Budapest.</li>
+      <li>The Commit plugin writes the URL of a <code>FILE_IMPORT</code> listing into <code>url_results</code> when the URL starts with http. This amends ADR-073 N14. A file source with no URL writes nothing, as today.</li>
+      <li>The text of the URL stays as you paste it. No tool of this plan reads the URL. The page reads of FencingTimeLive stay off (<code>FTL_READS</code>, ADR-120).</li>
+      <li>The tournament ID in each URL must be one of the 9 IDs that you pasted on 28 Nov. It must not be an ID of the 14 listings of the API.</li>
+      <li>I write no file with no URL. If a run still finds a file with no URL, the run takes its rows and sends a Telegram error for the admin.</li>
+      <li>Promote writes the same URL on PROD. The apply of promote takes <code>url_results</code> from the operation of each tournament (<code>20261017000003_promote_apply_source_slots.sql</code>).</li>
+      <li>If the API later gives the listing (Q3 A), the run reads the listing of the API. Then the URL of that listing goes into <code>url_results</code>.</li>
+    </ul>
+    <p><b>The rules of the local files:</b></p>
+    <ul>
+      <li>The files stay on this computer. No copy goes to the repository, to the mailbox folder or to a bucket.</li>
+      <li>A test proves that git ignores the folder, as REPO.02 and REPO.03 do for <code>doc/staging</code>.</li>
+      <li>A workflow of GitHub Actions does not hold the files. The last recorded run of an event can read files. Then a new run of the event with no file stops before a write. Telegram names the cause (I121).</li>
+      <li>The replay of promote stops when it cannot read a file of the run. A test proves it.</li>
+      <li>The ingest from this computer does not run the steps of <code>ingest-event.yml</code>. Thus it does not refresh CERT from PROD (I91). If the gate stops for a difference of CERT and PROD, a refresh of CERT needs your word.</li>
     </ul>
   </section>
 
@@ -219,30 +260,44 @@
     <div class="tablewrap"><table>
       <thead><tr><th>Step</th><th>Work</th><th>The tests</th></tr></thead>
       <tbody>
-        <tr><td>1</td><td>One migration: the private bucket, closed to <code>anon</code> and <code>authenticated</code> (ADR-083).</td><td>pgTAP: the bucket exists, and only <code>service_role</code> reads and writes it.</td></tr>
-        <tr><td>2</td><td>The reader of the files of an event: the bucket, the folder of the FTL tournament ID, one listing for each file.</td><td>pytest with a fake bucket: the listing, its name, its rows, its hash.</td></tr>
-        <tr><td>3</td><td>The route reads the API and the files in one run. A listing of the API and a file for the same listing: the decision of Q3.</td><td>pytest: one run names each listing, and the apply deletes nothing of the files.</td></tr>
-        <tr><td>4</td><td>Promote reads the same files, and a changed file stops it.</td><td>pytest: the replay and the hash.</td></tr>
-        <tr><td>5</td><td>The documents: ADR-122, the amendments, the RTM, the handbook (the runbook of an absent listing).</td><td><code>scripts/check_docs.py</code>, the STE checker.</td></tr>
-        <tr><td>6</td><td><code>scripts/preflight.sh</code> ends with exit code 0.</td><td>Each gate, with zero findings.</td></tr>
-        <tr><td>7</td><td>The LOCAL proof: Budapest with 14 listings from the API and 9 from the files.</td><td>23 listings, and no error of an absent weapon.</td></tr>
+        <tr><td>1</td><td>The reader of the local files of an event: the folder of the FTL tournament ID, one listing for each file. Each listing has its title, its URL and its rows.</td><td>pytest with a temporary folder: the listing, its title, its URL, its rows, its hash.</td></tr>
+        <tr><td>2</td><td>The rule in <code>.gitignore</code> for <code>local-inputs/</code>.</td><td>pytest: <code>git check-ignore</code> gives each path of the folder as ignored.</td></tr>
+        <tr><td>3</td><td>The Commit plugin writes <code>url_results</code> for a <code>FILE_IMPORT</code> listing with an http URL (ADR-073 N14).</td><td>pytest: a file listing with a URL writes it. A file listing with no URL writes nothing. Each web source writes as today.</td></tr>
+        <tr><td>4</td><td>The route reads the API and the files in one run. A listing of the API and a file for the same listing: the decision of Q3.</td><td>pytest: one run names each listing, the apply deletes nothing of the files, and each tournament has its URL.</td></tr>
+        <tr><td>5</td><td>A run without the files of the last run stops before a write (I121).</td><td>pytest: the stop, no write, and the Telegram message.</td></tr>
+        <tr><td>6</td><td>Promote reads the same files. A changed file or an absent file stops it.</td><td>pytest: the replay, the hash, the absent file, and the same <code>url_results</code> on PROD.</td></tr>
+        <tr><td>7</td><td>The documents: ADR-122, the amendments (ADR-073 N14, ADR-108, ADR-119), the RTM, the handbook (the runbook of an absent listing).</td><td><code>scripts/check_docs.py</code>, the STE checker.</td></tr>
+        <tr><td>8</td><td><code>scripts/preflight.sh</code> ends with exit code 0.</td><td>Each gate, with zero findings.</td></tr>
+        <tr><td>9</td><td>The LOCAL proof: Budapest with 14 listings from the API and 9 from the files.</td><td>23 listings, no error of an absent weapon, and each tournament of Budapest has its <code>url_results</code>.</td></tr>
       </tbody>
     </table></div>
-    <p>The release of this work comes after the release of the FTL_API reader. Each release waits for your word.</p>
+    <p>The FTL_API reader is released (main <code>4e612d7e</code>, 29 Nov). The release of this work waits for your word.</p>
+    <p><b>Build progress, 29 Nov:</b> steps 1 to 7 are done, each test first. The branch is <code>claude/ingest-absent-listings-from-local-files</code>. 35 new tests pass (32 in the new test file, LFILE.URL.01–02 and REPO.04), and the whole Python suite passes. Step 6 needed no new code. The replay already stops for a listing that is absent or changed, and its tests prove it for a file. The documents are ADR-122, the amendments of ADR-073, ADR-108, ADR-119 and ADR-121, 14 RTM rows and 4 handbook pages.</p>
+    <p><b>The LOCAL proof, 29 Nov (step 9).</b> Your PDF gave the 9 rankings as images. I wrote one JSON file of each listing in <code>local-inputs/ftl/0940B4B2C9074F098DB3F6EF7576D9F0/</code>. The reader reads the 9 files with no problem: 230 rows, 17 of them POL. No file ID is among the IDs of the API.</p>
+    <p>LOCAL was reset from PROD first. The run read 23 listings: 14 from the API and 9 from the files. It skipped the 6 joint pool rounds. It sent 35 API requests.</p>
+    <ul>
+      <li>14 tournaments are committed: 8 from the API, as in the earlier proof, and 6 from the files. 9 listings have no fencer of ours, so the route drops them.</li>
+      <li>Each of the 14 tournaments has <code>url_results</code>. The 6 tournaments from files hold the exact URL text of their file.</li>
+      <li>N of each file tournament equals the N of its file (ADR-105). The files give 23 results, and the API gives 22.</li>
+      <li>The event is <code>PEW3efs-2026-2027</code>, COMPLETED, with EPEE, FOIL and SABRE. Telegram gets no error of an absent weapon.</li>
+      <li>The gate stops on 1 precondition: the roster of PROD differs from the roster of LOCAL. LOCAL starts from the PROD seed of the repository, and the earlier LOCAL proofs stopped on the same kind of check.</li>
+    </ul>
+    <p>Nothing is committed.</p>
   </section>
 
   <section id="questions">
     <p class="kicker">06 · Decide this first</p>
-    <h2>Six questions, each with my recommendation</h2>
+    <h2>Your decisions</h2>
     <div class="tablewrap"><table>
-      <thead><tr><th>No.</th><th>Question</th><th>The options</th></tr></thead>
+      <thead><tr><th>No.</th><th>Question</th><th>The options, or your decision</th></tr></thead>
       <tbody>
-        <tr><td><b>Q1</b></td><td>Which way?</td><td><b>A (my recommendation):</b> a file of each listing, in each run (section 03). <b>B:</b> a separate ingest. <b>C:</b> wait for Fencing Time.</td></tr>
-        <tr><td><b>Q2</b></td><td>Where do the files live?</td><td><b>A (my recommendation):</b> a new private bucket on CERT, only for these files. <b>B:</b> a folder in the bucket <code>staging-reports</code>, which holds reports now.</td></tr>
-        <tr><td><b>Q3</b></td><td>Later, the API can give a listing that a file holds too.</td><td><b>A (my recommendation):</b> the listing of the API wins. The run reads it, does not read the file, and Telegram names the file. <b>B:</b> the run stops, and Telegram names the two sources (ADR-105 refuses two sources for one bracket).</td></tr>
-        <tr><td><b>Q4</b></td><td>Who checks the rows that I write from a screenshot?</td><td><b>A (my recommendation):</b> you, on a check page in the mailbox folder, before the upload. <b>B:</b> nobody: the ingest takes the rows as I write them.</td></tr>
-        <tr><td><b>Q5</b></td><td>The other 8 events of this season: does the same way serve them?</td><td><b>A (my recommendation):</b> yes. The reader works for each event with an FTL URL. <b>B:</b> Budapest only.</td></tr>
-        <tr><td><b>Q6</b></td><td>Your two event URLs.</td><td>Paste each URL with the code of its event. A write of a URL on CERT needs your word for that write. After the release, the first run of the results sync for such an event refreshes CERT from PROD (I91).</td></tr>
+        <tr><td><b>Q1</b></td><td>Which way? <b>Your decision: A.</b></td><td><b>A:</b> a local file of each listing, in each run (section 03). <b>B:</b> a separate ingest. <b>C:</b> wait for Fencing Time.</td></tr>
+        <tr><td><b>Q2</b></td><td>Where do the files live? <b>Your decision of Q4 gives it.</b></td><td>A local file, in this checkout. No bucket.</td></tr>
+        <tr><td><b>Q3</b></td><td>Later, the API can give a listing that a file holds too. <b>Your decision: A.</b></td><td><b>A:</b> the listing of the API wins. The run reads it, does not read the file, and Telegram names the file. <b>B:</b> the run stops, and Telegram names the two sources (ADR-105 refuses two sources for one bracket).</td></tr>
+        <tr><td><b>Q4</b></td><td>Who checks the rows that I write from a screenshot? <b>Your decision.</b></td><td><q>no mailbox folder this is a local file you ingest from here.</q> Then: <q>we are not using mailbox folder. we use local folder</q> Q7 says how I understand it.</td></tr>
+        <tr><td><b>Q5</b></td><td>Does the same way serve the other events of this season? <b>Your decision.</b></td><td><q>Budapest only/ we do not know any other event will have the same operator error. if we do then yes we will repeat the screenshot ingestion</q> Then: <q>Budapest for now.</q></td></tr>
+        <tr><td><b>Q6</b></td><td>Your two event URLs. <b>Your decision.</b></td><td><q>I will do once we finish with Budapest</q> Then: <q>YOU ARE DOING it, but I will give the URLs once we ingest Budapest with success.</q></td></tr>
+        <tr><td><b>Q7</b></td><td>Do I understand your decision of Q4 correctly? <b>Your decision: A.</b></td><td><b>A:</b> yes. The files are local, in <code>local-inputs/</code> of this checkout, which git ignores. I start the ingest and promote from this computer. You open the files and compare them with your screenshots. There is no page in the mailbox folder. <b>B:</b> I do not understand it correctly. Tell me where the files go, and who checks them.</td></tr>
       </tbody>
     </table></div>
   </section>
@@ -251,9 +306,9 @@
     <p class="kicker">07 · What I need from you</p>
     <h2>The screenshots</h2>
     <ul>
-      <li>One screenshot of each of the 9 listings: the 8 of épée and <q>Vet-50 Women's Foil</q>.</li>
-      <li>Each screenshot shows the title of the listing and the whole final ranking. If the ranking is longer than the screen, send two screenshots of that listing.</li>
-      <li>Each screenshot stays out of the repository. I keep it in the mailbox folder, with the check page.</li>
+      <li>The 9 listings are the 8 of épée and <q>Vet-50 Women's Foil</q>. For each one, send the name of the tournament, its URL, and the screenshots from place 1 to place N.</li>
+      <li>If the chat refuses a large paste, send it in parts. After the last tournament, write <q>end</q>.</li>
+      <li>I have no tool that saves a picture of the chat as a file. Thus the files hold the rows that I read, and you compare them with your screenshots.</li>
     </ul>
   </section>
 
@@ -263,9 +318,16 @@
     <div class="tablewrap"><table>
       <thead><tr><th>No.</th><th>Issue</th><th>In this plan</th></tr></thead>
       <tbody>
+        <tr><td><b>I119</b></td><td>The Commit plugin writes <code>url_results</code> only for a web source (ADR-073 N14). Rev 1 gave the 9 tournaments no URL, and thus no evidence of their results.</td><td>Step 3 of section 05: a <code>FILE_IMPORT</code> listing with a URL writes it.</td></tr>
+        <tr><td><b>I120</b></td><td>Rev 1 said that the check page shows each screenshot. I have no tool that saves a picture of the chat as a file.</td><td>No check page now (your decision of Q4). You compare the files with your screenshots.</td></tr>
+        <tr><td><b>I121</b></td><td>A workflow of GitHub Actions does not hold the local files. Its run of Budapest would delete the 9 tournaments (ADR-119 §3 b).</td><td>Step 5 of section 05: such a run stops before a write.</td></tr>
+        <tr><td><b>I122</b></td><td>The session cleanup removes a checkout after 30 days. Then the files are gone, and a later run of Budapest cannot read them.</td><td>After promote, the evidence of each tournament is its URL, and the rows are in the database. A later run needs new files from your screenshots.</td></tr>
+        <tr><td><b>I125</b></td><td>The name check before the commit found one name of the Budapest files in ADR-119 (3 times in its Markdown). The name was there on main before this work.</td><td>This commit adds no name. A change of ADR-119 waits for your word.</td></tr>
+        <tr><td><b>I124</b></td><td>Your paste of 29 Nov gives the URL of <q>Vet-60 Men's Épée</q> with 31 characters in its ID. Your paste of 28 Nov gives <code>4C8565F1F3614D3EB6D4FA153D9CF8BD</code>, with 32 characters. The other 8 IDs are the same in the two pastes. The reader refuses an ID with 31 characters.</td><td><b>Closed, 29 Nov.</b> You pasted the full URL: <q>thi is the correct one</q>. The file holds that text, and it equals the URL of 28 Nov.</td></tr>
+        <tr><td><b>I123</b></td><td>A promote from this computer is outside the group <code>prod-write</code> of GitHub Actions. The replay also needs the commit of the CERT run, and <code>promote.yml</code> needs that commit on main.</td><td>The runbook says: first make sure that no workflow of <code>prod-write</code> runs, then run promote from a checkout of main. The apply checks the PROD fingerprint in one transaction, so a write at the same time gives a refusal.</td></tr>
         <tr><td><b>I118</b></td><td>The API gives no listing without the status Finished, and no route reads another source inside a recorded run.</td><td>Way A (Q1).</td></tr>
         <tr><td><b>I79</b></td><td>The 9 listings are absent from the API. You asked Fencing Time on 28 Nov.</td><td>Way C, or the end of the files: Q3.</td></tr>
-        <tr><td><b>I91</b></td><td>Each CERT ingest through <code>ingest-event.yml</code> refreshes CERT from PROD first.</td><td>Step 6 of section 04 needs your word, and so does each URL of Q6.</td></tr>
+        <tr><td><b>I91</b></td><td>Each CERT ingest through <code>ingest-event.yml</code> refreshes CERT from PROD first.</td><td>The ingest from this computer does not refresh CERT. If the gate stops for a difference, a refresh needs your word.</td></tr>
       </tbody>
     </table></div>
   </section>

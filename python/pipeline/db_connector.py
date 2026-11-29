@@ -277,6 +277,23 @@ class DbConnector:
             .data
         )
 
+    def last_finished_run(self, event_code: str, environment: str) -> dict | None:
+        """The latest FINISHED run of the event in this database, with its
+        listings, or None. A run that reads no local file of its last run stops
+        (I121, plan budapest-listings-from-screenshots rev 2). A run that gave the
+        event a new code moved each run record of the event to it (Q22 A)."""
+        resp = (
+            self._sb.table("tbl_ingest_run")
+            .select("id_ingest_run, jsonb_listings")
+            .eq("txt_event_code", event_code)
+            .eq("txt_environment", environment)
+            .eq("txt_status", "FINISHED")
+            .order("id_ingest_run", desc=True)
+            .limit(1)
+            .execute()
+        )
+        return resp.data[0] if resp.data else None
+
     def ingest_run_input_parts(self, run_id: int) -> dict:
         """The input fingerprint's parts the run opened with; the recorded
         ingest's apply checks that its database still holds them (ADR-119 §3)."""

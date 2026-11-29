@@ -97,3 +97,8 @@ warning. This is button-only: Ophardt `url_results` **is** populated during full
 gate). Other platforms (FTL/Engarde/4fence/Dartagnan) work in the button as before.
 
 Cross-references: **ADR-076** (keep-rule + source decisions), **ADR-068** (FTL session / populate tool).
+
+
+## Amendment (2026-11-29, by ADR-122) — a local file with the URL of its results page writes `url_results`
+
+[ADR-122](122-listings-from-local-files.md) adds `FILE_IMPORT` to `_WEB_SOURCE_KINDS`. A local file of a listing that the Final Results API does not give carries the URL of its results page, the evidence of its rows (the user, 29 Nov 2026). The Commit plugin writes that URL into `url_results` when it starts with http, and the text stays as the file gives it. A file with a `file://` path (the review tool) or with no URL writes nothing, as before. XML and EVF-API sources still write nothing. Tests: LFILE.URL.01–02 in `python/tests/test_url_results_on_ingest.py`; the N14.5 test no longer names `FILE_IMPORT`.
