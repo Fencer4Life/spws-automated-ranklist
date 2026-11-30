@@ -363,10 +363,15 @@ def replay(
             )
         raise
     if write and outcome.applied:
+        # `skipped` means that PROD already held the run's result (ADR-108 §6);
+        # the apply can still write the event's record and set its status, so
+        # the entry names both (I144, Q9 A, 30 Nov 2026).
         entry = {
             "outcome": "skipped" if outcome.skipped else "applied",
             "fingerprint": outcome.fingerprint,
             "reason": "; ".join(outcome.differences) or None,
+            "status": outcome.status,
+            "writes": outcome.writes,
         }
         _record(ledger, run_id, entry, log)
     return outcome

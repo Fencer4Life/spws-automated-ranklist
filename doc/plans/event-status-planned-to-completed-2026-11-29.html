@@ -1,5 +1,5 @@
 <meta charset="utf-8">
-<title>Event status: PLANNED to COMPLETED (rev 8)</title>
+<title>Event status: PLANNED to COMPLETED (rev 13)</title>
 <style>
   :root{
     --bg:#e8ecf3; --surface:#ffffff; --surface-2:#dce2ec;
@@ -121,12 +121,12 @@
 
 <div class="wrap">
 
-  <p class="eyebrow">Event status · fn_validate_event_transition · fix plan for I139 · rev 8 · 30 Nov 2026 · released on main 0ba74b5c · Q8 A signed · PPS2s waits for your word</p>
+  <p class="eyebrow">Event status · fn_validate_event_transition · fix plan for I139 · rev 13 · 30 Nov 2026 · released · PPS2s COMPLETED on CERT and PROD · Q9 A built, not committed</p>
   <h1>The trigger allows PLANNED → COMPLETED, and the code stops the IN_PROGRESS step</h1>
   <p class="dek">The CERT ingest of PPS2s-2026-2027 kept nobody of ours. The apply then asked to move the event from PLANNED to COMPLETED, and the trigger refused that step. You said that the trigger is wrong. This plan corrects the trigger and the Python helper that steps around it, test first. Then PPS2s gets a new ingest and promote.</p>
   <div class="meta">
     <span class="pill"><span class="dot"></span>Signed: Q1 to Q8, S1</span>
-    <span class="pill"><span class="dot"></span>Next: PPS2s on Telegram</span>
+    <span class="pill"><span class="dot"></span>Q9 A: steps 1 to 10 done</span>
     <span class="pill"><span class="dot"></span>Build: steps 1 to 16 done</span>
         <span class="pill"><span class="dot"></span>Released: main 0ba74b5c</span>
   </div>
@@ -138,10 +138,16 @@
   </div>
 
   <div class="note accent">
+    <p class="lede">Rev 12, 30 Nov: Q9 A is signed</p>
+    <p>You signed in chat: <q>Q9 as recommended</q>. Section 04.2 gives the build, test first.</p>
+    <p>You asked why the page „Znajdź zawody“ does not show a COMPLETED event in grey. The page decides the colour of a tile by the date, not by the status (ADR-084, amendment of 29 Aug). An event keeps its colour for 30 days after its end date. You answered: <q>ok. the 30 day rule I forgot about explains it. thank you.</q> Thus nothing changes on the page.</p>
+  </div>
+
+  <div class="note accent">
     <p class="lede">Rev 7, 30 Nov: released</p>
     <p>You gave the word in chat: <q>Yes, release it</q>. Main holds the merge <code>0ba74b5c</code>. CI run 46365798580 passed 5 of 5 jobs. Release run 46366019079 passed 6 of 6 jobs. CERT and PROD record <code>0ba74b5c</code> and the schema <code>16bfa568</code>.</p>
     <p>On CERT and on PROD, the trigger function holds the pair PLANNED → COMPLETED. PPS2s-2026-2027 stays PLANNED on both, and no event holds IN_PROGRESS. Step 17, the PPS2s steps on Telegram, waits for your word.</p>
-    <p>After the release, I found 12 status texts that are not correct now: 10 in the RTM and 2 in the specification. Two of them, I142 and I143, are not about I139. Q8 asked your decision about a release of the documents only. You signed it on 30 Nov: <q>Q8 A</q>. The branch <code>claude/rtm-and-spec-release-status-texts</code> holds the 12 corrected texts.</p>
+    <p>After the release, I found 12 status texts that are not correct now: 10 in the RTM and 2 in the specification. Two of them, I142 and I143, are not about I139. Q8 asked your decision about a release of the documents only. You signed it on 30 Nov: <q>Q8 A</q>. Main holds the 12 corrected texts since the merge <code>1245eb1b</code>.</p>
   </div>
 
   <div class="note">
@@ -271,8 +277,53 @@
         <tr><td>14</td><td>You set the branch description on 30 Nov: <q>I ran it</q>.</td></tr>
         <tr><td>15</td><td>Commit <code>b747be03</code>, as Fencer4Life, with 48 files.</td></tr>
         <tr><td>16</td><td>Merge <code>0ba74b5c</code> on main. CI run 46365798580: 5 of 5 jobs green. Release run 46366019079: 6 of 6 jobs green. CERT and PROD record <code>0ba74b5c</code>, and the trigger on each holds the pair.</td></tr>
-        <tr><td>17</td><td>The PPS2s steps on Telegram wait for your word.</td></tr>
-        <tr><td>Q8 A</td><td>The 12 status texts are correct on the branch <code>claude/rtm-and-spec-release-status-texts</code>: 10 RTM rows and 2 rows of Appendix C. Release run 45044333979 deployed the merge <code>8f9ee544</code> of FR-176 on 22 Nov. The release of this branch waits for your word.</td></tr>
+        <tr><td>17, ingest</td><td>You sent <code>ingest</code> on Telegram on 30 Nov: <q>ingest sent</q>. Run 46368298189 is green, and its promote job did not run. Run record 20 on CERT: FINISHED, commit <code>1245eb1b</code>, gate passed, result <code>72d86cc018c3</code>. It read 2 sabre listings and planned 0 brackets, because no fencer of ours is in them. It made 1 write: the status.</td></tr>
+        <tr><td>17, CERT check</td><td>On CERT, PPS2s is COMPLETED with 0 tournaments and 0 results. Run record 19 of 29 Nov stays FAILED, with <code>ApplyRefused</code>. On PROD, PPS2s is PLANNED with 0 tournaments. The promote waits for your word.</td></tr>
+        <tr><td>17, promote</td><td>You sent <code>promote</code> on Telegram on 30 Nov: <q>Promote sent</q>. Run 46368872369 is green in its three jobs: the CERT run, the replay on PROD and the export of the PROD seed. The gate passed for CERT run 20. The dry run ended on <code>72d86cc018c3</code>. The apply made 1 write, the record of the listings read, and then it set the status.</td></tr>
+        <tr><td>17, PROD check</td><td>On PROD, PPS2s is COMPLETED with 0 tournaments and 0 results. No event of PROD holds IN_PROGRESS. Step 17 is done. The promote record of run 20 shows issue I144.</td></tr>
+        <tr><td>Q8 A</td><td>The 12 status texts are correct on the branch <code>claude/rtm-and-spec-release-status-texts</code>: 10 RTM rows and 2 rows of Appendix C. Release run 45044333979 deployed the merge <code>8f9ee544</code> of FR-176 on 22 Nov.</td></tr>
+        <tr><td>Q8 A, release</td><td>You gave the word in chat: <q>release</q>. Commit <code>4696099b</code>, merge <code>1245eb1b</code> on main. CI run 46367723953: 5 of 5 jobs green. Release run 46367954985: green. Its gate found documents only, so it deployed nothing. CERT and PROD stay at <code>0ba74b5c</code>.</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section id="build-q9">
+    <p class="kicker">04.2 · The build of Q9 A, rev 12</p>
+    <h2>The promote record gets the status and the write count</h2>
+    <p>You signed Q9 in chat on 30 Nov: <q>Q9 as recommended</q>. The branch is <code>claude/promote-record-status-and-writes</code>, from main <code>1245eb1b</code>.</p>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Part</th><th>The design</th></tr></thead>
+      <tbody>
+        <tr><td>The entry (<code>replay.py</code>)</td><td>An applied or skipped promote records <code>status</code>, the status of the plan that the apply sets, and <code>writes</code>, the write count of the apply. A refusal records neither.</td></tr>
+        <tr><td>The writer (<code>fn_ingest_run_promote</code>)</td><td>It stores the two fields. It refuses a status other than IN_PROGRESS or COMPLETED. It refuses a write count that is not a whole number of 0 or more. It refuses a refusal with a status.</td></tr>
+        <tr><td>An older run</td><td>The promote job checks out the commit of the CERT run (<code>promote.yml:131</code>). Thus a run from before this release sends no status and no write count. The writer then stores NULL for each, and it refuses nothing.</td></tr>
+        <tr><td>The meaning of <code>skipped</code></td><td>It does not change: PROD already held the result fingerprint of the run (ADR-108 §6). The daily close reads only <code>refused</code>, and it does not change.</td></tr>
+      </tbody>
+    </table></div>
+    <ol>
+      <li>Change the pytest expectations of LEDGER.02 for an applied and a skipped promote.</li>
+      <li>Write the pytest LEDGER.06: a skipped promote that wrote the record of the listings and set COMPLETED, as PPS2s did.</li>
+      <li>Write the pgTAP file <code>148_promote_record_status_writes.sql</code> with LEDGER.07.</li>
+      <li>Run the tests, and record the red result.</li>
+      <li>Add the status and the write count to the entry in <code>replay.py</code>.</li>
+      <li>Write the migration <code>20261130000001_promote_record_status_and_writes.sql</code>.</li>
+      <li>Apply the migration on LOCAL with the Supabase CLI.</li>
+      <li>Run <code>postgrestools</code> on the migration and the test file.</li>
+      <li>Run the tests, and record the green result.</li>
+      <li>Do the documentation: the ADR-119 amendment, the RTM, Appendix C and the handbook page.</li>
+      <li>Give you the copy command for the branch description.</li>
+      <li>Run <code>scripts/preflight.sh</code> until its exit code is 0.</li>
+      <li>Commit the explicit paths, as Fencer4Life.</li>
+      <li>Release on your word, then check the function on CERT.</li>
+    </ol>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Step</th><th>Result, 30 Nov</th></tr></thead>
+      <tbody>
+        <tr><td>1 to 4, red</td><td>Pytest: 3 tests failed. LEDGER.06 failed with <code>KeyError: 'status'</code>, and the two LEDGER.02 expectations failed. The refusal test of LEDGER.06 passed, because a refusal holds no status today. pgTAP 148: 7 of 7 failed.</td></tr>
+        <tr><td>5 to 7</td><td><code>replay.py</code> adds the two keys. The migration <code>20261130000001</code> is on LOCAL through <code>supabase migration up --local</code>.</td></tr>
+        <tr><td>8, 9, green</td><td>postgrestools: no finding. pgTAP 148 and 121: 15 of 15. The pytest file <code>test_promotion_replay.py</code>: 64 of 64. Ruff and basedpyright: 0 findings.</td></tr>
+        <tr><td>10</td><td>ADR-119 has the amendment of 30 Nov. Appendix C has the new row text of ADR-119 and the pgTAP total 2006. The RTM has the rows LEDGER.06 and LEDGER.07. Three handbook pages name the two fields: ingestion, the operator runbooks and the workflow catalog.</td></tr>
+        <tr><td>11 to 14</td><td>Next: the branch description, preflight, the commit, then the release on your word.</td></tr>
       </tbody>
     </table></div>
   </section>
@@ -318,7 +369,7 @@
 
   <section id="questions">
     <p class="kicker">07 · Decide this first</p>
-    <h2>Eight questions, all signed</h2>
+    <h2>Nine questions, all signed</h2>
     <div class="note accent"><p class="lede">Signed in chat, 29 Nov</p><p><q>Signed, all A</q></p><p>Thus this fix changes the trigger and the steps helper only. PPS2s gets a new ingest and promote, and the status texts of 13af7575 go into this release. Q6 is new in rev 4. You signed A, and then B: <q>actually I change my mind. Q6 B I want B!</q>.</p><p>Q7 is new in rev 5. You signed it on 30 Nov, together with the sheet: <q>S1 A, Q7 A</q>. Q8 is new in rev 7. You signed it on 30 Nov: <q>Q8 A</q>.</p></div>
     <div class="tablewrap"><table>
       <thead><tr><th>No.</th><th>Question</th><th>The options</th></tr></thead>
@@ -331,6 +382,7 @@
         <tr><td><b>Q6</b> (rev 4)</td><td>Must the status dropdown of the admin screen offer COMPLETED for a PLANNED event (I140)? <b>My recommendation: A.</b></td><td><b>A:</b> no. The dropdown stays as it is, so no pixel changes, and no before and after sheet is necessary. In this commit I correct two comments only. The comment of the map says that it is a copy of the trigger. The comment of test 9.88 names the retired SCHEDULED. <b>B:</b> yes. That is a UI change: Vitest 9.88 changes first, then the map, then a before and after sheet for your approval before the push. <b>Signed: B.</b></td></tr>
         <tr><td><b>Q7</b> (rev 5)</td><td>What happens with I141? <b>My recommendation: A.</b></td><td><b>A:</b> the release keeps the dropdown as Q6 B builds it. I141 stays open in this page for your decision later, because each fix limits a choice that the dropdown offers today. <b>B:</b> you name a change for I141 now. I add it to this release, test first, with a new sheet. <b>Signed: A.</b></td></tr>
         <tr><td><b>Q8</b> (rev 7)</td><td>How do the 12 status texts of I142, I143 and this release become correct? <b>My recommendation: A.</b></td><td><b>A:</b> one commit of the documents only. The 8 RTM rows of I139 and the 2 rows of Appendix C say <q>released 2026-11-30, main 0ba74b5c</q>. The FR-155 row (I142) and the FR-176 row (I143) give their release. Then preflight, and the release on your word. <b>B:</b> the texts wait for the next release of code. <b>Signed: A.</b></td></tr>
+        <tr><td><b>Q9</b> (rev 11)</td><td>What happens with I144? <b>My recommendation: A.</b></td><td><b>A:</b> the promote record keeps its outcome, and it gets two more fields: the status that the apply set, and the write count. I write the test first. A migration changes the comment of the column. Then a plan revision, preflight, and the release on your word. <b>B:</b> no change. The log of the run and the status of the event show the change. <b>C:</b> the outcome is <code>applied</code> if the apply changed PROD, and <code>skipped</code> only if PROD did not change. This changes a documented value. <b>Signed: A.</b></td></tr>
       </tbody>
     </table></div>
   </section>
@@ -346,6 +398,8 @@
         <tr><td><b>I141</b> (rev 5)</td><td>The EVF sync (<code>evf_sync.py</code>, ADR-039, Step 0) reads every event of the season. It treats a COMPLETED event with a start date after today as damaged data. It reads the real date from the event URL and writes it. If it finds no date, it sets the event back to PLANNED. The dropdown offers choices only for an event with no start date, or with a start date of today or later. Thus a choice of COMPLETED for an event with a future date meets that rule. The dropdown offered COMPLETED from IN_PROGRESS and SCORED before. Q6 B adds PLANNED.</td><td>Q7 A: open, for your decision later. The release keeps the dropdown.</td></tr>
         <tr><td><b>I142</b> (rev 7)</td><td>The RTM row FR-155 says <q>amendment of 2026-11-29 not released</q>. That amendment of ADR-111 is in main since the merge <code>13af7575</code> of 29 Nov. Q5 A asked me to correct the status texts of 13af7575, and I did not correct this row.</td><td>Q8 A: corrected in the commit of the documents.</td></tr>
         <tr><td><b>I143</b> (rev 7)</td><td>The RTM row FR-176 (the revenue forecast) says <q>not released</q>. Its migration <code>20261122000008_event_revenue_report.sql</code> is in main since the merge <code>8f9ee544</code> of 22 Nov. The record of the deploy names the migration on CERT and on PROD.</td><td>Q8 A: corrected in the commit of the documents.</td></tr>
+        <tr><td><b>I144</b> (rev 11)</td><td>The promote record of CERT run 20 says <code>outcome: skipped</code>, but the promote changed PROD: the status and the record of the listings read. The apply sets <code>skipped</code> if PROD already holds the result fingerprint of the run. PROD held no result, and the run has no result, so the two were equal. ADR-108 §6 and the comment of the column <code>jsonb_promote</code> give this meaning. The record holds no status and no write count, so a reader cannot see the change. The daily close reads only the value <code>refused</code> (<code>close.py:238</code>).</td><td>Q9 A: section 04.2.</td></tr>
+        <tr><td><b>I145</b> (rev 12)</td><td>The public page <code>weteraniszermierki.pl/znajdz-zawody/</code> logged two console errors on 30 Nov. The request for the file <code>/wp-content/themes/weteraniszermierki/favicon.ico</code> gets the response HTTP 403. The file is part of the WordPress theme, not of the repository. The page works.</td><td>Your decision later. The administrator of the site can add the file, or change its access, in WordPress.</td></tr>
       </tbody>
     </table></div>
   </section>
