@@ -604,11 +604,13 @@
   }
 
   // Validator-aware transition map (ADR-077 §1/§6). Mirrors fn_validate_event_transition
-  // (migrations 20250301000003 + 20260425000005) EXACTLY: the dropdown must offer only
-  // transitions the DB trigger accepts, otherwise saving an offered-but-invalid status
-  // throws "Invalid event status transition: X → Y" at the trigger. Every list is the set
-  // of NEW states permitted FROM that OLD state; the universal `* → CREATED` rollback
-  // (reset-to-skeleton) is included in each. Keep in sync with the validator if it changes.
+  // (migrations 20250301000003, 20260425000005, 20260828000011 and 20261129000003)
+  // EXACTLY: the dropdown must offer only transitions the DB trigger accepts, otherwise
+  // saving an offered-but-invalid status throws "Invalid event status transition: X → Y"
+  // at the trigger. Every list is the set of NEW states permitted FROM that OLD state;
+  // the universal `* → CREATED` rollback (reset-to-skeleton) is included in each.
+  // PLANNED → COMPLETED is valid since I139 (2026-11-29) and offered (I140, Q6 B;
+  // Vitest 9.88). Keep in sync with the validator if it changes.
   const STATUS_TRANSITIONS: Record<string, string[]> = {
     CREATED:     ['PLANNED', 'CANCELLED'],
     // SCHEDULED and CHANGED are retired (migration 20260828000011): documented
@@ -617,7 +619,7 @@
     // here would only produce "Invalid event status transition" on save. What
     // CHANGED was meant to flag — EVF moving a date — is now the "moved from"
     // pill on the event card, anchored to dt_start_first_published.
-    PLANNED:     ['IN_PROGRESS', 'CANCELLED', 'CREATED'],
+    PLANNED:     ['IN_PROGRESS', 'COMPLETED', 'CANCELLED', 'CREATED'],
     IN_PROGRESS: ['SCORED', 'COMPLETED', 'PLANNED', 'CANCELLED', 'CREATED'],
     SCORED:      ['COMPLETED', 'IN_PROGRESS', 'CREATED'],
     COMPLETED:   ['SCORED', 'IN_PROGRESS', 'PLANNED', 'CREATED'],

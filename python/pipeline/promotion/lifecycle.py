@@ -258,11 +258,12 @@ def run_verdict(
 
 def steps(current: str | None, target: str) -> list[str]:
     """The writes from `current` to `target` through the transition validator's
-    pairs: PLANNED never jumps to COMPLETED, and an unchanged status is not written."""
+    pairs: one write, and an unchanged status is not written. PLANNED goes to
+    COMPLETED in one write (I139, 2026-11-29, migration
+    20261129000003_event_status_planned_to_completed.sql), so no event shows
+    IN_PROGRESS on the way."""
     if current == target:
         return []
-    if target == COMPLETED and current in ("PLANNED", "CREATED", None):
-        return [IN_PROGRESS, COMPLETED]
     return [target]
 
 

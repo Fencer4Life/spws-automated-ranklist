@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Admin status dropdown · before and after</title>
+<style>
+  :root{
+    --bg:#e8ecf3; --surface:#ffffff; --surface-2:#dce2ec;
+    --ink:#0f1319; --muted:#414b59; --faint:#6b7482;
+    --line:#c9d1dc; --line-strong:#b3bdcc;
+    --accent:#12467e; --accent-ink:#0d3763; --accent-soft:#dbe7f5;
+    --danger:#9e2418; --danger-soft:#f7ddd9;
+    --good:#0f5f37; --good-soft:#d8eede;
+    --warn:#7a4d02; --warn-soft:#f4e6c8;
+    --serif:"Iowan Old Style","Charter","Palatino Linotype",Palatino,Georgia,serif;
+    --sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,"Cascadia Code",Consolas,monospace;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --bg:#12151b; --surface:#1b2029; --surface-2:#232935;
+      --ink:#f1f4f8; --muted:#aeb8c6; --faint:#7c8797;
+      --line:#2c333f; --line-strong:#3c4552;
+      --accent:#8cbdec; --accent-ink:#a9d0f5; --accent-soft:#1a2a3c;
+      --danger:#f59a90; --danger-soft:#331d1a;
+      --good:#6cdc98; --good-soft:#15271b;
+      --warn:#e6bd6f; --warn-soft:#282011;
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#12151b; --surface:#1b2029; --surface-2:#232935;
+    --ink:#f1f4f8; --muted:#aeb8c6; --faint:#7c8797;
+    --line:#2c333f; --line-strong:#3c4552;
+    --accent:#8cbdec; --accent-ink:#a9d0f5; --accent-soft:#1a2a3c;
+    --danger:#f59a90; --danger-soft:#331d1a;
+    --good:#6cdc98; --good-soft:#15271b;
+    --warn:#e6bd6f; --warn-soft:#282011;
+  }
+  :root[data-theme="light"]{
+    --bg:#e8ecf3; --surface:#ffffff; --surface-2:#dce2ec;
+    --ink:#0f1319; --muted:#414b59; --faint:#6b7482;
+    --line:#c9d1dc; --line-strong:#b3bdcc;
+    --accent:#12467e; --accent-ink:#0d3763; --accent-soft:#dbe7f5;
+    --danger:#9e2418; --danger-soft:#f7ddd9;
+    --good:#0f5f37; --good-soft:#d8eede;
+    --warn:#7a4d02; --warn-soft:#f4e6c8;
+  }
+
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:20px;line-height:1.62;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:56rem;margin:0 auto;padding:60px 30px 110px}
+  code,.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+  code{background:var(--surface-2);color:var(--ink);padding:.1em .4em;border-radius:5px;font-size:.82em;font-weight:600;border:1px solid var(--line)}
+  a{color:var(--accent)}
+  a:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:2px}
+
+  .eyebrow{font-family:var(--mono);font-size:14px;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);margin:0 0 16px;font-weight:700}
+  h1{font-family:var(--serif);font-weight:700;font-size:clamp(38px,6vw,56px);line-height:1.06;letter-spacing:-.015em;margin:0 0 20px;text-wrap:balance;max-width:19ch;color:var(--ink)}
+  .dek{font-size:23px;line-height:1.5;color:var(--muted);margin:0 0 28px;max-width:56ch}
+  .dek b{color:var(--ink);font-weight:700}
+  .meta{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 8px}
+  .pill{display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);font-size:14px;letter-spacing:.02em;font-weight:600;padding:7px 13px;border-radius:7px;border:1px solid var(--line-strong);background:var(--surface);color:var(--muted)}
+  .pill .dot{width:8px;height:8px;border-radius:50%;background:var(--accent)}
+  .pill.warn .dot{background:var(--warn)}
+  .pill.danger .dot{background:var(--danger)}
+
+  .rule{height:2px;background:var(--line);border:0;margin:48px 0}
+  section{margin-top:52px}
+  .kicker{font-family:var(--mono);font-size:14px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:700;margin:0 0 10px}
+  h2{font-family:var(--serif);font-weight:700;font-size:33px;line-height:1.14;letter-spacing:-.012em;margin:0 0 18px;text-wrap:balance;color:var(--ink)}
+  h3{font-size:20px;font-weight:800;margin:26px 0 10px;letter-spacing:.005em;color:var(--ink)}
+  p{margin:0 0 16px;max-width:64ch}
+  ul,ol{margin:0 0 16px;padding-left:1.4em;max-width:64ch}
+  li{margin:9px 0}
+  li::marker{color:var(--accent)}
+  strong{font-weight:700;color:var(--ink)}
+  em{font-style:italic;color:var(--ink)}
+
+  .note{border:1px solid var(--line);border-left-width:5px;border-radius:10px;background:var(--surface);padding:18px 22px;margin:20px 0;max-width:none}
+  .note>:last-child{margin-bottom:0}
+  .note .lede{font-weight:800;font-size:19px;margin:0 0 8px;display:flex;align-items:center;gap:11px}
+  .note p{max-width:62ch}
+  .note.danger{border-left-color:var(--danger);background:var(--danger-soft)}
+  .note.danger .lede{color:var(--danger)}
+  .note.good{border-left-color:var(--good);background:var(--good-soft)}
+  .note.good .lede{color:var(--good)}
+  .note.warn{border-left-color:var(--warn);background:var(--warn-soft)}
+  .note.warn .lede{color:var(--warn)}
+  .note.accent{border-left-color:var(--accent);background:var(--accent-soft)}
+  .note.accent .lede{color:var(--accent-ink)}
+  .tick{font-family:var(--mono);font-weight:800;font-size:17px}
+
+  .op{margin:22px 0}
+  .op-tag{display:inline-block;font-family:var(--mono);font-size:14px;font-weight:800;letter-spacing:.09em;padding:5px 12px;border-radius:6px;margin-bottom:2px;background:var(--surface-2);border:1px solid var(--line);color:var(--muted)}
+  .op-tag.c{color:var(--good);background:var(--good-soft);border-color:transparent}
+  .op-tag.u{color:var(--accent);background:var(--accent-soft);border-color:transparent}
+  .op-tag.d{color:var(--danger);background:var(--danger-soft);border-color:transparent}
+  .op .set{font-family:var(--mono);font-size:16px;color:var(--faint);margin-left:10px}
+
+  .tablewrap{overflow-x:auto;margin:18px 0;border:1px solid var(--line);border-radius:10px}
+  table{border-collapse:collapse;width:100%;font-size:17px;min-width:560px}
+  th,td{text-align:left;vertical-align:top;padding:13px 16px;border-bottom:1px solid var(--line)}
+  tr:last-child td{border-bottom:0}
+  thead th{background:var(--surface-2);font-family:var(--mono);font-size:13px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:700}
+  tbody tr:hover{background:var(--surface-2)}
+  td code{background:transparent;border:0;padding:0;font-size:.9em;color:var(--muted)}
+  .chip{font-family:var(--mono);font-size:13px;font-weight:800;letter-spacing:.03em;padding:3px 9px;border-radius:6px;white-space:nowrap}
+  .chip.over{color:var(--danger);background:var(--danger-soft)}
+  .chip.fill{color:var(--accent);background:var(--accent-soft)}
+  .chip.never{color:var(--good);background:var(--good-soft)}
+  .chip.warn{color:var(--warn);background:var(--warn-soft)}
+  .chip.plain{color:var(--muted);background:var(--surface-2);border:1px solid var(--line)}
+  .strike{text-decoration:line-through;color:var(--faint)}
+
+  pre.trace{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-left:5px solid var(--warn);border-radius:10px;padding:16px 20px;margin:18px 0;font-family:var(--mono);font-size:15px;line-height:1.7;color:var(--ink)}
+  pre.trace b{color:var(--danger)}
+
+  ol.steps{counter-reset:step;list-style:none;padding-left:0;max-width:64ch}
+  ol.steps>li{position:relative;padding-left:48px;margin:15px 0;min-height:32px}
+  ol.steps>li::before{counter-increment:step;content:counter(step);position:absolute;left:0;top:-2px;width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:16px;font-weight:800;background:var(--accent);color:#fff;border:0}
+  /* This sheet's pictures. */
+  figure{margin:0}
+  figure img{display:block;max-width:100%;height:auto;border:1px solid var(--line);border-radius:8px;background:#0b1220}
+  figcaption{font-size:15px;color:var(--faint);margin:6px 0 0;font-family:var(--mono)}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:22px;margin:20px 0}
+  .pair{margin:30px 0;padding-top:16px;border-top:1px solid var(--line)}
+  .pairhead{font-weight:800;margin:0 0 10px}
+  .cols{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start}
+  .foot{font-family:var(--mono);font-size:13px;color:var(--faint);margin-top:60px}
+  details{margin:14px 0}
+  summary{cursor:pointer;font-weight:700}
+  .cols3{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px;align-items:start}
+  @media (max-width:640px){.cols{grid-template-columns:1fr}.wrap{padding:36px 16px 80px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<p class="eyebrow">I140 · Q6 B · EventManager.svelte · before and after sheet · 29 Nov 2026 · approved 30 Nov 2026</p>
+<h1>The status dropdown offers COMPLETED for a PLANNED event. Nothing else changes.</h1>
+<p class="dek">You chose Q6 B on 29 Nov. The status dropdown of the admin event editor now offers COMPLETED for a PLANNED event. This sheet compares the screen before and after the change. You approved this sheet on 30 Nov.</p>
+
+<div class="note accent"><p class="lede">Your words, 29 Nov</p><p><q>actually I change my mind. Q6 B I want B!</q></p></div>
+<div class="note accent"><p class="lede">Your approval, 30 Nov</p><p><q>S1 A, Q7 A</q></p></div>
+
+<section id="change">
+<p class="kicker">01 · The change</p>
+<h2>One line of the map, test first</h2>
+<div class="tablewrap"><table>
+<thead><tr><th></th><th><code>STATUS_TRANSITIONS.PLANNED</code> in <code>EventManager.svelte</code></th></tr></thead>
+<tbody>
+<tr><td>Before</td><td><code>['IN_PROGRESS', 'CANCELLED', 'CREATED']</code></td></tr>
+<tr><td>After</td><td><code>['IN_PROGRESS', 'COMPLETED', 'CANCELLED', 'CREATED']</code></td></tr>
+</tbody>
+</table></div>
+<ol>
+<li>I changed Vitest 9.88 first. It failed: <q>expected [ 'PLANNED', 'IN_PROGRESS', …(2) ] to include 'COMPLETED'</q>.</li>
+<li>Then I added COMPLETED to the map. The comment of the map again says that the map is an exact copy of the trigger.</li>
+<li>Then 9.88 passed. The file <code>EventManager.test.ts</code> passes (95 of 95), and the full Vitest suite passes (1644 of 1644). svelte-check found 0 errors and 0 warnings.</li>
+</ol>
+</section>
+
+<section id="method">
+<p class="kicker">02 · The method</p>
+<h2>Two builds, the same harness, the same browser settings</h2>
+<ol>
+<li>The source of <q>before</q> is the frontend of <code>e3d505e3</code>, the start of the branch. The source of <q>after</q> is the branch.</li>
+<li>A harness mounts <code>EventManager</code> with seven invented events, one in each case of section 04. The harness reads no database.</li>
+<li>Vite builds the harness two times, once from each source. Each bundle holds its own map.</li>
+<li>Playwright serves each build from a folder through <code>page.route</code>. Chromium draws in software, with a fixed date: 29 Nov 2026.</li>
+<li>For each event, the script opens the editor.</li>
+<li>The script records the choices of the dropdown.</li>
+<li>The script takes a picture of the editor.</li>
+<li>The script does this at two widths (desktop 1280 px, phone 375 px) and in two languages (Polish, English).</li>
+<li>A closed native dropdown does not show its choices, and a screenshot does not show an open one. Thus, for the two PLANNED events, the script gives the dropdown one visible row for each choice, in both builds.</li>
+<li>The <q>before</q> build ran two times. The two runs are identical in 40 of 40 pictures, so a difference comes from the code.</li>
+</ol>
+<p>The tools are in <code>doc/plans/admin-status-dropdown-sheet/tools/</code>.</p>
+</section>
+
+<section id="results">
+<p class="kicker">03 · The result</p>
+<h2>32 of 40 pictures are identical, and 8 show one more row</h2>
+<div class="tablewrap"><table>
+<thead><tr><th>Pictures</th><th>Count</th><th>Before and after</th></tr></thead>
+<tbody>
+<tr><td>The event rows of the admin screen, with no editor open</td><td>4</td><td>Identical</td></tr>
+<tr><td>The open editor with the dropdown closed, for each of the 7 events</td><td>28</td><td>Identical</td></tr>
+<tr><td>The choices of the dropdown, for the 2 PLANNED events</td><td>8</td><td>One more row, COMPLETED. The picture is 17 px taller (144x102 vs 144x119).</td></tr>
+</tbody>
+</table></div>
+<p>No page gave an error. No page was wider than its viewport. The closed dropdown keeps its width, because IN_PROGRESS stays the longest choice.</p>
+</section>
+
+<section id="choices">
+<p class="kicker">04 · The choices</p>
+<h2>Only the two PLANNED events get a new choice</h2>
+<div class="tablewrap"><table>
+<thead><tr><th>Event</th><th>Before</th><th>After</th><th>Change</th></tr></thead>
+<tbody>
+<tr><td>PLANNED, no date</td><td>PLANNED, IN_PROGRESS, CANCELLED, CREATED</td><td>PLANNED, IN_PROGRESS, COMPLETED, CANCELLED, CREATED</td><td><b>COMPLETED added</b></td></tr>
+<tr><td>PLANNED, future date</td><td>PLANNED, IN_PROGRESS, CANCELLED, CREATED</td><td>PLANNED, IN_PROGRESS, COMPLETED, CANCELLED, CREATED</td><td><b>COMPLETED added</b></td></tr>
+<tr><td>IN_PROGRESS</td><td>IN_PROGRESS, SCORED, COMPLETED, PLANNED, CANCELLED, CREATED</td><td>IN_PROGRESS, SCORED, COMPLETED, PLANNED, CANCELLED, CREATED</td><td>the same</td></tr>
+<tr><td>SCORED</td><td>SCORED, COMPLETED, IN_PROGRESS, CREATED</td><td>SCORED, COMPLETED, IN_PROGRESS, CREATED</td><td>the same</td></tr>
+<tr><td>COMPLETED</td><td>COMPLETED, SCORED, IN_PROGRESS, PLANNED, CREATED</td><td>COMPLETED, SCORED, IN_PROGRESS, PLANNED, CREATED</td><td>the same</td></tr>
+<tr><td>CANCELLED</td><td>CANCELLED, CREATED</td><td>CANCELLED, CREATED</td><td>the same</td></tr>
+<tr><td>CREATED</td><td>CREATED, PLANNED, CANCELLED</td><td>CREATED, PLANNED, CANCELLED</td><td>the same</td></tr>
+</tbody>
+</table></div>
+<p>The first choice is the current status. Each width and each language gives the same choices.</p>
+</section>
+
+<section id="pictures">
+<p class="kicker">05 · The pictures</p>
+<h2>The choices of a PLANNED event, before and after</h2>
+<div class="pair"><p class="pairhead">PLANNED, no date · desktop, 1280 px · Polish</p><div class="cols"><figure><img src="admin-status-dropdown-sheet/images/before__choices__desktop__pl__0.png" alt="Before: the choices of the dropdown"><figcaption>Before</figcaption></figure><figure><img src="admin-status-dropdown-sheet/images/after__choices__desktop__pl__0.png" alt="After: the choices of the dropdown"><figcaption>After</figcaption></figure></div></div>
+<div class="pair"><p class="pairhead">PLANNED, future date · desktop, 1280 px · Polish</p><div class="cols"><figure><img src="admin-status-dropdown-sheet/images/before__choices__desktop__pl__1.png" alt="Before: the choices of the dropdown"><figcaption>Before</figcaption></figure><figure><img src="admin-status-dropdown-sheet/images/after__choices__desktop__pl__1.png" alt="After: the choices of the dropdown"><figcaption>After</figcaption></figure></div></div>
+<div class="pair"><p class="pairhead">PLANNED, no date · desktop, 1280 px · English</p><div class="cols"><figure><img src="admin-status-dropdown-sheet/images/before__choices__desktop__en__0.png" alt="Before: the choices of the dropdown"><figcaption>Before</figcaption></figure><figure><img src="admin-status-dropdown-sheet/images/after__choices__desktop__en__0.png" alt="After: the choices of the dropdown"><figcaption>After</figcaption></figure></div></div>
+<div class="pair"><p class="pairhead">PLANNED, future date · desktop, 1280 px · English</p><div class="cols"><figure><img src="admin-status-dropdown-sheet/images/before__choices__desktop__en__1.png" alt="Before: the choices of the dropdown"><figcaption>Before</figcaption></figure><figure><img src="admin-status-dropdown-sheet/images/after__choices__desktop__en__1.png" alt="After: the choices of the dropdown"><figcaption>After</figcaption></figure></div></div>
+<div class="pair"><p class="pairhead">PLANNED, no date · phone, 375 px · Polish</p><div class="cols"><figure><img src="admin-status-dropdown-sheet/images/before__choices__phone__pl__0.png" alt="Before: the choices of the dropdown"><figcaption>Before</figcaption></figure><figure><img src="admin-status-dropdown-sheet/images/after__choices__phone__pl__0.png" alt="After: the choices of the dropdown"><figcaption>After</figcaption></figure></div></div>
+<div class="pair"><p class="pairhead">PLANNED, future date · phone, 375 px · Polish</p><div class="cols"><figure><img src="admin-status-dropdown-sheet/images/before__choices__phone__pl__1.png" alt="Before: the choices of the dropdown"><figcaption>Before</figcaption></figure><figure><img src="admin-status-dropdown-sheet/images/after__choices__phone__pl__1.png" alt="After: the choices of the dropdown"><figcaption>After</figcaption></figure></div></div>
+<div class="pair"><p class="pairhead">PLANNED, no date · phone, 375 px · English</p><div class="cols"><figure><img src="admin-status-dropdown-sheet/images/before__choices__phone__en__0.png" alt="Before: the choices of the dropdown"><figcaption>Before</figcaption></figure><figure><img src="admin-status-dropdown-sheet/images/after__choices__phone__en__0.png" alt="After: the choices of the dropdown"><figcaption>After</figcaption></figure></div></div>
+<div class="pair"><p class="pairhead">PLANNED, future date · phone, 375 px · English</p><div class="cols"><figure><img src="admin-status-dropdown-sheet/images/before__choices__phone__en__1.png" alt="Before: the choices of the dropdown"><figcaption>Before</figcaption></figure><figure><img src="admin-status-dropdown-sheet/images/after__choices__phone__en__1.png" alt="After: the choices of the dropdown"><figcaption>After</figcaption></figure></div></div>
+<div class="pair"><p class="pairhead">Where the dropdown is: the editor after the change, desktop and phone, Polish, dropdown closed (identical to before)</p><div class="cols">
+<figure><img src="admin-status-dropdown-sheet/images/after__form__desktop__pl__0.png" alt="The event editor on a desktop"><figcaption>Desktop</figcaption></figure>
+<figure><img src="admin-status-dropdown-sheet/images/after__form__phone__pl__0.png" alt="The event editor on a phone"><figcaption>Phone</figcaption></figure>
+</div></div>
+</section>
+
+<section id="limits">
+<p class="kicker">06 · What the sheet does not show</p>
+<h2>Two rules stay as they are</h2>
+<ul>
+<li>An event with a start date before today gets no dropdown (Vitest 9.87). Thus the new choice shows only for an event with no start date, or with a start date of today or later.</li>
+<li>The sheet saves nothing. The trigger accepts PLANNED → COMPLETED since migration <code>20261129000003</code> (pgTAP 1.21), so a save of the new choice passes the trigger.</li>
+<li>The EVF sync (<code>evf_sync.py</code>, ADR-039, Step 0) reads every event of the season. It treats a COMPLETED event with a start date after today as damaged data. It reads the real date from the event URL. If it finds no date, it sets the event back to PLANNED. The dropdown offered COMPLETED for such an event before, from IN_PROGRESS and SCORED. Now it offers COMPLETED from PLANNED too. This is issue I141 of the plan page. You signed Q7 A: I141 stays open for your decision later.</li>
+</ul>
+</section>
+
+<section id="decide">
+<p class="kicker">07 · Decide this</p>
+<h2>Your approval of the sheet</h2>
+<div class="tablewrap"><table>
+<thead><tr><th>No.</th><th>Question</th><th>The options</th></tr></thead>
+<tbody>
+<tr><td><b>S1</b></td><td>Do you approve this sheet? <b>My recommendation: A.</b></td><td><b>A:</b> yes. I run preflight, commit, and the release waits for your word. <b>B:</b> no. Tell me what to change. <b>Signed: A.</b></td></tr>
+</tbody>
+</table></div>
+</section>
+
+</div>
+</body>
+</html>

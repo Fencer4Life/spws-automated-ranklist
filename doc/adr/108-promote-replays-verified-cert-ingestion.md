@@ -386,3 +386,13 @@ The rule of §1 stands: promote copies nothing, and it uses no ID of the other d
 - §6: the replay sends that code as the key `as_code` of `p_expected_inputs`, and the apply hashes the event of PROD as that code.
 
 [ADR-121](121-ftl-final-results-api-reader.md) §7 and its amendment of 2026-11-29 give the cause (I129, I132). Each other rule of §4 to §6 stands.
+
+## Amendment (2026-11-29, I139) — the apply closes a PLANNED event in one write
+
+**Source:** `doc/plans/event-status-planned-to-completed-2026-11-29.html` rev 3, signed Q1 A to Q5 A. [ADR-077](077-event-lifecycle-season-skeletons.md), amendment of 2026-11-29, gives the change of the transition validator.
+
+- §6: the apply sets COMPLETED on a PLANNED event in one write. Before the change, the validator refused the pair. Thus an event of which the rule kept nobody of ours stayed PLANNED, because the apply wrote no result and so no IN_PROGRESS (`PPS2s-2026-2027`, CERT run record 19).
+- §7, "Implemented": the validator's pairs now include PLANNED → COMPLETED, and `lifecycle.steps()` gives one write. PLANNED no longer steps through IN_PROGRESS.
+- Each other rule of §6 and §7 stands. The apply still sets IN_PROGRESS on a COMPLETED event before it writes a correction. A plan with no tournament for an event that holds results still raises `PROMOTE_PLAN_EMPTY`.
+
+Tests: pgTAP STATUS.PC.01–04 (`147_planned_to_completed.sql`). Pytest: PROMO.LIFE.10 and PROMO.LIFE.12.

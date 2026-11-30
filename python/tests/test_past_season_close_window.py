@@ -115,14 +115,8 @@ def test_CLOSE_WIN_02_the_pass_completes_only_seasons_that_just_ended(capsys):
     cert, prod = _DatedEnv("cert", events), _DatedEnv("prod", events)
     notifier = MagicMock()
     closed = close.close_past_season_events(cert, prod, notifier=notifier, today=D(2027, 7, 16))
-    assert closed == {
-        "PPW5-2026-2027": [
-            "cert:IN_PROGRESS",
-            "cert:COMPLETED",
-            "prod:IN_PROGRESS",
-            "prod:COMPLETED",
-        ]
-    }
+    # I139: PLANNED goes to COMPLETED in one write on each environment.
+    assert closed == {"PPW5-2026-2027": ["cert:COMPLETED", "prod:COMPLETED"]}
     assert cert.asked == [(D(2027, 7, 13), D(2027, 7, 15))]
     assert prod.events["PEW9f-2025-2026"] == ("IN_PROGRESS", D(2026, 7, 11))
     capsys.readouterr()

@@ -9,7 +9,7 @@ BEGIN;
 -- guard. Targeted (not session_replication_role) so audit + status-
 -- transition triggers stay live.
 ALTER TABLE tbl_result DISABLE TRIGGER trg_assert_result_vcat;
-SELECT plan(69);
+SELECT plan(70);
 
 -- ---------------------------------------------------------------------------
 -- 1.1  All 7 enum types exist with correct values
@@ -431,9 +431,11 @@ SELECT lives_ok(
 );
 
 -- ---------------------------------------------------------------------------
--- 1.21  Invalid event transition: PLANNED → COMPLETED rejected
+-- 1.21  PLANNED → COMPLETED succeeds (I139, 2026-11-29: an event that holds no
+-- result of ours closes in one step; plan event-status-planned-to-completed).
+-- It uses its own event, so the event of 1.23 and 1.24 stays PLANNED.
 -- ---------------------------------------------------------------------------
--- Create a fresh PLANNED event for this test
+-- Create fresh PLANNED events for the transition tests
 SELECT lives_ok(
   $test21s$DO $body$
   DECLARE
@@ -443,17 +445,16 @@ SELECT lives_ok(
     SELECT id_season INTO v_season FROM tbl_season WHERE txt_code = 'TEST-SEASON-9999';
     SELECT id_organizer INTO v_org FROM tbl_organizer LIMIT 1;
     INSERT INTO tbl_event (txt_code, txt_name, id_season, id_organizer, enum_status)
-    VALUES ('TEST-EVT-TRANS', 'Transition Test Event', v_season, v_org, 'PLANNED');
+    VALUES ('TEST-EVT-TRANS', 'Transition Test Event', v_season, v_org, 'PLANNED'),
+           ('TEST-EVT-TRANS-PC', 'Transition Test Event PLANNED to COMPLETED', v_season, v_org, 'PLANNED');
   END;
   $body$$test21s$,
-  '1.21 setup: create event for transition test'
+  '1.21 setup: create events for transition test'
 );
 
-SELECT throws_ok(
-  'UPDATE tbl_event SET enum_status = ''COMPLETED'' WHERE txt_code = ''TEST-EVT-TRANS''',
-  NULL,
-  NULL,
-  '1.21 Invalid transition PLANNED->COMPLETED rejected'
+SELECT lives_ok(
+  'UPDATE tbl_event SET enum_status = ''COMPLETED'' WHERE txt_code = ''TEST-EVT-TRANS-PC''',
+  '1.21 Valid transition PLANNED->COMPLETED succeeds (I139)'
 );
 
 -- ---------------------------------------------------------------------------
@@ -502,6 +503,15 @@ SELECT throws_ok(
   NULL,
   NULL,
   '1.24 CANCELLED is terminal: CANCELLED->PLANNED rejected'
+);
+
+-- 1.24b  CANCELLED stays terminal for COMPLETED too: the pair PLANNED → COMPLETED
+-- of I139 opens no other way to COMPLETED.
+SELECT throws_ok(
+  'UPDATE tbl_event SET enum_status = ''COMPLETED'' WHERE txt_code = ''TEST-EVT-TRANS''',
+  NULL,
+  'Invalid event status transition: CANCELLED → COMPLETED',
+  '1.24b CANCELLED is terminal: CANCELLED->COMPLETED rejected'
 );
 
 -- ---------------------------------------------------------------------------

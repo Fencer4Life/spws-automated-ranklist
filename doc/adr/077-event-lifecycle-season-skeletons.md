@@ -333,3 +333,17 @@ The 2026-10-03 amendment's "every scheduled individual listing is final (its sch
 ## Amendment (2026-11-01, [ADR-119](119-partial-ingest-promote-and-organizer-registry.md) §4) — the sync sets no status of its own
 
 A cycle of the results sync sets an event's status exactly as a manual run does: the CERT ingest's one apply on CERT, promote's replay on PROD, by §1's rule. The sync takes an event from its first day to the day after its end date and never a COMPLETED or CANCELLED one; the daily close still completes events after their end date.
+
+## Amendment (2026-11-29, I139) — PLANNED → COMPLETED is valid, in one write
+
+**Source:** `doc/plans/event-status-planned-to-completed-2026-11-29.html` rev 3, signed by the user in chat on 29 November 2026 (Q1 A to Q5 A). The user's words: "fix this trigger".
+
+On 29 November 2026 the CERT ingest of `PPS2s-2026-2027` kept nobody of ours. Its apply (`fn_promote_event_apply`) wrote no result, and then it set COMPLETED on the PLANNED event. `fn_validate_event_transition` refused the pair. Thus the apply wrote nothing (CERT run record 19, ApplyRefused). An event with results passed the trigger, because `fn_ingest_tournament_results` sets IN_PROGRESS inside the same transaction.
+
+- **§1, the transition matrix.** The cell PLANNED → COMPLETED is now ✓ (migration `20261129000003_event_status_planned_to_completed.sql`). Each other cell is unchanged. CREATED → COMPLETED and CANCELLED → COMPLETED stay refused.
+- **The steps helper.** `lifecycle.steps()` writes COMPLETED in one write from PLANNED. The daily close and promote's plan thus write no IN_PROGRESS on the way.
+- **The other IN_PROGRESS writes stay (Q3 A).** `fn_ingest_tournament_results` still sets IN_PROGRESS when it writes results. The apply still sets IN_PROGRESS on a COMPLETED event before it writes a correction.
+- **The admin dropdown (I140, Q6 B).** `STATUS_TRANSITIONS` in `frontend/src/components/EventManager.svelte` is a copy of the validator's pairs. It offers PLANNED → COMPLETED too. The dropdown offers choices only for an event with no start date, or with a start date of today or later.
+- **The weapons guard is unchanged.** `fn_guard_evf_event_weapons_known` keeps a PEW event with no weapons in its code in PLANNED, unless the new status is CANCELLED. Thus it refuses COMPLETED for that event.
+
+Tests: pgTAP 1.21 (now the valid pair) and 1.24b (CANCELLED → COMPLETED refused) in `01_database_foundation.sql`, STATUS.PC.01–04 in `147_planned_to_completed.sql`. Pytest: PROMO.LIFE.10, PROMO.LIFE.12, CLOSE.PAST.01, PZSZ.ROUTE.01 and CLOSE.WIN.02. Vitest: 9.88.

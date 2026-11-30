@@ -234,10 +234,10 @@ class TestIngestRoutesPzsz:
 
     def test_the_event_is_closed_when_its_listings_are_read(self):
         """PZSZ.ROUTE.01: every listing final and read, the end date passed:
-        COMPLETED, through IN_PROGRESS."""
+        COMPLETED, in one write (I139)."""
         db = _pzsz_db()
         _live(db)
-        assert db.status_writes == ["IN_PROGRESS", "COMPLETED"]
+        assert db.status_writes == ["COMPLETED"]
 
     def test_nobody_matched_closes_the_event_with_nothing_written(self):
         """PZSZ.ROUTE.01 (Q2 A): no tournament, no result, the event closed."""

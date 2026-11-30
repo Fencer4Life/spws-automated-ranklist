@@ -218,8 +218,9 @@ class TestRule:
         assert lifecycle.warsaw_today(now) == dt.date(2026, 9, 28)
 
     def test_the_steps_go_through_the_validator_pairs(self):
-        """PROMO.LIFE.10 — PLANNED never jumps to COMPLETED."""
-        assert lifecycle.steps("PLANNED", "COMPLETED") == ["IN_PROGRESS", "COMPLETED"]
+        """PROMO.LIFE.10 — PLANNED goes to COMPLETED in one write (I139, 2026-11-29:
+        the validator admits the pair, and no event shows IN_PROGRESS on the way)."""
+        assert lifecycle.steps("PLANNED", "COMPLETED") == ["COMPLETED"]
         assert lifecycle.steps("IN_PROGRESS", "COMPLETED") == ["COMPLETED"]
         assert lifecycle.steps("COMPLETED", "IN_PROGRESS") == ["IN_PROGRESS"]
         assert lifecycle.steps("COMPLETED", "COMPLETED") == []
@@ -295,7 +296,7 @@ class TestIngestionSetsTheStatus:
             db=db,
         )
         assert db.events[8]["enum_status"] == "COMPLETED"
-        assert db.status_writes == ["IN_PROGRESS", "COMPLETED"]
+        assert db.status_writes == ["COMPLETED"]
 
     def test_the_plan_carries_the_same_status_and_its_apply_equals_the_live_run(self):
         """PROMO.LIFE.13 — promote passes the rule's status to its apply."""
@@ -553,14 +554,14 @@ class TestPastSeasonsAreClosed:
         closed = close.close_past_season_events(cert, prod, notifier=notifier, today=CLOSE_TODAY)
         assert closed == {
             "IMSW-2025-2026": ["cert:COMPLETED", "prod:COMPLETED"],
-            "PEW9f-2024-2025": ["prod:IN_PROGRESS", "prod:COMPLETED"],
+            # I139: PLANNED goes to COMPLETED in one write.
+            "PEW9f-2024-2025": ["prod:COMPLETED"],
         }
         window = (CLOSE_TODAY - dt.timedelta(days=3), CLOSE_TODAY - dt.timedelta(days=1))
         assert cert.asked == [window] and prod.asked == [window]
         assert cert.writes == ["IMSW-2025-2026:COMPLETED"]
         assert prod.writes == [
             "IMSW-2025-2026:COMPLETED",
-            "PEW9f-2024-2025:IN_PROGRESS",
             "PEW9f-2024-2025:COMPLETED",
         ]
         out = capsys.readouterr().out
