@@ -358,3 +358,14 @@ The previous amendment put the past-season pass in the daily close, which runs e
 
 - §1: a listing from a local file is final, by the user's rule of 28 Nov 2026 (a ranking with a place 1 is a finished ranking). It joins the listings of the API in the same run, and it does not change the Tournament Events List that the run record hashes.
 - §3 b: the apply deletes each tournament that the plan does not name. Thus a run that reads none of the listings of the local files of the last finished run stops before it opens a run record (`LocalFilesAbsent`, I121, LFILE.STOP.01–05). Telegram names each file. A listing that the API gives now counts as read.
+
+## Amendment (2026-11-30, I144) — the promote record holds the status and the write count
+
+**Source:** `doc/plans/event-status-planned-to-completed-2026-11-29.html` rev 12, Q9 A, signed by the user in chat on 30 November 2026 ("Q9 as recommended").
+
+On 30 November 2026 the promote of `PPS2s-2026-2027` (Actions run 46368872369) skipped the results. PROD held the result fingerprint of CERT run 20, because neither side held a result. The apply still wrote the record of the listings and set COMPLETED (§3 c). The ledger entry said only `skipped`, so a reader could not see that PROD changed.
+
+- **§3, the ledger.** An applied or a skipped entry now also holds two fields. `status` is the status of the plan that the apply sets. `writes` is the write count of the apply. A refusal holds neither. `fn_ingest_run_promote` refuses a status other than IN_PROGRESS or COMPLETED. It refuses a write count that is not a whole number of 0 or more. It refuses a refusal with a status or a write count (migration `20261130000001_promote_record_status_and_writes.sql`).
+- **An older run.** The promote job checks out the commit of the CERT run (`promote.yml`). A run from before this migration replays code that sends neither field, so the writer stores NULL for each and refuses nothing.
+- **Unchanged.** The meaning of `skipped`: PROD already held the result of the run (§3 c). The daily close reads only `refused`.
+- **Tests.** Pytest LEDGER.02 (the entries of an applied and a skipped promote) and LEDGER.06 (`python/tests/test_promotion_replay.py`). pgTAP LEDGER.07 (`supabase/tests/148_promote_record_status_writes.sql`). LEDGER.01 (pgTAP 121) still holds.

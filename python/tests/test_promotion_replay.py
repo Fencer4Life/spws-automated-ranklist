@@ -869,7 +869,18 @@ class TestLedger:
         """LEDGER.02"""
         ledger = FakeLedger()
         _replay(ledger=ledger)
-        assert ledger.entries == [(7, {"outcome": "applied", "fingerprint": FP, "reason": None})]
+        assert ledger.entries == [
+            (
+                7,
+                {
+                    "outcome": "applied",
+                    "fingerprint": FP,
+                    "reason": None,
+                    "status": "IN_PROGRESS",
+                    "writes": 58,
+                },
+            )
+        ]
 
     def test_a_skipped_promote_is_recorded(self):
         """LEDGER.02 — PROD already held the run."""
@@ -881,7 +892,41 @@ class TestLedger:
         )
         applier = FakeApplier(real={"skipped": True, "writes": 0, "fingerprint": FP})
         _replay(prod=prod, applier=applier, ledger=ledger)
-        assert ledger.entries == [(7, {"outcome": "skipped", "fingerprint": FP, "reason": None})]
+        assert ledger.entries == [
+            (
+                7,
+                {
+                    "outcome": "skipped",
+                    "fingerprint": FP,
+                    "reason": None,
+                    "status": "IN_PROGRESS",
+                    "writes": 0,
+                },
+            )
+        ]
+
+    def test_a_skipped_promote_records_the_status_and_the_writes_it_made(self):
+        """LEDGER.06 (I144, Q9 A) — PPS2s-2026-2027 on 30 Nov 2026: PROD held no
+        result and neither did the CERT run, so the apply skipped the results.
+        It still wrote the record of the listings and set COMPLETED, and the
+        entry shows both."""
+        ledger = FakeLedger()
+        prod = FakeSide(
+            "prod", run=None, state={"status": "PLANNED", "fingerprint": FP, "has_results": False}
+        )
+        applier = FakeApplier(real={"skipped": True, "writes": 1, "fingerprint": FP})
+        plan = _plan(status="COMPLETED")
+        _replay(prod=prod, applier=applier, plan_fn=_plan_fn(plan), ledger=ledger)
+        ((run_id, entry),) = ledger.entries
+        assert run_id == 7 and entry["outcome"] == "skipped"
+        assert (entry["status"], entry["writes"]) == ("COMPLETED", 1)
+
+    def test_a_refusal_records_no_status_and_no_writes(self):
+        """LEDGER.06 (I144, Q9 A) — a refused promote set nothing on PROD."""
+        ledger = FakeLedger()
+        _refused(gate_fn=_gate(False), ledger=ledger)
+        ((_, entry),) = ledger.entries
+        assert "status" not in entry and "writes" not in entry
 
     @pytest.mark.parametrize(
         "over, needle",
