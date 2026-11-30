@@ -1,5 +1,5 @@
 <meta charset="utf-8">
-<title>Event status: PLANNED to COMPLETED (rev 6)</title>
+<title>Event status: PLANNED to COMPLETED (rev 8)</title>
 <style>
   :root{
     --bg:#e8ecf3; --surface:#ffffff; --surface-2:#dce2ec;
@@ -121,20 +121,27 @@
 
 <div class="wrap">
 
-  <p class="eyebrow">Event status · fn_validate_event_transition · fix plan for I139 · rev 6 · 30 Nov 2026 · Q1 to Q5 A, Q6 B, Q7 A and the sheet signed</p>
+  <p class="eyebrow">Event status · fn_validate_event_transition · fix plan for I139 · rev 8 · 30 Nov 2026 · released on main 0ba74b5c · Q8 A signed · PPS2s waits for your word</p>
   <h1>The trigger allows PLANNED → COMPLETED, and the code stops the IN_PROGRESS step</h1>
   <p class="dek">The CERT ingest of PPS2s-2026-2027 kept nobody of ours. The apply then asked to move the event from PLANNED to COMPLETED, and the trigger refused that step. You said that the trigger is wrong. This plan corrects the trigger and the Python helper that steps around it, test first. Then PPS2s gets a new ingest and promote.</p>
   <div class="meta">
-    <span class="pill"><span class="dot"></span>Signed: Q1 to Q7, S1</span>
-    <span class="pill"><span class="dot"></span>Next: preflight, the commit, the release</span>
-    <span class="pill"><span class="dot"></span>Build: steps 1 to 12 done</span>
-        <span class="pill"><span class="dot"></span>CERT, PROD: no change</span>
+    <span class="pill"><span class="dot"></span>Signed: Q1 to Q8, S1</span>
+    <span class="pill"><span class="dot"></span>Next: PPS2s on Telegram</span>
+    <span class="pill"><span class="dot"></span>Build: steps 1 to 16 done</span>
+        <span class="pill"><span class="dot"></span>Released: main 0ba74b5c</span>
   </div>
 
   <div class="note accent">
     <p class="lede">Your words, 29 Nov</p>
     <p><q>fix this trigger. complete is only set when promoting to PROD.. we never set IN PROGRESS. wtf??</q></p>
     <p>Rev 1 of this page kept the trigger and added an IN_PROGRESS step to the apply. Your words reject that. Rev 2 follows them.</p>
+  </div>
+
+  <div class="note accent">
+    <p class="lede">Rev 7, 30 Nov: released</p>
+    <p>You gave the word in chat: <q>Yes, release it</q>. Main holds the merge <code>0ba74b5c</code>. CI run 46365798580 passed 5 of 5 jobs. Release run 46366019079 passed 6 of 6 jobs. CERT and PROD record <code>0ba74b5c</code> and the schema <code>16bfa568</code>.</p>
+    <p>On CERT and on PROD, the trigger function holds the pair PLANNED → COMPLETED. PPS2s-2026-2027 stays PLANNED on both, and no event holds IN_PROGRESS. Step 17, the PPS2s steps on Telegram, waits for your word.</p>
+    <p>After the release, I found 12 status texts that are not correct now: 10 in the RTM and 2 in the specification. Two of them, I142 and I143, are not about I139. Q8 asked your decision about a release of the documents only. You signed it on 30 Nov: <q>Q8 A</q>. The branch <code>claude/rtm-and-spec-release-status-texts</code> holds the 12 corrected texts.</p>
   </div>
 
   <div class="note">
@@ -242,8 +249,8 @@
   </section>
 
   <section id="progress">
-    <p class="kicker">04.1 · Progress, rev 4</p>
-    <h2>Steps 1 to 12 are done, and Q6 B is built</h2>
+    <p class="kicker">04.1 · Progress, rev 7</p>
+    <h2>Steps 1 to 16 are done, and the fix is released</h2>
     <div class="tablewrap"><table>
       <thead><tr><th>Step</th><th>Result</th></tr></thead>
       <tbody>
@@ -259,7 +266,13 @@
         <tr><td>Q6 B, green</td><td>I added COMPLETED to <code>STATUS_TRANSITIONS.PLANNED</code>. The comment of the map again says that it is an exact copy of the trigger. 9.88 passes. The Vitest suite passes (1644 of 1644), and svelte-check found 0 errors and 0 warnings.</td></tr>
         <tr><td>Q6 B, sheet</td><td>The before and after sheet: 32 of 40 pictures are identical. The 8 PLANNED choice pictures show one more row, COMPLETED. The other five statuses keep their choices. Two runs of the same build are identical in 40 of 40 pictures.</td></tr>
         <tr><td>Q6 B, docs</td><td>The handbook page, the ADR-077 amendment, Appendix C and the RTM (row 9.88) give the new choice.</td></tr>
-        <tr><td>13 to 17</td><td>You approved the sheet and signed Q7 A on 30 Nov. Next: the branch description, preflight, the commit, then the release and PPS2s on your word.</td></tr>
+        <tr><td>S1, Q7</td><td>You approved the sheet and signed Q7 A on 30 Nov: <q>S1 A, Q7 A</q>.</td></tr>
+        <tr><td>13</td><td>Preflight: exit 0, and all 24 gates pass. Pytest: 3335 passed. Vitest: 1644 of 1644. pgTAP: 1999 tests in 148 files.</td></tr>
+        <tr><td>14</td><td>You set the branch description on 30 Nov: <q>I ran it</q>.</td></tr>
+        <tr><td>15</td><td>Commit <code>b747be03</code>, as Fencer4Life, with 48 files.</td></tr>
+        <tr><td>16</td><td>Merge <code>0ba74b5c</code> on main. CI run 46365798580: 5 of 5 jobs green. Release run 46366019079: 6 of 6 jobs green. CERT and PROD record <code>0ba74b5c</code>, and the trigger on each holds the pair.</td></tr>
+        <tr><td>17</td><td>The PPS2s steps on Telegram wait for your word.</td></tr>
+        <tr><td>Q8 A</td><td>The 12 status texts are correct on the branch <code>claude/rtm-and-spec-release-status-texts</code>: 10 RTM rows and 2 rows of Appendix C. Release run 45044333979 deployed the merge <code>8f9ee544</code> of FR-176 on 22 Nov. The release of this branch waits for your word.</td></tr>
       </tbody>
     </table></div>
   </section>
@@ -305,8 +318,8 @@
 
   <section id="questions">
     <p class="kicker">07 · Decide this first</p>
-    <h2>Seven questions, all signed</h2>
-    <div class="note accent"><p class="lede">Signed in chat, 29 Nov</p><p><q>Signed, all A</q></p><p>Thus this fix changes the trigger and the steps helper only. PPS2s gets a new ingest and promote, and the status texts of 13af7575 go into this release. Q6 is new in rev 4. You signed A, and then B: <q>actually I change my mind. Q6 B I want B!</q>. Q7 is new in rev 5. You signed it on 30 Nov, together with the sheet: <q>S1 A, Q7 A</q>.</p></div>
+    <h2>Eight questions, all signed</h2>
+    <div class="note accent"><p class="lede">Signed in chat, 29 Nov</p><p><q>Signed, all A</q></p><p>Thus this fix changes the trigger and the steps helper only. PPS2s gets a new ingest and promote, and the status texts of 13af7575 go into this release. Q6 is new in rev 4. You signed A, and then B: <q>actually I change my mind. Q6 B I want B!</q>.</p><p>Q7 is new in rev 5. You signed it on 30 Nov, together with the sheet: <q>S1 A, Q7 A</q>. Q8 is new in rev 7. You signed it on 30 Nov: <q>Q8 A</q>.</p></div>
     <div class="tablewrap"><table>
       <thead><tr><th>No.</th><th>Question</th><th>The options</th></tr></thead>
       <tbody>
@@ -317,6 +330,7 @@
         <tr><td><b>Q5</b></td><td>Do the status texts of 13af7575 go into this release? <b>My recommendation: A.</b></td><td><b>A:</b> yes, in the same commit. <b>B:</b> no, a separate docs-only release.</td></tr>
         <tr><td><b>Q6</b> (rev 4)</td><td>Must the status dropdown of the admin screen offer COMPLETED for a PLANNED event (I140)? <b>My recommendation: A.</b></td><td><b>A:</b> no. The dropdown stays as it is, so no pixel changes, and no before and after sheet is necessary. In this commit I correct two comments only. The comment of the map says that it is a copy of the trigger. The comment of test 9.88 names the retired SCHEDULED. <b>B:</b> yes. That is a UI change: Vitest 9.88 changes first, then the map, then a before and after sheet for your approval before the push. <b>Signed: B.</b></td></tr>
         <tr><td><b>Q7</b> (rev 5)</td><td>What happens with I141? <b>My recommendation: A.</b></td><td><b>A:</b> the release keeps the dropdown as Q6 B builds it. I141 stays open in this page for your decision later, because each fix limits a choice that the dropdown offers today. <b>B:</b> you name a change for I141 now. I add it to this release, test first, with a new sheet. <b>Signed: A.</b></td></tr>
+        <tr><td><b>Q8</b> (rev 7)</td><td>How do the 12 status texts of I142, I143 and this release become correct? <b>My recommendation: A.</b></td><td><b>A:</b> one commit of the documents only. The 8 RTM rows of I139 and the 2 rows of Appendix C say <q>released 2026-11-30, main 0ba74b5c</q>. The FR-155 row (I142) and the FR-176 row (I143) give their release. Then preflight, and the release on your word. <b>B:</b> the texts wait for the next release of code. <b>Signed: A.</b></td></tr>
       </tbody>
     </table></div>
   </section>
@@ -330,6 +344,8 @@
         <tr><td><b>I139</b></td><td>The trigger refuses PLANNED → COMPLETED. The apply cannot close an event that holds no result of ours (F2, F3, F5). The Python code stepped around the rule, so no test saw the gap (F4, F8).</td><td>Section 03, the tests of section 05</td></tr>
         <tr><td><b>I140</b> (rev 4)</td><td>The admin screen gives the status choices from the map <code>STATUS_TRANSITIONS</code> (<code>EventManager.svelte:606-625</code>). Its comment says that it mirrors the trigger <q>EXACTLY</q>, and that it must change with the trigger. The map has no PLANNED → COMPLETED. Vitest 9.88 pins that a PLANNED event does not offer COMPLETED. The comment of 9.88 also names SCHEDULED, which migration <code>20260828000011</code> retired. The screen offers choices only for an event with no start date, or with a start date of today or later.</td><td>Q6 B: the dropdown offers the pair (<code>EventManager.svelte</code>, Vitest 9.88). The before and after sheet shows the change.</td></tr>
         <tr><td><b>I141</b> (rev 5)</td><td>The EVF sync (<code>evf_sync.py</code>, ADR-039, Step 0) reads every event of the season. It treats a COMPLETED event with a start date after today as damaged data. It reads the real date from the event URL and writes it. If it finds no date, it sets the event back to PLANNED. The dropdown offers choices only for an event with no start date, or with a start date of today or later. Thus a choice of COMPLETED for an event with a future date meets that rule. The dropdown offered COMPLETED from IN_PROGRESS and SCORED before. Q6 B adds PLANNED.</td><td>Q7 A: open, for your decision later. The release keeps the dropdown.</td></tr>
+        <tr><td><b>I142</b> (rev 7)</td><td>The RTM row FR-155 says <q>amendment of 2026-11-29 not released</q>. That amendment of ADR-111 is in main since the merge <code>13af7575</code> of 29 Nov. Q5 A asked me to correct the status texts of 13af7575, and I did not correct this row.</td><td>Q8 A: corrected in the commit of the documents.</td></tr>
+        <tr><td><b>I143</b> (rev 7)</td><td>The RTM row FR-176 (the revenue forecast) says <q>not released</q>. Its migration <code>20261122000008_event_revenue_report.sql</code> is in main since the merge <code>8f9ee544</code> of 22 Nov. The record of the deploy names the migration on CERT and on PROD.</td><td>Q8 A: corrected in the commit of the documents.</td></tr>
       </tbody>
     </table></div>
   </section>

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="doc-source" content="requirements-traceability-matrix.md">
-<meta name="doc-source-sha256" content="5aa1e0341e063f2c68f902218f4bc0535866669ec147cee03b8453a3427057c8">
+<meta name="doc-source-sha256" content="81644c6388d93811d5a19c15f80249c346c52aaefbdc87d3d32a6ea642740732">
 <title>Requirements Traceability Matrix (RTM) · SPWS</title>
 <link rel="stylesheet" href="adr/assets/adr.css">
 </head>
@@ -978,7 +978,7 @@
 | FR-152 | <strong>From 2026/2027 the fencer table is the ranking entry; everyone in it with points in the ranking's window is ranked</strong> (ADR-110). A fencer enters the fencer table through a PPW or MPW result (ADR-020) or an administrator's add-fencer migration with a confirmed birth year (ADR-110 amendment of 2026-10-17); ADR-106 and ADR-100 never create one. The 2026/2027 Season Scoring Rules carry no <code>entry_types</code>, so <code>fn_ranking_full</code> ranks every fencer with points in the window — the ranked season, plus the previous season's carried results when rolling — EVF+ points included. Changed on CERT and PROD through <code>fn_revise_and_rescore_season</code> (revisions 8 and 10). | ADR-110, ADR-106, ADR-097 | ROSTER.01–04 (<code>85_spws_evf_joined_engine.sql</code>); ADM27.RULES.14 (<code>84_admin_ranking_rules_validation.sql</code>) | Covered (CERT and PROD 2026-10-04) |
 | FR-153 | <strong>The calendar drum reads downward in time and shows how it turns.</strong> Earlier months above the focused month, later below; ▲/▼ step to the nearest earlier/later month with competitions, as a tap on the neighbouring month does, and disappear where nothing lies further; the „najbliższe zawody” arrow points to where the opening month is drawn; turned-away months are inert; month labels are in the page's language; crowded previews stop before the buttons; the buttons sit at the drum's right edge at every width; ↑/↓ keys step. | ADR-084 (amendment 2026-10-06) | CM.40–CM.44; CB.3, CB.26–CB.27c, CB.29, CB.35–CB.50, CB.53; CB.E1–CB.E5 | Covered (2026-10-06, LOCAL) |
 | FR-154 | <strong>Every interface string and screen-reader label is in the reader's language.</strong> Every key the code uses exists in both locales, runtime key families are complete, identical PL/EN values are allowlisted with a reason, and the calendar surfaces render no word of the other language. | ADR-005 | TR.01–TR.06 | Covered (2026-10-06, LOCAL) |
-| FR-155 | <strong>A PZSz result (PPS, MPS) is kept only on surname, first name and birth year.</strong> A row is stored only when exactly one fencer in the fencer table matches its surname, its first name and the year of the birth date on the PZSz start list (FencingTimeLive carries no birth year). Polish letters are folded and case ignored; a plain matcher alias does not count; an estimated birth year of ours is compared exactly. <strong>Amended 2026-10-25 (K1 A):</strong> when no fencer of ours carries the name, it may be exactly one fencer's user-confirmed, unrevoked alias; the start list's birth year is then read under our canonical name and must equal ours, and no other FTL row may print that name. A fencer is stored at most once per listing. <strong>Amended 2026-11-29 (I135, I136):</strong> the start list is read under the row name first; when the row name is not on it and the row has one candidate, under the candidate's other names (our canonical name, each confirmed alias), with exactly one entry that no other FTL row prints and our exact birth year. Each skipped row that names a fencer of ours is a row to check, in the report head and the Telegram caption. Everything else is skipped, and no fencer, alias, birth-year change or review row is ever written. No PPW or MPW start is required. A stored row keeps its original place and the whole field's N in one <code>SENIOR</code> tournament per weapon and gender. Nobody matched → nothing is written and the event is <code>COMPLETED</code>. The plugin <code>AdmitPzszRoster</code> begins as a copy of the EVF admission and shares nothing with it. | <a href="adr/111-pzsz-results-admitted-by-surname-name-birth-year.html">ADR-111</a>, ADR-100, ADR-105, ADR-110, ADR-106 | PZSZ.ADM.01–16, PZSZ.SL.01–02 | Covered (released 2026-10-06, ADR-111; K1 released 2026-10-25, main 3bd13c4e; amendment of 2026-11-29 not released) |
+| FR-155 | <strong>A PZSz result (PPS, MPS) is kept only on surname, first name and birth year.</strong> A row is stored only when exactly one fencer in the fencer table matches its surname, its first name and the year of the birth date on the PZSz start list (FencingTimeLive carries no birth year). Polish letters are folded and case ignored; a plain matcher alias does not count; an estimated birth year of ours is compared exactly. <strong>Amended 2026-10-25 (K1 A):</strong> when no fencer of ours carries the name, it may be exactly one fencer's user-confirmed, unrevoked alias; the start list's birth year is then read under our canonical name and must equal ours, and no other FTL row may print that name. A fencer is stored at most once per listing. <strong>Amended 2026-11-29 (I135, I136):</strong> the start list is read under the row name first; when the row name is not on it and the row has one candidate, under the candidate's other names (our canonical name, each confirmed alias), with exactly one entry that no other FTL row prints and our exact birth year. Each skipped row that names a fencer of ours is a row to check, in the report head and the Telegram caption. Everything else is skipped, and no fencer, alias, birth-year change or review row is ever written. No PPW or MPW start is required. A stored row keeps its original place and the whole field's N in one <code>SENIOR</code> tournament per weapon and gender. Nobody matched → nothing is written and the event is <code>COMPLETED</code>. The plugin <code>AdmitPzszRoster</code> begins as a copy of the EVF admission and shares nothing with it. | <a href="adr/111-pzsz-results-admitted-by-surname-name-birth-year.html">ADR-111</a>, ADR-100, ADR-105, ADR-110, ADR-106 | PZSZ.ADM.01–16, PZSZ.SL.01–02 | Covered (released 2026-10-06, ADR-111; K1 released 2026-10-25, main 3bd13c4e; amendment of 2026-11-29 released 2026-11-29, main 13af7575) |
 | FR-156 | <strong>One route to PROD for every organizer: ingest for CERT, promote for PROD, the same ingestion.</strong> <code>ingest &lt;code&gt;</code> runs on CERT; <code>promote &lt;code&gt;</code> runs the same flow and plugins on PROD and applies only a result equal to the verified CERT run. SPWS (PPW, MPW) takes the domestic keep-rule; PZSz (PPS, MPS) the PZSz flow, with the start-list hash in the run record; EVF (PEW, MEW, IMEW) and FIE (MSW, PSW, IMSW) the international flow, which reads every result URL slot, or EVF's results when none is set, files one tournament per source bracket with the source N and place, and records a bracket with no fencer of ours as dropped. Promote reads the slots the CERT run read and fills a blank PROD slot; the daily close covers every organizer. <code>ingest &lt;code&gt; prod</code> stays refused. <strong>Amended 2026-10-31 (<a href="adr/119-partial-ingest-promote-and-organizer-registry.html">ADR-119</a> §1–§2, FR-162):</strong> the driver and the daily close's events are chosen by the organizer registry's route class, and a bracket from any engine is taken only when final. | <a href="adr/113-ingest-and-promote-carry-every-organizer.html">ADR-113</a>, <a href="adr/111-pzsz-results-admitted-by-surname-name-birth-year.html">ADR-111</a> §6, ADR-108, ADR-105 | PZSZ.ROUTE.01–03, ROUTE.FLOW.01–04, ROUTE.SRC.01–10, ROUTE.INTL.01–04, ROUTE.PLAN.01–06, ROUTE.LIFE.01, ROUTE.CLOSE.01–02, ROUTE.REPORT.01–03, ROUTE.APPLY.01–05 | Covered (PZSz 2026-10-06; EVF and FIE 2026-10-17, LOCAL) |
 | FR-157 | <strong>PZSz start lists are stored inputs, captured while pzszerm.pl serves them.</strong> Each version of a tournament's start list is stored on CERT, insert-only, as printed name and birth year (never the date), with its hash and source, and only when it differs from the newest version for the same event, weapon and gender. A daily capture stores the lists of the PZSz events within 14 days of today, stops at the first JavaScript check page, deletes the lists of events outside the active season, and sends Telegram the <code>ingest</code> command when a list is stored for an ended event without a finished CERT run. The CERT ingest captures, then reads the newest stored version, and fails with nothing written only when none was ever stored. Promote reads the lists the CERT run used from CERT by their hashes, refuses a missing or altered one, and never contacts pzszerm.pl. Pages saved in a browser are stored by the <code>store</code> command through the same parsers. <strong>Amended 2026-10-21 (<a href="adr/116-pzsz-calendar-browser-read-and-letter-passes.html">ADR-116</a>):</strong> the daily ±14-day capture becomes a D−4..D−1 window of five runs a day (06:00–21:00 Warsaw, both DST) in its own CERT-only workflow <code>pzsz-start-lists.yml</code>, with two independent window checks; the capture step is removed from <code>pzsz-sync.yml</code> and the &quot;send the ingest&quot; notice moves into the rewritten calendar run's single digest. (PZSZ.CAP.07) <strong>Amended 2026-10-25 (K2 A, <a href="adr/112-pzsz-start-lists-are-stored-inputs.html">ADR-112</a> amendment):</strong> the window runs from D−4 to noon (Warsaw) on the event's last day, decided by the moment a scheduled run was due; the red alarm moves to the window's last attempt, the run due before noon on the last day (cron <code>11 9</code>, <code>--last-attempt</code>). <strong>Amended 2026-10-25 (D4 A, <a href="adr/036-prod-export-local-mirror.html">ADR-036</a> amendment):</strong> the LOCAL mirror's step 6 loads CERT's stored lists, read only and in CERT's id order, through LOCAL's own store function, and checks that every list's newest version is CERT's. | <a href="adr/112-pzsz-start-lists-are-stored-inputs.html">ADR-112</a>, ADR-111, ADR-108, ADR-078 | PZSZ.SL.03–04, PZSZ.CAP.01–05, PZSZ.CAP.06 (pzsz.49–pzsz.53), PZSZ.CAP.07, PZSZ.SL.05–13, PZSZ.STORE.01 (pgTAP 109.1–109.6), PZSZ.ROUTE.04–07, PROMO.REPLAY.29–31, LOCALSL.01–04 | Covered (CERT and PROD 2026-10-07; window and workflow released 2026-10-22, ADR-116; the due-date rule PZSZ.SL.10–12 on main 2026-10-25; the last-day window PZSZ.SL.05–13 and LOCALSL.01–04 released 2026-10-25, main 09179f2c) |
 | FR-158 | <strong><code>ingest</code> starts from PROD's master data, and only ingest and promote write results.</strong> <code>ingest-event.yml</code> refreshes CERT from PROD before the ingestion and applies the refresh only when it renumbers nobody and leaves nobody unpaired; otherwise it stops before any write and Telegram reports why. The daily EVF sync writes no result and tells the operator to ingest; <code>evf-results-import</code> only compares; <code>scrape-tournament.yml</code> writes CERT only. The bot's <code>ingest</code>, <code>promote</code> and <code>/help</code> texts name every organizer. | <a href="adr/113-ingest-and-promote-carry-every-organizer.html">ADR-113</a> §7–§8, ADR-108 §2 | ROUTE.REFRESH.01–04, ROUTE.WRITERS.01–04, ROUTE.BOT.01 | Covered (2026-10-17, LOCAL) |
@@ -1196,7 +1196,7 @@
 <td><strong>An organiser reads an event's declared revenue from a link with a key.</strong> For an event that uses our registration, a report shows the fees its entries declared (not payments): the total, the count by number of weapons (one, two, three) and by weapon and gender, and the list of entries. The fee of an entry follows one rule kept in the database: the tier price for its number of weapons, the one-weapon fee times the weapons when the tier is not set, nothing when there is no one-weapon fee. An entry in several weapons is split equally between them. The report opens at <code>register.html?event=…&amp;view=revenue&amp;k=&lt;key&gt;</code>: a key is per event, never opens another event, and a visitor reads only what the entry list already shows plus the fees, never a birth year, club, e-mail hash, edit token or fencer id. A signed-in administrator creates, copies, opens and replaces the key in the event form and opens the report from a pill on the event card; replacing stamps the old key as replaced. The page offers a designed, printable .ods with two tabs, the forecast and the entries, whose totals are live formulas, and printing the page gives basically what printing the file gives (A4, the summary on page 1, the entries from page 2 with their header on every page, the file's footer; change plan <code>doc/plans/event-revenue-forecast-entries-tab-2026-11-22.html</code>, rev 2, signed 2026-11-22, Q1 A). Money is shown in whole amounts, since fees are whole; only an equal share that is not whole shows its fraction (change plan <code>doc/plans/event-revenue-forecast-no-decimals-2026-11-22.html</code>, signed 2026-11-22, Q1 A). Plan signed 2026-11-22 (<code>doc/plans/event-revenue-forecast-2026-11-22.html</code>, rev 3; business part <code>doc/plans/event-revenue-forecast-brainstorm-2026-11-22.html</code>, R1–R10, Q1 A).</td>
 <td>FR-122, FR-123, ADR-079, ADR-095</td>
 <td>REVFC.01–30, 32 (REVFC.31 retired)</td>
-<td>Covered (built 2026-11-22 on <code>claude/event-revenue-forecast</code>; not released)</td>
+<td>Covered (built 2026-11-22 on <code>claude/event-revenue-forecast</code>; released 2026-11-22, main 8f9ee544)</td>
 </tr>
 <tr>
 <td>NFR-15</td>
@@ -8302,56 +8302,56 @@
 <td>The apply of a PLANNED event with a plan that names no tournament and the status COMPLETED succeeds. The event is COMPLETED, with no tournament (<code>PPS2s-2026-2027</code>, CERT run record 19).</td>
 <td>pgTAP</td>
 <td><code>supabase/tests/147_planned_to_completed.sql</code></td>
-<td>Covered (not released)</td>
+<td>Covered (released 2026-11-30, main 0ba74b5c)</td>
 </tr>
 <tr>
 <td>STATUS.PC.02</td>
 <td>The same apply as a dry run raises <code>PROMOTE_DRY_RUN_OK</code>, and the event stays PLANNED.</td>
 <td>pgTAP</td>
 <td><code>supabase/tests/147_planned_to_completed.sql</code></td>
-<td>Covered (not released)</td>
+<td>Covered (released 2026-11-30, main 0ba74b5c)</td>
 </tr>
 <tr>
 <td>STATUS.PC.03</td>
 <td>CREATED → COMPLETED stays refused.</td>
 <td>pgTAP</td>
 <td><code>supabase/tests/147_planned_to_completed.sql</code></td>
-<td>Covered (not released)</td>
+<td>Covered (released 2026-11-30, main 0ba74b5c)</td>
 </tr>
 <tr>
 <td>STATUS.PC.04</td>
 <td>A plan with no tournament for an event that holds results still raises <code>PROMOTE_PLAN_EMPTY</code>.</td>
 <td>pgTAP</td>
 <td><code>supabase/tests/147_planned_to_completed.sql</code></td>
-<td>Covered (not released)</td>
+<td>Covered (released 2026-11-30, main 0ba74b5c)</td>
 </tr>
 <tr>
 <td>1.21 (rewritten), 1.24b</td>
 <td>PLANNED → COMPLETED is a valid transition. CANCELLED → COMPLETED stays refused, so the file still proves that the trigger refuses.</td>
 <td>pgTAP</td>
 <td><code>supabase/tests/01_database_foundation.sql</code></td>
-<td>Covered (not released)</td>
+<td>Covered (released 2026-11-30, main 0ba74b5c)</td>
 </tr>
 <tr>
 <td>PROMO.LIFE.10 (rewritten), PROMO.LIFE.12 (rewritten)</td>
 <td><code>steps(&quot;PLANNED&quot;, &quot;COMPLETED&quot;)</code> gives one write, <code>[&quot;COMPLETED&quot;]</code>. A domestic run that completes a PLANNED event writes COMPLETED only.</td>
 <td>pytest</td>
 <td><code>python/tests/test_promotion_lifecycle.py</code></td>
-<td>Covered (not released)</td>
+<td>Covered (released 2026-11-30, main 0ba74b5c)</td>
 </tr>
 <tr>
 <td>CLOSE.PAST.01, CLOSE.WIN.02, PZSZ.ROUTE.01 (rewritten)</td>
 <td>The daily close closes a PLANNED event in one write: COMPLETED on CERT, then on PROD. A PZSz ingest closes a PLANNED event in one write too.</td>
 <td>pytest</td>
 <td><code>python/tests/test_promotion_lifecycle.py</code>, <code>python/tests/test_past_season_close_window.py</code>, <code>python/tests/test_pzsz_routing.py</code></td>
-<td>Covered (not released)</td>
+<td>Covered (released 2026-11-30, main 0ba74b5c)</td>
 </tr>
 <tr>
 <td>9.88 (rewritten)</td>
 <td>The admin event editor offers COMPLETED for a PLANNED event with no start date: PLANNED, IN_PROGRESS, COMPLETED, CANCELLED and CREATED (I140, Q6 B).</td>
 <td>Vitest</td>
 <td><code>frontend/tests/EventManager.test.ts</code></td>
-<td>Covered (not released)</td>
+<td>Covered (released 2026-11-30, main 0ba74b5c)</td>
 </tr>
 </tbody>
 </table></div>
@@ -8366,5 +8366,5 @@
 </section></main>
 </div>
 <nav class="pager" aria-label="Documentation navigation"><a class="registry" href="handbook/index.html">← Current handbook</a><a class="next" href="adr/index.html">ADR registry →</a></nav>
-<footer class="foot">Generated from <code>requirements-traceability-matrix.md</code> · source SHA-256 <code>5aa1e0341e063f2c68f902218f4bc0535866669ec147cee03b8453a3427057c8</code></footer>
+<footer class="foot">Generated from <code>requirements-traceability-matrix.md</code> · source SHA-256 <code>81644c6388d93811d5a19c15f80249c346c52aaefbdc87d3d32a6ea642740732</code></footer>
 </div></body></html>
