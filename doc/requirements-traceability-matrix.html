@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="doc-source" content="requirements-traceability-matrix.md">
-<meta name="doc-source-sha256" content="887fc118cdef0508e3436c4a6059a484d84a8816b6ef4bd6b9edd644c4451ffc">
+<meta name="doc-source-sha256" content="e8a3e20c32dfedc37cec3a22c826234f36f4d71f7f2c04ca5e473690f8f21697">
 <title>Requirements Traceability Matrix (RTM) · SPWS</title>
 <link rel="stylesheet" href="adr/assets/adr.css">
 </head>
@@ -4331,14 +4331,14 @@
 <td>An applied or a skipped entry holds the status that the apply set and the write count. A skipped promote that set COMPLETED and wrote the record of the listings shows both (PPS2s-2026-2027, 30 Nov 2026). A refusal holds neither (I144, Q9 A).</td>
 <td>pytest</td>
 <td><code>python/tests/test_promotion_replay.py</code></td>
-<td>Covered (not released)</td>
+<td>Covered (released 2026-11-30, main 113f5e3d)</td>
 </tr>
 <tr>
 <td>LEDGER.07</td>
 <td><code>fn_ingest_run_promote</code> stores the status and the write count. An entry of an older run stores NULL for each. A wrong status, a write count that is not a whole number of 0 or more, and a refusal with a status are refused. The comment of <code>jsonb_promote</code> names both (I144, Q9 A).</td>
 <td>pgTAP</td>
 <td><code>supabase/tests/148_promote_record_status_writes.sql</code></td>
-<td>Covered (not released)</td>
+<td>Covered (released 2026-11-30, main 113f5e3d)</td>
 </tr>
 <tr>
 <td>RUN.PRIOR.01–04</td>
@@ -8380,5 +8380,5 @@
 </section></main>
 </div>
 <nav class="pager" aria-label="Documentation navigation"><a class="registry" href="handbook/index.html">← Current handbook</a><a class="next" href="adr/index.html">ADR registry →</a></nav>
-<footer class="foot">Generated from <code>requirements-traceability-matrix.md</code> · source SHA-256 <code>887fc118cdef0508e3436c4a6059a484d84a8816b6ef4bd6b9edd644c4451ffc</code></footer>
+<footer class="foot">Generated from <code>requirements-traceability-matrix.md</code> · source SHA-256 <code>e8a3e20c32dfedc37cec3a22c826234f36f4d71f7f2c04ca5e473690f8f21697</code></footer>
 </div></body></html>

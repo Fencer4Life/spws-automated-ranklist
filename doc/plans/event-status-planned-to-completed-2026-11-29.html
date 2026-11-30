@@ -1,5 +1,5 @@
 <meta charset="utf-8">
-<title>Event status: PLANNED to COMPLETED (rev 13)</title>
+<title>Event status: PLANNED to COMPLETED (rev 15)</title>
 <style>
   :root{
     --bg:#e8ecf3; --surface:#ffffff; --surface-2:#dce2ec;
@@ -121,12 +121,12 @@
 
 <div class="wrap">
 
-  <p class="eyebrow">Event status · fn_validate_event_transition · fix plan for I139 · rev 13 · 30 Nov 2026 · released · PPS2s COMPLETED on CERT and PROD · Q9 A built, not committed</p>
+  <p class="eyebrow">Event status · fn_validate_event_transition · fix plan for I139 · rev 15 · 30 Nov 2026 · Q9 A released on main 113f5e3d · Q10 A signed</p>
   <h1>The trigger allows PLANNED → COMPLETED, and the code stops the IN_PROGRESS step</h1>
   <p class="dek">The CERT ingest of PPS2s-2026-2027 kept nobody of ours. The apply then asked to move the event from PLANNED to COMPLETED, and the trigger refused that step. You said that the trigger is wrong. This plan corrects the trigger and the Python helper that steps around it, test first. Then PPS2s gets a new ingest and promote.</p>
   <div class="meta">
     <span class="pill"><span class="dot"></span>Signed: Q1 to Q8, S1</span>
-    <span class="pill"><span class="dot"></span>Q9 A: steps 1 to 10 done</span>
+    <span class="pill"><span class="dot"></span>Q9 A released · Q10 A signed</span>
     <span class="pill"><span class="dot"></span>Build: steps 1 to 16 done</span>
         <span class="pill"><span class="dot"></span>Released: main 0ba74b5c</span>
   </div>
@@ -290,7 +290,7 @@
   <section id="build-q9">
     <p class="kicker">04.2 · The build of Q9 A, rev 12</p>
     <h2>The promote record gets the status and the write count</h2>
-    <p>You signed Q9 in chat on 30 Nov: <q>Q9 as recommended</q>. The branch is <code>claude/promote-record-status-and-writes</code>, from main <code>1245eb1b</code>.</p>
+    <p>You signed Q9 in chat on 30 Nov: <q>Q9 as recommended</q>. The branch is <code>claude/promote-record-status-and-writes</code>, from main <code>16662fb5</code>, the seed export after the promote of PPS2s. Rev 12 and rev 13 said <code>1245eb1b</code>, and that was not correct.</p>
     <div class="tablewrap"><table>
       <thead><tr><th>Part</th><th>The design</th></tr></thead>
       <tbody>
@@ -323,7 +323,10 @@
         <tr><td>5 to 7</td><td><code>replay.py</code> adds the two keys. The migration <code>20261130000001</code> is on LOCAL through <code>supabase migration up --local</code>.</td></tr>
         <tr><td>8, 9, green</td><td>postgrestools: no finding. pgTAP 148 and 121: 15 of 15. The pytest file <code>test_promotion_replay.py</code>: 64 of 64. Ruff and basedpyright: 0 findings.</td></tr>
         <tr><td>10</td><td>ADR-119 has the amendment of 30 Nov. Appendix C has the new row text of ADR-119 and the pgTAP total 2006. The RTM has the rows LEDGER.06 and LEDGER.07. Three handbook pages name the two fields: ingestion, the operator runbooks and the workflow catalog.</td></tr>
-        <tr><td>11 to 14</td><td>Next: the branch description, preflight, the commit, then the release on your word.</td></tr>
+        <tr><td>11 to 13</td><td>You set the branch description: <q>I ran it</q>. Preflight: exit 0, all 24 gates. Pytest: 3337 passed. Vitest: 1644 of 1644. pgTAP: 2006 tests in 149 files. Commit <code>f76ade84</code>, as Fencer4Life, with 15 files.</td></tr>
+        <tr><td>14</td><td>You gave the word: <q>Yes, release it</q>. Merge <code>113f5e3d</code> on main. CI run 46374676804: 5 of 5 jobs green. Release run 46374927833: 6 of 6 jobs green. CERT and PROD record <code>113f5e3d</code> and the schema <code>c7a8b77e</code>.</td></tr>
+        <tr><td>14, check</td><td>On CERT and on PROD, <code>fn_ingest_run_promote</code> stores and checks the two fields. Its comment names I144, and the comment of <code>jsonb_promote</code> names <code>status, writes</code>. The role <code>anon</code> cannot run it.</td></tr>
+        <tr><td>Q10 A</td><td>You signed in chat: <q>Q10 A</q>. The branch <code>claude/i144-release-status-texts</code>, from main <code>01ddc080</code>, holds the 3 corrected texts. The RTM and the specification now hold no <q>not released</q> text. The release waits for your word.</td></tr>
       </tbody>
     </table></div>
   </section>
@@ -369,7 +372,7 @@
 
   <section id="questions">
     <p class="kicker">07 · Decide this first</p>
-    <h2>Nine questions, all signed</h2>
+    <h2>Ten questions, all signed</h2>
     <div class="note accent"><p class="lede">Signed in chat, 29 Nov</p><p><q>Signed, all A</q></p><p>Thus this fix changes the trigger and the steps helper only. PPS2s gets a new ingest and promote, and the status texts of 13af7575 go into this release. Q6 is new in rev 4. You signed A, and then B: <q>actually I change my mind. Q6 B I want B!</q>.</p><p>Q7 is new in rev 5. You signed it on 30 Nov, together with the sheet: <q>S1 A, Q7 A</q>. Q8 is new in rev 7. You signed it on 30 Nov: <q>Q8 A</q>.</p></div>
     <div class="tablewrap"><table>
       <thead><tr><th>No.</th><th>Question</th><th>The options</th></tr></thead>
@@ -383,6 +386,7 @@
         <tr><td><b>Q7</b> (rev 5)</td><td>What happens with I141? <b>My recommendation: A.</b></td><td><b>A:</b> the release keeps the dropdown as Q6 B builds it. I141 stays open in this page for your decision later, because each fix limits a choice that the dropdown offers today. <b>B:</b> you name a change for I141 now. I add it to this release, test first, with a new sheet. <b>Signed: A.</b></td></tr>
         <tr><td><b>Q8</b> (rev 7)</td><td>How do the 12 status texts of I142, I143 and this release become correct? <b>My recommendation: A.</b></td><td><b>A:</b> one commit of the documents only. The 8 RTM rows of I139 and the 2 rows of Appendix C say <q>released 2026-11-30, main 0ba74b5c</q>. The FR-155 row (I142) and the FR-176 row (I143) give their release. Then preflight, and the release on your word. <b>B:</b> the texts wait for the next release of code. <b>Signed: A.</b></td></tr>
         <tr><td><b>Q9</b> (rev 11)</td><td>What happens with I144? <b>My recommendation: A.</b></td><td><b>A:</b> the promote record keeps its outcome, and it gets two more fields: the status that the apply set, and the write count. I write the test first. A migration changes the comment of the column. Then a plan revision, preflight, and the release on your word. <b>B:</b> no change. The log of the run and the status of the event show the change. <b>C:</b> the outcome is <code>applied</code> if the apply changed PROD, and <code>skipped</code> only if PROD did not change. This changes a documented value. <b>Signed: A.</b></td></tr>
+        <tr><td><b>Q10</b> (rev 14)</td><td>Three texts say <q>not released</q> after the release of Q9 A: the row of ADR-119 in Appendix C, and the RTM rows LEDGER.06 and LEDGER.07. What happens with them? <b>My recommendation: A.</b></td><td><b>A:</b> one commit of the documents only, as for Q8. The three texts say <q>released 2026-11-30, main 113f5e3d</q>, and this page goes in the same commit. Then preflight, and the release on your word. <b>B:</b> the texts wait for the next release of code. <b>Signed: A.</b></td></tr>
       </tbody>
     </table></div>
   </section>
