@@ -1,0 +1,350 @@
+<meta charset="utf-8">
+<title>Event status: PLANNED to COMPLETED (rev 6)</title>
+<style>
+  :root{
+    --bg:#e8ecf3; --surface:#ffffff; --surface-2:#dce2ec;
+    --ink:#0f1319; --muted:#414b59; --faint:#6b7482;
+    --line:#c9d1dc; --line-strong:#b3bdcc;
+    --accent:#12467e; --accent-ink:#0d3763; --accent-soft:#dbe7f5;
+    --danger:#9e2418; --danger-soft:#f7ddd9;
+    --good:#0f5f37; --good-soft:#d8eede;
+    --warn:#7a4d02; --warn-soft:#f4e6c8;
+    --serif:"Iowan Old Style","Charter","Palatino Linotype",Palatino,Georgia,serif;
+    --sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,"Cascadia Code",Consolas,monospace;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --bg:#12151b; --surface:#1b2029; --surface-2:#232935;
+      --ink:#f1f4f8; --muted:#aeb8c6; --faint:#7c8797;
+      --line:#2c333f; --line-strong:#3c4552;
+      --accent:#8cbdec; --accent-ink:#a9d0f5; --accent-soft:#1a2a3c;
+      --danger:#f59a90; --danger-soft:#331d1a;
+      --good:#6cdc98; --good-soft:#15271b;
+      --warn:#e6bd6f; --warn-soft:#282011;
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#12151b; --surface:#1b2029; --surface-2:#232935;
+    --ink:#f1f4f8; --muted:#aeb8c6; --faint:#7c8797;
+    --line:#2c333f; --line-strong:#3c4552;
+    --accent:#8cbdec; --accent-ink:#a9d0f5; --accent-soft:#1a2a3c;
+    --danger:#f59a90; --danger-soft:#331d1a;
+    --good:#6cdc98; --good-soft:#15271b;
+    --warn:#e6bd6f; --warn-soft:#282011;
+  }
+  :root[data-theme="light"]{
+    --bg:#e8ecf3; --surface:#ffffff; --surface-2:#dce2ec;
+    --ink:#0f1319; --muted:#414b59; --faint:#6b7482;
+    --line:#c9d1dc; --line-strong:#b3bdcc;
+    --accent:#12467e; --accent-ink:#0d3763; --accent-soft:#dbe7f5;
+    --danger:#9e2418; --danger-soft:#f7ddd9;
+    --good:#0f5f37; --good-soft:#d8eede;
+    --warn:#7a4d02; --warn-soft:#f4e6c8;
+  }
+
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:20px;line-height:1.62;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:56rem;margin:0 auto;padding:60px 30px 110px}
+  code,.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+  code{background:var(--surface-2);color:var(--ink);padding:.1em .4em;border-radius:5px;font-size:.82em;font-weight:600;border:1px solid var(--line)}
+  a{color:var(--accent)}
+  a:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:2px}
+
+  .eyebrow{font-family:var(--mono);font-size:14px;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);margin:0 0 16px;font-weight:700}
+  h1{font-family:var(--serif);font-weight:700;font-size:clamp(38px,6vw,56px);line-height:1.06;letter-spacing:-.015em;margin:0 0 20px;text-wrap:balance;max-width:19ch;color:var(--ink)}
+  .dek{font-size:23px;line-height:1.5;color:var(--muted);margin:0 0 28px;max-width:56ch}
+  .dek b{color:var(--ink);font-weight:700}
+  .meta{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 8px}
+  .pill{display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);font-size:14px;letter-spacing:.02em;font-weight:600;padding:7px 13px;border-radius:7px;border:1px solid var(--line-strong);background:var(--surface);color:var(--muted)}
+  .pill .dot{width:8px;height:8px;border-radius:50%;background:var(--accent)}
+  .pill.warn .dot{background:var(--warn)}
+  .pill.danger .dot{background:var(--danger)}
+
+  .rule{height:2px;background:var(--line);border:0;margin:48px 0}
+  section{margin-top:52px}
+  .kicker{font-family:var(--mono);font-size:14px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:700;margin:0 0 10px}
+  h2{font-family:var(--serif);font-weight:700;font-size:33px;line-height:1.14;letter-spacing:-.012em;margin:0 0 18px;text-wrap:balance;color:var(--ink)}
+  h3{font-size:20px;font-weight:800;margin:26px 0 10px;letter-spacing:.005em;color:var(--ink)}
+  p{margin:0 0 16px;max-width:64ch}
+  ul,ol{margin:0 0 16px;padding-left:1.4em;max-width:64ch}
+  li{margin:9px 0}
+  li::marker{color:var(--accent)}
+  strong{font-weight:700;color:var(--ink)}
+  em{font-style:italic;color:var(--ink)}
+
+  .note{border:1px solid var(--line);border-left-width:5px;border-radius:10px;background:var(--surface);padding:18px 22px;margin:20px 0;max-width:none}
+  .note>:last-child{margin-bottom:0}
+  .note .lede{font-weight:800;font-size:19px;margin:0 0 8px;display:flex;align-items:center;gap:11px}
+  .note p{max-width:62ch}
+  .note.danger{border-left-color:var(--danger);background:var(--danger-soft)}
+  .note.danger .lede{color:var(--danger)}
+  .note.good{border-left-color:var(--good);background:var(--good-soft)}
+  .note.good .lede{color:var(--good)}
+  .note.warn{border-left-color:var(--warn);background:var(--warn-soft)}
+  .note.warn .lede{color:var(--warn)}
+  .note.accent{border-left-color:var(--accent);background:var(--accent-soft)}
+  .note.accent .lede{color:var(--accent-ink)}
+  .tick{font-family:var(--mono);font-weight:800;font-size:17px}
+
+  .op{margin:22px 0}
+  .op-tag{display:inline-block;font-family:var(--mono);font-size:14px;font-weight:800;letter-spacing:.09em;padding:5px 12px;border-radius:6px;margin-bottom:2px;background:var(--surface-2);border:1px solid var(--line);color:var(--muted)}
+  .op-tag.c{color:var(--good);background:var(--good-soft);border-color:transparent}
+  .op-tag.u{color:var(--accent);background:var(--accent-soft);border-color:transparent}
+  .op-tag.d{color:var(--danger);background:var(--danger-soft);border-color:transparent}
+  .op .set{font-family:var(--mono);font-size:16px;color:var(--faint);margin-left:10px}
+
+  .tablewrap{overflow-x:auto;margin:18px 0;border:1px solid var(--line);border-radius:10px}
+  table{border-collapse:collapse;width:100%;font-size:17px;min-width:560px}
+  th,td{text-align:left;vertical-align:top;padding:13px 16px;border-bottom:1px solid var(--line)}
+  tr:last-child td{border-bottom:0}
+  thead th{background:var(--surface-2);font-family:var(--mono);font-size:13px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:700}
+  tbody tr:hover{background:var(--surface-2)}
+  td code{background:transparent;border:0;padding:0;font-size:.9em;color:var(--muted)}
+  .chip{font-family:var(--mono);font-size:13px;font-weight:800;letter-spacing:.03em;padding:3px 9px;border-radius:6px;white-space:nowrap}
+  .chip.over{color:var(--danger);background:var(--danger-soft)}
+  .chip.fill{color:var(--accent);background:var(--accent-soft)}
+  .chip.never{color:var(--good);background:var(--good-soft)}
+  .chip.warn{color:var(--warn);background:var(--warn-soft)}
+  .chip.plain{color:var(--muted);background:var(--surface-2);border:1px solid var(--line)}
+  .strike{text-decoration:line-through;color:var(--faint)}
+
+  pre.trace{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-left:5px solid var(--warn);border-radius:10px;padding:16px 20px;margin:18px 0;font-family:var(--mono);font-size:15px;line-height:1.7;color:var(--ink)}
+  pre.trace b{color:var(--danger)}
+
+  ol.steps{counter-reset:step;list-style:none;padding-left:0;max-width:64ch}
+  ol.steps>li{position:relative;padding-left:48px;margin:15px 0;min-height:32px}
+  ol.steps>li::before{counter-increment:step;content:counter(step);position:absolute;left:0;top:-2px;width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:16px;font-weight:800;background:var(--accent);color:#fff;border:0}
+  .foot{margin-top:60px;padding-top:24px;border-top:2px solid var(--line);font-size:15px;color:var(--faint);font-family:var(--mono)}
+</style>
+
+<div class="wrap">
+
+  <p class="eyebrow">Event status · fn_validate_event_transition · fix plan for I139 · rev 6 · 30 Nov 2026 · Q1 to Q5 A, Q6 B, Q7 A and the sheet signed</p>
+  <h1>The trigger allows PLANNED → COMPLETED, and the code stops the IN_PROGRESS step</h1>
+  <p class="dek">The CERT ingest of PPS2s-2026-2027 kept nobody of ours. The apply then asked to move the event from PLANNED to COMPLETED, and the trigger refused that step. You said that the trigger is wrong. This plan corrects the trigger and the Python helper that steps around it, test first. Then PPS2s gets a new ingest and promote.</p>
+  <div class="meta">
+    <span class="pill"><span class="dot"></span>Signed: Q1 to Q7, S1</span>
+    <span class="pill"><span class="dot"></span>Next: preflight, the commit, the release</span>
+    <span class="pill"><span class="dot"></span>Build: steps 1 to 12 done</span>
+        <span class="pill"><span class="dot"></span>CERT, PROD: no change</span>
+  </div>
+
+  <div class="note accent">
+    <p class="lede">Your words, 29 Nov</p>
+    <p><q>fix this trigger. complete is only set when promoting to PROD.. we never set IN PROGRESS. wtf??</q></p>
+    <p>Rev 1 of this page kept the trigger and added an IN_PROGRESS step to the apply. Your words reject that. Rev 2 follows them.</p>
+  </div>
+
+  <div class="note">
+    <p class="lede">Rev 6, 30 Nov: the sheet and Q7 are signed</p>
+    <p>You signed in chat on 30 Nov: <q>S1 A, Q7 A</q>. Thus you approve the before and after sheet of the dropdown. The release keeps the dropdown as Q6 B builds it, and I141 stays open for your decision later.</p>
+    <p>Steps 1 to 12 of section 04 are done. Section 04.1 gives each result. On LOCAL, PPS2s is now COMPLETED, with no tournament.</p>
+    <p>Rev 4 found issue I140: the status dropdown of the admin screen. You first signed Q6 A, and then you changed your decision: <q>actually I change my mind. Q6 B I want B!</q>. The dropdown now offers COMPLETED for a PLANNED event. You approved the before and after sheet on 30 Nov.</p>
+    <p>Q6 B showed one more issue, I141. Q7 asked your decision about it, and you signed A.</p>
+  </div>
+
+  <hr class="rule">
+
+  <section id="terms">
+    <p class="kicker">00 · Terms</p>
+    <h2>Each term has a source</h2>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Term</th><th>Definition</th><th>Source</th></tr></thead>
+      <tbody>
+        <tr><td>Trigger</td><td>The trigger function <code>fn_validate_event_transition</code> on <code>tbl_event</code>. It refuses each change of <code>enum_status</code> that its table does not name.</td><td><code>20260828000011_retire_scheduled_changed.sql</code></td></tr>
+        <tr><td>Apply</td><td>The function <code>fn_promote_event_apply</code>. The CERT ingest and promote on PROD both write an event through it, in one transaction.</td><td>ADR-108 §6, ADR-119 §3</td></tr>
+        <tr><td>Steps helper</td><td><code>lifecycle.steps()</code> in <code>python/pipeline/promotion/lifecycle.py</code>. It gives the status writes from one status to another.</td><td>The code</td></tr>
+        <tr><td>Run record</td><td>One entry of <code>tbl_ingest_run</code>: the record of one ingest.</td><td>ADR-108 §4</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section id="facts">
+    <p class="kicker">01 · The facts</p>
+    <h2>What happened, and what the code does today</h2>
+    <div class="tablewrap"><table>
+      <thead><tr><th>No.</th><th>Fact</th><th>Where I read it</th></tr></thead>
+      <tbody>
+        <tr><td>F1</td><td>Run 46314605197 failed. Both sabre listings planned 0 brackets, because the rule kept nobody of ours.</td><td>The run log</td></tr>
+        <tr><td>F2</td><td>Run record 19 on CERT is FAILED with <q>ApplyRefused: … nothing was written: Invalid event status transition: PLANNED → COMPLETED</q>. PPS2s is still PLANNED on CERT and on PROD.</td><td>CERT and PROD, read only</td></tr>
+        <tr><td>F3</td><td>The trigger allows PLANNED → IN_PROGRESS and IN_PROGRESS → COMPLETED. It refuses PLANNED → COMPLETED.</td><td><code>fn_validate_event_transition</code> (<code>:45-74</code>)</td></tr>
+        <tr><td>F4</td><td>The steps helper knows this rule. For PLANNED → COMPLETED it gives two writes: IN_PROGRESS, then COMPLETED. Its docstring says <q>PLANNED never jumps to COMPLETED</q>. The daily close and the plan call it.</td><td><code>lifecycle.py:259-266</code>, <code>close.py:286</code> and <code>:366</code>, <code>plan.py:579</code></td></tr>
+        <tr><td>F5</td><td>The apply sets the status of the plan in one write at its end (<code>:842-844</code>). Thus it meets the trigger when the event is still PLANNED.</td><td><code>20261129000002_renamed_event_input_and_mirror_dry_run.sql</code></td></tr>
+        <tr><td>F6</td><td>PPS2e passed, because <code>fn_ingest_tournament_results</code> sets IN_PROGRESS for a moment when it writes results, inside the same transaction.</td><td><code>20261003000001_identity_intake_season_nationality.sql</code> (<code>:557-560</code>)</td></tr>
+        <tr><td>F7</td><td>No event holds IN_PROGRESS today. On CERT and on PROD, 81 events are COMPLETED, 22 PLANNED, 4 CREATED and 2 CANCELLED.</td><td>CERT and PROD, read only</td></tr>
+        <tr><td>F8</td><td>Two tests pin the old rule: pgTAP 1.21 (<q>Invalid transition PLANNED->COMPLETED rejected</q>) and PROMO.LIFE.10 (<q>PLANNED never jumps to COMPLETED</q>).</td><td><code>01_database_foundation.sql:434-456</code>, <code>test_promotion_lifecycle.py:220-225</code></td></tr>
+        <tr><td>F9</td><td>Only run record 19 has this error on CERT. On PROD, PPS2s is the only past event of 2026-2027 with no tournament and no close.</td><td>CERT and PROD, read only</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section id="differ">
+    <p class="kicker">02 · Where the system differs from your words</p>
+    <h2>Two facts that I must show you</h2>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Your words</th><th>What the system does today</th><th>Source</th></tr></thead>
+      <tbody>
+        <tr><td><q>complete is only set when promoting to PROD</q></td><td>The CERT ingest also sets COMPLETED on CERT, through the same apply. CERT holds 81 COMPLETED events.</td><td>ADR-077, amendment of 31 Oct 2026, and ADR-119 §3</td></tr>
+        <tr><td><q>we never set IN PROGRESS</q></td><td>As a visible status, that is true (F7). But three places in the code still write it. The steps helper writes it (F4), and <code>fn_ingest_tournament_results</code> writes it for a moment (F6). The lifecycle rule writes it for an event with a listing that is not final.</td><td>F4, F6, ADR-119 §1</td></tr>
+      </tbody>
+    </table></div>
+    <p>Q2 and Q3 ask what you want for these two facts.</p>
+  </section>
+
+  <section id="design">
+    <p class="kicker">03 · The design</p>
+    <h2>The trigger allows the step, and the helper writes it in one step</h2>
+    <ol>
+      <li>A migration adds one pair to the trigger: PLANNED → COMPLETED is valid.</li>
+      <li>The migration keeps every other pair as it is.</li>
+      <li>The steps helper gives one write for PLANNED → COMPLETED: COMPLETED.</li>
+      <li>The daily close and the plan thus write no IN_PROGRESS on the way to COMPLETED.</li>
+      <li>The apply stays as it is. Its one write of COMPLETED now passes the trigger.</li>
+    </ol>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Case</th><th>Today</th><th>After the fix</th></tr></thead>
+      <tbody>
+        <tr><td>A PLANNED event with no kept row, plan COMPLETED (PPS2s)</td><td>Refused, nothing written</td><td>COMPLETED, no tournament</td></tr>
+        <tr><td>A PLANNED event with kept rows, plan COMPLETED (PPS2e)</td><td>COMPLETED</td><td>COMPLETED, no change</td></tr>
+        <tr><td>The daily close of a PLANNED event</td><td>Two writes: IN_PROGRESS, then COMPLETED</td><td>One write: COMPLETED</td></tr>
+        <tr><td>An UPDATE from PLANNED to COMPLETED</td><td>Refused</td><td>Allowed</td></tr>
+        <tr><td>CREATED → COMPLETED, CANCELLED → COMPLETED</td><td>Refused</td><td>Refused, no change</td></tr>
+        <tr><td>A plan with no tournament for an event that holds results</td><td>Refused (<code>PROMOTE_PLAN_EMPTY</code>)</td><td>Refused, no change</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section id="build">
+    <p class="kicker">04 · The build, test first</p>
+    <h2>The steps after your sign-off</h2>
+    <ol>
+      <li>Create the branch <code>claude/event-status-planned-to-completed</code> from <code>origin/main</code>.</li>
+      <li>Change pgTAP 1.21 and PROMO.LIFE.10 to the new rule, as section 05 tells.</li>
+      <li>Write the pgTAP file <code>147_planned_to_completed.sql</code> with the new tests of section 05.</li>
+      <li>Run the tests, and record the red result.</li>
+      <li>Run the PPS2s ingest on LOCAL, and record the same <code>ApplyRefused</code>.</li>
+      <li>Write the migration <code>20261129000003_event_status_planned_to_completed.sql</code>.</li>
+      <li>Change the steps helper and its docstring.</li>
+      <li>Run <code>postgrestools</code> on the migration and the test files.</li>
+      <li>Run the tests, and record the green result.</li>
+      <li>Run the PPS2s ingest on LOCAL again, and record COMPLETED with no tournament.</li>
+      <li>Do the documentation of section 06.</li>
+      <li>Mirror LOCAL from PROD, because preflight needs LOCAL equal to PROD.</li>
+      <li>Run <code>scripts/preflight.sh</code> until its exit code is 0.</li>
+      <li>Give you the copy command for the branch description.</li>
+      <li>Commit the explicit paths, as Fencer4Life.</li>
+      <li>Release on your word: CI and Release in the foreground, then check the trigger on CERT and PROD.</li>
+      <li>On your word, follow the Telegram steps for PPS2s: <code>ingest</code>, my check of CERT, <code>promote</code>, my check of PROD.</li>
+    </ol>
+    <p>The LOCAL steps 5 and 10 send about 6 requests to the FTL_API reader, of a cap of 1200 each day.</p>
+  </section>
+
+  <section id="progress">
+    <p class="kicker">04.1 · Progress, rev 4</p>
+    <h2>Steps 1 to 12 are done, and Q6 B is built</h2>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Step</th><th>Result</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>The branch <code>claude/event-status-planned-to-completed</code> exists.</td></tr>
+        <tr><td>2 to 4, red</td><td>pgTAP: 1.21 failed. Assertions 1 to 3 of <code>147_planned_to_completed.sql</code> failed (STATUS.PC.01 and the dry run of STATUS.PC.02). Pytest: PROMO.LIFE.10, PROMO.LIFE.12 and PZSZ.ROUTE.01 failed. These two tests also pinned the two writes, so I changed them first.</td></tr>
+        <tr><td>5, red</td><td>LOCAL run record 14 failed with <code>ApplyRefused</code>, as CERT run record 19.</td></tr>
+        <tr><td>6 to 8</td><td>I wrote the migration and changed the steps helper. <code>postgrestools</code> found nothing in the migration and in the two test files.</td></tr>
+        <tr><td>9, green</td><td>pgTAP: 147 (6 of 6), 01 (70 of 70), 66, 103 and 120 pass. After the change, CLOSE.PAST.01 and CLOSE.WIN.02 failed, because they pinned the two writes. I changed them to the one write. Then the full pytest gave 3328 passed and 8 skipped, with the mirror tests left out until step 12. Ruff, its format check and BasedPyright found nothing.</td></tr>
+        <tr><td>10, green</td><td>LOCAL run record 16 is FINISHED. The apply wrote 1 write, and PPS2s is COMPLETED with 0 tournaments. One precondition blocks the gate, <code>input.schema</code>: LOCAL holds the new migration, and PROD does not. That is correct until the release. After the release, CERT and PROD hold the same migrations.</td></tr>
+        <tr><td>11</td><td>The documentation of section 06 is done. <code>render_adrs.py</code>, <code>render_docs.py</code> and <code>check_docs.py</code> pass.</td></tr>
+        <tr><td>12</td><td>LOCAL mirrors PROD: 373 fencers, 2 same-name pairs, 230 registrations, 47 versions of the start lists. The mirror tests pass (7 of 7).</td></tr>
+        <tr><td>Q6 B, red</td><td>I changed Vitest 9.88 first: a PLANNED event offers COMPLETED. It failed: <q>expected [ 'PLANNED', 'IN_PROGRESS', …(2) ] to include 'COMPLETED'</q>.</td></tr>
+        <tr><td>Q6 B, green</td><td>I added COMPLETED to <code>STATUS_TRANSITIONS.PLANNED</code>. The comment of the map again says that it is an exact copy of the trigger. 9.88 passes. The Vitest suite passes (1644 of 1644), and svelte-check found 0 errors and 0 warnings.</td></tr>
+        <tr><td>Q6 B, sheet</td><td>The before and after sheet: 32 of 40 pictures are identical. The 8 PLANNED choice pictures show one more row, COMPLETED. The other five statuses keep their choices. Two runs of the same build are identical in 40 of 40 pictures.</td></tr>
+        <tr><td>Q6 B, docs</td><td>The handbook page, the ADR-077 amendment, Appendix C and the RTM (row 9.88) give the new choice.</td></tr>
+        <tr><td>13 to 17</td><td>You approved the sheet and signed Q7 A on 30 Nov. Next: the branch description, preflight, the commit, then the release and PPS2s on your word.</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section id="tests">
+    <p class="kicker">05 · The tests</p>
+    <h2>The changed tests and the new ones</h2>
+    <div class="tablewrap"><table>
+      <thead><tr><th>ID</th><th>Case</th><th>Expected</th></tr></thead>
+      <tbody>
+        <tr><td>1.21, changed</td><td>An UPDATE from PLANNED to COMPLETED</td><td>Allowed</td></tr>
+        <tr><td>1.24b, new in rev 4</td><td>An UPDATE from CANCELLED to COMPLETED</td><td>Refused, so the file still proves that the trigger refuses. Rev 3 put this case in 1.21. A separate test gives each case its own name.</td></tr>
+        <tr><td>PROMO.LIFE.10, changed</td><td><code>steps("PLANNED", "COMPLETED")</code></td><td><code>["COMPLETED"]</code>. The other three cases of the test stay.</td></tr>
+        <tr><td>STATUS.PC.01</td><td>The apply of a PLANNED event, a plan with no tournament, status COMPLETED</td><td>The event is COMPLETED, with no tournament.</td></tr>
+        <tr><td>STATUS.PC.02</td><td>The same as a dry run</td><td><code>PROMOTE_DRY_RUN_OK</code>, and the event stays PLANNED.</td></tr>
+        <tr><td>STATUS.PC.03</td><td>CREATED → COMPLETED</td><td>Refused, as today</td></tr>
+        <tr><td>STATUS.PC.04</td><td>A plan with no tournament for an event that holds results</td><td><code>PROMOTE_PLAN_EMPTY</code>, as today</td></tr>
+        <tr><td>PROMO.LIFE.12, changed in rev 4</td><td>A domestic run completes a PLANNED event</td><td>One status write: COMPLETED</td></tr>
+        <tr><td>PZSZ.ROUTE.01, changed in rev 4</td><td>A PZSz ingest with every listing final and read, the end date passed</td><td>One status write: COMPLETED</td></tr>
+        <tr><td>CLOSE.PAST.01, changed in rev 4</td><td>The daily close of a PLANNED event of a past season</td><td>PROD gets one write: COMPLETED</td></tr>
+        <tr><td>CLOSE.WIN.02, changed in rev 4</td><td>The daily close of a PLANNED event, on the morning after its season ends</td><td>One write on CERT, then one on PROD: COMPLETED</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section id="docs">
+    <p class="kicker">06 · The documentation</p>
+    <h2>What the change updates</h2>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Document</th><th>Change</th></tr></thead>
+      <tbody>
+        <tr><td>ADR-077, <code>.md</code> and the generated <code>.html</code></td><td>An amendment: the trigger allows PLANNED → COMPLETED, and the code writes no IN_PROGRESS on the way.</td></tr>
+        <tr><td>ADR-108 §6</td><td>A note: the apply sets COMPLETED in one write from PLANNED.</td></tr>
+        <tr><td>Specification, Appendix C</td><td>The entries of ADR-077 and ADR-108</td></tr>
+        <tr><td>RTM</td><td>The rows STATUS.PC.01 to 04. The rows of 1.21 and PROMO.LIFE.10 give the new rule. Rev 4: a row for 1.24b and the four tests that section 05 adds. FR-23 names STATUS.PC.01 to 04.</td></tr>
+        <tr><td>Specification, the pgTAP total (rev 4)</td><td>1999 assertions: 6 in <code>147_planned_to_completed.sql</code> and 1.24b. Gate 3 reads this number.</td></tr>
+        <tr><td>Handbook, <code>reference/event-status-lifecycle.html</code></td><td>The table of transitions, in the present tense</td></tr>
+        <tr><td>The admin dropdown (Q6 B, rev 5)</td><td>The handbook page gives the new choice, in the section <q>Manual changes</q> and in the row of COMPLETED. The ADR-077 amendment, Appendix C and the RTM row 9.88 name it. The sheet is <code>admin-status-dropdown-sheet-2026-11-29.html</code>.</td></tr>
+        <tr><td>The status texts of 13af7575 (Q5)</td><td>ADR-111, Appendix C and the RTM say <q>released 2026-11-29, main 13af7575</q>. The plan <code>pzsz-admission-every-name-and-rows-to-check-2026-11-29.html</code> rev 8 is committed.</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section id="questions">
+    <p class="kicker">07 · Decide this first</p>
+    <h2>Seven questions, all signed</h2>
+    <div class="note accent"><p class="lede">Signed in chat, 29 Nov</p><p><q>Signed, all A</q></p><p>Thus this fix changes the trigger and the steps helper only. PPS2s gets a new ingest and promote, and the status texts of 13af7575 go into this release. Q6 is new in rev 4. You signed A, and then B: <q>actually I change my mind. Q6 B I want B!</q>. Q7 is new in rev 5. You signed it on 30 Nov, together with the sheet: <q>S1 A, Q7 A</q>.</p></div>
+    <div class="tablewrap"><table>
+      <thead><tr><th>No.</th><th>Question</th><th>The options</th></tr></thead>
+      <tbody>
+        <tr><td><b>Q1</b></td><td>Is section 03 the fix of the trigger that you mean? <b>My recommendation: A.</b></td><td><b>A:</b> yes. The trigger allows PLANNED → COMPLETED, and the steps helper writes COMPLETED in one step. <b>B:</b> only the trigger. The daily close then still writes IN_PROGRESS for a moment.</td></tr>
+        <tr><td><b>Q2</b></td><td>Must CERT stop setting COMPLETED (section 02)? <b>My recommendation: A.</b></td><td><b>A:</b> no. CERT keeps the status of its ingest, as ADR-077 says since 31 Oct. The gate and the daily close read it. <b>B:</b> yes. A separate plan changes that.</td></tr>
+        <tr><td><b>Q3</b></td><td>What about the two other writes of IN_PROGRESS (section 02)? <b>My recommendation: A.</b></td><td><b>A:</b> they stay in this fix. The write in <code>fn_ingest_tournament_results</code> never shows, and the lifecycle rule uses IN_PROGRESS for an event with a listing that is not final (ADR-119 §1). <b>B:</b> a separate plan removes them.</td></tr>
+        <tr><td><b>Q4</b></td><td>What happens with PPS2s after the release? <b>My recommendation: A.</b></td><td><b>A:</b> on your word, a new ingest and promote through Telegram. <b>B:</b> the daily close closes it, and no new ingest runs.</td></tr>
+        <tr><td><b>Q5</b></td><td>Do the status texts of 13af7575 go into this release? <b>My recommendation: A.</b></td><td><b>A:</b> yes, in the same commit. <b>B:</b> no, a separate docs-only release.</td></tr>
+        <tr><td><b>Q6</b> (rev 4)</td><td>Must the status dropdown of the admin screen offer COMPLETED for a PLANNED event (I140)? <b>My recommendation: A.</b></td><td><b>A:</b> no. The dropdown stays as it is, so no pixel changes, and no before and after sheet is necessary. In this commit I correct two comments only. The comment of the map says that it is a copy of the trigger. The comment of test 9.88 names the retired SCHEDULED. <b>B:</b> yes. That is a UI change: Vitest 9.88 changes first, then the map, then a before and after sheet for your approval before the push. <b>Signed: B.</b></td></tr>
+        <tr><td><b>Q7</b> (rev 5)</td><td>What happens with I141? <b>My recommendation: A.</b></td><td><b>A:</b> the release keeps the dropdown as Q6 B builds it. I141 stays open in this page for your decision later, because each fix limits a choice that the dropdown offers today. <b>B:</b> you name a change for I141 now. I add it to this release, test first, with a new sheet. <b>Signed: A.</b></td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section id="issues">
+    <p class="kicker">08 · Issues</p>
+    <h2>The issue of this plan</h2>
+    <div class="tablewrap"><table>
+      <thead><tr><th>No.</th><th>Issue</th><th>Fix</th></tr></thead>
+      <tbody>
+        <tr><td><b>I139</b></td><td>The trigger refuses PLANNED → COMPLETED. The apply cannot close an event that holds no result of ours (F2, F3, F5). The Python code stepped around the rule, so no test saw the gap (F4, F8).</td><td>Section 03, the tests of section 05</td></tr>
+        <tr><td><b>I140</b> (rev 4)</td><td>The admin screen gives the status choices from the map <code>STATUS_TRANSITIONS</code> (<code>EventManager.svelte:606-625</code>). Its comment says that it mirrors the trigger <q>EXACTLY</q>, and that it must change with the trigger. The map has no PLANNED → COMPLETED. Vitest 9.88 pins that a PLANNED event does not offer COMPLETED. The comment of 9.88 also names SCHEDULED, which migration <code>20260828000011</code> retired. The screen offers choices only for an event with no start date, or with a start date of today or later.</td><td>Q6 B: the dropdown offers the pair (<code>EventManager.svelte</code>, Vitest 9.88). The before and after sheet shows the change.</td></tr>
+        <tr><td><b>I141</b> (rev 5)</td><td>The EVF sync (<code>evf_sync.py</code>, ADR-039, Step 0) reads every event of the season. It treats a COMPLETED event with a start date after today as damaged data. It reads the real date from the event URL and writes it. If it finds no date, it sets the event back to PLANNED. The dropdown offers choices only for an event with no start date, or with a start date of today or later. Thus a choice of COMPLETED for an event with a future date meets that rule. The dropdown offered COMPLETED from IN_PROGRESS and SCORED before. Q6 B adds PLANNED.</td><td>Q7 A: open, for your decision later. The release keeps the dropdown.</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section id="review">
+    <p class="kicker">09 · Self-review</p>
+    <h2>The risks, and what limits them</h2>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Risk</th><th>What limits it</th></tr></thead>
+      <tbody>
+        <tr><td>Another writer sets COMPLETED too early.</td><td>The automation sets COMPLETED only through the lifecycle rule. An administrator can now select COMPLETED for a PLANNED event in the dropdown (Q6 B). For an event with a future date, the EVF sync then changes the event (I141, Q7). The trigger still refuses CREATED → COMPLETED and CANCELLED → COMPLETED.</td></tr>
+        <tr><td>A tool waits for IN_PROGRESS before COMPLETED.</td><td>No event holds IN_PROGRESS today (F7). The full pytest and pgTAP suites show each reader of the status.</td></tr>
+        <tr><td>Each event with no result of ours meets this error until the release.</td><td>F9: only PPS2s met it. The next PZSz event, PPS2f-2026-2027, starts on 5 Dec.</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+</div>

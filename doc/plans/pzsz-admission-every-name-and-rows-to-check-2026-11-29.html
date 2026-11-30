@@ -1,5 +1,5 @@
 <meta charset="utf-8">
-<title>PZSz admission: every name of our fencer, and the rows to check (rev 6)</title>
+<title>PZSz admission: every name of our fencer, and the rows to check (rev 8)</title>
 <style>
   :root{
     --bg:#e8ecf3; --surface:#ffffff; --surface-2:#dce2ec;
@@ -121,15 +121,15 @@
 
 <div class="wrap">
 
-  <p class="eyebrow">PZSz admission · ADR-111 · fix plan for I135 to I138 · rev 6 · 29 Nov 2026 · signed, preflight passed</p>
+  <p class="eyebrow">PZSz admission · ADR-111 · fix plan for I135 to I138 · rev 8 · 29 Nov 2026 · released, PPS2e and PPS1e corrected</p>
   <h1>The PZSz admission reads the start list under each name of our fencer, and the report shows each row to check</h1>
   <p class="dek">The PPS2e ingest skipped two rows that can be results of our fencers. One of them, #295, is on the start list under her confirmed alias, with our birth year. The rule of ADR-111 K1 looks only for our canonical name, so it skipped her. The report then said that nothing needs the admin. This plan corrects the rule and the report, test first, and then corrects PPS2e and PPS1e.</p>
   <div class="meta">
     <span class="pill"><span class="dot"></span>Signed: Q1 A, Q2 A, Q3 A, Q4 A</span>
-    <span class="pill"><span class="dot"></span>Built and proved on LOCAL</span>
+    <span class="pill"><span class="dot"></span>Released: main 13af7575</span>
     <span class="pill"><span class="dot"></span>Q5 A signed</span>
     <span class="pill"><span class="dot"></span>Q6 A signed</span>
-    <span class="pill"><span class="dot"></span>CERT, PROD: no change</span>
+    <span class="pill"><span class="dot"></span>PROD: #295 at PPS2e and PPS1e</span>
   </div>
 
   <div class="note accent">
@@ -301,6 +301,7 @@
         <tr><td>RNAT.16 after Q5 A</td><td>The new check by content is red on the seed of 17 Nov (6 decisions not there) and green on the seed of 29 Nov.</td></tr>
         <tr><td>Preflight</td><td>27 of 28 gates passed. The pytest gate failed only in <code>test_prod_mirror.py</code>: LOCAL has 1 tournament and 2 results more than PROD, from the LOCAL proof. Q6.</td></tr>
         <tr><td>Preflight after Q6 A</td><td>LOCAL mirrors PROD again (373 fencers, 229 registrations, 47 versions of the start lists). Exit code 0: all 24 gates passed, pytest 3335 passed.</td></tr>
+        <tr><td>The release, on your word <q>Yes, release it</q></td><td>Commit <code>05c21c95</code>, merge <code>13af7575</code> on main. CI run 46312199955: 5 of 5 jobs green. Release run 46312393140: 6 of 6 jobs green. CERT and PROD record <code>13af7575</code>. The schema of both stays <code>0dbc0085</code>.</td></tr>
         <tr><td>The FTL_API reader</td><td>197 requests today, of 1200. No FTL page request.</td></tr>
       </tbody>
     </table></div>
@@ -312,6 +313,20 @@
       </tbody>
     </table></div>
     <p>#232 and #270 are on no version of the men's start lists of PPS1e or PPS2e under their surnames. Thus the rule cannot keep these rows. You can check them in the private reports on this computer.</p>
+  </section>
+
+  <section id="events">
+    <p class="kicker">04.2 · CERT and PROD, 29 Nov (Q3 A)</p>
+    <h2>PPS2e and PPS1e are corrected on PROD, and the ranklist shows #295</h2>
+    <p>For each event you sent <code>ingest</code>, then <code>promote</code>, in Telegram. Each ingest ran on main with the fix.</p>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Event</th><th>Ingest on CERT</th><th>Promote to PROD</th><th>PROD now</th></tr></thead>
+      <tbody>
+        <tr><td>PPS2e-2026-2027</td><td>Run 46313353171, run record 17, gate passed, result <code>252fcc8454f4</code>, the same as LOCAL</td><td>Run 46313626688: 5 writes. The prior PROD result was <code>52a755bd</code>.</td><td>Women's épée: #295 at place 61 of 91, 16.88 points. Men's épée: the same 7 results.</td></tr>
+        <tr><td>PPS1e-2026-2027</td><td>Run 46313954803, run record 18, gate passed, result <code>eb4b0e713aa1</code>, the same as LOCAL</td><td>Run 46314211414: the replay on PROD is green.</td><td>A new women's épée tournament: #295 at place 42 of 80, 20.03 points. Men's épée: the same 4 results.</td></tr>
+      </tbody>
+    </table></div>
+    <p>I read PROD through <code>fn_ranking_full</code> (épée, season 4, rolling), the function that the site reads. #295 is first in women's épée V0. Her total went from 159.02 to 179.05 with the PPS1e result. The other fencers of the two events have the same totals as before. The text of <code>url_event</code> did not change on either event.</p>
   </section>
 
   <section id="docs">

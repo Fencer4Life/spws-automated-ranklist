@@ -243,7 +243,9 @@ describe('EventManager (T9.3)', () => {
     expect(options.length).toBe(5) // current + 4 validator-permitted
   })
 
-  // 9.88 — null dt_start PLANNED edit form: PLANNED → {SCHEDULED, IN_PROGRESS, CANCELLED, CREATED}
+  // 9.88 — null dt_start PLANNED edit form: PLANNED → {IN_PROGRESS, COMPLETED, CANCELLED, CREATED}.
+  // The validator accepts PLANNED → COMPLETED since I139 (2026-11-29), and the
+  // dropdown offers it (I140, Q6 B).
   it('event with null dt_start dropdown offers only PLANNED-permitted transitions', async () => {
     const nullDate: CalendarEvent = {
       ...MOCK_EVENTS[1],
@@ -263,7 +265,7 @@ describe('EventManager (T9.3)', () => {
     expect(options).toContain('CREATED')
     expect(options).toContain('IN_PROGRESS')
     expect(options).toContain('CANCELLED')
-    expect(options).not.toContain('COMPLETED')
+    expect(options).toContain('COMPLETED')
     expect(options).not.toContain('SCORED')
     // SCHEDULED and CHANGED are retired (migration 20260828000011): documented
     // by ADR-077 as set by the EVF sync, never implemented, zero rows ever. The
@@ -271,7 +273,7 @@ describe('EventManager (T9.3)', () => {
     // would only produce "Invalid event status transition" on save.
     expect(options).not.toContain('SCHEDULED')
     expect(options).not.toContain('CHANGED')
-    expect(options.length).toBe(4) // current + 3 validator-permitted
+    expect(options.length).toBe(5) // current + 4 validator-permitted
   })
 
   // 9.89 — Future CANCELLED edit form: CANCELLED → {CREATED} only (universal reset)
