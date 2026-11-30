@@ -260,8 +260,8 @@
     "schema_fingerprint": "c7a8b77e36ff858ab004cae4207ef2ff"
   },
   "prod": {
-    "last_updated": "2026-11-30T06:27:41Z",
-    "last_sha": "0ba74b5caa22325f0ee89429625038c58ce26f65",
+    "last_updated": "2026-11-30T07:41:06Z",
+    "last_sha": "113f5e3dff0801bd536cb73eadccc34e05b7ffa7",
     "applied": [
       "20250301000001_enums_tables_indexes.sql",
       "20250301000002_rls_policies.sql",
@@ -514,8 +514,9 @@
       "20261122000008_event_revenue_report.sql",
       "20261129000001_ftl_api_ledger_and_kept_events_list.sql",
       "20261129000002_renamed_event_input_and_mirror_dry_run.sql",
-      "20261129000003_event_status_planned_to_completed.sql"
+      "20261129000003_event_status_planned_to_completed.sql",
+      "20261130000001_promote_record_status_and_writes.sql"
     ],
-    "schema_fingerprint": "16bfa56839796f18beba34cffca754e8"
+    "schema_fingerprint": "c7a8b77e36ff858ab004cae4207ef2ff"
   }
 }
