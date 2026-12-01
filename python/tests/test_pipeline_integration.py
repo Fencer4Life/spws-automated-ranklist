@@ -386,3 +386,25 @@ class TestEndToEnd:
         assert "halted=False" in out
         for surname in _DRY_RUN_SURNAMES:
             assert f"would create {surname} " in out
+
+
+def test_mixorg_05_only_spws_events_carry_a_code_that_gets_the_pools_mixed_file():
+    """MIXORG.05 (FR-181; plan ft-age-category-in-seed-files-plan-2026-12-01.html
+    rev 8, step C, signed 1 Dec 2026): the seed export decides on the event code
+    alone, because the code names the organizer (PPW and MPW mean SPWS). This
+    ties that rule to tbl_organizer: on LOCAL, each event whose code gets a
+    POOLS-MIXED file is an SPWS event, so no event of EVF, PZSz or FIE gets one.
+    Read only."""
+    from python.pipeline.ftl_seed_export import event_has_pools_mixed
+
+    rows = _psql(
+        "SELECT e.txt_code || '|' || o.txt_code FROM tbl_event e "
+        "JOIN tbl_organizer o ON o.id_organizer = e.id_organizer ORDER BY e.id_event"
+    ).splitlines()
+    events = [tuple(row.split("|", 1)) for row in rows]
+    # Not empty: LOCAL holds events of SPWS and of each other organizer.
+    assert {"SPWS", "EVF", "PZSz", "FIE"} <= {org for _, org in events}
+
+    with_mix = [(code, org) for code, org in events if event_has_pools_mixed(code)]
+    assert with_mix, "no PPW or MPW event on LOCAL"
+    assert {org for _, org in with_mix} == {"SPWS"}, [e for e in with_mix if e[1] != "SPWS"]

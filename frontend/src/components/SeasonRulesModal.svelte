@@ -101,7 +101,7 @@
   // the modal cannot drift from the ranking. The modal shell (corner flags,
   // close, Esc, focus, a sticky header on a phone) matches the drilldown's.
   import type { RankingBucket, RankingRules, Season } from '../lib/types'
-  import { getLocale, t } from '../lib/locale.svelte'
+  import { getLocale, pluralKey, t } from '../lib/locale.svelte'
   // Embedded in WordPress, a bare file name would resolve against the host
   // page; assetUrl resolves it against the published app (D1, 2026-10-01).
   import { assetUrl } from '../lib/assetBase'
@@ -139,14 +139,7 @@
   })
   let shownTypes = $derived([...new Set(pools.flatMap((pool) => pool.buckets.flatMap((b) => b.types)))])
 
-  // Polish counts take three forms: 1 najlepszy, 2–4 najlepsze (but 12–14
-  // najlepszych), 5+ najlepszych. English needs the same three keys.
-  function pluralKey(n: number): 'one' | 'few' | 'many' {
-    if (n === 1) return 'one'
-    const tens = n % 100
-    return n % 10 >= 2 && n % 10 <= 4 && (tens < 12 || tens > 14) ? 'few' : 'many'
-  }
-
+  // pluralKey (lib/locale.svelte.ts) gives the three Polish count forms.
   function bucketRule(bucket: RankingBucket): string {
     if (bucket.always) return t('sr_always')
     const n = bucket.best ?? 0

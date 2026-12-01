@@ -20,6 +20,19 @@ export function t(key: string, vars?: Record<string, string | number>): string {
 }
 
 /**
+ * Polish counts take three forms: 1 najlepszy, 2–4 najlepsze (but 12–14
+ * najlepszych), 5+ najlepszych. English needs the same three keys. One rule for
+ * the app: the season rules modal and the FTL download page use it (I187, moved
+ * here from SeasonRulesModal.svelte on 1 Dec 2026). TR.02 reads the three forms
+ * from this declaration.
+ */
+export function pluralKey(n: number): 'one' | 'few' | 'many' {
+  if (n === 1) return 'one'
+  const tens = n % 100
+  return n % 10 >= 2 && n % 10 <= 4 && (tens < 12 || tens > 14) ? 'few' : 'many'
+}
+
+/**
  * The same lookup, in a language the viewer is not currently reading.
  *
  * The FTL export archive carries its instructions in BOTH languages whatever

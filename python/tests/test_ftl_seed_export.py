@@ -26,8 +26,10 @@ from python.pipeline.ftl_seed_export import (
     FencerEntry,
     assemble_mixall_subrankings,
     build_event_mixall_files,
+    build_event_seed_files,
     build_fie_xml,
     de_title,
+    event_has_pools_mixed,
     export_filename,
     format_nom_with_marker,
     interleave_mixall,
@@ -720,3 +722,119 @@ def test_evffile_11_root_with_the_event_name_matches_the_typescript_exporter():
     assert plain == EVF_ROOT.replace(f'Championnat="{name}"', 'Championnat="SPWS"')
     escaped = build_fie_xml("x", "E", "M", "T", [], championnat='A & "B" <C>')
     assert 'Championnat="A &amp; &quot;B&quot; &lt;C&gt;" ID="x"' in escaped
+
+
+# ---------------------------------------------------------------------------
+# FR-181 — a POOLS-MIXED competition exists only at a PPW or an MPW event (plan
+# doc/plans/ft-age-category-in-seed-files-plan-2026-12-01.html rev 8, step C,
+# signed 1 Dec 2026). The twin of MIXORG.01–03 in frontend/tests/ftlSeedExport.test.ts.
+# SPWS is the only organizer that fences a pools-only round of all categories;
+# an event of EVF, PZSz or FIE gives each competition its own pools and its own
+# direct elimination. The code names the organizer. Fencers invented.
+# ---------------------------------------------------------------------------
+MIXORG_YES = ["PPW1-2026-2027", "PPW5-2026-2027", "MPW-2026-2027", "ppw1-2026-2027"]
+MIXORG_NO = [
+    "PEW5efs-2026-2027",
+    "IMEW-2026-2027",
+    "DMEW-2025-2026",
+    "PPS2e-2026-2027",
+    "MSW-2026-2027",
+    "IMSW-2025-2026",
+    "GP1-2023-2024",
+    "VFC-2023-2024",
+]
+MIXORG_REGS = [
+    {
+        "id_fencer": 1,
+        "txt_surname": "PECZEK",
+        "txt_first_name": "Sandra",
+        "enum_gender": "F",
+        "int_birth_year": 1990,
+        "arr_weapons": ["EPEE"],
+        "ts_created": "2026-09-01T00:00:00Z",
+    },
+    {
+        "id_fencer": 2,
+        "txt_surname": "KOWALSKI",
+        "txt_first_name": "Jan",
+        "enum_gender": "M",
+        "int_birth_year": 1990,
+        "arr_weapons": ["EPEE", "SABRE"],
+        "ts_created": "2026-09-02T00:00:00Z",
+    },
+    {
+        "id_fencer": 3,
+        "txt_surname": "NOWAK",
+        "txt_first_name": "Piotr",
+        "enum_gender": "M",
+        "int_birth_year": 1970,
+        "arr_weapons": ["EPEE"],
+        "ts_created": "2026-09-03T00:00:00Z",
+    },
+]
+MIXORG_ROSTERS = {
+    "EPEE": [
+        {
+            "txt_surname": "WZOR",
+            "txt_first_name": "Jan",
+            "enum_gender": "M",
+            "enum_age_category": "V3",
+            "int_order": 1,
+        }
+    ]
+}
+
+
+def _mixorg_view(code: str) -> list[tuple[str, str, str, int, str]]:
+    """Each file apart from its event code: kind, weapon, the rest of the name,
+    count and fencers. The code is only in the name, the ID and the title."""
+    files = build_event_seed_files(
+        registrations=MIXORG_REGS,
+        weapons=["EPEE", "SABRE"],
+        rankings_by_weapon={},
+        event_code=code,
+        season_end_year=2027,
+        rosters=MIXORG_ROSTERS,
+    )
+    return [
+        (f.kind, f.weapon, f.filename[len(code) :], f.count, f.xml[f.xml.index("<Tireurs") :])
+        for f in files
+    ]
+
+
+def test_mixorg_04_the_rule_says_yes_for_ppw_and_mpw_and_no_for_each_other_code():
+    for code in MIXORG_YES:
+        assert event_has_pools_mixed(code), code
+    for code in [*MIXORG_NO, ""]:
+        assert not event_has_pools_mixed(code), code
+
+
+def test_mixorg_04_another_organizer_gets_no_pools_mixed_file_and_its_other_files_stay():
+    spws = [v for v in _mixorg_view("PPW1-2026-2027") if v[0] != "MIXALL"]
+    assert spws
+    for code in MIXORG_NO:
+        view = _mixorg_view(code)
+        assert all(v[0] != "MIXALL" for v in view), code
+        assert all("_POOLS-MIXED_" not in v[2] for v in view), code
+        assert view == spws, code
+    # The path that returns {filename: xml} follows the same rule.
+    files = build_event_mixall_files(
+        registrations=MIXORG_REGS,
+        weapons=["EPEE", "SABRE"],
+        rankings_by_weapon={},
+        event_code="PEW5efs-2026-2027",
+        season_end_year=2027,
+    )
+    assert files
+    assert not any("POOLS-MIXED" in name for name in files)
+
+
+def test_mixorg_04_ppw_and_mpw_keep_one_pools_mixed_file_per_weapon_first_in_its_weapon():
+    for code in ("PPW1-2026-2027", "MPW-2026-2027"):
+        view = _mixorg_view(code)
+        for weapon in ("EPEE", "SABRE"):
+            own = [v for v in view if v[1] == weapon]
+            assert own[0][0] == "MIXALL", (code, weapon)
+            assert "_POOLS-MIXED_" in own[0][2]
+            assert sum(1 for v in own if v[0] == "MIXALL") == 1
+        assert [v for v in view if v[0] != "MIXALL"] == _mixorg_view("PEW5efs-2026-2027")

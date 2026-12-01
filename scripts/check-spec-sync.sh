@@ -148,7 +148,10 @@ if [ -f "$RTM" ]; then
   #   +FR-178 (the pick-list carries countries and EVF list fencers; release 2),
   #   +FR-179 (the country fill after each EVF read). Registered as Planned
   #   before code (plan evf-seed-files-lomianki, rev 2, signed 2026-11-30).
-  EXPECTED=178
+  # 179 since 2026-12-01: +FR-181 (a POOLS-MIXED file only at a PPW or MPW
+  #   event; plan ft-age-category-in-seed-files, rev 8, step C). FR-180 (the age
+  #   category in the seed files, step B of the same plan) lands later.
+  EXPECTED=179
   if [ "$RTM_FR_COUNT" -eq "$EXPECTED" ]; then
     echo "  PASS: $RTM_FR_COUNT FR rows in RTM (matches expected $EXPECTED)"
   else

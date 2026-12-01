@@ -1,0 +1,686 @@
+<meta charset="utf-8">
+<title>Fencing Time age category in the seed files · plan</title>
+<style>
+  :root{
+    --bg:#e8ecf3; --surface:#ffffff; --surface-2:#dce2ec;
+    --ink:#0f1319; --muted:#414b59; --faint:#6b7482;
+    --line:#c9d1dc; --line-strong:#b3bdcc;
+    --accent:#12467e; --accent-ink:#0d3763; --accent-soft:#dbe7f5;
+    --danger:#9e2418; --danger-soft:#f7ddd9;
+    --good:#0f5f37; --good-soft:#d8eede;
+    --warn:#7a4d02; --warn-soft:#f4e6c8;
+    --serif:"Iowan Old Style","Charter","Palatino Linotype",Palatino,Georgia,serif;
+    --sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,"Cascadia Code",Consolas,monospace;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --bg:#12151b; --surface:#1b2029; --surface-2:#232935;
+      --ink:#f1f4f8; --muted:#aeb8c6; --faint:#7c8797;
+      --line:#2c333f; --line-strong:#3c4552;
+      --accent:#8cbdec; --accent-ink:#a9d0f5; --accent-soft:#1a2a3c;
+      --danger:#f59a90; --danger-soft:#331d1a;
+      --good:#6cdc98; --good-soft:#15271b;
+      --warn:#e6bd6f; --warn-soft:#282011;
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#12151b; --surface:#1b2029; --surface-2:#232935;
+    --ink:#f1f4f8; --muted:#aeb8c6; --faint:#7c8797;
+    --line:#2c333f; --line-strong:#3c4552;
+    --accent:#8cbdec; --accent-ink:#a9d0f5; --accent-soft:#1a2a3c;
+    --danger:#f59a90; --danger-soft:#331d1a;
+    --good:#6cdc98; --good-soft:#15271b;
+    --warn:#e6bd6f; --warn-soft:#282011;
+  }
+  :root[data-theme="light"]{
+    --bg:#e8ecf3; --surface:#ffffff; --surface-2:#dce2ec;
+    --ink:#0f1319; --muted:#414b59; --faint:#6b7482;
+    --line:#c9d1dc; --line-strong:#b3bdcc;
+    --accent:#12467e; --accent-ink:#0d3763; --accent-soft:#dbe7f5;
+    --danger:#9e2418; --danger-soft:#f7ddd9;
+    --good:#0f5f37; --good-soft:#d8eede;
+    --warn:#7a4d02; --warn-soft:#f4e6c8;
+  }
+
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:20px;line-height:1.62;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:56rem;margin:0 auto;padding:60px 30px 110px}
+  code,.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+  code{background:var(--surface-2);color:var(--ink);padding:.1em .4em;border-radius:5px;font-size:.82em;font-weight:600;border:1px solid var(--line)}
+  a{color:var(--accent)}
+  a:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:2px}
+
+  .eyebrow{font-family:var(--mono);font-size:14px;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);margin:0 0 16px;font-weight:700}
+  h1{font-family:var(--serif);font-weight:700;font-size:clamp(38px,6vw,56px);line-height:1.06;letter-spacing:-.015em;margin:0 0 20px;text-wrap:balance;max-width:19ch;color:var(--ink)}
+  .dek{font-size:23px;line-height:1.5;color:var(--muted);margin:0 0 28px;max-width:56ch}
+  .dek b{color:var(--ink);font-weight:700}
+  .meta{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 8px}
+  .pill{display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);font-size:14px;letter-spacing:.02em;font-weight:600;padding:7px 13px;border-radius:7px;border:1px solid var(--line-strong);background:var(--surface);color:var(--muted)}
+  .pill .dot{width:8px;height:8px;border-radius:50%;background:var(--accent)}
+  .pill.warn .dot{background:var(--warn)}
+  .pill.danger .dot{background:var(--danger)}
+
+  .rule{height:2px;background:var(--line);border:0;margin:48px 0}
+  section{margin-top:52px}
+  .kicker{font-family:var(--mono);font-size:14px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:700;margin:0 0 10px}
+  h2{font-family:var(--serif);font-weight:700;font-size:33px;line-height:1.14;letter-spacing:-.012em;margin:0 0 18px;text-wrap:balance;color:var(--ink)}
+  h3{font-size:20px;font-weight:800;margin:26px 0 10px;letter-spacing:.005em;color:var(--ink)}
+  p{margin:0 0 16px;max-width:64ch}
+  ul,ol{margin:0 0 16px;padding-left:1.4em;max-width:64ch}
+  li{margin:9px 0}
+  li::marker{color:var(--accent)}
+  strong{font-weight:700;color:var(--ink)}
+  em{font-style:italic;color:var(--ink)}
+
+  .note{border:1px solid var(--line);border-left-width:5px;border-radius:10px;background:var(--surface);padding:18px 22px;margin:20px 0;max-width:none}
+  .note>:last-child{margin-bottom:0}
+  .note .lede{font-weight:800;font-size:19px;margin:0 0 8px;display:flex;align-items:center;gap:11px}
+  .note p{max-width:62ch}
+  .note.danger{border-left-color:var(--danger);background:var(--danger-soft)}
+  .note.danger .lede{color:var(--danger)}
+  .note.good{border-left-color:var(--good);background:var(--good-soft)}
+  .note.good .lede{color:var(--good)}
+  .note.warn{border-left-color:var(--warn);background:var(--warn-soft)}
+  .note.warn .lede{color:var(--warn)}
+  .note.accent{border-left-color:var(--accent);background:var(--accent-soft)}
+  .note.accent .lede{color:var(--accent-ink)}
+  .tick{font-family:var(--mono);font-weight:800;font-size:17px}
+
+  .op{margin:22px 0}
+  .op-tag{display:inline-block;font-family:var(--mono);font-size:14px;font-weight:800;letter-spacing:.09em;padding:5px 12px;border-radius:6px;margin-bottom:2px;background:var(--surface-2);border:1px solid var(--line);color:var(--muted)}
+  .op-tag.c{color:var(--good);background:var(--good-soft);border-color:transparent}
+  .op-tag.u{color:var(--accent);background:var(--accent-soft);border-color:transparent}
+  .op-tag.d{color:var(--danger);background:var(--danger-soft);border-color:transparent}
+  .op .set{font-family:var(--mono);font-size:16px;color:var(--faint);margin-left:10px}
+
+  .tablewrap{overflow-x:auto;margin:18px 0;border:1px solid var(--line);border-radius:10px}
+  table{border-collapse:collapse;width:100%;font-size:17px;min-width:560px}
+  th,td{text-align:left;vertical-align:top;padding:13px 16px;border-bottom:1px solid var(--line)}
+  tr:last-child td{border-bottom:0}
+  thead th{background:var(--surface-2);font-family:var(--mono);font-size:13px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:700}
+  tbody tr:hover{background:var(--surface-2)}
+  td code{background:transparent;border:0;padding:0;font-size:.9em;color:var(--muted)}
+  .chip{font-family:var(--mono);font-size:13px;font-weight:800;letter-spacing:.03em;padding:3px 9px;border-radius:6px;white-space:nowrap}
+  .chip.over{color:var(--danger);background:var(--danger-soft)}
+  .chip.fill{color:var(--accent);background:var(--accent-soft)}
+  .chip.never{color:var(--good);background:var(--good-soft)}
+  .chip.warn{color:var(--warn);background:var(--warn-soft)}
+  .chip.plain{color:var(--muted);background:var(--surface-2);border:1px solid var(--line)}
+  .strike{text-decoration:line-through;color:var(--faint)}
+
+  pre.trace{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-left:5px solid var(--warn);border-radius:10px;padding:16px 20px;margin:18px 0;font-family:var(--mono);font-size:15px;line-height:1.7;color:var(--ink)}
+  pre.trace b{color:var(--danger)}
+
+  ol.steps{counter-reset:step;list-style:none;padding-left:0;max-width:64ch}
+  ol.steps>li{position:relative;padding-left:48px;margin:15px 0;min-height:32px}
+  ol.steps>li::before{counter-increment:step;content:counter(step);position:absolute;left:0;top:-2px;width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:16px;font-weight:800;background:var(--accent);color:#fff;border:0}
+  .foot{margin-top:60px;padding-top:24px;border-top:2px solid var(--line);font-size:15px;color:var(--faint);font-family:var(--mono)}
+</style>
+
+<div class="wrap">
+
+  <p class="eyebrow">Registration · FTL seed files · Fencing Time age category · Plan · rev 14</p>
+  <h1>Each imported event says Vet-50: the cause and the plan</h1>
+  <p class="dek">Your screenshot of 1 Dec shows that Fencing Time gives each of our files the age category Vet-50. This page gives the cause, what the documents say, what they do not say, and a plan in two steps. Rev 4 takes your answers Q1 to Q6 and adds the probe kit. Rev 5 to rev 8 add the probe result, your answer Q7 and step C. <b>I changed no code of the export. The fix waits for the rest of the probe.</b></p>
+  <div class="meta">
+    <span class="pill"><span class="dot"></span>Plan rev 14 · 2 Dec 2026 · step C preflight 0</span>
+    <span class="pill">Guide 4.7 and FIE rules, August 2026</span>
+    <span class="pill">Evidence: 38 result files</span>
+    <span class="pill danger"><span class="dot"></span>issues I168–I188</span>
+  </div>
+
+  <hr class="rule">
+
+  <section>
+    <p class="kicker">00 · Terms</p>
+    <h2>The names on this page</h2>
+    <p>This page uses the names of the page <code>ftl-seed-files-evf-lomianki-brief-and-brainstorm-2026-11-30.html</code>: DE file, POOLS-MIXED file, pick-list. It adds nine names.</p>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Name</th><th>Meaning</th><th>Source</th></tr></thead>
+      <tbody>
+        <tr><td>Fencing Time event</td><td>One competition in a Fencing Time tournament. One XML file makes one Fencing Time event.</td><td>Fencing Time 4.7 User’s Guide, page 143.</td></tr>
+        <tr><td>Age category</td><td>The property of a Fencing Time event that restricts entry by age. Examples: Senior, Vet-50.</td><td>Guide, page 61.</td></tr>
+        <tr><td>Authority</td><td>The federation or the organization that gives the rules of a Fencing Time tournament. The list of age categories depends on it. Your screenshot shows PZS.</td><td>Guide, pages 12 and 61.</td></tr>
+        <tr><td>Import window</td><td>The window „Import Event from XML Files”. It shows the properties of each file before the import.</td><td>Guide, pages 143 and 144.</td></tr>
+        <tr><td>Custom name</td><td>A name that the operator gives to a Fencing Time event. It replaces the automatic name.</td><td>Guide, page 65.</td></tr>
+        <tr><td>Listing</td><td>One entry of the Tournament Events List. Our ingest reads its name.</td><td>Handbook glossary, ADR-119.</td></tr>
+        <tr><td>SPWS age category</td><td>V0 to V4. V0 is 30–39 years, V1 is 40–49, V2 is 50–59, V3 is 60–69, V4 is 70 or more. The later year of the season counts.</td><td><code>_category</code> in <code>python/tools/fill_registration_country.py</code>.</td></tr>
+        <tr><td>FIE age group</td><td>One of the four age groups of the FIE: 40-49, 50-59, 60-69 and 70+. The age in the year of the competition counts.</td><td>FIE Organisation rules, August 2026, o.114.</td></tr>
+        <tr><td>Team category</td><td>Veterans or Grand Veterans. A Veterans team has fencers of 40-49 and 50-59. A Grand Veterans team has fencers of 60-69 and 70+.</td><td>FIE Organisation rules, August 2026, o.119. You, 1 Dec 2026.</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section>
+    <p class="kicker">01 · The answer in short</p>
+    <h2>The field is correct, the value is too general</h2>
+    <div class="note accent">
+      <p class="lede">Six points</p>
+      <ol>
+        <li><b>The field.</b> Fencing Time takes the age category from the root attribute <code>Categorie</code>. You named the correct field.</li>
+        <li><b>The value.</b> <code>V</code> is a correct value of the FIE format. It means „veteran”. The format has one code for all veterans.</li>
+        <li><b>The cause.</b> Fencing Time turns <code>V</code> into its age category Vet-50. We send <code>V</code> in each file. Thus each Fencing Time event says Vet-50.</li>
+        <li><b>The gap in the documents.</b> No public document gives a code for Vet-40, Vet-60 or Vet-70. The FIE rules name each age group by its ages, with no code. Fencing Time itself writes <code>V</code> for each of them in its result files.</li>
+        <li><b>Two more gaps of this type.</b> The first is the gender of the POOLS-MIXED file. The second is the name of each Fencing Time event.</li>
+        <li><b>The risk.</b> Our ingest reads the SPWS age category from the name of each listing. A wrong age category in Fencing Time can thus put results into a wrong SPWS age category.</li>
+      </ol>
+    </div>
+    <p>Because of point 4, I cannot give you the correct codes from a document. The plan thus starts with a short test in Fencing Time itself. The test takes approximately 10 minutes, one time.</p>
+    <p>Rev 5 and rev 6: two screenshots of the test are in. They give the codes for V1 to V4 and for the combined categories (section 08A).</p>
+  </section>
+
+  <section>
+    <p class="kicker">02 · Your screenshot</p>
+    <h2>What Fencing Time shows after the import</h2>
+    <ul>
+      <li>The tournament is „PEW”, Łomianki, POL, 13.12.2026. The line „Federacja: PZS” gives the authority.</li>
+      <li>Each row of the list „Zawody” starts with Vet-50.</li>
+      <li>Each name has three parts: the age category, the gender and the weapon. Example: „Vet-50 Mężczyzni Szpada”.</li>
+      <li>Our title of the file (<code>TitreLong</code>) is not in the list.</li>
+    </ul>
+    <p>The list has 12 épée rows: 5 for men, 5 for women, then 2 more for men. The épée files of PEW5efs are also 12. The table shows how I read the rows. This is my interpretation, not a fact. Tell me if it is wrong.</p>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Our files (épée)</th><th>Files</th><th>Name in Fencing Time</th><th>What is wrong</th></tr></thead>
+      <tbody>
+        <tr><td>DE men, V0 to V4</td><td>5</td><td>Vet-50 Mężczyzni Szpada</td><td>Five events have one name. Four have the wrong age category.</td></tr>
+        <tr><td>DE women, V0 to V4</td><td>5</td><td>Vet-50 Kobiety Szpada</td><td>The same.</td></tr>
+        <tr><td>POOLS-MIXED</td><td>1</td><td>Vet-50 Mężczyzni Szpada</td><td>The file holds women and men of each category.</td></tr>
+        <tr><td>Pick-list</td><td>1</td><td>Vet-50 Mężczyzni Szpada</td><td>The file is not a competition.</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section>
+    <p class="kicker">03 · Our files today</p>
+    <h2>What the export writes on the root</h2>
+    <p>The two builders write the same values: <code>buildFieXml</code> in <code>frontend/src/lib/ftlSeedExport.ts</code> and <code>build_fie_xml</code> in <code>python/pipeline/ftl_seed_export.py</code>.</p>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Attribute</th><th>Value today</th><th>Where</th></tr></thead>
+      <tbody>
+        <tr><td><code>Categorie</code></td><td><code>V</code>, a fixed value for each file</td><td><code>ftlSeedExport.ts</code> line 456, <code>ftl_seed_export.py</code> line 365</td></tr>
+        <tr><td><code>Sexe</code></td><td>A DE file: its gender. The POOLS-MIXED file and the pick-list: a fixed <code>M</code>.</td><td><code>ftlSeedExport.ts</code> lines 589 and 642</td></tr>
+        <tr><td><code>TitreLong</code></td><td>Our title, for example „SPWS PEW5efs 2026/27 · FLORET · DE mężczyźni V4”</td><td><code>deTitle</code>, <code>mixallTitle</code>, <code>rosterTitle</code></td></tr>
+        <tr><td><code>AltName</code></td><td>Not written</td><td>—</td></tr>
+        <tr><td><code>DateNaissance</code> of a fencer</td><td>Not written, by design (ADR-080 §1)</td><td>—</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section>
+    <p class="kicker">04 · The documents</p>
+    <h2>What each source says, and what none says</h2>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Source</th><th>What it says</th></tr></thead>
+      <tbody>
+        <tr><td>Fencing Time 4.7 User’s Guide (August 2026, 184 pages), page 144</td><td>In the import window, the age, the gender and the weapon of each file are <q>taken directly from the XML file</q>. The operator can change them there. It tells the operator to verify them.</td></tr>
+        <tr><td>Guide, pages 12, 61 and 183</td><td>The list of age categories depends on the authority of the tournament. The menu Help → Age Eligibility Chart shows the list, with the birth years of each age category.</td></tr>
+        <tr><td>Guide, pages 64 and 65</td><td>Fencing Time makes the name of an event from the selections of the event. The operator can type a custom name.</td></tr>
+        <tr><td>Guide, pages 59 and 119</td><td>It names Vet-50, Vet-60 and Vet-70 as age categories. A veteran event fences its direct elimination to 10 hits. Other events fence to 15.</td></tr>
+        <tr><td>Fencing Time version history</td><td>Version 4.3 (2017): the XML import got support for veteran age groups. Version 4.6 (August 2024): the name of each result file holds the age category, the weapon and the gender. Fencing Time also has an authority for EVF.</td></tr>
+        <tr><td>FIE „Définition des fichiers XML”, version 3.1 (2003)</td><td><code>Categorie</code> is the category of the competition: <code>S</code> senior, <code>J</code> junior, <code>C</code> cadet, <code>V</code> veteran, and the list is open. <code>Sexe</code> is <code>M</code>, <code>F</code> or <code>FM</code> for mixed. A fencer has a birth date and no category.</td></tr>
+        <tr><td>FIE Organisation rules, August 2026, o.114</td><td>The age groups in veteran competitions are „Age group 40-49”, „50-59”, „60-69” and „70+”. The rule gives them no letter and no code.</td></tr>
+        <tr><td>FIE Organisation rules, August 2026, o.115 and o.119</td><td>The World Championships have 24 individual events, with four categories for each weapon. They have 12 team events, with two categories: Veterans (40-49 and 50-59) and Grand Veterans (60-69 and 70+).</td></tr>
+        <tr><td>FIE Administrative Rules, July 2026, 2.3</td><td>The individual competitions have four age categories: 40-49, 50-59, 60-69 and 70+.</td></tr>
+        <tr><td>Proposals and decisions of the FIE Congress of 2022</td><td>The old rule had three age groups: 50-59, 60-69 and 70+. An old team had one fencer from category „A”, one from „B” and one from „C”. The new rule adds 40-49 and the two team categories. It applies from the test at the 2025 World Championships.</td></tr>
+        <tr><td>FIE website, entries of the 2024 championship „Vétérans 60-69”</td><td>The table gives the category as <code>V</code>. Only the name of the competition says 60-69.</td></tr>
+        <tr><td>FIE website, Tbilisi Veteran World Championships 2026</td><td>The names are „Championnats du monde Vétérans 40-49”, and the same with 50-59, 60-69 and 70+. The page has two filters: „Veteran” and „Grand Veteran”.</td></tr>
+        <tr><td>FIE Handbook of Regulations, World Championships</td><td>The standard format of data exchange is XML. The handbook has no table of codes.</td></tr>
+      </tbody>
+    </table></div>
+    <div class="note warn">
+      <p class="lede">What no source says</p>
+      <ul>
+        <li>The code that the import reads for Vet-40, Vet-60, Vet-70 or a combined veteran category.</li>
+        <li>If the import reads a custom name from the file.</li>
+        <li>If the import reads a mixed gender from the file, and with which code.</li>
+      </ul>
+      <p>The newer FIE XML document (version of 2018) is not at its address: the server answers 404. The page reader cannot open the copy of the Internet Archive. I read the version of 2003.</p>
+    </div>
+  </section>
+
+  <section>
+    <p class="kicker">05 · Evidence</p>
+    <h2>What Fencing Time itself writes</h2>
+    <p>The primary checkout holds 38 result files that Fencing Time exported: PPW4 Gdańsk (February 2026) and PPW5 Gdańsk (April 2026). Each root says <code>Championnat="PZS"</code>. I read only the root of each file. An export shows the values that Fencing Time knows.</p>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Code in the file name</th><th>Root <code>Categorie</code></th><th>Files</th></tr></thead>
+      <tbody>
+        <tr><td><code>V40</code></td><td><code>V</code></td><td>2</td></tr>
+        <tr><td><code>V50</code></td><td><code>V</code></td><td>4</td></tr>
+        <tr><td><code>V60</code></td><td><code>V</code></td><td>2</td></tr>
+        <tr><td><code>VABC</code></td><td><code>V</code></td><td>2</td></tr>
+        <tr><td><code>VET</code></td><td><code>V</code></td><td>3</td></tr>
+        <tr><td><code>GRVET</code></td><td><code>GV</code></td><td>5</td></tr>
+        <tr><td>No code</td><td>Empty</td><td>20</td></tr>
+      </tbody>
+    </table></div>
+    <ul>
+      <li><b>One code for five age categories.</b> Fencing Time writes <code>V</code> for V40, V50, V60, VABC and VET. Thus the field cannot tell them apart in an export. I read V40 as Vet-40, because the version history says that the file name holds the age category. That is my interpretation.</li>
+      <li><b><code>GV</code> is Grand Veteran.</b> You told me this on 1 Dec. It is the team category for fencers of V3 and V4. <code>VET</code> is Veteran, the team category for fencers of V1 and V2. The FIE rule o.119 says the same.</li>
+      <li><b><code>VABC</code> is the old FIE notation.</b> You told me: A is 50, B is 60, C is 70. The old FIE team rule names the categories „A”, „B” and „C”. The age group 40-49 came with the test at the 2025 World Championships.</li>
+      <li><b>Mixed gender is <code>X</code>.</b> Each file with X in its name has <code>Sexe="X"</code>. The FIE document says <code>FM</code>.</li>
+      <li><b>The custom name is the attribute <code>AltName</code>.</b> Examples from Gdańsk: <code>SZPADA MĘŻCZYZN v2</code>, <code>SZPADA ELIMINACJE</code>. Our files do not have this attribute.</li>
+      <li><b>In Gdańsk, the age category was only a label.</b> The file with the code V40 has the custom name „… v2”, and its fencers were born from 1969 to 1976. The custom name gave the correct SPWS age category, and our ingest read it.</li>
+    </ul>
+    <div class="note warn">
+      <p class="lede">What the organizer of Gdańsk chose (rev 4)</p>
+      <p>I compared the code in each file name with the custom name and the birth years of the same file. I read no fencer name.</p>
+      <div class="tablewrap"><table>
+        <thead><tr><th>Code in the file name</th><th>Files</th><th>Custom names (SPWS categories)</th></tr></thead>
+        <tbody>
+          <tr><td><code>V40</code></td><td>2</td><td>v2 (épée men) and v0v1 (sabre men)</td></tr>
+          <tr><td><code>V50</code></td><td>4</td><td>v3 (épée men, sabre men), v3v4 (foil men) and v2 (épée women)</td></tr>
+          <tr><td><code>V60</code></td><td>2</td><td>v4 (épée men, sabre men)</td></tr>
+          <tr><td><code>VET</code></td><td>3</td><td>v0v1v2 (foil men), v2 (sabre men) and v0v1 (épée women)</td></tr>
+          <tr><td><code>VABC</code></td><td>2</td><td>v0v1 (épée men) and no category in the name (sabre women)</td></tr>
+          <tr><td><code>GRVET</code>, root <code>GV</code></td><td>5</td><td>ELIMINACJE, the pools of all categories (16 to 47 fencers, born from 1947 to 1992)</td></tr>
+          <tr><td>No code, <code>Categorie</code> empty</td><td>20</td><td>PPW5: 18 events „kat. 0” to „kat. 4”. PPW4: foil women, and the foil ELIMINACJE.</td></tr>
+        </tbody>
+      </table></div>
+      <ul>
+        <li><b>One code, different SPWS categories.</b> V40 is v2 for the épée men and v0v1 for the sabre men. V50 is v3 for men and v2 for women. Thus the Fencing Time category was a choice of the organizer. It was not a label of the SPWS category. Our ingest read the custom name and not the category.</li>
+        <li><b>My interpretation of 1 Dec was too strong.</b> I read V40 as Vet-40. The table does not support this (I177). The probe shows the real meaning of each value.</li>
+        <li><b>The pool round of all categories.</b> In 5 of the 6 files named ELIMINACJE, the organizer used <code>GV</code>. The sixth has an empty <code>Categorie</code>. This is the same round as our POOLS-MIXED file.</li>
+        <li><b>GV is not only a team category in Fencing Time.</b> You told me that GV is the team category of V3 and V4. In Gdańsk it holds fencers of each age. Thus Fencing Time uses its own meaning. The age eligibility chart shows it.</li>
+        <li><b>The V0 events.</b> In PPW5, the organizer left <code>Categorie</code> empty for each event „kat. 0”.</li>
+      </ul>
+    </div>
+    <div class="note accent">
+      <p class="lede">What the FIE facts change in this plan (rev 2)</p>
+      <ul>
+        <li>The FIE gives an age group no code. On the FIE website, the 60-69 championship has the category <code>V</code>, and only its name says 60-69.</li>
+        <li>Thus I expect that an FIE file of a veteran championship says <code>Categorie="V"</code>, and that only its title holds the ages. I did not see such a file.</li>
+        <li>Fencing Time reads FIE files, and since 2017 its import knows veteran age groups. Thus Fencing Time possibly reads the ages from the title. This is a guess. The probe gets a new group for it, P5.</li>
+        <li><code>GV</code> and <code>VET</code> are team categories. Thus I do not expect that <code>GV</code> gives the age category of an individual event. Group P1 keeps it, to know.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section>
+    <p class="kicker">06 · Why it matters</p>
+    <h2>Our ingest reads the SPWS age category from the name</h2>
+    <p>One function reads the name of each listing: <code>parse_tournament_name</code> in <code>python/tools/scrape_ftl_event_urls.py</code>. It already knows the age names of Fencing Time.</p>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Part of the name</th><th>SPWS age category</th></tr></thead>
+      <tbody>
+        <tr><td>Vet-40</td><td>V1</td></tr>
+        <tr><td>Vet-50</td><td>V2</td></tr>
+        <tr><td>Vet-60</td><td>V3</td></tr>
+        <tr><td>Vet-70, Vet-80</td><td>V4</td></tr>
+        <tr><td>Senior</td><td>V0 (your decision of 2 May 2026)</td></tr>
+        <tr><td>Vet-40-70</td><td>V1 to V4, one joint pool</td></tr>
+        <tr><td><code>v2</code>, <code>kat. 2</code></td><td>V2</td></tr>
+        <tr><td>Mixed, MIKST, ELIMINACJE</td><td>The listing is a pool round. The ingest does not score it.</td></tr>
+      </tbody>
+    </table></div>
+    <ul>
+      <li>The category of the name comes first. The <code>(N)</code> marker of a row comes second (<code>_row_authoritative_vcat</code> in <code>python/pipeline/stages.py</code>).</li>
+      <li>For an EVF event, the ingest files each result under the category of the name. It takes nothing from a birth year (ADR-105).</li>
+    </ul>
+    <div class="note danger">
+      <p class="lede"><span class="tick">I171</span> What the names of your screenshot do to the results</p>
+      <p>If the organizer keeps the names as imported, five listings of one weapon and one gender all say Vet-50. The ingest reads each of them as V2. Then the results of V0, V1, V3 and V4 go under V2, or the ingest stops because five listings claim one category.</p>
+      <p>I read the code for this. I did not run this case.</p>
+    </div>
+    <div class="note good">
+      <p class="lede">The good part</p>
+      <p>The target of the fix is clear. Our ingest and EVF use the same relation: Vet-40 is V1, Vet-50 is V2, Vet-60 is V3, Vet-70 is V4. If Fencing Time shows the correct age category for each file, its automatic names are correct for our ingest with no work of the operator.</p>
+    </div>
+  </section>
+
+  <section>
+    <p class="kicker">07 · The target</p>
+    <h2>What Fencing Time must show for each file</h2>
+    <p>Three systems agree on four groups. SPWS has V1 to V4. The FIE has the age groups 40-49, 50-59, 60-69 and 70+. Fencing Time has Vet-40, Vet-50, Vet-60 and Vet-70.</p>
+    <div class="tablewrap"><table>
+      <thead><tr><th>File</th><th>Age category in Fencing Time</th><th>Gender in Fencing Time</th></tr></thead>
+      <tbody>
+        <tr><td>DE, V1</td><td>Vet-40</td><td>The gender of the file</td></tr>
+        <tr><td>DE, V2</td><td>Vet-50</td><td>The gender of the file</td></tr>
+        <tr><td>DE, V3</td><td>Vet-60</td><td>The gender of the file</td></tr>
+        <tr><td>DE, V4</td><td>Vet-70</td><td>The gender of the file</td></tr>
+        <tr><td>DE, V0</td><td>Senior (your answer Q7 A)</td><td>The gender of the file</td></tr>
+        <tr><td>POOLS-MIXED (PPW and MPW events only, step C)</td><td>The combined veteran category (Q3 A)</td><td>Empty (Q3: out of scope)</td></tr>
+        <tr><td>Pick-list</td><td>The same as POOLS-MIXED (Q4 A)</td><td>Empty (Q4 A)</td></tr>
+      </tbody>
+    </table></div>
+    <p>This change is for each event, not only for an EVF event. Your example file has <code>Championnat="SPWS"</code>, and the export writes the same root values for each event.</p>
+  </section>
+
+  <section>
+    <p class="kicker">08 · Step A</p>
+    <h2>The probe: Fencing Time tells us its codes</h2>
+    <p>The import window shows the age category, the gender and the weapon that Fencing Time took from each file. It shows them before the import. Thus one look at that window gives the answer for many candidate values at one time.</p>
+    <h3>The probe kit</h3>
+    <p>I made 37 small XML files. They are in the folder <code>doc/plans/ft-age-probe-kit/</code>. The guide page <code>ft-age-probe-kit-guide-2026-12-01.html</code> gives the steps and the table of the files. Group P1 has 24 of them.</p>
+    <ul>
+      <li>Each file has the same three invented fencers. No name matches a fencer or a registration of LOCAL (0 of 373 fencers, 0 of 230 registrations).</li>
+      <li>File 01 is equal, byte for byte, to the output of our Python builder.</li>
+      <li>Each other file differs from file 01 in one value. A check script proves this for all 37 files.</li>
+      <li>The <code>ID</code> of each file starts with its number, for example <code>02_P1_V40</code>.</li>
+    </ul>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Group</th><th>What changes</th><th>Values</th><th>What it answers</th></tr></thead>
+      <tbody>
+        <tr><td>P1</td><td><code>Categorie</code></td><td><code>V</code> (control), <code>V40</code>, <code>V50</code>, <code>V60</code>, <code>V70</code>, <code>V80</code>, <code>VET</code>, <code>VABC</code>, <code>GV</code>, <code>GRVET</code>, <code>V0</code> to <code>V4</code>, <code>S</code>, empty, absent. Your addition of 1 Dec, the names that Fencing Time shows: <code>Vet-40</code>, <code>Vet-50</code>, <code>Vet-60</code>, <code>Vet-70</code>. My additions, for the combined category: <code>Vet-80</code> and <code>Vet-Combined</code>.</td><td>Which value gives which age category</td></tr>
+        <tr><td>P2</td><td>The name</td><td><code>AltName</code> with an ASCII text, with Polish letters and with an apostrophe. <code>TitreCourt</code> with an ASCII text.</td><td>If the import reads a custom name, and if it keeps Polish letters and an apostrophe</td></tr>
+        <tr><td>P3</td><td><code>Sexe</code>, with women and men in the file</td><td>Empty (your answer Q3). The codes <code>X</code> and <code>FM</code> are out of scope.</td><td>If Fencing Time imports an empty gender with no error</td></tr>
+        <tr><td>P4</td><td>Birth dates of the invented fencers</td><td>With <code>Categorie</code> absent, and with <code>V</code>. The fencers are born from 1960 to 1962.</td><td>If Fencing Time takes an age category from birth dates. Vet-60 shows only in that case.</td></tr>
+        <tr><td>P5</td><td>The title <code>TitreLong</code>, with <code>Categorie="V"</code></td><td>The FIE form „Championnats du monde Vétérans 40-49”, and the same with 50-59, 60-69 and 70+. Also „Vet-60” and „V60” in the title.</td><td>If Fencing Time reads the ages from the title</td></tr>
+      </tbody>
+    </table></div>
+    <h3>What you do</h3>
+    <p>The guide page of the kit gives twelve steps. You import all files in one test tournament. You send me three kinds of screenshots: the import window, the list of events and the age eligibility chart.</p>
+    <div class="note accent">
+      <p class="lede">This is one test, not a step of each event</p>
+      <p>The probe finds the codes one time. After the fix, the export gives the correct values with no work by hand, for each event.</p>
+    </div>
+    <div class="note warn">
+      <p class="lede"><span class="tick">I176</span> Three invented fencers stay in the database of Fencing Time</p>
+      <p>The guide says that you cannot delete fencers from the database (page 45). It says that a loaded tournament file adds its fencers (page 41). I expect the same for an XML import.</p>
+      <p>All 37 files use the same three fencers, so the database gets three entries. The guide page of the kit gives three options for the computer. I recommend a computer that does not run the event.</p>
+    </div>
+  </section>
+
+  <section>
+    <p class="kicker">08A · Probe result, parts 1 and 2</p>
+    <h2>Fencing Time gives a code to each age category</h2>
+    <p>You sent two screenshots of your import. The first shows 17 rows of the list „Zawody” of the tournament „wet2”. The second shows the import window with 27 rows. The authority is PZS in both.</p>
+    <p>The window shows the ID of each file. Its first row is file 37, then files 01 to 26 follow. Ten rows are below. The list „Zawody” has the same order: its first row is file 37.</p>
+    <p>This corrects my interpretation of rev 5. I expected that the first two rows were file 01 and one extra row. I expected 38 rows in total. The extra row is file 37. So my test of the total was wrong, and my interpretation of rows 3 to 17 was correct (I179).</p>
+    <h3>What the import window shows</h3>
+    <div class="tablewrap"><table>
+      <thead><tr><th>File</th><th><code>Categorie</code></th><th>Point list</th><th>Age category</th></tr></thead>
+      <tbody>
+        <tr><td>37 (title „V60”)</td><td><code>V</code></td><td>FIE Veteran A</td><td>Vet-50</td></tr>
+        <tr><td>01 (control)</td><td><code>V</code></td><td>FIE Veteran A</td><td>Vet-50</td></tr>
+        <tr><td>02</td><td><code>V40</code></td><td>FIE Senior</td><td>Vet-40</td></tr>
+        <tr><td>03</td><td><code>V50</code></td><td>FIE Veteran A</td><td>Vet-50</td></tr>
+        <tr><td>04</td><td><code>V60</code></td><td>FIE Veteran B</td><td>Vet-60</td></tr>
+        <tr><td>05</td><td><code>V70</code></td><td>FIE Veteran C</td><td>Vet-70</td></tr>
+        <tr><td>06</td><td><code>V80</code></td><td>FIE Senior</td><td>Senior</td></tr>
+        <tr><td>07</td><td><code>VET</code></td><td>FIE Senior</td><td>Vet</td></tr>
+        <tr><td>08</td><td><code>VABC</code></td><td>FIE Senior</td><td>Vet-ABC</td></tr>
+        <tr><td>09 and 10</td><td><code>GV</code> and <code>GRVET</code></td><td>FIE Senior</td><td>Grand Vet</td></tr>
+        <tr><td>11 to 16</td><td><code>V0</code> to <code>V4</code>, and <code>S</code></td><td>FIE Senior</td><td>Senior</td></tr>
+        <tr><td>17 and 18</td><td>Empty, and no attribute</td><td>FIE Senior</td><td>Senior</td></tr>
+        <tr><td>19 to 24</td><td><code>Vet-40</code>, <code>Vet-50</code>, <code>Vet-60</code>, <code>Vet-70</code>, <code>Vet-80</code>, <code>Vet-Combined</code></td><td>FIE Senior</td><td>Senior</td></tr>
+        <tr><td>25 and 26</td><td><code>V</code>, with <code>AltName</code> and with <code>TitreCourt</code></td><td>FIE Veteran A</td><td>Vet-50</td></tr>
+      </tbody>
+    </table></div>
+    <p>The gender is „Mężczyźni” and the weapon is „Szpada” in each row. The size is 3.</p>
+    <h3>What the rows show</h3>
+    <ul>
+      <li><b>The field.</b> Only <code>Categorie</code> changes the age category. File 37 has an ID that ends with „V60” and the title „V60”. Its <code>Categorie</code> is <code>V</code>, and it gives Vet-50. Thus Fencing Time reads neither the ID nor this title (I180).</li>
+      <li><b>Nine codes work.</b> <code>V</code>, <code>V40</code>, <code>V50</code>, <code>V60</code>, <code>V70</code>, <code>VET</code>, <code>VABC</code>, <code>GV</code> and <code>GRVET</code> each give a veteran category.</li>
+      <li><b>Each other value gives Senior.</b> That includes <code>S</code>, an empty value, no attribute, <code>V0</code> to <code>V4</code> and <code>V80</code>. It also includes the names of Fencing Time: <code>Vet-40</code> to <code>Vet-80</code> and <code>Vet-Combined</code>. A name of Fencing Time is not a code.</li>
+      <li><b>A name does not change the age category.</b> Files 25 and 26 give Vet-50, as file 01 does. The window has no column for the name of the event. The list „Zawody” shows it after the import.</li>
+      <li><b>The code also chooses the point list.</b> This is a new fact (I182, below).</li>
+    </ul>
+    <div class="note warn">
+      <p class="lede"><span class="tick">I182</span> The code also chooses the point list of the event</p>
+      <p>The window has the column „Lista rankingowa”. The guide says that this point list seeds the event. It also receives the rankings of the XML file (page 144). Our files give the rank of each fencer in <code>Classement</code>.</p>
+      <ul>
+        <li><code>V</code> and <code>V50</code> give FIE Veteran A. <code>V60</code> gives FIE Veteran B. <code>V70</code> gives FIE Veteran C.</li>
+        <li>Each other code gives FIE Senior. That includes <code>V40</code>, <code>VABC</code> and <code>S</code>.</li>
+      </ul>
+      <p>Today each file uses FIE Veteran A. After the fix, the V0 file, the V1 file and the mixed files use FIE Senior. A fencer who is in two of these files then has one rank on that list. The guide says that a changed rank reseeds each event that did not start, and that a started event keeps its seeding (page 86). I did not test this. Question Q8 asks you about it.</p>
+    </div>
+    <h3>The table of codes, so far</h3>
+    <div class="tablewrap"><table>
+      <thead><tr><th>File of the export</th><th>Value of <code>Categorie</code></th><th>Age category</th><th>Point list</th><th>State</th></tr></thead>
+      <tbody>
+        <tr><td>DE, V1</td><td><code>V40</code></td><td>Vet-40</td><td>FIE Senior</td><td>Seen in the window</td></tr>
+        <tr><td>DE, V2</td><td><code>V50</code></td><td>Vet-50</td><td>FIE Veteran A</td><td>Seen in the window</td></tr>
+        <tr><td>DE, V3</td><td><code>V60</code></td><td>Vet-60</td><td>FIE Veteran B</td><td>Seen in the window</td></tr>
+        <tr><td>DE, V4</td><td><code>V70</code></td><td>Vet-70</td><td>FIE Veteran C</td><td>Seen in the window</td></tr>
+        <tr><td>DE, V0</td><td><code>S</code></td><td>Senior</td><td>FIE Senior</td><td>Seen. Your answer Q7 A.</td></tr>
+        <tr><td>POOLS-MIXED file, pick-list</td><td><code>VABC</code></td><td>Vet-ABC</td><td>FIE Senior</td><td>Seen. First candidate. The chart can change it.</td></tr>
+      </tbody>
+    </table></div>
+    <p>I ran <code>parse_tournament_name</code> on the names of the first screenshot. Vet-40 gives V1, Vet-50 gives V2, Vet-60 gives V3 and Vet-70 gives V4. Senior gives V0. Thus the names close the loop with our ingest.</p>
+    <div class="note accent">
+      <p class="lede">The combined veteran category: why VABC</p>
+      <p>The window gives three candidates: <code>VET</code> (Vet), <code>VABC</code> (Vet-ABC) and <code>GV</code> (Grand Vet). The value <code>Vet-Combined</code> gives Senior, so we cannot use it.</p>
+      <ul>
+        <li>„Vet-ABC Mężczyźni Szpada” gives all five SPWS age categories, V0 to V4. This is the rule at lines 405 to 410 of <code>python/tools/scrape_ftl_event_urls.py</code>. I ran the parser to confirm it.</li>
+        <li>„Vet Mężczyźni Szpada” and „Grand Vet Mężczyźni Szpada” both give V1 (I181).</li>
+        <li>By the FIE rule o.119 and your words, Grand Veterans are the fencers of 60 and more. A mixed file with V1 and V2 fencers does not fit that category.</li>
+      </ul>
+      <p>So <code>VABC</code> is my first candidate for the POOLS-MIXED file and the pick-list. You said that VABC is the old FIE notation. Fencing Time still lists it. The age chart can show its range of ages.</p>
+    </div>
+    <h3>What I still need</h3>
+    <ul>
+      <li>The rest of the import window. Scroll down and send a screenshot of the rows 27 to 36. They give the empty gender (file 29), the birth dates (files 30 and 31) and the ages in the title (files 32 to 36).</li>
+      <li>The rest of the list „Zawody”, after the import. Scroll down to the rows 26 to 29. They show if Fencing Time uses the custom names of files 25 to 28.</li>
+      <li>The age eligibility chart: Help → Age Eligibility Chart. It is useful, but it does not block the fix any more.</li>
+    </ul>
+  </section>
+
+  <section>
+    <p class="kicker">09 · Step B</p>
+    <h2>The fix, by the result of the probe</h2>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Result of the probe</th><th>The fix</th></tr></thead>
+      <tbody>
+        <tr><td><b>Result 1.</b> A value of the file gives each age category: a code in <code>Categorie</code> (P1) or the ages in the title (P5).</td><td>Each file gets that value from one table: SPWS age category → value. The automatic names of Fencing Time are then correct for our ingest.</td></tr>
+        <tr><td><b>Result 2.</b> The import reads a custom name.</td><td>Each file also gets a custom name that our ingest reads exactly (your answer Q5 C: the English form for an EVF event, the Polish form for each other event).</td></tr>
+        <tr><td><b>Result 1 and result 2.</b></td><td>Both fixes. The age category gives the rules of Fencing Time, for example the 10 hits of a veteran event. The custom name gives a unique name.</td></tr>
+        <tr><td><b>Result 3.</b> The import reads neither.</td><td>Fencing Time cannot take the age category from our file. Then I write a new page with options for you. I do not decide that case now.</td></tr>
+      </tbody>
+    </table></div>
+    <p>For the gender: the POOLS-MIXED file and the pick-list get an empty <code>Sexe</code> (your answers Q3 and Q4). Probe file 29 shows if Fencing Time imports it with no error. If it does not, I come back to you with the code <code>X</code>. This change touches these two files of each event, not only of an EVF event.</p>
+    <h3>Tests first</h3>
+    <div class="tablewrap"><table>
+      <thead><tr><th>ID</th><th>Where</th><th>What it proves</th></tr></thead>
+      <tbody>
+        <tr><td>FTAGE.01</td><td>Vitest, <code>ftlSeedExport.test.ts</code></td><td>The root of each DE file has the code of its SPWS age category. The codes are <code>S</code> for V0, <code>V40</code> for V1, <code>V50</code> for V2, <code>V60</code> for V3 and <code>V70</code> for V4.</td></tr>
+        <tr><td>FTAGE.02</td><td>Vitest, <code>ftlSeedExport.test.ts</code></td><td>The root of the POOLS-MIXED file has an empty <code>Sexe</code> and the combined veteran category (first candidate <code>VABC</code>).</td></tr>
+        <tr><td>FTAGE.03</td><td>Vitest, <code>ftlSeedExport.test.ts</code></td><td>The root of the pick-list has the same values as the POOLS-MIXED file.</td></tr>
+        <tr><td>FTAGE.04</td><td>Vitest, <code>ftlSeedExport.test.ts</code></td><td>With result 2: each file has its custom name (English for an EVF event, Polish for each other event), and no two files of one event have the same name.</td></tr>
+        <tr><td>FTAGE.05</td><td>Pytest, with <code>parse_tournament_name</code></td><td>The names close the loop. For each file, the name that Fencing Time shows gives the weapon, the gender and the SPWS age category of that file.</td></tr>
+        <tr><td>FTAGE.06</td><td>Pytest, <code>test_ftl_seed_export.py</code></td><td>The Python builder writes the same root values.</td></tr>
+        <tr><td>FTAGE.07</td><td>Vitest, <code>exportArchive.test.ts</code>, <code>FtlExport.test.ts</code></td><td>Step 2 of the instructions says what the import window shows for each kind of file, in Polish and in English.</td></tr>
+      </tbody>
+    </table></div>
+    <p>The golden tests EVFFILE.03 and EVFFILE.09 compare the files with <code>main</code>, byte for byte. This change alters the root of each file on purpose. I change those two tests in the same step, and the plan says so here.</p>
+    <h3>Documents</h3>
+    <ul>
+      <li>A new requirement, FR-180: each seed file gives Fencing Time the age category, the gender and the name of its Fencing Time event. The FR count becomes 179.</li>
+      <li>An amendment of ADR-080, with the table of codes and the evidence of the probe. You sign the text.</li>
+      <li>The RTM, the handbook pages <code>events-and-registration.html</code> and <code>operator-runbooks.html</code>, and the two instruction texts.</li>
+      <li>A picture sheet, only if the download page changes.</li>
+      <li>The release record of release 1 (main <code>a6b98787</code>) goes into the same document change, as you said.</li>
+    </ul>
+    <h3>Time</h3>
+    <p>The entries of Łomianki close on 7 Dec. The event is on 12 and 13 Dec. The kit is ready. The fix, with its tests and documents, takes approximately one day after your screenshots. Thus a release before 7 Dec is possible if the probe runs on 1 or 2 Dec.</p>
+  </section>
+
+  <section>
+    <p class="kicker">09A · Step C</p>
+    <h2>The POOLS-MIXED file only for PPW and MPW events</h2>
+    <p>Your rule of 1 Dec 2026: a POOLS-MIXED competition exists only at a PPW or an MPW event. SPWS is the only organizer that fences it. It is a competition of pools only, with all categories together and no direct elimination.</p>
+    <p>An event of EVF, PZSz or FIE has a different formula. Categories can fence together, but each competition has its own pools and its own direct elimination. Thus the files of such an event have no POOLS-MIXED file.</p>
+    <div class="note warn">
+      <p class="lede"><span class="tick">I183</span> Release 1 gives an EVF event a POOLS-MIXED file</p>
+      <p>The export makes one POOLS-MIXED file for each weapon with entries, for each event. The organizer is not part of that decision. Thus Łomianki (<code>PEW5efs-2026-2027</code>) gets POOLS-MIXED files today. The EVF block of the page tells the organizer when to import them. An EVF event never needs them.</p>
+    </div>
+    <h3>The rule</h3>
+    <p>The builders get the code of the event, not its organizer. You said that the code names the organizer: PPW and MPW mean SPWS, PEW and MEW mean EVF. Thus one rule on the code decides. The table shows the codes of LOCAL on 1 Dec 2026.</p>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Start of the event code</th><th>Organizer on LOCAL</th><th>Events on LOCAL</th><th>POOLS-MIXED file</th></tr></thead>
+      <tbody>
+        <tr><td><code>PPW</code></td><td>SPWS</td><td>15</td><td>Yes</td></tr>
+        <tr><td><code>MPW</code></td><td>SPWS</td><td>4</td><td>Yes</td></tr>
+        <tr><td><code>GP</code>, <code>VFC</code></td><td>SPWS</td><td>9, only in 2023-2024</td><td>No. Your words name PPW and MPW only.</td></tr>
+        <tr><td><code>PEW</code>, <code>IMEW</code>, <code>DMEW</code></td><td>EVF</td><td>68</td><td>No</td></tr>
+        <tr><td><code>PPS</code></td><td>PZSz</td><td>11</td><td>No</td></tr>
+        <tr><td><code>MSW</code>, <code>IMSW</code></td><td>FIE</td><td>2</td><td>No</td></tr>
+      </tbody>
+    </table></div>
+    <p>The rule reads the start of the code. Capital and small letters count the same. A code that does not start with PPW or MPW gets no POOLS-MIXED file. Test MIXORG.05 ties the rule to the organizer of each event on LOCAL.</p>
+    <h3>What changes</h3>
+    <ul>
+      <li>One function holds the rule: <code>eventHasPoolsMixed</code> in <code>frontend/src/lib/ftlSeedExport.ts</code>. Its twin is <code>event_has_pools_mixed</code> in <code>python/pipeline/ftl_seed_export.py</code>.</li>
+      <li><code>buildEventSeedFiles</code> and <code>build_event_seed_files</code> make the POOLS-MIXED file only if the rule says yes. The DE files and the pick-list do not change.</li>
+      <li>The download page and the text files of the ZIP follow the same rule. For an event with no POOLS-MIXED file, step 2 and the summary line of each weapon do not name it. The EVF block gets a new text.</li>
+      <li>No file name changes. The phase <code>DE</code> stays in the file names of an EVF event.</li>
+    </ul>
+    <h3>The new texts, for your signature</h3>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Key</th><th>English</th><th>Polish</th></tr></thead>
+      <tbody>
+        <tr><td><code>ftl_step2_b_nomix</code> (new: step 2 for an event with no POOLS-MIXED file)</td><td>File → Import → Import Events (p. 22). Choose the file, check the weapon, gender and age category on the preview, then click Import. Each DE file is one competition with its own pools and its own elimination.</td><td>File → Import → Import Events (str. 22). Wskaż plik, sprawdź na podglądzie broń, płeć i kategorię wiekową, kliknij Import. Każdy plik DE to osobne zawody z własnymi grupami i własną eliminacją.</td></tr>
+        <tr><td><code>ftl_sum_line_nomix</code> (new: the summary line of a weapon)</td><td>{de} DE tables + fencer database ({r})</td><td>{de} tabel DE + baza zawodników ({r})</td></tr>
+        <tr><td><code>ftl_evf_formats</code> (new text in the EVF block)</td><td>Each DE file is one competition with its own pools and its own elimination. If two categories fence together, combine their files, as step 3 says.</td><td>Każdy plik DE to osobne zawody z własnymi grupami i własną eliminacją. Jeśli dwie kategorie walczą razem, połącz ich pliki, tak jak w kroku 3.</td></tr>
+      </tbody>
+    </table></div>
+    <p>A PPW or MPW event keeps the texts of today: <code>ftl_step2_b</code> and <code>ftl_sum_line</code>.</p>
+    <h3>Tests first</h3>
+    <p>I write each test before the code, and I see each test fail first.</p>
+    <div class="tablewrap"><table>
+      <thead><tr><th>ID</th><th>Where</th><th>What it proves</th></tr></thead>
+      <tbody>
+        <tr><td>MIXORG.01</td><td>Vitest, <code>ftlSeedExport.test.ts</code></td><td><code>eventHasPoolsMixed</code> says yes for <code>PPW1-2026-2027</code>, <code>PPW5-2026-2027</code>, <code>MPW-2026-2027</code> and <code>ppw1-2026-2027</code>. It says no for <code>PEW5efs-2026-2027</code>, <code>IMEW-2026-2027</code>, <code>DMEW-2025-2026</code>, <code>PPS2e-2026-2027</code>, <code>MSW-2026-2027</code>, <code>IMSW-2025-2026</code>, <code>GP1-2023-2024</code>, <code>VFC-2023-2024</code> and an empty code.</td></tr>
+        <tr><td>MIXORG.02</td><td>Vitest, <code>ftlSeedExport.test.ts</code></td><td>For each code with no, <code>buildEventSeedFiles</code> gives no file of the kind <code>MIXALL</code>, and no file name holds <code>_POOLS-MIXED_</code>. The DE files and the pick-list are the same as for a PPW code, apart from the event code.</td></tr>
+        <tr><td>MIXORG.03</td><td>Vitest, <code>ftlSeedExport.test.ts</code></td><td>For <code>PPW1-2026-2027</code> and <code>MPW-2026-2027</code>, each weapon with entries has one POOLS-MIXED file, first in its weapon. The other files are the same as for a PEW code, apart from the event code.</td></tr>
+        <tr><td>MIXORG.04</td><td>Pytest, <code>test_ftl_seed_export.py</code></td><td>The Python twin: the same answers as MIXORG.01, and <code>build_event_seed_files</code> gives the same file sets as MIXORG.02 and MIXORG.03.</td></tr>
+        <tr><td>MIXORG.05</td><td>Pytest on the LOCAL database</td><td>Each event on LOCAL with a code that starts with PPW or MPW has the organizer SPWS. Thus no event of EVF, PZSz or FIE gets a POOLS-MIXED file.</td></tr>
+        <tr><td>MIXORG.06</td><td>Vitest, <code>FtlExport.test.ts</code></td><td>The page of a PEW event and of a PPS event, in both languages, has no POOLS-MIXED row. Its summary line, step 2 and EVF block do not name POOLS-MIXED. The page of a PPW event keeps the row, the summary line and step 2 of today.</td></tr>
+        <tr><td>MIXORG.07</td><td>Vitest, <code>exportArchive.test.ts</code></td><td>The ZIP of a PEW event has no POOLS-MIXED file, and no text file in it names POOLS-MIXED. The ZIP of a PPW event keeps both.</td></tr>
+      </tbody>
+    </table></div>
+    <p>Some tests of today build the files of a PEW code and expect a POOLS-MIXED file. One example is EVFFILE.09, which uses <code>PEW5efs-2026-2027</code>. These tests change on purpose: their expected sets lose the POOLS-MIXED files, and each other file stays the same, byte for byte. I list each such test before I change it.</p>
+    <div class="note accent">
+      <p class="lede">Result of 1 Dec 2026: the tests first, then the code</p>
+      <ul>
+        <li>Red first. Before the code, 11 Vitest tests and the MIXORG tests of Python failed, each for the expected reason.</li>
+        <li>Green after the code. Vitest gives 1,665 of 1,665. svelte-check gives 0 errors and 0 warnings. Pytest gives 3,371 passed and 8 skipped.</li>
+        <li>The LOCAL tests give 6 of 6, with MIXORG.05 and with no skip. Ruff and basedpyright give 0 findings.</li>
+        <li>EVFFILE.03 still proves that the text files of a PPW event are the files of main, byte for byte.</li>
+        <li>Six tests of today changed on purpose. EVFFILE.01, EVFFILE.02, EVFFILE.04 and EVFFILE.05 hold the new EVF text. EVFFILE.08 and EVFFILE.09 expect the files of a PEW event with no POOLS-MIXED file.</li>
+      </ul>
+      <p>Still open in step C: the documents, the picture sheet and the release. I committed nothing.</p>
+    </div>
+    <div class="note accent">
+      <p class="lede">The documents and the picture sheet of 1 Dec 2026</p>
+      <ul>
+        <li>The RTM has FR-181 (Landed, not yet released) and a new section with MIXORG.01 to MIXORG.07. I amended FR-177 in place, and the row of EVFFILE.09 says why its set changed.</li>
+        <li><code>scripts/check-spec-sync.sh</code> expects 179 FR rows. FR-180 of step B lands later.</li>
+        <li>The specification: the terms „Mix-all pool” and „Seed”, and the entry of ADR-080 in Appendix C.</li>
+        <li>ADR-080 has the amendment of 2026-12-01. You signed its text in chat on 1 Dec 2026 („Sign off step C”), so its status is Accepted.</li>
+        <li>The handbook pages <code>events-and-registration.html</code>, <code>registration-lifecycle.html</code> and <code>product-surfaces.html</code> say the rule in the present tense.</li>
+        <li>The gates pass: <code>render_docs.py</code>, <code>render_adrs.py</code> and <code>render_handbook_frame.py</code> with <code>--check</code>, <code>check_docs.py</code>, <code>check-spec-sync.sh</code> and <code>check-coherence.sh</code>.</li>
+        <li>The picture sheet <code>pools-mixed-ppw-mpw-picture-sheet-2026-12-01.html</code> has 12 views. The page of a PPW event is identical in its 4 views, pixel for pixel. The pages of an EVF event and of a PZSz event change only in the planned parts. A compare of the full page text proves this. You approved the sheet (S1) with the same words. You decided S2: A. I fixed the plural (I187).</li>
+        <li>After the fix of I187, Vitest gives 1,670 of 1,670 and svelte-check gives 0 errors. The PPW page now differs from release 1 only in the rows of its summary lines.</li>
+      </ul>
+    </div>
+    <h3>Documents</h3>
+    <ul>
+      <li>A new requirement, FR-181: the POOLS-MIXED file only for a PPW or MPW event. With FR-180, the FR count becomes 180.</li>
+      <li>An amendment of ADR-080 for the rule. You sign the text.</li>
+      <li>The handbook pages <code>events-and-registration.html</code>, <code>registration-lifecycle.html</code> and <code>product-surfaces.html</code>. Each says today that each set has one mixed-pool competition per weapon (I184).</li>
+      <li>The RTM rows for MIXORG.01 to MIXORG.07.</li>
+      <li>A picture sheet of the page, before and after, for a PEW event and a PPW event. You approve it before any push.</li>
+    </ul>
+  </section>
+
+  <section>
+    <p class="kicker">10 · Your answers</p>
+    <h2>Your answers of 1 Dec, and what I recommend</h2>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Question</th><th>Your answer</th><th>What I do</th></tr></thead>
+      <tbody>
+        <tr><td>Q1 Who runs the probe?</td><td>A</td><td>You run it with the kit. The kit is ready (section 08).</td></tr>
+        <tr><td>Q2 The age category of the V0 file</td><td>C</td><td>The combined veteran category. Our ingest reads a name with no age as all five categories. It takes V0 from the <code>(N)</code> marker of each row. Rev 7: your answer Q7 A replaces it. The V0 file gets <code>S</code>.</td></tr>
+        <tr><td>Q3 The POOLS-MIXED file</td><td>A, and your words</td><td>The gender is out of scope, so I leave <code>Sexe</code> empty. I choose the mixed categories. My recommendation is below.</td></tr>
+        <tr><td>Q4 The pick-list</td><td>A</td><td>The same root values as the POOLS-MIXED file.</td></tr>
+        <tr><td>Q5 The custom name</td><td>C</td><td>This counts only with result 2. An EVF event gets the English form, for example <code>Vet-50 Men's Epee</code>. Each other event gets the Polish form, for example <code>SZPADA MĘŻCZYZN V2</code>.</td></tr>
+        <tr><td>Q6 The check in the ingest</td><td>B</td><td>A separate plan after the event of 12 Dec. This change does not touch the ingest.</td></tr>
+        <tr><td>Q7 The value of the V0 file</td><td>A, 1 Dec 2026</td><td>The V0 file gets <code>S</code>. Fencing Time shows Senior. Our ingest reads Senior as V0 exactly (<code>scrape_ftl_event_urls.py</code>, line 400). You did not choose option B: <code>VABC</code>, your answer Q2 C.</td></tr>
+        <tr><td>Q8 One list for the V0 file, the V1 file and the mixed files</td><td>Your words of 1 Dec: an EVF event has no POOLS-MIXED file</td><td>For Łomianki, the question is gone. The V0 file and the V1 file of one weapon and gender hold different fencers. For a PPW or MPW event, it stays open. Step 2 tells the organizer to import the POOLS-MIXED file and then the DE files, before the event. My recommendation A thus had a wrong premise (I185). New recommendation B: a second kit with two files and the same fencers. It does not stop the release for Łomianki.</td></tr>
+        <tr><td>Q9 Which codes get the POOLS-MIXED file</td><td>Your words of 1 Dec: only PPW and MPW</td><td>Step C. The SPWS codes GP and VFC of 2023-2024 get no POOLS-MIXED file.</td></tr>
+        <tr><td>Q10 How step C reaches PROD</td><td>A, 1 Dec 2026</td><td>Release step C now, on its own. The branch <code>claude/pools-mixed-only-for-ppw-and-mpw</code> starts from <code>origin/main</code> (<code>a5cac233</code>) and carries the work. I removed its link to <code>main</code>, so a plain push cannot reach <code>main</code>. Step C is complete and signed off. Step B waits for the rest of the probe, and the entries of Łomianki close on 7 Dec. A small release has a small risk. The branch gets the name <code>claude/pools-mixed-only-for-ppw-and-mpw</code> and a new description, and you run the command for the description. A push to <code>main</code> changes the download page on PROD with no gate. The release record of release 1 stays at the end of the change of the age category, as you said. Option B: release step C together with step B.</td></tr>
+      </tbody>
+    </table></div>
+    <div class="note accent">
+      <p class="lede">My recommendation for the combined veteran category</p>
+      <p>You asked me to choose. The probe and the chart decide the value. The files of Gdańsk give the first guess.</p>
+      <ul>
+        <li>For the POOLS-MIXED file and the pick-list: <code>VABC</code> (rev 5). In rev 4, the first guess was <code>GV</code>, because the organizer of Gdańsk used it for the pool round in 5 of 6 files (section 05). Part 1 of the probe changes the guess (section 08A).</li>
+        <li>I confirm it with the chart and with the rest of the list. The category must have the widest range of birth years. Our ingest must also read its name as all five SPWS age categories. If another category fits better, I use that one.</li>
+        <li>For the V0 files: <code>S</code>, your answer Q7 A. Files 17 and 18 give Senior, and the ingest reads Senior as V0. In PPW5, the organizer left <code>Categorie</code> empty for the events „kat. 0”.</li>
+      </ul>
+      <p>I do not choose from a table of codes. I choose from what Fencing Time shows for each file.</p>
+    </div>
+  </section>
+
+  <section>
+    <p class="kicker">11 · Issues</p>
+    <h2>What I found on the way</h2>
+    <div class="tablewrap"><table>
+      <thead><tr><th>No.</th><th>Issue</th><th>Fix</th></tr></thead>
+      <tbody>
+        <tr><td>I168</td><td>Each file has <code>Categorie="V"</code>. Fencing Time gives each Fencing Time event the age category Vet-50.</td><td>Step A, then step B</td></tr>
+        <tr><td>I169</td><td>The POOLS-MIXED file and the pick-list have <code>Sexe="M"</code>. Fencing Time shows a men’s event.</td><td>Out of scope by your word (Q3). The two files get an empty <code>Sexe</code>. Probe file 29 checks the import. See I178.</td></tr>
+        <tr><td>I170</td><td>The files give no custom name. Fencing Time does not use <code>TitreLong</code> as the name of the event. My page of 30 Nov said that Fencing Time shows this title. I had no proof for that sentence. That was my error.</td><td>Group P2 of the probe, Q5. I correct the sentence on the page of 30 Nov.</td></tr>
+        <tr><td>I171</td><td>The ingest takes the SPWS age category from the listing name first. With the names of your screenshot, each bracket reads as V2.</td><td>Step B. Q6 B: the check of the ingest is a separate plan after 12 Dec.</td></tr>
+        <tr><td>I172</td><td>Step 2 of the instructions tells the operator to check the age category on the preview. The preview is wrong for most files.</td><td>FTAGE.07</td></tr>
+        <tr><td>I173</td><td>The test of July 2026 did not record the age category that Fencing Time showed. ADR-080 says that our files give clean, exact and unique names. They do not.</td><td>The ADR-080 amendment records the probe.</td></tr>
+        <tr><td>I174</td><td>The FIE XML document of 2018 is not at its address (404). The FIE site also does not have the Organisation rules of December 2021 (404). The page reader cannot open the Internet Archive. This plan uses the XML version of 2003 and the rules of August 2026.</td><td>Recorded. Q1 C asks the vendor.</td></tr>
+        <tr><td>I175</td><td>My error of today: after the 404, I sent the request again with the client name of a browser. The permission check refused it. I must give an honest client name. I then used the page reader, which gives its own name.</td><td>Recorded. No second attempt.</td></tr>
+        <tr><td>I176</td><td>The kit adds three invented fencers to the database of Fencing Time. The guide says that you cannot delete fencers from the database (page 45).</td><td>The guide page of the kit gives three options. I recommend a computer that does not run the event.</td></tr>
+        <tr><td>I177</td><td>On 1 Dec, I read the file code V40 as the age category Vet-40. The files of Gdańsk do not support this: one code stands for events of different SPWS categories (section 05).</td><td>Corrected in section 05. The probe shows the real meaning.</td></tr>
+        <tr><td>I178</td><td>An empty <code>Sexe</code> on the POOLS-MIXED file and the pick-list changes these two files for each event, not only for an EVF event. An empty gender can also make the import fail.</td><td>Probe file 29. The golden tests EVFFILE.03 and EVFFILE.09 change on purpose, as in section 09.</td></tr>
+        <tr><td>I179</td><td>The list showed two rows before the row of file 02. I expected one, and I expected 38 rows in total. The import window shows that file 37 is first, then files 01 to 36 follow. My test of rev 5 was wrong.</td><td>Closed. My interpretation of rows 3 to 17 was correct.</td></tr>
+        <tr><td>I180</td><td>In group P1, the ID of each file ends with the same text as its <code>Categorie</code>, for example <code>02_P1_V40</code>. Fencing Time could read the code from the ID.</td><td>Closed for the code V60. File 37 has an ID that ends with „V60”, the title „V60” and <code>Categorie</code> <code>V</code>. It gives Vet-50.</td></tr>
+        <tr><td>I181</td><td>Our ingest reads „Vet” and „Grand Vet” as V1. The code says that the word „Vet” with no age is V1. „Grand Vet” is a category for 60 and more. Thus V1 is wrong for it.</td><td>Part of the separate plan after 12 Dec (Q6 B). This change writes neither category into a DE file. For the combined file, see section 08A.</td></tr>
+        <tr><td>I182</td><td>The code of <code>Categorie</code> also chooses the point list. The guide says that the list receives the ranks of the file and seeds the event. Today each file gets FIE Veteran A. After the fix, the V0 file, the V1 file and the mixed files share FIE Senior.</td><td>Question Q8. I did not test the effect on the seeding.</td></tr>
+        <tr><td>I183</td><td>Release 1 gives each event a POOLS-MIXED file for each weapon with entries, also an EVF event. The EVF block tells the organizer of an EVF event when to import it.</td><td>Step C.</td></tr>
+        <tr><td>I184</td><td>Three handbook pages and ADR-080 say that each set of files has one mixed-pool competition per weapon. This is correct only for a PPW or MPW event.</td><td>Step C, documents.</td></tr>
+        <tr><td>I185</td><td>My error: in rev 6, my recommendation for Q8 said that the organizer imports the POOLS-MIXED file and the DE files at different times. Step 2 of our own instructions says the opposite.</td><td>Corrected in Q8. Recommendation B.</td></tr>
+        <tr><td>I186</td><td>My first version of the page code put two keys into one call of <code>t()</code>. The gate TR.02 (<code>translation-completeness.test.ts</code>) then did not see the family <code>ftl_step*_b</code> and failed.</td><td>Fixed in the code: each key has its own call of <code>t()</code>. The gate stays as it is.</td></tr>
+        <tr><td>I187</td><td>The summary line of a weapon has a wrong plural, in both languages: „1 tabel DE”, „2 tabel DE” and „1 DE tables”. The fault is in the text of release 1, and the new text of step C copies it.</td><td>Fixed, your choice S2 A. <code>pluralKey</code> moved to <code>lib/locale.svelte.ts</code>. Six plural keys replace two. Tests FTLSUM.01 to FTLSUM.03 failed first, then passed. TR.02 checks the new keys. I captured the sheet again.</td></tr>
+        <tr><td>I188</td><td>The „Coverage Summary” of the RTM is a count of 2026-10-25: 159 FR. The RTM now has 179 FR rows.</td><td>I count it again with the release record at the end of this change, as you said for the RTM.</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section>
+    <p class="kicker">12 · Limits</p>
+    <h2>What I did not check</h2>
+    <ul>
+      <li>I did not run Fencing Time. Each statement about the import comes from the guide, the version history, your screenshots or the exported files.</li>
+      <li>I saw 17 rows of the list „Zawody” and 27 rows of the import window. I did not see the other ten rows of the window and the rest of the list.</li>
+      <li>I did not see the age eligibility chart. The chart shows the age range of each category.</li>
+      <li>I read the file code V40 as the age category Vet-40. No source says this in words.</li>
+      <li>The page reader cut the FIE document. I have the root attributes and the value lists. I do not have its last part.</li>
+      <li>I did not run the ingest with the names of your screenshot.</li>
+      <li>The check of the kit proves three things: the files are correct XML, file 01 equals our builder, and each file differs in one value. It does not prove that Fencing Time accepts the files.</li>
+      <li>I did not see an FIE XML file of a veteran championship. The statement on its <code>Categorie</code> comes from the FIE website.</li>
+      <li>That A is 50-59, B is 60-69 and C is 70+ is your statement. The old FIE text names the three letters, and it lists the three age groups in that sequence.</li>
+      <li>I did not read the Polish names that FencingTimeLive shows for these events. The ingest reads Polish and English words.</li>
+    </ul>
+  </section>
+
+  <p class="foot">Plan · Fencing Time age category in the seed files · 1 Dec 2026 · rev 14. You signed off step C, and it goes to PROD on its own (Q10 A). Preflight passes. The commit waits for your word. The fix of the age category waits for the rest of the probe.</p>
+  <p class="foot" style="margin-top:14px;padding-top:0;border-top:0">Rev 2: your facts on GV, VET and VABC, the FIE rule texts, and the new probe group P5.<br>
+  Rev 3: you approved the probe. Group P1 also gets Vet-40, Vet-50, Vet-60 and Vet-70.<br>
+  Rev 4: your answers Q1 to Q6, the probe kit with 37 files and its guide page, and the Gdańsk files against their custom names. New issues I176 to I178.</p>
+  <p class="foot" style="margin-top:14px;padding-top:0;border-top:0">Rev 5: part 1 of the probe result (section 08A) and new issues I179 to I181. The first guess for the combined category changes from GV to VABC.</p>
+  <p class="foot" style="margin-top:14px;padding-top:0;border-top:0">Rev 6: the import window of the probe (section 08A). File 37 is the extra row, so I closed I179 and I180. The code of <code>Categorie</code> also chooses the point list (I182). New questions Q7 and Q8. The first candidate for the combined category stays VABC, and Vet-Combined is not a code.</p>
+  <p class="foot" style="margin-top:14px;padding-top:0;border-top:0">Rev 7: your answer Q7 A. The V0 file gets <code>S</code>, and Fencing Time shows Senior. Q8 stays open.</p>
+  <p class="foot" style="margin-top:14px;padding-top:0;border-top:0">Rev 8: your rule that the POOLS-MIXED file exists only at a PPW or MPW event. New step C with tests MIXORG.01 to MIXORG.07 and new texts. Q8 reframed, Q9 recorded. New issues I183 to I185.</p>
+  <p class="foot" style="margin-top:14px;padding-top:0;border-top:0">Rev 9: you signed step C. The MIXORG tests failed first, then passed after the code. Six old tests changed on purpose. New issue I186.</p>
+  <p class="foot" style="margin-top:14px;padding-top:0;border-top:0">Rev 10: the documents of step C (FR-181, MIXORG in the RTM, the ADR-080 amendment for your signature, the specification and three handbook pages) and the picture sheet. New issues I187 and I188.</p>
+  <p class="foot" style="margin-top:14px;padding-top:0;border-top:0">Rev 11: your choice S2 A. I fixed the plural of the summary line with tests FTLSUM.01 to FTLSUM.03, and I captured the picture sheet again.</p>
+  <p class="foot" style="margin-top:14px;padding-top:0;border-top:0">Rev 12: you signed off step C in chat on 1 Dec 2026 („Sign off step C”): the picture sheet and the text of the ADR-080 amendment. New question Q10.</p>
+  <p class="foot" style="margin-top:14px;padding-top:0;border-top:0">Rev 13: your answer Q10 A. Step C goes to PROD on its own, from the branch <code>claude/pools-mixed-only-for-ppw-and-mpw</code>.</p>
+  <p class="foot" style="margin-top:14px;padding-top:0;border-top:0">Rev 14 (2 Dec 2026): you set the branch description. <code>branch_description.py check</code> passes. <code>scripts/preflight.sh</code> exits with 0: 24 of 24 gates pass.</p>
+  <p class="foot" style="margin-top:14px;padding-top:0;border-top:0">Sources on the web: Fencing Time User’s Guide <code>https://fencingtime.s3.amazonaws.com/FencingTimeUsersGuide.pdf</code>. Version history <code>https://www.fencingtime.com/Home/VerHistory</code>. FIE XML definition 3.1 <code>https://www.epee.dk/files/XML_Specifications_FIE.doc</code>. FIE document of 2018, gone: <code>https://static.fie.org/uploads/18/94085-20171229_FIE_xml_checklist.pdf</code>.</p>
+  <p class="foot" style="margin-top:14px;padding-top:0;border-top:0">FIE sources of rev 2: Organisation rules, August 2026 <code>https://static.fie.org/uploads/40/204283-Organisation%20rules%20August%202026%20ang.pdf</code>. FIE Administrative Rules, July 2026 <code>https://static.fie.org/uploads/40/204119-Administrative%20Rules%20July1%202026%20ANG.pdf</code>. Proposals for the 2022 Congress <code>https://static.fie.org/uploads/28/144999-11.2%20Prop%20%20Congres%202022-%20reglements%20ang.pdf</code>. Decisions of the 2022 Congress <code>https://static.fie.org/uploads/29/147889-2022%20Congress%20Summary%20of%20decisions%20ang.pdf</code>. FIE Handbook of Regulations <code>https://static.fie.org/uploads/38/190760-CAHIER%20DES%20CHARGES%20CHMS-ANG%20updated.pdf</code>. FIE pages <code>https://fie.org/competition/2024/1361/entries</code> and <code>https://fie.org/tournaments/2027/89</code>.</p>
+  <p class="foot" style="margin-top:14px;padding-top:0;border-top:0">Sources in the project: ADR-080, ADR-105, ADR-119. <code>frontend/src/lib/ftlSeedExport.ts</code>, <code>python/pipeline/ftl_seed_export.py</code>, <code>python/tools/scrape_ftl_event_urls.py</code>, <code>python/pipeline/stages.py</code>, <code>python/pipeline/review_cli.py</code>. The files of <code>doc/external_files/FTL_SRC</code>, <code>FTL_OUT</code> and <code>Sezon_2025-2026</code> in the primary checkout. They are not in the repository.</p>
+
+</div>

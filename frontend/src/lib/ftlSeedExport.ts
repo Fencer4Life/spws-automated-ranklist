@@ -540,8 +540,23 @@ function seedFile(
 }
 
 /**
+ * FR-181: whether the event's set has a POOLS-MIXED file. Only a PPW or an MPW
+ * event fences a pools-only round of all categories together; SPWS is the only
+ * organizer with one. An event of EVF, PZSz or FIE gives each competition its
+ * own pools and its own direct elimination, so its set has none. The code names
+ * the organizer (PPW and MPW mean SPWS), so the rule reads the code; MIXORG.05
+ * ties it to tbl_organizer on LOCAL. Plan
+ * doc/plans/ft-age-category-in-seed-files-plan-2026-12-01.html rev 8, step C.
+ * The Python twin is event_has_pools_mixed in python/pipeline/ftl_seed_export.py.
+ */
+export function eventHasPoolsMixed(eventCode: string): boolean {
+  return /^(PPW|MPW)/i.test(eventCode)
+}
+
+/**
  * The event's whole competition file set: one mix-all pool per weapon with
- * registrants, plus one DE file per gender × category actually present in it.
+ * registrants (a PPW or MPW event only, FR-181), plus one DE file per gender ×
+ * category actually present in it.
  *
  * The DE split is MAXIMAL by design (plan §1, replacing ADR-080 §3's predicted
  * combining). Several files will hold one or two fencers; the manual tells the
@@ -567,6 +582,7 @@ export function buildEventSeedFiles(
   championnat = '',
 ): SeedFile[] {
   const out: SeedFile[] = []
+  const withPoolsMixed = eventHasPoolsMixed(eventCode)
   for (const weapon of WEAPON_ORDER) {
     const weaponRows = rows.filter((r) => r.enum_weapon === weapon)
     if (weaponRows.length === 0) continue
@@ -575,23 +591,25 @@ export function buildEventSeedFiles(
     const liveKeys = MIXALL_SUBRANKING_ORDER.filter((k) => (subRankings[k] ?? []).length > 0)
     if (liveKeys.length === 0) continue
 
-    const genders = liveKeys.map((k) => k[0])
-    const vcats = liveKeys.map((k) => k.slice(1))
-    const mixallName = exportFilename(eventCode, weapon, 'POOLS-MIXED', mixallScope(genders))
-    out.push(
-      seedFile(
-        'MIXALL',
-        mixallName,
-        weapon,
-        mixallTitle(eventCode, weapon, genders, vcats),
-        // Nominal root Sexe; each Tireur carries the real one, because the
-        // whole point of this file is that it is mixed.
-        'M',
-        mixallTireurs(interleaveMixall(subRankings)),
-        dateFichierXml,
-        championnat,
-      ),
-    )
+    if (withPoolsMixed) {
+      const genders = liveKeys.map((k) => k[0])
+      const vcats = liveKeys.map((k) => k.slice(1))
+      const mixallName = exportFilename(eventCode, weapon, 'POOLS-MIXED', mixallScope(genders))
+      out.push(
+        seedFile(
+          'MIXALL',
+          mixallName,
+          weapon,
+          mixallTitle(eventCode, weapon, genders, vcats),
+          // Nominal root Sexe; each Tireur carries the real one, because the
+          // whole point of this file is that it is mixed.
+          'M',
+          mixallTireurs(interleaveMixall(subRankings)),
+          dateFichierXml,
+          championnat,
+        ),
+      )
+    }
 
     for (const key of liveKeys) {
       const gender = key[0]

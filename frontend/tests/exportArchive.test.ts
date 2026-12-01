@@ -107,12 +107,15 @@ describe('FR-177 the block for an EVF event (EVFFILE.01–04)', () => {
   // The file wraps at 78 columns, so a paragraph is compared with its spaces folded.
   const flat = (s: string) => s.replace(/\s+/g, ' ')
 
+  // FR-181 (plan ft-age-category-in-seed-files-plan-2026-12-01.html, step C,
+  // signed 1 Dec 2026): an EVF event has no POOLS-MIXED file, so the block no
+  // longer tells the organizer when to import one. Changed on purpose.
   const PL_FORMATS =
-    'Jeśli najpierw rozgrywasz wspólne grupy, a potem osobną tabelę eliminacji dla każdej płci i kategorii, zaimportuj pliki POOLS-MIXED, a potem pliki DE, tak jak w kroku 2. Jeśli rozgrywasz osobne pełne zawody (grupy i eliminacje) dla każdej płci i kategorii, zaimportuj tylko pliki DE. Plików POOLS-MIXED wtedy nie importuj.'
+    'Każdy plik DE to osobne zawody z własnymi grupami i własną eliminacją. Jeśli dwie kategorie walczą razem, połącz ich pliki, tak jak w kroku 3.'
   const PL_V0 =
     'V0 to zawodnicy poniżej 40 lat. EVF nie prowadzi rankingu V0, więc ci zawodnicy nie mają miejsca. Rozegraj ich start zgodnie z komunikatem zawodów.'
   const EN_FORMATS =
-    'If you fence mixed pools first and then one elimination table for each gender and category, import the POOLS-MIXED files and then the DE files, as step 2 says. If you fence one full competition (pools and elimination) for each gender and category, import only the DE files. Do not import the POOLS-MIXED files then.'
+    'Each DE file is one competition with its own pools and its own elimination. If two categories fence together, combine their files, as step 3 says.'
   const EN_V0 =
     'V0 means under 40. EVF has no ranking for V0, so these fencers have no place. Fence them as the invitation of the event says.'
 
@@ -171,5 +174,53 @@ describe('FR-177 the block for an EVF event (EVFFILE.01–04)', () => {
     expect(en).toContain('THIS IS AN EVF EVENT')
     expect(en).toContain('Seeded by the EVF ranking: the ranking has not been read yet.')
     expect(en).not.toContain('as of')
+  })
+})
+
+// FR-181 — the ZIP follows the rule that a POOLS-MIXED file exists only at a
+// PPW or an MPW event (plan ft-age-category-in-seed-files-plan-2026-12-01.html
+// rev 8, step C, signed 1 Dec 2026). EVFFILE.03 keeps a PPW event's text
+// byte for byte.
+describe('FR-181 the ZIP follows the POOLS-MIXED rule (MIXORG.07)', () => {
+  const flat = (s: string) => s.replace(/\s+/g, ' ')
+  const two: ExportEntryRow[] = [
+    rows[0],
+    { ...rows[0], txt_surname: 'Nowak', txt_first_name: 'Anna', enum_gender: 'F', enum_age_category: 'V1' },
+  ]
+  const zip = (code: string, over: Partial<Parameters<typeof buildArchiveEntries>[1]> = {}) =>
+    buildArchiveEntries(buildEventSeedFiles(two, code), { ...meta, eventCode: code, ...over })
+  const text = (entries: ReturnType<typeof zip>, name: string) =>
+    flat(entries.find((e) => e.name === name)!.text)
+
+  const PL_STEP2 =
+    'Każdy plik DE to osobne zawody z własnymi grupami i własną eliminacją.'
+  const EN_STEP2 = 'Each DE file is one competition with its own pools and its own elimination.'
+
+  it('MIXORG.07 an EVF event and a PZSz event: no POOLS-MIXED file, and no text names one', () => {
+    const cases = [
+      zip('PEW5efs-2026-2027', { seedRanking: 'EVF', rankingRead: '2026-12-06T05:42:10Z' }),
+      zip('PPS2e-2026-2027', { seedRanking: 'SPWS', rankingRead: null }),
+    ]
+    for (const entries of cases) {
+      expect(entries.some((e) => e.name.includes('POOLS-MIXED'))).toBe(false)
+      expect(entries.filter((e) => e.name.endsWith('.xml')).length).toBeGreaterThan(0)
+      for (const name of ['INSTRUKCJA.txt', 'INSTRUCTIONS.txt']) {
+        expect(text(entries, name), name).not.toContain('POOLS-MIXED')
+      }
+      expect(text(entries, 'INSTRUKCJA.txt')).toContain(PL_STEP2)
+      expect(text(entries, 'INSTRUCTIONS.txt')).toContain(EN_STEP2)
+    }
+  })
+
+  it('MIXORG.07 a PPW event keeps the POOLS-MIXED file and step 2 of today', () => {
+    const entries = zip('PPW1-2026-2027')
+    expect(entries.some((e) => e.name.includes('_POOLS-MIXED_'))).toBe(true)
+    expect(text(entries, 'INSTRUKCJA.txt')).toContain(
+      'Zacznij od plików POOLS-MIXED — po jednym na każdą broń — a dopiero potem wczytaj pliki DE.',
+    )
+    expect(text(entries, 'INSTRUCTIONS.txt')).toContain(
+      'Start with the POOLS-MIXED files — one per weapon — and only then import the DE files.',
+    )
+    expect(text(entries, 'INSTRUKCJA.txt')).not.toContain(PL_STEP2)
   })
 })

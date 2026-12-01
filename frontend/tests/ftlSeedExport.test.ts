@@ -17,6 +17,7 @@ import {
   buildEventSeedFiles,
   buildFieXml,
   deTitle,
+  eventHasPoolsMixed,
   exportFilename,
   exportManifest,
   formatNomWithMarker,
@@ -695,20 +696,26 @@ describe('FR-177 Championnat from the event name (EVFFILE.07–09, 11)', () => {
     expect(buildFieXml(input)).toContain('<BaseCompetitionIndividuelle Championnat="SPWS" ID="x"')
   })
 
+  // FR-181 (plan ft-age-category-in-seed-files-plan-2026-12-01.html, step C,
+  // signed 1 Dec 2026): a PEW event has no POOLS-MIXED file. EVFFILE.08 and
+  // EVFFILE.09 thus expect main's files without it, on purpose; every other
+  // file stays byte for byte as main wrote it.
+  const BEFORE_PEW = BEFORE.filter(([name]) => !name.includes('_POOLS-MIXED_'))
+
   it('EVFFILE.08 the name goes into the root of every file and changes no other byte', () => {
     const files = buildEventSeedFiles(ROWS, 'PEW5efs-2026-2027', '', ROSTERS, NAME)
-    expect(files.map((f) => f.filename)).toEqual(BEFORE.map(([name]) => name))
+    expect(files.map((f) => f.filename)).toEqual(BEFORE_PEW.map(([name]) => name))
     for (const [i, f] of files.entries()) {
       expect(f.xml).toContain(`<BaseCompetitionIndividuelle Championnat="${NAME}" ID=`)
-      expect(f.xml.replace(`Championnat="${NAME}"`, 'Championnat="SPWS"')).toBe(BEFORE[i][1])
+      expect(f.xml.replace(`Championnat="${NAME}"`, 'Championnat="SPWS"')).toBe(BEFORE_PEW[i][1])
     }
   })
 
   it('EVFFILE.09 with no Championnat the files are the files of main, byte for byte', () => {
     const files = buildEventSeedFiles(ROWS, 'PEW5efs-2026-2027', '', ROSTERS)
-    expect(files.map((f) => [f.filename, f.xml])).toEqual(BEFORE)
+    expect(files.map((f) => [f.filename, f.xml])).toEqual(BEFORE_PEW)
     const blank = buildEventSeedFiles(ROWS, 'PEW5efs-2026-2027', '', ROSTERS, '')
-    expect(blank.map((f) => [f.filename, f.xml])).toEqual(BEFORE)
+    expect(blank.map((f) => [f.filename, f.xml])).toEqual(BEFORE_PEW)
   })
 
   it('EVFFILE.11 the root with Polish letters and a dash matches the Python exporter byte for byte', () => {
@@ -722,5 +729,81 @@ describe('FR-177 Championnat from the event name (EVFFILE.07–09, 11)', () => {
       tireurs: [{ id: 1, nom: 'MÜLLER (2)', prenom: 'Hans', sexe: 'M', classement: 1, nation: 'GER' }],
     })
     expect(xml).toBe(EVF_ROOT)
+  })
+})
+
+// ---------------------------------------------------------------------------
+// FR-181: a POOLS-MIXED competition exists only at a PPW or an MPW event (plan
+// doc/plans/ft-age-category-in-seed-files-plan-2026-12-01.html rev 8, step C,
+// signed 1 Dec 2026). SPWS is the only organizer that fences a pools-only round
+// of all categories. An event of EVF, PZSz or FIE gives each competition its
+// own pools and its own direct elimination, so its set has no POOLS-MIXED file.
+// The code names the organizer: PPW and MPW mean SPWS. Fencers invented.
+// ---------------------------------------------------------------------------
+describe('FR-181 POOLS-MIXED only for PPW and MPW events (MIXORG.01–03)', () => {
+  const YES = ['PPW1-2026-2027', 'PPW5-2026-2027', 'MPW-2026-2027', 'ppw1-2026-2027']
+  // Each prefix that LOCAL holds for another organizer, and the SPWS codes of
+  // 2023-2024 that the rule does not name (GP, VFC).
+  const NO = [
+    'PEW5efs-2026-2027',
+    'IMEW-2026-2027',
+    'DMEW-2025-2026',
+    'PPS2e-2026-2027',
+    'MSW-2026-2027',
+    'IMSW-2025-2026',
+    'GP1-2023-2024',
+    'VFC-2023-2024',
+  ]
+
+  const rows: ExportEntryRow[] = [
+    row('Peczek', 'Sandra', 'F', 'V0', 'EPEE', 1),
+    row('Kowalski', 'Jan', 'M', 'V0', 'EPEE', 1),
+    row('Nowak', 'Piotr', 'M', 'V2', 'EPEE', 1),
+    row('Zielinski', 'Marek', 'M', 'V1', 'SABRE', 1),
+  ]
+  const rosters: Record<string, RosterRow[]> = {
+    EPEE: [{ txt_surname: 'Wzor', txt_first_name: 'Jan', enum_gender: 'M', enum_age_category: 'V3', int_order: 1 }],
+    SABRE: [{ txt_surname: 'Wzor', txt_first_name: 'Ewa', enum_gender: 'F', enum_age_category: 'V2', int_order: 1 }],
+  }
+
+  // A file seen apart from its event code: its kind, its weapon, the rest of its
+  // name, its count and its fencers. The code is only in the name, the ID and
+  // the title.
+  const view = (code: string) =>
+    buildEventSeedFiles(rows, code, '', rosters).map((f) => [
+      f.kind,
+      f.weapon,
+      f.filename.slice(code.length),
+      f.count,
+      f.xml.slice(f.xml.indexOf('<Tireurs')),
+    ])
+
+  it('MIXORG.01 the rule says yes for PPW and MPW, and no for each other code', () => {
+    for (const code of YES) expect(eventHasPoolsMixed(code), code).toBe(true)
+    for (const code of [...NO, '']) expect(eventHasPoolsMixed(code), code).toBe(false)
+  })
+
+  it('MIXORG.02 an event of another organizer gets no POOLS-MIXED file, and its other files stay', () => {
+    const spws = view('PPW1-2026-2027').filter(([kind]) => kind !== 'MIXALL')
+    expect(spws.length).toBeGreaterThan(0)
+    for (const code of NO) {
+      const files = buildEventSeedFiles(rows, code, '', rosters)
+      expect(files.some((f) => f.kind === 'MIXALL'), code).toBe(false)
+      expect(files.some((f) => f.filename.includes('_POOLS-MIXED_')), code).toBe(false)
+      expect(view(code), code).toEqual(spws)
+    }
+  })
+
+  it('MIXORG.03 a PPW or MPW event keeps one POOLS-MIXED file per weapon, first in its weapon', () => {
+    for (const code of ['PPW1-2026-2027', 'MPW-2026-2027']) {
+      const files = buildEventSeedFiles(rows, code, '', rosters)
+      for (const weapon of ['EPEE', 'SABRE']) {
+        const own = files.filter((f) => f.weapon === weapon)
+        expect(own[0].kind, `${code} ${weapon}`).toBe('MIXALL')
+        expect(own[0].filename).toContain('_POOLS-MIXED_')
+        expect(own.filter((f) => f.kind === 'MIXALL')).toHaveLength(1)
+      }
+      expect(view(code).filter(([kind]) => kind !== 'MIXALL')).toEqual(view('PEW5efs-2026-2027'))
+    }
   })
 })

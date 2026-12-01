@@ -833,3 +833,29 @@ Tests NOMAIL.01–07 fail if any of it, or any other outbound e-mail code, retur
 4. On the page, no second paragraph before the first read (S2 B) — rejected. The page and the text files then differ, in a rare state.
 
 **Consequences.** Each file and both text files of an event of ours stay as before, byte for byte (EVFFILE.03 and EVFFILE.09 hold a golden from main `5eb26084`). The picture sheet shows the page of an event of ours pixel-identical to main in four views. Changed: `ftlSeedExport.ts`, `ftl_seed_export.py`, `exportArchive.ts` (new `formatReadDate` and `evfBlock`, and `ArchiveMeta` with `seedRanking` and `rankingRead`), `FtlExport.svelte` (the block, the `Championnat` and `freshRead`), both locale files (four keys). No test shows how Fencing Time reads a long `Championnat` with Polish letters, so the user imports the files one time after the release (plan §07). Tests for FR-177: EVFFILE.01–11 (Vitest `exportArchive.test.ts`, `FtlExport.test.ts`, `ftlSeedExport.test.ts`, pytest `test_ftl_seed_export.py`).
+
+## Amendment (2026-12-01, FR-181) — the POOLS-MIXED file only at a PPW or MPW event
+
+**Status:** Accepted (the user signed this text in chat on 2026-12-01, „Sign off step C”). The user gave the rule in chat on 2026-12-01: „so basically POOLS-MIXED exist only for PPW MPW events”. The user signed the decision as step C of the plan `doc/plans/ft-age-category-in-seed-files-plan-2026-12-01.html` (rev 8, „Signed, write tests”). Picture sheet: `doc/plans/pools-mixed-ppw-mpw-picture-sheet-2026-12-01.html` (approved in chat on 2026-12-01 with the same words, S1 A and S2 A).
+
+**Context.** Since the amendments of 2026-09-12, the export makes one POOLS-MIXED file (the mix-all pool of §2) for each weapon with entries, for each event. The organizer of the event is not part of that decision. Only a PPW or an MPW event fences a round of pools only, with all categories together and no direct elimination. SPWS is the only organizer with such a round.
+
+An event of EVF, PZSz or FIE has a different formula. Its categories can fence together, but each competition has its own pools and its own direct elimination (the user, 2026-12-01). Thus release 1 of FR-177 gives PEW5efs-2026-2027 (Łomianki) POOLS-MIXED files. Decision 2 of the amendment of 2026-11-30 tells its organizer when to import them (I183 of the plan).
+
+**Decision.**
+
+1. **The rule reads the event code.** A set has a POOLS-MIXED file only if the event code starts with `PPW` or `MPW`. Capital and small letters count the same. The code names the organizer: PPW and MPW mean SPWS, PEW and MEW mean EVF (the user, 2026-12-01). The SPWS codes GP and VFC of 2023-2024 get no POOLS-MIXED file. One function holds the rule in each builder: `eventHasPoolsMixed` (`frontend/src/lib/ftlSeedExport.ts`) and `event_has_pools_mixed` (`python/pipeline/ftl_seed_export.py`). `buildEventSeedFiles` and `build_event_seed_files` call it. The DE files, the pick-list and each file name do not change. No migration.
+2. **The page and the ZIP follow the rule.** For an event with no POOLS-MIXED file, the summary line of each weapon does not name one (`ftl_sum_line_nomix_*`). Step 2 also does not name one (`ftl_step2_b_nomix`). Step 2 then says that each DE file is one competition with its own pools and its own elimination. A PPW or MPW event keeps the texts of before.
+3. **The EVF block changes (amends decision 2 of 2026-11-30).** Its first paragraph (`ftl_evf_formats`) no longer gives two formats. It says that each DE file is one competition with its own pools and its own elimination. It also says that two categories that fence together combine their files, as step 3 says. The second and the third paragraph do not change.
+
+**Alternatives considered.**
+
+1. Read the organizer from `tbl_event.id_organizer` — rejected. The builders already get the event code, and the user said that the code names the organizer. Thus the page needs no new field from `fn_ftl_export_events`, and the release needs no migration. MIXORG.05 ties the rule on the code to `tbl_organizer` on LOCAL.
+2. Keep the POOLS-MIXED file, and let the EVF block say when to skip it — rejected by the user's rule. That was decision 2 of 2026-11-30. An EVF event never fences such a round.
+3. A POOLS-MIXED file for each SPWS event, GP and VFC too — rejected. The rule of the user names PPW and MPW only.
+
+**Consequences.** The files and the two text files of a PPW or MPW event stay as before, byte for byte (EVFFILE.03). An event of EVF, PZSz or FIE loses its POOLS-MIXED files, and each other file stays as before, byte for byte (EVFFILE.08, EVFFILE.09, MIXORG.02). Changed: `ftlSeedExport.ts`, `ftl_seed_export.py`, `exportArchive.ts`, `FtlExport.svelte`, and both locale files (the key of step 2, the new text of the EVF block, and the plural keys of the summary line).
+
+The summary line of a weapon now writes the count of DE tables in the plural of each language (I187, the user's choice S2 A of 2026-12-01). The keys `ftl_sum_line_one`, `_few` and `_many`, and `ftl_sum_line_nomix_one`, `_few` and `_many`, replace two keys. `pluralKey` moved from `SeasonRulesModal.svelte` to `frontend/src/lib/locale.svelte.ts`, and both pages use it (FTLSUM.01–03). Thus the page of a PPW event changes in its summary lines only.
+
+Six tests change on purpose. EVFFILE.01, EVFFILE.02, EVFFILE.04 and EVFFILE.05 hold the new EVF text. EVFFILE.08 and EVFFILE.09 expect no POOLS-MIXED file for a PEW code. The Python exporter `FtlSeedExporter.build_bundle` already refuses an EVF event (EVFSEED.25), and its PPW path keeps the file. Tests for FR-181: MIXORG.01–07 (Vitest `ftlSeedExport.test.ts`, `FtlExport.test.ts` and `exportArchive.test.ts`, pytest `test_ftl_seed_export.py`, and `test_pipeline_integration.py` on LOCAL).
