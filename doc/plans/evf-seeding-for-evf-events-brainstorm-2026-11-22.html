@@ -1,0 +1,233 @@
+<meta charset="utf-8">
+<title>EVF seeding for EVF events · brainstorm rev 2</title>
+<style>
+  :root{
+    --bg:#e8ecf3; --surface:#ffffff; --surface-2:#dce2ec;
+    --ink:#0f1319; --muted:#414b59; --faint:#6b7482;
+    --line:#c9d1dc; --line-strong:#b3bdcc;
+    --accent:#12467e; --accent-ink:#0d3763; --accent-soft:#dbe7f5;
+    --danger:#9e2418; --danger-soft:#f7ddd9;
+    --good:#0f5f37; --good-soft:#d8eede;
+    --warn:#7a4d02; --warn-soft:#f4e6c8;
+    --serif:"Iowan Old Style","Charter","Palatino Linotype",Palatino,Georgia,serif;
+    --sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,"Cascadia Code",Consolas,monospace;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --bg:#12151b; --surface:#1b2029; --surface-2:#232935;
+      --ink:#f1f4f8; --muted:#aeb8c6; --faint:#7c8797;
+      --line:#2c333f; --line-strong:#3c4552;
+      --accent:#8cbdec; --accent-ink:#a9d0f5; --accent-soft:#1a2a3c;
+      --danger:#f59a90; --danger-soft:#331d1a;
+      --good:#6cdc98; --good-soft:#15271b;
+      --warn:#e6bd6f; --warn-soft:#282011;
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#12151b; --surface:#1b2029; --surface-2:#232935;
+    --ink:#f1f4f8; --muted:#aeb8c6; --faint:#7c8797;
+    --line:#2c333f; --line-strong:#3c4552;
+    --accent:#8cbdec; --accent-ink:#a9d0f5; --accent-soft:#1a2a3c;
+    --danger:#f59a90; --danger-soft:#331d1a;
+    --good:#6cdc98; --good-soft:#15271b;
+    --warn:#e6bd6f; --warn-soft:#282011;
+  }
+  :root[data-theme="light"]{
+    --bg:#e8ecf3; --surface:#ffffff; --surface-2:#dce2ec;
+    --ink:#0f1319; --muted:#414b59; --faint:#6b7482;
+    --line:#c9d1dc; --line-strong:#b3bdcc;
+    --accent:#12467e; --accent-ink:#0d3763; --accent-soft:#dbe7f5;
+    --danger:#9e2418; --danger-soft:#f7ddd9;
+    --good:#0f5f37; --good-soft:#d8eede;
+    --warn:#7a4d02; --warn-soft:#f4e6c8;
+  }
+
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:20px;line-height:1.62;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:56rem;margin:0 auto;padding:60px 30px 110px}
+  code,.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+  code{background:var(--surface-2);color:var(--ink);padding:.1em .4em;border-radius:5px;font-size:.82em;font-weight:600;border:1px solid var(--line)}
+  a{color:var(--accent)}
+  a:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:2px}
+
+  .eyebrow{font-family:var(--mono);font-size:14px;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);margin:0 0 16px;font-weight:700}
+  h1{font-family:var(--serif);font-weight:700;font-size:clamp(38px,6vw,56px);line-height:1.06;letter-spacing:-.015em;margin:0 0 20px;text-wrap:balance;max-width:19ch;color:var(--ink)}
+  .dek{font-size:23px;line-height:1.5;color:var(--muted);margin:0 0 28px;max-width:56ch}
+  .dek b{color:var(--ink);font-weight:700}
+  .meta{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 8px}
+  .pill{display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);font-size:14px;letter-spacing:.02em;font-weight:600;padding:7px 13px;border-radius:7px;border:1px solid var(--line-strong);background:var(--surface);color:var(--muted)}
+  .pill .dot{width:8px;height:8px;border-radius:50%;background:var(--accent)}
+  .pill.warn .dot{background:var(--warn)}
+  .pill.danger .dot{background:var(--danger)}
+
+  .rule{height:2px;background:var(--line);border:0;margin:48px 0}
+  section{margin-top:52px}
+  .kicker{font-family:var(--mono);font-size:14px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:700;margin:0 0 10px}
+  h2{font-family:var(--serif);font-weight:700;font-size:33px;line-height:1.14;letter-spacing:-.012em;margin:0 0 18px;text-wrap:balance;color:var(--ink)}
+  h3{font-size:20px;font-weight:800;margin:26px 0 10px;letter-spacing:.005em;color:var(--ink)}
+  p{margin:0 0 16px;max-width:64ch}
+  ul,ol{margin:0 0 16px;padding-left:1.4em;max-width:64ch}
+  li{margin:9px 0}
+  li::marker{color:var(--accent)}
+  strong{font-weight:700;color:var(--ink)}
+  em{font-style:italic;color:var(--ink)}
+
+  .note{border:1px solid var(--line);border-left-width:5px;border-radius:10px;background:var(--surface);padding:18px 22px;margin:20px 0;max-width:none}
+  .note>:last-child{margin-bottom:0}
+  .note .lede{font-weight:800;font-size:19px;margin:0 0 8px;display:flex;align-items:center;gap:11px}
+  .note p{max-width:62ch}
+  .note.danger{border-left-color:var(--danger);background:var(--danger-soft)}
+  .note.danger .lede{color:var(--danger)}
+  .note.good{border-left-color:var(--good);background:var(--good-soft)}
+  .note.good .lede{color:var(--good)}
+  .note.warn{border-left-color:var(--warn);background:var(--warn-soft)}
+  .note.warn .lede{color:var(--warn)}
+  .note.accent{border-left-color:var(--accent);background:var(--accent-soft)}
+  .note.accent .lede{color:var(--accent-ink)}
+  .tick{font-family:var(--mono);font-weight:800;font-size:17px}
+
+  .op{margin:22px 0}
+  .op-tag{display:inline-block;font-family:var(--mono);font-size:14px;font-weight:800;letter-spacing:.09em;padding:5px 12px;border-radius:6px;margin-bottom:2px;background:var(--surface-2);border:1px solid var(--line);color:var(--muted)}
+  .op-tag.c{color:var(--good);background:var(--good-soft);border-color:transparent}
+  .op-tag.u{color:var(--accent);background:var(--accent-soft);border-color:transparent}
+  .op-tag.d{color:var(--danger);background:var(--danger-soft);border-color:transparent}
+  .op .set{font-family:var(--mono);font-size:16px;color:var(--faint);margin-left:10px}
+
+  .tablewrap{overflow-x:auto;margin:18px 0;border:1px solid var(--line);border-radius:10px}
+  table{border-collapse:collapse;width:100%;font-size:17px;min-width:560px}
+  th,td{text-align:left;vertical-align:top;padding:13px 16px;border-bottom:1px solid var(--line)}
+  tr:last-child td{border-bottom:0}
+  thead th{background:var(--surface-2);font-family:var(--mono);font-size:13px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:700}
+  tbody tr:hover{background:var(--surface-2)}
+  td code{background:transparent;border:0;padding:0;font-size:.9em;color:var(--muted)}
+  .chip{font-family:var(--mono);font-size:13px;font-weight:800;letter-spacing:.03em;padding:3px 9px;border-radius:6px;white-space:nowrap}
+  .chip.over{color:var(--danger);background:var(--danger-soft)}
+  .chip.fill{color:var(--accent);background:var(--accent-soft)}
+  .chip.never{color:var(--good);background:var(--good-soft)}
+  .chip.warn{color:var(--warn);background:var(--warn-soft)}
+  .chip.plain{color:var(--muted);background:var(--surface-2);border:1px solid var(--line)}
+  .strike{text-decoration:line-through;color:var(--faint)}
+
+  pre.trace{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-left:5px solid var(--warn);border-radius:10px;padding:16px 20px;margin:18px 0;font-family:var(--mono);font-size:15px;line-height:1.7;color:var(--ink)}
+  pre.trace b{color:var(--danger)}
+
+  ol.steps{counter-reset:step;list-style:none;padding-left:0;max-width:64ch}
+  ol.steps>li{position:relative;padding-left:48px;margin:15px 0;min-height:32px}
+  ol.steps>li::before{counter-increment:step;content:counter(step);position:absolute;left:0;top:-2px;width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:16px;font-weight:800;background:var(--accent);color:#fff;border:0}
+  .foot{margin-top:60px;padding-top:24px;border-top:2px solid var(--line);font-size:15px;color:var(--faint);font-family:var(--mono)}
+</style>
+
+<style>
+.shots{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin:10px 0 28px;align-items:start}
+.shot{margin:0;border:1px solid var(--line);border-radius:8px;padding:6px;background:#fff}
+.shot img{width:100%;height:auto;display:block;border-radius:4px}
+.shot figcaption{font-family:var(--mono);font-size:13px;color:var(--muted);margin-top:4px}
+</style>
+<div class="wrap">
+
+  <p class="eyebrow">Registration · Seeding · Brainstorm · rev 3</p>
+  <h1>EVF seeding for the events EVF organises</h1>
+  <p class="dek">Rev 2 takes your answers of today: the seed is the order in which the pools are filled; the entry list shows it only when a weapon, a gender and a category are all chosen, at the start of the line, and the list is then ordered by it; a one-minute read is not done on demand, EVF is read a week after each EVF event and the day before an event we take entries for. <b>That schedule is 18 reads this season; today's monthly job makes 12.</b> Everything about on-demand reading is gone from this page, which leaves ten decisions (T10, the column's short name, is new in rev 3). Nothing is built.</p>
+  <div class="meta">
+    <span class="pill warn"><span class="dot"></span>Rev 3 · awaits your marks on T1–T10</span>
+    <span class="pill">Measured on LOCAL's calendar and the 21 Nov read, no new request to EVF</span>
+    <span class="pill">No names of real people on this page</span>
+  </div>
+
+  <hr class="rule">
+
+  <section>
+    <p class="kicker">01 · What you decided</p>
+    <h2>Settled, not asked again</h2>
+    <ul>
+      <li><b>What a seed is.</b> The order in which the timing software fills the pools: first on the list to pool 1, second to pool 2, and so on. It shows the fencer's current ranking place and, for the first few, the pool they will most probably get.</li>
+      <li><b>Which ranking.</b> EVF organises → the EVF ranking. SPWS organises → ours, as today.</li>
+      <li><b>Seed files:</b> always seeded that way, whatever the checkbox says.</li>
+      <li><b>Entry list:</b> a per-event checkbox in the event's form switches it on. Even then the number shows <b>only when weapon, gender and category are all chosen</b> in the filters, because only then is it one ranking list. It stands <b>at the start of the line</b>, and the list is then <b>ordered by it</b> instead of the alphabet. With no rank shown the list is alphabetical, as now. „EVF Rank” is too long for the column; the short name is T10.</li>
+      <li><b>No read on demand.</b> EVF is read <b>seven days after each EVF event</b> (time for EVF to update its ranking) and <b>one day before an event we run the registration for</b>.</li>
+    </ul>
+  </section>
+
+  <section>
+    <p class="kicker">02 · Checked for this revision</p>
+    <h2>The filters exist; the schedule is 18 days this season</h2>
+    <ul>
+      <li><b>The entry list already has the three filters</b> (weapon, category, gender; country too), so "all three chosen" needs no new control (<code>EntryList.svelte</code>).</li>
+      <li><b>EVF's calendar this season on LOCAL: 19 events.</b> Their "end + 7 days" fall on <b>17 different days</b> (two pairs of events share a weekend). One EVF event takes our entries (Łomianki, 12–13 Dec), which adds <b>11 Dec</b>. Together 18 read days, from 20 Sep 2026 to 27 Jun 2027.</li>
+      <li><b>Each read is two runs of 24 requests</b>, one for CERT and one for PROD, one second apart, as today.</li>
+      <li><b>The day-before read earns its place.</b> Example from the calendar: PEW7 ends 24 Jan, PEW8 starts 30 Jan. PEW7's week-after read is 31 Jan, too late for PEW8; a read on 29 Jan catches whatever EVF has published by then.</li>
+      <li><b>A rule to change.</b> The FR-171 read says in its own header that it keeps "never points, place or birth date". Keeping place and points changes that rule; the plan will carry the amendment for your sign-off. Birth dates stay unread.</li>
+      <li><b>GitHub cannot be told "run on these 18 dates"</b>: a schedule there is a fixed pattern written in the workflow file. So the dates have to come from our calendar at run time (T1).</li>
+    </ul>
+  </section>
+
+  <section>
+    <p class="kicker">03 · The design, simple</p>
+    <h2>One read, one small table, one lookup</h2>
+    <ol class="steps">
+      <li><b>The existing EVF read keeps each fencer's place and points per weapon</b> in a small new table beside the ranked fencers. All 24 lists are read first; only if every one arrived are the stored places replaced, in one step. A failed or partial read changes nothing.</li>
+      <li><b>The read runs when the calendar says so.</b> Each morning the existing workflow asks the database one question: has a read day (an EVF event's end + 7, or the day before an EVF event with our registration) passed since the last successful read? No → it stops in seconds, EVF is not contacted. Yes → it reads.</li>
+      <li><b>A missed day repairs itself.</b> If EVF refuses or the job fails, the answer is still "yes" the next morning, and Telegram reports each failure as today. No date can be skipped silently, and a changed event date needs nobody's attention.</li>
+      <li><b>A seed is looked up, never copied onto an entry.</b> A start takes the place of the one EVF fencer it matches by name (accents folded), gender and category. An entry made after the last read is seeded at once; an edited entry follows its new data.</li>
+      <li><b>The seed files</b> get EVF place and points for an EVF event and ours otherwise. The code that writes the files is untouched; the download page gains one line, „Ranking EVF: stan na …”. No waiting.</li>
+      <li><b>The entry list</b> asks the database for ranks only for an event whose box is ticked; for any other event the database answers nothing, so an unticked box cannot leak a rank.</li>
+    </ol>
+    <p>Box ticked, weapon + category + gender chosen (invented people):</p>
+
+<div style="max-width:600px;margin:10px 0 18px;font-family:system-ui,sans-serif;font-size:14px;background:#16213e;color:#e0e0e0;border-radius:8px;padding:6px 0">
+  <div style="padding:8px 14px;color:#7fd8ff;font-size:12px">Filters: szpada · V2 · kobiety</div>
+  <div style="display:flex;gap:12px;padding:8px 14px;border-bottom:1px solid #1a4a8a;color:#7fbadc;font-size:11px;text-transform:uppercase;letter-spacing:.5px"><span style="width:74px">#</span><span style="flex:1">Nazwisko i imię</span><span>Kat.</span><span>Broń</span></div>
+  <div style="display:flex;gap:12px;padding:9px 14px;border-bottom:1px solid #16273f"><span style="width:74px;font-weight:700;color:#ffd76a">3</span><span style="flex:1">NOWAK Anna</span><span>V2</span><span style="font-size:11px;padding:2px 7px;border-radius:6px;background:rgba(96,196,89,.18);color:#9fe08c;font-weight:600">E</span></div>
+  <div style="display:flex;gap:12px;padding:9px 14px;border-bottom:1px solid #16273f"><span style="width:74px;font-weight:700;color:#ffd76a">17</span><span style="flex:1">SVOBODOVÁ Jana</span><span>V2</span><span style="font-size:11px;padding:2px 7px;border-radius:6px;background:rgba(96,196,89,.18);color:#9fe08c;font-weight:600">E</span></div>
+  <div style="display:flex;gap:12px;padding:9px 14px;border-bottom:1px solid #16273f"><span style="width:74px;font-weight:700;color:#ffd76a">41</span><span style="flex:1">ADAMSKA Zofia</span><span>V2</span><span style="font-size:11px;padding:2px 7px;border-radius:6px;background:rgba(96,196,89,.18);color:#9fe08c;font-weight:600">E</span></div>
+  <div style="display:flex;gap:12px;padding:9px 14px;border-bottom:1px solid #16273f"><span style="width:74px;font-weight:700;color:#ffd76a;opacity:.45">–</span><span style="flex:1">BIELSKA Ewa</span><span>V2</span><span style="font-size:11px;padding:2px 7px;border-radius:6px;background:rgba(96,196,89,.18);color:#9fe08c;font-weight:600">E</span></div>
+  <div style="display:flex;gap:12px;padding:9px 14px;border-bottom:1px solid #16273f"><span style="width:74px;font-weight:700;color:#ffd76a;opacity:.45">–</span><span style="flex:1">ZIELIŃSKA Maria</span><span>V2</span><span style="font-size:11px;padding:2px 7px;border-radius:6px;background:rgba(96,196,89,.18);color:#9fe08c;font-weight:600">E</span></div>
+  <div style="padding:8px 14px;color:#8894a8;font-size:12px"># – miejsce w rankingu EVF (stan na 6 XII 2026). W tej kolejności zawodniczki są rozstawiane do grup.</div>
+</div>
+
+    <p>Box ticked, but not all three chosen; or box not ticked: exactly today's list.</p>
+
+<div style="max-width:600px;margin:10px 0 18px;font-family:system-ui,sans-serif;font-size:14px;background:#16213e;color:#e0e0e0;border-radius:8px;padding:6px 0">
+  <div style="padding:8px 14px;color:#7fd8ff;font-size:12px">Filters: szpada only (or none)</div>
+  <div style="display:flex;gap:12px;padding:8px 14px;border-bottom:1px solid #1a4a8a;color:#7fbadc;font-size:11px;text-transform:uppercase;letter-spacing:.5px"><span style="flex:1">Nazwisko i imię</span><span>Kat.</span><span>Broń</span></div>
+  <div style="display:flex;gap:12px;padding:9px 14px;border-bottom:1px solid #16273f"><span style="flex:1">ADAMSKA Zofia</span><span>V2</span><span style="font-size:11px;padding:2px 7px;border-radius:6px;background:rgba(96,196,89,.18);color:#9fe08c;font-weight:600">E</span></div>
+  <div style="display:flex;gap:12px;padding:9px 14px;border-bottom:1px solid #16273f"><span style="flex:1">BIELSKA Ewa</span><span>V2</span><span style="font-size:11px;padding:2px 7px;border-radius:6px;background:rgba(96,196,89,.18);color:#9fe08c;font-weight:600">E</span></div>
+  <div style="display:flex;gap:12px;padding:9px 14px;border-bottom:1px solid #16273f"><span style="flex:1">KOWALSKA Irena</span><span>V3</span><span style="font-size:11px;padding:2px 7px;border-radius:6px;background:rgba(96,196,89,.18);color:#9fe08c;font-weight:600">E</span></div>
+</div>
+
+  </section>
+
+  <section>
+    <p class="kicker">04 · Decisions for you</p>
+    <h2>Ten, each with a recommendation</h2>
+    <div class="note accent"><p class="lede">T1 · How the read days are kept</p><p><b>A (recommended) · the existing workflow wakes every morning and asks our calendar whether a read is due</b> (§03 steps 2–3). No new workflow, no list of dates to maintain, self-repairing. <b>B · a fixed pattern: every Sunday</b> (every EVF event this season ends on a Sunday, so "end + 7" is a Sunday) plus a daily check only for the day-before read: about 52 reads a year, most of them after weekends without an EVF event.</p></div>
+    <div class="note accent"><p class="lede">T2 · The monthly read of the 3rd</p><p>It also feeds the name list, the countries and the roster's nationality. <b>A (recommended) · the calendar rule replaces it, with one safety line: a read is also due when the last one is older than 31 days.</b> July and August, without EVF events, then still get their monthly read, so nothing that works today gets worse. <b>B · keep the monthly schedule beside the new rule</b>: two schedules for one job.</p></div>
+    <div class="note accent"><p class="lede">T3 · When on the day before</p><p>The job runs at 05:41 UTC. <b>A (recommended) · the morning of the day before the event's first day</b>, as you said. A failure then has a second try on the event's morning, before the pools are made. <b>B · also every morning of the event</b>: for a ranking EVF does not change overnight, an extra read with nothing to gain.</p></div>
+    <div class="note accent"><p class="lede">T4 · Where the seed lives</p><p>Asked in rev 1 as S2, not yet answered. <b>A (recommended) · we store the EVF places; the seed is looked up for an entry whenever it is read</b> (§03 step 4). <b>B · the number is copied onto each entry at every read</b>: an entry made after the read has no seed until the next one, which for the day-before read means never.</p></div>
+    <div class="note accent"><p class="lede">T5 · Which number stands at the start of the line</p><p><b>A (recommended) · the ranking place itself</b> (3, 17, 41 in the picture); the row's position in the list gives the pool hint. <b>B · the running number 1, 2, 3… among the entrants</b>: it reads as a pool number, but is not a rank and changes with every new entry. <b>C · both.</b></p></div>
+    <div class="note accent"><p class="lede">T6 · The order when it is shown</p><p><b>A (recommended) · exactly the seed file's order</b>, from the same database rule: place, then points for a shared place, then name; fencers without a place after them, alphabetically, with a dash. What the list shows is what the software receives. <b>B · by place only</b>, which can differ from the file where two fencers share a place (91 shared places on the ranking).</p></div>
+    <div class="note accent"><p class="lede">T7 · A category EVF has no ranking for</p><p>EVF ranks 40 and over; our list offers V0 too, and Łomianki has 3 entrants under 40. <b>A (recommended) · with V0 chosen at an EVF event the list stays as today</b>, alphabetical, no rank column, since there is no EVF list to show. At an SPWS event V0 has our ranking and shows it. <b>B · show the column with dashes only.</b></p></div>
+    <div class="note accent"><p class="lede">T8 · A fencer on EVF's list of the neighbouring category</p><p>1 start of 119 at Łomianki: the year of birth gives one category, EVF ranks the fencer in another. <b>A (recommended) · no seed</b>: a place from another list is not comparable. <b>B · take the place from the other list.</b></p></div>
+    <div class="note accent"><p class="lede">T10 · The column's name (new in rev 3)</p><p>You offered „seed”, „rank” or „#”. <b>A (recommended) · „#”</b>, with the line under the list saying which ranking it is and its date, as in the picture. It needs no translation for the PL/EN switch and takes the least width. On a phone the list has no header row at all, so there the line under the list carries the meaning whichever name is chosen. <b>B · „rank”</b>: says what the number is, but needs a Polish form („miejsce”) and still does not say whose ranking. <b>C · „seed”</b>: with T5 A the number is a ranking place, not a running seed number, so the word would promise something else.</p></div>
+    <div class="note accent"><p class="lede">T9 · One release or two</p><p><b>A (recommended) · two.</b> First the stored places, the calendar rule and the seed files (the download page's one new line). Then the checkbox and the entry list, with its before/after picture sheet for your approval. <b>B · one release.</b></p></div>
+  </section>
+
+  <section>
+    <p class="kicker">05 · What I do not know</p>
+    <h2>Two things</h2>
+    <ul>
+      <li><b>Whether seven days is enough for EVF.</b> I have no measurement of how long EVF takes to update its ranking after an event. Once places are stored with their read date, each week-after read shows whether the event's fencers moved; if EVF proves slower, the 7 becomes a larger number in one place.</li>
+      <li><b>How the organiser of an EVF event actually fills pools when two categories fence together.</b> The combined seed file already interleaves two categories' places as it does today for our ranking; I keep that unchanged. The entry list shows one category at a time, so it never mixes two lists.</li>
+    </ul>
+  </section>
+
+  <section>
+    <p class="kicker">06 · Issues met while looking</p>
+    <h2>One, already known</h2>
+    <ul><li><b>I13 (open).</b> The documentation search server did not connect in this session; I read the sources directly.</li></ul>
+  </section>
+
+  <p class="foot">brainstorm · EVF seeding for EVF events · 22 Nov 2026 · rev 2 (rev 1's on-demand read, its limit and its link-holder trigger are dropped) · no code written · measured: LOCAL calendar 2026/27 (scratch seed_dates.sql), EVF read and Łomianki entries of 21 Nov (scratch seed_measure.py) · sources read: EntryList.svelte, evf-ranking-sync.yml, ftlSeedExport.ts, FtlExport.svelte, fn_ftl_export_entries (20261121000005), extract_evf_given_names.py (main b2e38947)</p>
+</div>

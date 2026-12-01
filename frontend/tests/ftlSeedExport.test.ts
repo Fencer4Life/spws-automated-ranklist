@@ -632,3 +632,95 @@ describe('FR-169 Nation from the entry (RFCTRY.24–26)', () => {
     expect(tireurs.map((x) => x.nation ?? null)).toEqual(['GER', null])
   })
 })
+
+// ---------------------------------------------------------------------------
+// FR-177: the root's Championnat of an EVF event's files is the event's name
+// (plan doc/plans/evf-seed-files-lomianki-plan-2026-11-30.html, rev 2, Q3 D with
+// P1 B, W2). Every other file stays byte for byte as it was. Fencers invented.
+// ---------------------------------------------------------------------------
+describe('FR-177 Championnat from the event name (EVFFILE.07–09, 11)', () => {
+  const NAME = 'EVF Circuit – II Puchar Polski Weteranów'
+
+  // The same literal is asserted in python/tests/test_ftl_seed_export.py.
+  const EVF_ROOT =
+    '<?xml version="1.0" encoding="UTF-8"?>\n<!DOCTYPE BaseCompetitionIndividuelle>\n' +
+    '<BaseCompetitionIndividuelle Championnat="EVF Circuit – II Puchar Polski Weteranów" ID="ID1" ' +
+    'Arme="E" Sexe="M" Domaine="N" Federation="POL" Categorie="V" TitreLong="T" Date="" ' +
+    'DateFichierXML="2026-11-30"><Tireurs><Tireur ID="1" Nom="MÜLLER (2)" Prenom="Hans" Sexe="M" ' +
+    'Club="" Nation="GER" Licence="" Statut="N" Classement="1" /></Tireurs></BaseCompetitionIndividuelle>'
+
+  // Captured from main's builder on 2026-11-30, before this change.
+  const ROWS: ExportEntryRow[] = [
+    { txt_surname: 'MÜLLER', txt_first_name: 'Hans', enum_gender: 'M', enum_age_category: 'V2', enum_weapon: 'EPEE', int_order: 1, int_rank: 3, num_rank_points: 41.5, txt_country: 'GER', txt_ranking: 'EVF', ts_ranking_read: '2026-11-22T13:39:53.692872+00:00' },
+    { txt_surname: 'NOWAK', txt_first_name: 'Anna', enum_gender: 'F', enum_age_category: 'V1', enum_weapon: 'EPEE', int_order: 1, int_rank: null, txt_country: null, txt_ranking: 'EVF', ts_ranking_read: '2026-11-22T13:39:53.692872+00:00' },
+  ]
+  const ROSTERS: Record<string, RosterRow[]> = {
+    EPEE: [{ txt_surname: 'WZOR', txt_first_name: 'Jan', enum_gender: 'M', enum_age_category: 'V3', int_order: 1 }],
+  }
+  const HEAD = '<?xml version="1.0" encoding="UTF-8"?>\n<!DOCTYPE BaseCompetitionIndividuelle>\n'
+  const BEFORE: Array<[string, string]> = [
+    [
+      'PEW5efs-2026-2027_EPEE_POOLS-MIXED_all-categories_W+M.xml',
+      HEAD +
+        '<BaseCompetitionIndividuelle Championnat="SPWS" ID="PEW5efs-2026-2027_EPEE_POOLS-MIXED_all-categories_W+M" Arme="E" Sexe="M" Domaine="N" Federation="POL" Categorie="V" TitreLong="SPWS PEW5efs 2026/27 · SZPADA · ELIMINACJE MIX — kobiety+mężczyźni, V1–V2" Date="" DateFichierXML=""><Tireurs><Tireur ID="1" Nom="MÜLLER (2)" Prenom="Hans" Sexe="M" Club="" Nation="GER" Licence="" Statut="N" Classement="1" /><Tireur ID="2" Nom="NOWAK (1)" Prenom="Anna" Sexe="F" Club="" Nation="POL" Licence="" Statut="N" Classement="2" /></Tireurs></BaseCompetitionIndividuelle>',
+    ],
+    [
+      'PEW5efs-2026-2027_EPEE_DE_WOMEN_V1.xml',
+      HEAD +
+        '<BaseCompetitionIndividuelle Championnat="SPWS" ID="PEW5efs-2026-2027_EPEE_DE_WOMEN_V1" Arme="E" Sexe="F" Domaine="N" Federation="POL" Categorie="V" TitreLong="SPWS PEW5efs 2026/27 · SZPADA · DE kobiety V1" Date="" DateFichierXML=""><Tireurs><Tireur ID="1" Nom="NOWAK (1)" Prenom="Anna" Sexe="F" Club="" Nation="POL" Licence="" Statut="N" Classement="1" /></Tireurs></BaseCompetitionIndividuelle>',
+    ],
+    [
+      'PEW5efs-2026-2027_EPEE_DE_MEN_V2.xml',
+      HEAD +
+        '<BaseCompetitionIndividuelle Championnat="SPWS" ID="PEW5efs-2026-2027_EPEE_DE_MEN_V2" Arme="E" Sexe="M" Domaine="N" Federation="POL" Categorie="V" TitreLong="SPWS PEW5efs 2026/27 · SZPADA · DE mężczyźni V2" Date="" DateFichierXML=""><Tireurs><Tireur ID="1" Nom="MÜLLER (2)" Prenom="Hans" Sexe="M" Club="" Nation="GER" Licence="" Statut="N" Classement="1" /></Tireurs></BaseCompetitionIndividuelle>',
+    ],
+    [
+      'PEW5efs-2026-2027_EPEE_ROSTER_all-known-epee-fencers.xml',
+      HEAD +
+        '<BaseCompetitionIndividuelle Championnat="SPWS" ID="PEW5efs-2026-2027_EPEE_ROSTER_all-known-epee-fencers" Arme="E" Sexe="M" Domaine="N" Federation="POL" Categorie="V" TitreLong="SPWS · BAZA ZAWODNIKÓW — szpada (nie importować jako zawody)" Date="" DateFichierXML=""><Tireurs><Tireur ID="1" Nom="WZOR (3)" Prenom="Jan" Sexe="M" Club="" Nation="POL" Licence="" Statut="N" Classement="1" /></Tireurs></BaseCompetitionIndividuelle>',
+    ],
+  ]
+
+  it('EVFFILE.07 buildFieXml writes a given Championnat, escaped as ElementTree does; with none, SPWS', () => {
+    const input = {
+      rootId: 'x',
+      weaponCode: 'E',
+      genderCode: 'M',
+      title: 'T',
+      tireurs: [],
+    }
+    expect(buildFieXml({ ...input, championnat: 'A & "B" <C>' })).toContain(
+      '<BaseCompetitionIndividuelle Championnat="A &amp; &quot;B&quot; &lt;C&gt;" ID="x"',
+    )
+    expect(buildFieXml(input)).toContain('<BaseCompetitionIndividuelle Championnat="SPWS" ID="x"')
+  })
+
+  it('EVFFILE.08 the name goes into the root of every file and changes no other byte', () => {
+    const files = buildEventSeedFiles(ROWS, 'PEW5efs-2026-2027', '', ROSTERS, NAME)
+    expect(files.map((f) => f.filename)).toEqual(BEFORE.map(([name]) => name))
+    for (const [i, f] of files.entries()) {
+      expect(f.xml).toContain(`<BaseCompetitionIndividuelle Championnat="${NAME}" ID=`)
+      expect(f.xml.replace(`Championnat="${NAME}"`, 'Championnat="SPWS"')).toBe(BEFORE[i][1])
+    }
+  })
+
+  it('EVFFILE.09 with no Championnat the files are the files of main, byte for byte', () => {
+    const files = buildEventSeedFiles(ROWS, 'PEW5efs-2026-2027', '', ROSTERS)
+    expect(files.map((f) => [f.filename, f.xml])).toEqual(BEFORE)
+    const blank = buildEventSeedFiles(ROWS, 'PEW5efs-2026-2027', '', ROSTERS, '')
+    expect(blank.map((f) => [f.filename, f.xml])).toEqual(BEFORE)
+  })
+
+  it('EVFFILE.11 the root with Polish letters and a dash matches the Python exporter byte for byte', () => {
+    const xml = buildFieXml({
+      rootId: 'ID1',
+      weaponCode: 'E',
+      genderCode: 'M',
+      title: 'T',
+      championnat: NAME,
+      dateFichierXml: '2026-11-30',
+      tireurs: [{ id: 1, nom: 'MÜLLER (2)', prenom: 'Hans', sexe: 'M', classement: 1, nation: 'GER' }],
+    })
+    expect(xml).toBe(EVF_ROOT)
+  })
+})

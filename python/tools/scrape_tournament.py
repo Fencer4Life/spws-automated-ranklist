@@ -69,16 +69,18 @@ def delete_existing_results(supabase_url: str, headers: dict, tournament_ids: li
 
 
 def telegram_notify(msg: str) -> None:
-    """Send a Telegram message if the env vars are configured; else stdout-log it.
+    """Send a Telegram message if the env vars are configured; else log one line.
 
-    Layer 4 deliverable. Falls back to a stdout `[Telegram]` line when
-    TELEGRAM_BOT_TOKEN / TELEGRAM_CHAT_ID are not set, so tests and local
-    runs see the message even without a real bot.
+    Layer 4 deliverable. When TELEGRAM_BOT_TOKEN / TELEGRAM_CHAT_ID are not set,
+    stderr gets one `[Telegram] not sent` line that names the missing secret and
+    shows no part of the message: a job log of this repository is public (I158).
     """
     bot = os.environ.get("TELEGRAM_BOT_TOKEN", "")
     chat = os.environ.get("TELEGRAM_CHAT_ID", "")
     if not bot or not chat:
-        print(f"[Telegram] {msg}", file=sys.stderr)
+        from python.telegram import unsent_line
+
+        print(unsent_line(msg), file=sys.stderr)
         return
     from python.telegram import send_message
 

@@ -244,8 +244,49 @@ def same_lock(target: Path, primary: Path, lock: str) -> bool:
     return ours.is_file() and theirs.is_file() and ours.read_bytes() == theirs.read_bytes()
 
 
-def install_packages(folder: Path, rel: str, notes: list[str] | None) -> None:
-    """npm ci in `folder`, for a target whose lock file is not the primary's (SS.19, SS.21).
+def installed_matches(target: Path, primary: Path, rel: str, lock: str) -> bool:
+    """Whether npm's record of what it installed in the primary's `rel`
+    (`.package-lock.json`, which npm 7 and later write there) holds every package of
+    the target's lock file at its version. The root entry and an optional package,
+    which npm installs only on its own platform, are not required. No record, or one
+    that cannot be read, proves nothing and gives False (I164, SS.22-25)."""
+    try:
+        wanted: object = json.loads((target / lock).read_text(encoding="utf-8"))
+        have: object = json.loads(
+            (primary / rel / ".package-lock.json").read_text(encoding="utf-8")
+        )
+    except (OSError, ValueError):
+        return False
+    if not isinstance(wanted, dict) or not isinstance(have, dict):
+        return False
+    wanted_packages: object = wanted.get("packages", {})
+    have_packages: object = have.get("packages", {})
+    if not isinstance(wanted_packages, dict) or not isinstance(have_packages, dict):
+        return False
+    for path, entry in wanted_packages.items():
+        if not path or not isinstance(entry, dict) or entry.get("optional"):
+            continue
+        installed: object = have_packages.get(path)
+        if not isinstance(installed, dict) or installed.get("version") != entry.get("version"):
+            return False
+    return True
+
+
+def package_mismatch(target: Path, primary: Path, rel: str, lock: str) -> str | None:
+    """Why the primary's `rel` must not be linked into `target`, or None to link it.
+
+    Equal lock files are not enough: a primary checkout brought forward with no
+    npm ci has the new lock file and the old packages (I164)."""
+    if not same_lock(target, primary, lock):
+        return "because the primary's lock file differs from this checkout's."
+    if not installed_matches(target, primary, rel, lock):
+        return "because the primary's installed packages do not match this checkout's lock file."
+    return None
+
+
+def install_packages(folder: Path, rel: str, notes: list[str] | None, why: str) -> None:
+    """npm ci in `folder`, for a target that must not link the primary's packages
+    (SS.19, SS.21, SS.22-24); `why` is the reason the report gives.
 
     A failure is reported, never raised: the session start goes on without the link."""
     cmd = os.environ.get("SPWS_NPM_CI_CMD", NPM_CI_CMD)
@@ -253,10 +294,7 @@ def install_packages(folder: Path, rel: str, notes: list[str] | None) -> None:
     if notes is None:
         return
     if done.returncode == 0:
-        notes.append(
-            f"{rel}: installed with npm ci, because the primary's lock file differs "
-            "from this checkout's."
-        )
+        notes.append(f"{rel}: installed with npm ci, {why}")
     else:
         reason = last_line(done.stderr) or last_line(done.stdout)
         notes.append(
@@ -271,15 +309,17 @@ def link_shared(target: Path, primary: Path, notes: list[str] | None = None) -> 
     Nothing already there is replaced, a broken link included. A new worker gets the
     links from seed_worktree; the integration checkout from start(), at every session
     start, so a preflight there reads the primary's .env too (ENVTOKEN.10-11). A
-    LOCKED_LINKS folder is linked only when the lock files match; otherwise npm ci
-    installs the target's own packages and `notes` says so (SS.19-21)."""
+    LOCKED_LINKS folder is linked only when the lock files match and the primary's
+    installed packages match them too; otherwise npm ci installs the target's own
+    packages and `notes` says why (SS.19-25)."""
     linked: list[str] = []
     for rel in SHARED_LINKS:
         src, dst = primary / rel, target / rel
         if src.exists() and dst.parent.is_dir() and not os.path.lexists(dst):
             lock = LOCKED_LINKS.get(rel)
-            if lock and not same_lock(target, primary, lock):
-                install_packages(dst.parent, rel, notes)
+            why = package_mismatch(target, primary, rel, lock) if lock else None
+            if why:
+                install_packages(dst.parent, rel, notes, why)
                 continue
             dst.symlink_to(src)
             linked.append(rel)

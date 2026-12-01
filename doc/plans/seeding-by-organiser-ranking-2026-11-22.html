@@ -1,0 +1,856 @@
+<meta charset="utf-8">
+<title>Seeding by the organiser's ranking · build plan</title>
+<style>
+  :root{
+    --bg:#e8ecf3; --surface:#ffffff; --surface-2:#dce2ec;
+    --ink:#0f1319; --muted:#414b59; --faint:#6b7482;
+    --line:#c9d1dc; --line-strong:#b3bdcc;
+    --accent:#12467e; --accent-ink:#0d3763; --accent-soft:#dbe7f5;
+    --danger:#9e2418; --danger-soft:#f7ddd9;
+    --good:#0f5f37; --good-soft:#d8eede;
+    --warn:#7a4d02; --warn-soft:#f4e6c8;
+    --serif:"Iowan Old Style","Charter","Palatino Linotype",Palatino,Georgia,serif;
+    --sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,"Cascadia Code",Consolas,monospace;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --bg:#12151b; --surface:#1b2029; --surface-2:#232935;
+      --ink:#f1f4f8; --muted:#aeb8c6; --faint:#7c8797;
+      --line:#2c333f; --line-strong:#3c4552;
+      --accent:#8cbdec; --accent-ink:#a9d0f5; --accent-soft:#1a2a3c;
+      --danger:#f59a90; --danger-soft:#331d1a;
+      --good:#6cdc98; --good-soft:#15271b;
+      --warn:#e6bd6f; --warn-soft:#282011;
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#12151b; --surface:#1b2029; --surface-2:#232935;
+    --ink:#f1f4f8; --muted:#aeb8c6; --faint:#7c8797;
+    --line:#2c333f; --line-strong:#3c4552;
+    --accent:#8cbdec; --accent-ink:#a9d0f5; --accent-soft:#1a2a3c;
+    --danger:#f59a90; --danger-soft:#331d1a;
+    --good:#6cdc98; --good-soft:#15271b;
+    --warn:#e6bd6f; --warn-soft:#282011;
+  }
+  :root[data-theme="light"]{
+    --bg:#e8ecf3; --surface:#ffffff; --surface-2:#dce2ec;
+    --ink:#0f1319; --muted:#414b59; --faint:#6b7482;
+    --line:#c9d1dc; --line-strong:#b3bdcc;
+    --accent:#12467e; --accent-ink:#0d3763; --accent-soft:#dbe7f5;
+    --danger:#9e2418; --danger-soft:#f7ddd9;
+    --good:#0f5f37; --good-soft:#d8eede;
+    --warn:#7a4d02; --warn-soft:#f4e6c8;
+  }
+
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:20px;line-height:1.62;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:56rem;margin:0 auto;padding:60px 30px 110px}
+  code,.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+  code{background:var(--surface-2);color:var(--ink);padding:.1em .4em;border-radius:5px;font-size:.82em;font-weight:600;border:1px solid var(--line)}
+  a{color:var(--accent)}
+  a:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:2px}
+
+  .eyebrow{font-family:var(--mono);font-size:14px;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);margin:0 0 16px;font-weight:700}
+  h1{font-family:var(--serif);font-weight:700;font-size:clamp(38px,6vw,56px);line-height:1.06;letter-spacing:-.015em;margin:0 0 20px;text-wrap:balance;max-width:19ch;color:var(--ink)}
+  .dek{font-size:23px;line-height:1.5;color:var(--muted);margin:0 0 28px;max-width:56ch}
+  .dek b{color:var(--ink);font-weight:700}
+  .meta{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 8px}
+  .pill{display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);font-size:14px;letter-spacing:.02em;font-weight:600;padding:7px 13px;border-radius:7px;border:1px solid var(--line-strong);background:var(--surface);color:var(--muted)}
+  .pill .dot{width:8px;height:8px;border-radius:50%;background:var(--accent)}
+  .pill.warn .dot{background:var(--warn)}
+  .pill.danger .dot{background:var(--danger)}
+
+  .rule{height:2px;background:var(--line);border:0;margin:48px 0}
+  section{margin-top:52px}
+  .kicker{font-family:var(--mono);font-size:14px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:700;margin:0 0 10px}
+  h2{font-family:var(--serif);font-weight:700;font-size:33px;line-height:1.14;letter-spacing:-.012em;margin:0 0 18px;text-wrap:balance;color:var(--ink)}
+  h3{font-size:20px;font-weight:800;margin:26px 0 10px;letter-spacing:.005em;color:var(--ink)}
+  p{margin:0 0 16px;max-width:64ch}
+  ul,ol{margin:0 0 16px;padding-left:1.4em;max-width:64ch}
+  li{margin:9px 0}
+  li::marker{color:var(--accent)}
+  strong{font-weight:700;color:var(--ink)}
+  em{font-style:italic;color:var(--ink)}
+
+  .note{border:1px solid var(--line);border-left-width:5px;border-radius:10px;background:var(--surface);padding:18px 22px;margin:20px 0;max-width:none}
+  .note>:last-child{margin-bottom:0}
+  .note .lede{font-weight:800;font-size:19px;margin:0 0 8px;display:flex;align-items:center;gap:11px}
+  .note p{max-width:62ch}
+  .note.danger{border-left-color:var(--danger);background:var(--danger-soft)}
+  .note.danger .lede{color:var(--danger)}
+  .note.good{border-left-color:var(--good);background:var(--good-soft)}
+  .note.good .lede{color:var(--good)}
+  .note.warn{border-left-color:var(--warn);background:var(--warn-soft)}
+  .note.warn .lede{color:var(--warn)}
+  .note.accent{border-left-color:var(--accent);background:var(--accent-soft)}
+  .note.accent .lede{color:var(--accent-ink)}
+  .tick{font-family:var(--mono);font-weight:800;font-size:17px}
+
+  .op{margin:22px 0}
+  .op-tag{display:inline-block;font-family:var(--mono);font-size:14px;font-weight:800;letter-spacing:.09em;padding:5px 12px;border-radius:6px;margin-bottom:2px;background:var(--surface-2);border:1px solid var(--line);color:var(--muted)}
+  .op-tag.c{color:var(--good);background:var(--good-soft);border-color:transparent}
+  .op-tag.u{color:var(--accent);background:var(--accent-soft);border-color:transparent}
+  .op-tag.d{color:var(--danger);background:var(--danger-soft);border-color:transparent}
+  .op .set{font-family:var(--mono);font-size:16px;color:var(--faint);margin-left:10px}
+
+  .tablewrap{overflow-x:auto;margin:18px 0;border:1px solid var(--line);border-radius:10px}
+  table{border-collapse:collapse;width:100%;font-size:17px;min-width:560px}
+  th,td{text-align:left;vertical-align:top;padding:13px 16px;border-bottom:1px solid var(--line)}
+  tr:last-child td{border-bottom:0}
+  thead th{background:var(--surface-2);font-family:var(--mono);font-size:13px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:700}
+  tbody tr:hover{background:var(--surface-2)}
+  td code{background:transparent;border:0;padding:0;font-size:.9em;color:var(--muted)}
+  .chip{font-family:var(--mono);font-size:13px;font-weight:800;letter-spacing:.03em;padding:3px 9px;border-radius:6px;white-space:nowrap}
+  .chip.over{color:var(--danger);background:var(--danger-soft)}
+  .chip.fill{color:var(--accent);background:var(--accent-soft)}
+  .chip.never{color:var(--good);background:var(--good-soft)}
+  .chip.warn{color:var(--warn);background:var(--warn-soft)}
+  .chip.plain{color:var(--muted);background:var(--surface-2);border:1px solid var(--line)}
+  .strike{text-decoration:line-through;color:var(--faint)}
+
+  pre.trace{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-left:5px solid var(--warn);border-radius:10px;padding:16px 20px;margin:18px 0;font-family:var(--mono);font-size:15px;line-height:1.7;color:var(--ink)}
+  pre.trace b{color:var(--danger)}
+
+  ol.steps{counter-reset:step;list-style:none;padding-left:0;max-width:64ch}
+  ol.steps>li{position:relative;padding-left:48px;margin:15px 0;min-height:32px}
+  ol.steps>li::before{counter-increment:step;content:counter(step);position:absolute;left:0;top:-2px;width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:16px;font-weight:800;background:var(--accent);color:#fff;border:0}
+  .foot{margin-top:60px;padding-top:24px;border-top:2px solid var(--line);font-size:15px;color:var(--faint);font-family:var(--mono)}
+</style>
+
+<style>
+.shots{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin:10px 0 28px;align-items:start}
+.shot{margin:0;border:1px solid var(--line);border-radius:8px;padding:6px;background:#fff}
+.shot img{width:100%;height:auto;display:block;border-radius:4px}
+.shot figcaption{font-family:var(--mono);font-size:13px;color:var(--muted);margin-top:4px}
+</style>
+<div class="wrap">
+
+  <p class="eyebrow">Registration · Seeding · Build plan · rev 1</p>
+  <h1>Seeding by the organiser's ranking</h1>
+  <p class="dek">The build plan for what you signed on 22 Nov („all as recommended”, T1–T10): seed files of an event EVF organises are ordered by the EVF ranking, ours by our ranking as today; EVF is read a week after each EVF event and the day before an EVF event we take entries for; the entry list can show the ranking place, switched per event. Written so that a cheaper model can build it step by step. <b>Two releases: FR-174 (places, schedule, seed files) and FR-175 (checkbox, entry list).</b> Nothing is built.</p>
+  <div class="meta">
+    <span class="pill warn"><span class="dot"></span>Rev 1 · awaits your sign-off, and your word on Q1–Q3</span>
+    <span class="pill">Business part signed 22 Nov (brainstorm rev 3)</span>
+    <span class="pill">Sources read at main b2e38947</span>
+  </div>
+
+  <hr class="rule">
+
+  <section>
+    <p class="kicker">00 · For the model that builds this</p>
+    <h2>Rules that are not negotiable</h2>
+    <ul>
+      <li><b>Read first:</b> <code>CLAUDE.md</code>, <code>doc/claude/testing.md</code>, <code>doc/claude/documenting.md</code>, <code>doc/claude/conventions.md</code>. Work in your own worktree on the branch named in each release. Never in the primary or the integration checkout.</li>
+      <li><b>Tests first, seen red.</b> For every step: write the test, run it, see it fail for the stated reason, then write the code. A test that was never red proves nothing.</li>
+      <li><b>LOCAL is the Docker database</b> <code>supabase_db_SPWSranklist</code>. Apply a migration with <code>docker exec -i supabase_db_SPWSranklist psql -U postgres -v ON_ERROR_STOP=1 -q &lt; file</code>. Never a bare <code>supabase db reset</code>, never a host <code>psql</code>.</li>
+      <li><b>CERT and PROD: read only</b>, through <code>scripts/cloud-sql.sh</code>, a file starting with <code>WITH</code> or <code>SELECT</code>. Never write test data there.</li>
+      <li><b>No request to FencingTimeLive, ever.</b> EVF's ranking is read only by the existing job; at most one rehearsal read from LOCAL (<code>--local</code>) per release.</li>
+      <li><b>No real person's name</b> in any test, fixture, commit or document. Invent names (NOWAK Anna, SVOBODOVÁ Jana …).</li>
+      <li><b>Static checks are zero-finding gates:</b> <code>postgrestools check</code> on every <code>.sql</code> touched, <code>npm run check</code> for the front end, Ruff and BasedPyright for Python. Never loosen a gate; fix the content.</li>
+      <li><b>Change only what this plan names.</b> If something else looks wrong, number it as an issue in your report and stop for the user's word; do not fix it silently and do not leave it unreported.</li>
+      <li><b><code>scripts/preflight.sh</code> ending „All gates passed” is the definition of done.</b> Before each commit: <code>scripts/refresh-graph.sh</code> and <code>python3 tools/docs-search/ingest.py</code>. Commit with explicit paths, authored as Fencer4Life. <b>Never push, never release: stop and report.</b> The user releases with typed words.</li>
+      <li><b>ADR text is a draft until the user signs it.</b> A picture sheet must be approved by the user before any push of a change that alters a page.</li>
+    </ul>
+  </section>
+
+  <section>
+    <p class="kicker">01 · What is built</p>
+    <h2>In one picture</h2>
+    <table><thead><tr><th>Piece</th><th>Release</th><th>What it is</th></tr></thead><tbody>
+      <tr><td><code>tbl_evf_ranking_place</code></td><td>1</td><td>Per ranked fencer and weapon: place and points on the EVF list, replaced in full by every read.</td></tr>
+      <tr><td><code>fn_replace_evf_ranking_places</code></td><td>1</td><td>The all-or-nothing replacement; refuses fewer than 24 lists.</td></tr>
+      <tr><td><code>fn_evf_ranking_read_due</code></td><td>1</td><td>Answers whether a read day has come since the last successful read, and which.</td></tr>
+      <tr><td><code>fn_event_seed_ranks</code></td><td>1</td><td>The one rule: each start's place in the organiser's ranking. Internal, no visitor grant.</td></tr>
+      <tr><td><code>fn_ftl_export_entries</code></td><td>1</td><td>Reads place and points from that rule; two columns added (which ranking, read when).</td></tr>
+      <tr><td><code>extract_evf_given_names.py</code>, <code>evf-ranking-sync.yml</code></td><td>1</td><td>The read keeps the places; the workflow wakes daily and reads only when due.</td></tr>
+      <tr><td><code>FtlExport.svelte</code></td><td>1</td><td>One line for an EVF event: „Rozstawienie: ranking EVF, stan na …”.</td></tr>
+      <tr><td><code>tbl_event.bool_show_seed</code>, the event form</td><td>2</td><td>The per-event checkbox.</td></tr>
+      <tr><td><code>fn_registration_entry_ranks</code></td><td>2</td><td>What the public list may read: ranks of an event whose box is ticked; nothing otherwise.</td></tr>
+      <tr><td><code>EntryList.svelte</code></td><td>2</td><td>With weapon, category and gender chosen: „#” first in the line, list in seed order, a line under the list.</td></tr>
+    </tbody></table>
+    <h2>Facts measured or checked on LOCAL on 22 Nov (check again before relying on them)</h2>
+    <ul>
+      <li>EVF read of 21 Nov: 3,003 rows on 24 lists; no fencer twice on one weapon; no fencer on two categories; 91 shared places, <b>every shared place has equal points</b>; places 1–382; <code>pos</code> is an integer, <code>points</code> a number.</li>
+      <li>In <code>read_ranking()</code> each row's <code>weapon</code> is EVF's weapon id 1–6 (not a word), <code>gender</code> M/F, <code>cat</code> 1–4.</li>
+      <li>Organiser codes: <code>EVF, FIE, PZSz, SPWS</code>. Event statuses include <code>CANCELLED</code>. Categories: <code>V0…V4</code> (and <code>SENIOR</code>); EVF category k is <code>V</code>k.</li>
+      <li>A signed-in administrator may select and update <code>tbl_event</code> (policy „Admin all events”); a visitor may select it. <code>updateEventStatus</code> in <code>api.ts</code> already writes it that way.</li>
+      <li><code>bool_use_spws_registration</code> is set per environment and is not synced by the CERT → PROD mirror; the new switch follows the same rule and needs no change in <code>promote.py</code> or <code>fn_mirror_events_to_prod</code>.</li>
+      <li>Next free pgTAP file numbers: 139, 140. Requirement count in <code>scripts/check-spec-sync.sh</code>: <code>EXPECTED=172</code>. IDs <code>EVFSEED.*</code>, <code>ELRANK.*</code>, FR-174, FR-175 are unused.</li>
+      <li>This season on LOCAL: 19 EVF events → 17 read days after events, plus 11 Dec for Łomianki.</li>
+    </ul>
+  </section>
+
+  <section>
+    <p class="kicker">02 · Questions for you</p>
+    <h2>Three, each with a recommendation</h2>
+    <div class="note accent"><p class="lede">Q1 · The unranked tail on the entry list and in the files</p><p>You signed T6: on the entry list, fencers without a place stand after the ranked ones, alphabetically. The seed files order that tail by the time of entry, as today (two downloads must agree, and the files never publish the time). <b>A (recommended) · both stay as they are</b>: the tail carries no seed, so the list promises nothing about it. <b>B · the files' tail becomes alphabetical too</b>: a change to our own cups' files that you did not ask for.</p></div>
+    <div class="note accent"><p class="lede">Q2 · I29, the second seed generator</p><p>A Python twin of the download page's builder (<code>FtlSeedExporter</code> in <code>python/pipeline/ftl_seed_export_db.py</code>) reads our ranking for any event. Since the e-mail delivery was removed (24 Oct) only tests call it, but if anyone ran it for an EVF event it would seed by our ranking while the download page seeds by EVF's. <b>A (recommended) · release 1 makes it refuse an event EVF organises</b>, with a clear message and a test; nothing else in it changes. <b>B · teach it the EVF rule as well</b>: a second implementation of the rule to keep in step. <b>C · leave it</b>: a known trap stays.</p></div>
+    <div class="note accent"><p class="lede">Q3 · Filling the places the first time</p><p>After release 1 the table is empty, so the first morning run reads because „no places stored yet”. <b>A (recommended) · let that first scheduled run do it</b> (05:41 UTC the next day), then I verify Łomianki. <b>B · you start the workflow by hand right after the release</b>, and I verify the same day.</p></div>
+  </section>
+
+  <section>
+    <p class="kicker">03 · Release 1 · FR-174 · places, schedule, seed files</p>
+    <h2>Step 0 · Branch and requirement, before any code</h2>
+    <ul>
+      <li>Branch <code>claude/seed-evf-events-by-evf-ranking</code>; set its description (title ≤ 72 characters, two sentences or more) before preflight.</li>
+      <li><code>doc/requirements-traceability-matrix.md</code>: add row <b>FR-174</b> after FR-173: „<b>An event's seed files follow its organiser's ranking, and the EVF ranking's places are kept.</b> …” (say: EVF organises → the place on the EVF list of the weapon, gender and category, for the one ranked fencer of the entry's name; anyone else → our ranking as before; places and points per weapon are kept in <code>tbl_evf_ranking_place</code>, replaced in full by each read; the read runs when a read day has come: seven days after an EVF event, the day before an EVF event with our registration, or 31 days after the last read; a failed read is due again the next day). Traces FR-171, ADR-079, ADR-080; tests EVFSEED.01–26; status <b>Planned</b>. Add a section „Seeding by the organiser's ranking (EVFSEED.*)” with the table of §05, every row Planned, placed like FR-173's section.</li>
+      <li><code>scripts/check-spec-sync.sh</code>: <code>EXPECTED=173</code> with a dated comment line like its neighbours.</li>
+      <li><code>python3 scripts/render_docs.py</code>, then <code>bash scripts/check-spec-sync.sh</code>.</li>
+    </ul>
+
+    <h2>Step 1 · Database tests, red first</h2>
+    <ul>
+      <li>New file <code>supabase/tests/139_evf_seed_ranks.sql</code> (check 139 is still free). Copy the frame of <code>134_evf_ranking_fencer.sql</code> and the fixtures' style of <code>76_ftl_export_entries.sql</code> (a finished season made with <code>fn_create_season</code>, its engine set to <code>EVENT_CODE_MATCHING</code>, an export token inserted into <code>tbl_ftl_export_token</code>).</li>
+      <li>Fixtures, all invented: organiser <code>EVF</code> exists in the seed (look it up by code; do not insert a second one); one EVF event and one event of a test organiser in a season ending in a fixed year; four <code>tbl_evf_ranking_fencer</code> rows with places in <code>tbl_evf_ranking_place</code> (two sharing a place with equal points, one on two weapons, one in the neighbouring category); two namesakes on one list; entries for the EVF event: ranked ones, an unranked one, a titled „Dr. …” one, a V0 one, one written without accents, one linked to a <code>tbl_fencer</code> row.</li>
+      <li>Write EVFSEED.01–16 (§05). Run <code>supabase test db</code>: the file fails because the table and functions do not exist.</li>
+    </ul>
+
+    <h2>Step 2 · The migration</h2>
+    <ul>
+      <li>New file <code>supabase/migrations/&lt;today yyyymmdd&gt;000001_evf_ranking_places_and_seed_ranks.sql</code> (next free number of the day). Header comment naming FR-174 and this plan (no apostrophes in comments), then <code>BEGIN;</code> and <code>SET LOCAL lock_timeout = '2s';</code>, the five parts below in this order, then <code>COMMIT;</code> (the function is dropped and recreated, so the file is one transaction, as <code>20261121000005</code> is).</li>
+    </ul>
+    <pre style="overflow-x:auto;font-size:12.5px;line-height:1.45;padding:12px 14px;border:1px solid rgba(128,128,128,.35);border-radius:6px"><code>-- 1. What the read keeps of each ranked fencer per weapon (FR-174).
+CREATE TABLE IF NOT EXISTS tbl_evf_ranking_place (
+  id_evf       UUID NOT NULL REFERENCES tbl_evf_ranking_fencer (id_evf) ON DELETE CASCADE,
+  enum_weapon  enum_weapon_type NOT NULL,
+  enum_gender  enum_gender_type NOT NULL,
+  int_category SMALLINT NOT NULL CHECK (int_category BETWEEN 1 AND 4),
+  int_place    INT NOT NULL CHECK (int_place &gt;= 1),
+  num_points   NUMERIC NOT NULL,
+  ts_read      TIMESTAMPTZ NOT NULL DEFAULT now(),
+  PRIMARY KEY (id_evf, enum_weapon)
+);
+
+COMMENT ON TABLE tbl_evf_ranking_place IS
+  &#x27;FR-174: each ranked fencer place and points on the EVF list of one weapon, gender and category, as last &#x27;
+  &#x27;read by evf-ranking-sync.yml. Replaced in full by every read (fn_replace_evf_ranking_places). Seeds the &#x27;
+  &#x27;entries of an event EVF organises (fn_event_seed_ranks). No grant to a visitor or a signed-in user.&#x27;;
+
+ALTER TABLE tbl_evf_ranking_place ENABLE ROW LEVEL SECURITY;
+REVOKE ALL ON tbl_evf_ranking_place FROM PUBLIC, anon, authenticated;
+GRANT SELECT, INSERT, DELETE ON tbl_evf_ranking_place TO service_role;
+
+-- 2. The full replacement, all or nothing. A read that did not bring all 24
+--    lists changes nothing.
+CREATE OR REPLACE FUNCTION fn_replace_evf_ranking_places(p_rows JSONB)
+RETURNS INT
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public
+AS $$
+DECLARE
+  v_lists INT;
+  v_n     INT;
+BEGIN
+  SELECT count(DISTINCT (x -&gt;&gt; &#x27;weapon&#x27;) || &#x27;/&#x27; || (x -&gt;&gt; &#x27;gender&#x27;) || &#x27;/&#x27; || (x -&gt;&gt; &#x27;category&#x27;))
+    INTO v_lists
+    FROM jsonb_array_elements(COALESCE(p_rows, &#x27;[]&#x27;::JSONB)) x;
+  IF v_lists &lt;&gt; 24 THEN
+    RAISE EXCEPTION &#x27;EVF_PLACES_INCOMPLETE: % of 24 lists&#x27;, v_lists;
+  END IF;
+
+  DELETE FROM tbl_evf_ranking_place;
+
+  INSERT INTO tbl_evf_ranking_place (id_evf, enum_weapon, enum_gender, int_category, int_place, num_points)
+  SELECT (x -&gt;&gt; &#x27;id&#x27;)::UUID, (x -&gt;&gt; &#x27;weapon&#x27;)::enum_weapon_type, (x -&gt;&gt; &#x27;gender&#x27;)::enum_gender_type,
+         (x -&gt;&gt; &#x27;category&#x27;)::SMALLINT, (x -&gt;&gt; &#x27;place&#x27;)::INT, (x -&gt;&gt; &#x27;points&#x27;)::NUMERIC
+    FROM jsonb_array_elements(p_rows) x;
+  GET DIAGNOSTICS v_n = ROW_COUNT;
+  RETURN v_n;
+END;
+$$;
+
+REVOKE EXECUTE ON FUNCTION fn_replace_evf_ranking_places(JSONB) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION fn_replace_evf_ranking_places(JSONB) TO service_role;</code></pre>
+    <pre style="overflow-x:auto;font-size:12.5px;line-height:1.45;padding:12px 14px;border:1px solid rgba(128,128,128,.35);border-radius:6px"><code>-- 3. Is a read due? NULL: no. Otherwise the reason, which the job reports.
+--    A read day is due when it has come and no read has succeeded since.
+CREATE OR REPLACE FUNCTION fn_evf_ranking_read_due(p_today DATE DEFAULT CURRENT_DATE)
+RETURNS TEXT
+LANGUAGE sql
+STABLE
+SECURITY DEFINER
+SET search_path = public
+AS $$
+  WITH seen AS (
+    SELECT max(ts_read)::DATE AS d FROM tbl_evf_ranking_place
+  ),
+  evf AS (
+    SELECT e.txt_code, e.dt_start, COALESCE(e.dt_end, e.dt_start) AS dt_last,
+           e.bool_use_spws_registration AS reg
+      FROM tbl_event e
+      JOIN tbl_organizer o ON o.id_organizer = e.id_organizer
+     WHERE o.txt_code = &#x27;EVF&#x27;
+       AND e.enum_status &lt;&gt; &#x27;CANCELLED&#x27;
+       AND e.dt_start IS NOT NULL
+  )
+  SELECT CASE
+    WHEN (SELECT d FROM seen) IS NULL THEN &#x27;no places stored yet&#x27;
+    ELSE COALESCE(
+      -- the day before an EVF event we take entries for (until the event ends)
+      (SELECT &#x27;the day before &#x27; || v.txt_code
+         FROM evf v, seen
+        WHERE v.reg AND v.dt_start - 1 &lt;= p_today AND p_today &lt;= v.dt_last AND v.dt_start - 1 &gt; seen.d
+        ORDER BY v.dt_start LIMIT 1),
+      -- seven days after an EVF event
+      (SELECT &#x27;7 days after &#x27; || v.txt_code
+         FROM evf v, seen
+        WHERE v.dt_last + 7 &lt;= p_today AND v.dt_last + 7 &gt; seen.d
+        ORDER BY v.dt_last DESC LIMIT 1),
+      -- the safety line: never older than 31 days
+      (SELECT &#x27;the last read is older than 31 days&#x27; FROM seen WHERE seen.d &lt; p_today - 31))
+  END;
+$$;
+
+REVOKE EXECUTE ON FUNCTION fn_evf_ranking_read_due(DATE) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION fn_evf_ranking_read_due(DATE) TO service_role;</code></pre>
+    <pre style="overflow-x:auto;font-size:12.5px;line-height:1.45;padding:12px 14px;border:1px solid rgba(128,128,128,.35);border-radius:6px"><code>-- 4. The one rule both readers use: each start of an event with its place in
+--    the organiser ranking. EVF organises: the EVF list of the weapon, gender
+--    and category, for the one ranked fencer of that name. Anyone else: ours.
+CREATE OR REPLACE FUNCTION fn_event_seed_ranks(p_id_event INT)
+RETURNS TABLE (
+  id_registration   INT,
+  enum_weapon       enum_weapon_type,
+  enum_gender       enum_gender_type,
+  enum_age_category enum_age_category,
+  int_rank          INT,          -- the place on the ranking; NULL: none
+  num_rank_points   NUMERIC,      -- the points behind it; NULL exactly when int_rank is
+  int_seed_order    INT,          -- 1, 2, 3 among the ranked of one weapon, gender, category; NULL: unranked
+  txt_ranking       TEXT,         -- &#x27;EVF&#x27; | &#x27;SPWS&#x27;
+  ts_ranking_read   TIMESTAMPTZ   -- when the EVF places were read; NULL for SPWS
+)
+LANGUAGE plpgsql
+STABLE
+SECURITY DEFINER
+SET search_path = public
+AS $$
+DECLARE
+  v_id_season INT;
+  v_end_year  INT;
+  v_org       TEXT;
+  v_rolling   BOOLEAN;
+  v_read      TIMESTAMPTZ;
+BEGIN
+  SELECT e.id_season, EXTRACT(YEAR FROM s.dt_end)::INT, o.txt_code
+    INTO v_id_season, v_end_year, v_org
+    FROM tbl_event e
+    JOIN tbl_season s ON s.id_season = e.id_season
+    JOIN tbl_organizer o ON o.id_organizer = e.id_organizer
+   WHERE e.id_event = p_id_event;
+  IF v_id_season IS NULL THEN
+    RETURN;
+  END IF;
+
+  IF v_org = &#x27;EVF&#x27; THEN
+    SELECT max(p.ts_read) INTO v_read FROM tbl_evf_ranking_place p;
+    RETURN QUERY
+    WITH live AS (
+      SELECT r.id_registration AS rid, r.txt_surname AS surname, r.txt_first_name AS first_name,
+             r.enum_gender AS gender, w.weapon AS weapon,
+             fn_age_category(COALESCE(f.int_birth_year, r.int_birth_year)::INT, v_end_year) AS vcat
+        FROM tbl_registration r
+        LEFT JOIN tbl_fencer f ON f.id_fencer = r.id_fencer
+        CROSS JOIN LATERAL unnest(r.arr_weapons) AS w(weapon)
+       WHERE r.id_event = p_id_event
+    ),
+    cand AS (
+      SELECT l.rid, l.weapon, p.int_place, p.num_points,
+             count(*) OVER (PARTITION BY l.rid, l.weapon) AS n
+        FROM live l
+        JOIN tbl_evf_ranking_place p
+          ON p.enum_weapon = l.weapon
+         AND p.enum_gender = l.gender
+         AND (&#x27;V&#x27; || p.int_category::TEXT)::enum_age_category = l.vcat
+        JOIN tbl_evf_ranking_fencer x ON x.id_evf = p.id_evf
+       WHERE fn_fold_name(x.txt_surname)    = fn_fold_name(fn_name_without_title(l.surname))
+         AND fn_fold_name(x.txt_first_name) = fn_fold_name(l.first_name)
+    )
+    SELECT l.rid, l.weapon, l.gender, l.vcat,
+           c.int_place, c.num_points,
+           CASE WHEN c.int_place IS NOT NULL THEN
+             ROW_NUMBER() OVER (
+               PARTITION BY l.weapon, l.gender, l.vcat
+               ORDER BY c.int_place NULLS LAST, c.num_points DESC NULLS LAST,
+                        fn_fold_name(fn_name_without_title(l.surname)), fn_fold_name(l.first_name), l.rid
+             )::INT
+           END,
+           &#x27;EVF&#x27;::TEXT, v_read
+      FROM live l
+      LEFT JOIN cand c ON c.rid = l.rid AND c.weapon = l.weapon AND c.n = 1
+     -- EVF ranks 40 and over: V0 has no EVF list, so it has no row here (T7).
+     WHERE l.vcat IN (&#x27;V1&#x27;, &#x27;V2&#x27;, &#x27;V3&#x27;, &#x27;V4&#x27;);
+    RETURN;
+  END IF;
+
+  v_rolling := COALESCE(fn_ftl_export_use_rolling(p_id_event), FALSE);
+  RETURN QUERY
+  WITH live AS (
+    SELECT r.id_registration AS rid, r.id_fencer AS fid, r.enum_gender AS gender, w.weapon AS weapon,
+           fn_age_category(COALESCE(f.int_birth_year, r.int_birth_year)::INT, v_end_year) AS vcat
+      FROM tbl_registration r
+      LEFT JOIN tbl_fencer f ON f.id_fencer = r.id_fencer
+      CROSS JOIN LATERAL unnest(r.arr_weapons) AS w(weapon)
+     WHERE r.id_event = p_id_event
+  ),
+  groups AS (
+    SELECT DISTINCT weapon, gender, vcat FROM live WHERE vcat IS NOT NULL
+  ),
+  ranked AS (
+    SELECT g.weapon, g.gender, g.vcat, rk.id_fencer AS fid, rk.rank AS position,
+           rk.total_score AS points, rk.ordinality AS ord
+      FROM groups g
+      CROSS JOIN LATERAL fn_ranking_ppw(g.weapon, g.gender, g.vcat, v_id_season, v_rolling) WITH ORDINALITY rk
+  )
+  SELECT l.rid, l.weapon, l.gender, l.vcat,
+         rk.position::INT, rk.points::NUMERIC,
+         CASE WHEN rk.position IS NOT NULL THEN
+           ROW_NUMBER() OVER (
+             PARTITION BY l.weapon, l.gender, l.vcat
+             -- ADR-115: fencers sharing a place keep the ranking own order.
+             ORDER BY rk.position NULLS LAST, rk.ord NULLS LAST, l.rid
+           )::INT
+         END,
+         &#x27;SPWS&#x27;::TEXT, NULL::TIMESTAMPTZ
+    FROM live l
+    LEFT JOIN ranked rk
+      ON rk.weapon = l.weapon AND rk.gender = l.gender AND rk.vcat = l.vcat AND rk.fid = l.fid
+   WHERE l.vcat IS NOT NULL;
+END;
+$$;
+
+REVOKE EXECUTE ON FUNCTION fn_event_seed_ranks(INT) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION fn_event_seed_ranks(INT) TO service_role;</code></pre>
+    <pre style="overflow-x:auto;font-size:12.5px;line-height:1.45;padding:12px 14px;border:1px solid rgba(128,128,128,.35);border-radius:6px"><code>-- 5. fn_ftl_export_entries: the same rows and order as before for our events;
+--    place and points now come from fn_event_seed_ranks. Two columns are added
+--    at the end, so DROP + CREATE in one transaction (as 20261121000005 did).
+DROP FUNCTION IF EXISTS fn_ftl_export_entries(INT, UUID);
+
+CREATE OR REPLACE FUNCTION public.fn_ftl_export_entries(p_id_event integer, p_token uuid)
+ RETURNS TABLE(txt_surname text, txt_first_name text, enum_gender enum_gender_type,
+               enum_age_category enum_age_category, enum_weapon enum_weapon_type, int_order integer,
+               int_rank integer, num_rank_points numeric, txt_country text,
+               txt_ranking text, ts_ranking_read timestamptz)
+ LANGUAGE plpgsql
+ STABLE SECURITY DEFINER
+ SET search_path TO &#x27;public&#x27;
+AS $function$
+DECLARE
+  v_end_year INT;
+  v_ranking  TEXT;
+  v_read     TIMESTAMPTZ;
+BEGIN
+  IF NOT COALESCE(fn_ftl_export_token_valid(p_token), FALSE) THEN
+    RETURN;
+  END IF;
+
+  SELECT EXTRACT(YEAR FROM s.dt_end)::INT,
+         CASE WHEN o.txt_code = &#x27;EVF&#x27; THEN &#x27;EVF&#x27; ELSE &#x27;SPWS&#x27; END
+    INTO v_end_year, v_ranking
+    FROM tbl_event e
+    JOIN tbl_season s ON s.id_season = e.id_season
+    JOIN tbl_organizer o ON o.id_organizer = e.id_organizer
+   WHERE e.id_event = p_id_event;
+  IF v_end_year IS NULL THEN
+    RETURN;
+  END IF;
+  IF v_ranking = &#x27;EVF&#x27; THEN
+    SELECT max(p.ts_read) INTO v_read FROM tbl_evf_ranking_place p;
+  END IF;
+
+  RETURN QUERY
+  WITH live AS (
+    SELECT r.id_registration AS rid, r.txt_surname AS surname, r.txt_first_name AS first_name,
+           r.enum_gender AS gender, w.weapon AS weapon, r.ts_created AS created, r.txt_country AS country,
+           fn_age_category(COALESCE(f.int_birth_year, r.int_birth_year)::INT, v_end_year) AS vcat
+      FROM tbl_registration r
+      LEFT JOIN tbl_fencer f ON f.id_fencer = r.id_fencer
+      CROSS JOIN LATERAL unnest(r.arr_weapons) AS w(weapon)
+     WHERE r.id_event = p_id_event
+  )
+  SELECT l.surname, l.first_name, l.gender, l.vcat, l.weapon,
+         ROW_NUMBER() OVER (
+           PARTITION BY l.weapon, l.gender, l.vcat
+           -- Ranked entrants in the ranking order; everyone else after them in
+           -- the order they entered; the name last, so two downloads agree.
+           ORDER BY s.int_rank NULLS LAST, s.int_seed_order NULLS LAST, l.created, l.surname, l.first_name
+         )::INT,
+         s.int_rank, s.num_rank_points, l.country, v_ranking, v_read
+    FROM live l
+    LEFT JOIN fn_event_seed_ranks(p_id_event) s
+      ON s.id_registration = l.rid AND s.enum_weapon = l.weapon
+   WHERE l.vcat IS NOT NULL
+   ORDER BY l.weapon, l.gender, l.vcat, 6;
+END;
+$function$;
+
+REVOKE EXECUTE ON FUNCTION fn_ftl_export_entries(INT, UUID) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION fn_ftl_export_entries(INT, UUID) TO anon, authenticated, service_role;</code></pre>
+    <ul>
+      <li><b>Why the export keeps its behaviour for our events:</b> before, the order was „rank, the ranking's own order inside a rank, entry time, name”; <code>int_seed_order</code> is built from exactly „rank, the ranking's own order”, so the new <code>ORDER BY</code> is the same order. <code>supabase/tests/76_ftl_export_entries.sql</code> must pass <b>without any edit</b>; if one of its assertions fails, the migration is wrong, not the test.</li>
+      <li><code>postgrestools check</code> on the file: zero findings. If it objects to <code>DELETE</code> without <code>WHERE</code>, look at how <code>20261122000004_fold_name_all_letters.sql</code> passed with the same statement and do the same; do not add a fake condition.</li>
+      <li>Apply to LOCAL; run <code>supabase test db</code>: EVFSEED.01–16 pass, file 76 and everything else still pass.</li>
+      <li>The new table holds EVF ids and numbers only. Check how <code>tbl_evf_ranking_fencer</code> stays out of the PROD seed export (<code>supabase/tests/83_seed_export_fk_coverage.sql</code>, <code>python/tests/test_seed_export.py</code>) and treat the new table the same way; if a coverage test demands a decision for a new table, record „job-filled, never in the seed” exactly as its neighbour is recorded.</li>
+      <li><code>bash scripts/check-anon-allowlist-sync.sh</code>: no new function is callable by a visitor in this release, so both allowlists stay as they are.</li>
+    </ul>
+
+    <h2>Step 3 · The read keeps the places</h2>
+    <ul>
+      <li>Tests first, in <code>python/tests/test_given_names_sync.py</code> beside the FR-171 tests (reuse its fake client and its <code>_row</code> helper; rows need <code>weapon</code>, <code>gender</code>, <code>cat</code>, <code>pos</code>, <code>points</code>): EVFSEED.17–21.</li>
+      <li>Then the code:</li>
+    </ul>
+    <pre style="overflow-x:auto;font-size:12.5px;line-height:1.45;padding:12px 14px;border:1px solid rgba(128,128,128,.35);border-radius:6px"><code># python/tools/extract_evf_given_names.py — additions
+
+# EVF weapon_id 1-3 men&#x27;s foil, épée, sabre; 4-6 women&#x27;s.
+WEAPON_OF = {1: &quot;FOIL&quot;, 2: &quot;EPEE&quot;, 3: &quot;SABRE&quot;, 4: &quot;FOIL&quot;, 5: &quot;EPEE&quot;, 6: &quot;SABRE&quot;}
+
+
+def ranking_places(rows: Sequence[Mapping[str, Any]]) -&gt; list[dict[str, Any]]:
+    &quot;&quot;&quot;One row per fencer and weapon: the place and points on that list (FR-174).
+    Raises ValueError unless all 24 lists are present and every row has a place
+    of 1 or more and a number of points: a partial read must change nothing.&quot;&quot;&quot;
+    out: list[dict[str, Any]] = []
+    lists: set[tuple[str, str, int]] = set()
+    for row in rows:
+        weapon = WEAPON_OF[int(row[&quot;weapon&quot;])]
+        gender, category = str(row[&quot;gender&quot;]), int(row[&quot;cat&quot;])
+        place, points = int(row[&quot;pos&quot;]), float(row[&quot;points&quot;])
+        if place &lt; 1:
+            raise ValueError(f&quot;place {place} on {weapon}/{gender}/{category}&quot;)
+        lists.add((weapon, gender, category))
+        out.append({&quot;id&quot;: str(row[&quot;id&quot;]), &quot;weapon&quot;: weapon, &quot;gender&quot;: gender,
+                    &quot;category&quot;: category, &quot;place&quot;: place, &quot;points&quot;: points})
+    if len(lists) != 24:
+        raise ValueError(f&quot;{len(lists)} of 24 lists&quot;)
+    return out
+
+
+def build_places_sql(places: Sequence[Mapping[str, Any]]) -&gt; str:
+    &quot;&quot;&quot;One call that replaces every stored place, or none (the function checks
+    the 24 lists again).&quot;&quot;&quot;
+    return f&quot;SELECT fn_replace_evf_ranking_places({_q(json.dumps(list(places)))}::jsonb) AS n&quot;
+
+
+DUE_SQL = &quot;SELECT fn_evf_ranking_read_due() AS due&quot;</code></pre>
+    <ul>
+      <li>Move <code>import json</code> to the top of the module (today it is imported inside <code>_local_query</code> only).</li>
+      <li><code>_statements()</code>: after <code>ranking_fencers(rows)</code> call <code>ranking_places(rows)</code> inside a <code>try</code>; on <code>ValueError</code> call <code>_fail(notify, f"the EVF ranking is incomplete ({exc})")</code>, so <b>nothing at all is written</b> from an incomplete read. Return the places SQL as a fifth value.</li>
+      <li><code>run()</code>: after the ranked fencers and <b>before</b> the roster's countries, send the places SQL; on an exception <code>_fail(notify, f"{env} refused the places ({exc})")</code>. Add <code>"places": n</code> to the report and „places kept — CERT: 3003” to the Telegram line. <code>run_local()</code> does the same.</li>
+      <li>New flag <code>--if-due</code> (requires <code>--env</code>; argparse error otherwise). With it, <b>before</b> creating any EVF request: <code>due = _management_query(ref, token, DUE_SQL)[0]["due"]</code>. <code>None</code> → print „not due” and return with exit code 0: no EVF request, no Telegram message. Otherwise carry the text into the Telegram report („EVF ranking read (7 days after PEW4fs-2026-2027): …”).</li>
+      <li>Update the module's docstring and every comment that says „Never points, place or birth date”: it now reads „place and points per weapon since FR-174; never a birth date”. Same sentence in <code>20261122000001</code>'s table comment is history and stays; the live comment on <code>tbl_evf_ranking_fencer</code> is unchanged.</li>
+      <li><code>ruff check</code>, <code>ruff format</code>, <code>basedpyright</code> on the file: clean.</li>
+    </ul>
+
+    <h2>Step 4 · The workflow</h2>
+    <ul>
+      <li>Tests first: EVFSEED.22 in <code>python/tests/test_given_names_sync.py</code> (next to the test that reads <code>evf-ranking-sync.yml</code>); read <code>test_workflow_schedules.py</code> (no cron at minute 0; every „HH:MM UTC” the file names must be one of its crons), <code>test_workflow_shell_safety.py</code> (no <code>${{ }}</code> inside a <code>run:</code> script), <code>test_workflow_alerts.py</code>, <code>test_workflow_lanes.py</code> and <code>test_github_workflows_page.py</code> before editing.</li>
+      <li><code>.github/workflows/evf-ranking-sync.yml</code>: cron becomes <code>'41 5 * * *'</code>. In both jobs' sync step add to <code>env:</code> <code>IF_DUE: ${{ github.event_name == 'schedule' &amp;&amp; '--if-due' || '' }}</code> and run <code>python -m python.tools.extract_evf_given_names --env cert $IF_DUE</code> (and <code>prod</code>). A run started by hand therefore always reads. If a workflow test or lint refuses the unquoted <code>$IF_DUE</code>, build the arguments in a bash array as <code>pzsz-start-lists.yml</code> does (<code>ARGS+=(--if-due)</code>). Rewrite the header comment: replace „WHY MONTHLY” by „WHEN IT READS” (the three rules and the self-repair), and the FR-171 paragraph's „Never points, place or birth date” by the FR-174 sentence. Keep the two jobs, their lanes, <code>needs: cert</code> and the setup-failure alerts exactly as they are.</li>
+      <li><code>doc/handbook/reference/workflow-catalog.html</code>: the block <code>wf-evf-ranking-sync</code> and the schedule summary near the top („Monthly: … on the 3rd …”) now say: every day at 05:41 UTC it asks each database whether a read is due and reads only then. GHWF.01–06 must pass.</li>
+    </ul>
+
+    <h2>Step 5 · The download page's one line</h2>
+    <ul>
+      <li>Tests first in <code>frontend/tests/FtlExport.test.ts</code>: EVFSEED.23–24.</li>
+    </ul>
+    <pre style="overflow-x:auto;font-size:12.5px;line-height:1.45;padding:12px 14px;border:1px solid rgba(128,128,128,.35);border-radius:6px"><code>// frontend/src/lib/ftlSeedExport.ts — ExportEntryRow gains two optional fields.
+// Optional on purpose: the page is published before PROD&#x27;s migration is
+// approved, so for a while it reads the old function, which sends neither.
+  txt_ranking?: &#x27;EVF&#x27; | &#x27;SPWS&#x27; | null
+  ts_ranking_read?: string | null</code></pre>
+    <ul>
+      <li><code>frontend/src/components/FtlExport.svelte</code>: read the file first. Where the chosen event's entries are read to build <code>files</code>, keep the first row's <code>txt_ranking</code> and <code>ts_ranking_read</code>. Under the file-count line (near line 113) show, <b>only when <code>txt_ranking === 'EVF'</code></b>: <code>{t('ftl_seed_source_evf', { date })}</code>, or <code>ftl_seed_source_evf_none</code> when the date is null (no places read yet). For any other event the page is unchanged, to the pixel.</li>
+      <li>Texts in <code>frontend/src/lib/locales/pl.json</code> and <code>en.json</code>: <code>ftl_seed_source_evf</code> = „Rozstawienie według rankingu EVF, stan na {date}.” / „Seeded by the EVF ranking as of {date}.”; <code>ftl_seed_source_evf_none</code> = „Rozstawienie według rankingu EVF: ranking nie został jeszcze wczytany.” / „Seeded by the EVF ranking: the ranking has not been read yet.” Date: day, month in words, year, in the page's language.</li>
+      <li><b>Not touched:</b> <code>frontend/src/lib/ftlSeedExport.ts</code> beyond the two optional fields, <code>python/pipeline/ftl_seed_export.py</code>, and every byte the builders write. <code>frontend/tests/ftlSeedExport.test.ts</code> and <code>python/tests/test_ftl_seed_export.py</code> stay green unedited.</li>
+    </ul>
+
+    <h2>Step 6 · I29 (as Q2 A, if you sign it)</h2>
+    <ul>
+      <li>Test first, EVFSEED.25, in <code>python/tests/test_ftl_seed_orchestration.py</code> with its mocked client: <code>FtlSeedExporter.build_bundle</code> for an event whose organiser code is <code>EVF</code> raises <code>ValueError</code> naming the download page; for any other organiser it builds as before.</li>
+      <li>Code: one read of the event's organiser code at the top of <code>build_bundle</code> (the house style of the class: <code>self._sb.table("tbl_event").select("tbl_organizer(txt_code)").eq("id_event", id_event)</code>), then the refusal. Nothing else in the file changes; the existing tests' mocks gain the one answer.</li>
+    </ul>
+
+    <h2>Step 7 · Picture sheet (your approval before any push)</h2>
+    <ul>
+      <li>Tools in <code>doc/plans/entry-list-tiles-follow-filters-sheet/tools/</code> (<code>capture.cjs</code>, <code>fixture.cjs</code>, <code>pixdiff.cjs</code>, <code>build_sheet.py</code>): two builds of the custom element (main and this branch) served through Playwright <code>route()</code>, software raster, <b>two identical runs of the before build first</b>. Never the in-app preview: it serves the primary checkout.</li>
+      <li>States, phone (375) and desktop, Polish and English: the download page for an event of ours (must be pixel-identical to main); the download page for an EVF event (one new line). Sheet: <code>doc/plans/seed-source-line-sheet-&lt;date&gt;.html</code>. Give the link; wait for the approval typed in chat.</li>
+    </ul>
+
+    <h2>Step 8 · Documents</h2>
+    <ul>
+      <li><b>ADR amendments, drafts for the user's signature</b> (skill <code>new-adr</code>; edit the <code>.md</code>, render with <code>python3 scripts/render_adrs.py</code>):
+        <ul>
+          <li><code>doc/adr/080-clean-roster-ftl-seeding.md</code>: „Amendment (date, FR-174, draft awaiting sign-off): seed order follows the organiser's ranking”. Context: Łomianki, 95 of 119 starts hold an EVF place; under our ranking most foreign entrants were unranked. Decision: T-decisions of the brainstorm (the rule, exact category only, V0 unseeded, one rule for both readers). Alternatives: copying the number onto entries (rejected: an entry made after the read would have none); a place from the neighbouring category (rejected: not comparable).</li>
+          <li><code>doc/adr/079-event-self-registration-identity.md</code>: „Amendment (date, FR-174): the EVF read keeps place and points”, replacing FR-171's „never points, place”. Decision: the calendar-driven schedule (T1–T3) and the all-or-nothing replacement. Alternatives: reading on demand (rejected by the user: a minute's wait), a fixed weekly read (rejected: about 52 reads for 18 read days).</li>
+        </ul>
+      </li>
+      <li>RTM: FR-171's row („never points, place or birth date”) gains „since FR-174 place and points per weapon are kept in <code>tbl_evf_ranking_place</code>; never a birth date”; FR-172's „each month” becomes „after each read of the EVF ranking”; the RFNAME/EVFCTRY rows that say „monthly” likewise, where they describe current behaviour. FR-174 and EVFSEED rows move to „Implemented (awaiting release)”.</li>
+      <li>Spec (<code>doc/Project Specification. SPWS Automated Ranklist System.md</code>): the pgTAP total line (+ the new file's count), Appendix C rows of ADR-079 and ADR-080.</li>
+      <li>Handbook, present tense (find the owning pages with <code>mcp__spws-docs__search</code>, then <code>doc/handbook/documentation-map.html</code>): <code>subsystems/events-and-registration.html</code> (how seed order is decided; the read's schedule), <code>reference/workflow-catalog.html</code> (step 4), <code>reference/security-posture.html</code> if it lists tables without visitor grants.</li>
+      <li><code>python3 scripts/render_docs.py</code>, <code>python3 scripts/check_docs.py</code>, then the graph and the docs index.</li>
+    </ul>
+
+    <h2>Step 9 · Rehearsal on LOCAL, gates, commit, stop</h2>
+    <ul>
+      <li>One rehearsal: <code>python -m python.tools.extract_evf_given_names --local</code>. Then on LOCAL: <code>SELECT count(*), count(DISTINCT (enum_weapon, enum_gender, int_category)) FROM tbl_evf_ranking_place</code> → about 3,000 rows on 24 lists; <code>SELECT fn_evf_ranking_read_due()</code> → NULL; <code>SELECT fn_evf_ranking_read_due(CURRENT_DATE + 40)</code> → a reason.</li>
+      <li>Łomianki on LOCAL (<code>PEW5efs-2026-2027</code>, if LOCAL holds its entries): <code>SELECT count(*) FILTER (WHERE int_rank IS NOT NULL), count(*) FROM fn_event_seed_ranks(&lt;id&gt;)</code>. On the entries of 21 Nov the expected answer is 95 ranked of 116 (119 starts less 3 under 40). Report the numbers you get.</li>
+      <li><code>scripts/preflight.sh</code> → „All gates passed”. Commit: „Seed files follow the organiser's ranking; the EVF read keeps places”. <b>Stop and report</b> with the sheet link and the two ADR drafts.</li>
+    </ul>
+
+    <h2>Step 10 · After the user's go</h2>
+    <ul>
+      <li>Integrate from <code>/Users/aleks/coding/SPWSranklist-integration</code>: <code>git fetch</code>, <code>git merge --ff-only origin/main</code>, <code>scripts/integrate-agent-branch.sh &lt;branch&gt;</code>, <code>git push origin integration/main:main</code>. Watch CI and the Release in the foreground. The migration needs the user's PROD approval; the pages reach PROD at the push.</li>
+      <li>Proof, read-only on CERT and PROD: the table and four functions exist; a visitor has no grant on the table or on <code>fn_event_seed_ranks</code>; <code>fn_evf_ranking_read_due()</code> answers „no places stored yet”.</li>
+      <li>After the first read (Q3): the Telegram report names the places kept; on PROD the Łomianki query of step 9 gives its numbers; the download page of Łomianki shows the line with the read's date. For one ranked and one unranked entrant, compare the place in <code>fn_ftl_export_entries</code> with the stored place. No file is downloaded with a real token by the model; the user may.</li>
+      <li>Then the release record (RTM statuses „Released (date, main &lt;sha&gt;)”), its own commit, on the user's go.</li>
+    </ul>
+  </section>
+
+  <section>
+    <p class="kicker">04 · Release 2 · FR-175 · the checkbox and the entry list</p>
+    <h2>Step 0 · Branch and requirement</h2>
+    <ul>
+      <li>Starts from the new main after release 1 is verified. Branch <code>claude/entry-list-shows-ranking-place</code>.</li>
+      <li>RTM row <b>FR-175</b>: „<b>The entry list can show each fencer's place in the organiser's ranking.</b> An administrator switches it on per event. The place shows only when a weapon, a category and a gender are all chosen: first in the line, under „#”, and the list is then in seed order, fencers without a place after them alphabetically; otherwise the list is alphabetical as before. A line under the list names the ranking and, for EVF's, the date it was read. An event whose switch is off gives a visitor no rank.” Traces FR-174, FR-165, ADR-079; tests ELRANK.01–20; Planned. <code>EXPECTED=174</code>.</li>
+    </ul>
+
+    <h2>Step 1 · Database: tests, then the migration</h2>
+    <ul>
+      <li>New file <code>supabase/tests/140_registration_entry_ranks.sql</code>: ELRANK.01–06, red first.</li>
+      <li>Migration <code>&lt;today&gt;000001_entry_list_ranks.sql</code>, header naming FR-175, <code>SET lock_timeout = '2s';</code>, then the column <b>first</b> and the function after it: the function is written in SQL and names the column, so the column must exist when the function is created.</li>
+    </ul>
+    <pre style="overflow-x:auto;font-size:12.5px;line-height:1.45;padding:12px 14px;border:1px solid rgba(128,128,128,.35);border-radius:6px"><code>-- FR-175: the per-event switch, and what the public entry list may read.
+ALTER TABLE tbl_event
+  ADD COLUMN IF NOT EXISTS bool_show_seed BOOLEAN NOT NULL DEFAULT FALSE;
+
+COMMENT ON COLUMN tbl_event.bool_show_seed IS
+  &#x27;FR-175: the entry list of this event shows each fencer place in the organiser ranking once a weapon, &#x27;
+  &#x27;a gender and a category are chosen. Set per environment by an administrator; never synced.&#x27;;
+
+CREATE OR REPLACE FUNCTION fn_registration_entry_ranks(p_id_event INT)
+RETURNS TABLE (
+  id_registration   INT,
+  enum_weapon       enum_weapon_type,
+  enum_age_category enum_age_category,
+  int_rank          INT,
+  int_seed_order    INT,
+  txt_ranking       TEXT,
+  ts_ranking_read   TIMESTAMPTZ
+)
+LANGUAGE sql
+STABLE
+SECURITY DEFINER
+SET search_path = public
+AS $$
+  SELECT s.id_registration, s.enum_weapon, s.enum_age_category, s.int_rank, s.int_seed_order,
+         s.txt_ranking, s.ts_ranking_read
+    FROM fn_event_seed_ranks(p_id_event) s
+   WHERE EXISTS (SELECT 1 FROM tbl_event e
+                  WHERE e.id_event = p_id_event AND e.bool_show_seed AND e.bool_use_spws_registration);
+$$;
+
+COMMENT ON FUNCTION fn_registration_entry_ranks(INT) IS
+  &#x27;FR-175: for an event whose bool_show_seed is set, each start with its place in the organiser ranking and &#x27;
+  &#x27;its seed order; no row for any other event. Never a birth year, never points.&#x27;;
+
+REVOKE EXECUTE ON FUNCTION fn_registration_entry_ranks(INT) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION fn_registration_entry_ranks(INT) TO anon, authenticated, service_role;</code></pre>
+    <ul>
+      <li><b>The visitor allowlist:</b> <code>fn_registration_entry_ranks(integer)</code> is callable by a visitor, so it goes on the allowlist in <b>two</b> files that must agree: the array before assertion 52.7 in <code>supabase/tests/52_security_posture.sql</code> (one-line justification: ranks of public rankings, only for an event whose switch is on) and <code>scripts/check-security-posture.sh</code>. Run <code>bash scripts/check-anon-allowlist-sync.sh</code>.</li>
+      <li>Check the views and tests that enumerate <code>tbl_event</code>'s columns: <code>supabase/tests/118_calendar_field_contract.sql</code>, <code>64</code>, <code>68</code>, <code>117</code> and the reconcile report in <code>python/pipeline/promote.py</code> (<code>_read_full_events</code> compares every column of CERT and PROD). A switch set on PROD only will show in that report as a difference, exactly as <code>bool_use_spws_registration</code> does today; find how that one is treated there and treat <code>bool_show_seed</code> identically, with a test. Do <b>not</b> add the column to <code>vw_calendar</code>.</li>
+    </ul>
+
+    <h2>Step 2 · The three calls</h2>
+    <ul><li>Tests first in <code>frontend/tests/api.registration.test.ts</code>: ELRANK.07–08.</li></ul>
+    <pre style="overflow-x:auto;font-size:12.5px;line-height:1.45;padding:12px 14px;border:1px solid rgba(128,128,128,.35);border-radius:6px"><code>// frontend/src/lib/types.ts
+export interface EntryRank {
+  id_registration: number
+  enum_weapon: WeaponType
+  enum_age_category: AgeCategory
+  int_rank: number | null
+  int_seed_order: number | null
+  txt_ranking: &#x27;EVF&#x27; | &#x27;SPWS&#x27;
+  ts_ranking_read: string | null
+}
+
+// frontend/src/lib/api.ts (after fetchEntryList)
+// FR-175. Empty for an event whose box is not ticked. A database that does not
+// have the function yet (the page is published before PROD&#x27;s migration is
+// approved) answers an error: that reads as &quot;no ranks&quot;, never as a broken list.
+export async function fetchEntryRanks(eventId: number): Promise&lt;EntryRank[]&gt; {
+  const { data, error } = await getClient().rpc(&#x27;fn_registration_entry_ranks&#x27;, { p_id_event: eventId })
+  if (error) return []
+  return (data ?? []) as EntryRank[]
+}
+
+// The administrator&#x27;s switch, read and written like the event&#x27;s status
+// (updateEventStatus): the table&#x27;s own policy lets only a signed-in
+// administrator write.
+export async function fetchEventShowSeed(id: number): Promise&lt;boolean&gt; {
+  const { data, error } = await getClient().from(&#x27;tbl_event&#x27;).select(&#x27;bool_show_seed&#x27;).eq(&#x27;id_event&#x27;, id).maybeSingle()
+  if (error || !data) return false
+  return (data as { bool_show_seed: boolean }).bool_show_seed === true
+}
+
+export async function updateEventShowSeed(id: number, show: boolean): Promise&lt;void&gt; {
+  const { error } = await getClient().from(&#x27;tbl_event&#x27;).update({ bool_show_seed: show }).eq(&#x27;id_event&#x27;, id)
+  if (error) throw error
+}</code></pre>
+
+    <h2>Step 3 · The checkbox in the event form</h2>
+    <ul>
+      <li>Tests first in <code>frontend/tests/EventManager.test.ts</code>: ELRANK.09–10.</li>
+      <li><code>frontend/src/components/EventManager.svelte</code>, inside the „Rejestracja SPWS” section, right after the <code>form-use-spws-registration</code> label (line 104): a second <code>toggle-label</code> with <code>data-field="form-show-seed"</code>, bound to <code>draftShowSeed</code>, <b>disabled while <code>draftUseSpwsRegistration</code> is false</b>, text <code>{t('event_show_seed_label')}</code> and a small hint line <code>{t('event_show_seed_hint')}</code>.</li>
+      <li>State <code>let draftShowSeed = $state(false)</code> and <code>let storedShowSeed = false</code>. Where the form opens for an existing event (near line 932) call <code>fetchEventShowSeed(event.id_event)</code> and set both when it answers (guard: the form may have moved to another event meanwhile; compare <code>editingId</code>). New event (line 898): both false.</li>
+      <li>A new callback prop <code>onupdateshowseed?: (id: number, show: boolean) =&gt; void</code>, following <code>onupdatestatus</code> exactly (declaration near lines 606 and 631). In <code>handleSave()</code>, in the <code>editingId != null</code> branch after the status call: <code>if (draftShowSeed !== storedShowSeed) onupdateshowseed(editingId, draftUseSpwsRegistration &amp;&amp; draftShowSeed)</code>. Unticking „Rejestracja SPWS” therefore also switches the seed off.</li>
+      <li><code>frontend/src/App.svelte</code>: pass <code>onupdateshowseed={handleUpdateEventShowSeed}</code> beside <code>onupdatestatus</code> (line 202) and write the handler as a copy of <code>handleUpdateEventStatus</code> (near line 1645) calling <code>updateEventShowSeed</code>, with the same error reporting.</li>
+      <li>Texts: <code>event_show_seed_label</code> = „Pokaż miejsce w rankingu na liście zgłoszonych” / „Show the ranking place on the entry list”; <code>event_show_seed_hint</code> = „Widoczne po wybraniu broni, kategorii i płci. Pliki dla programu zawodów są rozstawione zawsze.” / „Shown once a weapon, a category and a gender are chosen. The files for the timing software are always seeded.”</li>
+    </ul>
+
+    <h2>Step 4 · The entry list</h2>
+    <ul><li>Tests first in <code>frontend/tests/EntryList.test.ts</code> (add <code>fetchEntryRanks</code> to the <code>vi.mock('../src/lib/api', …)</code> block; default it to resolve <code>[]</code> in <code>beforeEach</code> so every existing test runs as before): ELRANK.11–20.</li></ul>
+    <pre style="overflow-x:auto;font-size:12.5px;line-height:1.45;padding:12px 14px;border:1px solid rgba(128,128,128,.35);border-radius:6px"><code>// frontend/src/components/EntryList.svelte — new state and derivations
+let ranks = $state&lt;EntryRank[]&gt;([])
+
+// in loadRows(), after rows is set:
+//   ranks = await fetchEntryRanks(eventId).catch(() =&gt; [])
+
+// The place of each listed entry on the ONE ranking list the three filters
+// name. Empty unless weapon, category and gender are all chosen.
+const rankOf = $derived.by(() =&gt; {
+  const m = new Map&lt;number, EntryRank&gt;()
+  if (!weaponFilter || !categoryFilter || !genderFilter) return m
+  for (const r of ranks) {
+    if (r.enum_weapon === weaponFilter &amp;&amp; r.enum_age_category === categoryFilter) m.set(r.id_registration, r)
+  }
+  return m
+})
+
+// The column shows only when the ranking covers at least one listed entry&#x27;s
+// start (so: box ticked, three filters chosen, and not V0 at an EVF event).
+const showRank = $derived(filteredRows.some((r) =&gt; rankOf.has(r.id_registration)))
+
+// Ranked entries first, in seed order; the rest after them, in the alphabet
+// they already stand in (Array.prototype.sort is stable).
+const shownRows = $derived.by(() =&gt; {
+  if (!showRank) return filteredRows
+  const key = (r: RegistrationEntry) =&gt; rankOf.get(r.id_registration)?.int_seed_order ?? Number.POSITIVE_INFINITY
+  return [...filteredRows].sort((a, b) =&gt; key(a) - key(b))
+})
+
+const rankInfo = $derived(showRank ? [...rankOf.values()][0] : null)</code></pre>
+    <ul>
+      <li>Markup: the <code>{#each}</code> runs over <code>shownRows</code> (the tiles keep counting <code>filteredRows</code>; same rows, other order). When <code>showRank</code>: a first header cell <code>&lt;th class="el-rank"&gt;#&lt;/th&gt;</code> and a first cell in every row <code>&lt;td class="el-rank"&gt;{rankOf.get(row.id_registration)?.int_rank ?? '–'}&lt;/td&gt;</code>, the dash muted. When not <code>showRank</code> neither cell is rendered, so the table is exactly today's.</li>
+      <li>Under the existing legend line, when <code>showRank</code>: <code>&lt;p class="el-legend el-rank-legend"&gt;</code> with <code>reg_rank_legend_evf</code> (with the date of <code>rankInfo.ts_ranking_read</code>; <code>reg_rank_legend_evf_nodate</code> when it is null) or <code>reg_rank_legend_spws</code>.</li>
+      <li>Texts: <code>reg_rank_legend_evf</code> = „# – miejsce w rankingu EVF (stan na {date}). Według niego ustala się rozstawienie do grup.” / „# – place on the EVF ranking (as of {date}). Pools are seeded in this order.”; <code>reg_rank_legend_evf_nodate</code> the same without the bracket; <code>reg_rank_legend_spws</code> = „# – miejsce w rankingu SPWS. Według niego ustala się rozstawienie do grup.” / „# – place on the SPWS ranking. Pools are seeded in this order.” The wording names no gender on purpose.</li>
+      <li>Style, inside the component: desktop <code>.el-rank { width: 1%; white-space: nowrap; text-align: right; font-weight: 700; color: #ffd76a; }</code>; phone (the <code>max-width: 480px</code> block, where a row is a flex line) <code>.el-rank { flex: none; min-width: 2.2em; justify-content: flex-end; }</code>. Nothing else in the stylesheet changes.</li>
+      <li>The administrator's row (<code>canRemove</code>) gets the same cell; an edit that reloads the list also reloads the ranks (call both in <code>edited()</code>).</li>
+    </ul>
+
+    <h2>Step 5 · Picture sheet (your approval before any push)</h2>
+    <ul>
+      <li>Same tools as release 1. States, phone and desktop, Polish and English: (1) the list with no filter; (2) three filters chosen, box not ticked; (3) two of three filters chosen, box ticked: <b>these three must be pixel-identical to main</b>; (4) three filters chosen, box ticked, EVF event: the new look; (5) the same for an event of ours; (6) V0 chosen at an EVF event, box ticked: identical to main; (7) the event form with the new checkbox, on and off. Sheet: <code>doc/plans/entry-list-ranking-place-sheet-&lt;date&gt;.html</code>.</li>
+    </ul>
+
+    <h2>Step 6 · Documents, gates, commit, stop; then release and proof</h2>
+    <ul>
+      <li>ADR-079 amendment draft (FR-175): the switch, the three-filter rule, „#”, the order, what a visitor may read. Alternatives: the place beside each weapon chip without filters (rejected by the user: without one list chosen the number confuses); the name „EVF Rank” (rejected: too long). RTM, spec totals, handbook (<code>subsystems/events-and-registration.html</code>, <code>reference/registration-lifecycle.html</code>, <code>reference/security-posture.html</code>) as in release 1.</li>
+      <li>Preflight, commit („Entry list: the ranking place, switched per event”), stop and report.</li>
+      <li>After the user's go and the release: read-only proof on CERT and PROD (column exists, default false on every event; the function answers nothing for an unticked event). The user ticks the box for Łomianki on PROD's admin page (WordPress <code>/ranking/?admin=1</code>); then, on the public entry list, choose szpada + a category + a gender and compare the first three places with <code>fn_event_seed_ranks</code> read through <code>scripts/cloud-sql.sh prod</code>. Release record on the user's go.</li>
+    </ul>
+  </section>
+
+  <section>
+    <p class="kicker">05 · The tests</p>
+    <h2>EVFSEED.01–26 (release 1)</h2>
+    <table><thead><tr><th>ID</th><th>What it proves</th><th>Kind · file</th></tr></thead><tbody>
+      <tr><td>EVFSEED.01</td><td>The table exists with exactly its seven columns, row security on; a visitor and a signed-in user cannot read it.</td><td>pgTAP · 139</td></tr>
+      <tr><td>EVFSEED.02</td><td>The replacement stores every row of a 24-list payload and returns their number; a second call leaves only the second payload's rows.</td><td>pgTAP · 139</td></tr>
+      <tr><td>EVFSEED.03</td><td>A payload of 23 lists, an empty one and NULL raise <code>EVF_PLACES_INCOMPLETE</code> and leave the stored rows untouched.</td><td>pgTAP · 139</td></tr>
+      <tr><td>EVFSEED.04</td><td>Due: with no place stored the answer is „no places stored yet”.</td><td>pgTAP · 139</td></tr>
+      <tr><td>EVFSEED.05</td><td>Due: an EVF event that ended 7 days before the asked day, last read before that day → „7 days after &lt;code&gt;”; on day 6 → NULL; once a read is stored on or after the read day → NULL.</td><td>pgTAP · 139</td></tr>
+      <tr><td>EVFSEED.06</td><td>Due: the day before an EVF event with our registration → „the day before &lt;code&gt;”; the same event without our registration → NULL; still due on the event's days if no read succeeded; not due after its last day.</td><td>pgTAP · 139</td></tr>
+      <tr><td>EVFSEED.07</td><td>Due: an event of another organiser and a cancelled EVF event never make a read due; a last read older than 31 days does.</td><td>pgTAP · 139</td></tr>
+      <tr><td>EVFSEED.08</td><td>EVF event: a start takes the place and points of the one ranked fencer of its name on the list of its weapon, gender and category; a name typed without accents and a titled surname match.</td><td>pgTAP · 139</td></tr>
+      <tr><td>EVFSEED.09</td><td>EVF event: a fencer ranked in two weapons gets each weapon's own place; a start in a weapon the fencer is not ranked in has none.</td><td>pgTAP · 139</td></tr>
+      <tr><td>EVFSEED.10</td><td>EVF event: two ranked namesakes on the list give no place; a fencer ranked only in the neighbouring category gives no place; another gender gives no place.</td><td>pgTAP · 139</td></tr>
+      <tr><td>EVFSEED.11</td><td>EVF event: a V0 start has no row in <code>fn_event_seed_ranks</code> and stays in the export, unranked, in the tail.</td><td>pgTAP · 139</td></tr>
+      <tr><td>EVFSEED.12</td><td>EVF event: seed order is place, then name for a shared place, numbered 1, 2, 3 among the ranked; unranked have NULL.</td><td>pgTAP · 139</td></tr>
+      <tr><td>EVFSEED.13</td><td>EVF event: a fencer who also stands on our ranking is seeded by EVF's place, not ours; the rows say <code>EVF</code> and carry the read's time.</td><td>pgTAP · 139</td></tr>
+      <tr><td>EVFSEED.14</td><td>Another organiser's event: place, points and order are our ranking's, exactly as before; the rows say <code>SPWS</code> with no read time; stored EVF places change nothing.</td><td>pgTAP · 139</td></tr>
+      <tr><td>EVFSEED.15</td><td>The export's result has its nine earlier columns in their order plus the two new ones, and still no birth year, id or e-mail; an unknown or revoked token still returns nothing.</td><td>pgTAP · 139</td></tr>
+      <tr><td>EVFSEED.16</td><td>A visitor cannot call <code>fn_event_seed_ranks</code>, <code>fn_replace_evf_ranking_places</code> or <code>fn_evf_ranking_read_due</code>.</td><td>pgTAP · 139</td></tr>
+      <tr><td>EVFSEED.17</td><td><code>ranking_places</code>: one row per fencer and weapon with the weapon's word, gender, category, place and points.</td><td>pytest · test_given_names_sync.py</td></tr>
+      <tr><td>EVFSEED.18</td><td><code>ranking_places</code> refuses 23 lists and a place below 1; <code>run</code> then reports the failure and sends <b>no statement at all</b>.</td><td>pytest · test_given_names_sync.py</td></tr>
+      <tr><td>EVFSEED.19</td><td><code>run</code> sends, per environment, the given names, the ranked fencers, the places, then the roster rule, in that order; the report names the places kept.</td><td>pytest · test_given_names_sync.py</td></tr>
+      <tr><td>EVFSEED.20</td><td><code>--if-due</code> with a NULL answer: no EVF request, no statement, no Telegram message, exit 0.</td><td>pytest · test_given_names_sync.py</td></tr>
+      <tr><td>EVFSEED.21</td><td><code>--if-due</code> with a reason: the read runs and the report carries the reason; <code>--if-due</code> without <code>--env</code> is refused.</td><td>pytest · test_given_names_sync.py</td></tr>
+      <tr><td>EVFSEED.22</td><td>The workflow runs daily off the hour, passes <code>--if-due</code> on a scheduled run only, and keeps both lanes and <code>needs: cert</code>.</td><td>pytest · test_given_names_sync.py</td></tr>
+      <tr><td>EVFSEED.23</td><td>The download page shows the EVF line with the read's date for an EVF event, and the „not read yet” line without a date.</td><td>Vitest · FtlExport.test.ts</td></tr>
+      <tr><td>EVFSEED.24</td><td>For an event of ours, and for rows without the two new fields (the old function), the page shows no such line.</td><td>Vitest · FtlExport.test.ts</td></tr>
+      <tr><td>EVFSEED.25</td><td>The Python exporter refuses an event EVF organises and builds any other as before (I29).</td><td>pytest · test_ftl_seed_orchestration.py</td></tr>
+      <tr><td>EVFSEED.26</td><td>The workflow page lists the read's new schedule (GHWF stays green).</td><td>pytest · test_github_workflows_page.py</td></tr>
+    </tbody></table>
+    <h2>ELRANK.01–20 (release 2)</h2>
+    <table><thead><tr><th>ID</th><th>What it proves</th><th>Kind · file</th></tr></thead><tbody>
+      <tr><td>ELRANK.01</td><td><code>tbl_event.bool_show_seed</code> exists, is false by default and not null.</td><td>pgTAP · 140</td></tr>
+      <tr><td>ELRANK.02</td><td>With the switch off the function returns no row, for an EVF event and for one of ours.</td><td>pgTAP · 140</td></tr>
+      <tr><td>ELRANK.03</td><td>With the switch on it returns one row per start with rank, seed order, the ranking's name and, for EVF, the read time; an unranked start has NULL rank and order.</td><td>pgTAP · 140</td></tr>
+      <tr><td>ELRANK.04</td><td>With the switch on but our registration off, no row.</td><td>pgTAP · 140</td></tr>
+      <tr><td>ELRANK.05</td><td>The result has exactly its seven columns: no birth year, no points, no fencer id.</td><td>pgTAP · 140</td></tr>
+      <tr><td>ELRANK.06</td><td>A visitor may call it; a visitor cannot update <code>bool_show_seed</code>; a signed-in administrator can.</td><td>pgTAP · 140</td></tr>
+      <tr><td>ELRANK.07</td><td><code>fetchEntryRanks</code> calls the function with the event and returns its rows; an error returns an empty list.</td><td>Vitest · api.registration.test.ts</td></tr>
+      <tr><td>ELRANK.08</td><td><code>fetchEventShowSeed</code> reads the column (false on an error); <code>updateEventShowSeed</code> writes it and throws on an error.</td><td>Vitest · api.registration.test.ts</td></tr>
+      <tr><td>ELRANK.09</td><td>The form shows the checkbox in the „Rejestracja SPWS” section with the stored value; it is disabled while our registration is off.</td><td>Vitest · EventManager.test.ts</td></tr>
+      <tr><td>ELRANK.10</td><td>Saving calls <code>onupdateshowseed</code> only when the value changed; switching our registration off sends false.</td><td>Vitest · EventManager.test.ts</td></tr>
+      <tr><td>ELRANK.11</td><td>With no ranks returned the list is exactly as before whatever the filters (no „#”, alphabetical).</td><td>Vitest · EntryList.test.ts</td></tr>
+      <tr><td>ELRANK.12</td><td>With ranks returned and only one or two of the three filters chosen: no „#”, alphabetical.</td><td>Vitest · EntryList.test.ts</td></tr>
+      <tr><td>ELRANK.13</td><td>With all three chosen: „#” is the first column, each row starts with its place, an unranked row with a dash.</td><td>Vitest · EntryList.test.ts</td></tr>
+      <tr><td>ELRANK.14</td><td>The rows are in seed order; two fencers sharing a place follow the seed order given; unranked rows follow, alphabetically.</td><td>Vitest · EntryList.test.ts</td></tr>
+      <tr><td>ELRANK.15</td><td>A fencer entered in two weapons shows the place of the chosen weapon, and the other when the weapon filter changes.</td><td>Vitest · EntryList.test.ts</td></tr>
+      <tr><td>ELRANK.16</td><td>A rank row whose category is not the chosen one is not used (dash, in the tail).</td><td>Vitest · EntryList.test.ts</td></tr>
+      <tr><td>ELRANK.17</td><td>Three filters chosen and no rank row for any listed entry (V0 at an EVF event): no „#”, alphabetical.</td><td>Vitest · EntryList.test.ts</td></tr>
+      <tr><td>ELRANK.18</td><td>The line under the list names EVF with the date, EVF without a date, or SPWS; in Polish and English; absent when „#” is.</td><td>Vitest · EntryList.test.ts</td></tr>
+      <tr><td>ELRANK.19</td><td>Clearing a filter or „Wyczyść filtry” returns the list to the alphabet; the search and the country filter keep „#” and the order; the tiles count as before.</td><td>Vitest · EntryList.test.ts</td></tr>
+      <tr><td>ELRANK.20</td><td>The administrator's rows carry the same cell; after an edit the ranks are read again.</td><td>Vitest · EntryList.test.ts</td></tr>
+    </tbody></table>
+  </section>
+
+  <section>
+    <p class="kicker">06 · What must not change</p>
+    <h2>Fences</h2>
+    <ul>
+      <li>The bytes of every seed file for an event of ours: the same entries give the same files as before. <code>ftlSeedExport.ts</code>'s builders and <code>python/pipeline/ftl_seed_export.py</code> are not edited.</li>
+      <li><code>supabase/tests/76_ftl_export_entries.sql</code>, <code>77_ftl_roster.sql</code>, <code>frontend/tests/ftlSeedExport.test.ts</code>, <code>python/tests/test_ftl_seed_export.py</code>: green without an edit.</li>
+      <li><code>fn_ranking_ppw</code>, <code>fn_ftl_roster</code>, <code>fn_ftl_export_events</code>, <code>fn_update_event</code>, <code>vw_calendar</code>, <code>vw_registration_entry_list</code>, <code>fn_mirror_events_to_prod</code>, <code>promote.py</code>'s payloads: not touched.</li>
+      <li><code>tbl_registration</code> gets no column: a seed is never stored on an entry.</li>
+      <li><code>tbl_evf_ranking_fencer</code>: its columns, grants and „never deleted” rule stay.</li>
+      <li>The given names, the countries and the roster's nationality run after every read exactly as they ran monthly.</li>
+      <li>No new workflow, no new Edge Function, no request to EVF from a page.</li>
+      <li>The entry list with the box unticked, or with fewer than three filters, is identical to today's, to the pixel.</li>
+      <li>No birth year, no points and no fencer id leave the database through <code>fn_registration_entry_ranks</code>.</li>
+    </ul>
+  </section>
+
+  <section>
+    <p class="kicker">07 · Issues</p>
+    <h2>Numbered, each with its handling</h2>
+    <ul>
+      <li><b>I13 (open, known).</b> The documentation search server does not connect in this session; the builder checks it at session start and repairs it before searching (start Docker / Meilisearch per the session-start report).</li>
+      <li><b>I29 (new).</b> The Python seed generator's database glue would seed an EVF event by our ranking. Handling: Q2 (recommended: it refuses such an event, release 1 step 6).</li>
+      <li><b>I30 (new).</b> A linked entry's category on the public list comes from the declared year, in the files from the roster's year. Where they differ (the administrator's ≠ mark), the list shows no place for that entry under the declared category (ELRANK.16) instead of a place from another list. Nothing else changes; the administrator already sees the ≠ and can correct the year.</li>
+      <li><b>I31 (new).</b> The read's Telegram report arrives about 18 times a season per environment instead of 12. No handling proposed: each is a real read with its reason.</li>
+    </ul>
+  </section>
+
+  <section>
+    <p class="kicker">08 · Done means</p>
+    <h2>The checklist</h2>
+    <ul>
+      <li>Release 1: EVFSEED.01–26 exist, were each seen red, and pass; file 76 unedited and green; preflight „All gates passed”; the sheet approved; both ADR amendments signed; released on the user's go; CI and Release green; places read once; Łomianki's numbers reported; release record committed.</li>
+      <li>Release 2 starts only after release 1 is verified on PROD. ELRANK.01–20 likewise; the sheet's identical states are identical; the ADR amendment signed; released; the public list checked on PROD after the user ticks the box; release record committed.</li>
+      <li>Every issue met on the way is numbered in the report and either fixed in the same release or accepted by the user in words.</li>
+    </ul>
+  </section>
+
+  <p class="foot">build plan · seeding by the organiser's ranking (FR-174, FR-175) · 22 Nov 2026 · rev 1 · business part signed 22 Nov (doc/plans/evf-seeding-for-evf-events-brainstorm-2026-11-22.html rev 3, T1–T10 A) · Q1–Q3 await your word · no code written · sources read: fn_ftl_export_entries (20261121000005), 20261122000001/…05, extract_evf_given_names.py, evf-ranking-sync.yml, EntryList.svelte, EventManager.svelte, api.ts, FtlExport.svelte (outline), ftl_seed_export_db.py, promote.py, tests 76 and 134, test_workflow_schedules.py (main b2e38947)</p>
+</div>

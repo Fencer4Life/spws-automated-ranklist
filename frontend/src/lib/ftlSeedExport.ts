@@ -431,6 +431,12 @@ export interface FieXmlInput {
   title: string
   tireurs: Tireur[]
   dateFichierXml?: string
+  /**
+   * FR-177: the root's Championnat. An EVF event's files carry the event's
+   * name (tbl_event.txt_name); every other file, and an empty value, gives
+   * SPWS, so those files do not change by one byte.
+   */
+  championnat?: string
 }
 
 /**
@@ -441,7 +447,7 @@ export interface FieXmlInput {
  */
 export function buildFieXml(input: FieXmlInput): string {
   const root = attrs([
-    ['Championnat', 'SPWS'],
+    ['Championnat', input.championnat || 'SPWS'],
     ['ID', input.rootId],
     ['Arme', input.weaponCode],
     ['Sexe', input.genderCode],
@@ -512,6 +518,7 @@ function seedFile(
   genderCode: string,
   tireurs: Tireur[],
   dateFichierXml: string,
+  championnat: string,
 ): SeedFile {
   return {
     filename,
@@ -522,6 +529,7 @@ function seedFile(
       title,
       tireurs,
       dateFichierXml,
+      championnat,
     }),
     kind,
     weapon,
@@ -547,12 +555,16 @@ function seedFile(
  * weapon. A weapon with no entrants gets no roster even when rows exist for it:
  * a pick-list for a weapon nobody is fencing is one more file to import by
  * mistake.
+ *
+ * `championnat` (FR-177) goes into the root of every file. The export page
+ * passes the event's name for an EVF event only. Empty gives SPWS.
  */
 export function buildEventSeedFiles(
   rows: ExportEntryRow[],
   eventCode: string,
   dateFichierXml = '',
   rosters?: Record<string, RosterRow[]>,
+  championnat = '',
 ): SeedFile[] {
   const out: SeedFile[] = []
   for (const weapon of WEAPON_ORDER) {
@@ -577,6 +589,7 @@ export function buildEventSeedFiles(
         'M',
         mixallTireurs(interleaveMixall(subRankings)),
         dateFichierXml,
+        championnat,
       ),
     )
 
@@ -594,6 +607,7 @@ export function buildEventSeedFiles(
           // A DE file is a standalone competition, so its seeding restarts at 1.
           mixallTireurs(entries.map((entry) => [entry, key] as [SeedEntry, string])),
           dateFichierXml,
+          championnat,
         ),
       )
     }
@@ -628,6 +642,7 @@ export function buildEventSeedFiles(
           'M',
           rosterTireurs,
           dateFichierXml,
+          championnat,
         ),
       )
     }

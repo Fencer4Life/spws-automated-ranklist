@@ -1,0 +1,584 @@
+<meta charset="utf-8">
+<title>EVF seed files for Łomianki · plan</title>
+<style>
+  :root{
+    --bg:#e8ecf3; --surface:#ffffff; --surface-2:#dce2ec;
+    --ink:#0f1319; --muted:#414b59; --faint:#6b7482;
+    --line:#c9d1dc; --line-strong:#b3bdcc;
+    --accent:#12467e; --accent-ink:#0d3763; --accent-soft:#dbe7f5;
+    --danger:#9e2418; --danger-soft:#f7ddd9;
+    --good:#0f5f37; --good-soft:#d8eede;
+    --warn:#7a4d02; --warn-soft:#f4e6c8;
+    --serif:"Iowan Old Style","Charter","Palatino Linotype",Palatino,Georgia,serif;
+    --sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,"Cascadia Code",Consolas,monospace;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --bg:#12151b; --surface:#1b2029; --surface-2:#232935;
+      --ink:#f1f4f8; --muted:#aeb8c6; --faint:#7c8797;
+      --line:#2c333f; --line-strong:#3c4552;
+      --accent:#8cbdec; --accent-ink:#a9d0f5; --accent-soft:#1a2a3c;
+      --danger:#f59a90; --danger-soft:#331d1a;
+      --good:#6cdc98; --good-soft:#15271b;
+      --warn:#e6bd6f; --warn-soft:#282011;
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#12151b; --surface:#1b2029; --surface-2:#232935;
+    --ink:#f1f4f8; --muted:#aeb8c6; --faint:#7c8797;
+    --line:#2c333f; --line-strong:#3c4552;
+    --accent:#8cbdec; --accent-ink:#a9d0f5; --accent-soft:#1a2a3c;
+    --danger:#f59a90; --danger-soft:#331d1a;
+    --good:#6cdc98; --good-soft:#15271b;
+    --warn:#e6bd6f; --warn-soft:#282011;
+  }
+  :root[data-theme="light"]{
+    --bg:#e8ecf3; --surface:#ffffff; --surface-2:#dce2ec;
+    --ink:#0f1319; --muted:#414b59; --faint:#6b7482;
+    --line:#c9d1dc; --line-strong:#b3bdcc;
+    --accent:#12467e; --accent-ink:#0d3763; --accent-soft:#dbe7f5;
+    --danger:#9e2418; --danger-soft:#f7ddd9;
+    --good:#0f5f37; --good-soft:#d8eede;
+    --warn:#7a4d02; --warn-soft:#f4e6c8;
+  }
+
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:20px;line-height:1.62;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:56rem;margin:0 auto;padding:60px 30px 110px}
+  code,.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+  code{background:var(--surface-2);color:var(--ink);padding:.1em .4em;border-radius:5px;font-size:.82em;font-weight:600;border:1px solid var(--line)}
+  a{color:var(--accent)}
+  a:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:2px}
+
+  .eyebrow{font-family:var(--mono);font-size:14px;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);margin:0 0 16px;font-weight:700}
+  h1{font-family:var(--serif);font-weight:700;font-size:clamp(38px,6vw,56px);line-height:1.06;letter-spacing:-.015em;margin:0 0 20px;text-wrap:balance;max-width:19ch;color:var(--ink)}
+  .dek{font-size:23px;line-height:1.5;color:var(--muted);margin:0 0 28px;max-width:56ch}
+  .dek b{color:var(--ink);font-weight:700}
+  .meta{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 8px}
+  .pill{display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);font-size:14px;letter-spacing:.02em;font-weight:600;padding:7px 13px;border-radius:7px;border:1px solid var(--line-strong);background:var(--surface);color:var(--muted)}
+  .pill .dot{width:8px;height:8px;border-radius:50%;background:var(--accent)}
+  .pill.warn .dot{background:var(--warn)}
+  .pill.danger .dot{background:var(--danger)}
+
+  .rule{height:2px;background:var(--line);border:0;margin:48px 0}
+  section{margin-top:52px}
+  .kicker{font-family:var(--mono);font-size:14px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:700;margin:0 0 10px}
+  h2{font-family:var(--serif);font-weight:700;font-size:33px;line-height:1.14;letter-spacing:-.012em;margin:0 0 18px;text-wrap:balance;color:var(--ink)}
+  h3{font-size:20px;font-weight:800;margin:26px 0 10px;letter-spacing:.005em;color:var(--ink)}
+  p{margin:0 0 16px;max-width:64ch}
+  ul,ol{margin:0 0 16px;padding-left:1.4em;max-width:64ch}
+  li{margin:9px 0}
+  li::marker{color:var(--accent)}
+  strong{font-weight:700;color:var(--ink)}
+  em{font-style:italic;color:var(--ink)}
+
+  .note{border:1px solid var(--line);border-left-width:5px;border-radius:10px;background:var(--surface);padding:18px 22px;margin:20px 0;max-width:none}
+  .note>:last-child{margin-bottom:0}
+  .note .lede{font-weight:800;font-size:19px;margin:0 0 8px;display:flex;align-items:center;gap:11px}
+  .note p{max-width:62ch}
+  .note.danger{border-left-color:var(--danger);background:var(--danger-soft)}
+  .note.danger .lede{color:var(--danger)}
+  .note.good{border-left-color:var(--good);background:var(--good-soft)}
+  .note.good .lede{color:var(--good)}
+  .note.warn{border-left-color:var(--warn);background:var(--warn-soft)}
+  .note.warn .lede{color:var(--warn)}
+  .note.accent{border-left-color:var(--accent);background:var(--accent-soft)}
+  .note.accent .lede{color:var(--accent-ink)}
+  .tick{font-family:var(--mono);font-weight:800;font-size:17px}
+
+  .op{margin:22px 0}
+  .op-tag{display:inline-block;font-family:var(--mono);font-size:14px;font-weight:800;letter-spacing:.09em;padding:5px 12px;border-radius:6px;margin-bottom:2px;background:var(--surface-2);border:1px solid var(--line);color:var(--muted)}
+  .op-tag.c{color:var(--good);background:var(--good-soft);border-color:transparent}
+  .op-tag.u{color:var(--accent);background:var(--accent-soft);border-color:transparent}
+  .op-tag.d{color:var(--danger);background:var(--danger-soft);border-color:transparent}
+  .op .set{font-family:var(--mono);font-size:16px;color:var(--faint);margin-left:10px}
+
+  .tablewrap{overflow-x:auto;margin:18px 0;border:1px solid var(--line);border-radius:10px}
+  table{border-collapse:collapse;width:100%;font-size:17px;min-width:560px}
+  th,td{text-align:left;vertical-align:top;padding:13px 16px;border-bottom:1px solid var(--line)}
+  tr:last-child td{border-bottom:0}
+  thead th{background:var(--surface-2);font-family:var(--mono);font-size:13px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:700}
+  tbody tr:hover{background:var(--surface-2)}
+  td code{background:transparent;border:0;padding:0;font-size:.9em;color:var(--muted)}
+  .chip{font-family:var(--mono);font-size:13px;font-weight:800;letter-spacing:.03em;padding:3px 9px;border-radius:6px;white-space:nowrap}
+  .chip.over{color:var(--danger);background:var(--danger-soft)}
+  .chip.fill{color:var(--accent);background:var(--accent-soft)}
+  .chip.never{color:var(--good);background:var(--good-soft)}
+  .chip.warn{color:var(--warn);background:var(--warn-soft)}
+  .chip.plain{color:var(--muted);background:var(--surface-2);border:1px solid var(--line)}
+  .strike{text-decoration:line-through;color:var(--faint)}
+
+  pre.trace{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-left:5px solid var(--warn);border-radius:10px;padding:16px 20px;margin:18px 0;font-family:var(--mono);font-size:15px;line-height:1.7;color:var(--ink)}
+  pre.trace b{color:var(--danger)}
+
+  ol.steps{counter-reset:step;list-style:none;padding-left:0;max-width:64ch}
+  ol.steps>li{position:relative;padding-left:48px;margin:15px 0;min-height:32px}
+  ol.steps>li::before{counter-increment:step;content:counter(step);position:absolute;left:0;top:-2px;width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:16px;font-weight:800;background:var(--accent);color:#fff;border:0}
+  .foot{margin-top:60px;padding-top:24px;border-top:2px solid var(--line);font-size:15px;color:var(--faint);font-family:var(--mono)}
+</style>
+
+<div class="wrap">
+
+  <p class="eyebrow">Registration · FTL seed files · PEW5efs-2026-2027 · Plan · rev 2</p>
+  <h1>EVF seed files for Łomianki: the plan</h1>
+  <p class="dek">Rev 2 takes your answers P1 to P5 and answers your question about the row limit. <b>You chose P6 C and signed rev 2 in chat on 30 Nov 2026.</b> The plan has six work packages, each with its tests first. Section 06 gives the order of the work.</p>
+  <div class="meta">
+    <span class="pill"><span class="dot"></span>Plan rev 2 · signed 30 Nov</span>
+    <span class="pill">Q1–Q9, P1–P6 answered 30 Nov</span>
+    <span class="pill"><span class="dot"></span>P6 C</span>
+    <span class="pill">PROD read 30 Nov, counts only</span>
+    <span class="pill danger"><span class="dot"></span>issues I146–I167</span>
+  </div>
+
+  <hr class="rule">
+
+  <section>
+    <p class="kicker">00 · Terms</p>
+    <h2>The names on this page</h2>
+    <p>This page uses the names of the brainstorm page <code>ftl-seed-files-evf-lomianki-brief-and-brainstorm-2026-11-30.html</code>. It adds five names.</p>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Name</th><th>Meaning</th><th>Source</th></tr></thead>
+      <tbody>
+        <tr><td>Pick-list</td><td>The <code>ROSTER</code> file of one weapon. The organizer ticks a fencer on it when the fencer comes with no entry.</td><td>ADR-080 (e).</td></tr>
+        <tr><td>EVF list fencer</td><td>One row of <code>tbl_evf_ranking_fencer</code> with a place in <code>tbl_evf_ranking_place</code>.</td><td>Migration <code>20261122000006</code>.</td></tr>
+        <tr><td>EVF read</td><td>One run of <code>evf-ranking-sync.yml</code> that reads the 24 EVF ranking lists and stores them.</td><td>ADR-079, FR-174.</td></tr>
+        <tr><td>Country fill</td><td>The rule of FR-171 that gives an entry with no country the country of its one EVF list fencer.</td><td><code>python/tools/fill_registration_country.py</code>.</td></tr>
+        <tr><td>Row limit</td><td>The maximum number of rows that the API returns for one call (<code>max_rows</code>).</td><td><code>supabase/config.toml</code>, section <code>[api]</code>.</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section>
+    <p class="kicker">01 · Your answers</p>
+    <h2>What each answer becomes</h2>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Answer</th><th>What I do</th><th>Package</th></tr></thead>
+      <tbody>
+        <tr><td>Q1 A</td><td>All files stay. The page and the two text files of the ZIP get a paragraph for an EVF event. It tells which files to import for each of the two formats.</td><td>W1</td></tr>
+        <tr><td>Q2 A</td><td>The marker stays. No code. You ask the organizer or EVF how EVF gets the results.</td><td>§07</td></tr>
+        <tr><td>Q3 D, P1 B</td><td>For an EVF event, <code>Championnat</code> is the name of the event. For PEW5efs on PROD: <code>Championnat="EVF Circuit – II Puchar Polski Weteranów"</code>. This replaces the text of Q3 D.</td><td>W2</td></tr>
+        <tr><td>P2 A</td><td>The title of each file (<code>TitreLong</code>) does not change.</td><td>—</td></tr>
+        <tr><td>Q4 A</td><td>The V0 files stay. The paragraph for an EVF event explains V0.</td><td>W1</td></tr>
+        <tr><td>Q5 A, P4 A</td><td>Each EVF read also runs the country fill for each EVF event with our registration form. Each Telegram line gives the id and the name of the entry.</td><td>W4</td></tr>
+        <tr><td>Q6 B, P3 A</td><td>For an EVF event, the pick-list also holds the EVF list fencers of the weapon. A fencer with the EVF code <code>OTH</code> gets <code>Nation="OTH"</code>.</td><td>W3</td></tr>
+        <tr><td>Q7 A</td><td>The PROD to LOCAL mirror copies the two EVF tables.</td><td>W5</td></tr>
+        <tr><td>Q8 A</td><td>Done. The PROD reads work now. I send only <code>SELECT</code> statements and I read only counts.</td><td>—</td></tr>
+        <tr><td>Q9 A</td><td>Each pick-list fencer of our table takes <code>Nation</code> from <code>tbl_fencer.txt_nationality</code>, for each event.</td><td>W3</td></tr>
+      </tbody>
+    </table></div>
+    <div class="note warn">
+      <p class="lede"><span class="tick">P5</span> You wrote „P4 A” two times</p>
+      <p>I read the second one as P5 A: two releases. This page uses that. If that is wrong, tell me, and I change the order in section 06.</p>
+    </div>
+  </section>
+
+  <section>
+    <p class="kicker">02 · Decide this first</p>
+    <h2>P6 · How the page gets a list of more than 1,000 rows</h2>
+    <p>Your question about I153: <q>why can't we just extend this to 10 000 ?</q> We can, and it works. But the value in <code>supabase/config.toml</code> is the value of LOCAL only. This is what I checked today.</p>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Where</th><th>Fact</th><th>How I know</th></tr></thead>
+      <tbody>
+        <tr><td>LOCAL and CI</td><td><code>max_rows = 1000</code>. The Supabase CLI stack reads it from <code>supabase/config.toml</code>.</td><td>The file, line 18.</td></tr>
+        <tr><td>LOCAL, proof</td><td>I asked the LOCAL API for <code>tbl_result</code> as a visitor. The table has 3,121 rows. The answer had 1,000 rows, the header <code>Content-Range: 0-999/3121</code>, and no error.</td><td>One request to the LOCAL API, 30 Nov.</td></tr>
+        <tr><td>CERT and PROD</td><td>Each project holds its own value in its API settings. The default of Supabase is 1,000. I did not read the two values (I156).</td><td>The values are not in the database and not in the repository.</td></tr>
+        <tr><td>The repository</td><td>No workflow and no script sends <code>config.toml</code> to CERT or PROD.</td><td>A search of <code>.github</code>, <code>scripts</code> and <code>python</code>.</td></tr>
+        <tr><td>Purpose of the limit</td><td>The comment in the file says: <q>Limits payload size for accidental or malicious requests.</q> The limit applies to each table, view and function that a visitor can read.</td><td>The file, lines 16 and 17.</td></tr>
+      </tbody>
+    </table></div>
+    <p>Thus a change of <code>config.toml</code> alone has a bad result. The tests on LOCAL pass. PROD still cuts the list at 1,000 rows, with no error. There are three ways to do it correctly.</p>
+
+    <div class="note accent">
+      <p class="lede"><span class="tick">C</span> The new function returns one JSON value. <span class="chip never">recommended</span></p>
+      <p>The row limit counts rows. A function that returns one JSON value returns one row, so the limit cannot cut it. <code>fn_ftl_roster_evf</code> returns one JSON list with each fencer. The page sends one request.</p>
+      <p>No setting changes. LOCAL, CERT and PROD behave the same, because the rule is in the code and not in three settings. No person does a step by hand. A proof on LOCAL through the real API, with 2,500 fencers, is part of W3.</p>
+      <p>Cost: the function has a different result form than the other three functions of the page, which return rows.</p>
+    </div>
+    <div class="note">
+      <p class="lede"><span class="tick">B</span> Raise the row limit to 10,000. Your idea.</p>
+      <p>The change has three parts. I change <code>config.toml</code>, for LOCAL and CI. You change „Max rows” in the API settings of CERT and of PROD, because I do not change a project setting. The CLI command <code>supabase config push</code> can send the file to a project. But it sends more than this one value, and the file holds LOCAL values. I do not recommend that command.</p>
+      <p>The code of the page then stays as today: one call for each list. The limit becomes 10,000 for each public table and function, not only for the pick-list. For example, a visitor then gets all results in one request. That data is public already, so I see a small risk only.</p>
+      <p>The weak point: the two cloud values are not in git. If one of them goes back to 1,000, PROD cuts the list again with no error, and no test sees it. With B, I add a check to the release. The check reads the value of CERT and of PROD and stops the release if a value is below the value of <code>config.toml</code>.</p>
+    </div>
+    <div class="note">
+      <p class="lede"><span class="tick">A</span> The page reads the list in parts of 1,000 rows. The plan of rev 1.</p>
+      <p>No setting changes. The page sends two requests for épée and puts the parts together. It is the most code of the three options, and the function must give the rows in a fixed order.</p>
+    </div>
+    <p>My recommendation is C, because it needs no setting in three places and no step by hand. B is a correct option too, if you prefer one limit for all lists.</p>
+    <div class="note good">
+      <p class="lede"><span class="tick">✓</span> Decided: C, on 30 Nov 2026</p>
+      <p>The function <code>fn_ftl_roster_evf</code> returns one JSON list. The row limit stays 1,000 on LOCAL, CERT and PROD.</p>
+    </div>
+  </section>
+
+  <section>
+    <p class="kicker">03 · New facts</p>
+    <h2>What I found after your answers</h2>
+    <h3>PEW5efs on PROD, 30 Nov</h3>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Item</th><th>PROD, 30 Nov</th><th>Note</th></tr></thead>
+      <tbody>
+        <tr><td>Entries</td><td>148</td><td>LOCAL has 139, from 29 Nov.</td></tr>
+        <tr><td>Starts</td><td>171</td><td>161 in V1 to V4, 10 in V0.</td></tr>
+        <tr><td>V1 to V4 starts with an EVF place</td><td>140 of 161</td><td>Épée 71 of 85, foil 30 of 31, sabre 39 of 45.</td></tr>
+        <tr><td>Entries with no country</td><td>11</td><td>Each of them writes <code>POL</code> today.</td></tr>
+        <tr><td>Entries with POL and a different EVF country</td><td>0</td><td>By name and gender, one EVF list fencer.</td></tr>
+        <tr><td>EVF read</td><td>22 Nov</td><td>3,003 places: épée 1,592, foil 770, sabre 641.</td></tr>
+        <tr><td>EVF list fencers</td><td>2,680</td><td>130 with <code>OTH</code>. 127 have the folded name of a fencer of our table. 3 names occur two times or more.</td></tr>
+        <tr><td>Fencers of our table with a result and not POL</td><td>21</td><td>The same as on LOCAL.</td></tr>
+        <tr><td>EVF events with our registration form, not ended</td><td>1</td><td>PEW5efs.</td></tr>
+        <tr><td>Valid tokens</td><td>1</td><td>—</td></tr>
+      </tbody>
+    </table></div>
+
+    <h3>Three more facts</h3>
+    <div class="note warn">
+      <p class="lede"><span class="tick">!</span> My error on the brainstorm page: the EVF read has a LOCAL mode</p>
+      <p>The brainstorm page said that <code>extract_evf_given_names.py</code> writes only CERT and PROD. That is wrong. The tool also has <code>--local</code>, a rehearsal that sends 24 requests to EVF and writes LOCAL. Your answer Q7 A stays correct: the mirror gives LOCAL the places of PROD, with the read date of PROD, and EVF gets no request.</p>
+    </div>
+    <div class="note good">
+      <p class="lede"><span class="tick">I150</span> Answered: the ingest reads the marker</p>
+      <p><code>_row_authoritative_vcat</code> (<code>python/pipeline/stages.py</code>) takes the category of a result row in this order. First, the category of the competition. Then, the marker of the row. With neither, the row has no category.</p>
+      <p>Thus step 4 of the instructions is correct for a competition with more than one category. The sentence of ADR-080 §1 („a cross-check only”) is out of date. W6 corrects it.</p>
+    </div>
+    <div class="note">
+      <p class="lede"><span class="tick">▸</span> What Fencing Time did with <code>Championnat</code> in an old test</p>
+      <p>The primary checkout holds a Fencing Time export from December 2023: <code>doc/external_files/FTL_OUT/RESULTS_2023-spws-ppw-e-m-v34.xml</code>. Its root has <code>Championnat="PZS"</code> and <code>Organisateur="SPWS"</code>. Thus Fencing Time kept a short code in that test. No test used a long text with spaces, Polish letters and a dash. Your test import (§07) covers that.</p>
+    </div>
+  </section>
+
+  <section>
+    <p class="kicker">04 · Work packages</p>
+    <h2>Six packages, each with its tests first</h2>
+    <p>Each package follows strict TDD. I write each test first. I run it and I see it fail for the correct reason. Then I write the code. The files of an SPWS event stay equal, byte for byte, in each package that touches the builder. A test proves it.</p>
+
+    <h3>W1 · The paragraph for an EVF event (Q1 A, Q4 A, I152)</h3>
+    <p>The download page and the two text files of the ZIP get one block of text, only for an EVF event. The block has three parts: the two formats, the EVF ranking with its read date, and V0. Section 05 gives the words for your sign-off.</p>
+    <div class="tablewrap"><table>
+      <thead><tr><th>File</th><th>Change</th></tr></thead>
+      <tbody>
+        <tr><td><code>frontend/src/lib/locales/pl.json</code>, <code>en.json</code></td><td>Four new keys for the block.</td></tr>
+        <tr><td><code>frontend/src/lib/exportArchive.ts</code></td><td><code>ArchiveMeta</code> gets the ranking name and the read date. <code>instructionText</code> writes the block after the intro, for an EVF event only.</td></tr>
+        <tr><td><code>frontend/src/components/FtlExport.svelte</code></td><td>The block goes below the line „Seeded by the EVF ranking as of …”. The page passes the ranking name and the date to the archive.</td></tr>
+      </tbody>
+    </table></div>
+    <p>The page of an SPWS event stays pixel-identical. Its two text files stay equal, byte for byte. I make a picture sheet, before and after, with the method of <code>seed-source-line-pixel-sheet-2026-11-22.html</code>. You approve the sheet before any push.</p>
+
+    <h3>W2 · <code>Championnat</code> is the name of the event (Q3 D, P1 B, P2 A)</h3>
+    <p>For an EVF event, the root attribute <code>Championnat</code> of each file takes the name of the event. The page has the name already, from <code>fn_ftl_export_events</code>. For each other event the attribute stays <code>SPWS</code>. If an EVF event has no name, the attribute stays <code>SPWS</code> too. The title of each file does not change.</p>
+    <div class="tablewrap"><table>
+      <thead><tr><th>File</th><th>Change</th></tr></thead>
+      <tbody>
+        <tr><td><code>frontend/src/lib/ftlSeedExport.ts</code></td><td><code>FieXmlInput</code> and <code>buildEventSeedFiles</code> take an optional <code>championnat</code>. The default is <code>SPWS</code>.</td></tr>
+        <tr><td><code>python/pipeline/ftl_seed_export.py</code></td><td><code>build_fie_xml</code> takes <code>championnat="SPWS"</code>. Both builders assert the same literal.</td></tr>
+        <tr><td><code>frontend/src/components/FtlExport.svelte</code></td><td>If the rows name the ranking <code>EVF</code>, the page passes the name of the event to the builder.</td></tr>
+      </tbody>
+    </table></div>
+    <p>W2 needs no migration, no new field and no change of the admin form. Two results follow from P1 B. An edit of the event name changes the files of the next download. And the name has Polish letters and a dash. The titles of today hold the same kinds of character, and Fencing Time reads them. But <code>Championnat</code> had no such test (§07).</p>
+
+    <h3>W3 · The pick-list (Q6 B, Q9 A, P3 A, I149, I151, I153)</h3>
+    <p>The pick-list changes in three ways. A fencer of our table gets the country of our table. The name rule folds diacritics and removes a title. For an EVF event, the EVF list fencers of the weapon go on the list.</p>
+    <div class="tablewrap"><table>
+      <thead><tr><th>File</th><th>Change</th></tr></thead>
+      <tbody>
+        <tr><td>One migration</td><td><code>fn_ftl_roster</code> returns <code>txt_country</code> from <code>tbl_fencer.txt_nationality</code>. Its name rule uses <code>fn_fold_name</code> and <code>fn_name_without_title</code>.</td></tr>
+        <tr><td>The same migration</td><td>A new function <code>fn_ftl_roster_evf(event, weapon, token)</code>. It checks the token as the other three functions do. With P6 C it returns one JSON list.</td></tr>
+        <tr><td><code>frontend/src/lib/api.ts</code></td><td>A new call <code>fetchFtlRosterEvf</code>. If the database does not have the function yet, the call gives an empty list.</td></tr>
+        <tr><td><code>frontend/src/lib/ftlSeedExport.ts</code></td><td><code>RosterRow</code> gets an optional <code>txt_country</code>. The builder puts the two sets of fencers into the one pick-list file.</td></tr>
+        <tr><td><code>supabase/tests/52_security_posture.sql</code>, <code>scripts/check-security-posture.sh</code></td><td>The new function goes on the list of functions a visitor can call, with its reason.</td></tr>
+      </tbody>
+    </table></div>
+    <p>The rules of <code>fn_ftl_roster_evf</code>:</p>
+    <ul>
+      <li>It returns fencers only for an EVF event. For each other event it returns nothing.</li>
+      <li>It returns each EVF list fencer with a place in the weapon: surname, given name, gender, category, country.</li>
+      <li>The category is the EVF category, V1 to V4. The marker of the fencer uses it.</li>
+      <li>The country is the code that EVF gives, <code>OTH</code> too (P3 A).</li>
+      <li>It leaves out a fencer whose folded name is on an entry of this event and weapon.</li>
+      <li>It leaves out a fencer whose folded name and gender are on a row of <code>fn_ftl_roster</code> for this event and weapon.</li>
+      <li>If two EVF list fencers or more have the same folded name, it leaves out none of them. This is the rule of ADR-080 (e).</li>
+      <li>It returns no birth year and no id.</li>
+    </ul>
+    <p>I use a second function, not a larger <code>fn_ftl_roster</code>, for two reasons. A page from the browser cache with the old code then never gets the large list. And the security list names the new reader of the EVF tables on its own line.</p>
+    <p>With P6 A or P6 B, the function returns rows, not one JSON list. The other parts of W3 stay the same.</p>
+    <div class="note warn">
+      <p class="lede"><span class="tick">!</span> Three results of Q6 B that you must know</p>
+      <p>The épée pick-list of PEW5efs grows from approximately 170 fencers to approximately 1,750. The organizer finds one name in that list.</p>
+      <p>The marker of an EVF list fencer is the category that EVF stores. EVF publishes no birth year. The EVF ranking can be one season behind, so the digit can be one category too low. The paragraph of W1 tells the organizer to check the category of a fencer from the pick-list.</p>
+      <p>A token holder can then read the name, gender, category and country of each EVF list fencer of a weapon. The EVF site publishes the same data. Today a visitor gets a maximum of 8 such rows for each typed name (FR-173). The ADR amendment and the security page record the change.</p>
+    </div>
+    <p>For an SPWS event, the pick-list changes in two cases only. The 21 fencers that are not POL get their country. And the folded name rule can find a namesake that <code>upper()</code> did not find.</p>
+
+    <h3>W4 · The country fill after each EVF read (Q5 A, P4 A, I155)</h3>
+    <p>The EVF read gets one more step for each environment, after the roster rule of FR-172. The step runs the country fill for each EVF event that uses our registration form. The event must have an end date of today or later, and a status that is not CANCELLED. Today that is PEW5efs only. CERT has no entries of PEW5efs, so the step writes nothing there.</p>
+    <div class="tablewrap"><table>
+      <thead><tr><th>File</th><th>Change</th></tr></thead>
+      <tbody>
+        <tr><td><code>python/tools/fill_registration_country.py</code></td><td>A function that decides and writes with no print. A second check: an entry with a country that differs from the country of its one EVF list fencer.</td></tr>
+        <tr><td><code>python/tools/extract_evf_given_names.py</code></td><td><code>run</code> calls the step for each event and adds its lines to the one Telegram message of the environment.</td></tr>
+        <tr><td><code>.github/workflows/evf-ranking-sync.yml</code></td><td>The header comment and the step name say what the job does now.</td></tr>
+      </tbody>
+    </table></div>
+    <p>The Telegram message gets three kinds of line for each event:</p>
+    <ul>
+      <li>each entry that got a country</li>
+      <li>each entry with no country that the rule could not fill, with the reason</li>
+      <li>each entry whose country differs from the country that EVF gives</li>
+    </ul>
+    <p>Each line gives the id and the name of the entry, as the FR-172 line does (P4 A). Example: <code>PROD PEW5efs-2026-2027: 412 SURNAME Given → GER</code>. The step never changes a country that an entry holds already (FR-171, D2 and D4).</p>
+    <div class="note warn">
+      <p class="lede"><span class="tick">I155</span> The tool of today prints names</p>
+      <p><code>fill_registration_country.run</code> prints the id and the name of each entry. A person runs it by hand, so that is correct today. In a GitHub job the same print goes into a public log. Fix: the job calls the new function with no print. The log gets counts only. A test proves that the job output has no name.</p>
+    </div>
+
+    <h3>W5 · The mirror copies the two EVF tables (Q7 A, I147)</h3>
+    <div class="tablewrap"><table>
+      <thead><tr><th>File</th><th>Change</th></tr></thead>
+      <tbody>
+        <tr><td><code>python/tools/mirror_evf_ranking.py</code> (new)</td><td>It reads <code>tbl_evf_ranking_fencer</code> and <code>tbl_evf_ranking_place</code> from PROD in a read-only transaction. It replaces both on LOCAL in one transaction, with the read dates of PROD.</td></tr>
+        <tr><td><code>scripts/mirror-prod-local.sh</code></td><td>A new last step calls the tool. The six steps become seven.</td></tr>
+      </tbody>
+    </table></div>
+    <p>The tool follows the pattern of <code>python/tools/mirror_start_lists.py</code>: it refuses a writable PROD transport and a read-only LOCAL transport. After the copy it compares the row counts and the newest read date of LOCAL with PROD, and it stops if they differ. The rows never go into a seed file of the repository.</p>
+    <p>The tool also runs alone. Thus LOCAL gets the EVF places with no reset of LOCAL. I do W5 first, because each later check of the EVF seed on LOCAL uses it.</p>
+
+    <h3>W6 · Documents and small fixes (I146, I148, I150)</h3>
+    <ul>
+      <li>I146: I copy the two FR-174 plan pages into this branch, with no change to their text.</li>
+      <li>I148: before the first change to <code>ftlSeedExport.ts</code>, I compare its graph nodes with its symbols and I record the node that went.</li>
+      <li>I150: the ADR-080 amendment of this work says how the ingest reads the marker today.</li>
+    </ul>
+  </section>
+
+  <section>
+    <p class="kicker">05 · Texts for your sign-off</p>
+    <h2>The paragraph for an EVF event</h2>
+    <p>These are the words of W1. The Polish text reaches the organizer, so it needs your word. <code>{date}</code> is the date of the EVF read.</p>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Part</th><th>English</th><th>Polish</th></tr></thead>
+      <tbody>
+        <tr><td>Heading</td><td><q>This is an EVF event</q></td><td><q>To są zawody EVF</q></td></tr>
+        <tr><td>Formats</td><td><q>If you fence mixed pools first and then one elimination table for each gender and category, import the POOLS-MIXED files and then the DE files, as step 2 says. If you fence one full competition (pools and elimination) for each gender and category, import only the DE files. Do not import the POOLS-MIXED files then.</q></td><td><q>Jeśli najpierw rozgrywasz wspólne grupy, a potem osobną tabelę eliminacji dla każdej płci i kategorii, zaimportuj pliki POOLS-MIXED, a potem pliki DE, tak jak w kroku 2. Jeśli rozgrywasz osobne pełne zawody (grupy i eliminacje) dla każdej płci i kategorii, zaimportuj tylko pliki DE. Plików POOLS-MIXED wtedy nie importuj.</q></td></tr>
+        <tr><td>Ranking</td><td><q>The seed numbers come from the EVF ranking as of {date}. A fencer who is not on the EVF list of the weapon, gender and category has no place and gets a seed number after the ranked fencers.</q></td><td><q>Numery rozstawienia pochodzą z rankingu EVF, stan na {date}. Zawodnik, którego nie ma na liście EVF w danej broni, płci i kategorii, nie ma miejsca i otrzymuje numer po zawodnikach sklasyfikowanych.</q></td></tr>
+        <tr><td>V0 and the pick-list</td><td><q>V0 means under 40. EVF has no ranking for V0, so these fencers have no place. Fence them as the invitation of the event says. The digit of a fencer from the fencer database is the category that EVF stores. Check it before you tick the fencer.</q></td><td><q>V0 to zawodnicy poniżej 40 lat. EVF nie prowadzi rankingu V0, więc ci zawodnicy nie mają miejsca. Rozegraj ich start zgodnie z komunikatem zawodów. Cyfra przy zawodniku z bazy zawodników to kategoria zapisana przez EVF. Sprawdź ją, zanim zaznaczysz zawodnika.</q></td></tr>
+      </tbody>
+    </table></div>
+    <p>The last two sentences of the V0 part go in only with release 2, when the pick-list holds the EVF list fencers.</p>
+  </section>
+
+  <section>
+    <p class="kicker">06 · Order</p>
+    <h2>The sequence of the work</h2>
+    <ol class="steps">
+      <li>You answer P6 and you sign this page in chat.</li>
+      <li>I register FR-177, FR-178, FR-179 and the test IDs in the RTM.</li>
+      <li>I do W6: the two plan pages and the graph check.</li>
+      <li>I do W5, tests first. Then I ask for your word to fill the two EVF tables on LOCAL.</li>
+      <li>I do W4, tests first.</li>
+      <li>I do W1, tests first. I make the picture sheet of the download page.</li>
+      <li>I do W2, tests first.</li>
+      <li>I write the ADR amendments and the handbook changes of release 1.</li>
+      <li>You approve the picture sheet and the ADR texts.</li>
+      <li>I run <code>scripts/preflight.sh</code>. The work is done only at exit 0.</li>
+      <li>You give the word for release 1. I use the release skill.</li>
+      <li>I do W3, tests first, with its documents. Steps 9 to 11 follow again for release 2.</li>
+    </ol>
+    <p>Release 1 has the aim to be live before the EVF read of 6 Dec, 05:41 UTC. If it is later, you start <code>evf-ranking-sync.yml</code> by hand after it. A run by hand always reads. Release 2 has the aim to be live before 11 Dec.</p>
+    <div class="note">
+      <p class="lede"><span class="tick">▸</span> LOCAL stays as it is</p>
+      <p>I do not reset LOCAL. If a gate needs a reset, I stop and I ask you first. W5 lets me fill the EVF tables with no reset. To get the 148 entries of PROD into LOCAL, the tool <code>python -m python.pipeline.promotion.refresh --target local --mode registrations --event PEW5efs-2026-2027</code> copies the entries of one event. I run it only on your word.</p>
+    </div>
+  </section>
+
+  <section>
+    <p class="kicker">07 · What you do</p>
+    <h2>Three actions that only you can do</h2>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Action</th><th>When</th><th>Why</th></tr></thead>
+      <tbody>
+        <tr><td>Ask the organizer or EVF how EVF gets the results of Łomianki (Q2 A).</td><td>Before 7 Dec</td><td>If EVF takes the names from Fencing Time Live, the marker can go into the EVF results. Then we decide Q2 again.</td></tr>
+        <tr><td>Ask the organizer which format Łomianki runs, and if it has a V0 competition.</td><td>Before 7 Dec</td><td>The paragraph of W1 covers both formats. The answer lets us make it shorter later.</td></tr>
+        <tr><td>Import the new files into Fencing Time one time, or ask the organizer to do it.</td><td>After each release, before the organizer uses the files</td><td>Only an import shows what Fencing Time does with the long <code>Championnat</code> text, with the large pick-list and with <code>Nation="OTH"</code>.</td></tr>
+      </tbody>
+    </table></div>
+    <p>With P6 B there is a fourth action. You set „Max rows” to 10,000 in the API settings of CERT and of PROD, before release 2.</p>
+  </section>
+
+  <section>
+    <p class="kicker">08 · Tests first</p>
+    <h2>The tests, by package</h2>
+    <p>The test IDs are new. I register them in the RTM before any code. The next free pgTAP file number is 149.</p>
+    <div class="tablewrap"><table>
+      <thead><tr><th>IDs</th><th>Where</th><th>What the tests prove</th></tr></thead>
+      <tbody>
+        <tr><td>EVFFILE.01–04</td><td>Vitest, <code>exportArchive.test.ts</code></td><td>An EVF event: both text files hold the block and the read date. An SPWS event: both text files are equal to the files of today, byte for byte.</td></tr>
+        <tr><td>EVFFILE.05–06</td><td>Vitest, <code>FtlExport.test.ts</code></td><td>The page shows the block for an EVF event and nothing new for an SPWS event.</td></tr>
+        <tr><td>EVFFILE.07–10</td><td>Vitest, <code>ftlSeedExport.test.ts</code>, <code>FtlExport.test.ts</code></td><td>The name of an EVF event goes into the root of each file. An SPWS event and an EVF event with no name write <code>SPWS</code>. With no text, each file is equal to the file of today, byte for byte.</td></tr>
+        <tr><td>EVFFILE.11</td><td>Pytest, <code>test_ftl_seed_export.py</code></td><td>The Python twin writes the same literal, with Polish letters and a dash.</td></tr>
+        <tr><td>EVFPICK.01–12</td><td>pgTAP 149</td><td>The country of our fencers. The folded name rule. Each rule of <code>fn_ftl_roster_evf</code>, <code>OTH</code> too. Nothing for an SPWS event, for no token and for a withdrawn token. No birth year and no id in the result.</td></tr>
+        <tr><td>EVFPICK.13–18</td><td>Vitest, <code>ftlSeedExport.test.ts</code>, <code>api.registration.test.ts</code></td><td>The two sets of fencers make one file. <code>Nation</code> comes from each fencer. With no EVF fencers the file is the file of today. A database with no <code>fn_ftl_roster_evf</code> gives an empty list and no error.</td></tr>
+        <tr><td>EVFPICK.19</td><td>A check on LOCAL through the real API</td><td>With 2,500 EVF list fencers of one weapon, the page call gets 2,500 fencers. The check runs in preflight.</td></tr>
+        <tr><td>EVFFILL.01–08 (I157)</td><td>Pytest, <code>test_fill_registration_country.py</code>, <code>test_given_names_sync.py</code></td><td>The step runs only for an EVF event with our registration form and an end date of today or later. It sets a country only on an entry with none. It reports each of the three kinds of line. The job output has no name.</td></tr>
+        <tr><td>EVFFILL.09 (I165)</td><td>Pytest, <code>test_fill_registration_country.py</code></td><td>No two top-level names of the fill tool differ only in case. Thus the code graph keeps a node for each name.</td></tr>
+        <tr><td>EVFMIRROR.01–05</td><td>Pytest, <code>test_mirror_evf_ranking.py</code></td><td>The tool refuses a writable PROD transport. LOCAL gets the rows and the read dates of PROD. The tool stops if a count differs.</td></tr>
+        <tr><td>Unchanged</td><td>pgTAP 76, 77, 111, 139</td><td>These files pass with no edit, except where test 77 names the result columns of <code>fn_ftl_roster</code>.</td></tr>
+      </tbody>
+    </table></div>
+    <p>Each language has its static check with zero findings: <code>postgrestools check</code> on each SQL file, <code>svelte-check</code>, Ruff and BasedPyright.</p>
+  </section>
+
+  <section>
+    <p class="kicker">09 · Documents</p>
+    <h2>The documentation gate</h2>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Document</th><th>Change</th></tr></thead>
+      <tbody>
+        <tr><td>RTM</td><td>FR-177: the files and the page of an EVF event (W1, W2). FR-178: the pick-list (W3). FR-179: the country fill after each EVF read (W4).</td></tr>
+        <tr><td>ADR-080</td><td>One amendment for each release. Release 1: the paragraph, <code>Championnat</code> from the event name, the marker note of I150. Release 2: the pick-list, the row limit and your decision P6. I use the <code>new-adr</code> skill. You sign each draft.</td></tr>
+        <tr><td>ADR-079</td><td>An amendment: the country fill runs after each EVF read and reports on Telegram.</td></tr>
+        <tr><td>ADR-036</td><td>An amendment: the mirror copies the two EVF tables.</td></tr>
+        <tr><td><code>doc/handbook/subsystems/events-and-registration.html</code></td><td>The implementation map: the new function and the new tool.</td></tr>
+        <tr><td><code>doc/handbook/reference/security-posture.html</code></td><td>The new function on the list, with what it gives a token holder.</td></tr>
+        <tr><td><code>doc/handbook/reference/workflow-catalog.html</code></td><td>The EVF read: its new step and its Telegram lines.</td></tr>
+        <tr><td><code>doc/handbook/operations/operator-runbooks.html</code></td><td>„Give the organizer the FTL seed files”: what is different for an EVF event.</td></tr>
+        <tr><td>The local development page of the handbook</td><td>The seventh step of the mirror, and the row limit of LOCAL.</td></tr>
+      </tbody>
+    </table></div>
+    <p>Before each commit I run <code>scripts/refresh-graph.sh</code> and <code>python3 tools/docs-search/ingest.py</code>. I stage explicit paths. Each commit has the author Fencer4Life.</p>
+  </section>
+
+  <section>
+    <p class="kicker">10 · Issues</p>
+    <h2>The state of each issue</h2>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Issue</th><th>In short</th><th>State</th></tr></thead>
+      <tbody>
+        <tr><td>I146</td><td>Two FR-174 plan pages are not in the repository.</td><td>W6</td></tr>
+        <tr><td>I147</td><td>LOCAL holds no EVF places.</td><td>W5</td></tr>
+        <tr><td>I148</td><td>The graph lost one node of <code>ftlSeedExport.ts</code>.</td><td>W6. Checked 1 Dec: the lost node is the function <code>seedFile</code>. Its node ID is the ID of the type <code>SeedFile</code>. The cause: I165.</td></tr>
+        <tr><td>I149</td><td>The pick-list compares names with <code>upper()</code> only.</td><td>W3</td></tr>
+        <tr><td>I150</td><td>Two texts disagree about the marker.</td><td>Answered in §03. The ADR note is in W6.</td></tr>
+        <tr><td>I151</td><td>Each pick-list fencer has <code>Nation="POL"</code>.</td><td>W3</td></tr>
+        <tr><td>I152</td><td>The ZIP text does not name the ranking.</td><td>W1</td></tr>
+        <tr><td>I153</td><td>The API returns a maximum of 1,000 rows for one call.</td><td>W3, by your answer to P6</td></tr>
+        <tr><td>I154</td><td>The name of PEW5efs says „II Puchar Polski Weteranów”. A different event has the code PPW2-2026-2027.</td><td>A question for you, below</td></tr>
+        <tr><td>I155</td><td>The country fill tool prints names.</td><td>W4</td></tr>
+        <tr><td>I156</td><td>The row limit of CERT and of PROD is not in the repository, and I did not read it.</td><td>Below</td></tr>
+        <tr><td>I157</td><td>After the sign-off: rev 2 gave the tests of W4 the IDs EVFCTRY.01–08. FR-171 uses these IDs already. The tests of W4 now have the IDs EVFFILL.01–08. No test and no rule changes.</td><td>Corrected 30 Nov</td></tr>
+        <tr><td>I158</td><td>If a Telegram secret is missing, <code>_telegram</code> in <code>python/scrapers/_supabase.py</code> prints the full message. Since W4, the message of the EVF read holds entry names. The job log of a public repository is public.</td><td>A, signed 30 Nov. Done 30 Nov, tests first (TGLOG.01–03). The test of line 269 tests <code>telegram_notify</code> of <code>scrape_tournament.py</code>, a second copy of the same print. Thus A changed both.</td></tr>
+        <tr><td>I159</td><td>The session-start hook runs the copy of <code>scripts/session_start.py</code> in the primary checkout. That checkout is at <code>main</code> of 25 Oct. Its copy has no lock-file check (SS.19–21, 28 Nov). Thus each new worker gets a link to an old <code>frontend/node_modules</code> with no <code>fflate</code>, and <code>svelte-check</code> gives 2 errors.</td><td>This worktree: corrected 30 Nov. The cause: A, signed 30 Nov. You run the two commands of 30 Nov.</td></tr>
+        <tr><td>I160</td><td>The page bundle <code>main.ce.js</code> is 1,357 kB on <code>main</code>. Its budget in <code>vite.config.ce.ts</code> is 1,300 kB. Each build prints a warning. W1 adds 2.8 kB.</td><td>A, signed 30 Nov: after release 1, with its own plan page</td></tr>
+        <tr><td>I161</td><td>ADR-106 N5 says „Kept to the ranking monthly”. Since FR-174 the EVF read runs when a read is due, not monthly.</td><td>A pointer amendment of ADR-106, in the ADR texts for your sign-off</td></tr>
+        <tr><td>I162</td><td>The workflow catalog said that the next run of the EVF read „repeats all three” steps (there were four). It also said that a red CERT job „leaves PROD unread that month”.</td><td>Corrected 30 Nov, with the new fifth step</td></tr>
+        <tr><td>I163</td><td>If Telegram refuses a message, <code>send_message</code> (<code>python/telegram.py</code>, lines 86 and 91 before this work) prints the first 200 characters of the message to the job log. Those characters can hold names.</td><td>A, signed 30 Nov. Done 30 Nov, tests first (TG.04–05 amended).</td></tr>
+        <tr><td>I164</td><td>The lock check of <code>session_start.py</code> (SS.19–21) compares the two lock files, not the installed packages. After a fast-forward of the primary checkout, its lock file is new but its <code>node_modules</code> is old. Thus the second command of I159 reinstalls the packages.</td><td>A, signed 30 Nov. Done 30 Nov, tests first (SS.22–25). It runs for new sessions after the change is on <code>main</code> and in the primary checkout.</td></tr>
+        <tr><td>I165</td><td>graphify makes each node ID in lower case. Thus two names in one file that differ only in case get one node. On 1 Dec, 21 pairs in 18 files lose one node each. One pair is new on this branch: <code>Fill</code> and <code>fill</code> of W4.</td><td>A, signed 1 Dec. Step 1 done 1 Dec, tests first (EVFFILL.02 amended, EVFFILL.09 new). The graph has both nodes. Step 2 after release 1, with its own plan page.</td></tr>
+        <tr><td>I166</td><td>My records of I163 and I164 changed the RTM source, <code>requirements-traceability-matrix.md</code>. I did not render its HTML twin again. My checks by hand did not include <code>render_docs.py --check</code>, but preflight found it.</td><td>Corrected 1 Dec: I rendered the twin, and the check passes.</td></tr>
+        <tr><td>I167</td><td>Before the commit, I checked each added line for fencer names. The commit adds none. But 4 pairs of words that match a LOCAL fencer are already on <code>main</code>. They are in the Appendix C entries of ADR-080 and ADR-106, and in one title of the ADR register. 3 of the 4 pairs are not English words.</td><td>A question for you, below</td></tr>
+      </tbody>
+    </table></div>
+    <div class="note warn">
+      <p class="lede"><span class="tick">I154</span> I need your word on this one</p>
+      <p>PROD names PEW5efs <q>EVF Circuit – II Puchar Polski Weteranów</q>. The event has the code PEW5efs, so our ranking counts it as an EVF circuit event. A different SPWS event has the code PPW2-2026-2027 (Poznań, 30–31 Jan 2027).</p>
+      <p>I do not know if the results of Łomianki must also count as a PPW in our ranking. This plan does not touch that. If they must, tell me, and I look at it as a separate task.</p>
+    </div>
+    <div class="note warn">
+      <p class="lede"><span class="tick">I156</span> The row limit of the cloud is a setting outside git</p>
+      <p><code>supabase/config.toml</code> gives the limit of LOCAL and CI. CERT and PROD each hold their own value. Thus LOCAL can differ from PROD, and no test sees it.</p>
+      <p>With P6 C or P6 A, this work does not use the limit, and the handbook records the fact. With P6 B, the release check of that option reads both values. In each case, you can read the two values in the API settings of each project and tell me, and I record them.</p>
+    </div>
+    <div class="note warn">
+      <p class="lede"><span class="tick">I158</span> A missing Telegram secret puts names into a public log</p>
+      <p>Each tool of the pipeline sends its report through <code>_telegram(bot, chat, message)</code>. If the bot token or the chat id is empty, the function prints <code>[Telegram] </code> and the full message to the standard output. On GitHub, the standard output goes into the job log, and the job log of this repository is public.</p>
+      <p>Before W4, the message of the EVF read held counts and fencer names of the roster rule (FR-172). With W4 it also holds the id and the name of each entry (your answer P4 A). The test EVFFILL.07 proves that the job prints counts only. That proof is true only while GitHub gives both secrets to the job.</p>
+      <p>Eight files call <code>_telegram</code>: <code>ingest_cli.py</code>, <code>replay.py</code>, <code>cert_apply.py</code>, <code>extract_evf_given_names.py</code>, <code>_supabase.py</code>, <code>pzsz_sync.py</code>, <code>pzsz_start_list_store.py</code>, <code>evf_sync.py</code>. One test, <code>test_scrape_tournament.py</code> line 269, expects the printed message.</p>
+      <p><b>Option A (recommended).</b> I change <code>_telegram</code> at the cause. With a missing secret it prints one line: <code>[Telegram] not sent: TELEGRAM_BOT_TOKEN or TELEGRAM_CHAT_ID is empty</code>, and the number of lines of the message. It prints no part of the message. The test of line 269 expects that line, and a new test proves that no name of the message gets to the output. No caller reads the printed text, thus the change is safe for each of the eight callers.</p>
+      <p><b>Option B.</b> I change only the EVF read. Its <code>notify</code> sends to Telegram as before, but with a missing secret it prints the counts line only. The other seven callers keep the old print. This is smaller, but the cause stays for the other tools.</p>
+      <p>A local run is the one case where the print helps: an operator with no secrets on the laptop sees the report on the screen. With option A, that operator reads the report in the tool's own output, which gives the counts, or sets the two secrets in <code>.env</code>.</p>
+    </div>
+    <div class="note warn">
+      <p class="lede"><span class="tick">I159</span> The session-start hook runs an old copy of its script</p>
+      <p>The file <code>.claude/settings.json</code> starts <code>python3 "$CLAUDE_PROJECT_DIR/scripts/session_start.py"</code>. <code>CLAUDE_PROJECT_DIR</code> is the primary checkout, <code>/Users/aleks/coding/SPWSranklist</code>. That checkout is on <code>main</code>, but its files are of 25 Oct. Its copy of the script has no <code>LOCKED_LINKS</code> rule. The rule came to <code>main</code> on 28 Nov to stop exactly this error (mailbox errors plan, E8, D7 A).</p>
+      <p>The result for this session: the hook linked this worktree's <code>frontend/node_modules</code> to the primary's folder. The primary's lock file has no <code>fflate</code>, thus <code>svelte-check</code> gave 2 errors in <code>revenueReportOds.ts</code> and its test. I removed the link (only the link) and ran <code>npm ci</code> in this worktree. Now <code>svelte-check</code> gives 0 errors and 0 warnings, and Vitest passes 1,651 tests. Each new session gets the same error until we correct the cause.</p>
+      <p><b>Option A (recommended).</b> You bring the primary checkout to the newest <code>main</code> with one command that I give you (a fast-forward only, it stops if the checkout has its own changes). Then the hook runs the newest script. No code changes. The risk: the primary falls behind again, and a later fix to the script again does not run.</p>
+      <p><b>Option B.</b> Option A, and also a code change. The hook script compares its own copy with the copy on <code>origin/main</code>. If they differ, the session-start report gives the line <code>STALE: the hook runs session_start.py of the primary checkout, which is older than main</code>. Tests first, in <code>test_session_start.py</code>. This makes the next case visible at once.</p>
+      <p><b>Option C.</b> The hook command runs the script from the integration checkout, which the release path keeps at <code>main</code>. This changes <code>.claude/settings.json</code>, and a hook change needs care: a wrong path stops the protocol in each session. I do not recommend it for this work.</p>
+    </div>
+    <div class="note warn">
+      <p class="lede"><span class="tick">I160</span> The page bundle is larger than its budget</p>
+      <p>The custom-element build puts all pages of WordPress into one file, <code>main.ce.js</code>. On 24 Oct the file had 1,226 kB, and <code>vite.config.ce.ts</code> set the budget to 1,300 kB. The comment there says that the warning comes back when the file grows past the budget. On 30 Nov, <code>main</code> gives 1,357 kB, and W1 adds 2.8 kB. The build does not fail, but each build prints the warning.</p>
+      <p>I measured one cause: the bundle holds <code>fflate</code>, the ZIP library of the <code>.ods</code> file of the revenue report (22 Nov). Each visitor of each page loads it, but only the revenue report uses it. I did not measure the rest of the growth. A size report for each module gives it.</p>
+      <p><b>Option A (recommended).</b> After release 1, in this session, a separate change with its own plan page. I make the size report for each module. Then I load each large part that only one page uses with a dynamic import, first <code>fflate</code>. The aim is a bundle below 1,300 kB with no change of the budget. Tests first, and a picture sheet for each page that changes.</p>
+      <p><b>Option B.</b> The same work, before release 1. Release 1 then comes later, and maybe after the EVF read of 6 Dec.</p>
+      <p>I do not offer a larger budget. A budget that grows with the file shows nothing.</p>
+    </div>
+    <div class="note warn">
+      <p class="lede"><span class="tick">I163</span> A refused message puts its first 200 characters into the job log</p>
+      <p>I found this while I did I158. If Telegram refuses a message, or the network fails, <code>send_message</code> prints the status, Telegram's reason and the first 200 characters of the message to stderr. On GitHub, stderr goes into the public job log. The first 200 characters of the message of the EVF read can hold the names of entries and fencers.</p>
+      <p>This case is rare: Telegram must refuse the message twice, or the network must fail. But when it occurs, the names are in the log.</p>
+      <p><b>Option A (recommended).</b> <code>send_message</code> prints the status, Telegram's reason and the number of lines of the message, and no text of the message. It uses the line form of I158. Tests first: TG.04 and TG.05 also assert that the text of the message is not in the output. The reason of Telegram stays, because it tells the administrator what to correct.</p>
+      <p><b>Option B.</b> No change. The 200 characters help to find which message failed. The Telegram chat then has no copy of that message, and the log has the only copy.</p>
+    </div>
+    <div class="note warn">
+      <p class="lede"><span class="tick">I164</span> The lock check compares files, not the installed packages</p>
+      <p>The rule SS.19–21 of <code>session_start.py</code> links the primary's <code>frontend/node_modules</code> into a new worker only if the two lock files are equal. After your fast-forward of I159, the primary's lock file is the newest one, but its <code>node_modules</code> is still the folder of 25 Oct. The two lock files are then equal, and each new worker gets the old packages again. The second command of I159 corrects this one time.</p>
+      <p><b>Option A (recommended).</b> A code change with tests first, in <code>test_session_start.py</code>. The check also compares the lock file with npm's record of what it installed, <code>node_modules/.package-lock.json</code>. If they differ, the worker gets its own <code>npm ci</code>, as for a different lock file.</p>
+      <p><b>Option B.</b> No change. Each time you update the primary checkout, you also run <code>npm ci</code> in its <code>frontend</code> folder.</p>
+    </div>
+    <div class="note warn">
+      <p class="lede"><span class="tick">I165</span> The graph keeps one node for two names that differ only in case</p>
+      <p>I found this while I did I148. graphify makes each node ID in lower case: its function <code>normalize_id</code> ends with <code>casefold()</code> (<code>graphify/ids.py</code>, line 40). Two names in one file that differ only in case thus get the same ID. The graph keeps one of the two nodes. A query for the other name finds the wrong symbol.</p>
+      <p>The node that I148 lost is the function <code>seedFile</code>. Its ID is the ID of the type <code>SeedFile</code>. On 1 Dec, 21 pairs in 18 files have this clash. Three examples:</p>
+      <ul>
+        <li><code>scoring.ts</code>: the graph has the type <code>ScoreComponents</code>, but not the function <code>scoreComponents</code>. This is the scoring module of ADR-102.</li>
+        <li><code>calendarMonths.ts</code>: three pairs, for example <code>EventTimeState</code> and <code>eventTimeState</code>.</li>
+        <li><code>fill_registration_country.py</code>: the class <code>Fill</code> and the function <code>fill</code>. This pair is new on this branch (W4). <code>origin/main</code> has neither name.</li>
+      </ul>
+      <p>The constant <code>PL_ALPHABET</code> of <code>ftlSeedExport.ts</code> also has no node. That is not a loss. graphify makes no node for a constant with a plain string value. The 8 constants of that type that I checked in <code>frontend/src/lib</code> have no node.</p>
+      <p><b>Option A (recommended).</b> Two steps.</p>
+      <ol>
+        <li>Before release 1, I rename the function <code>fill</code> of W4 to <code>fill_event</code>. It has one caller in the tool, <code>fill_events</code>, and one in the tests, EVFFILL.02. Tests first: EVFFILL.02 calls <code>fill_event</code>. A new test, EVFFILL.09, proves that no two top-level names of the tool differ only in case. Both tests fail before the rename. After the graph refresh, the graph has both nodes.</li>
+        <li>After release 1, a separate change with its own plan page, as for I160. It renames one name of each of the other 20 pairs. It also adds a preflight check that stops a new clash. For <code>scoring.ts</code>, that plan first reads the copy of its code in the published pages. A rename can change those pages.</li>
+      </ol>
+      <p><b>Option B.</b> A rescue step in <code>refresh-graph.sh</code>, as for the Svelte components. The step adds each lost name as a node with its own ID. No name in the code changes. But graphify gives the rescued node no edges, thus a query for its callers stays empty.</p>
+      <p><b>Option C.</b> No change. The research gate records the limit. For a lost name, the reader reads the source file.</p>
+    </div>
+    <div class="note warn">
+      <p class="lede"><span class="tick">I167</span> Old texts on <code>main</code> can hold fencer names</p>
+      <p>Before the commit of release 1, a script took each pair of an upper-case word and a capitalised word from the added lines. It compared each pair with the folded names of <code>tbl_fencer</code> on LOCAL, and it printed no name. The release 1 commit adds no name: the 5 names of the picture sheet and of the tests are invented, with 0 matches.</p>
+      <p>4 pairs match a fencer, but each one is old text. <code>origin/main</code> has each pair the same number of times. Two lines of Appendix C hold three of the pairs: the entry of ADR-080 and the entry of ADR-106. One title in the ADR register holds the fourth.</p>
+      <p>In 3 of the 4 pairs, neither word is an English word. Thus they are probably names. One of them can be your own name, which your rules permit as data.</p>
+      <p><b>Option A (recommended).</b> After release 1, I make a page that gives each place: the file, the line and the ADR. The page masks each name. You tell me for each place if the name stays or if an ID replaces it. A change to an ADR text or to its title then gets your sign-off, as for each ADR amendment.</p>
+      <p><b>Option B.</b> No change. The texts stay as they are on <code>main</code>.</p>
+    </div>
+  </section>
+
+  <section>
+    <p class="kicker">11 · Proof</p>
+    <h2>How I check the result</h2>
+    <ul>
+      <li>W5: after the copy, LOCAL holds what PROD holds on 30 Nov: 3,003 places, 2,680 EVF list fencers, read date 22 Nov.</li>
+      <li>EVF seed on LOCAL: with the entries of PROD, the real builder gives a place to the same number of starts as PROD does. On 30 Nov that is 140 of 161.</li>
+      <li>W1 and W2: the 33 files of PEW5efs differ from the files of today only in the root attribute. The files of PPW1 are equal, byte for byte.</li>
+      <li>W3: the pick-list of an SPWS event differs only for the fencers that are not POL. The épée pick-list of PEW5efs holds each EVF list fencer that the rules keep.</li>
+      <li>W3: the check EVFPICK.19 gets 2,500 fencers through the real API of LOCAL.</li>
+      <li>W4: a run on LOCAL without a write prints what it sets. The count of entries with no country goes down only for the entries that the rule fills.</li>
+      <li>Picture sheet: the download page of an SPWS event is pixel-identical before and after.</li>
+      <li><code>scripts/preflight.sh</code> gives exit 0.</li>
+      <li>After each release: the workflows are green, and I read the result on PROD with counts only.</li>
+    </ul>
+  </section>
+
+  <p class="foot">Plan · EVF seed files · PEW5efs-2026-2027 · 30 Nov 2026 · rev 2 · signed 30 Nov · branch <code>claude/ftl-seed-files-evf-lomianki</code>.<br>
+  Rev 2: your answers P1 to P5, W2 with no migration, the new question P6, the new issue I156. After the sign-off: I157, and the two new questions I158 and I159.</p>
+  <p class="foot" style="margin-top:14px;padding-top:0;border-top:0">Progress, 30 Nov: W5, W4, W2 and W1 are done, each with its tests first. I did W2 before W1, because the two packages are independent and W2 is smaller. The picture sheet of W1 is <code>evf-block-pixel-sheet-2026-11-30.html</code>. You approved it in chat on 30 Nov, with S1 A and S2 A. New issue: I160.</p>
+  <p class="foot" style="margin-top:14px;padding-top:0;border-top:0">Documents of release 1, 30 Nov: you signed the four ADR amendments in chat („Sign all four”): ADR-080 FR-177, ADR-079 FR-179, ADR-036 the mirror, ADR-106 I161. The handbook pages, Appendix C, the RTM and the FR count of <code>check-spec-sync.sh</code> are updated. New issues: I161, I162.</p>
+  <p class="foot" style="margin-top:14px;padding-top:0;border-top:0">Before preflight, 1 Dec: I163 and I164 are done, each with its tests first. The graph refresh gives 21,060 nodes. I148 is checked, and its cause is the new issue I165.</p>
+  <p class="foot" style="margin-top:14px;padding-top:0;border-top:0">Preflight, 1 Dec: 22 of 24 gates pass. <code>render_docs.py --check</code> failed (I166, corrected). The branch description fails until you run its command.</p>
+  <p class="foot" style="margin-top:14px;padding-top:0;border-top:0">Preflight, 1 Dec, second run: after step 1 of I165 and your three commands, all 24 gates pass, with exit 0. I did not commit yet.</p>
+  <p class="foot" style="margin-top:14px;padding-top:0;border-top:0">Sources: ADR-080, ADR-079, ADR-036, ADR-095, ADR-106, ADR-056. Migrations <code>20260912000004</code>, <code>20260912000005</code>, <code>20261122000006</code>. <code>supabase/config.toml</code>.<br>
+  Code: <code>ftlSeedExport.ts</code>, <code>exportArchive.ts</code>, <code>FtlExport.svelte</code>, <code>api.ts</code>, <code>fill_registration_country.py</code>, <code>extract_evf_given_names.py</code>, <code>unify_roster_nationality.py</code>, <code>mirror_start_lists.py</code>, <code>stages.py</code>, <code>mirror-prod-local.sh</code>. PROD and LOCAL reads of 30 Nov, counts only.</p>
+
+</div>

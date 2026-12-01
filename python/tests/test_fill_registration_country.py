@@ -9,7 +9,9 @@ tool shows what it would do first and writes only with --apply.
 
 from __future__ import annotations
 
+import ast
 import json
+from pathlib import Path
 from typing import Any
 
 import pytest
@@ -221,3 +223,140 @@ def test_evfctry_08_apply_sends_the_read_then_the_update(
     tool.run("PEW5efs-2026-2027", query, apply=True)
     assert len(sent) == 2 and sent[1].startswith("WITH u AS (UPDATE tbl_registration")
     assert "set 1" in capsys.readouterr().out
+
+
+# ---------------------------------------------------------------------------
+# EVFFILL.01–05 — FR-179: the fill runs after each EVF read, for each EVF event
+# with our registration that is still ahead, with no print. Plan
+# doc/plans/evf-seed-files-lomianki-plan-2026-11-30.html (rev 2, Q5 A, P4 A, W4).
+# ---------------------------------------------------------------------------
+def test_evffill_01_the_events_are_evf_events_with_our_registration_still_ahead() -> None:
+    """EVFFILL.01: EVF organises, our registration, not CANCELLED, end date today or later."""
+    sql = tool.EVENTS_SQL
+    assert "o.txt_code = 'EVF'" in sql
+    assert "e.bool_use_spws_registration" in sql
+    assert "e.enum_status <> 'CANCELLED'" in sql
+    assert "COALESCE(e.dt_end, e.dt_start) >= CURRENT_DATE" in sql
+
+
+def test_evffill_01_each_listed_event_is_filled_and_no_other() -> None:
+    """EVFFILL.01: one fill for each event the list names, in its order."""
+    sent: list[str] = []
+
+    def query(sql: str) -> str:
+        sent.append(sql)
+        if sql == tool.EVENTS_SQL:
+            return json.dumps(["PEW5efs-2026-2027", "PEW9e-2026-2027"])
+        return json.dumps({"season_end": 2027, "entries": [], "fencers": [], "codes": []})
+
+    fills = tool.fill_events(query)
+    assert [f.event for f in fills] == ["PEW5efs-2026-2027", "PEW9e-2026-2027"]
+    assert sent[0] == tool.EVENTS_SQL
+    assert "e.txt_code = 'PEW5efs-2026-2027'" in sent[1]
+    assert "e.txt_code = 'PEW9e-2026-2027'" in sent[2]
+    assert len(sent) == 3  # nothing to set: no update
+
+
+def test_evffill_01_a_list_that_is_not_a_list_of_codes_stops_the_fill() -> None:
+    """EVFFILL.01: an answer that is not a list of event codes is an error, not zero events."""
+    with pytest.raises(RuntimeError, match="event codes"):
+        _ = tool.fill_events(lambda _sql: json.dumps({"season_end": 2027}))
+
+
+def test_evffill_02_the_fill_writes_only_entries_still_without_a_country() -> None:
+    """EVFFILL.02: the read, then one update that keeps a country written in the meantime."""
+    sent: list[str] = []
+
+    def query(sql: str) -> str:
+        sent.append(sql)
+        if sql.startswith("SELECT"):
+            return _payload()
+        return json.dumps([{"id_registration": 1, "txt_country": "GER"}])
+
+    f = tool.fill_event("PEW5efs-2026-2027", query)
+    assert len(sent) == 2
+    assert "r.txt_country IS NULL" in sent[1]
+    assert "(1, 'GER')" in sent[1]
+    assert f.changed == [{"id_registration": 1, "txt_country": "GER"}]
+
+
+def test_evffill_03_a_country_that_differs_from_evf_is_reported_not_changed() -> None:
+    """EVFFILL.03: an entry keeps its country; the one EVF country that differs is named."""
+    d = _decide(
+        [
+            _entry(1, "MULLER", "Hans", country="POL"),
+            _entry(2, "ROSSI", "Marco", country="GER"),
+            _entry(3, "SZABO", "Anna", gender="F", country="POL"),
+        ],
+        [
+            _fencer("00000000-0000-4000-8000-000000000007", "MULLER", "Hans", "GER"),
+            _fencer("00000000-0000-4000-8000-000000000008", "ROSSI", "Marco", "GER"),
+            _fencer("00000000-0000-4000-8000-000000000009", "SZABO", "Anna", "OTH", "F"),
+        ],
+    )
+    assert d[1].country is None and d[1].differs == "GER"
+    assert "keeps POL" in d[1].why
+    assert d[2].differs is None  # the same country
+    assert d[3].differs is None  # OTH is not a fencing code
+    assert tool.apply_sql(list(d.values())) is None
+
+
+def test_evffill_04_one_line_for_each_entry_set_not_set_or_different() -> None:
+    """EVFFILL.04: the lines give the entry's id and name (P4 A)."""
+    decisions = tool.decide(
+        [
+            _entry(1, "MULLER", "Hans"),
+            _entry(2, "ZZNOBODY", "Ann"),
+            _entry(3, "ROSSI", "Marco", country="POL"),
+            _entry(4, "NOWAK", "Jan", country="POL"),
+        ],
+        [
+            _fencer("00000000-0000-4000-8000-000000000007", "MULLER", "Hans", "GER"),
+            _fencer("00000000-0000-4000-8000-000000000008", "ROSSI", "Marco", "HUN"),
+            _fencer("00000000-0000-4000-8000-000000000009", "NOWAK", "Jan", "POL"),
+        ],
+        CODES,
+        2027,
+    )
+    f = tool.Fill("PEW5efs-2026-2027", decisions, [{"id_registration": 1, "txt_country": "GER"}])
+    assert tool.describe(f) == [
+        "1 MULLER Hans → GER",
+        "2 ZZNOBODY Ann: not on the EVF ranking",
+        "3 ROSSI Marco: keeps POL, EVF says HUN",
+    ]
+
+
+def test_evffill_05_the_fill_prints_nothing(capsys: pytest.CaptureFixture[str]) -> None:
+    """EVFFILL.05: the fill decides and writes with no print, so a job log gets no name."""
+
+    def query(sql: str) -> str:
+        if sql == tool.EVENTS_SQL:
+            return json.dumps(["PEW5efs-2026-2027"])
+        if sql.startswith("SELECT"):
+            return _payload()
+        return json.dumps([{"id_registration": 1, "txt_country": "GER"}])
+
+    _ = tool.fill_events(query)
+    assert capsys.readouterr().out == ""
+
+
+def test_evffill_09_no_two_top_level_names_differ_only_in_case() -> None:
+    """EVFFILL.09: the code graph keeps a node for each name of the tool.
+
+    graphify makes each node ID in lower case, so two names that differ only in
+    case get one node, and the graph drops the other (I165, plan
+    doc/plans/evf-seed-files-lomianki-plan-2026-11-30.html, A signed 2026-12-01).
+    """
+    source = Path(tool.__file__).read_text(encoding="utf-8")
+    names: list[str] = []
+    for node in ast.parse(source).body:
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+            names.append(node.name)
+        elif isinstance(node, ast.Assign):
+            names.extend(t.id for t in node.targets if isinstance(t, ast.Name))
+        elif isinstance(node, ast.AnnAssign) and isinstance(node.target, ast.Name):
+            names.append(node.target.id)
+    by_case: dict[str, set[str]] = {}
+    for name in names:
+        by_case.setdefault(name.casefold(), set()).add(name)
+    assert [sorted(v) for v in by_case.values() if len(v) > 1] == []

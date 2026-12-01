@@ -46,9 +46,14 @@ def _management_query(ref: str, token: str, sql: str) -> list[dict]:
 
 
 def _telegram(bot_token: str, chat_id: str, msg: str) -> None:
-    """Send Telegram notification (HTML), through python/telegram.py."""
+    """Send Telegram notification (HTML), through python/telegram.py.
+
+    With a missing secret it prints one line and no part of the message (I158).
+    """
     if not bot_token or not chat_id:
-        print(f"[Telegram] {msg}")
+        from python.telegram import unsent_line
+
+        print(unsent_line(msg))
         return
     from python.telegram import send_message
 

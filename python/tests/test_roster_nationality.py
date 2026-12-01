@@ -188,7 +188,8 @@ def test_rnat_13_the_read_takes_the_active_season_and_the_ranking() -> None:
 # ---------------------------------------------------------------------------
 def test_rnat_14_run_unifies_each_environment_after_the_fencers_and_reports() -> None:
     """Amended by FR-174 (EVFSEED.19): the places are sent after the ranked
-    fencers and before the roster rule."""
+    fencers and before the roster rule. Amended by FR-179 (EVFFILL.06): after
+    the roster rule, the read of the EVF events whose entries are filled."""
     import json
 
     from python.tools import extract_evf_given_names as job
@@ -204,6 +205,8 @@ def test_rnat_14_run_unifies_each_environment_after_the_fencers_and_reports() ->
 
     def query(ref: str, _token: str, sql: str) -> list[dict[str, Any]]:
         sent.append((ref, sql))
+        if "FROM tbl_event e JOIN tbl_organizer o" in sql:
+            return [{"j": "[]"}]  # FR-179: no EVF event to fill
         if "tbl_common_given_name" in sql:
             return [{"txt_name": "Norbert"}]
         if sql.startswith("INSERT INTO tbl_evf_ranking_fencer"):
@@ -237,11 +240,18 @@ def test_rnat_14_run_unifies_each_environment_after_the_fencers_and_reports() ->
             "SELECT fn_replace_evf_ranking_places",
             "SELECT",
             "WITH",
+            "SELECT",
         ]
         * 2
     )
-    assert [r for r, _ in sent] == ["cert-ref"] * 5 + ["prod-ref"] * 5
-    assert report["PROD"] == {"names": 1, "fencers": 1, "places": 24, "roster": 1}
+    assert [r for r, _ in sent] == ["cert-ref"] * 6 + ["prod-ref"] * 6
+    assert report["PROD"] == {
+        "names": 1,
+        "fencers": 1,
+        "places": 24,
+        "roster": 1,
+        "countries": 0,
+    }
     assert len(messages) == 1
     assert "roster countries" in messages[0]
     assert "5 ALCSER Norbert POL→HUN" in messages[0]
@@ -257,6 +267,8 @@ def test_rnat_14_nothing_to_change_sends_no_update() -> None:
 
     def query(_ref: str, _token: str, sql: str) -> list[dict[str, Any]]:
         sent.append(sql)
+        if "FROM tbl_event e JOIN tbl_organizer o" in sql:
+            return [{"j": "[]"}]  # FR-179: no EVF event to fill
         return [{"j": json.dumps(data)}] if sql.startswith("SELECT") else [{"x": 1}]
 
     report = job.run(

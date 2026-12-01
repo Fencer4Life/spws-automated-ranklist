@@ -271,9 +271,37 @@ def _lock_on_main(setup: Setup, text: str) -> None:
     git("fetch", "-q", "origin", cwd=setup.primary)
 
 
-def _primary_packages(setup: Setup, lock: str) -> None:
+def _primary_packages(
+    setup: Setup, lock: str, installed: str | None = '{"packages": {}}\n'
+) -> None:
+    """The primary's lock file, and npm's record of what it installed
+    (`node_modules/.package-lock.json`); None leaves the record out (I164)."""
     (setup.primary / "frontend" / "node_modules").mkdir(parents=True)
     (setup.primary / "frontend" / "package-lock.json").write_text(lock)
+    if installed is not None:
+        (setup.primary / "frontend" / "node_modules" / ".package-lock.json").write_text(installed)
+
+
+def _npm_lock(**versions: str) -> str:
+    """A lock file in npm's form: the root entry, each package, and one optional
+    package for another platform, which npm does not install here."""
+    packages: dict[str, dict[str, object]] = {"": {"name": "frontend"}}
+    packages.update({f"node_modules/{n}": {"version": v} for n, v in versions.items()})
+    packages["node_modules/@rollup/rollup-linux-x64-gnu"] = {"version": "4.0.0", "optional": True}
+    return json.dumps({"lockfileVersion": 3, "packages": packages}) + "\n"
+
+
+def _npm_record(**versions: str) -> str:
+    """npm's record of what it installed: no root entry, no other platform's package."""
+    packages = {f"node_modules/{n}": {"version": v} for n, v in versions.items()}
+    return json.dumps({"lockfileVersion": 3, "packages": packages}) + "\n"
+
+
+INSTALL = "mkdir node_modules && touch node_modules/.from-npm-ci"
+OLD_PACKAGES = (
+    "frontend/node_modules: installed with npm ci, because the primary's installed "
+    "packages do not match this checkout's lock file."
+)
 
 
 def test_a_worker_installs_its_own_packages_when_the_lock_files_differ(setup: Setup):
@@ -316,6 +344,67 @@ def test_a_failed_npm_ci_is_reported_and_the_session_starts(setup: Setup):
     text = context(out)
     assert "frontend/node_modules: npm ci FAILED (exit 1: npm ERR! network)" in text
     assert "npm ci" in text and str(new / "frontend") in text
+
+
+# I164 (plan evf-seed-files-lomianki rev 2, option A signed 2026-11-30): equal
+# lock files are not enough. After a fast-forward of the primary checkout its lock
+# file is new and its node_modules old, so the link also needs npm's record of
+# what it installed to hold every package of the lock file at its version.
+
+
+def _new_modules(setup: Setup) -> Path:
+    return (
+        next(Path(p) for p in worktree_paths(setup) if "session-" in p)
+        / "frontend"
+        / "node_modules"
+    )
+
+
+def test_a_worker_installs_its_own_packages_when_the_primary_lacks_one(setup: Setup):
+    """SS.22 — equal lock files, but the primary's installed record has no package
+    the lock file names (fflate, 30 Nov 2026): no link, npm ci, and the report says why."""
+    lock = _npm_lock(vite="8.0.0", fflate="0.8.2")
+    _lock_on_main(setup, lock)
+    _primary_packages(setup, lock, installed=_npm_record(vite="8.0.0"))
+    out = run(setup, setup.primary, env={"SPWS_NPM_CI_CMD": INSTALL})
+    modules = _new_modules(setup)
+    assert modules.is_dir() and not modules.is_symlink()
+    assert (modules / ".from-npm-ci").exists()
+    assert OLD_PACKAGES in context(out)
+
+
+def test_a_worker_installs_its_own_packages_when_a_version_differs(setup: Setup):
+    """SS.23 — a package installed at another version than the lock file's: npm ci."""
+    lock = _npm_lock(vite="8.0.0")
+    _lock_on_main(setup, lock)
+    _primary_packages(setup, lock, installed=_npm_record(vite="7.3.1"))
+    out = run(setup, setup.primary, env={"SPWS_NPM_CI_CMD": INSTALL})
+    assert not _new_modules(setup).is_symlink()
+    assert OLD_PACKAGES in context(out)
+
+
+def test_a_worker_installs_its_own_packages_when_the_primary_has_no_record(setup: Setup):
+    """SS.24 — node_modules with no npm record (never installed by npm 7 or later):
+    nothing proves what is there, so npm ci."""
+    lock = _npm_lock(vite="8.0.0")
+    _lock_on_main(setup, lock)
+    _primary_packages(setup, lock, installed=None)
+    out = run(setup, setup.primary, env={"SPWS_NPM_CI_CMD": INSTALL})
+    assert not _new_modules(setup).is_symlink()
+    assert OLD_PACKAGES in context(out)
+
+
+def test_a_worker_links_packages_that_match_its_lock_file(setup: Setup):
+    """SS.25 — equal lock files and a record that holds each package at its version
+    keep the link; the optional package of another platform is not required."""
+    lock = _npm_lock(vite="8.0.0", fflate="0.8.2")
+    _lock_on_main(setup, lock)
+    _primary_packages(setup, lock, installed=_npm_record(vite="8.0.0", fflate="0.8.2"))
+    out = run(setup, setup.primary, env={"SPWS_NPM_CI_CMD": "touch ../npm-ci-ran"})
+    modules = _new_modules(setup)
+    assert modules.is_symlink()
+    assert modules.resolve() == (setup.primary / "frontend" / "node_modules").resolve()
+    assert "npm ci" not in context(out)
 
 
 # --- cleanup ----------------------------------------------------------------
