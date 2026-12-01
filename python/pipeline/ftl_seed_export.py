@@ -686,6 +686,23 @@ def _roster_seed_file(
     )
 
 
+_POOLS_MIXED_CODE = re.compile(r"(PPW|MPW)", re.IGNORECASE)
+
+
+def event_has_pools_mixed(event_code: str) -> bool:
+    """FR-181: whether the event's set has a POOLS-MIXED file.
+
+    Only a PPW or an MPW event fences a pools-only round of all categories
+    together; SPWS is the only organizer with one. An event of EVF, PZSz or FIE
+    gives each competition its own pools and its own direct elimination, so its
+    set has none. The code names the organizer (PPW and MPW mean SPWS), so the
+    rule reads the code; MIXORG.05 ties it to tbl_organizer on LOCAL. Plan
+    doc/plans/ft-age-category-in-seed-files-plan-2026-12-01.html rev 8, step C.
+    The TypeScript twin is eventHasPoolsMixed in frontend/src/lib/ftlSeedExport.ts.
+    """
+    return _POOLS_MIXED_CODE.match(event_code) is not None
+
+
 def build_event_seed_files(
     registrations: list[dict],
     weapons: list[str],
@@ -697,9 +714,9 @@ def build_event_seed_files(
     scores_by_weapon: dict[str, dict[str, dict[int, float]]] | None = None,
     ranks_by_weapon: dict[str, dict[str, dict[int, int]]] | None = None,
 ) -> list[SeedFile]:
-    """The event's whole file set: one mix-all per weapon with registrants, one
-    DE file per gender × category present in it, and — when `rosters` carries
-    rows for that weapon — one pick-list.
+    """The event's whole file set: one mix-all per weapon with registrants (a PPW
+    or MPW event only, FR-181), one DE file per gender × category present in it,
+    and — when `rosters` carries rows for that weapon — one pick-list.
 
     `event_code` is tbl_event.txt_code in full ('PPW1-2026-2027') — it is the
     filename prefix and the source of the title's event and season.
@@ -711,6 +728,7 @@ def build_event_seed_files(
     nobody is fencing is one more file to import by mistake.
     """
     out: list[SeedFile] = []
+    with_pools_mixed = event_has_pools_mixed(event_code)
     for weapon in weapons:
         sub_rankings = assemble_mixall_subrankings(
             registrations,
@@ -722,8 +740,10 @@ def build_event_seed_files(
         )
         mixall = _weapon_seed_file(sub_rankings, weapon, event_code, date_fichier_xml)
         if mixall is None:
+            # No registrant in this weapon: no file of any kind for it.
             continue
-        out.append(mixall)
+        if with_pools_mixed:
+            out.append(mixall)
         out.extend(_de_seed_files(sub_rankings, weapon, event_code, date_fichier_xml))
 
         roster = _roster_seed_file(

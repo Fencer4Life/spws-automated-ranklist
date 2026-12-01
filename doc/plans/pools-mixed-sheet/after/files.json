@@ -1,0 +1,70 @@
+{
+ "1-ppw__desktop__pl.png": [
+  "PPW2-2026-2027_EPEE_POOLS-MIXED_all-categories_W+M.xml",
+  "PPW2-2026-2027_EPEE_DE_WOMEN_V2.xml",
+  "PPW2-2026-2027_EPEE_DE_MEN_V1.xml",
+  "PPW2-2026-2027_SABRE_POOLS-MIXED_all-categories_M.xml",
+  "PPW2-2026-2027_SABRE_DE_MEN_V3.xml"
+ ],
+ "1-ppw__desktop__en.png": [
+  "PPW2-2026-2027_EPEE_POOLS-MIXED_all-categories_W+M.xml",
+  "PPW2-2026-2027_EPEE_DE_WOMEN_V2.xml",
+  "PPW2-2026-2027_EPEE_DE_MEN_V1.xml",
+  "PPW2-2026-2027_SABRE_POOLS-MIXED_all-categories_M.xml",
+  "PPW2-2026-2027_SABRE_DE_MEN_V3.xml"
+ ],
+ "1-ppw__phone__pl.png": [
+  "PPW2-2026-2027_EPEE_POOLS-MIXED_all-categories_W+M.xml",
+  "PPW2-2026-2027_EPEE_DE_WOMEN_V2.xml",
+  "PPW2-2026-2027_EPEE_DE_MEN_V1.xml",
+  "PPW2-2026-2027_SABRE_POOLS-MIXED_all-categories_M.xml",
+  "PPW2-2026-2027_SABRE_DE_MEN_V3.xml"
+ ],
+ "1-ppw__phone__en.png": [
+  "PPW2-2026-2027_EPEE_POOLS-MIXED_all-categories_W+M.xml",
+  "PPW2-2026-2027_EPEE_DE_WOMEN_V2.xml",
+  "PPW2-2026-2027_EPEE_DE_MEN_V1.xml",
+  "PPW2-2026-2027_SABRE_POOLS-MIXED_all-categories_M.xml",
+  "PPW2-2026-2027_SABRE_DE_MEN_V3.xml"
+ ],
+ "2-pew__desktop__pl.png": [
+  "PEW5efs-2026-2027_EPEE_DE_WOMEN_V2.xml",
+  "PEW5efs-2026-2027_EPEE_DE_MEN_V1.xml",
+  "PEW5efs-2026-2027_SABRE_DE_MEN_V3.xml"
+ ],
+ "2-pew__desktop__en.png": [
+  "PEW5efs-2026-2027_EPEE_DE_WOMEN_V2.xml",
+  "PEW5efs-2026-2027_EPEE_DE_MEN_V1.xml",
+  "PEW5efs-2026-2027_SABRE_DE_MEN_V3.xml"
+ ],
+ "2-pew__phone__pl.png": [
+  "PEW5efs-2026-2027_EPEE_DE_WOMEN_V2.xml",
+  "PEW5efs-2026-2027_EPEE_DE_MEN_V1.xml",
+  "PEW5efs-2026-2027_SABRE_DE_MEN_V3.xml"
+ ],
+ "2-pew__phone__en.png": [
+  "PEW5efs-2026-2027_EPEE_DE_WOMEN_V2.xml",
+  "PEW5efs-2026-2027_EPEE_DE_MEN_V1.xml",
+  "PEW5efs-2026-2027_SABRE_DE_MEN_V3.xml"
+ ],
+ "3-pps__desktop__pl.png": [
+  "PPS2e-2026-2027_EPEE_DE_WOMEN_V2.xml",
+  "PPS2e-2026-2027_EPEE_DE_MEN_V1.xml",
+  "PPS2e-2026-2027_SABRE_DE_MEN_V3.xml"
+ ],
+ "3-pps__desktop__en.png": [
+  "PPS2e-2026-2027_EPEE_DE_WOMEN_V2.xml",
+  "PPS2e-2026-2027_EPEE_DE_MEN_V1.xml",
+  "PPS2e-2026-2027_SABRE_DE_MEN_V3.xml"
+ ],
+ "3-pps__phone__pl.png": [
+  "PPS2e-2026-2027_EPEE_DE_WOMEN_V2.xml",
+  "PPS2e-2026-2027_EPEE_DE_MEN_V1.xml",
+  "PPS2e-2026-2027_SABRE_DE_MEN_V3.xml"
+ ],
+ "3-pps__phone__en.png": [
+  "PPS2e-2026-2027_EPEE_DE_WOMEN_V2.xml",
+  "PPS2e-2026-2027_EPEE_DE_MEN_V1.xml",
+  "PPS2e-2026-2027_SABRE_DE_MEN_V3.xml"
+ ]
+}

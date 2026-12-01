@@ -1,0 +1,62 @@
+[
+ {
+  "name": "1-ppw__desktop__en.png",
+  "size": "1264x1834",
+  "diff": 1140
+ },
+ {
+  "name": "1-ppw__desktop__pl.png",
+  "size": "1264x1877",
+  "diff": 2733
+ },
+ {
+  "name": "1-ppw__phone__en.png",
+  "size": "359x3599",
+  "diff": 429
+ },
+ {
+  "name": "1-ppw__phone__pl.png",
+  "size": "359x3556",
+  "diff": 1067
+ },
+ {
+  "name": "2-pew__desktop__en.png",
+  "size": "1264x2098 vs 1264x1989",
+  "error": "height differs"
+ },
+ {
+  "name": "2-pew__desktop__pl.png",
+  "size": "1264x2147 vs 1264x2024",
+  "error": "height differs"
+ },
+ {
+  "name": "2-pew__phone__en.png",
+  "size": "359x4117 vs 359x3772",
+  "error": "height differs"
+ },
+ {
+  "name": "2-pew__phone__pl.png",
+  "size": "359x4096 vs 359x3728",
+  "error": "height differs"
+ },
+ {
+  "name": "3-pps__desktop__en.png",
+  "size": "1264x1834 vs 1264x1748",
+  "error": "height differs"
+ },
+ {
+  "name": "3-pps__desktop__pl.png",
+  "size": "1264x1877 vs 1264x1761",
+  "error": "height differs"
+ },
+ {
+  "name": "3-pps__phone__en.png",
+  "size": "359x3599 vs 359x3372",
+  "error": "height differs"
+ },
+ {
+  "name": "3-pps__phone__pl.png",
+  "size": "359x3556 vs 359x3306",
+  "error": "height differs"
+ }
+]

@@ -101,7 +101,8 @@ describe('TR.02 — every key family built at runtime is complete', () => {
     return m ? m[1]!.split(',').map((s) => s.trim()) : []
   })()
   const plurals = (() => {
-    const m = /function pluralKey\(n: number\): ([^{]+)\{/.exec(source('components/SeasonRulesModal.svelte'))
+    // One rule for the app since I187 (1 Dec 2026): it moved out of SeasonRulesModal.
+    const m = /function pluralKey\(n: number\): ([^{]+)\{/.exec(source('lib/locale.svelte.ts'))
     return m ? [...m[1]!.matchAll(/'([^']+)'/g)].map((x) => x[1]!) : []
   })()
 
@@ -120,6 +121,9 @@ describe('TR.02 — every key family built at runtime is complete', () => {
     { shape: 'ftl_step*_h', keys: steps.map((n) => `ftl_step${n}_h`), why: 'FTL how-to' },
     { shape: 'ftl_step*_b', keys: steps.map((n) => `ftl_step${n}_b`), why: 'FTL how-to' },
     { shape: 'ftl_w_*', keys: unionOf('lib/types.ts', 'WeaponType').map((w) => `ftl_w_${w}`), why: 'FTL weapon groups' },
+    // I187 and FR-181 — the summary line of a weapon counts its DE tables in the plural of each language.
+    { shape: 'ftl_sum_line_*', keys: plurals.map((p) => `ftl_sum_line_${p}`), why: 'FTL weapon summary, Polish plural' },
+    { shape: 'ftl_sum_line_nomix_*', keys: plurals.map((p) => `ftl_sum_line_nomix_${p}`), why: 'FTL weapon summary with no POOLS-MIXED file, Polish plural' },
     { shape: 'export_method_*', keys: unionOf('lib/scoring.ts', 'ScoreMethod').map((m) => `export_method_${m}`), why: 'export column' },
     { shape: 'sc_rules_warn_pool_*', keys: unionOf('lib/ranking-rules.ts', 'Pool').map((p) => `sc_rules_warn_pool_${p}`), why: 'admin rules warning' },
     // FR-176 — the revenue forecast page (and its .ods, which reads the same keys).

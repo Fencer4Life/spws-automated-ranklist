@@ -200,7 +200,7 @@
         {#each STEP_NUMBERS as n (n)}
           <li data-field="ftl-step">
             <h4>{t(`ftl_step${n}_h`)}</h4>
-            <p>{t(`ftl_step${n}_b`)}</p>
+            <p>{n === 2 && !withPoolsMixed ? t('ftl_step2_b_nomix') : t(`ftl_step${n}_b`)}</p>
             {#if n === 8}
               <p class="ftl-contact">{contact || t('ftl_contact_fallback')}</p>
             {/if}
@@ -219,13 +219,14 @@
   // line.
   //
   // Design of record: doc/plans/ftl-export-page-2026-09-12.html.
-  import { t, getLocale, setLocale } from '../lib/locale.svelte'
+  import { t, getLocale, pluralKey, setLocale } from '../lib/locale.svelte'
   import { assetUrl } from '../lib/assetBase'
   import { downloadBytes, downloadText } from '../lib/download'
   import { buildZip } from '../lib/zip'
   import { buildArchiveEntries, evfBlock, formatReadDate } from '../lib/exportArchive'
   import {
     buildEventSeedFiles,
+    eventHasPoolsMixed,
     WEAPON_ORDER,
     type ExportEntryRow,
     type RosterRow,
@@ -264,6 +265,9 @@
 
   const selected = $derived(events.find((e) => e.id_event === selectedId) ?? null)
   const eventCode = $derived(selected?.txt_code ?? '')
+  // FR-181: only a PPW or MPW event has a POOLS-MIXED file, so only its summary
+  // line and its step 2 name one.
+  const withPoolsMixed = $derived(eventHasPoolsMixed(eventCode))
 
   // FR-177: the root's Championnat of an EVF event's files is the event's name.
   // The rows say whether EVF organises the event (FR-174, txt_ranking). An event
@@ -292,10 +296,14 @@
       const own = files.filter((f) => f.weapon === weapon)
       const de = own.filter((f) => f.kind === 'DE').length
       const roster = own.find((f) => f.kind === 'ROSTER')
+      const counts = { de, r: roster ? roster.count : 0 }
       return {
         weapon,
         files: own,
-        summary: t('ftl_sum_line', { de, r: roster ? roster.count : 0 }),
+        // I187: the count of DE tables takes the plural of the language.
+        summary: withPoolsMixed
+          ? t(`ftl_sum_line_${pluralKey(de)}`, counts)
+          : t(`ftl_sum_line_nomix_${pluralKey(de)}`, counts),
       }
     }).filter((g) => g.files.length > 0),
   )

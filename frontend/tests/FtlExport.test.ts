@@ -522,7 +522,10 @@ describe('FtlExport — the block for an EVF event (EVFFILE.05–06)', () => {
     expect(source.nextElementSibling).toBe(block(container))
     expect(flat(block(container)?.querySelector('h3')?.textContent)).toBe('To są zawody EVF')
     const pl = flat(block(container)?.textContent)
-    expect(pl).toContain('zaimportuj tylko pliki DE. Plików POOLS-MIXED wtedy nie importuj.')
+    // FR-181 (step C, signed 1 Dec 2026): an EVF event has no POOLS-MIXED file,
+    // so the block has a new text. Changed on purpose.
+    expect(pl).toContain('Jeśli dwie kategorie walczą razem, połącz ich pliki, tak jak w kroku 3.')
+    expect(pl).not.toContain('POOLS-MIXED')
     expect(pl).toContain('Numery rozstawienia pochodzą z rankingu EVF, stan na 6 grudnia 2026.')
     expect(pl).toContain('Rozegraj ich start zgodnie z komunikatem zawodów.')
     expect(pl).not.toContain('Sprawdź ją, zanim zaznaczysz')
@@ -531,7 +534,8 @@ describe('FtlExport — the block for an EVF event (EVFFILE.05–06)', () => {
     await tick()
     expect(flat(block(container)?.querySelector('h3')?.textContent)).toBe('This is an EVF event')
     const en = flat(block(container)?.textContent)
-    expect(en).toContain('import only the DE files. Do not import the POOLS-MIXED files then.')
+    expect(en).toContain('If two categories fence together, combine their files, as step 3 says.')
+    expect(en).not.toContain('POOLS-MIXED')
     expect(en).toContain('The seed numbers come from the EVF ranking as of 6 December 2026.')
     expect(en).toContain('Fence them as the invitation of the event says.')
   })
@@ -559,5 +563,111 @@ describe('FtlExport — the block for an EVF event (EVFFILE.05–06)', () => {
     })
     expect(zip).not.toContain('ZAWODY EVF')
     expect(zip).not.toContain('EVF EVENT')
+  })
+})
+
+// FR-181 — a POOLS-MIXED file exists only at a PPW or an MPW event (plan
+// doc/plans/ft-age-category-in-seed-files-plan-2026-12-01.html rev 8, step C,
+// signed 1 Dec 2026). The page follows the builder: no row, no summary part and
+// no step that names a file the set does not hold. The event below is invented.
+describe('FtlExport — POOLS-MIXED only for PPW and MPW events (MIXORG.06)', () => {
+  beforeEach(() => setLocale('pl'))
+
+  const PPS: FtlExportEvent = {
+    id_event: 90,
+    txt_code: 'PPS2e-2026-2027',
+    txt_name: 'Puchar Polski (test)',
+    txt_location: 'Warszawa',
+    dt_start: '2026-12-20',
+    int_registrations: 5,
+  }
+  const events = [...EVENTS, PPS]
+  const evfRows = ROWS.map((r) => ({ ...r, txt_ranking: 'EVF' as const, ts_ranking_read: null }))
+  const ourRows = ROWS.map((r) => ({ ...r, txt_ranking: 'SPWS' as const, ts_ranking_read: null }))
+  const flat = (s: string | null | undefined) => (s ?? '').replace(/\s+/g, ' ').trim()
+
+  async function page(over: Record<string, unknown>): Promise<HTMLElement> {
+    const { container } = render(FtlExport, { props: props({ events, ...over }) })
+    for (const head of container.querySelectorAll('[data-field="ftl-weapon-head"]')) {
+      await fireEvent.click(head)
+    }
+    return container
+  }
+  const names = (c: HTMLElement) =>
+    [...c.querySelectorAll('[data-field="ftl-filename"]')].map((el) => el.textContent ?? '')
+  const heads = (c: HTMLElement) =>
+    [...c.querySelectorAll('[data-field="ftl-weapon-head"]')].map((el) => flat(el.textContent))
+  const step2 = (c: HTMLElement) => flat(c.querySelectorAll('[data-field="ftl-step"]')[1]?.textContent)
+
+  it('MIXORG.06 an EVF event and a PZSz event: no POOLS-MIXED row, and no text names one', async () => {
+    for (const over of [
+      { selectedId: 85, entries: evfRows },
+      { selectedId: 90, entries: ourRows },
+    ]) {
+      setLocale('pl')
+      const c = await page(over)
+      expect(names(c).length).toBeGreaterThan(0)
+      expect(names(c).some((n) => n.includes('POOLS-MIXED'))).toBe(false)
+      expect(heads(c).some((h) => h.includes('eliminacje mix'))).toBe(false)
+      expect(step2(c)).toContain('Każdy plik DE to osobne zawody z własnymi grupami i własną eliminacją.')
+      expect(flat(c.textContent)).not.toContain('POOLS-MIXED')
+
+      setLocale('en')
+      await tick()
+      expect(heads(c).some((h) => h.includes('mixed pools'))).toBe(false)
+      expect(step2(c)).toContain('Each DE file is one competition with its own pools and its own elimination.')
+      expect(flat(c.textContent)).not.toContain('POOLS-MIXED')
+    }
+  })
+
+  // I187 (picture sheet S2 A, 1 Dec 2026): the summary line counts the DE tables
+  // with the plural of each language. Épée has 3 tables (F V0, M V0, M V2), sabre
+  // 1 (M V1) and foil 5 (M V0 to M V4). The foil fencers are invented.
+  const foil = ['V0', 'V1', 'V2', 'V3', 'V4'].map((c, i) =>
+    entry(['Alfa', 'Beta', 'Gamma', 'Delta', 'Epsilon'][i], 'Jan', 'M', c, 'FOIL', 1),
+  )
+  const head = (c: HTMLElement, weapon: string) => heads(c).find((h) => h.includes(weapon)) ?? ''
+
+  it('FTLSUM.02 a PPW event: 1 tabela, 3 tabele, 5 tabel; 1 DE table, 3 and 5 DE tables', async () => {
+    const c = await page({ selectedId: 74, entries: [...ourRows, ...foil] })
+    expect(head(c, 'SZPADA')).toContain('eliminacje mix + 3 tabele DE + baza zawodników (0)')
+    expect(head(c, 'SZABLA')).toContain('eliminacje mix + 1 tabela DE + baza zawodników (0)')
+    expect(head(c, 'FLORET')).toContain('eliminacje mix + 5 tabel DE + baza zawodników (0)')
+
+    setLocale('en')
+    await tick()
+    expect(head(c, 'EPEE')).toContain('mixed pools + 3 DE tables + fencer database (0)')
+    expect(head(c, 'SABRE')).toContain('mixed pools + 1 DE table + fencer database (0)')
+    expect(head(c, 'FOIL')).toContain('mixed pools + 5 DE tables + fencer database (0)')
+  })
+
+  it('FTLSUM.03 an EVF event and a PZSz event: the same plurals, with no mixed pools', async () => {
+    for (const selectedId of [85, 90]) {
+      setLocale('pl')
+      const c = await page({ selectedId, entries: [...ourRows, ...foil] })
+      expect(head(c, 'SZPADA')).toContain('3 tabele DE + baza zawodników (0)')
+      expect(head(c, 'SZABLA')).toContain('1 tabela DE + baza zawodników (0)')
+      expect(head(c, 'FLORET')).toContain('5 tabel DE + baza zawodników (0)')
+      expect(head(c, 'SZABLA')).not.toContain('eliminacje mix')
+
+      setLocale('en')
+      await tick()
+      expect(head(c, 'EPEE')).toContain('3 DE tables + fencer database (0)')
+      expect(head(c, 'SABRE')).toContain('1 DE table + fencer database (0)')
+      expect(head(c, 'FOIL')).toContain('5 DE tables + fencer database (0)')
+      expect(head(c, 'SABRE')).not.toContain('mixed pools')
+    }
+  })
+
+  it('MIXORG.06 a PPW event keeps the row, the summary line and step 2 of today', async () => {
+    const c = await page({ selectedId: 74, entries: ourRows })
+    expect(names(c)[0]).toBe('PPW1-2026-2027_EPEE_POOLS-MIXED_all-categories_W+M.xml')
+    expect(heads(c)[0]).toContain('eliminacje mix')
+    expect(step2(c)).toContain('Zacznij od plików POOLS-MIXED')
+
+    setLocale('en')
+    await tick()
+    expect(heads(c)[0]).toContain('mixed pools')
+    expect(step2(c)).toContain('Start with the POOLS-MIXED files')
   })
 })

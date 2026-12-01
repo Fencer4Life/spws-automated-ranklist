@@ -1,0 +1,280 @@
+<meta charset="utf-8">
+<title>POOLS-MIXED only at PPW and MPW · picture sheet</title>
+<style>
+  :root{
+    --bg:#e8ecf3; --surface:#ffffff; --surface-2:#dce2ec;
+    --ink:#0f1319; --muted:#414b59; --faint:#6b7482;
+    --line:#c9d1dc; --line-strong:#b3bdcc;
+    --accent:#12467e; --accent-ink:#0d3763; --accent-soft:#dbe7f5;
+    --danger:#9e2418; --danger-soft:#f7ddd9;
+    --good:#0f5f37; --good-soft:#d8eede;
+    --warn:#7a4d02; --warn-soft:#f4e6c8;
+    --serif:"Iowan Old Style","Charter","Palatino Linotype",Palatino,Georgia,serif;
+    --sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,"Cascadia Code",Consolas,monospace;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --bg:#12151b; --surface:#1b2029; --surface-2:#232935;
+      --ink:#f1f4f8; --muted:#aeb8c6; --faint:#7c8797;
+      --line:#2c333f; --line-strong:#3c4552;
+      --accent:#8cbdec; --accent-ink:#a9d0f5; --accent-soft:#1a2a3c;
+      --danger:#f59a90; --danger-soft:#331d1a;
+      --good:#6cdc98; --good-soft:#15271b;
+      --warn:#e6bd6f; --warn-soft:#282011;
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#12151b; --surface:#1b2029; --surface-2:#232935;
+    --ink:#f1f4f8; --muted:#aeb8c6; --faint:#7c8797;
+    --line:#2c333f; --line-strong:#3c4552;
+    --accent:#8cbdec; --accent-ink:#a9d0f5; --accent-soft:#1a2a3c;
+    --danger:#f59a90; --danger-soft:#331d1a;
+    --good:#6cdc98; --good-soft:#15271b;
+    --warn:#e6bd6f; --warn-soft:#282011;
+  }
+  :root[data-theme="light"]{
+    --bg:#e8ecf3; --surface:#ffffff; --surface-2:#dce2ec;
+    --ink:#0f1319; --muted:#414b59; --faint:#6b7482;
+    --line:#c9d1dc; --line-strong:#b3bdcc;
+    --accent:#12467e; --accent-ink:#0d3763; --accent-soft:#dbe7f5;
+    --danger:#9e2418; --danger-soft:#f7ddd9;
+    --good:#0f5f37; --good-soft:#d8eede;
+    --warn:#7a4d02; --warn-soft:#f4e6c8;
+  }
+
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:20px;line-height:1.62;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:56rem;margin:0 auto;padding:60px 30px 110px}
+  code,.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+  code{background:var(--surface-2);color:var(--ink);padding:.1em .4em;border-radius:5px;font-size:.82em;font-weight:600;border:1px solid var(--line)}
+  a{color:var(--accent)}
+  a:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:2px}
+
+  .eyebrow{font-family:var(--mono);font-size:14px;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);margin:0 0 16px;font-weight:700}
+  h1{font-family:var(--serif);font-weight:700;font-size:clamp(38px,6vw,56px);line-height:1.06;letter-spacing:-.015em;margin:0 0 20px;text-wrap:balance;max-width:19ch;color:var(--ink)}
+  .dek{font-size:23px;line-height:1.5;color:var(--muted);margin:0 0 28px;max-width:56ch}
+  .dek b{color:var(--ink);font-weight:700}
+  .meta{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 8px}
+  .pill{display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);font-size:14px;letter-spacing:.02em;font-weight:600;padding:7px 13px;border-radius:7px;border:1px solid var(--line-strong);background:var(--surface);color:var(--muted)}
+  .pill .dot{width:8px;height:8px;border-radius:50%;background:var(--accent)}
+  .pill.warn .dot{background:var(--warn)}
+  .pill.danger .dot{background:var(--danger)}
+
+  .rule{height:2px;background:var(--line);border:0;margin:48px 0}
+  section{margin-top:52px}
+  .kicker{font-family:var(--mono);font-size:14px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:700;margin:0 0 10px}
+  h2{font-family:var(--serif);font-weight:700;font-size:33px;line-height:1.14;letter-spacing:-.012em;margin:0 0 18px;text-wrap:balance;color:var(--ink)}
+  h3{font-size:20px;font-weight:800;margin:26px 0 10px;letter-spacing:.005em;color:var(--ink)}
+  p{margin:0 0 16px;max-width:64ch}
+  ul,ol{margin:0 0 16px;padding-left:1.4em;max-width:64ch}
+  li{margin:9px 0}
+  li::marker{color:var(--accent)}
+  strong{font-weight:700;color:var(--ink)}
+  em{font-style:italic;color:var(--ink)}
+
+  .note{border:1px solid var(--line);border-left-width:5px;border-radius:10px;background:var(--surface);padding:18px 22px;margin:20px 0;max-width:none}
+  .note>:last-child{margin-bottom:0}
+  .note .lede{font-weight:800;font-size:19px;margin:0 0 8px;display:flex;align-items:center;gap:11px}
+  .note p{max-width:62ch}
+  .note.danger{border-left-color:var(--danger);background:var(--danger-soft)}
+  .note.danger .lede{color:var(--danger)}
+  .note.good{border-left-color:var(--good);background:var(--good-soft)}
+  .note.good .lede{color:var(--good)}
+  .note.warn{border-left-color:var(--warn);background:var(--warn-soft)}
+  .note.warn .lede{color:var(--warn)}
+  .note.accent{border-left-color:var(--accent);background:var(--accent-soft)}
+  .note.accent .lede{color:var(--accent-ink)}
+  .tick{font-family:var(--mono);font-weight:800;font-size:17px}
+
+  .op{margin:22px 0}
+  .op-tag{display:inline-block;font-family:var(--mono);font-size:14px;font-weight:800;letter-spacing:.09em;padding:5px 12px;border-radius:6px;margin-bottom:2px;background:var(--surface-2);border:1px solid var(--line);color:var(--muted)}
+  .op-tag.c{color:var(--good);background:var(--good-soft);border-color:transparent}
+  .op-tag.u{color:var(--accent);background:var(--accent-soft);border-color:transparent}
+  .op-tag.d{color:var(--danger);background:var(--danger-soft);border-color:transparent}
+  .op .set{font-family:var(--mono);font-size:16px;color:var(--faint);margin-left:10px}
+
+  .tablewrap{overflow-x:auto;margin:18px 0;border:1px solid var(--line);border-radius:10px}
+  table{border-collapse:collapse;width:100%;font-size:17px;min-width:560px}
+  th,td{text-align:left;vertical-align:top;padding:13px 16px;border-bottom:1px solid var(--line)}
+  tr:last-child td{border-bottom:0}
+  thead th{background:var(--surface-2);font-family:var(--mono);font-size:13px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:700}
+  tbody tr:hover{background:var(--surface-2)}
+  td code{background:transparent;border:0;padding:0;font-size:.9em;color:var(--muted)}
+  .chip{font-family:var(--mono);font-size:13px;font-weight:800;letter-spacing:.03em;padding:3px 9px;border-radius:6px;white-space:nowrap}
+  .chip.over{color:var(--danger);background:var(--danger-soft)}
+  .chip.fill{color:var(--accent);background:var(--accent-soft)}
+  .chip.never{color:var(--good);background:var(--good-soft)}
+  .chip.warn{color:var(--warn);background:var(--warn-soft)}
+  .chip.plain{color:var(--muted);background:var(--surface-2);border:1px solid var(--line)}
+  .strike{text-decoration:line-through;color:var(--faint)}
+
+  pre.trace{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-left:5px solid var(--warn);border-radius:10px;padding:16px 20px;margin:18px 0;font-family:var(--mono);font-size:15px;line-height:1.7;color:var(--ink)}
+  pre.trace b{color:var(--danger)}
+
+  ol.steps{counter-reset:step;list-style:none;padding-left:0;max-width:64ch}
+  ol.steps>li{position:relative;padding-left:48px;margin:15px 0;min-height:32px}
+  ol.steps>li::before{counter-increment:step;content:counter(step);position:absolute;left:0;top:-2px;width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:16px;font-weight:800;background:var(--accent);color:#fff;border:0}
+  .foot{margin-top:60px;padding-top:24px;border-top:2px solid var(--line);font-size:15px;color:var(--faint);font-family:var(--mono)}
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; align-items: start; margin: 10px 0 26px; }
+  .pair figure { margin: 0; }
+  .pair img { width: 100%; height: auto; border: 1px solid var(--rule, #d8d2c4); display: block; }
+  .pair figcaption { font-size: 13px; margin: 0 0 6px; }
+  @media (max-width: 720px) { .pair { grid-template-columns: 1fr; } }
+</style>
+
+<div class="wrap">
+
+  <p class="eyebrow">Registration · FTL seed files · FR-181 · Picture sheet</p>
+  <h1>The download page before and after: POOLS-MIXED only at PPW and MPW events</h1>
+  <p class="dek">This sheet shows the download page of three events, before and after step C. On the page of a PPW event, only the summary line of each weapon changes: it now has the correct plural (S2 A). The page of an EVF event and of a PZSz event also loses the POOLS-MIXED rows and gets the new texts. <b>You approved this sheet in chat on 1 Dec 2026, „Sign off step C”.</b></p>
+  <div class="meta">
+    <span class="pill"><span class="dot"></span>12 views: 3 events × desktop 1280 / phone 375 × PL / EN</span>
+    <span class="pill">Invented people · no database read</span>
+    <span class="pill"><span class="dot"></span>Approved 1 Dec · S1 A · S2 A</span>
+  </div>
+
+  <hr class="rule">
+
+  <section>
+    <p class="kicker">00 · Terms</p>
+    <h2>The names on this sheet</h2>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Name</th><th>Meaning</th><th>Source</th></tr></thead>
+      <tbody>
+        <tr><td>Download page</td><td>The page <code>&lt;spws-ftl-export&gt;</code>, where the organizer downloads the seed files of an event.</td><td><code>frontend/src/components/FtlExport.svelte</code></td></tr>
+        <tr><td>Before</td><td>The build of the commit <code>a2f799bd</code>: release 1, the code on PROD today.</td><td><code>git archive HEAD frontend</code></td></tr>
+        <tr><td>After</td><td>The build of the working tree of this change, with step C.</td><td>This branch, not committed</td></tr>
+        <tr><td>View</td><td>One event, one width and one language.</td><td>This sheet</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section>
+    <p class="kicker">01 · Method</p>
+    <h2>Two builds, one set of data, one fixed way to draw</h2>
+    <p>I used the method of the sheet of 30 Nov (<code>evf-block-pixel-sheet-2026-11-30.html</code>). The tool <code>pools-mixed-sheet/tools/ftl.cjs</code> is a copy of its tool, with two changes. It adds the PZSz event, and it opens each weapon group, so the file rows show.</p>
+    <ul>
+      <li>Two custom-element builds: before and after. Playwright gets each build through <code>route()</code> and draws the page with no graphics card.</li>
+      <li>The tool answers each data request with invented people. It blocks each other host. Thus the tool reads no database.</li>
+      <li>No invented surname matches a fencer or an entry on LOCAL: 0 of 373 fencers and 0 of 230 entries (1 Dec 2026).</li>
+      <li>I captured the after build two times, also after the fix of I187. Each time, the two runs are identical in all 12 views. Thus a difference between before and after comes from the code, not from the drawing.</li>
+      <li>The tool <code>pools-mixed-sheet/tools/bands.py</code> finds the rows where two pictures of the same size differ.</li>
+      <li>The tool <code>pools-mixed-sheet/tools/compare.cjs</code> compares each pair, pixel for pixel. The tool cannot compare a view with a new height in place, so it reports that view as changed.</li>
+    </ul>
+  </section>
+
+  <section>
+    <p class="kicker">02 · Result</p>
+    <h2>The PPW page changes only in its summary lines, the two other pages lose the POOLS-MIXED rows</h2>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Event</th><th>View</th><th>Files on the page</th><th>Pixels</th></tr></thead>
+      <tbody>
+        <tr><td>PPW event</td><td>desktop, PL</td><td>5 → 5</td><td>Same size. 2733 pixels differ, only in the rows 397 to 410, 670 to 683: the summary lines</td></tr>
+        <tr><td>PPW event</td><td>desktop, EN</td><td>5 → 5</td><td>Same size. 1140 pixels differ, only in the rows 670 to 683: the summary lines</td></tr>
+        <tr><td>PPW event</td><td>phone, PL</td><td>5 → 5</td><td>Same size. 1067 pixels differ, only in the rows 745 to 756, 1249 to 1260: the summary lines</td></tr>
+        <tr><td>PPW event</td><td>phone, EN</td><td>5 → 5</td><td>Same size. 429 pixels differ, only in the rows 1274 to 1285: the summary lines</td></tr>
+        <tr><td>EVF event</td><td>desktop, PL</td><td>5 → 3</td><td>Changed: the height goes from 1264x2147 to 1264x2024</td></tr>
+        <tr><td>EVF event</td><td>desktop, EN</td><td>5 → 3</td><td>Changed: the height goes from 1264x2098 to 1264x1989</td></tr>
+        <tr><td>EVF event</td><td>phone, PL</td><td>5 → 3</td><td>Changed: the height goes from 359x4096 to 359x3728</td></tr>
+        <tr><td>EVF event</td><td>phone, EN</td><td>5 → 3</td><td>Changed: the height goes from 359x4117 to 359x3772</td></tr>
+        <tr><td>PZSz event</td><td>desktop, PL</td><td>5 → 3</td><td>Changed: the height goes from 1264x1877 to 1264x1761</td></tr>
+        <tr><td>PZSz event</td><td>desktop, EN</td><td>5 → 3</td><td>Changed: the height goes from 1264x1834 to 1264x1748</td></tr>
+        <tr><td>PZSz event</td><td>phone, PL</td><td>5 → 3</td><td>Changed: the height goes from 359x3556 to 359x3306</td></tr>
+        <tr><td>PZSz event</td><td>phone, EN</td><td>5 → 3</td><td>Changed: the height goes from 359x3599 to 359x3372</td></tr>
+      </tbody>
+    </table></div>
+    <h3>What changes in the text</h3>
+    <p>I also compared the full text of the page, before and after, for each event and each language. On each of the three pages, the summary lines get the correct plural (I187, S2 A):</p>
+    <ul>
+      <li>„2 tabel DE” becomes „2 tabele DE”, and „1 tabel DE” becomes „1 tabela DE”.</li>
+      <li>„1 DE tables” becomes „1 DE table”. „2 DE tables” stays.</li>
+    </ul>
+    <p>On the PPW page, nothing else changes. For the two other events, these parts also change:</p>
+    <ul>
+      <li>The two POOLS-MIXED rows are not on the page.</li>
+      <li>The summary line of each weapon has no part „eliminacje mix +” („mixed pools +”).</li>
+      <li>The file counts change: 5 files become 3.</li>
+      <li>Step 2 has the new text: „Każdy plik DE to osobne zawody z własnymi grupami i własną eliminacją.” („Each DE file is one competition with its own pools and its own elimination.”).</li>
+      <li>The EVF event only: the first paragraph of the EVF block has the new text, which you signed in step C.</li>
+    </ul>
+    <p>No other text changes.</p>
+  </section>
+
+  <section>
+    <p class="kicker">03 · The pictures</p>
+    <h2>Before on the left, after on the right</h2>
+    <h3>PPW event</h3>
+    <p><code>PPW2-2026-2027</code>, an event of SPWS. Only its summary lines change (S2 A).</p>
+    <div class="pair">
+      <figure><figcaption>Before · desktop · PL</figcaption><img src="pools-mixed-sheet/before/1-ppw__desktop__pl.png" alt="PPW event, before, desktop, pl" loading="lazy"></figure>
+      <figure><figcaption>After · desktop · PL</figcaption><img src="pools-mixed-sheet/after/1-ppw__desktop__pl.png" alt="PPW event, after, desktop, pl" loading="lazy"></figure>
+    </div>
+    <div class="pair">
+      <figure><figcaption>Before · desktop · EN</figcaption><img src="pools-mixed-sheet/before/1-ppw__desktop__en.png" alt="PPW event, before, desktop, en" loading="lazy"></figure>
+      <figure><figcaption>After · desktop · EN</figcaption><img src="pools-mixed-sheet/after/1-ppw__desktop__en.png" alt="PPW event, after, desktop, en" loading="lazy"></figure>
+    </div>
+    <div class="pair">
+      <figure><figcaption>Before · phone · PL</figcaption><img src="pools-mixed-sheet/before/1-ppw__phone__pl.png" alt="PPW event, before, phone, pl" loading="lazy"></figure>
+      <figure><figcaption>After · phone · PL</figcaption><img src="pools-mixed-sheet/after/1-ppw__phone__pl.png" alt="PPW event, after, phone, pl" loading="lazy"></figure>
+    </div>
+    <div class="pair">
+      <figure><figcaption>Before · phone · EN</figcaption><img src="pools-mixed-sheet/before/1-ppw__phone__en.png" alt="PPW event, before, phone, en" loading="lazy"></figure>
+      <figure><figcaption>After · phone · EN</figcaption><img src="pools-mixed-sheet/after/1-ppw__phone__en.png" alt="PPW event, after, phone, en" loading="lazy"></figure>
+    </div>
+    <h3>EVF event</h3>
+    <p><code>PEW5efs-2026-2027</code>, the EVF event of Łomianki, with the EVF ranking read on 6 Dec 2026.</p>
+    <div class="pair">
+      <figure><figcaption>Before · desktop · PL</figcaption><img src="pools-mixed-sheet/before/2-pew__desktop__pl.png" alt="EVF event, before, desktop, pl" loading="lazy"></figure>
+      <figure><figcaption>After · desktop · PL</figcaption><img src="pools-mixed-sheet/after/2-pew__desktop__pl.png" alt="EVF event, after, desktop, pl" loading="lazy"></figure>
+    </div>
+    <div class="pair">
+      <figure><figcaption>Before · desktop · EN</figcaption><img src="pools-mixed-sheet/before/2-pew__desktop__en.png" alt="EVF event, before, desktop, en" loading="lazy"></figure>
+      <figure><figcaption>After · desktop · EN</figcaption><img src="pools-mixed-sheet/after/2-pew__desktop__en.png" alt="EVF event, after, desktop, en" loading="lazy"></figure>
+    </div>
+    <div class="pair">
+      <figure><figcaption>Before · phone · PL</figcaption><img src="pools-mixed-sheet/before/2-pew__phone__pl.png" alt="EVF event, before, phone, pl" loading="lazy"></figure>
+      <figure><figcaption>After · phone · PL</figcaption><img src="pools-mixed-sheet/after/2-pew__phone__pl.png" alt="EVF event, after, phone, pl" loading="lazy"></figure>
+    </div>
+    <div class="pair">
+      <figure><figcaption>Before · phone · EN</figcaption><img src="pools-mixed-sheet/before/2-pew__phone__en.png" alt="EVF event, before, phone, en" loading="lazy"></figure>
+      <figure><figcaption>After · phone · EN</figcaption><img src="pools-mixed-sheet/after/2-pew__phone__en.png" alt="EVF event, after, phone, en" loading="lazy"></figure>
+    </div>
+    <h3>PZSz event</h3>
+    <p><code>PPS2e-2026-2027</code>, an event of PZSz.</p>
+    <div class="pair">
+      <figure><figcaption>Before · desktop · PL</figcaption><img src="pools-mixed-sheet/before/3-pps__desktop__pl.png" alt="PZSz event, before, desktop, pl" loading="lazy"></figure>
+      <figure><figcaption>After · desktop · PL</figcaption><img src="pools-mixed-sheet/after/3-pps__desktop__pl.png" alt="PZSz event, after, desktop, pl" loading="lazy"></figure>
+    </div>
+    <div class="pair">
+      <figure><figcaption>Before · desktop · EN</figcaption><img src="pools-mixed-sheet/before/3-pps__desktop__en.png" alt="PZSz event, before, desktop, en" loading="lazy"></figure>
+      <figure><figcaption>After · desktop · EN</figcaption><img src="pools-mixed-sheet/after/3-pps__desktop__en.png" alt="PZSz event, after, desktop, en" loading="lazy"></figure>
+    </div>
+    <div class="pair">
+      <figure><figcaption>Before · phone · PL</figcaption><img src="pools-mixed-sheet/before/3-pps__phone__pl.png" alt="PZSz event, before, phone, pl" loading="lazy"></figure>
+      <figure><figcaption>After · phone · PL</figcaption><img src="pools-mixed-sheet/after/3-pps__phone__pl.png" alt="PZSz event, after, phone, pl" loading="lazy"></figure>
+    </div>
+    <div class="pair">
+      <figure><figcaption>Before · phone · EN</figcaption><img src="pools-mixed-sheet/before/3-pps__phone__en.png" alt="PZSz event, before, phone, en" loading="lazy"></figure>
+      <figure><figcaption>After · phone · EN</figcaption><img src="pools-mixed-sheet/after/3-pps__phone__en.png" alt="PZSz event, after, phone, en" loading="lazy"></figure>
+    </div>
+  </section>
+
+  <section>
+    <p class="kicker">04 · Decide</p>
+    <h2>Your decisions</h2>
+    <div class="note">
+      <p class="lede">S1 · The sheet: you approved it on 1 Dec 2026</p>
+      <p>Your words in chat: „Sign off step C”. The same words sign the text of the ADR-080 amendment of 2026-12-01.</p>
+    </div>
+    <div class="note">
+      <p class="lede">S2 · I187: you chose A on 1 Dec 2026</p>
+      <p>The summary line of a weapon now writes the count of DE tables in the plural of each language. Polish: „1 tabela”, „2 tabele” to „4 tabele”, „5 tabel”. English: „1 DE table”, „2 DE tables”. The rule of the season rules modal moved to <code>lib/locale.svelte.ts</code> as <code>pluralKey</code>, and both pages use it. Tests FTLSUM.01 to FTLSUM.03 failed first, then passed after the code. The gate TR.02 now also checks the six new keys.</p>
+    </div>
+  </section>
+
+  <p class="foot">Picture sheet · FR-181 · POOLS-MIXED only at PPW and MPW events · 1 Dec 2026.<br>
+  Made by <code>doc/plans/pools-mixed-sheet/tools/ftl.cjs</code>, <code>compare.cjs</code> and <code>build_sheet.py</code>. Plan: <code>ft-age-category-in-seed-files-plan-2026-12-01.html</code>, step C.</p>
+
+</div>

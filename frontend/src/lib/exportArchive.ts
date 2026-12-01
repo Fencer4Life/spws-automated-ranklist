@@ -12,7 +12,7 @@
 // and the eight steps. Plan §9, ADR-080 amendment (g).
 
 import { tIn, type Locale } from './locale.svelte'
-import type { SeedFile } from './ftlSeedExport'
+import { eventHasPoolsMixed, type SeedFile } from './ftlSeedExport'
 import type { ZipEntry } from './zip'
 
 export interface ArchiveMeta {
@@ -143,10 +143,13 @@ function instructionText(locale: Locale, files: SeedFile[], meta: ArchiveMeta): 
   out.push(T('ftl_howto_title').toUpperCase())
   out.push(rule('-'))
   out.push(wrap(T('ftl_howto_lead'), ''))
+  // FR-181: only a PPW or MPW event has a POOLS-MIXED file, so only its step 2
+  // names one. A PPW event's text stays byte for byte (EVFFILE.03).
+  const withPoolsMixed = eventHasPoolsMixed(meta.eventCode)
   for (let i = 1; i <= STEP_COUNT; i++) {
     out.push('')
     out.push(`${i}. ${T(`ftl_step${i}_h`)}`)
-    out.push(wrap(T(`ftl_step${i}_b`)))
+    out.push(wrap(i === 2 && !withPoolsMixed ? T('ftl_step2_b_nomix') : T(`ftl_step${i}_b`)))
     if (i === 8) out.push(wrap(T('ftl_contact_fallback')))
   }
   out.push('')
