@@ -47,6 +47,7 @@ from collections.abc import Callable, Mapping, Sequence
 from pathlib import Path
 from typing import Any, NoReturn, Protocol
 
+from python.tools import fill_registration_country as country
 from python.tools import unify_roster_nationality as roster
 
 # EVF weapon_id 1-6 (men's foil, épée, sabre; women's foil, épée, sabre) ×
@@ -274,8 +275,11 @@ def run(
 ) -> dict[str, dict[str, int]]:
     """Read the 24 lists; send each environment the unseen given names, then the
     ranked fencers, then their places (FR-174), then keep its roster's
-    nationality to them (FR-172); report once, with the counts per environment,
-    every roster change and, when given, why the read ran."""
+    nationality to them (FR-172), then fill the countries of the entries of each
+    EVF event that uses our registration and is still ahead (FR-179); report
+    once, with the counts per environment, every roster change, every entry
+    line of the fill and, when given, why the read ran. Nothing here prints a
+    name: only the Telegram message carries names."""
     names, fencers, names_sql, fencers_sql, places_sql = _statements(client, notify)
     report: dict[str, dict[str, int]] = {}
     lines: list[str] = []
@@ -300,22 +304,30 @@ def run(
             changes, changed = roster.unify(env_query, apply=True)
         except Exception as exc:  # noqa: BLE001
             _fail(notify, f"{env} refused the roster's countries ({exc})")
+        try:
+            fills = country.fill_events(env_query)
+        except Exception as exc:  # noqa: BLE001
+            _fail(notify, f"{env} refused the entries' countries ({exc})")
         report[env] = {
             "names": added,
             "fencers": kept,
             "places": placed,
             "roster": len(changed),
+            "countries": sum(len(f.changed) for f in fills),
         }
         lines += [f"{env}: {line}" for line in roster.describe(changes, changed)]
+        lines += [f"{env} {f.event}: {line}" for f in fills for line in country.describe(f)]
     new = ", ".join(f"{env}: {r['names']}" for env, r in report.items())
     kept_all = ", ".join(f"{env}: {r['fencers']}" for env, r in report.items())
     placed_all = ", ".join(f"{env}: {r['places']}" for env, r in report.items())
     unified = ", ".join(f"{env}: {r['roster']}" for env, r in report.items())
+    filled = ", ".join(f"{env}: {r['countries']}" for env, r in report.items())
     head = f"EVF ranking read ({reason}):" if reason else "EVF ranking:"
     notify(
         f"{head} {len(names)} given names, {len(fencers)} fencers read; "
         f"new given names — {new}; fencers kept — {kept_all}; places kept — {placed_all}; "
-        f"roster countries changed — {unified}" + "".join(f"\n{line}" for line in lines)
+        f"roster countries changed — {unified}; entry countries set — {filled}"
+        + "".join(f"\n{line}" for line in lines)
     )
     return report
 
@@ -340,6 +352,12 @@ def run_local(client: RankingClient, query: LocalQuery) -> dict[str, dict[str, i
     for line in roster.describe(changes, changed):
         print(f"LOCAL: {line}")
     report["roster"] = len(changed)
+    # FR-179: a rehearsal on the developer's own machine, so its lines print.
+    fills = country.fill_events(local_j)
+    for f in fills:
+        for line in country.describe(f):
+            print(f"LOCAL {f.event}: {line}")
+    report["countries"] = sum(len(f.changed) for f in fills)
     return {"LOCAL": report}
 
 

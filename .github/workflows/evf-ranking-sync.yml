@@ -1,4 +1,4 @@
-name: EVF Ranking Sync (given names + ranked fencers + roster countries → CERT, then PROD)
+name: EVF Ranking Sync (given names + ranked fencers + roster and entry countries → CERT, then PROD)
 
 # FR-167. The registration form asks a newcomer whether the two name fields
 # are reversed when the surname box holds a known given name and the given-name
@@ -22,6 +22,14 @@ name: EVF Ranking Sync (given names + ranked fencers + roster countries → CERT
 # gives) takes EVF's country, never OTH (python/tools/unify_roster_nationality.py).
 # Every change is reported on Telegram. A nationality change queues no
 # recompute (nothing that scores reads it).
+#
+# FR-179. Then each environment fills the country of the entries of each EVF
+# event that uses our registration, has an end date of today or later and is
+# not CANCELLED, by the FR-171 rule (python/tools/fill_registration_country.py,
+# fill_events). An entry that has a country keeps it; one whose country differs
+# from EVF's is reported. The Telegram message names each entry set, not set
+# (with the reason) or different, with its id and name; this log gets counts
+# only (plan doc/plans/evf-seed-files-lomianki-plan-2026-11-30.html, Q5 A, P4 A).
 #
 # WHEN IT READS (FR-174). It wakes every day at 05:41 UTC and asks each
 # database whether a read is due (fn_evf_ranking_read_due): seven days after an
@@ -71,7 +79,7 @@ jobs:
         run: pip install httpx beautifulsoup4 openpyxl rapidfuzz
 
       # The tool reports its own result and its own failure on Telegram.
-      - name: Read the EVF ranking into CERT and keep its roster's countries
+      - name: Read the EVF ranking into CERT and keep its roster's and entries' countries
         id: sync
         env:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
@@ -111,7 +119,7 @@ jobs:
       - name: Install dependencies
         run: pip install httpx beautifulsoup4 openpyxl rapidfuzz
 
-      - name: Read the EVF ranking into PROD and keep its roster's countries
+      - name: Read the EVF ranking into PROD and keep its roster's and entries' countries
         id: sync
         env:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}

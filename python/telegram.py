@@ -30,6 +30,22 @@ _HTML_TAG = re.compile(
 Post = Callable[..., httpx.Response]
 
 
+def unsent_line(text: str) -> str:
+    """The one run-log line for a message not sent because a secret is missing.
+
+    It names the missing secret and counts the message's lines, and it shows no
+    part of the message: a job log of this repository is public, and a message
+    can name fencers and entries (I158; TGLOG.01–03).
+    """
+    return f"[Telegram] not sent: TELEGRAM_BOT_TOKEN or TELEGRAM_CHAT_ID is empty {_size(text)}"
+
+
+def _size(text: str) -> str:
+    """How long a message is, for the run log, with no word of it (I158, I163)."""
+    n = len(text.splitlines())
+    return f"(the message has {n} line{'' if n == 1 else 's'})"
+
+
 def plain(text: str, parse_mode: str | None) -> str:
     """The text as Telegram would have shown it, without the markup it refused."""
     if parse_mode and parse_mode.upper() == "HTML":
@@ -82,11 +98,13 @@ def send_message(
             if resp.status_code == 200:
                 return True
             reason = _reason(resp)
+        # I163: the status, Telegram's reason and the size, never the text. A job
+        # log of this repository is public, and a message can name people.
         print(
-            f"[Telegram] not delivered ({resp.status_code}: {reason}): {text[:200]}",
+            f"[Telegram] not delivered ({resp.status_code}: {reason}) {_size(text)}",
             file=sys.stderr,
         )
     except Exception as exc:  # noqa: BLE001 -- an alert must never break the run that sends it
         detail = f"{type(exc).__name__}: {exc}".replace(bot_token, "***") if bot_token else str(exc)
-        print(f"[Telegram] not delivered ({detail}): {text[:200]}", file=sys.stderr)
+        print(f"[Telegram] not delivered ({detail}) {_size(text)}", file=sys.stderr)
     return False

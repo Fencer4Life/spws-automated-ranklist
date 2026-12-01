@@ -8,6 +8,7 @@
 // who downloads the files is frequently not the person who runs the software.
 
 import { describe, it, expect } from 'vitest'
+import { createHash } from 'node:crypto'
 import { buildArchiveEntries } from '../src/lib/exportArchive'
 import { buildEventSeedFiles, type ExportEntryRow } from '../src/lib/ftlSeedExport'
 
@@ -84,5 +85,91 @@ describe('buildArchiveEntries', () => {
       expect(e.text).toContain('PRZYKŁADOWSKA (1) Anna')
       expect(e.text).not.toContain('KAMIŃSKA')
     }
+  })
+})
+
+// ---------------------------------------------------------------------------
+// FR-177 — the block for an EVF event (plan
+// doc/plans/evf-seed-files-lomianki-plan-2026-11-30.html rev 2, W1, texts of
+// section 05). Release 1 leaves out the two pick-list sentences of the V0 part.
+// ---------------------------------------------------------------------------
+describe('FR-177 the block for an EVF event (EVFFILE.01–04)', () => {
+  // The texts of today, captured from main 5eb26084 on 2026-11-30 before this
+  // change (SHA-256 of the UTF-8 bytes, and the length in UTF-16 units).
+  const GOLDEN = {
+    'INSTRUKCJA.txt': ['9c564fae4c53ab08e4c63e1840c7f6e37b4ab691be7b049ab480a50a059da895', 3576],
+    'INSTRUCTIONS.txt': ['0d494e746886cd0cab27cacd762678ce9de99d857ffed69a6ebf4025f4bccd87', 3611],
+  } as const
+
+  const evf = (read: string | null) => ({ ...meta, seedRanking: 'EVF' as const, rankingRead: read })
+  const text = (name: string, m: Parameters<typeof buildArchiveEntries>[1]) =>
+    buildArchiveEntries(files, m).find((e) => e.name === name)!.text
+  // The file wraps at 78 columns, so a paragraph is compared with its spaces folded.
+  const flat = (s: string) => s.replace(/\s+/g, ' ')
+
+  const PL_FORMATS =
+    'Jeśli najpierw rozgrywasz wspólne grupy, a potem osobną tabelę eliminacji dla każdej płci i kategorii, zaimportuj pliki POOLS-MIXED, a potem pliki DE, tak jak w kroku 2. Jeśli rozgrywasz osobne pełne zawody (grupy i eliminacje) dla każdej płci i kategorii, zaimportuj tylko pliki DE. Plików POOLS-MIXED wtedy nie importuj.'
+  const PL_V0 =
+    'V0 to zawodnicy poniżej 40 lat. EVF nie prowadzi rankingu V0, więc ci zawodnicy nie mają miejsca. Rozegraj ich start zgodnie z komunikatem zawodów.'
+  const EN_FORMATS =
+    'If you fence mixed pools first and then one elimination table for each gender and category, import the POOLS-MIXED files and then the DE files, as step 2 says. If you fence one full competition (pools and elimination) for each gender and category, import only the DE files. Do not import the POOLS-MIXED files then.'
+  const EN_V0 =
+    'V0 means under 40. EVF has no ranking for V0, so these fencers have no place. Fence them as the invitation of the event says.'
+
+  it('EVFFILE.01 an EVF event: INSTRUKCJA.txt holds the Polish block with the date of the read', () => {
+    const pl = text('INSTRUKCJA.txt', evf('2026-12-06T05:42:10Z'))
+    const head = pl.indexOf('TO SĄ ZAWODY EVF')
+    // After the intro, before the file list.
+    expect(head).toBeGreaterThan(pl.indexOf('Pliki tworzą się'))
+    expect(head).toBeLessThan(pl.indexOf('PLIKÓW:'))
+    expect(flat(pl)).toContain(PL_FORMATS)
+    expect(flat(pl)).toContain(
+      'Numery rozstawienia pochodzą z rankingu EVF, stan na 6 grudnia 2026. Zawodnik, którego nie ma na liście EVF w danej broni, płci i kategorii, nie ma miejsca i otrzymuje numer po zawodnikach sklasyfikowanych.',
+    )
+    expect(flat(pl)).toContain(PL_V0)
+    // Release 2 adds the pick-list sentences; release 1 does not have them.
+    expect(pl).not.toContain('Sprawdź ją, zanim zaznaczysz')
+    // The day of the read is the day in Warsaw.
+    expect(flat(text('INSTRUKCJA.txt', evf('2026-11-22T23:30:00Z')))).toContain(
+      'stan na 23 listopada 2026.',
+    )
+  })
+
+  it('EVFFILE.02 an EVF event: INSTRUCTIONS.txt holds the English block with the date of the read', () => {
+    const en = text('INSTRUCTIONS.txt', evf('2026-12-06T05:42:10Z'))
+    const head = en.indexOf('THIS IS AN EVF EVENT')
+    expect(head).toBeGreaterThan(en.indexOf('The files are built'))
+    expect(head).toBeLessThan(en.indexOf('FILES:'))
+    expect(flat(en)).toContain(EN_FORMATS)
+    expect(flat(en)).toContain(
+      'The seed numbers come from the EVF ranking as of 6 December 2026. A fencer who is not on the EVF list of the weapon, gender and category has no place and gets a seed number after the ranked fencers.',
+    )
+    expect(flat(en)).toContain(EN_V0)
+    expect(en).not.toContain('Check it before you tick')
+    expect(en).not.toContain('ZAWODY EVF')
+  })
+
+  it('EVFFILE.03 an event of ours: both files are the files of main, byte for byte', () => {
+    const ours = { ...meta, seedRanking: 'SPWS' as const, rankingRead: '2026-12-06T05:42:10Z' }
+    for (const m of [meta, ours, { ...meta, seedRanking: null, rankingRead: null }]) {
+      for (const [name, [sha, length]] of Object.entries(GOLDEN)) {
+        const t = text(name, m)
+        expect(t.length).toBe(length)
+        expect(createHash('sha256').update(t, 'utf8').digest('hex')).toBe(sha)
+      }
+    }
+  })
+
+  it('EVFFILE.04 an EVF event with no read: the block says so and gives no date', () => {
+    const pl = flat(text('INSTRUKCJA.txt', evf(null)))
+    const en = flat(text('INSTRUCTIONS.txt', evf(null)))
+    expect(pl).toContain('TO SĄ ZAWODY EVF')
+    expect(pl).toContain('Rozstawienie według rankingu EVF: ranking nie został jeszcze wczytany.')
+    expect(pl).not.toContain('stan na')
+    expect(pl).toContain(PL_FORMATS)
+    expect(pl).toContain(PL_V0)
+    expect(en).toContain('THIS IS AN EVF EVENT')
+    expect(en).toContain('Seeded by the EVF ranking: the ranking has not been read yet.')
+    expect(en).not.toContain('as of')
   })
 })

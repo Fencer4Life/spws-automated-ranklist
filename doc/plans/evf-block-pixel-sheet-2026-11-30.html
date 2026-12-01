@@ -1,0 +1,203 @@
+<meta charset="utf-8">
+<title>EVF block · picture sheet</title>
+<style>
+  :root{
+    --bg:#e8ecf3; --surface:#ffffff; --surface-2:#dce2ec;
+    --ink:#0f1319; --muted:#414b59; --faint:#6b7482;
+    --line:#c9d1dc; --line-strong:#b3bdcc;
+    --accent:#12467e; --accent-ink:#0d3763; --accent-soft:#dbe7f5;
+    --danger:#9e2418; --danger-soft:#f7ddd9;
+    --good:#0f5f37; --good-soft:#d8eede;
+    --warn:#7a4d02; --warn-soft:#f4e6c8;
+    --serif:"Iowan Old Style","Charter","Palatino Linotype",Palatino,Georgia,serif;
+    --sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,"Cascadia Code",Consolas,monospace;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --bg:#12151b; --surface:#1b2029; --surface-2:#232935;
+      --ink:#f1f4f8; --muted:#aeb8c6; --faint:#7c8797;
+      --line:#2c333f; --line-strong:#3c4552;
+      --accent:#8cbdec; --accent-ink:#a9d0f5; --accent-soft:#1a2a3c;
+      --danger:#f59a90; --danger-soft:#331d1a;
+      --good:#6cdc98; --good-soft:#15271b;
+      --warn:#e6bd6f; --warn-soft:#282011;
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#12151b; --surface:#1b2029; --surface-2:#232935;
+    --ink:#f1f4f8; --muted:#aeb8c6; --faint:#7c8797;
+    --line:#2c333f; --line-strong:#3c4552;
+    --accent:#8cbdec; --accent-ink:#a9d0f5; --accent-soft:#1a2a3c;
+    --danger:#f59a90; --danger-soft:#331d1a;
+    --good:#6cdc98; --good-soft:#15271b;
+    --warn:#e6bd6f; --warn-soft:#282011;
+  }
+  :root[data-theme="light"]{
+    --bg:#e8ecf3; --surface:#ffffff; --surface-2:#dce2ec;
+    --ink:#0f1319; --muted:#414b59; --faint:#6b7482;
+    --line:#c9d1dc; --line-strong:#b3bdcc;
+    --accent:#12467e; --accent-ink:#0d3763; --accent-soft:#dbe7f5;
+    --danger:#9e2418; --danger-soft:#f7ddd9;
+    --good:#0f5f37; --good-soft:#d8eede;
+    --warn:#7a4d02; --warn-soft:#f4e6c8;
+  }
+
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:20px;line-height:1.62;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:56rem;margin:0 auto;padding:60px 30px 110px}
+  code,.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+  code{background:var(--surface-2);color:var(--ink);padding:.1em .4em;border-radius:5px;font-size:.82em;font-weight:600;border:1px solid var(--line)}
+  a{color:var(--accent)}
+  a:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:2px}
+
+  .eyebrow{font-family:var(--mono);font-size:14px;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);margin:0 0 16px;font-weight:700}
+  h1{font-family:var(--serif);font-weight:700;font-size:clamp(38px,6vw,56px);line-height:1.06;letter-spacing:-.015em;margin:0 0 20px;text-wrap:balance;max-width:19ch;color:var(--ink)}
+  .dek{font-size:23px;line-height:1.5;color:var(--muted);margin:0 0 28px;max-width:56ch}
+  .dek b{color:var(--ink);font-weight:700}
+  .meta{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 8px}
+  .pill{display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);font-size:14px;letter-spacing:.02em;font-weight:600;padding:7px 13px;border-radius:7px;border:1px solid var(--line-strong);background:var(--surface);color:var(--muted)}
+  .pill .dot{width:8px;height:8px;border-radius:50%;background:var(--accent)}
+  .pill.warn .dot{background:var(--warn)}
+  .pill.danger .dot{background:var(--danger)}
+
+  .rule{height:2px;background:var(--line);border:0;margin:48px 0}
+  section{margin-top:52px}
+  .kicker{font-family:var(--mono);font-size:14px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:700;margin:0 0 10px}
+  h2{font-family:var(--serif);font-weight:700;font-size:33px;line-height:1.14;letter-spacing:-.012em;margin:0 0 18px;text-wrap:balance;color:var(--ink)}
+  h3{font-size:20px;font-weight:800;margin:26px 0 10px;letter-spacing:.005em;color:var(--ink)}
+  p{margin:0 0 16px;max-width:64ch}
+  ul,ol{margin:0 0 16px;padding-left:1.4em;max-width:64ch}
+  li{margin:9px 0}
+  li::marker{color:var(--accent)}
+  strong{font-weight:700;color:var(--ink)}
+  em{font-style:italic;color:var(--ink)}
+
+  .note{border:1px solid var(--line);border-left-width:5px;border-radius:10px;background:var(--surface);padding:18px 22px;margin:20px 0;max-width:none}
+  .note>:last-child{margin-bottom:0}
+  .note .lede{font-weight:800;font-size:19px;margin:0 0 8px;display:flex;align-items:center;gap:11px}
+  .note p{max-width:62ch}
+  .note.danger{border-left-color:var(--danger);background:var(--danger-soft)}
+  .note.danger .lede{color:var(--danger)}
+  .note.good{border-left-color:var(--good);background:var(--good-soft)}
+  .note.good .lede{color:var(--good)}
+  .note.warn{border-left-color:var(--warn);background:var(--warn-soft)}
+  .note.warn .lede{color:var(--warn)}
+  .note.accent{border-left-color:var(--accent);background:var(--accent-soft)}
+  .note.accent .lede{color:var(--accent-ink)}
+  .tick{font-family:var(--mono);font-weight:800;font-size:17px}
+
+  .op{margin:22px 0}
+  .op-tag{display:inline-block;font-family:var(--mono);font-size:14px;font-weight:800;letter-spacing:.09em;padding:5px 12px;border-radius:6px;margin-bottom:2px;background:var(--surface-2);border:1px solid var(--line);color:var(--muted)}
+  .op-tag.c{color:var(--good);background:var(--good-soft);border-color:transparent}
+  .op-tag.u{color:var(--accent);background:var(--accent-soft);border-color:transparent}
+  .op-tag.d{color:var(--danger);background:var(--danger-soft);border-color:transparent}
+  .op .set{font-family:var(--mono);font-size:16px;color:var(--faint);margin-left:10px}
+
+  .tablewrap{overflow-x:auto;margin:18px 0;border:1px solid var(--line);border-radius:10px}
+  table{border-collapse:collapse;width:100%;font-size:17px;min-width:560px}
+  th,td{text-align:left;vertical-align:top;padding:13px 16px;border-bottom:1px solid var(--line)}
+  tr:last-child td{border-bottom:0}
+  thead th{background:var(--surface-2);font-family:var(--mono);font-size:13px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:700}
+  tbody tr:hover{background:var(--surface-2)}
+  td code{background:transparent;border:0;padding:0;font-size:.9em;color:var(--muted)}
+  .chip{font-family:var(--mono);font-size:13px;font-weight:800;letter-spacing:.03em;padding:3px 9px;border-radius:6px;white-space:nowrap}
+  .chip.over{color:var(--danger);background:var(--danger-soft)}
+  .chip.fill{color:var(--accent);background:var(--accent-soft)}
+  .chip.never{color:var(--good);background:var(--good-soft)}
+  .chip.warn{color:var(--warn);background:var(--warn-soft)}
+  .chip.plain{color:var(--muted);background:var(--surface-2);border:1px solid var(--line)}
+  .strike{text-decoration:line-through;color:var(--faint)}
+
+  pre.trace{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-left:5px solid var(--warn);border-radius:10px;padding:16px 20px;margin:18px 0;font-family:var(--mono);font-size:15px;line-height:1.7;color:var(--ink)}
+  pre.trace b{color:var(--danger)}
+
+  ol.steps{counter-reset:step;list-style:none;padding-left:0;max-width:64ch}
+  ol.steps>li{position:relative;padding-left:48px;margin:15px 0;min-height:32px}
+  ol.steps>li::before{counter-increment:step;content:counter(step);position:absolute;left:0;top:-2px;width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:16px;font-weight:800;background:var(--accent);color:#fff;border:0}
+  .foot{margin-top:60px;padding-top:24px;border-top:2px solid var(--line);font-size:15px;color:var(--faint);font-family:var(--mono)}
+</style>
+
+<style>
+.shots{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin:10px 0 28px;align-items:start}
+.shot{margin:0;border:1px solid var(--line);border-radius:8px;padding:6px;background:#fff}
+.shot img{width:100%;height:auto;display:block;border-radius:4px}
+.shot figcaption{font-family:var(--mono);font-size:13px;color:var(--muted);margin-top:4px}
+</style>
+<div class="wrap">
+  <p class="eyebrow">FR-177 · Release 1 · W1 · Picture sheet · rev 1</p>
+  <h1>The download page of an EVF event gets its block</h1>
+  <p class="dek">This is the only visible change of release 1. The download page of an EVF event gets a block below the line of the EVF ranking. The block tells the organizer which files to import, where the seed numbers come from, and what V0 means. <b>The page of an event of ours is pixel-identical to main in all four views.</b> You approved this sheet in chat on 30 Nov 2026, with S1 A and S2 A.</p>
+  <div class="meta">
+    <span class="pill"><span class="dot"></span>Approved 30 Nov · S1 A · S2 A</span>
+    <span class="pill">12 views: 3 states × desktop 1280 / phone 375 × PL / EN</span>
+    <span class="pill">Invented people · no database read</span>
+  </div>
+  <hr class="rule">
+
+  <section>
+    <p class="kicker">00 · Terms</p>
+    <h2>The names on this page</h2>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Name</th><th>Meaning</th><th>Source</th></tr></thead>
+      <tbody>
+        <tr><td>Download page</td><td>The page <code>&lt;spws-ftl-export&gt;</code> that the organizer opens with the link of the FTL export token.</td><td><code>FtlExport.svelte</code>, ADR-080.</td></tr>
+        <tr><td>Line of the EVF ranking</td><td>The line „Rozstawienie według rankingu EVF, stan na …” below the download button. It came with FR-174 on 22 Nov.</td><td><code>seed-source-line-pixel-sheet-2026-11-22.html</code>.</td></tr>
+        <tr><td>Block</td><td>The new box „To są zawody EVF” with three paragraphs. Its words are the words of section 05 of the plan.</td><td><code>evf-seed-files-lomianki-plan-2026-11-30.html</code>.</td></tr>
+        <tr><td>Event of ours</td><td>An event whose rows name the SPWS ranking (<code>txt_ranking</code> = <code>SPWS</code>).</td><td><code>fn_event_seed_ranks</code>.</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section>
+    <p class="kicker">01 · Method</p>
+    <h2>Two builds, one fixture, one fixed way to draw</h2>
+    <p>I used the method of the sheet of 22 Nov, with its fixture.</p>
+    <ul>
+      <li>Two custom-element builds: main (<code>5eb26084</code>, the base of this branch) and this branch. Playwright gets each build through <code>route()</code> and mounts the download page as <code>&lt;spws-ftl-export&gt;</code>.</li>
+      <li>The tool <code>evf-block-sheet/tools/ftl.cjs</code> answers each data request with invented people and blocks each other host. It is a copy of the tool of 22 Nov. It also writes <code>after/blocks.json</code>: the top and the height of the block in each capture.</li>
+      <li>Chromium draws in software, with fixed settings. <b>I captured main two times first: 12 of 12 identical.</b> Thus the capture itself does not move.</li>
+      <li>The tool <code>evf-block-sheet/tools/compare.cjs</code> compares each view. For a view without the block, it compares each pixel in place. For a view with the block, it compares the rows above the block in place. It compares each row below the block with the after-row, shifted by the height of the block and its bottom margin. Raw result: <code>evf-block-sheet/compare.json</code>.</li>
+      <li>The block has a height of whole pixels (line height 22 px), thus the page below it moves by whole pixels.</li>
+    </ul>
+  </section>
+
+  <section>
+    <p class="kicker">02 · Every view</p>
+    <h2>Result per state, width and language</h2>
+    <div class="tablewrap"><table><thead><tr><th>State</th><th>Width</th><th>Lang</th><th>Result</th></tr></thead><tbody><tr><td>An event of ours (SPWS ranking)</td><td>desktop</td><td>EN</td><td><b style="color:var(--good)">identical</b> (0 pixels differ)</td></tr><tr><td>An event of ours (SPWS ranking)</td><td>desktop</td><td>PL</td><td><b style="color:var(--good)">identical</b> (0 pixels differ)</td></tr><tr><td>An event of ours (SPWS ranking)</td><td>phone</td><td>EN</td><td><b style="color:var(--good)">identical</b> (0 pixels differ)</td></tr><tr><td>An event of ours (SPWS ranking)</td><td>phone</td><td>PL</td><td><b style="color:var(--good)">identical</b> (0 pixels differ)</td></tr><tr><td>EVF event, ranking read on 6 Dec 2026</td><td>desktop</td><td>EN</td><td>One new block. The page is 218 px taller. Above the block, 0 pixels differ. Below the block, shifted by 218 px, <b>62</b> anti-aliased pixels on round edges differ.</td></tr><tr><td>EVF event, ranking read on 6 Dec 2026</td><td>desktop</td><td>PL</td><td>One new block. The page is 240 px taller. Above the block, 0 pixels differ. Below the block, shifted by 240 px, <b>52</b> anti-aliased pixels on round edges differ.</td></tr><tr><td>EVF event, ranking read on 6 Dec 2026</td><td>phone</td><td>EN</td><td>One new block. The page is 438 px taller. Above the block, 0 pixels differ. Below the block, shifted by 438 px, <b>44</b> anti-aliased pixels on round edges differ.</td></tr><tr><td>EVF event, ranking read on 6 Dec 2026</td><td>phone</td><td>PL</td><td>One new block. The page is 460 px taller. Above the block, 0 pixels differ. Below the block, shifted by 460 px, <b>42</b> anti-aliased pixels on round edges differ.</td></tr><tr><td>EVF event, ranking not read yet</td><td>desktop</td><td>EN</td><td>One new block. The page is 196 px taller. Above the block, 0 pixels differ. Below the block, shifted by 196 px, <b>68</b> anti-aliased pixels on round edges differ.</td></tr><tr><td>EVF event, ranking not read yet</td><td>desktop</td><td>PL</td><td>One new block. The page is 218 px taller. Above the block, 0 pixels differ. Below the block, shifted by 218 px, <b>69</b> anti-aliased pixels on round edges differ.</td></tr><tr><td>EVF event, ranking not read yet</td><td>phone</td><td>EN</td><td>One new block. The page is 372 px taller. Above the block, 0 pixels differ. Below the block, shifted by 372 px, <b>57</b> anti-aliased pixels on round edges differ.</td></tr><tr><td>EVF event, ranking not read yet</td><td>phone</td><td>PL</td><td>One new block. The page is 394 px taller. Above the block, 0 pixels differ. Below the block, shifted by 394 px, <b>42</b> anti-aliased pixels on round edges differ.</td></tr></tbody></table></div>
+    <p>Each pixel that differs below the block is on a round edge. These edges are the corners of the two weapon boxes, the round step numbers and the bottom corners of the card. No text and no straight line differs. The sheet of 22 Nov found the same kind of pixels.</p>
+  </section>
+
+  <section>
+    <p class="kicker">03 · Two points to know</p>
+    <h2>What the sheet shows, and my recommendation</h2>
+    <div class="note warn">
+      <p class="lede"><span class="tick">S1</span> The browser breaks „POOLS-MIXED” at its hyphen</p>
+      <p>On the desktop in Polish and on the phone, a line of the block ends with „POOLS-” and the next line starts with „MIXED”. A browser can break a line at a hyphen. The two text files of the ZIP break lines only at a space, so they show the full name.</p>
+      <p><b>Option A (recommended).</b> No change. The name is complete on the page, only on two lines. Step 2 and the file names use the same name.</p>
+      <p><b>Option B.</b> I put a hyphen that does not break (U+2011) into the four names of the block. The page then looks the same, and the name stays on one line. But a copy of the text gives a different character than the file names. Also, a search for „POOLS-MIXED” on the page does not find it.</p>
+    </div>
+    <div class="note warn">
+      <p class="lede"><span class="tick">S2</span> Before the first EVF read, one sentence is on the page two times</p>
+      <p>The block has no approved words for an EVF event with no read. Thus its second paragraph is the approved line of 22 Nov: „Rozstawienie według rankingu EVF: ranking nie został jeszcze wczytany.” The text files need that sentence, because they have no line of the EVF ranking. On the page, the same sentence is also in the line directly above the block (state 3 below).</p>
+      <p>This state is rare. PROD and CERT hold a read of 22 Nov, and the next read comes before each EVF event that uses our registration form.</p>
+      <p><b>Option A (recommended).</b> No change. The page and the two text files show the same block, from one function. The repeated sentence is visible only before the first read of a new database.</p>
+      <p><b>Option B.</b> On the page only, the block leaves out its second paragraph when there is no read. The page and the text files then differ in this one state, and the tests get one more case.</p>
+    </div>
+  </section>
+
+  <section>
+    <p class="kicker">04 · Pictures</p>
+    <h2>Before and after</h2>
+    <figure style="margin:18px 0"><figcaption style="margin-bottom:8px"><b>EVF event, ranking read — desktop, Polish</b> · <code>2-evf-read__desktop__pl.png</code></figcaption><div style="display:flex;gap:12px;align-items:flex-start;flex-wrap:wrap"><div style="flex:1;min-width:260px"><div class="kicker">Before (main)</div><img src="evf-block-sheet/before/2-evf-read__desktop__pl.png" alt="Before: EVF event, ranking read — desktop, Polish" style="width:100%;border:1px solid rgba(128,128,128,.4)"></div><div style="flex:1;min-width:260px"><div class="kicker">After (this branch)</div><img src="evf-block-sheet/after/2-evf-read__desktop__pl.png" alt="After: EVF event, ranking read — desktop, Polish" style="width:100%;border:1px solid rgba(128,128,128,.4)"></div></div></figure>
+    <figure style="margin:18px 0"><figcaption style="margin-bottom:8px"><b>EVF event, ranking read — desktop, English</b> · <code>2-evf-read__desktop__en.png</code></figcaption><div style="display:flex;gap:12px;align-items:flex-start;flex-wrap:wrap"><div style="flex:1;min-width:260px"><div class="kicker">Before (main)</div><img src="evf-block-sheet/before/2-evf-read__desktop__en.png" alt="Before: EVF event, ranking read — desktop, English" style="width:100%;border:1px solid rgba(128,128,128,.4)"></div><div style="flex:1;min-width:260px"><div class="kicker">After (this branch)</div><img src="evf-block-sheet/after/2-evf-read__desktop__en.png" alt="After: EVF event, ranking read — desktop, English" style="width:100%;border:1px solid rgba(128,128,128,.4)"></div></div></figure>
+    <figure style="margin:18px 0"><figcaption style="margin-bottom:8px"><b>EVF event, ranking read — phone, Polish</b> · <code>2-evf-read__phone__pl.png</code></figcaption><div style="display:flex;gap:12px;align-items:flex-start;flex-wrap:wrap"><div style="flex:1;min-width:260px"><div class="kicker">Before (main)</div><img src="evf-block-sheet/before/2-evf-read__phone__pl.png" alt="Before: EVF event, ranking read — phone, Polish" style="width:100%;border:1px solid rgba(128,128,128,.4)"></div><div style="flex:1;min-width:260px"><div class="kicker">After (this branch)</div><img src="evf-block-sheet/after/2-evf-read__phone__pl.png" alt="After: EVF event, ranking read — phone, Polish" style="width:100%;border:1px solid rgba(128,128,128,.4)"></div></div></figure>
+    <figure style="margin:18px 0"><figcaption style="margin-bottom:8px"><b>EVF event, ranking not read yet — desktop, Polish (S2)</b> · <code>3-evf-none__desktop__pl.png</code></figcaption><div style="display:flex;gap:12px;align-items:flex-start;flex-wrap:wrap"><div style="flex:1;min-width:260px"><div class="kicker">Before (main)</div><img src="evf-block-sheet/before/3-evf-none__desktop__pl.png" alt="Before: EVF event, ranking not read yet — desktop, Polish (S2)" style="width:100%;border:1px solid rgba(128,128,128,.4)"></div><div style="flex:1;min-width:260px"><div class="kicker">After (this branch)</div><img src="evf-block-sheet/after/3-evf-none__desktop__pl.png" alt="After: EVF event, ranking not read yet — desktop, Polish (S2)" style="width:100%;border:1px solid rgba(128,128,128,.4)"></div></div></figure>
+    <figure style="margin:18px 0"><figcaption style="margin-bottom:8px"><b>An event of ours — desktop, Polish (identical)</b> · <code>1-ours__desktop__pl.png</code></figcaption><div style="display:flex;gap:12px;align-items:flex-start;flex-wrap:wrap"><div style="flex:1;min-width:260px"><div class="kicker">Before (main)</div><img src="evf-block-sheet/before/1-ours__desktop__pl.png" alt="Before: An event of ours — desktop, Polish (identical)" style="width:100%;border:1px solid rgba(128,128,128,.4)"></div><div style="flex:1;min-width:260px"><div class="kicker">After (this branch)</div><img src="evf-block-sheet/after/1-ours__desktop__pl.png" alt="After: An event of ours — desktop, Polish (identical)" style="width:100%;border:1px solid rgba(128,128,128,.4)"></div></div></figure>
+    <p>The other seven pictures are in <code>evf-block-sheet/before/</code> and <code>evf-block-sheet/after/</code>, with the same names.</p>
+  </section>
+
+  <p class="foot">Picture sheet · FR-177 · W1 · 30 Nov 2026 · rev 1 · approved in chat 30 Nov (S1 A, S2 A) · branch <code>claude/ftl-seed-files-evf-lomianki</code> · plan <code>evf-seed-files-lomianki-plan-2026-11-30.html</code>.</p>
+</div>

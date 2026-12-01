@@ -80,16 +80,35 @@ def test_TG_04_any_other_refusal_is_reported_and_not_retried(
     post = FakePost(
         httpx.Response(400, json={"ok": False, "description": "Bad Request: chat not found"})
     )
-    assert send_message("tok", "42", "hello", post=post) is False
+    assert send_message("tok", "42", UNSENT, post=post) is False
     assert len(post.calls) == 1
-    assert "chat not found" in capsys.readouterr().err
+    err = capsys.readouterr().err
+    assert "chat not found" in err
+    # I163: the run log gets the status, the reason and the line count, never the
+    # text, which can name fencers and entries (TGLOG.01's line form).
+    assert "(400: Bad Request: chat not found)" in err
+    assert "(the message has 2 lines)" in err
+    assert "ZZPRZYKŁAD" not in err and "PEW5efs" not in err
+
+    # The same when the plain-text retry of a refused formatting is refused too.
+    retry = FakePost(
+        httpx.Response(400, json=PARSE_ERROR),
+        httpx.Response(400, json={"ok": False, "description": "Bad Request: chat not found"}),
+    )
+    assert send_message("tok", "42", UNSENT, post=retry) is False
+    err = capsys.readouterr().err
+    assert "(the message has 2 lines)" in err
+    assert "ZZPRZYKŁAD" not in err and "PEW5efs" not in err
 
 
 def test_TG_05_a_network_failure_never_breaks_the_run(capsys: pytest.CaptureFixture[str]) -> None:
     post = FakePost(httpx.ConnectError("boom for bot tok-secret"))
-    assert send_message("tok-secret", "42", "hello", post=post) is False
+    assert send_message("tok-secret", "42", UNSENT, post=post) is False
     err = capsys.readouterr().err
     assert "boom" in err and "tok-secret" not in err
+    # I163: no text of the message in the run log, only its line count.
+    assert "(the message has 2 lines)" in err
+    assert "ZZPRZYKŁAD" not in err and "PEW5efs" not in err
 
 
 def test_TG_06_a_message_is_cut_to_telegrams_limit() -> None:
@@ -110,3 +129,53 @@ def test_TG_07_every_message_sender_goes_through_python_telegram() -> None:
         and "api.telegram.org" in p.read_text(encoding="utf-8")
     ]
     assert senders == []
+
+
+# ---------------------------------------------------------------------------
+# TGLOG.01–03 (I158; plan doc/plans/evf-seed-files-lomianki-plan-2026-11-30.html,
+# option A signed 2026-11-30). With a missing secret, a message that is not sent
+# leaves one line in the run log and no part of the message: a job log of this
+# repository is public, and the EVF read's message names entries (FR-179).
+# The name below is invented.
+# ---------------------------------------------------------------------------
+UNSENT = "PROD PEW5efs-2026-2027: 412 ZZPRZYKŁAD Anna → GER\nsecond line"
+UNSENT_LINE = (
+    "[Telegram] not sent: TELEGRAM_BOT_TOKEN or TELEGRAM_CHAT_ID is empty (the message has 2 lines)"
+)
+
+
+def test_TGLOG_01_the_line_counts_the_lines_and_shows_no_text() -> None:
+    from python.telegram import unsent_line
+
+    assert unsent_line(UNSENT) == UNSENT_LINE
+    assert unsent_line("one") == (
+        "[Telegram] not sent: TELEGRAM_BOT_TOKEN or TELEGRAM_CHAT_ID is empty (the message has 1 line)"
+    )
+    assert unsent_line("") == (
+        "[Telegram] not sent: TELEGRAM_BOT_TOKEN or TELEGRAM_CHAT_ID is empty (the message has 0 lines)"
+    )
+
+
+@pytest.mark.parametrize(("bot", "chat"), [("", "CHAT"), ("TOK", ""), ("", "")])
+def test_TGLOG_02_supabase_telegram_without_a_secret_prints_no_part_of_the_message(
+    bot: str, chat: str, capsys: pytest.CaptureFixture[str]
+) -> None:
+    from python.scrapers._supabase import _telegram
+
+    _telegram(bot, chat, UNSENT)
+    out = capsys.readouterr()
+    assert out.out + out.err == UNSENT_LINE + "\n"
+    assert "ZZPRZYKŁAD" not in out.out + out.err
+
+
+def test_TGLOG_03_scrape_tournament_notify_without_a_secret_prints_no_part_of_the_message(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    from python.tools.scrape_tournament import telegram_notify
+
+    monkeypatch.setenv("TELEGRAM_BOT_TOKEN", "")
+    monkeypatch.setenv("TELEGRAM_CHAT_ID", "")
+    telegram_notify(UNSENT)
+    out = capsys.readouterr()
+    assert out.out + out.err == UNSENT_LINE + "\n"
+    assert "ZZPRZYKŁAD" not in out.out + out.err

@@ -339,6 +339,7 @@ def build_fie_xml(
     title: str,
     tireurs: list[dict],
     date_fichier_xml: str = "",
+    championnat: str = "",
 ) -> str:
     """Builds one FIE <BaseCompetitionIndividuelle> XML document (ADR-080
     Section 1). No DateNaissance (FTL infers/enforces an age category from it
@@ -347,11 +348,15 @@ def build_fie_xml(
     collected). Club always "" — the declared-club field of ADR-080 amendment
     (f) was withdrawn on 2026-09-24 (see the Club attribute below). Matches the
     validated reference files in doc/external_files/FTL_SRC/.
+
+    FR-177: ``championnat`` is the root's Championnat. An EVF event's files carry
+    the event's name. An empty value gives SPWS, so every other file keeps its
+    bytes (the TypeScript twin, frontend/src/lib/ftlSeedExport.ts, does the same).
     """
     root = ET.Element(
         "BaseCompetitionIndividuelle",
         {
-            "Championnat": "SPWS",
+            "Championnat": championnat or "SPWS",
             "ID": root_id,
             "Arme": weapon_code,
             "Sexe": gender_code,

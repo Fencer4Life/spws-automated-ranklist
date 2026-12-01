@@ -409,3 +409,155 @@ describe('FtlExport — the ranking an EVF event is seeded by (EVFSEED.23–24)'
     expect(line(container)).toBeNull()
   })
 })
+
+// FR-177 — the root's Championnat of an EVF event's files is the event's name
+// (plan doc/plans/evf-seed-files-lomianki-plan-2026-11-30.html rev 2, W2).
+// The page decides it from the rows of the fresh read, as it does the files.
+describe('FtlExport — Championnat from the event name (EVFFILE.10)', () => {
+  beforeEach(() => setLocale('pl'))
+
+  const evfRows = ROWS.map((r) => ({ ...r, txt_ranking: 'EVF' as const, ts_ranking_read: null }))
+  const ourRows = ROWS.map((r) => ({ ...r, txt_ranking: 'SPWS' as const, ts_ranking_read: null }))
+
+  // Catches the Blob that downloadText hands to URL.createObjectURL.
+  async function downloadedXml(over: Record<string, unknown>): Promise<string> {
+    const blobs: Blob[] = []
+    const originalCreate = URL.createObjectURL
+    const originalRevoke = URL.revokeObjectURL
+    URL.createObjectURL = vi.fn((b: Blob) => {
+      blobs.push(b)
+      return 'blob:stub'
+    })
+    URL.revokeObjectURL = vi.fn()
+    const spy = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {})
+    try {
+      const { container } = render(FtlExport, { props: props(over) })
+      await fireEvent.click(container.querySelector('[data-field="ftl-weapon-head"]')!)
+      await fireEvent.click(container.querySelector('[data-field="ftl-download-one"]') as HTMLElement)
+      await waitFor(() => expect(blobs).toHaveLength(1))
+      return await new Promise<string>((resolve) => {
+        const reader = new FileReader()
+        reader.onload = () => resolve(String(reader.result))
+        reader.readAsText(blobs[0])
+      })
+    } finally {
+      spy.mockRestore()
+      URL.createObjectURL = originalCreate
+      URL.revokeObjectURL = originalRevoke
+    }
+  }
+
+  it('EVFFILE.10 an EVF event: the file carries the event name as Championnat', async () => {
+    const xml = await downloadedXml({
+      selectedId: 85,
+      entries: evfRows,
+      onrefresh: vi.fn(async () => ({ entries: evfRows, rosters: {} })),
+    })
+    expect(xml).toContain('<BaseCompetitionIndividuelle Championnat="EVF Circuit – Łomianki (POL)" ID=')
+  })
+
+  it('EVFFILE.10 an event of ours: the file carries SPWS', async () => {
+    const xml = await downloadedXml({
+      entries: ourRows,
+      onrefresh: vi.fn(async () => ({ entries: ourRows, rosters: {} })),
+    })
+    expect(xml).toContain('<BaseCompetitionIndividuelle Championnat="SPWS" ID=')
+  })
+
+  it('EVFFILE.10 an EVF event with no name: the file carries SPWS', async () => {
+    const nameless = EVENTS.map((e) => (e.id_event === 85 ? { ...e, txt_name: '' } : e))
+    const xml = await downloadedXml({
+      events: nameless,
+      selectedId: 85,
+      entries: evfRows,
+      onrefresh: vi.fn(async () => ({ entries: evfRows, rosters: {} })),
+    })
+    expect(xml).toContain('<BaseCompetitionIndividuelle Championnat="SPWS" ID=')
+  })
+})
+
+// FR-177 — the block for an EVF event, below the line of the EVF ranking
+// (plan doc/plans/evf-seed-files-lomianki-plan-2026-11-30.html rev 2, W1).
+// The ZIP of the page carries the same block (exportArchive.test.ts).
+describe('FtlExport — the block for an EVF event (EVFFILE.05–06)', () => {
+  beforeEach(() => setLocale('pl'))
+
+  const READ = '2026-12-06T05:42:10Z'
+  const evfRows = ROWS.map((r) => ({ ...r, txt_ranking: 'EVF' as const, ts_ranking_read: READ }))
+  const ourRows = ROWS.map((r) => ({ ...r, txt_ranking: 'SPWS' as const, ts_ranking_read: null }))
+  const block = (c: HTMLElement) => c.querySelector('[data-field="ftl-evf-block"]')
+  const flat = (s: string | null | undefined) => (s ?? '').replace(/\s+/g, ' ').trim()
+
+  // Catches the ZIP that the page builds. The ZIP is stored, not deflated, so
+  // its text files are in the bytes as they are.
+  async function zipText(over: Record<string, unknown>): Promise<string> {
+    const blobs: Blob[] = []
+    const originalCreate = URL.createObjectURL
+    const originalRevoke = URL.revokeObjectURL
+    URL.createObjectURL = vi.fn((b: Blob) => {
+      blobs.push(b)
+      return 'blob:stub'
+    })
+    URL.revokeObjectURL = vi.fn()
+    const spy = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {})
+    try {
+      const { container } = render(FtlExport, { props: props(over) })
+      await fireEvent.click(container.querySelector('[data-field="ftl-download-all"]')!)
+      await waitFor(() => expect(blobs).toHaveLength(1))
+      return await new Promise<string>((resolve) => {
+        const reader = new FileReader()
+        reader.onload = () => resolve(String(reader.result))
+        reader.readAsText(blobs[0])
+      })
+    } finally {
+      spy.mockRestore()
+      URL.createObjectURL = originalCreate
+      URL.revokeObjectURL = originalRevoke
+    }
+  }
+
+  it('EVFFILE.05 an EVF event: the block follows the line of the EVF ranking, in each language', async () => {
+    const { container } = render(FtlExport, { props: props({ selectedId: 85, entries: evfRows }) })
+    const source = container.querySelector('[data-field="ftl-seed-source"]')!
+    expect(source.nextElementSibling).toBe(block(container))
+    expect(flat(block(container)?.querySelector('h3')?.textContent)).toBe('To są zawody EVF')
+    const pl = flat(block(container)?.textContent)
+    expect(pl).toContain('zaimportuj tylko pliki DE. Plików POOLS-MIXED wtedy nie importuj.')
+    expect(pl).toContain('Numery rozstawienia pochodzą z rankingu EVF, stan na 6 grudnia 2026.')
+    expect(pl).toContain('Rozegraj ich start zgodnie z komunikatem zawodów.')
+    expect(pl).not.toContain('Sprawdź ją, zanim zaznaczysz')
+
+    setLocale('en')
+    await tick()
+    expect(flat(block(container)?.querySelector('h3')?.textContent)).toBe('This is an EVF event')
+    const en = flat(block(container)?.textContent)
+    expect(en).toContain('import only the DE files. Do not import the POOLS-MIXED files then.')
+    expect(en).toContain('The seed numbers come from the EVF ranking as of 6 December 2026.')
+    expect(en).toContain('Fence them as the invitation of the event says.')
+  })
+
+  it('EVFFILE.05 an EVF event: the ZIP carries the block, with the date of the fresh read', async () => {
+    const zip = flat(
+      await zipText({
+        selectedId: 85,
+        entries: evfRows,
+        onrefresh: vi.fn(async () => ({ entries: evfRows, rosters: {} })),
+      }),
+    )
+    expect(zip).toContain('TO SĄ ZAWODY EVF')
+    expect(zip).toContain('stan na 6 grudnia 2026.')
+    expect(zip).toContain('THIS IS AN EVF EVENT')
+    expect(zip).toContain('as of 6 December 2026.')
+  })
+
+  it('EVFFILE.06 an event of ours, or rows with no ranking named, show no block', async () => {
+    expect(block(render(FtlExport, { props: props({ entries: ourRows }) }).container)).toBeNull()
+    expect(block(render(FtlExport, { props: props() }).container)).toBeNull()
+    const zip = await zipText({
+      entries: ourRows,
+      onrefresh: vi.fn(async () => ({ entries: ourRows, rosters: {} })),
+    })
+    expect(zip).not.toContain('ZAWODY EVF')
+    expect(zip).not.toContain('EVF EVENT')
+  })
+})

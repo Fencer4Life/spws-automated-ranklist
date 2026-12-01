@@ -144,7 +144,11 @@ if [ -f "$RTM" ]; then
   #   switched per event; plan seeding-by-organiser-ranking, release 2).
   # 175 since 2026-11-22: +FR-176 (the event revenue forecast, a report of
   #   declared fees opened by a per-event key; plan event-revenue-forecast).
-  EXPECTED=175
+  # 178 since 2026-11-30: +FR-177 (an EVF event's files and instructions),
+  #   +FR-178 (the pick-list carries countries and EVF list fencers; release 2),
+  #   +FR-179 (the country fill after each EVF read). Registered as Planned
+  #   before code (plan evf-seed-files-lomianki, rev 2, signed 2026-11-30).
+  EXPECTED=178
   if [ "$RTM_FR_COUNT" -eq "$EXPECTED" ]; then
     echo "  PASS: $RTM_FR_COUNT FR rows in RTM (matches expected $EXPECTED)"
   else

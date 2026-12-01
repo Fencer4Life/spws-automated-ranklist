@@ -1,0 +1,42 @@
+{
+ "2-evf-read__desktop__pl.png": {
+  "top": 410.71875,
+  "height": 224,
+  "outer": 240
+ },
+ "2-evf-read__desktop__en.png": {
+  "top": 410.71875,
+  "height": 202,
+  "outer": 218
+ },
+ "2-evf-read__phone__pl.png": {
+  "top": 672.234375,
+  "height": 444,
+  "outer": 460
+ },
+ "2-evf-read__phone__en.png": {
+  "top": 697.03125,
+  "height": 422,
+  "outer": 438
+ },
+ "3-evf-none__desktop__pl.png": {
+  "top": 410.71875,
+  "height": 202,
+  "outer": 218
+ },
+ "3-evf-none__desktop__en.png": {
+  "top": 410.71875,
+  "height": 180,
+  "outer": 196
+ },
+ "3-evf-none__phone__pl.png": {
+  "top": 672.234375,
+  "height": 378,
+  "outer": 394
+ },
+ "3-evf-none__phone__en.png": {
+  "top": 697.03125,
+  "height": 356,
+  "outer": 372
+ }
+}

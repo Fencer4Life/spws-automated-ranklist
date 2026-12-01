@@ -1,0 +1,616 @@
+<meta charset="utf-8">
+<title>FTL seed files for EVF Łomianki · brief and brainstorm</title>
+<style>
+  :root{
+    --bg:#e8ecf3; --surface:#ffffff; --surface-2:#dce2ec;
+    --ink:#0f1319; --muted:#414b59; --faint:#6b7482;
+    --line:#c9d1dc; --line-strong:#b3bdcc;
+    --accent:#12467e; --accent-ink:#0d3763; --accent-soft:#dbe7f5;
+    --danger:#9e2418; --danger-soft:#f7ddd9;
+    --good:#0f5f37; --good-soft:#d8eede;
+    --warn:#7a4d02; --warn-soft:#f4e6c8;
+    --serif:"Iowan Old Style","Charter","Palatino Linotype",Palatino,Georgia,serif;
+    --sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,"Cascadia Code",Consolas,monospace;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --bg:#12151b; --surface:#1b2029; --surface-2:#232935;
+      --ink:#f1f4f8; --muted:#aeb8c6; --faint:#7c8797;
+      --line:#2c333f; --line-strong:#3c4552;
+      --accent:#8cbdec; --accent-ink:#a9d0f5; --accent-soft:#1a2a3c;
+      --danger:#f59a90; --danger-soft:#331d1a;
+      --good:#6cdc98; --good-soft:#15271b;
+      --warn:#e6bd6f; --warn-soft:#282011;
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#12151b; --surface:#1b2029; --surface-2:#232935;
+    --ink:#f1f4f8; --muted:#aeb8c6; --faint:#7c8797;
+    --line:#2c333f; --line-strong:#3c4552;
+    --accent:#8cbdec; --accent-ink:#a9d0f5; --accent-soft:#1a2a3c;
+    --danger:#f59a90; --danger-soft:#331d1a;
+    --good:#6cdc98; --good-soft:#15271b;
+    --warn:#e6bd6f; --warn-soft:#282011;
+  }
+  :root[data-theme="light"]{
+    --bg:#e8ecf3; --surface:#ffffff; --surface-2:#dce2ec;
+    --ink:#0f1319; --muted:#414b59; --faint:#6b7482;
+    --line:#c9d1dc; --line-strong:#b3bdcc;
+    --accent:#12467e; --accent-ink:#0d3763; --accent-soft:#dbe7f5;
+    --danger:#9e2418; --danger-soft:#f7ddd9;
+    --good:#0f5f37; --good-soft:#d8eede;
+    --warn:#7a4d02; --warn-soft:#f4e6c8;
+  }
+
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:20px;line-height:1.62;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:56rem;margin:0 auto;padding:60px 30px 110px}
+  code,.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+  code{background:var(--surface-2);color:var(--ink);padding:.1em .4em;border-radius:5px;font-size:.82em;font-weight:600;border:1px solid var(--line)}
+  a{color:var(--accent)}
+  a:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:2px}
+
+  .eyebrow{font-family:var(--mono);font-size:14px;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);margin:0 0 16px;font-weight:700}
+  h1{font-family:var(--serif);font-weight:700;font-size:clamp(38px,6vw,56px);line-height:1.06;letter-spacing:-.015em;margin:0 0 20px;text-wrap:balance;max-width:19ch;color:var(--ink)}
+  .dek{font-size:23px;line-height:1.5;color:var(--muted);margin:0 0 28px;max-width:56ch}
+  .dek b{color:var(--ink);font-weight:700}
+  .meta{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 8px}
+  .pill{display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);font-size:14px;letter-spacing:.02em;font-weight:600;padding:7px 13px;border-radius:7px;border:1px solid var(--line-strong);background:var(--surface);color:var(--muted)}
+  .pill .dot{width:8px;height:8px;border-radius:50%;background:var(--accent)}
+  .pill.warn .dot{background:var(--warn)}
+  .pill.danger .dot{background:var(--danger)}
+
+  .rule{height:2px;background:var(--line);border:0;margin:48px 0}
+  section{margin-top:52px}
+  .kicker{font-family:var(--mono);font-size:14px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:700;margin:0 0 10px}
+  h2{font-family:var(--serif);font-weight:700;font-size:33px;line-height:1.14;letter-spacing:-.012em;margin:0 0 18px;text-wrap:balance;color:var(--ink)}
+  h3{font-size:20px;font-weight:800;margin:26px 0 10px;letter-spacing:.005em;color:var(--ink)}
+  p{margin:0 0 16px;max-width:64ch}
+  ul,ol{margin:0 0 16px;padding-left:1.4em;max-width:64ch}
+  li{margin:9px 0}
+  li::marker{color:var(--accent)}
+  strong{font-weight:700;color:var(--ink)}
+  em{font-style:italic;color:var(--ink)}
+
+  .note{border:1px solid var(--line);border-left-width:5px;border-radius:10px;background:var(--surface);padding:18px 22px;margin:20px 0;max-width:none}
+  .note>:last-child{margin-bottom:0}
+  .note .lede{font-weight:800;font-size:19px;margin:0 0 8px;display:flex;align-items:center;gap:11px}
+  .note p{max-width:62ch}
+  .note.danger{border-left-color:var(--danger);background:var(--danger-soft)}
+  .note.danger .lede{color:var(--danger)}
+  .note.good{border-left-color:var(--good);background:var(--good-soft)}
+  .note.good .lede{color:var(--good)}
+  .note.warn{border-left-color:var(--warn);background:var(--warn-soft)}
+  .note.warn .lede{color:var(--warn)}
+  .note.accent{border-left-color:var(--accent);background:var(--accent-soft)}
+  .note.accent .lede{color:var(--accent-ink)}
+  .tick{font-family:var(--mono);font-weight:800;font-size:17px}
+
+  .op{margin:22px 0}
+  .op-tag{display:inline-block;font-family:var(--mono);font-size:14px;font-weight:800;letter-spacing:.09em;padding:5px 12px;border-radius:6px;margin-bottom:2px;background:var(--surface-2);border:1px solid var(--line);color:var(--muted)}
+  .op-tag.c{color:var(--good);background:var(--good-soft);border-color:transparent}
+  .op-tag.u{color:var(--accent);background:var(--accent-soft);border-color:transparent}
+  .op-tag.d{color:var(--danger);background:var(--danger-soft);border-color:transparent}
+  .op .set{font-family:var(--mono);font-size:16px;color:var(--faint);margin-left:10px}
+
+  .tablewrap{overflow-x:auto;margin:18px 0;border:1px solid var(--line);border-radius:10px}
+  table{border-collapse:collapse;width:100%;font-size:17px;min-width:560px}
+  th,td{text-align:left;vertical-align:top;padding:13px 16px;border-bottom:1px solid var(--line)}
+  tr:last-child td{border-bottom:0}
+  thead th{background:var(--surface-2);font-family:var(--mono);font-size:13px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:700}
+  tbody tr:hover{background:var(--surface-2)}
+  td code{background:transparent;border:0;padding:0;font-size:.9em;color:var(--muted)}
+  .chip{font-family:var(--mono);font-size:13px;font-weight:800;letter-spacing:.03em;padding:3px 9px;border-radius:6px;white-space:nowrap}
+  .chip.over{color:var(--danger);background:var(--danger-soft)}
+  .chip.fill{color:var(--accent);background:var(--accent-soft)}
+  .chip.never{color:var(--good);background:var(--good-soft)}
+  .chip.warn{color:var(--warn);background:var(--warn-soft)}
+  .chip.plain{color:var(--muted);background:var(--surface-2);border:1px solid var(--line)}
+  .strike{text-decoration:line-through;color:var(--faint)}
+
+  pre.trace{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-left:5px solid var(--warn);border-radius:10px;padding:16px 20px;margin:18px 0;font-family:var(--mono);font-size:15px;line-height:1.7;color:var(--ink)}
+  pre.trace b{color:var(--danger)}
+
+  ol.steps{counter-reset:step;list-style:none;padding-left:0;max-width:64ch}
+  ol.steps>li{position:relative;padding-left:48px;margin:15px 0;min-height:32px}
+  ol.steps>li::before{counter-increment:step;content:counter(step);position:absolute;left:0;top:-2px;width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:16px;font-weight:800;background:var(--accent);color:#fff;border:0}
+  .foot{margin-top:60px;padding-top:24px;border-top:2px solid var(--line);font-size:15px;color:var(--faint);font-family:var(--mono)}
+</style>
+
+<div class="wrap">
+
+  <p class="eyebrow">Registration · FTL seed files · PEW5efs-2026-2027 · Brief and brainstorm · rev 2</p>
+  <h1>SPWS seed files and EVF seed files</h1>
+  <p class="dek">This page answers three questions. <b>What is the same</b> when we build the seed files of an SPWS event and of an EVF event? <b>What is different?</b> <b>What are the real file names, and why?</b> Then it gives the decisions for Łomianki. I wrote no code, and I changed nothing on LOCAL, CERT or PROD.</p>
+  <div class="meta">
+    <span class="pill"><span class="dot"></span>Brainstorm · no code</span>
+    <span class="pill">real builder · LOCAL rows of 30 Nov</span>
+    <span class="pill warn"><span class="dot"></span>PROD read refused in this session</span>
+    <span class="pill">Q1–Q9 for you</span>
+    <span class="pill danger"><span class="dot"></span>issues I146–I152</span>
+  </div>
+
+  <hr class="rule">
+
+  <section>
+    <p class="kicker">00 · Terms</p>
+    <h2>The names on this page</h2>
+    <p>Each name has one meaning on this page. The definition comes from the source in the third column.</p>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Name</th><th>Meaning</th><th>Source</th></tr></thead>
+      <tbody>
+        <tr><td>SPWS event</td><td>An entry of <code>tbl_event</code> whose organizer (<code>tbl_organizer.txt_code</code>) is SPWS.</td><td>The user, 28 Nov 2026.</td></tr>
+        <tr><td>EVF event</td><td>An entry of <code>tbl_event</code> whose organizer is EVF.</td><td>The user, 28 Nov 2026.</td></tr>
+        <tr><td>SPWS seed files</td><td>The seed files of an SPWS event. Our ranking gives the seed.</td><td>Your words today. <code>fn_event_seed_ranks</code>.</td></tr>
+        <tr><td>EVF seed files</td><td>The seed files of an EVF event. The EVF ranking gives the seed.</td><td>Your words today. <code>fn_event_seed_ranks</code>.</td></tr>
+        <tr><td>PEW5efs-2026-2027</td><td>The EVF event „EVF Circuit – Łomianki”, 12–13 Dec 2026, épée, foil and sabre. It takes entries through our registration form.</td><td><code>tbl_event</code> on LOCAL.</td></tr>
+        <tr><td>PPW1-2026-2027</td><td>The SPWS event on 26–27 Sep 2026. This page uses it as the SPWS example.</td><td><code>tbl_event</code> on LOCAL.</td></tr>
+        <tr><td>Entry</td><td>One row of <code>tbl_registration</code>: one person for one event, with one or more weapons.</td><td>ADR-079.</td></tr>
+        <tr><td>Start</td><td>One entry for one weapon. A person who enters épée and foil has two starts.</td><td>ADR-080, amendment of 22 Nov (FR-174).</td></tr>
+        <tr><td>Fencing Time</td><td>The program the organizer runs. It publishes results on fencingtimelive.com (FTL).</td><td>ADR-080, Context.</td></tr>
+        <tr><td>Seed file</td><td>One FIE XML file (<code>&lt;BaseCompetitionIndividuelle&gt;</code>) that Fencing Time imports as one competition or as a pick-list.</td><td>ADR-080 §1.</td></tr>
+        <tr><td>Seed</td><td>The number in the <code>Classement</code> attribute: the order in which Fencing Time fills the pools.</td><td>The user, 22 Nov 2026.</td></tr>
+        <tr><td>Place</td><td>The place of one fencer on one ranking list of one weapon, gender and category.</td><td><code>fn_event_seed_ranks</code> (<code>int_rank</code>).</td></tr>
+        <tr><td>Marker</td><td>The category digit in brackets after the surname, for example <code>Nom="NOWAK (2)"</code> for V2.</td><td>ADR-080, amendment (b).</td></tr>
+        <tr><td>Download page</td><td>The page <code>&lt;spws-ftl-export&gt;</code>. The organizer opens it with a capability link: <code>…/pliki-zasilajace-xml-ftl/?k=&lt;token&gt;</code>.</td><td>ADR-080 (h), ADR-095.</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section>
+    <p class="kicker">01 · The short answer</p>
+    <h2>One builder, one branch in the database</h2>
+    <div class="note accent">
+      <p class="lede"><span class="tick">▸</span> Only one function knows the organizer</p>
+      <p>The download page, the XML builder, the file names, the attributes and the ZIP are the same for an SPWS event and an EVF event. The builder <code>ftlSeedExport.ts</code> does not know the organizer.</p>
+      <p>The only branch is in the database function <code>fn_event_seed_ranks</code>. For an EVF event it reads the EVF ranking. For each other event it reads our ranking. The function gives each start a place and points. Thus the files of the two organizers differ only in the <code>Classement</code> and <code>ID</code> numbers, and in the countries of the fencers.</p>
+      <p>The page shows one more line for an EVF event: the date of the EVF read.</p>
+    </div>
+  </section>
+
+  <section>
+    <p class="kicker">02 · The same</p>
+    <h2>What works the same for SPWS and EVF</h2>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Area</th><th>How it works for both</th><th>Source</th></tr></thead>
+      <tbody>
+        <tr><td>Access</td><td>The same capability link and the same token check in each function.</td><td><code>fn_ftl_export_token_valid</code></td></tr>
+        <tr><td>Event list</td><td>Each event with one or more entries and an end date of today or later.</td><td><code>fn_ftl_export_events</code></td></tr>
+        <tr><td>Who is in the files</td><td>Each entry, each declared weapon. No payment check.</td><td><code>fn_ftl_export_entries</code></td></tr>
+        <tr><td>Category</td><td>The birth year of the linked fencer, else the declared birth year, against the later year of the season (2027).</td><td><code>fn_age_category</code></td></tr>
+        <tr><td>Columns sent to the browser</td><td>Surname, given name, gender, category, weapon, order, place, points, country, ranking name, read date. No birth year, no fencer id.</td><td><code>fn_ftl_export_entries</code></td></tr>
+        <tr><td>Seed rule</td><td>Tiers by place. In a tier, more points first, then the fixed order FV0 to MV4. Starts with no place go last, in the order of the entries.</td><td><code>interleaveMixall</code>, ADR-080</td></tr>
+        <tr><td>Kinds of file</td><td>For each weapon: one mixed pool file, one DE file for each gender and category, one pick-list.</td><td><code>buildEventSeedFiles</code></td></tr>
+        <tr><td>File names and titles</td><td>The same rule (section 03). The title starts with „SPWS” for both.</td><td><code>exportFilename</code>, <code>titlePrefix</code></td></tr>
+        <tr><td>Root attributes</td><td><code>Championnat="SPWS"</code>, <code>Domaine="N"</code>, <code>Federation="POL"</code>, <code>Categorie="V"</code>, empty <code>Date</code> and <code>DateFichierXML</code>.</td><td><code>buildFieXml</code></td></tr>
+        <tr><td>Fencer attributes</td><td>Marker in the surname, no title in the surname, <code>Nation</code> from the entry or <code>POL</code>, empty <code>Club</code> and <code>Licence</code>, no <code>DateNaissance</code>.</td><td><code>buildFieXml</code></td></tr>
+        <tr><td>Row order</td><td>Polish alphabetical order. Only <code>Classement</code> gives the seed.</td><td><code>mixallTireurs</code></td></tr>
+        <tr><td>Pick-list</td><td>Each fencer of our table with a result in the weapon, less the entrants.</td><td><code>fn_ftl_roster</code></td></tr>
+        <tr><td>ZIP</td><td><code>&lt;event code&gt;_FTL.zip</code> with the XML files, <code>INSTRUKCJA.txt</code> and <code>INSTRUCTIONS.txt</code>. The same eight steps.</td><td><code>FtlExport.svelte</code>, <code>exportArchive.ts</code></td></tr>
+        <tr><td>Time of build</td><td>At the click, from the entry list of that moment.</td><td>ADR-080 (h)</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section>
+    <p class="kicker">03 · Different</p>
+    <h2>What is different between SPWS and EVF</h2>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Point</th><th>SPWS seed files</th><th>EVF seed files</th></tr></thead>
+      <tbody>
+        <tr><td>Ranking</td><td>Our ranking, <code>fn_ranking_ppw</code>, for the season of the event.</td><td>The EVF ranking as the last EVF read stored it, <code>tbl_evf_ranking_place</code>.</td></tr>
+        <tr><td>How a start finds its place</td><td>By the fencer id of the linked entry.</td><td>By the name. Surname without title, given name, case and diacritics folded. Same weapon, gender and category. Exactly one EVF fencer must match.</td></tr>
+        <tr><td>An entry with no fencer in our table</td><td>Never a place. It goes to the end.</td><td>It can have a place, because the name decides.</td></tr>
+        <tr><td>V0</td><td>Our V0 lists exist. A V0 start can have a place.</td><td>EVF ranks 40 and over. A V0 start never has a place.</td></tr>
+        <tr><td>Points in a tier</td><td>Our ranking total. The active season uses the carry-over (<code>fn_ftl_export_use_rolling</code>).</td><td>The EVF points of the EVF list.</td></tr>
+        <tr><td>Order in a shared place</td><td>The row order of our ranking (ADR-115).</td><td>EVF points, then the folded name.</td></tr>
+        <tr><td>When the seed changes</td><td>When our ranking changes after an ingest.</td><td>At each EVF read: 6 Dec and 11 Dec for Łomianki.</td></tr>
+        <tr><td>Read date</td><td>None.</td><td><code>ts_ranking_read</code>. The page shows „Seeded by the EVF ranking as of …”.</td></tr>
+        <tr><td>Countries in practice</td><td>PPW1: each entry has no country, so each fencer is <code>POL</code>.</td><td>PEW5efs: 21 countries, 11 entries with no country. The mixed épée file has 16 different <code>Nation</code> values.</td></tr>
+        <tr><td>Python twin</td><td>It builds the files (tests only).</td><td>It refuses the event (I29).</td></tr>
+        <tr><td>LOCAL</td><td>LOCAL shows the real seed.</td><td>LOCAL has no EVF places. Each start has no place (I147).</td></tr>
+        <tr><td>Tests</td><td>pgTAP 76, 111. Vitest X8.8 to X8.8f.</td><td>pgTAP 139 (EVFSEED.01–16).</td></tr>
+      </tbody>
+    </table></div>
+    <p>Measured with the real builder on LOCAL. PPW1: 113 starts, 97 with a place from our ranking. PEW5efs: 161 starts, 0 with a place, because LOCAL has no EVF places. On PROD on 21 Nov, 95 of 119 starts of PEW5efs had an EVF place (ADR-080, FR-174).</p>
+    <div class="note warn">
+      <p class="lede"><span class="tick">!</span> Two things are the same, but they are wrong for an EVF event</p>
+      <p>The title and the root say „SPWS” for an event that EVF organizes (Q3). The instructions describe only the SPWS format, mixed pools and then DE (Q1).</p>
+    </div>
+  </section>
+
+  <section>
+    <p class="kicker">04 · File names</p>
+    <h2>The real file names, and why</h2>
+    <p>The rule is in <code>exportFilename</code> (<code>ftlSeedExport.ts</code>). ADR-080 amendment (d) and the plan of 12 Sep (§8) give the reason. Each name states the event, the weapon, the phase, the gender and the category range.</p>
+    <pre class="trace">&lt;event code&gt;_&lt;WEAPON&gt;_&lt;PHASE&gt;_&lt;scope&gt;.xml</pre>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Part</th><th>Values</th><th>Why</th></tr></thead>
+      <tbody>
+        <tr><td>Event code</td><td><code>PEW5efs-2026-2027</code>, <code>PPW1-2026-2027</code></td><td>The code of the event in <code>tbl_event.txt_code</code>. A file cannot go into the wrong event.</td></tr>
+        <tr><td>Weapon</td><td><code>EPEE</code>, <code>FOIL</code>, <code>SABRE</code></td><td>The weapon value of the database. ASCII and English in each file name.</td></tr>
+        <tr><td>Phase</td><td><code>POOLS-MIXED</code>, <code>DE</code>, <code>ROSTER</code></td><td>It tells the organizer what to do with the file.</td></tr>
+        <tr><td>Scope of the mixed file</td><td><code>all-categories_W+M</code></td><td>All categories. <code>W</code> is women, <code>M</code> is men. Only the genders with starts are in it, for example <code>all-categories_M</code>.</td></tr>
+        <tr><td>Scope of a DE file</td><td><code>WOMEN_V2</code>, <code>MEN_V0</code></td><td>One gender and one category. One file for each pair with one or more starts.</td></tr>
+        <tr><td>Scope of the pick-list</td><td><code>all-known-epee-fencers</code></td><td>It holds each known fencer of the weapon, not a competition.</td></tr>
+      </tbody>
+    </table></div>
+    <p>The reason for the rule is a real failure. The foil mixed file of MPW 2026 had the title „Floret Mężczyzn V3, V4”. It held 25 fencers from V0 to V4, women too. A file whose name tells a category that it does not hold can go into the wrong event.</p>
+
+    <h3>Other rules of the names</h3>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Item</th><th>Rule</th><th>Why</th></tr></thead>
+      <tbody>
+        <tr><td>Root <code>ID</code></td><td>The file name without <code>.xml</code>.</td><td>The file and its content have one name.</td></tr>
+        <tr><td><code>TitreLong</code></td><td><code>SPWS &lt;code&gt; &lt;season&gt; · &lt;WEAPON&gt; · &lt;phase&gt;</code>, in Polish.</td><td>Fencing Time shows this title. Our scraper finds the weapon in it.</td></tr>
+        <tr><td>Category range in the mixed title</td><td>From the first to the last category with starts.</td><td>PEW5efs foil has no V0, so its title says <code>V1–V4</code>.</td></tr>
+        <tr><td>Pick-list title</td><td><code>SPWS · BAZA ZAWODNIKÓW — szpada (nie importować jako zawody)</code></td><td>It tells the organizer not to import it as a competition.</td></tr>
+        <tr><td>Root <code>Sexe</code></td><td>A DE file: its gender. The mixed file and the pick-list: <code>M</code>.</td><td>On a mixed file the <code>M</code> is only a fixed value. Each <code>Tireur</code> carries its own <code>Sexe</code>.</td></tr>
+        <tr><td>Order of the files</td><td><code>EPEE</code>, <code>FOIL</code>, <code>SABRE</code>. In each weapon: mixed, DE women V0 to V4, DE men V0 to V4, pick-list.</td><td>Two downloads of one entry list give the same files in the same order.</td></tr>
+        <tr><td>ZIP name</td><td><code>PEW5efs-2026-2027_FTL.zip</code></td><td><code>FtlExport.svelte</code>, line 355.</td></tr>
+      </tbody>
+    </table></div>
+
+    <h3>PEW5efs-2026-2027: the 33 XML files</h3>
+    <p>This is the output of the real builder on the LOCAL entry list of 29 Nov. The ZIP also holds <code>INSTRUKCJA.txt</code> and <code>INSTRUCTIONS.txt</code>. The counts change with each new entry.</p>
+    <div class="tablewrap"><table>
+      <thead><tr><th>#</th><th>File name</th><th>Kind</th><th>Fencers</th><th>TitreLong</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td><code>PEW5efs-2026-2027_EPEE_POOLS-MIXED_all-categories_W+M.xml</code></td><td>mixed pools</td><td>89</td><td><code>SPWS PEW5efs 2026/27 · SZPADA · ELIMINACJE MIX — kobiety+mężczyźni, V0–V4</code></td></tr>
+        <tr><td>2</td><td><code>PEW5efs-2026-2027_EPEE_DE_WOMEN_V0.xml</code></td><td>DE</td><td>1</td><td><code>SPWS PEW5efs 2026/27 · SZPADA · DE kobiety V0</code></td></tr>
+        <tr><td>3</td><td><code>PEW5efs-2026-2027_EPEE_DE_WOMEN_V1.xml</code></td><td>DE</td><td>5</td><td><code>SPWS PEW5efs 2026/27 · SZPADA · DE kobiety V1</code></td></tr>
+        <tr><td>4</td><td><code>PEW5efs-2026-2027_EPEE_DE_WOMEN_V2.xml</code></td><td>DE</td><td>10</td><td><code>SPWS PEW5efs 2026/27 · SZPADA · DE kobiety V2</code></td></tr>
+        <tr><td>5</td><td><code>PEW5efs-2026-2027_EPEE_DE_WOMEN_V3.xml</code></td><td>DE</td><td>4</td><td><code>SPWS PEW5efs 2026/27 · SZPADA · DE kobiety V3</code></td></tr>
+        <tr><td>6</td><td><code>PEW5efs-2026-2027_EPEE_DE_WOMEN_V4.xml</code></td><td>DE</td><td>1</td><td><code>SPWS PEW5efs 2026/27 · SZPADA · DE kobiety V4</code></td></tr>
+        <tr><td>7</td><td><code>PEW5efs-2026-2027_EPEE_DE_MEN_V0.xml</code></td><td>DE</td><td>7</td><td><code>SPWS PEW5efs 2026/27 · SZPADA · DE mężczyźni V0</code></td></tr>
+        <tr><td>8</td><td><code>PEW5efs-2026-2027_EPEE_DE_MEN_V1.xml</code></td><td>DE</td><td>14</td><td><code>SPWS PEW5efs 2026/27 · SZPADA · DE mężczyźni V1</code></td></tr>
+        <tr><td>9</td><td><code>PEW5efs-2026-2027_EPEE_DE_MEN_V2.xml</code></td><td>DE</td><td>26</td><td><code>SPWS PEW5efs 2026/27 · SZPADA · DE mężczyźni V2</code></td></tr>
+        <tr><td>10</td><td><code>PEW5efs-2026-2027_EPEE_DE_MEN_V3.xml</code></td><td>DE</td><td>18</td><td><code>SPWS PEW5efs 2026/27 · SZPADA · DE mężczyźni V3</code></td></tr>
+        <tr><td>11</td><td><code>PEW5efs-2026-2027_EPEE_DE_MEN_V4.xml</code></td><td>DE</td><td>3</td><td><code>SPWS PEW5efs 2026/27 · SZPADA · DE mężczyźni V4</code></td></tr>
+        <tr><td>12</td><td><code>PEW5efs-2026-2027_EPEE_ROSTER_all-known-epee-fencers.xml</code></td><td>pick-list</td><td>169</td><td><code>SPWS · BAZA ZAWODNIKÓW — szpada (nie importować jako zawody)</code></td></tr>
+        <tr><td>13</td><td><code>PEW5efs-2026-2027_FOIL_POOLS-MIXED_all-categories_W+M.xml</code></td><td>mixed pools</td><td>29</td><td><code>SPWS PEW5efs 2026/27 · FLORET · ELIMINACJE MIX — kobiety+mężczyźni, V1–V4</code></td></tr>
+        <tr><td>14</td><td><code>PEW5efs-2026-2027_FOIL_DE_WOMEN_V1.xml</code></td><td>DE</td><td>1</td><td><code>SPWS PEW5efs 2026/27 · FLORET · DE kobiety V1</code></td></tr>
+        <tr><td>15</td><td><code>PEW5efs-2026-2027_FOIL_DE_WOMEN_V2.xml</code></td><td>DE</td><td>3</td><td><code>SPWS PEW5efs 2026/27 · FLORET · DE kobiety V2</code></td></tr>
+        <tr><td>16</td><td><code>PEW5efs-2026-2027_FOIL_DE_WOMEN_V3.xml</code></td><td>DE</td><td>2</td><td><code>SPWS PEW5efs 2026/27 · FLORET · DE kobiety V3</code></td></tr>
+        <tr><td>17</td><td><code>PEW5efs-2026-2027_FOIL_DE_WOMEN_V4.xml</code></td><td>DE</td><td>2</td><td><code>SPWS PEW5efs 2026/27 · FLORET · DE kobiety V4</code></td></tr>
+        <tr><td>18</td><td><code>PEW5efs-2026-2027_FOIL_DE_MEN_V1.xml</code></td><td>DE</td><td>5</td><td><code>SPWS PEW5efs 2026/27 · FLORET · DE mężczyźni V1</code></td></tr>
+        <tr><td>19</td><td><code>PEW5efs-2026-2027_FOIL_DE_MEN_V2.xml</code></td><td>DE</td><td>7</td><td><code>SPWS PEW5efs 2026/27 · FLORET · DE mężczyźni V2</code></td></tr>
+        <tr><td>20</td><td><code>PEW5efs-2026-2027_FOIL_DE_MEN_V3.xml</code></td><td>DE</td><td>6</td><td><code>SPWS PEW5efs 2026/27 · FLORET · DE mężczyźni V3</code></td></tr>
+        <tr><td>21</td><td><code>PEW5efs-2026-2027_FOIL_DE_MEN_V4.xml</code></td><td>DE</td><td>3</td><td><code>SPWS PEW5efs 2026/27 · FLORET · DE mężczyźni V4</code></td></tr>
+        <tr><td>22</td><td><code>PEW5efs-2026-2027_FOIL_ROSTER_all-known-foil-fencers.xml</code></td><td>pick-list</td><td>65</td><td><code>SPWS · BAZA ZAWODNIKÓW — floret (nie importować jako zawody)</code></td></tr>
+        <tr><td>23</td><td><code>PEW5efs-2026-2027_SABRE_POOLS-MIXED_all-categories_W+M.xml</code></td><td>mixed pools</td><td>43</td><td><code>SPWS PEW5efs 2026/27 · SZABLA · ELIMINACJE MIX — kobiety+mężczyźni, V0–V4</code></td></tr>
+        <tr><td>24</td><td><code>PEW5efs-2026-2027_SABRE_DE_WOMEN_V1.xml</code></td><td>DE</td><td>3</td><td><code>SPWS PEW5efs 2026/27 · SZABLA · DE kobiety V1</code></td></tr>
+        <tr><td>25</td><td><code>PEW5efs-2026-2027_SABRE_DE_WOMEN_V2.xml</code></td><td>DE</td><td>4</td><td><code>SPWS PEW5efs 2026/27 · SZABLA · DE kobiety V2</code></td></tr>
+        <tr><td>26</td><td><code>PEW5efs-2026-2027_SABRE_DE_WOMEN_V3.xml</code></td><td>DE</td><td>1</td><td><code>SPWS PEW5efs 2026/27 · SZABLA · DE kobiety V3</code></td></tr>
+        <tr><td>27</td><td><code>PEW5efs-2026-2027_SABRE_DE_WOMEN_V4.xml</code></td><td>DE</td><td>1</td><td><code>SPWS PEW5efs 2026/27 · SZABLA · DE kobiety V4</code></td></tr>
+        <tr><td>28</td><td><code>PEW5efs-2026-2027_SABRE_DE_MEN_V0.xml</code></td><td>DE</td><td>2</td><td><code>SPWS PEW5efs 2026/27 · SZABLA · DE mężczyźni V0</code></td></tr>
+        <tr><td>29</td><td><code>PEW5efs-2026-2027_SABRE_DE_MEN_V1.xml</code></td><td>DE</td><td>7</td><td><code>SPWS PEW5efs 2026/27 · SZABLA · DE mężczyźni V1</code></td></tr>
+        <tr><td>30</td><td><code>PEW5efs-2026-2027_SABRE_DE_MEN_V2.xml</code></td><td>DE</td><td>9</td><td><code>SPWS PEW5efs 2026/27 · SZABLA · DE mężczyźni V2</code></td></tr>
+        <tr><td>31</td><td><code>PEW5efs-2026-2027_SABRE_DE_MEN_V3.xml</code></td><td>DE</td><td>7</td><td><code>SPWS PEW5efs 2026/27 · SZABLA · DE mężczyźni V3</code></td></tr>
+        <tr><td>32</td><td><code>PEW5efs-2026-2027_SABRE_DE_MEN_V4.xml</code></td><td>DE</td><td>9</td><td><code>SPWS PEW5efs 2026/27 · SZABLA · DE mężczyźni V4</code></td></tr>
+        <tr><td>33</td><td><code>PEW5efs-2026-2027_SABRE_ROSTER_all-known-sabre-fencers.xml</code></td><td>pick-list</td><td>82</td><td><code>SPWS · BAZA ZAWODNIKÓW — szabla (nie importować jako zawody)</code></td></tr>
+      </tbody>
+    </table></div>
+
+    <h3>PPW1-2026-2027: the 31 XML files, for comparison</h3>
+    <p>The same rule gives the same pattern. Only the event code and the counts differ.</p>
+    <details>
+      <summary>Show the 31 file names of PPW1</summary>
+      <div class="tablewrap"><table>
+        <thead><tr><th>#</th><th>File name</th><th>Kind</th><th>Fencers</th><th>TitreLong</th></tr></thead>
+        <tbody>
+        <tr><td>1</td><td><code>PPW1-2026-2027_EPEE_POOLS-MIXED_all-categories_W+M.xml</code></td><td>mixed pools</td><td>52</td><td><code>SPWS PPW1 2026/27 · SZPADA · ELIMINACJE MIX — kobiety+mężczyźni, V0–V4</code></td></tr>
+        <tr><td>2</td><td><code>PPW1-2026-2027_EPEE_DE_WOMEN_V0.xml</code></td><td>DE</td><td>3</td><td><code>SPWS PPW1 2026/27 · SZPADA · DE kobiety V0</code></td></tr>
+        <tr><td>3</td><td><code>PPW1-2026-2027_EPEE_DE_WOMEN_V1.xml</code></td><td>DE</td><td>5</td><td><code>SPWS PPW1 2026/27 · SZPADA · DE kobiety V1</code></td></tr>
+        <tr><td>4</td><td><code>PPW1-2026-2027_EPEE_DE_WOMEN_V2.xml</code></td><td>DE</td><td>6</td><td><code>SPWS PPW1 2026/27 · SZPADA · DE kobiety V2</code></td></tr>
+        <tr><td>5</td><td><code>PPW1-2026-2027_EPEE_DE_WOMEN_V4.xml</code></td><td>DE</td><td>1</td><td><code>SPWS PPW1 2026/27 · SZPADA · DE kobiety V4</code></td></tr>
+        <tr><td>6</td><td><code>PPW1-2026-2027_EPEE_DE_MEN_V0.xml</code></td><td>DE</td><td>3</td><td><code>SPWS PPW1 2026/27 · SZPADA · DE mężczyźni V0</code></td></tr>
+        <tr><td>7</td><td><code>PPW1-2026-2027_EPEE_DE_MEN_V1.xml</code></td><td>DE</td><td>9</td><td><code>SPWS PPW1 2026/27 · SZPADA · DE mężczyźni V1</code></td></tr>
+        <tr><td>8</td><td><code>PPW1-2026-2027_EPEE_DE_MEN_V2.xml</code></td><td>DE</td><td>9</td><td><code>SPWS PPW1 2026/27 · SZPADA · DE mężczyźni V2</code></td></tr>
+        <tr><td>9</td><td><code>PPW1-2026-2027_EPEE_DE_MEN_V3.xml</code></td><td>DE</td><td>11</td><td><code>SPWS PPW1 2026/27 · SZPADA · DE mężczyźni V3</code></td></tr>
+        <tr><td>10</td><td><code>PPW1-2026-2027_EPEE_DE_MEN_V4.xml</code></td><td>DE</td><td>5</td><td><code>SPWS PPW1 2026/27 · SZPADA · DE mężczyźni V4</code></td></tr>
+        <tr><td>11</td><td><code>PPW1-2026-2027_EPEE_ROSTER_all-known-epee-fencers.xml</code></td><td>pick-list</td><td>155</td><td><code>SPWS · BAZA ZAWODNIKÓW — szpada (nie importować jako zawody)</code></td></tr>
+        <tr><td>12</td><td><code>PPW1-2026-2027_FOIL_POOLS-MIXED_all-categories_W+M.xml</code></td><td>mixed pools</td><td>27</td><td><code>SPWS PPW1 2026/27 · FLORET · ELIMINACJE MIX — kobiety+mężczyźni, V0–V4</code></td></tr>
+        <tr><td>13</td><td><code>PPW1-2026-2027_FOIL_DE_WOMEN_V0.xml</code></td><td>DE</td><td>4</td><td><code>SPWS PPW1 2026/27 · FLORET · DE kobiety V0</code></td></tr>
+        <tr><td>14</td><td><code>PPW1-2026-2027_FOIL_DE_WOMEN_V2.xml</code></td><td>DE</td><td>2</td><td><code>SPWS PPW1 2026/27 · FLORET · DE kobiety V2</code></td></tr>
+        <tr><td>15</td><td><code>PPW1-2026-2027_FOIL_DE_WOMEN_V4.xml</code></td><td>DE</td><td>1</td><td><code>SPWS PPW1 2026/27 · FLORET · DE kobiety V4</code></td></tr>
+        <tr><td>16</td><td><code>PPW1-2026-2027_FOIL_DE_MEN_V0.xml</code></td><td>DE</td><td>2</td><td><code>SPWS PPW1 2026/27 · FLORET · DE mężczyźni V0</code></td></tr>
+        <tr><td>17</td><td><code>PPW1-2026-2027_FOIL_DE_MEN_V1.xml</code></td><td>DE</td><td>5</td><td><code>SPWS PPW1 2026/27 · FLORET · DE mężczyźni V1</code></td></tr>
+        <tr><td>18</td><td><code>PPW1-2026-2027_FOIL_DE_MEN_V2.xml</code></td><td>DE</td><td>3</td><td><code>SPWS PPW1 2026/27 · FLORET · DE mężczyźni V2</code></td></tr>
+        <tr><td>19</td><td><code>PPW1-2026-2027_FOIL_DE_MEN_V3.xml</code></td><td>DE</td><td>7</td><td><code>SPWS PPW1 2026/27 · FLORET · DE mężczyźni V3</code></td></tr>
+        <tr><td>20</td><td><code>PPW1-2026-2027_FOIL_DE_MEN_V4.xml</code></td><td>DE</td><td>3</td><td><code>SPWS PPW1 2026/27 · FLORET · DE mężczyźni V4</code></td></tr>
+        <tr><td>21</td><td><code>PPW1-2026-2027_FOIL_ROSTER_all-known-foil-fencers.xml</code></td><td>pick-list</td><td>55</td><td><code>SPWS · BAZA ZAWODNIKÓW — floret (nie importować jako zawody)</code></td></tr>
+        <tr><td>22</td><td><code>PPW1-2026-2027_SABRE_POOLS-MIXED_all-categories_W+M.xml</code></td><td>mixed pools</td><td>34</td><td><code>SPWS PPW1 2026/27 · SZABLA · ELIMINACJE MIX — kobiety+mężczyźni, V0–V4</code></td></tr>
+        <tr><td>23</td><td><code>PPW1-2026-2027_SABRE_DE_WOMEN_V0.xml</code></td><td>DE</td><td>1</td><td><code>SPWS PPW1 2026/27 · SZABLA · DE kobiety V0</code></td></tr>
+        <tr><td>24</td><td><code>PPW1-2026-2027_SABRE_DE_WOMEN_V1.xml</code></td><td>DE</td><td>3</td><td><code>SPWS PPW1 2026/27 · SZABLA · DE kobiety V1</code></td></tr>
+        <tr><td>25</td><td><code>PPW1-2026-2027_SABRE_DE_WOMEN_V3.xml</code></td><td>DE</td><td>1</td><td><code>SPWS PPW1 2026/27 · SZABLA · DE kobiety V3</code></td></tr>
+        <tr><td>26</td><td><code>PPW1-2026-2027_SABRE_DE_MEN_V0.xml</code></td><td>DE</td><td>1</td><td><code>SPWS PPW1 2026/27 · SZABLA · DE mężczyźni V0</code></td></tr>
+        <tr><td>27</td><td><code>PPW1-2026-2027_SABRE_DE_MEN_V1.xml</code></td><td>DE</td><td>10</td><td><code>SPWS PPW1 2026/27 · SZABLA · DE mężczyźni V1</code></td></tr>
+        <tr><td>28</td><td><code>PPW1-2026-2027_SABRE_DE_MEN_V2.xml</code></td><td>DE</td><td>10</td><td><code>SPWS PPW1 2026/27 · SZABLA · DE mężczyźni V2</code></td></tr>
+        <tr><td>29</td><td><code>PPW1-2026-2027_SABRE_DE_MEN_V3.xml</code></td><td>DE</td><td>3</td><td><code>SPWS PPW1 2026/27 · SZABLA · DE mężczyźni V3</code></td></tr>
+        <tr><td>30</td><td><code>PPW1-2026-2027_SABRE_DE_MEN_V4.xml</code></td><td>DE</td><td>5</td><td><code>SPWS PPW1 2026/27 · SZABLA · DE mężczyźni V4</code></td></tr>
+        <tr><td>31</td><td><code>PPW1-2026-2027_SABRE_ROSTER_all-known-sabre-fencers.xml</code></td><td>pick-list</td><td>76</td><td><code>SPWS · BAZA ZAWODNIKÓW — szabla (nie importować jako zawody)</code></td></tr>
+        </tbody>
+      </table></div>
+    </details>
+  </section>
+
+  <section>
+    <p class="kicker">05 · Brief</p>
+    <h2>How the export works, step by step</h2>
+    <ol class="steps">
+      <li>The organizer opens the capability link. The page calls <code>fn_ftl_export_events(token)</code>.</li>
+      <li>The organizer clicks the event card and then a download button.</li>
+      <li>The page calls <code>fn_ftl_export_entries(event, token)</code> at that moment.</li>
+      <li>That function calls <code>fn_event_seed_ranks(event)</code> for the place and the points of each start.</li>
+      <li>The page calls <code>fn_ftl_roster(event, weapon, token)</code> one time for each weapon.</li>
+      <li><code>ftlSeedExport.ts</code> builds the XML files in the browser.</li>
+      <li><code>exportArchive.ts</code> adds the two instruction files. <code>zip.ts</code> writes one ZIP file.</li>
+    </ol>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Part</th><th>File or database object</th><th>Since</th></tr></thead>
+      <tbody>
+        <tr><td>Download page</td><td><code>frontend/src/components/FtlExport.svelte</code>, <code>frontend/src/ce/FtlExportElement.svelte</code>, WordPress page <code>pliki-zasilajace-xml-ftl</code></td><td>12–13 Sep</td></tr>
+        <tr><td>Capability</td><td><code>tbl_ftl_export_token</code>, <code>fn_ftl_export_token_valid</code>, ADR-095, skill <code>ftl-token-rotate</code></td><td>12 Sep</td></tr>
+        <tr><td>Event list</td><td><code>fn_ftl_export_events</code> (<code>20260912000004</code>)</td><td>12 Sep</td></tr>
+        <tr><td>Starts</td><td><code>fn_ftl_export_entries</code>, newest form in <code>20261122000006</code></td><td>12 Sep</td></tr>
+        <tr><td>Organizer ranking</td><td><code>fn_event_seed_ranks</code>, <code>tbl_evf_ranking_place</code>, <code>tbl_evf_ranking_fencer</code></td><td>22 Nov</td></tr>
+        <tr><td>EVF read</td><td><code>evf-ranking-sync.yml</code> runs <code>extract_evf_given_names.py --env cert|prod --if-due</code> at 05:41 UTC</td><td>22 Nov</td></tr>
+        <tr><td>Pick-list</td><td><code>fn_ftl_roster</code> (<code>20260912000005</code>)</td><td>12 Sep</td></tr>
+        <tr><td>XML builder</td><td><code>frontend/src/lib/ftlSeedExport.ts</code></td><td>12 Sep</td></tr>
+        <tr><td>ZIP and instructions</td><td><code>exportArchive.ts</code>, <code>zip.ts</code>, the locale keys <code>ftl_*</code></td><td>12 Sep</td></tr>
+        <tr><td>Python twin</td><td><code>python/pipeline/ftl_seed_export.py</code>, <code>ftl_seed_export_db.py</code>. No page and no workflow runs it.</td><td>July</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section>
+    <p class="kicker">06 · PEW5efs today</p>
+    <h2>The numbers for Łomianki</h2>
+    <p>I read LOCAL on 30 Nov. The newest entry on LOCAL is from 29 Nov. The numbers are counts only.</p>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Item</th><th>Value</th><th>Note</th></tr></thead>
+      <tbody>
+        <tr><td>Entries</td><td>139</td><td>PROD had 136 on 29 Nov. CERT had 0.</td></tr>
+        <tr><td>Starts</td><td>161: épée 89, foil 29, sabre 43</td><td>118 entries have one weapon, 20 have two, 1 has three.</td></tr>
+        <tr><td>Countries</td><td>21 codes. POL 58, HUN 14, GER 10, ITA 8, GBR 8, …</td><td>70 entries give a country that is not POL. 11 entries give no country.</td></tr>
+        <tr><td>Linked to our fencer table</td><td>63 entries</td><td>76 entries have no fencer in our table.</td></tr>
+        <tr><td>V0 starts</td><td>10</td><td>Épée women 1, épée men 7, sabre men 2.</td></tr>
+        <tr><td>Files</td><td>33 XML and 2 TXT</td><td>8 DE files hold 1 or 2 fencers.</td></tr>
+        <tr><td>EVF places on LOCAL</td><td>0 rows</td><td>I147.</td></tr>
+        <tr><td>Next EVF reads</td><td>6 Dec and 11 Dec</td><td>6 Dec is 7 days after PEW4fs (Munich, end 29 Nov). 11 Dec is the day before PEW5efs.</td></tr>
+        <tr><td>Entry deadline</td><td>7 Dec</td><td>A download from 7 Dec to 10 Dec uses the read of 6 Dec.</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section>
+    <p class="kicker">07 · Brainstorm</p>
+    <h2>What we have, and what we do not have</h2>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Area</th><th>Status</th><th>In short</th></tr></thead>
+      <tbody>
+        <tr><td>Capability link and event list</td><td><span class="chip never">have</span></td><td>PEW5efs is on the list until 13 Dec.</td></tr>
+        <tr><td>Files built at the click</td><td><span class="chip never">have</span></td><td>A second download on the morning of the event gives the new entry list.</td></tr>
+        <tr><td>EVF seed, with the read date on the page</td><td><span class="chip never">have</span></td><td>FR-174.</td></tr>
+        <tr><td>EVF read on the day before</td><td><span class="chip never">have</span></td><td>11 Dec.</td></tr>
+        <tr><td>Country from the entry, no title in the surname</td><td><span class="chip never">have</span></td><td>Since 21 Nov.</td></tr>
+        <tr><td>Format of the competitions</td><td><span class="chip warn">decide</span></td><td>Q1</td></tr>
+        <tr><td>Marker at an EVF event</td><td><span class="chip warn">decide</span></td><td>Q2</td></tr>
+        <tr><td>Organizer name and language in the files</td><td><span class="chip warn">decide</span></td><td>Q3</td></tr>
+        <tr><td>V0 starts at an EVF event</td><td><span class="chip warn">decide</span></td><td>Q4</td></tr>
+        <tr><td>Entries with no country</td><td><span class="chip warn">decide</span></td><td>Q5</td></tr>
+        <tr><td>Pick-list for foreign fencers</td><td><span class="chip warn">decide</span></td><td>Q6</td></tr>
+        <tr><td>EVF seed on LOCAL</td><td><span class="chip over">do not have</span></td><td>Q7, I147</td></tr>
+        <tr><td>A PROD read for this work</td><td><span class="chip over">do not have</span></td><td>Q8</td></tr>
+        <tr><td>Country on the pick-list</td><td><span class="chip over">do not have</span></td><td>Q9, I151</td></tr>
+        <tr><td>Ranking name in the ZIP text</td><td><span class="chip over">do not have</span></td><td>I152</td></tr>
+        <tr><td>Two FR-174 plan pages in the repository</td><td><span class="chip over">do not have</span></td><td>I146</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section>
+    <p class="kicker">08 · Decisions for you</p>
+    <h2>Nine questions, each with a recommendation</h2>
+    <p>Answer with the question and the letter, for example „Q1 A”. Write more words where an option asks for a fact that only you have.</p>
+
+    <h3>Q1 · Which competition format does Łomianki run?</h3>
+    <p>Our files follow the SPWS format. For each weapon, all categories and both genders fence one mixed pool round. Then each gender and category fences its own DE (ADR-080, Context). Step 2 of the instructions says: start with the <code>POOLS-MIXED</code> files.</p>
+    <p>An EVF circuit event can use a different format: one full competition, pools and DE, for each gender and category. I do not know which format Łomianki runs. The FR-174 brainstorm left this question open (§05).</p>
+    <p>In the SPWS format, the files fit as they are. In the second format, the DE files are the competitions, and each one has its EVF seed from 1. The mixed file is then extra, and step 2 sends the organizer to the wrong file first.</p>
+    <div class="note accent">
+      <p class="lede"><span class="tick">A</span> Keep all files. Add a paragraph for an EVF event to the instructions. <span class="chip never">recommended</span></p>
+      <p>The paragraph tells which files to import for each of the two formats. The set of files works in both formats. The change touches the locale texts, <code>exportArchive.ts</code> and <code>FtlExport.svelte</code>. The files of SPWS events do not change.</p>
+    </div>
+    <div class="note">
+      <p class="lede"><span class="tick">B</span> You get the format from the organizer first.</p>
+      <p>Then I plan for that one format only. Nothing changes before your answer.</p>
+    </div>
+    <div class="note">
+      <p class="lede"><span class="tick">C</span> For an EVF event, build only the DE files and the pick-lists.</p>
+      <p>The mixed file goes. This fits only the second format. If Łomianki uses the SPWS format, the organizer has no file for the pools.</p>
+    </div>
+
+    <h3>Q2 · The marker in the surname at an EVF event</h3>
+    <p>Each <code>Nom</code> carries the category digit, for example <code>NOWAK (2)</code>. Step 4 of the instructions tells the organizer never to remove it. At an EVF event, EVF also gets the results.</p>
+    <p>I do not know how EVF gets the results of a circuit event. It can be from Fencing Time Live, from a file of the organizer, or in a different way. If EVF takes the names as Fencing Time shows them, a surname with „(2)” can go into the EVF results. Then EVF can fail to link that result to the EVF ranking of the fencer. I have no evidence that this occurs. I have no evidence that it does not occur.</p>
+    <p>Two facts help. In a competition for one category, the digit adds no data (ADR-080 (b) calls it redundant there). In a mixed pool, the digit is the only category cue for the organizer, because the files have no birth date.</p>
+    <div class="note accent">
+      <p class="lede"><span class="tick">A</span> Keep the marker. You ask the organizer or EVF how EVF gets the results. <span class="chip never">recommended</span></p>
+      <p>If the answer is „from Fencing Time Live”, we decide again before 7 Dec. Nothing changes before the answer.</p>
+    </div>
+    <div class="note">
+      <p class="lede"><span class="tick">B</span> For an EVF event, write no marker.</p>
+      <p>Our ingest then takes the category from the competition or from the birth year (ADR-056). In a mixed pool the organizer then sees no category. Before B, I must check issue I150.</p>
+    </div>
+    <div class="note">
+      <p class="lede"><span class="tick">C</span> For an EVF event, write the marker only in the mixed file.</p>
+      <p>The DE files are one category each, so their names stay clean. The mixed file keeps the cue for the organizer.</p>
+    </div>
+
+    <h3>Q3 · The organizer name and the language in the files</h3>
+    <p>Each title starts with „SPWS”, for example <code>SPWS PEW5efs 2026/27 · SZPADA · DE mężczyźni V2</code>. The root also has <code>Championnat="SPWS"</code>. Your rule says: an event takes the name of its organizer.</p>
+    <p>Fencing Time shows the title. Fencing Time Live shows it to all fencers, and 70 of the 139 entries give a foreign country. The title is in Polish. Our scraper finds the weapon in a title with Polish or English words (<code>_FTL_WEAPON_HINTS</code> in <code>python/scrapers/ftl.py</code>: szpada or epee, floret or foil, szabla or sabre).</p>
+    <div class="note accent">
+      <p class="lede"><span class="tick">A</span> For an EVF event: „EVF” at the start, English words, <code>Championnat="EVF"</code>. <span class="chip never">recommended</span></p>
+      <p>Example: <code>EVF PEW5efs 2026/27 · EPEE · DE men V2</code>. The file names do not change. All other attributes stay. The files of SPWS events do not change by one byte. One test import into Fencing Time is necessary before a release. Only you or the organizer can do that import.</p>
+    </div>
+    <div class="note">
+      <p class="lede"><span class="tick">B</span> For an EVF event: „EVF” at the start, Polish words.</p>
+      <p>Only the organizer name changes. The foreign fencers still read Polish words.</p>
+    </div>
+    <div class="note">
+      <p class="lede"><span class="tick">C</span> Keep the files as they are.</p>
+      <p>The title says SPWS for an event that EVF organizes.</p>
+    </div>
+
+    <h3>Q4 · The 10 V0 starts</h3>
+    <p>EVF ranks fencers of 40 and over. V0 is our category below 40, and EVF has no list for it (ADR-080, FR-174). Today the V0 starts of PEW5efs get their own DE files. Épée women V0 has 1 fencer, épée men V0 has 7, sabre men V0 has 2. In the mixed file they go to the end, with no seed. I do not know if the invitation of Łomianki has a competition for fencers below 40.</p>
+    <div class="note accent">
+      <p class="lede"><span class="tick">A</span> Keep the V0 files. The instructions for an EVF event explain them. <span class="chip never">recommended</span></p>
+      <p>The text says: V0 is below 40, EVF has no ranking for it, fence these starts as the invitation says. No data goes away, as your rule says.</p>
+    </div>
+    <div class="note">
+      <p class="lede"><span class="tick">B</span> For an EVF event, put the V0 starts only in the mixed file.</p>
+      <p>No V0 DE file. The organizer then has no competition file for them.</p>
+    </div>
+    <div class="note">
+      <p class="lede"><span class="tick">C</span> The registration form refuses V0 at an EVF event.</p>
+      <p>This changes the registration form, not the export. It needs its own plan.</p>
+    </div>
+
+    <h3>Q5 · Entries with no country, or with a wrong POL</h3>
+    <p>An entry with no country writes <code>Nation="POL"</code> (amendment of 21 Nov). On LOCAL, 11 of the 139 entries of PEW5efs have no country. A foreign fencer with no country goes into Fencing Time as a Polish fencer. Fencing Time Live and the results then show the wrong country.</p>
+    <p>ADR-079 (FR-171) also says: a foreign person who does not change „Polska” in the form becomes POL. The export cannot see this error. <code>python/tools/fill_registration_country.py</code> takes a country from the EVF ranking. It runs only by hand, with <code>--apply</code>.</p>
+    <div class="note accent">
+      <p class="lede"><span class="tick">A</span> The EVF read also fills the countries, then reports on Telegram. <span class="chip never">recommended</span></p>
+      <p>After each read, <code>evf-ranking-sync.yml</code> runs the FR-171 fill rule for each EVF event with our registration form. Telegram then gives what it set and each entry it could not set, with IDs and counts only. It also reports each POL entry whose name the EVF ranking gives with a different country. The reads of 6 Dec and 11 Dec then cover Łomianki. The files do not change.</p>
+    </div>
+    <div class="note">
+      <p class="lede"><span class="tick">B</span> You run <code>fill_registration_country.py --apply</code> on PROD before 7 Dec.</p>
+      <p>No new code. It is a step by hand, and it does not see entries made after it ran.</p>
+    </div>
+    <div class="note">
+      <p class="lede"><span class="tick">C</span> For an EVF event, write <code>Nation=""</code> for an entry with no country.</p>
+      <p>The organizer sees the gap. No Fencing Time import tested an empty <code>Nation</code> before.</p>
+    </div>
+
+    <h3>Q6 · The pick-list for foreign fencers</h3>
+    <p>The <code>ROSTER</code> file holds each fencer with a result in our database for that weapon. A foreign fencer who comes with no entry is on it only if our database has a result of that fencer. Step 6 says: do not type a name, tick it on the pick-list. ADR-080 (e) gives the reason: a typed name makes a duplicate person.</p>
+    <p>The EVF ranking has many more foreign fencers (<code>tbl_evf_ranking_fencer</code>, 2,680 on 22 Nov). But our ranking takes an international result only for our own fencers (ADR-106). Our own fencers are on the pick-list already. Thus a typed foreign name changes nothing in our ranking.</p>
+    <div class="note accent">
+      <p class="lede"><span class="tick">A</span> Keep the pick-list as it is. <span class="chip never">recommended</span></p>
+      <p>No change.</p>
+    </div>
+    <div class="note">
+      <p class="lede"><span class="tick">B</span> For an EVF event, add the EVF-ranked fencers of the weapon.</p>
+      <p>Name, gender, category and country, no birth year. Today no visitor can read <code>tbl_evf_ranking_fencer</code> (ADR-079, FR-173). B opens it to the token page and changes the security posture.</p>
+    </div>
+
+    <h3>Q7 · LOCAL cannot show the EVF seed (I147)</h3>
+    <p><code>extract_evf_given_names.py</code> takes <code>--env cert</code> or <code>--env prod</code> only. The PROD to LOCAL mirror does not copy the two EVF tables. Thus LOCAL holds 0 EVF places and 0 EVF-ranked fencers. On LOCAL each start of PEW5efs has no place, and the LOCAL files are not the PROD files.</p>
+    <div class="note accent">
+      <p class="lede"><span class="tick">A</span> The mirror copies the two EVF tables from PROD into LOCAL. <span class="chip never">recommended</span></p>
+      <p>A separate step of <code>scripts/mirror-prod-local.sh</code> copies them, as it copies the entries. They never go into the seed file in the repository, because the repository is public. LOCAL then seeds as PROD does. EVF gets no request.</p>
+    </div>
+    <div class="note">
+      <p class="lede"><span class="tick">B</span> The EVF read gets <code>--env local</code>.</p>
+      <p>Each LOCAL read sends 24 requests to EVF. The LOCAL places can then differ from the PROD places.</p>
+    </div>
+    <div class="note">
+      <p class="lede"><span class="tick">C</span> No change. We check the seed on CERT only.</p>
+      <p>CERT has no entries of PEW5efs (0 on 29 Nov). Thus CERT cannot show it either.</p>
+    </div>
+
+    <h3>Q8 · A PROD read for this work</h3>
+    <p>In this session the permission check refused one read of PROD. It was one <code>SELECT</code> through <code>scripts/cloud-sql.sh prod</code>, with counts only. Without it, this page uses the LOCAL counts (29 Nov) and the PROD counts in ADR-080 (21 Nov). The EVF places of PEW5efs today are on PROD only.</p>
+    <div class="note accent">
+      <p class="lede"><span class="tick">A</span> You allow read-only <code>SELECT</code> statements on PROD for this work. <span class="chip never">recommended</span></p>
+      <p>You can add a permission rule in your settings, or give your word for each read. I read counts only, never a name.</p>
+    </div>
+    <div class="note">
+      <p class="lede"><span class="tick">B</span> LOCAL only, after a fresh mirror.</p>
+      <p>A mirror resets LOCAL. Your word is necessary for that too.</p>
+    </div>
+
+    <h3>Q9 · The country on the pick-list (I151)</h3>
+    <p><code>fn_ftl_roster</code> returns no country. Thus each fencer on a pick-list has <code>Nation="POL"</code>. Our table holds 21 fencers with a result and a nationality that is not POL (LOCAL). If the organizer ticks one of them in, Fencing Time gets the wrong country. <code>tbl_fencer.txt_nationality</code> has the correct code (FR-172).</p>
+    <div class="note accent">
+      <p class="lede"><span class="tick">A</span> The pick-list takes <code>Nation</code> from <code>tbl_fencer.txt_nationality</code>. <span class="chip never">recommended</span></p>
+      <p>For each event. The pick-lists of SPWS events change only for those 21 fencers. A Polish fencer stays <code>POL</code>, byte for byte.</p>
+    </div>
+    <div class="note">
+      <p class="lede"><span class="tick">B</span> Only for an EVF event.</p>
+      <p>The pick-lists of SPWS events stay as they are, with the wrong country for those 21 fencers.</p>
+    </div>
+    <div class="note">
+      <p class="lede"><span class="tick">C</span> No change.</p>
+    </div>
+  </section>
+
+  <section>
+    <p class="kicker">09 · Issues met</p>
+    <h2>Seven issues, each with a proposed fix</h2>
+    <div class="note danger">
+      <p class="lede"><span class="tick">I146</span> Two FR-174 plan pages are not in the repository</p>
+      <p>ADR-080 and ADR-079 (amendments of 22 Nov) name <code>doc/plans/seeding-by-organiser-ranking-2026-11-22.html</code> and <code>doc/plans/evf-seeding-for-evf-events-brainstorm-2026-11-22.html</code>. Both are untracked files in the worktree <code>SPWSranklist-claude-session-20261117-1857-ff01cb</code> (branch <code>claude/release-record-admin-edit-fr170</code>). The session-start cleanup keeps that worktree for your decision. If it goes, the two pages go too.</p>
+      <p>Fix: copy both pages into this branch, with no change to their text. Commit them with the next documentation commit.</p>
+    </div>
+    <div class="note danger">
+      <p class="lede"><span class="tick">I147</span> LOCAL holds no EVF places</p>
+      <p>See Q7. Fix: the option you select in Q7.</p>
+    </div>
+    <div class="note warn">
+      <p class="lede"><span class="tick">I148</span> The graph lost one node of <code>ftlSeedExport.ts</code></p>
+      <p>The graph refresh at session start reported 42 nodes before and 41 after for this file, and the file is still on disk. I did not find which node went. Fix: compare the node list with the symbols of the file before any change to the file.</p>
+    </div>
+    <div class="note warn">
+      <p class="lede"><span class="tick">I149</span> The pick-list compares names with <code>upper()</code> only</p>
+      <p><code>fn_ftl_roster</code> leaves out the namesake of an entry with no fencer by <code>upper(surname)</code> and <code>upper(given name)</code>. Each other name rule of the registration folds diacritics and removes a title (<code>fn_fold_name</code>, <code>fn_name_without_title</code>). For PEW5efs today it changes nothing: 0 of the 76 entries with no fencer match one fencer by either rule (LOCAL). Fix: use the folded rule, with a test first.</p>
+    </div>
+    <div class="note warn">
+      <p class="lede"><span class="tick">I150</span> Two texts disagree about the marker</p>
+      <p>ADR-080 §1 says the marker is a cross-check only, and the ingest splits by the birth year. Step 4 of the instructions (<code>ftl_step4_b</code>) says a surname with no digit comes back with no category and needs a fix by hand. I did not check which text the ingest of today follows. Fix: read the ingest code with the graph, then correct the wrong text.</p>
+    </div>
+    <div class="note warn">
+      <p class="lede"><span class="tick">I151</span> Each pick-list fencer has <code>Nation="POL"</code></p>
+      <p>See Q9. Fix: the option you select in Q9.</p>
+    </div>
+    <div class="note warn">
+      <p class="lede"><span class="tick">I152</span> The ZIP text does not name the ranking</p>
+      <p>The page shows „Seeded by the EVF ranking as of …” for an EVF event. <code>INSTRUKCJA.txt</code> and <code>INSTRUCTIONS.txt</code> do not. The organizer opens the ZIP at the venue, often with no page. Fix: add the same line, with the read date, to both text files for an EVF event. The text files of SPWS events do not change.</p>
+    </div>
+  </section>
+
+  <section>
+    <p class="kicker">10 · Limits</p>
+    <h2>What I could not check</h2>
+    <ul>
+      <li>The EVF places of PEW5efs on PROD today (Q8).</li>
+      <li>The invitation of Łomianki: the format and a V0 competition (Q1, Q4).</li>
+      <li>How EVF gets the results of a circuit event (Q2).</li>
+      <li>What Fencing Time does with <code>Championnat="EVF"</code>, an English title or an empty <code>Nation</code>. Only a test import shows that.</li>
+    </ul>
+    <p>How I got the file names: a scratch script ran the real <code>buildEventSeedFiles</code> on the LOCAL rows of <code>fn_ftl_export_entries</code> and <code>fn_ftl_roster</code>. The rows came from one LOCAL transaction with a temporary token. The transaction ended with a rollback, so LOCAL has 0 tokens after it. The script printed no fencer name. No project file changed.</p>
+  </section>
+
+  <section>
+    <p class="kicker">11 · Next</p>
+    <h2>After your answers</h2>
+    <ol class="steps">
+      <li>You answer Q1 to Q9 in chat.</li>
+      <li>I write the plan as a new page, with the tests first and the documentation gate.</li>
+      <li>You sign the plan in chat.</li>
+      <li>Then I start the work with strict TDD: each test fails first.</li>
+    </ol>
+    <p>The deadline for entries is 7 Dec. The event starts on 12 Dec.</p>
+  </section>
+
+  <p class="foot">Brief and brainstorm · FTL seed files · PEW5efs-2026-2027 · 30 Nov 2026 · rev 2 · no code written · branch <code>claude/ftl-seed-files-evf-lomianki</code>.<br>
+  Sources: ADR-080, ADR-079, ADR-095, ADR-106, ADR-115, ADR-056. Migrations <code>20260912000004</code>, <code>20260912000005</code>, <code>20261122000006</code>. Plan <code>ftl-xml-export-2026-09-12.html</code> §8.<br>
+  Code: <code>ftlSeedExport.ts</code>, <code>exportArchive.ts</code>, <code>FtlExport.svelte</code>, the locale keys <code>ftl_*</code>, <code>python/scrapers/ftl.py</code>, <code>scripts/mirror-prod-local.sh</code>. LOCAL read of 30 Nov, counts only.</p>
+
+</div>

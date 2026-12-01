@@ -682,3 +682,41 @@ def test_rfctry_26_the_nation_travels_from_the_entry_to_the_tireur():
         ]
     )
     assert [t.get("nation") for t in tireurs] == ["GER", None]
+
+
+# ---------------------------------------------------------------------------
+# FR-177 — Championnat is the event's name for an EVF event (EVFFILE.11)
+# ---------------------------------------------------------------------------
+# Plan doc/plans/evf-seed-files-lomianki-plan-2026-11-30.html rev 2, W2.
+# The same literal is asserted in frontend/tests/ftlSeedExport.test.ts.
+EVF_ROOT = (
+    '<?xml version="1.0" encoding="UTF-8"?>\n'
+    "<!DOCTYPE BaseCompetitionIndividuelle>\n"
+    '<BaseCompetitionIndividuelle Championnat="EVF Circuit – II Puchar Polski Weteranów" '
+    'ID="ID1" Arme="E" Sexe="M" Domaine="N" Federation="POL" Categorie="V" TitreLong="T" '
+    'Date="" DateFichierXML="2026-11-30"><Tireurs><Tireur ID="1" Nom="MÜLLER (2)" '
+    'Prenom="Hans" Sexe="M" Club="" Nation="GER" Licence="" Statut="N" Classement="1" />'
+    "</Tireurs></BaseCompetitionIndividuelle>"
+)
+
+
+def test_evffile_11_root_with_the_event_name_matches_the_typescript_exporter():
+    """EVFFILE.11 (FR-177): a Championnat with Polish letters and a dash is
+    written byte for byte as the TypeScript twin writes it. With none, SPWS."""
+    tireurs = [
+        {
+            "id": 1,
+            "nom": "MÜLLER (2)",
+            "prenom": "Hans",
+            "sexe": "M",
+            "classement": 1,
+            "nation": "GER",
+        }
+    ]
+    name = "EVF Circuit – II Puchar Polski Weteranów"
+    xml = build_fie_xml("ID1", "E", "M", "T", tireurs, "2026-11-30", championnat=name)
+    assert xml == EVF_ROOT
+    plain = build_fie_xml("ID1", "E", "M", "T", tireurs, "2026-11-30")
+    assert plain == EVF_ROOT.replace(f'Championnat="{name}"', 'Championnat="SPWS"')
+    escaped = build_fie_xml("x", "E", "M", "T", [], championnat='A & "B" <C>')
+    assert 'Championnat="A &amp; &quot;B&quot; &lt;C&gt;" ID="x"' in escaped

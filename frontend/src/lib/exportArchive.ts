@@ -21,9 +21,54 @@ export interface ArchiveMeta {
   eventLocation: string
   /** When the entry list behind these files was read, as shown on the page. */
   takenAt: string
+  /**
+   * FR-177: the ranking that the rows name (`txt_ranking` of fn_ftl_export_entries).
+   * 'EVF' adds the block for an EVF event. Any other value, or none, adds nothing,
+   * so the text files of our events do not change by one byte.
+   */
+  seedRanking?: 'EVF' | 'SPWS' | null
+  /** FR-177: when that ranking was read (`ts_ranking_read`), or null before the first read. */
+  rankingRead?: string | null
 }
 
 const STEP_COUNT = 8
+
+/**
+ * The day of an EVF read as the page and the text files write it: the day in
+ * Warsaw, in words ("6 grudnia 2026", "6 December 2026"). '' when there is no read.
+ */
+export function formatReadDate(iso: string | null | undefined, locale: Locale): string {
+  if (!iso) return ''
+  return new Intl.DateTimeFormat(locale === 'en' ? 'en-GB' : 'pl-PL', {
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+    timeZone: 'Europe/Warsaw',
+  }).format(new Date(iso))
+}
+
+/**
+ * FR-177: the block for an EVF event, in one language. The download page shows
+ * it below the line of the EVF ranking, and each text file of the ZIP carries it
+ * after the intro, so both say the same words (plan
+ * doc/plans/evf-seed-files-lomianki-plan-2026-11-30.html, section 05). Before
+ * the first EVF read, the ranking paragraph is the page's own "not read yet" line.
+ */
+export function evfBlock(
+  locale: Locale,
+  rankingRead: string | null | undefined,
+): { heading: string; paragraphs: string[] } {
+  const T = (key: string, vars?: Record<string, string | number>) => tIn(locale, key, vars)
+  const date = formatReadDate(rankingRead, locale)
+  return {
+    heading: T('ftl_evf_h'),
+    paragraphs: [
+      T('ftl_evf_formats'),
+      date ? T('ftl_evf_ranking', { date }) : T('ftl_seed_source_evf_none'),
+      T('ftl_evf_v0'),
+    ],
+  }
+}
 
 /** Wrap a paragraph at 78 columns — plain text opened in Notepad has no reflow. */
 function wrap(text: string, indent = '   '): string {
@@ -60,6 +105,18 @@ function instructionText(locale: Locale, files: SeedFile[], meta: ArchiveMeta): 
   out.push('')
   out.push(wrap(T('ftl_intro'), ''))
   out.push('')
+
+  // FR-177: an EVF event only. Any other event's text stays byte for byte.
+  if (meta.seedRanking === 'EVF') {
+    const block = evfBlock(locale, meta.rankingRead)
+    out.push(rule('-'))
+    out.push(block.heading.toUpperCase())
+    out.push(rule('-'))
+    for (const paragraph of block.paragraphs) {
+      out.push(wrap(paragraph, ''))
+      out.push('')
+    }
+  }
 
   // The file list, grouped the way the page groups it.
   out.push(rule('-'))

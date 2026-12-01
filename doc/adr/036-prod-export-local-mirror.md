@@ -1,6 +1,6 @@
 # ADR-036: PROD Export & Local Mirror (Single Monolithic Dump)
 
-**Status:** Implemented (amended 2026-07-14, 2026-09-12 and 2026-10-03 — the seed carries PROD's fencer ids, ADR-108; 2026-10-04 — the mirror loads registrations by the refresh's copy, §3 of the 2026-10-03 amendment; 2026-10-25 — a CERT export is `seed_cert_<date>.sql` and never moves `seed_prod_latest.sql`; 2026-11-01 — a rejected token fails the mirror check (ADR-119 G21), and every Management API token reader takes `.env` before the environment; see the amendments)
+**Status:** Implemented (amended 2026-07-14, 2026-09-12 and 2026-10-03 — the seed carries PROD's fencer ids, ADR-108; 2026-10-04 — the mirror loads registrations by the refresh's copy, §3 of the 2026-10-03 amendment; 2026-10-25 — a CERT export is `seed_cert_<date>.sql` and never moves `seed_prod_latest.sql`; 2026-11-01 — a rejected token fails the mirror check (ADR-119 G21), and every Management API token reader takes `.env` before the environment; 2026-11-30 (signed off 2026-11-30) — the mirror copies PROD's two EVF ranking tables to LOCAL; see the amendments)
 **Date:** 2026-04-12  
 **Source:** ADR-027 (Full-Season Seed Export), ADR-026 (CERT→PROD Promotion)
 **Amended by:** this ADR's amendment of 2026-10-25 (D4 A: the mirror also loads CERT's stored PZSz start lists; D5 A: the seed load takes the roster's first names through the writer's rule).
@@ -323,3 +323,18 @@ Every reader now keeps one rule, written once per language: `python/supabase_tok
 4. `SUPABASE_TOKEN_ENV_FILE` names a file to read instead of `.env`. `python/tests/conftest.py` points it at a missing file for every test, so no test is handed the real token; only `test_prod_mirror.py`, marked `real_dotenv`, reads the checkout's `.env`.
 
 CI ships no `.env` and injects the secret as an environment variable, so CI reads what it read before. The rejected-token failure now says where the token comes from ("read from .env when .env holds one, else from the environment; replace it there"), which replaces the amendment above's "fix it where your environment sets it" and its last-but-one sentence. `promote.py` and `promote_season.py` print "SUPABASE_ACCESS_TOKEN is required" and exit 1 instead of raising `KeyError`, and `audit_results.query_db` reads the token when it queries, not at import. Three things hold the rule: preflight fails on a Python read of the variable outside the helper (ENVTOKEN.05) and on a shell script that uses the token without sourcing the helper (ENVTOKEN.06), and the SessionStart hook names both helpers in every session's context (ENVTOKEN.09). Signed by the user on 2026-11-01 (T1 A, T2 A; `doc/plans/supabase-token-read-from-env-first-2026-11-01.html`). Tests ENVTOKEN.01–08 (`python/tests/test_supabase_token.py`), ENVTOKEN.09 (`python/tests/test_session_start.py`), MIRROR.TOKEN.01.
+
+## Amendment (2026-11-30, FR-179 plan W5, Q7 A) — the mirror copies PROD's EVF ranking tables
+
+**Status:** Accepted (the user signed this text in chat on 2026-11-30, „Sign all four”). The user signed the decision in the plan `doc/plans/evf-seed-files-lomianki-plan-2026-11-30.html` (rev 2, signed in chat 2026-11-30: Q7 A).
+
+Since FR-171 and FR-174, `tbl_evf_ranking_fencer` and `tbl_evf_ranking_place` hold the EVF ranking. Only the EVF read writes them, into CERT and PROD ([ADR-079](079-event-self-registration-identity.md), amendments of 2026-11-22). No seed holds them, so no ranked fencer's name goes into the repository. Thus after `scripts/mirror-prod-local.sh`, LOCAL held no EVF places, and an EVF event on LOCAL got no seed place (I147).
+
+The mirror's new step 7 runs `python -m python.tools.mirror_evf_ranking`:
+
+1. It reads both tables from PROD in a read-only transaction, as one JSON value.
+2. It replaces both tables on LOCAL in one statement, with PROD's read dates. The statement inserts or updates by key, and then removes each row that PROD does not hold.
+3. It compares the counts and the newest read date of each table with PROD. If one differs, the step fails and names it.
+4. It refuses a writable PROD transport and a read-only LOCAL transport, as `mirror_start_lists` does.
+
+The rows go only into LOCAL's database, never into a file. The tool also runs alone, so LOCAL gets the EVF places with no reset. Its first run on LOCAL waits for the user's word. Tests EVFMIRROR.01–05 (`python/tests/test_mirror_evf_ranking.py`).

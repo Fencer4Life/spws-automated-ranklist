@@ -262,11 +262,13 @@ class TestTelegramNotify:
     def test_without_env_falls_back_to_stdout(self, capsys):
         from python.tools.scrape_tournament import telegram_notify
 
-        # Ensure env vars are absent for this test.
+        # Ensure env vars are absent for this test. Since I158 (TGLOG.03) the
+        # fallback names the missing secret and never shows the message.
         with patch.dict(os.environ, {"TELEGRAM_BOT_TOKEN": "", "TELEGRAM_CHAT_ID": ""}):
             telegram_notify("hello-from-test")
         out = capsys.readouterr()
-        assert "[Telegram] hello-from-test" in out.err
+        assert "[Telegram] not sent: TELEGRAM_BOT_TOKEN or TELEGRAM_CHAT_ID is empty" in out.err
+        assert "hello-from-test" not in out.out + out.err
 
     def test_with_env_posts_to_api(self):
         from python.tools.scrape_tournament import telegram_notify

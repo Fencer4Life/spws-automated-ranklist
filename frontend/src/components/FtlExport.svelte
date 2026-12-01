@@ -120,6 +120,14 @@
       <p class="ftl-seed-source" data-field="ftl-seed-source">
         {seedReadDate ? t('ftl_seed_source_evf', { date: seedReadDate }) : t('ftl_seed_source_evf_none')}
       </p>
+      <!-- FR-177: what an EVF event needs, the same words as in the ZIP's two
+           text files (lib/exportArchive.ts, evfBlock). -->
+      <section class="ftl-evf" data-field="ftl-evf-block">
+        <h3>{evf.heading}</h3>
+        {#each evf.paragraphs as paragraph, i (i)}
+          <p>{paragraph}</p>
+        {/each}
+      </section>
     {/if}
 
     {#each groups as group (group.weapon)}
@@ -215,7 +223,7 @@
   import { assetUrl } from '../lib/assetBase'
   import { downloadBytes, downloadText } from '../lib/download'
   import { buildZip } from '../lib/zip'
-  import { buildArchiveEntries } from '../lib/exportArchive'
+  import { buildArchiveEntries, evfBlock, formatReadDate } from '../lib/exportArchive'
   import {
     buildEventSeedFiles,
     WEAPON_ORDER,
@@ -257,6 +265,14 @@
   const selected = $derived(events.find((e) => e.id_event === selectedId) ?? null)
   const eventCode = $derived(selected?.txt_code ?? '')
 
+  // FR-177: the root's Championnat of an EVF event's files is the event's name.
+  // The rows say whether EVF organises the event (FR-174, txt_ranking). An event
+  // of ours, or an EVF event with no name, gets '' and the builder writes SPWS.
+  function championnatFor(rows: ExportEntryRow[]): string {
+    const name = selected?.txt_name ?? ''
+    return rows[0]?.txt_ranking === 'EVF' && name.trim() !== '' ? name : ''
+  }
+
   // Derived for RENDERING only. The download paths rebuild from a fresh read —
   // see downloadAll. DateFichierXML stays empty, matching the Python exporter
   // and the validated reference files: stamping the generation moment would make
@@ -264,7 +280,9 @@
   // question on the morning of the event is "is this the same file I already
   // imported?".
   const files = $derived<SeedFile[]>(
-    entries.length > 0 && eventCode ? buildEventSeedFiles(entries, eventCode, '', rosters) : [],
+    entries.length > 0 && eventCode
+      ? buildEventSeedFiles(entries, eventCode, '', rosters, championnatFor(entries))
+      : [],
   )
 
   // One collapsed section per weapon. Twenty-eight flat rows put the instruction
@@ -284,16 +302,9 @@
 
   // FR-174: every row of one event names the same ranking and read time.
   const seedRanking = $derived(entries[0]?.txt_ranking ?? null)
-  const seedReadDate = $derived.by(() => {
-    const read = entries[0]?.ts_ranking_read
-    if (!read) return ''
-    return new Intl.DateTimeFormat(getLocale() === 'en' ? 'en-GB' : 'pl-PL', {
-      day: 'numeric',
-      month: 'long',
-      year: 'numeric',
-      timeZone: 'Europe/Warsaw',
-    }).format(new Date(read))
-  })
+  const seedReadDate = $derived(formatReadDate(entries[0]?.ts_ranking_read, getLocale()))
+  // FR-177: the block below that line, for an EVF event only.
+  const evf = $derived(evfBlock(getLocale(), entries[0]?.ts_ranking_read))
 
   function formatDate(iso: string | null): string {
     if (!iso) return ''
@@ -315,12 +326,22 @@
    * Re-read the entry list, then build. This is the difference between a file
    * that is current and a file that merely looks current: a page opened at 08:00
    * and used at 10:00 would otherwise hand over the 08:00 list with nothing on
-   * screen to say so. One call, ~30 ms for a full event.
+   * screen to say so. One call, ~30 ms for a full event. The rows come back too:
+   * the ZIP's text files name the ranking and the read date of the same read.
    */
-  async function freshFiles(): Promise<SeedFile[]> {
-    if (!onrefresh) return files
+  async function freshRead(): Promise<{ files: SeedFile[]; rows: ExportEntryRow[] }> {
+    if (!onrefresh) return { files, rows: entries }
     const latest = await onrefresh()
-    return buildEventSeedFiles(latest.entries, eventCode, '', latest.rosters)
+    return {
+      files: buildEventSeedFiles(
+        latest.entries,
+        eventCode,
+        '',
+        latest.rosters,
+        championnatFor(latest.entries),
+      ),
+      rows: latest.entries,
+    }
   }
 
   async function withBusy(work: () => Promise<void>): Promise<void> {
@@ -334,7 +355,7 @@
 
   function downloadOne(filename: string): void {
     void withBusy(async () => {
-      const current = await freshFiles()
+      const { files: current } = await freshRead()
       const file = current.find((f) => f.filename === filename)
       if (file) downloadText(file.filename, file.xml)
     })
@@ -342,7 +363,7 @@
 
   function downloadAll(): void {
     void withBusy(async () => {
-      const current = await freshFiles()
+      const { files: current, rows } = await freshRead()
       if (current.length === 0) return
       const zip = buildZip(
         buildArchiveEntries(current, {
@@ -350,6 +371,8 @@
           eventName: selected?.txt_name ?? '',
           eventLocation: selected?.txt_location ?? '',
           takenAt,
+          seedRanking: rows[0]?.txt_ranking ?? null,
+          rankingRead: rows[0]?.ts_ranking_read ?? null,
         }),
       )
       downloadBytes(`${eventCode}_FTL.zip`, zip, 'application/zip')
@@ -599,6 +622,37 @@
     font-size: 0.9rem;
     /* A whole number of pixels, so everything below moves by whole pixels. */
     line-height: 20px;
+  }
+
+  /* FR-177: the block for an EVF event, under the line of the EVF ranking. */
+  .ftl-evf {
+    margin: 0 0 16px;
+    padding: 12px 16px;
+    background: #0d1b2a;
+    border: 1px solid #1a4a8a;
+    border-left: 4px solid #7fd8ff;
+    border-radius: 8px;
+  }
+
+  /* Whole-pixel line heights, so the block's height is a whole number of pixels
+     and everything below it moves by whole pixels (as .ftl-seed-source). */
+  .ftl-evf h3 {
+    margin: 0 0 6px;
+    font-size: 0.96rem;
+    line-height: 22px;
+    color: #fff;
+    font-weight: 600;
+  }
+
+  .ftl-evf p {
+    margin: 0 0 8px;
+    line-height: 22px;
+    font-size: 0.9rem;
+    color: #c3cede;
+  }
+
+  .ftl-evf p:last-child {
+    margin-bottom: 0;
   }
 
   /* Accordion */

@@ -59,7 +59,7 @@ source scripts/supabase-token.sh
 export_supabase_access_token
 read_env() { grep -E "^$1=" .env | cut -d= -f2- | tr -d '"'\''' ; }
 
-echo "=== 1/6 Exporting PROD (read-only) ==="
+echo "=== 1/7 Exporting PROD (read-only) ==="
 PROD_REF="$(read_env SUPABASE_PROD_REF)" \
 .venv/bin/python -c "
 import os, sys
@@ -67,17 +67,17 @@ sys.argv = ['export_seed', '--ref', os.environ['PROD_REF']]
 from python.pipeline.export_seed import main
 main()"
 
-echo "=== 2/6 Pointing the seed at ${FRESH} for this reset only ==="
+echo "=== 2/7 Pointing the seed at ${FRESH} for this reset only ==="
 rm -f "$SEED_LINK"
 ln -s "$FRESH" "$SEED_LINK"
 
-echo "=== 3/6 Resetting LOCAL ==="
+echo "=== 3/7 Resetting LOCAL ==="
 ./scripts/reset-dev.sh > /dev/null
 
-echo "=== 4/6 Checking LOCAL's roster against PROD's, id for id ==="
+echo "=== 4/7 Checking LOCAL's roster against PROD's, id for id ==="
 .venv/bin/python -m python.pipeline.promotion.refresh --target local --mode verify
 
-echo "=== 5/6 Loading registrations ==="
+echo "=== 5/7 Loading registrations ==="
 # tbl_registration is deliberately absent from the seed: ADR-079 makes it
 # EPHEMERAL — purged once results are ingested and reconciled — so baking real
 # declarations into the shared dump would push 57 people's entries into every
@@ -92,13 +92,23 @@ echo "=== 5/6 Loading registrations ==="
 # LOCAL rehearsal stopped at input.registrations (3 Oct 2026).
 .venv/bin/python -m python.pipeline.promotion.refresh --target local --mode registrations
 
-echo "=== 6/6 Loading CERT's PZSz start lists ==="
+echo "=== 6/7 Loading CERT's PZSz start lists ==="
 # The start lists are CERT's stored inputs (ADR-112), in no seed, so without
 # them a LOCAL PZSz ingest cannot run. Read from CERT read-only, in CERT's id
 # order, and replayed through LOCAL's fn_pzsz_start_list_store, so the newest
 # version of each list is CERT's newest; the step fails otherwise (D4 A). A
 # copy by hand out of order once fed an ingest an older list (25 Oct 2026).
 .venv/bin/python -m python.tools.mirror_start_lists
+
+echo "=== 7/7 Loading PROD's EVF ranking ==="
+# The ranked fencers and their places (tbl_evf_ranking_fencer,
+# tbl_evf_ranking_place) are written by the EVF read to CERT and PROD only, and
+# are in no seed: they name 2,680 people and the seed is public. Without them
+# every start of an EVF event has no place on LOCAL (I147, 30 Nov 2026). Read
+# from PROD read-only and written to LOCAL in one statement, read dates
+# included; the step fails unless the counts and the newest read date then
+# equal PROD's. EVF gets no request (FR-174, ADR-036 amendment of 2026-11-30).
+.venv/bin/python -m python.tools.mirror_evf_ranking
 
 echo ""
 echo "=== LOCAL now mirrors PROD ==="
