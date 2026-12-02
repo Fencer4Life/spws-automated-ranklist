@@ -151,7 +151,9 @@ if [ -f "$RTM" ]; then
   # 179 since 2026-12-01: +FR-181 (a POOLS-MIXED file only at a PPW or MPW
   #   event; plan ft-age-category-in-seed-files, rev 8, step C). FR-180 (the age
   #   category in the seed files, step B of the same plan) lands later.
-  EXPECTED=179
+  # 180 since 2026-12-02: +FR-180 (part B1 of the same plan: the age
+  #   category of each DE file; rev 18, Q11 A).
+  EXPECTED=180
   if [ "$RTM_FR_COUNT" -eq "$EXPECTED" ]; then
     echo "  PASS: $RTM_FR_COUNT FR rows in RTM (matches expected $EXPECTED)"
   else

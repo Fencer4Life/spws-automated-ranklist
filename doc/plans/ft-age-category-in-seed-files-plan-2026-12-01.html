@@ -121,14 +121,14 @@
 
 <div class="wrap">
 
-  <p class="eyebrow">Registration · FTL seed files · Fencing Time age category · Plan · rev 14</p>
+  <p class="eyebrow">Registration · FTL seed files · Fencing Time age category · Plan · rev 21</p>
   <h1>Each imported event says Vet-50: the cause and the plan</h1>
   <p class="dek">Your screenshot of 1 Dec shows that Fencing Time gives each of our files the age category Vet-50. This page gives the cause, what the documents say, what they do not say, and a plan in two steps. Rev 4 takes your answers Q1 to Q6 and adds the probe kit. Rev 5 to rev 8 add the probe result, your answer Q7 and step C. <b>I changed no code of the export. The fix waits for the rest of the probe.</b></p>
   <div class="meta">
-    <span class="pill"><span class="dot"></span>Plan rev 14 · 2 Dec 2026 · step C preflight 0</span>
+    <span class="pill"><span class="dot"></span>Plan rev 21 · 2 Dec 2026 · B1 preflight passes</span>
     <span class="pill">Guide 4.7 and FIE rules, August 2026</span>
     <span class="pill">Evidence: 38 result files</span>
-    <span class="pill danger"><span class="dot"></span>issues I168–I188</span>
+    <span class="pill danger"><span class="dot"></span>issues I168–I194</span>
   </div>
 
   <hr class="rule">
@@ -341,7 +341,7 @@
         <tr><td>DE, V2</td><td>Vet-50</td><td>The gender of the file</td></tr>
         <tr><td>DE, V3</td><td>Vet-60</td><td>The gender of the file</td></tr>
         <tr><td>DE, V4</td><td>Vet-70</td><td>The gender of the file</td></tr>
-        <tr><td>DE, V0</td><td>Senior (your answer Q7 A)</td><td>The gender of the file</td></tr>
+        <tr><td>DE, V0</td><td>Senior (the code <code>V0</code>, your words of 2 Dec)</td><td>The gender of the file</td></tr>
         <tr><td>POOLS-MIXED (PPW and MPW events only, step C)</td><td>The combined veteran category (Q3 A)</td><td>Empty (Q3: out of scope)</td></tr>
         <tr><td>Pick-list</td><td>The same as POOLS-MIXED (Q4 A)</td><td>Empty (Q4 A)</td></tr>
       </tbody>
@@ -436,7 +436,7 @@
         <tr><td>DE, V2</td><td><code>V50</code></td><td>Vet-50</td><td>FIE Veteran A</td><td>Seen in the window</td></tr>
         <tr><td>DE, V3</td><td><code>V60</code></td><td>Vet-60</td><td>FIE Veteran B</td><td>Seen in the window</td></tr>
         <tr><td>DE, V4</td><td><code>V70</code></td><td>Vet-70</td><td>FIE Veteran C</td><td>Seen in the window</td></tr>
-        <tr><td>DE, V0</td><td><code>S</code></td><td>Senior</td><td>FIE Senior</td><td>Seen. Your answer Q7 A.</td></tr>
+        <tr><td>DE, V0</td><td><code>V0</code></td><td>Senior</td><td>FIE Senior</td><td>Seen (file 11). Your words of 2 Dec replace Q7 A.</td></tr>
         <tr><td>POOLS-MIXED file, pick-list</td><td><code>VABC</code></td><td>Vet-ABC</td><td>FIE Senior</td><td>Seen. First candidate. The chart can change it.</td></tr>
       </tbody>
     </table></div>
@@ -476,7 +476,7 @@
     <div class="tablewrap"><table>
       <thead><tr><th>ID</th><th>Where</th><th>What it proves</th></tr></thead>
       <tbody>
-        <tr><td>FTAGE.01</td><td>Vitest, <code>ftlSeedExport.test.ts</code></td><td>The root of each DE file has the code of its SPWS age category. The codes are <code>S</code> for V0, <code>V40</code> for V1, <code>V50</code> for V2, <code>V60</code> for V3 and <code>V70</code> for V4.</td></tr>
+        <tr><td>FTAGE.01</td><td>Vitest, <code>ftlSeedExport.test.ts</code></td><td>The root of each DE file has the code of its SPWS age category. The codes are <code>V0</code> for V0, <code>V40</code> for V1, <code>V50</code> for V2, <code>V60</code> for V3 and <code>V70</code> for V4.</td></tr>
         <tr><td>FTAGE.02</td><td>Vitest, <code>ftlSeedExport.test.ts</code></td><td>The root of the POOLS-MIXED file has an empty <code>Sexe</code> and the combined veteran category (first candidate <code>VABC</code>).</td></tr>
         <tr><td>FTAGE.03</td><td>Vitest, <code>ftlSeedExport.test.ts</code></td><td>The root of the pick-list has the same values as the POOLS-MIXED file.</td></tr>
         <tr><td>FTAGE.04</td><td>Vitest, <code>ftlSeedExport.test.ts</code></td><td>With result 2: each file has its custom name (English for an EVF event, Polish for each other event), and no two files of one event have the same name.</td></tr>
@@ -485,17 +485,58 @@
         <tr><td>FTAGE.07</td><td>Vitest, <code>exportArchive.test.ts</code>, <code>FtlExport.test.ts</code></td><td>Step 2 of the instructions says what the import window shows for each kind of file, in Polish and in English.</td></tr>
       </tbody>
     </table></div>
-    <p>The golden tests EVFFILE.03 and EVFFILE.09 compare the files with <code>main</code>, byte for byte. This change alters the root of each file on purpose. I change those two tests in the same step, and the plan says so here.</p>
+    <p>The golden tests EVFFILE.08 and EVFFILE.09 compare the files with <code>main</code>, byte for byte. This change alters the root of each DE file on purpose. I change those two tests in the same step, and the plan says so here. EVFFILE.03 compares the two instruction texts, so it changes only if the texts change (I193).</p>
     <h3>Documents</h3>
     <ul>
-      <li>A new requirement, FR-180: each seed file gives Fencing Time the age category, the gender and the name of its Fencing Time event. The FR count becomes 179.</li>
+      <li>A new requirement, FR-180: each seed file gives Fencing Time the age category, the gender and the name of its Fencing Time event. The FR count becomes 180, because FR-181 of step C came first (I192).</li>
       <li>An amendment of ADR-080, with the table of codes and the evidence of the probe. You sign the text.</li>
       <li>The RTM, the handbook pages <code>events-and-registration.html</code> and <code>operator-runbooks.html</code>, and the two instruction texts.</li>
       <li>A picture sheet, only if the download page changes.</li>
       <li>The release record of release 1 (main <code>a6b98787</code>) goes into the same document change, as you said.</li>
     </ul>
     <h3>Time</h3>
-    <p>The entries of Łomianki close on 7 Dec. The event is on 12 and 13 Dec. The kit is ready. The fix, with its tests and documents, takes approximately one day after your screenshots. Thus a release before 7 Dec is possible if the probe runs on 1 or 2 Dec.</p>
+    <p>The entries of Łomianki close on 7 Dec. The event is on 12 and 13 Dec. The probe ran on 1 Dec, but ten rows of the window and four rows of the list are still missing. Thus I divide step B by what the probe already shows.</p>
+    <h3>Where step B stands on 2 Dec 2026</h3>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Part</th><th>Files</th><th>What decides it</th><th>State</th></tr></thead>
+      <tbody>
+        <tr><td>B1 · The age category of the DE files</td><td>Each DE file of each event</td><td>The window rows of the files 02 to 05 and 11, and your words of 2 Dec</td><td><b>Ready.</b> All five codes show in the window: <code>V0</code>, <code>V40</code>, <code>V50</code>, <code>V60</code>, <code>V70</code>.</td></tr>
+        <tr><td>B2 · The POOLS-MIXED file</td><td>One file for each weapon of a PPW or MPW event (step C)</td><td>The window row of file 29 (empty <code>Sexe</code>), and Q8</td><td>Waits for the rest of the window and for a second small kit.</td></tr>
+        <tr><td>B2 · The pick-list</td><td>One file for each weapon of each event</td><td>A test of the route of step 6: Event Competitors → Import from XML (page 145)</td><td>Waits for the second kit. The probe did not test this route (I190, I191).</td></tr>
+        <tr><td>B2 · The custom name (Q5 C)</td><td>Each file</td><td>The list „Zawody”, rows 26 to 29</td><td>Waits for the rest of the list.</td></tr>
+        <tr><td>B2 · The text of step 2 (FTAGE.07)</td><td>The download page and the ZIP</td><td>The table of all codes</td><td>Waits for B2. The text changes the page, so it needs a picture sheet.</td></tr>
+        <tr><td>Nothing · The files 30 to 37 (P4, P5)</td><td>None</td><td>None</td><td>They decide nothing now. Our builders write no birth date (ADR-080 §1), and <code>Categorie</code> already gives the age category.</td></tr>
+      </tbody>
+    </table></div>
+    <div class="note accent">
+      <p class="lede">Q11 · How step B continues. You chose A on 2 Dec 2026, with the code <code>V0</code> for the V0 file.</p>
+      <p><b>A (recommended): step B in two parts.</b></p>
+      <ul>
+        <li>B1 now: only the DE files. Each builder writes the code of the age category of the file. This is for each event, not only for an EVF event.</li>
+        <li>The tests FTAGE.01, FTAGE.05 and FTAGE.06 come first, and they must fail first. EVFFILE.03 and EVFFILE.09 change on purpose.</li>
+        <li>The POOLS-MIXED file and the pick-list keep <code>Categorie="V"</code> and <code>Sexe="M"</code> until B2. These are their values today.</li>
+        <li>The download page and the texts of the ZIP do not change. Thus B1 needs no picture sheet.</li>
+        <li>B1 gets FR-180 and an amendment of ADR-080. You sign the text of the amendment before the release.</li>
+        <li>B1 takes approximately one day with its documents. Thus B1 can be on PROD before the entries of Łomianki close on 7 Dec.</li>
+        <li>B2 later: the POOLS-MIXED file, the pick-list, the custom name and the text of step 2. B2 waits for the rest of the probe and for a second small kit (Q8, I190, I191).</li>
+        <li>The release record of release 1, of step C and of I188 stays at the end of B2, as you said.</li>
+      </ul>
+      <p><b>B:</b> one change after all screenshots, as this section says above. If the screenshots come late, the files of Łomianki keep Vet-50 when the entries close.</p>
+    </div>
+    <div class="note">
+      <p class="lede">B1 · Done in the code and the documents on 2 Dec 2026, not committed</p>
+      <p>The branch is <code>claude/age-category-codes-in-de-seed-files</code>. It starts from <code>main</code> <code>e88a585d</code>.</p>
+      <ul>
+        <li><b>Red first.</b> Before the code, Vitest gave 4 failures: FTAGE.01, FTAGE.06, EVFFILE.08 and EVFFILE.09, with <q>Expected "V0", Received "V"</q>. Pytest gave 3 failures. FTAGE.05 showed the defect of today: a V0 file shows Vet-50, and the ingest reads it back as V2.</li>
+        <li><b>The code.</b> Each builder has one table, <code>FT_AGE_CATEGORY_CODE</code>. <code>buildFieXml</code> and <code>build_fie_xml</code> take the code as an input, and with no code they write <code>V</code>. Only the DE files get a code.</li>
+        <li><b>Green.</b> Vitest gives 1,673 of 1,673, and svelte-check gives 0 errors. Pytest gives 3,375 passed. Ruff and BasedPyright give 0 findings.</li>
+        <li><b>The guards.</b> Two tests make sure that the POOLS-MIXED file and the pick-list keep <code>V</code> and <code>M</code> until B2. They passed before the code and after it.</li>
+        <li><b>The documents.</b> FR-180 is in the RTM with the status Partial, and the count is 180. The RTM has a new section FTAGE.*. ADR-080 has a new amendment with the status Proposed, and Appendix C names it. Three handbook pages state the fact.</li>
+        <li><b>The page.</b> The download page and the texts of the ZIP do not change. Thus B1 needs no picture sheet.</li>
+      </ul>
+      <p><b>You signed the text of the ADR-080 amendment in chat on 2 Dec 2026</b> (<q>Signed, run preflight</q>). The amendment and Appendix C now say Accepted.</p>
+      <p><b>Preflight on 2 Dec 2026:</b> 23 of 24 gates pass. The gate <q>branch, merge and release named</q> fails, because the branch has no description yet. You set it with the command in the chat. The second preflight on 2 Dec 2026 passes all 24 gates (exit 0). The commit and the push wait for your word.</p>
+    </div>
   </section>
 
   <section>
@@ -599,10 +640,11 @@
         <tr><td>Q4 The pick-list</td><td>A</td><td>The same root values as the POOLS-MIXED file.</td></tr>
         <tr><td>Q5 The custom name</td><td>C</td><td>This counts only with result 2. An EVF event gets the English form, for example <code>Vet-50 Men's Epee</code>. Each other event gets the Polish form, for example <code>SZPADA MĘŻCZYZN V2</code>.</td></tr>
         <tr><td>Q6 The check in the ingest</td><td>B</td><td>A separate plan after the event of 12 Dec. This change does not touch the ingest.</td></tr>
-        <tr><td>Q7 The value of the V0 file</td><td>A, 1 Dec 2026</td><td>The V0 file gets <code>S</code>. Fencing Time shows Senior. Our ingest reads Senior as V0 exactly (<code>scrape_ftl_event_urls.py</code>, line 400). You did not choose option B: <code>VABC</code>, your answer Q2 C.</td></tr>
+        <tr><td>Q7 The value of the V0 file</td><td>A, 1 Dec 2026</td><td>The V0 file gets <code>S</code>. Fencing Time shows Senior. Our ingest reads Senior as V0 exactly (<code>scrape_ftl_event_urls.py</code>, line 400). You did not choose option B: <code>VABC</code>, your answer Q2 C. Rev 18: your words of 2 Dec 2026 replace this answer. The V0 file gets <code>V0</code>. Fencing Time shows Senior for it (file 11), and the ingest reads Senior as V0.</td></tr>
         <tr><td>Q8 One list for the V0 file, the V1 file and the mixed files</td><td>Your words of 1 Dec: an EVF event has no POOLS-MIXED file</td><td>For Łomianki, the question is gone. The V0 file and the V1 file of one weapon and gender hold different fencers. For a PPW or MPW event, it stays open. Step 2 tells the organizer to import the POOLS-MIXED file and then the DE files, before the event. My recommendation A thus had a wrong premise (I185). New recommendation B: a second kit with two files and the same fencers. It does not stop the release for Łomianki.</td></tr>
         <tr><td>Q9 Which codes get the POOLS-MIXED file</td><td>Your words of 1 Dec: only PPW and MPW</td><td>Step C. The SPWS codes GP and VFC of 2023-2024 get no POOLS-MIXED file.</td></tr>
-        <tr><td>Q10 How step C reaches PROD</td><td>A, 1 Dec 2026</td><td>Release step C now, on its own. The branch <code>claude/pools-mixed-only-for-ppw-and-mpw</code> starts from <code>origin/main</code> (<code>a5cac233</code>) and carries the work. I removed its link to <code>main</code>, so a plain push cannot reach <code>main</code>. Step C is complete and signed off. Step B waits for the rest of the probe, and the entries of Łomianki close on 7 Dec. A small release has a small risk. The branch gets the name <code>claude/pools-mixed-only-for-ppw-and-mpw</code> and a new description, and you run the command for the description. A push to <code>main</code> changes the download page on PROD with no gate. The release record of release 1 stays at the end of the change of the age category, as you said. Option B: release step C together with step B.</td></tr>
+        <tr><td>Q10 How step C reaches PROD</td><td>A, 1 Dec 2026</td><td>Release step C now, on its own. The branch <code>claude/pools-mixed-only-for-ppw-and-mpw</code> starts from <code>origin/main</code> (<code>a5cac233</code>) and carries the work. I removed its link to <code>main</code>, so a plain push cannot reach <code>main</code>. Step C is complete and signed off. Step B waits for the rest of the probe, and the entries of Łomianki close on 7 Dec. A small release has a small risk. The branch gets the name <code>claude/pools-mixed-only-for-ppw-and-mpw</code> and a new description, and you run the command for the description. A push to <code>main</code> changes the download page on PROD with no gate. The release record of release 1 stays at the end of the change of the age category, as you said. Option B: release step C together with step B. On 2 Dec 2026 you said „Yes, commit”. The commit is <code>120cec52</code> on the branch. On 2 Dec 2026 you said „Yes, push step C”. Step C is released: the merge <code>3a16e376</code> is on <code>main</code>. CI run 46766742899 and Release run 46767069478 are green. CERT and PROD run <code>3a16e376</code> with the fingerprint <code>c7a8b77e</code>, no new migration, and the security posture passes. The bundle on Pages has the new texts and keys. The release record in the RTM and in ADR-080 comes at the end of this change.</td></tr>
+        <tr><td>Q11 How step B continues</td><td>A, 2 Dec 2026</td><td>Your words: <q>implement Categorie values V40 V50 V60 V70 for V0 send V0 it will produce Senior age category but start with TESTS TDD remember</q>. B1 starts now for the DE files, with the tests first. B2 comes after the rest of the probe.</td></tr>
       </tbody>
     </table></div>
     <div class="note accent">
@@ -611,7 +653,7 @@
       <ul>
         <li>For the POOLS-MIXED file and the pick-list: <code>VABC</code> (rev 5). In rev 4, the first guess was <code>GV</code>, because the organizer of Gdańsk used it for the pool round in 5 of 6 files (section 05). Part 1 of the probe changes the guess (section 08A).</li>
         <li>I confirm it with the chart and with the rest of the list. The category must have the widest range of birth years. Our ingest must also read its name as all five SPWS age categories. If another category fits better, I use that one.</li>
-        <li>For the V0 files: <code>S</code>, your answer Q7 A. Files 17 and 18 give Senior, and the ingest reads Senior as V0. In PPW5, the organizer left <code>Categorie</code> empty for the events „kat. 0”.</li>
+        <li>For the V0 files: <code>V0</code>, your words of 2 Dec. They replace <code>S</code> of Q7 A. Files 17 and 18 give Senior, and the ingest reads Senior as V0. In PPW5, the organizer left <code>Categorie</code> empty for the events „kat. 0”.</li>
       </ul>
       <p>I do not choose from a table of codes. I choose from what Fencing Time shows for each file.</p>
     </div>
@@ -644,6 +686,12 @@
         <tr><td>I186</td><td>My first version of the page code put two keys into one call of <code>t()</code>. The gate TR.02 (<code>translation-completeness.test.ts</code>) then did not see the family <code>ftl_step*_b</code> and failed.</td><td>Fixed in the code: each key has its own call of <code>t()</code>. The gate stays as it is.</td></tr>
         <tr><td>I187</td><td>The summary line of a weapon has a wrong plural, in both languages: „1 tabel DE”, „2 tabel DE” and „1 DE tables”. The fault is in the text of release 1, and the new text of step C copies it.</td><td>Fixed, your choice S2 A. <code>pluralKey</code> moved to <code>lib/locale.svelte.ts</code>. Six plural keys replace two. Tests FTLSUM.01 to FTLSUM.03 failed first, then passed. TR.02 checks the new keys. I captured the sheet again.</td></tr>
         <tr><td>I188</td><td>The „Coverage Summary” of the RTM is a count of 2026-10-25: 159 FR. The RTM now has 179 FR rows.</td><td>I count it again with the release record at the end of this change, as you said for the RTM.</td></tr>
+        <tr><td>I189</td><td>The folder <code>doc/plans/ft-age-probe-kit/ft-age-probe-kit/</code> holds 37 XML files. They are the same, byte for byte, as the files in <code>files/</code>. The folder came on 1 Dec at 08:30, when the ZIP was unpacked in its own folder.</td><td>I did not put the folder in the commit, and I did not remove it. You remove it, or you tell me to remove it.</td></tr>
+        <tr><td>I190</td><td>The probe imported each file with Import Events (page 22). Step 6 tells the organizer to use the pick-list with Event Competitors → Import from XML (page 145). Thus probe file 29 does not show what an empty <code>Sexe</code> does on the route of the pick-list.</td><td>B1 does not change the pick-list. In B2, one file of the second kit tests the route of step 6 before the pick-list changes.</td></tr>
+        <tr><td>I191</td><td>Each row of the pick-list has a <code>Classement</code>: its place in the alphabetical list (<code>mixall_tireurs</code>, called by <code>_roster_seed_file</code>). The guide says that an XML import writes the ranks to the point list (page 144). I did not check if a fencer that the organizer ticks from the pick-list gets that number as a rank.</td><td>The second kit shows it in B2. Then I come back to you with the result. This is a possible defect of today, not of B1.</td></tr>
+        <tr><td>I192</td><td>Section 09 said that FR-180 makes the FR count 179, but FR-181 of step C took 179. Section 12 had two limits that the probe closed.</td><td>Rev 17 corrects the texts. FR-180 makes the count 180.</td></tr>
+        <tr><td>I193</td><td>Section 09 said that EVFFILE.03 and EVFFILE.09 change in step B. EVFFILE.03 compares the two instruction texts, not the XML files. The test that compares the XML files with EVFFILE.09 is EVFFILE.08.</td><td>Rev 19 corrects the text. In B1, EVFFILE.08 and EVFFILE.09 change on purpose. EVFFILE.03 does not change.</td></tr>
+        <tr><td>I194</td><td>The first <code>Status</code> line of ADR-080 lists each amendment. It stopped at FR-177 of 30 Nov 2026. The FR-181 amendment of 1 Dec 2026 was not in it.</td><td>Rev 20 adds FR-181 and FR-180 part B1 to that line, with the dates of the signatures.</td></tr>
       </tbody>
     </table></div>
   </section>
@@ -655,9 +703,10 @@
       <li>I did not run Fencing Time. Each statement about the import comes from the guide, the version history, your screenshots or the exported files.</li>
       <li>I saw 17 rows of the list „Zawody” and 27 rows of the import window. I did not see the other ten rows of the window and the rest of the list.</li>
       <li>I did not see the age eligibility chart. The chart shows the age range of each category.</li>
-      <li>I read the file code V40 as the age category Vet-40. No source says this in words.</li>
+      <li>The import window shows <code>V40</code> as Vet-40 (file 02). No document of Fencing Time says this in words.</li>
       <li>The page reader cut the FIE document. I have the root attributes and the value lists. I do not have its last part.</li>
-      <li>I did not run the ingest with the names of your screenshot.</li>
+      <li>I ran only the name parser of the ingest, <code>parse_tournament_name</code>, on the names of your screenshot. I did not run the full ingest.</li>
+      <li>I did not test the route of step 6, Import from XML (page 145), with a file (I190).</li>
       <li>The check of the kit proves three things: the files are correct XML, file 01 equals our builder, and each file differs in one value. It does not prove that Fencing Time accepts the files.</li>
       <li>I did not see an FIE XML file of a veteran championship. The statement on its <code>Categorie</code> comes from the FIE website.</li>
       <li>That A is 50-59, B is 60-69 and C is 70+ is your statement. The old FIE text names the three letters, and it lists the three age groups in that sequence.</li>
@@ -665,7 +714,7 @@
     </ul>
   </section>
 
-  <p class="foot">Plan · Fencing Time age category in the seed files · 1 Dec 2026 · rev 14. You signed off step C, and it goes to PROD on its own (Q10 A). Preflight passes. The commit waits for your word. The fix of the age category waits for the rest of the probe.</p>
+  <p class="foot">Plan · Fencing Time age category in the seed files · 1 Dec 2026 · rev 21. You signed off step C, and it is released on its own (Q10 A): <code>main</code> <code>3a16e376</code> on 2 Dec 2026. Part B1 of the fix is in the code, with its tests and documents. You signed the ADR text on 2 Dec 2026, and preflight passes. The commit waits for your word.</p>
   <p class="foot" style="margin-top:14px;padding-top:0;border-top:0">Rev 2: your facts on GV, VET and VABC, the FIE rule texts, and the new probe group P5.<br>
   Rev 3: you approved the probe. Group P1 also gets Vet-40, Vet-50, Vet-60 and Vet-70.<br>
   Rev 4: your answers Q1 to Q6, the probe kit with 37 files and its guide page, and the Gdańsk files against their custom names. New issues I176 to I178.</p>
@@ -679,6 +728,13 @@
   <p class="foot" style="margin-top:14px;padding-top:0;border-top:0">Rev 12: you signed off step C in chat on 1 Dec 2026 („Sign off step C”): the picture sheet and the text of the ADR-080 amendment. New question Q10.</p>
   <p class="foot" style="margin-top:14px;padding-top:0;border-top:0">Rev 13: your answer Q10 A. Step C goes to PROD on its own, from the branch <code>claude/pools-mixed-only-for-ppw-and-mpw</code>.</p>
   <p class="foot" style="margin-top:14px;padding-top:0;border-top:0">Rev 14 (2 Dec 2026): you set the branch description. <code>branch_description.py check</code> passes. <code>scripts/preflight.sh</code> exits with 0: 24 of 24 gates pass.</p>
+  <p class="foot" style="margin-top:14px;padding-top:0;border-top:0">Rev 15 (2 Dec 2026): you said „Yes, commit”. The commit <code>120cec52</code> holds step C: 102 files, by Fencer4Life. New issue I189.</p>
+  <p class="foot" style="margin-top:14px;padding-top:0;border-top:0">Rev 16 (2 Dec 2026): you said „Yes, push step C”. The integrate script made the merge <code>3a16e376</code>, with the same file tree as <code>120cec52</code>. The push went from <code>a5cac233</code> to <code>3a16e376</code>. CI run 46766742899 passed its 5 jobs. Release run 46767069478 passed its 6 jobs. CI wrote the tracking commits <code>50c4f4ba</code> (CERT) and <code>e88a585d</code> (PROD).</p>
+  <p class="foot" style="margin-top:14px;padding-top:0;border-top:0">Rev 17 (2 Dec 2026): you asked about step B. Section 09 shows where step B stands, and question Q11 asks if B1 goes now. New issues I190 to I192.</p>
+  <p class="foot" style="margin-top:14px;padding-top:0;border-top:0">Rev 18 (2 Dec 2026): your words <q>implement Categorie values V40 V50 V60 V70 for V0 send V0 it will produce Senior age category but start with TESTS TDD remember</q>. Thus Q11 is A, and the V0 file gets <code>V0</code> instead of <code>S</code>. Both codes give Senior in the window.</p>
+  <p class="foot" style="margin-top:14px;padding-top:0;border-top:0">Rev 19 (2 Dec 2026): part B1 is in the code. The tests failed first and then passed. I wrote FR-180, the ADR-080 amendment and three handbook pages. New issue I193.</p>
+  <p class="foot" style="margin-top:14px;padding-top:0;border-top:0">Rev 20 (2 Dec 2026): you signed the ADR-080 amendment of 2 Dec. Preflight gives 23 of 24 gates, and the branch description is the open gate. New issue I194.</p>
+  <p class="foot" style="margin-top:14px;padding-top:0;border-top:0">Rev 21 (2 Dec 2026): you set the branch description. Preflight passes all 24 gates (exit 0).</p>
   <p class="foot" style="margin-top:14px;padding-top:0;border-top:0">Sources on the web: Fencing Time User’s Guide <code>https://fencingtime.s3.amazonaws.com/FencingTimeUsersGuide.pdf</code>. Version history <code>https://www.fencingtime.com/Home/VerHistory</code>. FIE XML definition 3.1 <code>https://www.epee.dk/files/XML_Specifications_FIE.doc</code>. FIE document of 2018, gone: <code>https://static.fie.org/uploads/18/94085-20171229_FIE_xml_checklist.pdf</code>.</p>
   <p class="foot" style="margin-top:14px;padding-top:0;border-top:0">FIE sources of rev 2: Organisation rules, August 2026 <code>https://static.fie.org/uploads/40/204283-Organisation%20rules%20August%202026%20ang.pdf</code>. FIE Administrative Rules, July 2026 <code>https://static.fie.org/uploads/40/204119-Administrative%20Rules%20July1%202026%20ANG.pdf</code>. Proposals for the 2022 Congress <code>https://static.fie.org/uploads/28/144999-11.2%20Prop%20%20Congres%202022-%20reglements%20ang.pdf</code>. Decisions of the 2022 Congress <code>https://static.fie.org/uploads/29/147889-2022%20Congress%20Summary%20of%20decisions%20ang.pdf</code>. FIE Handbook of Regulations <code>https://static.fie.org/uploads/38/190760-CAHIER%20DES%20CHARGES%20CHMS-ANG%20updated.pdf</code>. FIE pages <code>https://fie.org/competition/2024/1361/entries</code> and <code>https://fie.org/tournaments/2027/89</code>.</p>
   <p class="foot" style="margin-top:14px;padding-top:0;border-top:0">Sources in the project: ADR-080, ADR-105, ADR-119. <code>frontend/src/lib/ftlSeedExport.ts</code>, <code>python/pipeline/ftl_seed_export.py</code>, <code>python/tools/scrape_ftl_event_urls.py</code>, <code>python/pipeline/stages.py</code>, <code>python/pipeline/review_cli.py</code>. The files of <code>doc/external_files/FTL_SRC</code>, <code>FTL_OUT</code> and <code>Sezon_2025-2026</code> in the primary checkout. They are not in the repository.</p>

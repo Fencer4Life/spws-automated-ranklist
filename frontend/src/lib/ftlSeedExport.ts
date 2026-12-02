@@ -437,6 +437,12 @@ export interface FieXmlInput {
    * SPWS, so those files do not change by one byte.
    */
   championnat?: string
+  /**
+   * FR-180: the root's Categorie, which gives Fencing Time the age category.
+   * A DE file carries the code of its category (FT_AGE_CATEGORY_CODE); every
+   * other file, and no value, gives "V", so those files do not change by one byte.
+   */
+  categorie?: string
 }
 
 /**
@@ -453,7 +459,7 @@ export function buildFieXml(input: FieXmlInput): string {
     ['Sexe', input.genderCode],
     ['Domaine', 'N'],
     ['Federation', 'POL'],
-    ['Categorie', 'V'],
+    ['Categorie', input.categorie || 'V'],
     ['TitreLong', input.title],
     ['Date', ''],
     ['DateFichierXML', input.dateFichierXml ?? ''],
@@ -510,6 +516,24 @@ function subRankingsForWeapon(rows: ExportEntryRow[]): Record<string, SeedEntry[
   return buckets
 }
 
+/**
+ * FR-180: the root Categorie of a DE file, by its SPWS age category. The probe
+ * of 1 Dec 2026 showed what the import window of Fencing Time gives for each
+ * code: V0 → Senior, V40 → Vet-40, V50 → Vet-50, V60 → Vet-60, V70 → Vet-70.
+ * Our ingest reads those names back as V0..V4 (parse_tournament_name). Plan
+ * doc/plans/ft-age-category-in-seed-files-plan-2026-12-01.html rev 18, part B1
+ * (Q11 A; the user chose V0 for the V0 file on 2 Dec 2026). The POOLS-MIXED file
+ * and the pick-list keep "V" until part B2. The Python twin is
+ * FT_AGE_CATEGORY_CODE in python/pipeline/ftl_seed_export.py.
+ */
+export const FT_AGE_CATEGORY_CODE: Readonly<Record<string, string>> = {
+  V0: 'V0',
+  V1: 'V40',
+  V2: 'V50',
+  V3: 'V60',
+  V4: 'V70',
+}
+
 function seedFile(
   kind: SeedFileKind,
   filename: string,
@@ -519,6 +543,7 @@ function seedFile(
   tireurs: Tireur[],
   dateFichierXml: string,
   championnat: string,
+  categorie = 'V',
 ): SeedFile {
   return {
     filename,
@@ -530,6 +555,7 @@ function seedFile(
       tireurs,
       dateFichierXml,
       championnat,
+      categorie,
     }),
     kind,
     weapon,
@@ -626,6 +652,8 @@ export function buildEventSeedFiles(
           mixallTireurs(entries.map((entry) => [entry, key] as [SeedEntry, string])),
           dateFichierXml,
           championnat,
+          // FR-180: Fencing Time takes the age category from this code.
+          FT_AGE_CATEGORY_CODE[vcat],
         ),
       )
     }
