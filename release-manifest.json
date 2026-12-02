@@ -1,19 +1,21 @@
 {
   "version": "0.1.0",
-  "sha": "7def94583865b8a9971f3ffb13dfb67358ea6386",
-  "created": "2026-12-02T06:04:17Z",
-  "schema_fingerprint": "c7a8b77e36ff858ab004cae4207ef2ff",
+  "sha": "4cc10b3aec5198ae1dfc5c47020f4befb064e47c",
+  "created": "2026-12-02T16:49:33Z",
+  "schema_fingerprint": "f246297e66a41510e17f05de145ce38f",
   "migrations": {
-    "total": 253,
-    "new_since_last": []
+    "total": 254,
+    "new_since_last": [
+      "20261202000001_fencer_birth_year_range.sql"
+    ]
   },
   "tests": {
     "pgtap": {
-      "files": 149,
-      "assertions": 2006
+      "files": 150,
+      "assertions": 2020
     },
     "pytest": {
-      "files": 198
+      "files": 199
     },
     "vitest": {
       "files": 89
@@ -21,9 +23,9 @@
   },
   "deployed": {
     "cert": {
-      "at": "2026-12-02T06:04:18Z",
-      "sha": "7def94583865b8a9971f3ffb13dfb67358ea6386",
-      "schema_fingerprint": "c7a8b77e36ff858ab004cae4207ef2ff"
+      "at": "2026-12-02T16:49:34Z",
+      "sha": "4cc10b3aec5198ae1dfc5c47020f4befb064e47c",
+      "schema_fingerprint": "f246297e66a41510e17f05de145ce38f"
     },
     "prod": {
       "at": "2026-12-02T06:08:04Z",
