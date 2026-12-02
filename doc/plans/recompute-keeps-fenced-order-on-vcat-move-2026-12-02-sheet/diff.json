@@ -1,0 +1,216 @@
+[
+ {
+  "name": "desktop__en__1-list.png",
+  "size": "976x340",
+  "diff": 0,
+  "firstRow": -1,
+  "box": null
+ },
+ {
+  "name": "desktop__en__2-open-confirmed.png",
+  "size": "976x709",
+  "diff": 0,
+  "firstRow": -1,
+  "box": null
+ },
+ {
+  "name": "desktop__en__3-open-missing.png",
+  "size": "976x709",
+  "diff": 0,
+  "firstRow": -1,
+  "box": null
+ },
+ {
+  "name": "desktop__en__4-typed-in-range.png",
+  "size": "976x709",
+  "diff": 0,
+  "firstRow": -1,
+  "box": null
+ },
+ {
+  "name": "desktop__en__5-typed-minus.png",
+  "size": "976x750 vs 976x709",
+  "diff": null
+ },
+ {
+  "name": "desktop__en__6-typed-1998.png",
+  "size": "976x709 vs 976x750",
+  "diff": null
+ },
+ {
+  "name": "desktop__en__7-database-refusal.png",
+  "size": "976x753",
+  "diff": 2660,
+  "firstRow": 190,
+  "box": [
+   52,
+   190,
+   458,
+   201
+  ]
+ },
+ {
+  "name": "desktop__en__8-other-error.png",
+  "size": "976x753",
+  "diff": 0,
+  "firstRow": -1,
+  "box": null
+ },
+ {
+  "name": "desktop__pl__1-list.png",
+  "size": "976x340",
+  "diff": 0,
+  "firstRow": -1,
+  "box": null
+ },
+ {
+  "name": "desktop__pl__2-open-confirmed.png",
+  "size": "976x709",
+  "diff": 0,
+  "firstRow": -1,
+  "box": null
+ },
+ {
+  "name": "desktop__pl__3-open-missing.png",
+  "size": "976x709",
+  "diff": 0,
+  "firstRow": -1,
+  "box": null
+ },
+ {
+  "name": "desktop__pl__4-typed-in-range.png",
+  "size": "976x709",
+  "diff": 0,
+  "firstRow": -1,
+  "box": null
+ },
+ {
+  "name": "desktop__pl__5-typed-minus.png",
+  "size": "976x750 vs 976x709",
+  "diff": null
+ },
+ {
+  "name": "desktop__pl__6-typed-1998.png",
+  "size": "976x709 vs 976x750",
+  "diff": null
+ },
+ {
+  "name": "desktop__pl__7-database-refusal.png",
+  "size": "976x753",
+  "diff": 2789,
+  "firstRow": 190,
+  "box": [
+   54,
+   190,
+   458,
+   202
+  ]
+ },
+ {
+  "name": "desktop__pl__8-other-error.png",
+  "size": "976x753",
+  "diff": 0,
+  "firstRow": -1,
+  "box": null
+ },
+ {
+  "name": "phone__en__1-list.png",
+  "size": "375x416",
+  "diff": 0,
+  "firstRow": -1,
+  "box": null
+ },
+ {
+  "name": "phone__en__2-open-confirmed.png",
+  "size": "375x1008",
+  "diff": 0,
+  "firstRow": -1,
+  "box": null
+ },
+ {
+  "name": "phone__en__3-open-missing.png",
+  "size": "375x1008",
+  "diff": 0,
+  "firstRow": -1,
+  "box": null
+ },
+ {
+  "name": "phone__en__4-typed-in-range.png",
+  "size": "375x1008",
+  "diff": 0,
+  "firstRow": -1,
+  "box": null
+ },
+ {
+  "name": "phone__en__5-typed-minus.png",
+  "size": "375x1079 vs 375x1008",
+  "diff": null
+ },
+ {
+  "name": "phone__en__6-typed-1998.png",
+  "size": "375x1008 vs 375x1049",
+  "diff": null
+ },
+ {
+  "name": "phone__en__7-database-refusal.png",
+  "size": "375x1068 vs 375x1052",
+  "diff": null
+ },
+ {
+  "name": "phone__en__8-other-error.png",
+  "size": "375x1052",
+  "diff": 0,
+  "firstRow": -1,
+  "box": null
+ },
+ {
+  "name": "phone__pl__1-list.png",
+  "size": "375x416",
+  "diff": 0,
+  "firstRow": -1,
+  "box": null
+ },
+ {
+  "name": "phone__pl__2-open-confirmed.png",
+  "size": "375x1008",
+  "diff": 0,
+  "firstRow": -1,
+  "box": null
+ },
+ {
+  "name": "phone__pl__3-open-missing.png",
+  "size": "375x1008",
+  "diff": 0,
+  "firstRow": -1,
+  "box": null
+ },
+ {
+  "name": "phone__pl__4-typed-in-range.png",
+  "size": "375x1008",
+  "diff": 0,
+  "firstRow": -1,
+  "box": null
+ },
+ {
+  "name": "phone__pl__5-typed-minus.png",
+  "size": "375x1079 vs 375x1008",
+  "diff": null
+ },
+ {
+  "name": "phone__pl__6-typed-1998.png",
+  "size": "375x1008 vs 375x1049",
+  "diff": null
+ },
+ {
+  "name": "phone__pl__7-database-refusal.png",
+  "size": "375x1068 vs 375x1052",
+  "diff": null
+ },
+ {
+  "name": "phone__pl__8-other-error.png",
+  "size": "375x1052",
+  "diff": 0,
+  "firstRow": -1,
+  "box": null
+ }
+]

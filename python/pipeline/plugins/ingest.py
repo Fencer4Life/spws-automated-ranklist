@@ -11,6 +11,7 @@ switches the split to read governed BY.
 
 from __future__ import annotations
 
+import logging
 from collections import Counter
 
 from python.pipeline.core.contract import Context, ListingRefused, PluginKind, Services
@@ -566,7 +567,25 @@ class Commit(BasePlugin):
 
         written: list[dict] = []
         written_ids: set = set()
+        moves: list[dict] = []
         for (weapon, gender, vcat), rows_m in groups.items():
+            # FR-183: a result whose stored V-cat differs from the V-cat of its
+            # governed birth year changes bracket in this write. Listed here,
+            # named after the writes (the target bracket may be new).
+            for m in rows_m:
+                stored = getattr(m, "stored_vcat", None)
+                if stored is not None and stored != vcat:
+                    moves.append(
+                        {
+                            "id_fencer": m.id_fencer,
+                            "place": m.place,
+                            "weapon": weapon,
+                            "gender": gender,
+                            "from_vcat": stored,
+                            "to_vcat": vcat,
+                            "from_tournament": getattr(m, "stored_tournament_code", None),
+                        }
+                    )
             # Re-running the pipeline must SELF-HEAL stored places. Under EVF
             # classic each (weapon, gender, V-cat) bracket is renumbered 1..N
             # (ADR-049 amend / ADR-014/022); under the 2026/2027 engine the
@@ -624,10 +643,50 @@ class Commit(BasePlugin):
                 "mode": "recompute",
                 "tournaments": written,
                 "cleared": cleared,
+                # FR-183: the results this write filed under another V-cat, and
+                # the module that filed them. The worker reports both; neither
+                # changes a place or blocks a write.
+                "moved": self._moved_report(db, event_id, moves),
+                "module": module.name,
                 "emitted": "live.committed",
             },
         )
         self.report(ctx, "COMMIT", **ctx.get("committed"))
+
+    @staticmethod
+    def _moved_report(db, event_id, moves: list[dict]) -> list[dict]:
+        """FR-183: the moves of one recompute, each with the code of the
+        tournament it left and of the tournament it entered.
+
+        The entered tournament may have been created by this write, so its code
+        is read after the writes. A failed read names no code; it never stops
+        the write or the report (the rule of 29 Nov 2026).
+        """
+        if not moves:
+            return []
+        codes: dict[tuple, str | None] = {}
+        try:
+            for t in Commit._existing_tournaments(db, event_id):
+                key = (t.get("enum_weapon"), t.get("enum_gender"), t.get("enum_age_category"))
+                codes[key] = t.get("txt_code")
+        except Exception:
+            logging.getLogger(__name__).warning(
+                "FR-183 move report: tournament codes of event %s not read", event_id, exc_info=True
+            )
+        report = [
+            {**mv, "to_tournament": codes.get((mv["weapon"], mv["gender"], mv["to_vcat"]))}
+            for mv in moves
+        ]
+        report.sort(
+            key=lambda r: (
+                str(r["weapon"]),
+                str(r["gender"]),
+                str(r["from_vcat"]),
+                r["place"] or 0,
+                r["id_fencer"],
+            )
+        )
+        return report
 
     @staticmethod
     def _refuse_domestic_pending(ctx, pctx, final_vcats, commit_cats, weapon, gender) -> None:

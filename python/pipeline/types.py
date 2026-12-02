@@ -208,6 +208,10 @@ class StageMatchResult:
     # an international result there — its N is one source bracket's size, so it
     # is never re-partitioned into another. Unset (None) on INGEST.
     stored_vcat: str | None = None
+    # FR-183: the code of the tournament the row is stored in. The move report
+    # names it when a recompute files the row under another V-cat. It is read
+    # only, never written. Unset (None) on INGEST.
+    stored_tournament_code: str | None = None
     # RECOMPUTE_DOMESTIC: the row's stored provenance, written back verbatim
     # (NULLs included). A recompute has no source and no re-match, so it never
     # changes who a row is or how it was matched. Unset (None) on INGEST.

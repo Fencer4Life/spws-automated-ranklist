@@ -66,8 +66,8 @@
 
           {#if expanded}
             <div data-field="edit-form" class="edit-form">
-              {#if errorMsg}
-                <div class="error-banner">{errorMsg}</div>
+              {#if displayError}
+                <div class="error-banner">{displayError}</div>
               {/if}
 
               <!-- Read-only fencer info -->
@@ -107,7 +107,7 @@
                   </label>
                   <label class="form-field">
                     <span class="field-label">{t('identity_birth_year')}</span>
-                    <input data-field="birth-year-input" type="number" class="field-input" bind:value={editBirthYear} placeholder="e.g. 1970" />
+                    <input data-field="birth-year-input" type="text" inputmode="numeric" class="field-input" value={editYearText} oninput={onYearInput} placeholder="e.g. 1970" />
                   </label>
                   <label class="form-field">
                     <span class="field-label">{t('identity_birth_year_type')}</span>
@@ -117,6 +117,12 @@
                     </select>
                   </label>
                 </div>
+
+                {#if yearOutOfRange}
+                  <div data-field="birth-year-range" class="warning-box">
+                    {t('reg_year_out_of_range', { min: yearRange.min, max: yearRange.max })}
+                  </div>
+                {/if}
 
                 {#if birthYearHint}
                   <div data-field="birth-year-hint" class="hint-box">
@@ -163,7 +169,7 @@
               </div>
 
               <div class="form-actions">
-                <button data-field="save-btn" class="action-btn save" disabled={!editBirthYear} onclick={() => { handleSave(fencer) }}>
+                <button data-field="save-btn" class="action-btn save" disabled={!inRange(editBirthYear, yearRange)} onclick={() => { handleSave(fencer) }}>
                   {t('birth_year_save')}
                 </button>
                 <button class="action-btn cancel" onclick={() => { expandedFencerId = null }}>
@@ -181,11 +187,15 @@
 <script lang="ts">
   import type { FencerListItem, FencerTournamentRow, BirthYearFilter, GenderType, AgeCategory } from '../lib/types'
   import { t } from '../lib/locale.svelte'
+  import { birthYearRange, cleanYearInput, inRange, isYearRefusal } from '../lib/birthYearRange'
 
   let {
     fencers = [] as FencerListItem[],
     isAdmin = false,
     errorMsg = null as string | null,
+    // FR-182: the later year of the newest season. The fencers table refuses a
+    // birth year outside the registration range, which counts from it.
+    seasonEndYear: newestSeasonEndYear = null as number | null,
     onupdatebirthyear = (_fencerId: number, _birthYear: number, _estimated: boolean) => {},
     onupdategender = (_fencerId: number, _gender: GenderType) => {},
     onfetchhistory = (_fencerId: number): Promise<FencerTournamentRow[]> => Promise.resolve([]),
@@ -193,6 +203,7 @@
     fencers?: FencerListItem[]
     isAdmin?: boolean
     errorMsg?: string | null
+    seasonEndYear?: number | null
     onupdatebirthyear?: (fencerId: number, birthYear: number, estimated: boolean) => void
     onupdategender?: (fencerId: number, gender: GenderType) => void
     onfetchhistory?: (fencerId: number) => Promise<FencerTournamentRow[]>
@@ -202,13 +213,33 @@
   let genderFilter = $state<GenderType | 'BOTH'>('BOTH')
   let searchQuery = $state('')
   let expandedFencerId: number | null = $state(null)
-  let editBirthYear: number | undefined = $state(undefined)
+  // The year as typed: digits only, four at most (FR-182). The number is derived.
+  let editYearText = $state('')
+  let editBirthYear: number | undefined = $derived(editYearText === '' ? undefined : Number(editYearText))
   let editEstimated = $state(false)
   let editGender = $state('')
   let tournamentHistory: FencerTournamentRow[] = $state([])
   let historyLoading = $state(false)
 
   const AGE_THRESHOLDS: Record<AgeCategory, number> = { V0: 30, V1: 40, V2: 50, V3: 60, V4: 70 }
+
+  // FR-182: the registration range, the same rule the database applies.
+  let yearRange = $derived(birthYearRange(newestSeasonEndYear))
+  // The range line waits for four digits, so it never shows while a year is typed.
+  let yearOutOfRange = $derived(editYearText.length === 4 && !inRange(editBirthYear, yearRange))
+  // The database's refusal of a year is shown as the range, not as its error code.
+  let displayError = $derived(
+    errorMsg && isYearRefusal({ message: errorMsg })
+      ? t('reg_year_out_of_range', { min: yearRange.min, max: yearRange.max })
+      : errorMsg,
+  )
+
+  function onYearInput(e: Event) {
+    const el = e.currentTarget as HTMLInputElement
+    const kept = cleanYearInput(el.value)
+    if (el.value !== kept) el.value = kept
+    editYearText = kept
+  }
 
   let statusCounts = $derived({
     estimated: fencers.filter(f => f.int_birth_year != null && f.bool_birth_year_estimated).length,
@@ -312,7 +343,7 @@
     const fencer = fencers.find(f => f.id_fencer === fencerId)
     editEstimated = fencer?.bool_birth_year_estimated ?? true
     editGender = (fencer?.enum_gender as string) || ''
-    editBirthYear = fencer?.int_birth_year ?? undefined
+    editYearText = fencer?.int_birth_year != null ? String(fencer.int_birth_year) : ''
 
     // Set expanded AFTER form values are ready
     expandedFencerId = fencerId
@@ -335,7 +366,7 @@
         }
         const seasonEndYear = parseInt(suggestSeason.replace(/.*(\d{4})$/, '$1')) || null
         if (seasonEndYear) {
-          editBirthYear = seasonEndYear - youngestThreshold
+          editYearText = String(seasonEndYear - youngestThreshold)
           editEstimated = true
         }
       }
@@ -347,9 +378,10 @@
   }
 
   function handleSave(fencer: FencerListItem) {
-    if (editBirthYear) {
-      onupdatebirthyear(fencer.id_fencer, editBirthYear, editEstimated)
-    }
+    // FR-182: the button is off outside the range. A click that arrives anyway
+    // (a delegated listener sees one on a disabled button) sends nothing.
+    if (editBirthYear == null || !inRange(editBirthYear, yearRange)) return
+    onupdatebirthyear(fencer.id_fencer, editBirthYear, editEstimated)
     const newGender = editGender as GenderType
     if (newGender && newGender !== fencer.enum_gender) {
       onupdategender(fencer.id_fencer, newGender)

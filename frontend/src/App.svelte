@@ -254,6 +254,7 @@
         fencers={allFencers}
         isAdmin={isAdmin}
         errorMsg={birthYearError}
+        seasonEndYear={newestSeasonEndYear}
         onupdatebirthyear={handleUpdateFencerBirthYear}
         onupdategender={handleUpdateFencerGender}
         onfetchhistory={handleFetchTournamentHistory}
@@ -611,6 +612,14 @@
 
   let seasons: Season[] = $state([])
   let selectedSeasonId: number | null = $state(null)
+  // FR-182: the fencers table counts the youngest birth year from the newest
+  // season, so the birth year review screen does too.
+  let newestSeasonEndYear = $derived(
+    seasons.reduce<number | null>((newest, s) => {
+      const year = parseInt(s.dt_end.split('-')[0])
+      return Number.isNaN(year) || (newest != null && newest >= year) ? newest : year
+    }, null),
+  )
   let filters: Filters = $state({
     season: null,
     weapon: 'EPEE',

@@ -1,0 +1,290 @@
+[
+ {
+  "name": "desktop__pl__1-list.png",
+  "width": 1280,
+  "scrollWidth": 1280,
+  "boxValue": null,
+  "saveDisabled": null,
+  "rangeLine": null,
+  "banner": null
+ },
+ {
+  "name": "desktop__pl__2-open-confirmed.png",
+  "width": 1280,
+  "scrollWidth": 1280,
+  "boxValue": "1970",
+  "saveDisabled": false,
+  "rangeLine": null,
+  "banner": null
+ },
+ {
+  "name": "desktop__pl__3-open-missing.png",
+  "width": 1280,
+  "scrollWidth": 1280,
+  "boxValue": "1975",
+  "saveDisabled": false,
+  "rangeLine": null,
+  "banner": null
+ },
+ {
+  "name": "desktop__pl__4-typed-in-range.png",
+  "width": 1280,
+  "scrollWidth": 1280,
+  "boxValue": "1972",
+  "saveDisabled": false,
+  "rangeLine": null,
+  "banner": null
+ },
+ {
+  "name": "desktop__pl__5-typed-minus.png",
+  "width": 1280,
+  "scrollWidth": 1280,
+  "boxValue": "-1972",
+  "saveDisabled": false,
+  "rangeLine": null,
+  "banner": null
+ },
+ {
+  "name": "desktop__pl__6-typed-1998.png",
+  "width": 1280,
+  "scrollWidth": 1280,
+  "boxValue": "1998",
+  "saveDisabled": false,
+  "rangeLine": null,
+  "banner": null
+ },
+ {
+  "name": "desktop__pl__7-database-refusal.png",
+  "width": 1280,
+  "scrollWidth": 1280,
+  "boxValue": "1970",
+  "saveDisabled": false,
+  "rangeLine": null,
+  "banner": "FENCER_BIRTH_YEAR_OUT_OF_RANGE: -1972 outside 1906–2062"
+ },
+ {
+  "name": "desktop__pl__8-other-error.png",
+  "width": 1280,
+  "scrollWidth": 1280,
+  "boxValue": "1970",
+  "saveDisabled": false,
+  "rangeLine": null,
+  "banner": "permission denied"
+ },
+ {
+  "name": "desktop__en__1-list.png",
+  "width": 1280,
+  "scrollWidth": 1280,
+  "boxValue": null,
+  "saveDisabled": null,
+  "rangeLine": null,
+  "banner": null
+ },
+ {
+  "name": "desktop__en__2-open-confirmed.png",
+  "width": 1280,
+  "scrollWidth": 1280,
+  "boxValue": "1970",
+  "saveDisabled": false,
+  "rangeLine": null,
+  "banner": null
+ },
+ {
+  "name": "desktop__en__3-open-missing.png",
+  "width": 1280,
+  "scrollWidth": 1280,
+  "boxValue": "1975",
+  "saveDisabled": false,
+  "rangeLine": null,
+  "banner": null
+ },
+ {
+  "name": "desktop__en__4-typed-in-range.png",
+  "width": 1280,
+  "scrollWidth": 1280,
+  "boxValue": "1972",
+  "saveDisabled": false,
+  "rangeLine": null,
+  "banner": null
+ },
+ {
+  "name": "desktop__en__5-typed-minus.png",
+  "width": 1280,
+  "scrollWidth": 1280,
+  "boxValue": "-1972",
+  "saveDisabled": false,
+  "rangeLine": null,
+  "banner": null
+ },
+ {
+  "name": "desktop__en__6-typed-1998.png",
+  "width": 1280,
+  "scrollWidth": 1280,
+  "boxValue": "1998",
+  "saveDisabled": false,
+  "rangeLine": null,
+  "banner": null
+ },
+ {
+  "name": "desktop__en__7-database-refusal.png",
+  "width": 1280,
+  "scrollWidth": 1280,
+  "boxValue": "1970",
+  "saveDisabled": false,
+  "rangeLine": null,
+  "banner": "FENCER_BIRTH_YEAR_OUT_OF_RANGE: -1972 outside 1906–2062"
+ },
+ {
+  "name": "desktop__en__8-other-error.png",
+  "width": 1280,
+  "scrollWidth": 1280,
+  "boxValue": "1970",
+  "saveDisabled": false,
+  "rangeLine": null,
+  "banner": "permission denied"
+ },
+ {
+  "name": "phone__pl__1-list.png",
+  "width": 375,
+  "scrollWidth": 375,
+  "boxValue": null,
+  "saveDisabled": null,
+  "rangeLine": null,
+  "banner": null
+ },
+ {
+  "name": "phone__pl__2-open-confirmed.png",
+  "width": 375,
+  "scrollWidth": 375,
+  "boxValue": "1970",
+  "saveDisabled": false,
+  "rangeLine": null,
+  "banner": null
+ },
+ {
+  "name": "phone__pl__3-open-missing.png",
+  "width": 375,
+  "scrollWidth": 375,
+  "boxValue": "1975",
+  "saveDisabled": false,
+  "rangeLine": null,
+  "banner": null
+ },
+ {
+  "name": "phone__pl__4-typed-in-range.png",
+  "width": 375,
+  "scrollWidth": 375,
+  "boxValue": "1972",
+  "saveDisabled": false,
+  "rangeLine": null,
+  "banner": null
+ },
+ {
+  "name": "phone__pl__5-typed-minus.png",
+  "width": 375,
+  "scrollWidth": 375,
+  "boxValue": "-1972",
+  "saveDisabled": false,
+  "rangeLine": null,
+  "banner": null
+ },
+ {
+  "name": "phone__pl__6-typed-1998.png",
+  "width": 375,
+  "scrollWidth": 375,
+  "boxValue": "1998",
+  "saveDisabled": false,
+  "rangeLine": null,
+  "banner": null
+ },
+ {
+  "name": "phone__pl__7-database-refusal.png",
+  "width": 375,
+  "scrollWidth": 375,
+  "boxValue": "1970",
+  "saveDisabled": false,
+  "rangeLine": null,
+  "banner": "FENCER_BIRTH_YEAR_OUT_OF_RANGE: -1972 outside 1906–2062"
+ },
+ {
+  "name": "phone__pl__8-other-error.png",
+  "width": 375,
+  "scrollWidth": 375,
+  "boxValue": "1970",
+  "saveDisabled": false,
+  "rangeLine": null,
+  "banner": "permission denied"
+ },
+ {
+  "name": "phone__en__1-list.png",
+  "width": 375,
+  "scrollWidth": 375,
+  "boxValue": null,
+  "saveDisabled": null,
+  "rangeLine": null,
+  "banner": null
+ },
+ {
+  "name": "phone__en__2-open-confirmed.png",
+  "width": 375,
+  "scrollWidth": 375,
+  "boxValue": "1970",
+  "saveDisabled": false,
+  "rangeLine": null,
+  "banner": null
+ },
+ {
+  "name": "phone__en__3-open-missing.png",
+  "width": 375,
+  "scrollWidth": 375,
+  "boxValue": "1975",
+  "saveDisabled": false,
+  "rangeLine": null,
+  "banner": null
+ },
+ {
+  "name": "phone__en__4-typed-in-range.png",
+  "width": 375,
+  "scrollWidth": 375,
+  "boxValue": "1972",
+  "saveDisabled": false,
+  "rangeLine": null,
+  "banner": null
+ },
+ {
+  "name": "phone__en__5-typed-minus.png",
+  "width": 375,
+  "scrollWidth": 375,
+  "boxValue": "-1972",
+  "saveDisabled": false,
+  "rangeLine": null,
+  "banner": null
+ },
+ {
+  "name": "phone__en__6-typed-1998.png",
+  "width": 375,
+  "scrollWidth": 375,
+  "boxValue": "1998",
+  "saveDisabled": false,
+  "rangeLine": null,
+  "banner": null
+ },
+ {
+  "name": "phone__en__7-database-refusal.png",
+  "width": 375,
+  "scrollWidth": 375,
+  "boxValue": "1970",
+  "saveDisabled": false,
+  "rangeLine": null,
+  "banner": "FENCER_BIRTH_YEAR_OUT_OF_RANGE: -1972 outside 1906–2062"
+ },
+ {
+  "name": "phone__en__8-other-error.png",
+  "width": 375,
+  "scrollWidth": 375,
+  "boxValue": "1970",
+  "saveDisabled": false,
+  "rangeLine": null,
+  "banner": "permission denied"
+ }
+]

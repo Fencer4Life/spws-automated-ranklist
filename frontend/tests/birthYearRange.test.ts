@@ -2,7 +2,7 @@
 // registration-form-names-year-country rev 10, release 2). The database rule
 // (supabase/tests/131_registration_birth_year.sql) uses the same two edges.
 import { describe, it, expect } from 'vitest'
-import { birthYearRange, cleanYearInput, decadeOf, inRange, vcatDecade } from '../src/lib/birthYearRange'
+import { birthYearRange, cleanYearInput, decadeOf, inRange, isYearRefusal, vcatDecade } from '../src/lib/birthYearRange'
 import { birthYearToVcat } from '../src/lib/birthYearEstimate'
 
 const NOV_21_2026 = new Date('2026-11-21T12:00:00Z')
@@ -46,6 +46,23 @@ describe('RFYEAR.02 typing keeps digits only, four at most', () => {
     ['+-e', ''],
   ])('%j → %j', (typed, kept) => {
     expect(cleanYearInput(typed)).toBe(kept)
+  })
+})
+
+// BYRANGE.UI.03 — the refusal of a year outside the range, from either table:
+// the registration table (REG_…) or the fencers table (FENCER_…, FR-182).
+describe('BYRANGE.UI.03 the database refusal of a year', () => {
+  it.each([
+    ['REG_BIRTH_YEAR_OUT_OF_RANGE: 1998 outside 1906–1997', true],
+    ['FENCER_BIRTH_YEAR_OUT_OF_RANGE: -1972 outside 1906–2062', true],
+    ['permission denied', false],
+  ])('%j → %s', (message, refused) => {
+    expect(isYearRefusal({ message })).toBe(refused)
+  })
+
+  it('no message is no refusal', () => {
+    expect(isYearRefusal(null)).toBe(false)
+    expect(isYearRefusal({})).toBe(false)
   })
 })
 

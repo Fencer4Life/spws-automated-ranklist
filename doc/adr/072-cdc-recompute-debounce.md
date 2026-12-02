@@ -1,12 +1,12 @@
 # ADR-072: Master-data-change-triggered idempotent recompute (CDC queue + debounce)
 
 **Status:** Accepted (implemented 2026-06-15, NEW pipeline build M1–M5). Design in
-[archive/legacy-2026-07/ingestion_pipeline_NEW_design.md](../archive/legacy-2026-07/ingestion_pipeline_NEW_design.md) §6 / §8. **Implemented** — see [development_history](../archive/legacy-2026-07/development_history.md). Amended 2026-11-22 by FR-172 (accepted: signed off by the user in chat on 2026-11-22; see the Amendment of that date).
+[archive/legacy-2026-07/ingestion_pipeline_NEW_design.md](../archive/legacy-2026-07/ingestion_pipeline_NEW_design.md) §6 / §8. **Implemented** — see [development_history](../archive/legacy-2026-07/development_history.md). Amended 2026-11-22 by FR-172 (accepted: signed off by the user in chat on 2026-11-22; see the Amendment of that date). Amended 2026-12-02 by [ADR-123](123-results-keep-source-place.md) §2 and §3 (accepted: signed off by the user in chat on 2026-12-02; see the Amendment of that date).
 **Date:** 2026-06-14
 **Relates to:** ADR-014 (delete + re-import), ADR-022 (atomic commit), ADR-056 (V-cat from BY),
 ADR-070 (identity) / ADR-071 (dedup) — the change *sources*; ADR-041 (edge-function dispatch),
 ADR-074 (no-halt recompute). This ADR builds the **self-healing** half of the pipeline.
-**Amended by:** [ADR-105](105-international-results-keep-source-bracket.md) (2026-10-01 — an international result stays in its stored tournament with its N and place); the 2026-10-01 provenance amendment below (a recompute writes the stored name, confidence and method back verbatim).
+**Amended by:** [ADR-105](105-international-results-keep-source-bracket.md) (2026-10-01 — an international result stays in its stored tournament with its N and place); the 2026-10-01 provenance amendment below (a recompute writes the stored name, confidence and method back verbatim); [ADR-123](123-results-keep-source-place.md) §2 and §3 (2026-12-02 — a recompute names each result that it files under another V-cat, and checks the places).
 
 ## Context
 
@@ -223,3 +223,17 @@ Plan `doc/plans/roster-nationality-from-evf-2026-11-22.html` (rev 3, N8 A, signe
 **Why.** Nothing that scores, places or ranks reads `tbl_fencer.txt_nationality`; its readers are Stage 0's name match, promote's identity copy and the EVF parity check. A recompute scores every result of an event again with the scoring code as it stands today, whatever its season (`plugins/recompute.py`), so the 25 nationality changes of FR-172 would have rescored 51 events of closed seasons on PROD (2023/24: 16, 2024/25: 16, 2025/26: 19) and 3 of 2026/27, to no purpose. A locked season's scores change only through the privileged, audited revision ([ADR-097](097-scoring-governance-lock-and-privileged-revision.md)).
 
 **What stays.** A birth-year change and a merge still queue (they move results between categories). Test 44.8 is amended: a nationality change queues nothing (RNAT.08, migration `20261122000002_roster_nationality_from_evf.sql`).
+
+## Amendment (2026-12-02, FR-183) — a recompute names each result that it files under another V-cat, and checks the places
+
+Plan `doc/plans/recompute-keeps-fenced-order-on-vcat-move-2026-12-02.html` (rev 3, release 1, signed by the user in chat on 2026-12-02). The text is [ADR-123](123-results-keep-source-place.md) §2 and §3.
+
+**Why.** The recompute files each result under the V-cat of the governed birth year and renumbers each category from the stored places. On 2026-07-14 and on 2026-11-22 it moved results to another V-cat, and nobody saw it. Two tournaments held a repeated place until 2026-12-02.
+
+**What changes.**
+
+1. `Commit._commit_recompute` lists each result whose stored V-cat differs from the V-cat of its governed birth year. `_default_run_recompute` sends one Telegram message for each SPWS event: the fencer id, the place and both tournament codes, with a maximum of 15 lines. The job log holds counts only, because the repository and its logs are public.
+2. After a recompute of classic brackets (`PER_CATEGORY_RENUMBER`), `_check_places` reports each gap in the places and each repeated place that the tournament did not have before. It skips joined brackets (ADR-104 §3) and international brackets (ADR-105).
+3. Neither report raises, blocks a write or changes a place (the rule of 2026-11-29). Tests: RORD.03, RORD.07, RORD.08 (`python/tests/test_recompute_moves_and_places.py`).
+
+**What stays.** The queue, the debounce and the drain are unchanged. The recompute still renumbers from the stored places until release 2 of ADR-123 stores the source place.

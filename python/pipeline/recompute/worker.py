@@ -13,12 +13,14 @@ the clock, the flow runner, and the DB are all injected.
 
 from __future__ import annotations
 
+from collections import Counter
 from collections.abc import Callable
 from datetime import UTC, datetime
 
 # Module-level so a scheduled `main()` run can build a live connector, and tests
 # can monkeypatch it. The heavy `supabase` import stays lazy inside the factory.
 from python.pipeline.db_connector import create_db_connector
+from python.pipeline.joined_brackets import PER_CATEGORY_RENUMBER
 
 DEBOUNCE_WINDOW_SECONDS = 120  # ~2 min (design §11 knob)
 
@@ -32,11 +34,142 @@ def _default_run_recompute(id_event: int, *, db, svc=None) -> None:
     svc = svc or Services(db=db, config={})
     cfg = dict(svc.config or {})
     cfg["id_event"] = id_event
-    run_flow(
+    before = _stored_places(db, id_event)
+    ctx = run_flow(
         FlowParams(Flow.RECOMPUTE_DOMESTIC, id_event=id_event),
         svc=Services(db=db, config=cfg, notifier=svc.notifier),
     )
     _check_joining(id_event, db=db, notifier=svc.notifier)
+    committed = _committed_of(ctx)
+    _report_moves(id_event, committed, db=db, notifier=svc.notifier)
+    _check_places(id_event, committed, before, db=db, notifier=svc.notifier)
+
+
+# Lines of one Telegram message that name a fencer or a tournament. Longer
+# lists end with a count, so one message stays readable.
+_MESSAGE_LINES = 15
+
+
+def _committed_of(ctx) -> dict:
+    """The `committed` record of a finished flow, or {} when there is none."""
+    try:
+        committed = ctx.get("committed")
+    except Exception:
+        return {}
+    return committed if isinstance(committed, dict) else {}
+
+
+def _event_code(db, id_event: int) -> str:
+    try:
+        event = db.find_event_by_id(id_event)
+    except Exception:
+        event = None
+    code = event.get("txt_code") if isinstance(event, dict) else None
+    return code or f"event {id_event}"
+
+
+def _send(notifier, text: str) -> None:
+    """One Telegram message. A lost message never fails a recompute, and the
+    log names the error class only: a Telegram error can carry the bot's address."""
+    if notifier is None:
+        return
+    try:
+        notifier.warning(text)
+    except Exception as e:
+        print(f"  (message not sent: {type(e).__name__})")
+
+
+def _report_moves(id_event: int, committed: dict, *, db, notifier) -> None:
+    """FR-183: one message for the SPWS event when a recompute filed results
+    under another V-cat. The message names the fencer id, both tournament codes
+    and the place. The job log is public: it holds the count only. Reports only;
+    never raises."""
+    try:
+        moved = committed.get("moved")
+        if not isinstance(moved, list) or not moved:
+            return
+        print(f"  event {id_event}: moved {len(moved)} result(s) to another V-cat")
+        code = _event_code(db, id_event)
+        noun = "result" if len(moved) == 1 else "results"
+        lines = [f"Recompute of {code} moved {len(moved)} {noun} to another V-cat."]
+        for mv in moved[:_MESSAGE_LINES]:
+            lines.append(
+                f"Fencer {mv['id_fencer']}, place {mv['place']}: "
+                f"{mv.get('from_tournament') or mv.get('from_vcat')} -> "
+                f"{mv.get('to_tournament') or mv.get('to_vcat')}."
+            )
+        if len(moved) > _MESSAGE_LINES:
+            lines.append(f"And {len(moved) - _MESSAGE_LINES} more.")
+        lines.append("The places of both tournaments were renumbered. Check them.")
+        _send(notifier, "\n".join(lines))
+    except Exception as e:
+        print(f"  (move report skipped for event {id_event}: {type(e).__name__})")
+
+
+def _stored_places(db, id_event: int) -> dict | None:
+    """The stored places of the event, per tournament: {id_tournament: {code, places}}.
+    None when they cannot be read."""
+    try:
+        rows = db.fetch_event_results(id_event)
+    except Exception:
+        return None
+    if not isinstance(rows, list):
+        return None
+    out: dict = {}
+    for r in rows:
+        if r.get("place") is None:
+            continue
+        entry = out.setdefault(
+            r.get("id_tournament"), {"code": r.get("tournament_code"), "places": []}
+        )
+        entry["places"].append(r["place"])
+    return out
+
+
+def _place_issues(before: dict, after: dict) -> list[str]:
+    """One line per anomaly: a place missing below the highest place, and a place
+    held by several results that the tournament did not repeat before."""
+    lines: list[str] = []
+    for tid, info in sorted(after.items(), key=lambda kv: str(kv[1]["code"])):
+        label = info["code"] or f"tournament {tid}"
+        counts = Counter(info["places"])
+        previous = Counter(before.get(tid, {}).get("places", []))
+        lines.extend(
+            f"{label}: no place {p}." for p in range(1, max(counts) + 1) if p not in counts
+        )
+        lines.extend(
+            f"{label}: place {p} is held by {c} results (new)."
+            for p, c in sorted(counts.items())
+            if c > 1 and previous.get(p, 0) < 2
+        )
+    return lines
+
+
+def _check_places(id_event: int, committed: dict, before: dict | None, *, db, notifier) -> None:
+    """FR-183: after a recompute of classic brackets, report a gap in the places
+    and a repeated place the tournament did not have before. The 2026/27 engine
+    keeps the joined places, and an international result keeps its source
+    place, so both can hold gaps and ties by design: they are not checked.
+    Reports only; never raises."""
+    try:
+        if committed.get("skipped") or committed.get("module") != PER_CATEGORY_RENUMBER:
+            return
+        if before is None:
+            return
+        after = _stored_places(db, id_event)
+        if not after:
+            return
+        issues = _place_issues(before, after)
+        if not issues:
+            return
+        print(f"  event {id_event}: place check found {len(issues)} issue(s)")
+        lines = [f"Place check after the recompute of {_event_code(db, id_event)}:"]
+        lines.extend(issues[:_MESSAGE_LINES])
+        if len(issues) > _MESSAGE_LINES:
+            lines.append(f"And {len(issues) - _MESSAGE_LINES} more.")
+        _send(notifier, "\n".join(lines))
+    except Exception as e:
+        print(f"  (place check skipped for event {id_event}: {type(e).__name__})")
 
 
 def _check_joining(id_event: int, *, db, notifier) -> None:

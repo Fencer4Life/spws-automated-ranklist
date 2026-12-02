@@ -1,0 +1,594 @@
+<meta charset="utf-8">
+<title>Recompute keeps the fenced order</title>
+<style>
+  :root{
+    --bg:#e8ecf3; --surface:#ffffff; --surface-2:#dce2ec;
+    --ink:#0f1319; --muted:#414b59; --faint:#6b7482;
+    --line:#c9d1dc; --line-strong:#b3bdcc;
+    --accent:#12467e; --accent-ink:#0d3763; --accent-soft:#dbe7f5;
+    --danger:#9e2418; --danger-soft:#f7ddd9;
+    --good:#0f5f37; --good-soft:#d8eede;
+    --warn:#7a4d02; --warn-soft:#f4e6c8;
+    --serif:"Iowan Old Style","Charter","Palatino Linotype",Palatino,Georgia,serif;
+    --sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,"Cascadia Code",Consolas,monospace;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --bg:#12151b; --surface:#1b2029; --surface-2:#232935;
+      --ink:#f1f4f8; --muted:#aeb8c6; --faint:#7c8797;
+      --line:#2c333f; --line-strong:#3c4552;
+      --accent:#8cbdec; --accent-ink:#a9d0f5; --accent-soft:#1a2a3c;
+      --danger:#f59a90; --danger-soft:#331d1a;
+      --good:#6cdc98; --good-soft:#15271b;
+      --warn:#e6bd6f; --warn-soft:#282011;
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#12151b; --surface:#1b2029; --surface-2:#232935;
+    --ink:#f1f4f8; --muted:#aeb8c6; --faint:#7c8797;
+    --line:#2c333f; --line-strong:#3c4552;
+    --accent:#8cbdec; --accent-ink:#a9d0f5; --accent-soft:#1a2a3c;
+    --danger:#f59a90; --danger-soft:#331d1a;
+    --good:#6cdc98; --good-soft:#15271b;
+    --warn:#e6bd6f; --warn-soft:#282011;
+  }
+  :root[data-theme="light"]{
+    --bg:#e8ecf3; --surface:#ffffff; --surface-2:#dce2ec;
+    --ink:#0f1319; --muted:#414b59; --faint:#6b7482;
+    --line:#c9d1dc; --line-strong:#b3bdcc;
+    --accent:#12467e; --accent-ink:#0d3763; --accent-soft:#dbe7f5;
+    --danger:#9e2418; --danger-soft:#f7ddd9;
+    --good:#0f5f37; --good-soft:#d8eede;
+    --warn:#7a4d02; --warn-soft:#f4e6c8;
+  }
+
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:20px;line-height:1.62;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:56rem;margin:0 auto;padding:60px 30px 110px}
+  code,.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+  code{background:var(--surface-2);color:var(--ink);padding:.1em .4em;border-radius:5px;font-size:.82em;font-weight:600;border:1px solid var(--line)}
+  a{color:var(--accent)}
+  a:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:2px}
+
+  .eyebrow{font-family:var(--mono);font-size:14px;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);margin:0 0 16px;font-weight:700}
+  h1{font-family:var(--serif);font-weight:700;font-size:clamp(38px,6vw,56px);line-height:1.06;letter-spacing:-.015em;margin:0 0 20px;text-wrap:balance;max-width:19ch;color:var(--ink)}
+  .dek{font-size:23px;line-height:1.5;color:var(--muted);margin:0 0 28px;max-width:56ch}
+  .dek b{color:var(--ink);font-weight:700}
+  .meta{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 8px}
+  .pill{display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);font-size:14px;letter-spacing:.02em;font-weight:600;padding:7px 13px;border-radius:7px;border:1px solid var(--line-strong);background:var(--surface);color:var(--muted)}
+  .pill .dot{width:8px;height:8px;border-radius:50%;background:var(--accent)}
+  .pill.warn .dot{background:var(--warn)}
+  .pill.danger .dot{background:var(--danger)}
+
+  .rule{height:2px;background:var(--line);border:0;margin:48px 0}
+  section{margin-top:52px}
+  .kicker{font-family:var(--mono);font-size:14px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:700;margin:0 0 10px}
+  h2{font-family:var(--serif);font-weight:700;font-size:33px;line-height:1.14;letter-spacing:-.012em;margin:0 0 18px;text-wrap:balance;color:var(--ink)}
+  h3{font-size:20px;font-weight:800;margin:26px 0 10px;letter-spacing:.005em;color:var(--ink)}
+  p{margin:0 0 16px;max-width:64ch}
+  ul,ol{margin:0 0 16px;padding-left:1.4em;max-width:64ch}
+  li{margin:9px 0}
+  li::marker{color:var(--accent)}
+  strong{font-weight:700;color:var(--ink)}
+  em{font-style:italic;color:var(--ink)}
+
+  .note{border:1px solid var(--line);border-left-width:5px;border-radius:10px;background:var(--surface);padding:18px 22px;margin:20px 0;max-width:none}
+  .note>:last-child{margin-bottom:0}
+  .note .lede{font-weight:800;font-size:19px;margin:0 0 8px;display:flex;align-items:center;gap:11px}
+  .note p{max-width:62ch}
+  .note.danger{border-left-color:var(--danger);background:var(--danger-soft)}
+  .note.danger .lede{color:var(--danger)}
+  .note.good{border-left-color:var(--good);background:var(--good-soft)}
+  .note.good .lede{color:var(--good)}
+  .note.warn{border-left-color:var(--warn);background:var(--warn-soft)}
+  .note.warn .lede{color:var(--warn)}
+  .note.accent{border-left-color:var(--accent);background:var(--accent-soft)}
+  .note.accent .lede{color:var(--accent-ink)}
+  .tick{font-family:var(--mono);font-weight:800;font-size:17px}
+
+  .op{margin:22px 0}
+  .op-tag{display:inline-block;font-family:var(--mono);font-size:14px;font-weight:800;letter-spacing:.09em;padding:5px 12px;border-radius:6px;margin-bottom:2px;background:var(--surface-2);border:1px solid var(--line);color:var(--muted)}
+  .op-tag.c{color:var(--good);background:var(--good-soft);border-color:transparent}
+  .op-tag.u{color:var(--accent);background:var(--accent-soft);border-color:transparent}
+  .op-tag.d{color:var(--danger);background:var(--danger-soft);border-color:transparent}
+  .op .set{font-family:var(--mono);font-size:16px;color:var(--faint);margin-left:10px}
+
+  .tablewrap{overflow-x:auto;margin:18px 0;border:1px solid var(--line);border-radius:10px}
+  table{border-collapse:collapse;width:100%;font-size:17px;min-width:560px}
+  th,td{text-align:left;vertical-align:top;padding:13px 16px;border-bottom:1px solid var(--line)}
+  tr:last-child td{border-bottom:0}
+  thead th{background:var(--surface-2);font-family:var(--mono);font-size:13px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:700}
+  tbody tr:hover{background:var(--surface-2)}
+  td code{background:transparent;border:0;padding:0;font-size:.9em;color:var(--muted)}
+  .chip{font-family:var(--mono);font-size:13px;font-weight:800;letter-spacing:.03em;padding:3px 9px;border-radius:6px;white-space:nowrap}
+  .chip.over{color:var(--danger);background:var(--danger-soft)}
+  .chip.fill{color:var(--accent);background:var(--accent-soft)}
+  .chip.never{color:var(--good);background:var(--good-soft)}
+  .chip.warn{color:var(--warn);background:var(--warn-soft)}
+  .chip.plain{color:var(--muted);background:var(--surface-2);border:1px solid var(--line)}
+  .strike{text-decoration:line-through;color:var(--faint)}
+
+  pre.trace{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-left:5px solid var(--warn);border-radius:10px;padding:16px 20px;margin:18px 0;font-family:var(--mono);font-size:15px;line-height:1.7;color:var(--ink)}
+  pre.trace b{color:var(--danger)}
+
+  ol.steps{counter-reset:step;list-style:none;padding-left:0;max-width:64ch}
+  ol.steps>li{position:relative;padding-left:48px;margin:15px 0;min-height:32px}
+  ol.steps>li::before{counter-increment:step;content:counter(step);position:absolute;left:0;top:-2px;width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:16px;font-weight:800;background:var(--accent);color:#fff;border:0}
+  .foot{margin-top:60px;padding-top:24px;border-top:2px solid var(--line);font-size:15px;color:var(--faint);font-family:var(--mono)}
+</style>
+
+<div class="wrap">
+
+  <p class="eyebrow">Recompute · V-cat move · decision H14 · rev 4 · 2 Dec 2026</p>
+  <h1>A move to another V-cat keeps the fenced order</h1>
+  <p class="dek">Two causes damaged places on PROD. On 14 Jul 2026, a correct birth-year correction moved results to another V-cat and left two ties at place 2. On 22 Nov, a typo set a birth year to <code>-1972</code>. This plan keeps the fenced order, reports each move at once, and refuses an impossible birth year. <b>You signed every question, the pixel sheet and the ADR text. I repaired both tournaments on PROD, built release 1 and wrote ADR-123.</b></p>
+  <div class="meta">
+    <span class="pill"><span class="dot"></span>Q1 to Q10 signed</span>
+    <span class="pill"><span class="dot"></span>Pixel sheet approved · ADR-123 signed</span>
+    <span class="pill">I8 · I10 · I11 · I12</span>
+    <span class="pill">2 releases</span>
+  </div>
+
+  <hr class="rule">
+
+  <section>
+    <p class="kicker">Status</p>
+    <h2>What you decided on 2 Dec, and what waits</h2>
+    <div class="tablewrap"><table>
+      <thead><tr><th>No.</th><th>Your word</th><th>What it means for the plan</th></tr></thead>
+      <tbody>
+        <tr><td>Q1</td><td>A</td><td>Release 1 fixes L1 to L3. Release 2 fixes L4.</td></tr>
+        <tr><td>Q2</td><td>A</td><td>Two new columns on <code>tbl_result</code>: <code>int_source_place</code> and <code>txt_source_bracket</code>. You signed both names.</td></tr>
+        <tr><td>Q3</td><td>A</td><td>A move into a category of another source bracket keeps today's rule and sends a Telegram message.</td></tr>
+        <tr><td>Q5</td><td>Reuse the registration rule</td><td>The range is dynamic, as in the registration form. I dropped the fixed range. See Q5.</td></tr>
+        <tr><td>Q6</td><td>No tie. Use the FTL API for MPW. Renumber PPW1.</td><td>Done for MPW: the API gave the source order. PPW1 is no longer online. See section 05.</td></tr>
+        <tr><td>Q4</td><td>A</td><td>Release 2 backfills the source place from the current place and tournament, for tournaments without the joint-pool flag. The three joint-pool tournaments of 2025-2026 stay empty.</td></tr>
+        <tr><td>Q7</td><td>A</td><td>Release 1 also changes the review screen. I built it. You approved the pixel sheet on 2 Dec.</td></tr>
+        <tr><td>Q8</td><td>A</td><td>I repaired <code>MPW-V1-F-EPEE-2024-2025</code> on PROD from the FTL API result (2 Dec, run 46829406245). CERT waits for your second word.</td></tr>
+        <tr><td>Q9</td><td>A</td><td>I renumbered <code>PPW1-V1-F-EPEE-2024-2025</code> on PROD: fencer 127 keeps place 2, fencer 260 gets 3, fencer 201 gets 4 and fencer 150 gets 5. CERT waits for your second word.</td></tr>
+        <tr><td>Q10</td><td>A</td><td>You tell me. The four tournaments of F18 stay unchanged until you say whether they are correct.</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section>
+    <p class="kicker">Read order</p>
+    <h2>Where to find what</h2>
+    <ol>
+      <li><b>00 Terms</b> and <b>01 What happened</b> give the facts of the incidents.</li>
+      <li><b>02 What I found</b> and <b>03 The chain</b> give the causes, with a source for each fact.</li>
+      <li><b>04 Decide this first</b> holds the open questions.</li>
+      <li><b>05 Data repairs</b> holds the two repairs of closed-season tournaments, with the exact statements.</li>
+      <li><b>06 Design</b> to <b>10 Parity</b> give the work, the scenarios, the tests and the steps.</li>
+      <li><b>11 Documentation</b> holds the ADR-123 draft and the coherence gate. <b>12</b> and <b>13</b> close the plan.</li>
+    </ol>
+  </section>
+
+  <section>
+    <p class="kicker">00 · Terms</p>
+    <h2>The names in this plan</h2>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Name</th><th>Definition</th><th>Source</th></tr></thead>
+      <tbody>
+        <tr><td>SPWS event</td><td>One entry of the Event database table (<code>tbl_event</code>).</td><td>the user, 28 Nov 2026</td></tr>
+        <tr><td>Tournament</td><td>One row of <code>tbl_tournament</code>, for example <code>PPW3-V2-F-EPEE-2025-2026</code>.</td><td>database schema</td></tr>
+        <tr><td>Result</td><td>One row of <code>tbl_result</code>: one fencer in one tournament.</td><td>database schema</td></tr>
+        <tr><td>Place</td><td><code>tbl_result.int_place</code>: the place of a fencer in one tournament.</td><td>database schema</td></tr>
+        <tr><td>V-cat</td><td>One of the age categories V0 to V4. The age is the season end year minus the birth year.</td><td>ADR-056, <code>vcat_for_age</code></td></tr>
+        <tr><td>Recompute</td><td>The flow <code>RECOMPUTE_DOMESTIC</code> for one SPWS event. It files each stored result under the V-cat of the governed birth year and scores it again.</td><td>ADR-072</td></tr>
+        <tr><td>Drain</td><td>The workflow <code>recompute-drain-prod.yml</code>. CERT has <code>recompute-drain.yml</code>. Each runs the recompute for the SPWS events in <code>tbl_recompute_queue</code>.</td><td>the workflow files</td></tr>
+        <tr><td>EVF classic</td><td>The score method of the seasons up to 2025-2026. It renumbers the places of each category from 1 to K.</td><td>ADR-049, ADR-103 §4</td></tr>
+        <tr><td>Results listing</td><td>The page or the file that gives the places of one bracket.</td><td>handbook, ingestion subsystem</td></tr>
+        <tr><td>Source bracket</td><td>The bracket that the fencer fenced, as the results listing gives it.</td><td>ADR-105</td></tr>
+        <tr><td>Joint pool</td><td>One pool in which more than one V-cat fenced together. The ingest splits its listing by V-cat.</td><td>ADR-049</td></tr>
+        <tr><td>Category order</td><td><code>tbl_tournament.txt_joined_order</code>: one digit for each place of a joined listing. The digit is the V-cat of that place.</td><td>ADR-104 §3</td></tr>
+        <tr><td>Source place</td><td>The place that the results listing gives the fencer in the source bracket. Our category renumber never changes it. You signed the column name <code>int_source_place</code> in Q2.</td><td>plan of 1 Oct 2026, decision D3</td></tr>
+        <tr><td>Registration rule</td><td>The range of a declared birth year: from this year minus 120 to the season's later year minus 30. The system computes both edges on every use.</td><td>ADR-079, amendment of 21 Nov 2026</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section>
+    <p class="kicker">01 · What happened</p>
+    <h2>Two incidents with two causes</h2>
+    <div class="tablewrap"><table>
+      <thead><tr><th>When (UTC)</th><th>What</th><th>Source</th></tr></thead>
+      <tbody>
+        <tr><td>14 Jul, 18:23</td><td>A master-list reconcile sets the birth year of fencer 260 from 1986 (estimated) to 1985 (confirmed). In 2024-2025 she changes from V0 to V1.</td><td>audit log, <code>tbl_fencer</code> row 260</td></tr>
+        <tr><td>14 Jul, 18:34 to 18:35</td><td>The drain moves her results of 2024-2025 from V0 to V1. In PPW1 and MPW she keeps her V0 place 2 and ties with fencer 127, who holds place 2 in V1.</td><td>audit log, <code>tbl_result</code> rows of the two tournaments</td></tr>
+        <tr><td>21 Nov</td><td>Two impossible declared years, 47 and <code>-1972</code>, appear in registration entries. ADR-079 release 2 adds the registration rule to the form and the table.</td><td>ADR-079, amendment of 21 Nov</td></tr>
+        <tr><td>22 Nov, 08:54</td><td>A signed-in admin saves the birth year of fencer 164 as <code>-1972</code>. The fencers table accepts it.</td><td>audit log, <code>tbl_fencer</code> row 164</td></tr>
+        <tr><td>22 Nov, 12:00</td><td>The drain moves her to a new V4 tournament. It renumbers the other five fencers of her tournament to places 1 to 5.</td><td>30 Nov page, section 03</td></tr>
+        <tr><td>29 Nov</td><td>I set her birth year back to 1972. The drain files her result back with her old place 1. The tournament holds two results at place 1. I compare only her row. This is my error.</td><td>30 Nov page, sections 03 and 10</td></tr>
+        <tr><td>1 Dec, 23:07</td><td>I repair the five places (decision H13 A). PROD equals CERT again.</td><td>30 Nov page, section 10</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section>
+    <p class="kicker">02 · What I found</p>
+    <h2>Eighteen facts, each with its source</h2>
+    <p>I checked each fact on 2 Dec 2026. Line numbers are those of this worktree (base commit <code>41886e21</code>). On <code>origin/main</code>, the files that I read differ only in the header of <code>ingest.py</code>. These files are <code>ingest.py</code>, <code>recompute.py</code>, <code>worker.py</code> and <code>joined_brackets/__init__.py</code>.</p>
+    <div class="tablewrap"><table>
+      <thead><tr><th>No.</th><th>Fact</th><th>Source</th></tr></thead>
+      <tbody>
+        <tr><td>F1</td><td>The recompute renumbers each category from the stored places alone.</td><td><code>Commit._commit_recompute</code>, <code>ingest.py</code> lines 570 to 574. <code>PerCategoryRenumber.plan_category</code> and <code>dense_rank</code>, <code>joined_brackets/__init__.py</code> lines 132 and 225.</td></tr>
+        <tr><td>F2</td><td>For a domestic type, the recompute files a result under the V-cat of the governed birth year, not under its stored tournament. An international result stays where it is.</td><td><code>ingest.py</code> lines 550 to 560. ADR-105 §3.</td></tr>
+        <tr><td>F3</td><td>A repeated place stays repeated. The dense rank of 1, 1, 2, 3, 4, 5 is 1, 1, 2, 3, 4, 5. So the drain kept the defect.</td><td>The comment in <code>dense_rank</code>: 1, 4, 4, 7 gives 1, 2, 2, 3.</td></tr>
+        <tr><td>F4</td><td>A result stores no source place and no source category. 0 of 2,111 PPW and MPW results of 2023-2024 to 2026-2027 have <code>enum_source_age_category</code>. <code>tbl_result</code> has no column for the source place.</td><td>PROD query of 2 Dec. <code>\d tbl_result</code> on LOCAL.</td></tr>
+        <tr><td>F5</td><td>The 2026/27 engine does not have this defect. Its places keep the place of the whole joined listing, and each tournament holds the category order. 25 of 30 tournaments of 2026-2027 carry an order. Its recompute refuses to merge two listings.</td><td>PROD query. <code>_plan_joined_recompute</code>, <code>ingest.py</code> lines 751 to 782. ADR-104 §3.</td></tr>
+        <tr><td>F6</td><td>The exposure is the EVF classic seasons: 487 PPW, MPW, PPS and MPS tournaments in 2023-2024 to 2025-2026. Three tournaments of 2025-2026 carry the joint-pool flag. Their results still count in the rolling ranking of 2026-2027.</td><td>PROD query. 30 Nov page, section 03.</td></tr>
+        <tr><td>F7</td><td><b>I11 has a cause.</b> <code>MPW-V1-F-EPEE-2024-2025</code> (places 1, 2, 2) and <code>PPW1-V1-F-EPEE-2024-2025</code> (places 1, 2, 2, 3, 4) hold a repeated place 2. On 14 Jul 2026, fencer 260 moved from V0 to V1 and kept her V0 place 2. PROD and CERT hold the same rows. Neither tournament has a results link.</td><td>audit log of 14 Jul. PROD and CERT scan of 2 Dec.</td></tr>
+        <tr><td>F8</td><td>The birth year of the fencers table has no range check. <code>tbl_fencer</code> has one check constraint, on the nationality. <code>fn_update_fencer_birth_year</code> saves any integer.</td><td>constraint list on LOCAL. Function body. Migration <code>20260412000004</code>.</td></tr>
+        <tr><td>F9</td><td>At least four code paths write a birth year through that function. They are the admin UI, <code>db_connector.py</code>, the registration edit of an admin and the promote apply.</td><td><code>frontend/src/lib/api.ts</code>. Migrations <code>20261122000003</code>, <code>20261003000017</code>.</td></tr>
+        <tr><td>F10</td><td>PROD, CERT and LOCAL hold no birth year outside the registration range for 2026/27 (1906 to 1997). The lowest year is 1929 and the highest is 1996. Nine fencers have no birth year.</td><td>queries of 2 Dec.</td></tr>
+        <tr><td>F11</td><td>Tournament ids differ between environments. The tournament of I7 is 771 on LOCAL, 699 on PROD and 1607 on CERT. So a tournament id cannot name a source bracket in all three. A results URL or a tournament code can.</td><td>queries of 2 Dec.</td></tr>
+        <tr><td>F12</td><td>The promote apply does not name any column of <code>tbl_result</code>. It uses <code>jsonb_populate</code>. A new column travels only if the CERT row holds it. Test RSRC.04 proves this.</td><td>body of <code>fn_promote_event_apply</code> on LOCAL.</td></tr>
+        <tr><td>F13</td><td><b>The registration rule exists.</b> The youngest year is the season's later year minus 30, the V0 rule itself. The oldest is this year minus 120. The database computes both in <code>fn_registration_birth_year_bounds(season end year, today)</code>. The trigger <code>trg_registration_birth_year_range</code> refuses other years. The form uses <code>birthYearRange</code>. For 2026/27 in 2026, the range is 1906 to 1997.</td><td>ADR-079, amendment of 21 Nov (FR-168). Migration <code>20261121000003</code>. <code>frontend/src/lib/birthYearRange.ts</code>.</td></tr>
+        <tr><td>F14</td><td>The admin screen <q>Fencers, birth year review</q> has a number box with no limits. A minus sign passes. Its handler calls <code>fn_update_fencer_birth_year</code>. The audit log shows an admin but not the screen. This screen is the open path. The table trigger guards the registration edit dialog.</td><td><code>BirthYearReview.svelte</code> line 110. <code>App.svelte</code>, <code>handleUpdateFencerBirthYear</code>.</td></tr>
+        <tr><td>F15</td><td><b>The FTL API answers for June 2025.</b> The entry list of the MPW 2024-2025 event gave HTTP 200 with 19 entries, all finished. The entry for women's épée, categories 0 and 1, gave 6 results. I sent 3 requests.</td><td>API run of 2 Dec. Reader of <code>origin/main</code>, <code>python/scrapers/ftl_api.py</code>.</td></tr>
+        <tr><td>F16</td><td>The source order of that listing, as joint places: fencer 118 first, 82 second, 260 third, 127 fourth, 103 fifth and 35 sixth. All six names match our fencer table (ratio 1.00).</td><td>API run of 2 Dec.</td></tr>
+        <tr><td>F17</td><td>The audit log holds 7 V-cat moves of a result inside one SPWS event, all on 14 Jul 2026: 4 domestic (fencer 260 in PPW1, PPW3 and MPW, fencer 275 in GP3 2023-2024) and 3 international. Two of the four domestic moves collide (F7). The scan cannot see a move into a tournament that no longer exists, such as the move of 22 Nov.</td><td>audit log scan of 2 Dec.</td></tr>
+        <tr><td>F18</td><td>Four more domestic tournaments of the EVF classic seasons hold a repeated place other than 3: <code>GP1-V0-M-EPEE-2023-2024</code> (place 4), <code>GP6-V0-M-EPEE-2023-2024</code> (place 6), <code>MPW-V1-M-EPEE-2023-2024</code> (place 10) and <code>PPW2-V1-M-EPEE-2024-2025</code> (place 8). PROD and CERT hold the same rows. A tie can be correct.</td><td>PROD scan of 2 Dec.</td></tr>
+      </tbody>
+    </table></div>
+    <div class="note warn">
+      <p class="lede">The 1 Oct plan named this defect D3</p>
+      <p>That plan chose to plan it later. It named two designs: store the place of the pool next to the category place, or keep the category order as the 2026/27 module does. You chose the first in Q2 A.</p>
+    </div>
+  </section>
+
+  <section>
+    <p class="kicker">03 · The chain</p>
+    <h2>Four links failed. Each has its own fix.</h2>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Link</th><th>What failed</th><th>Fix</th><th>Release</th></tr></thead>
+      <tbody>
+        <tr><td>L1</td><td>The fencers table accepted <code>-1972</code> as a birth year (I10).</td><td>The registration rule, as a trigger on <code>tbl_fencer</code>.</td><td>1</td></tr>
+        <tr><td>L2</td><td>The drain moved results to another V-cat and told nobody. This happened on 14 Jul and on 22 Nov.</td><td>A Telegram message for each moved result.</td><td>1</td></tr>
+        <tr><td>L3</td><td>Nobody compared the other rows after a move. My check of 29 Nov was too small.</td><td>An automatic check of the places after each recompute.</td><td>1</td></tr>
+        <tr><td>L4</td><td>A moved result carries its old category place. The return of a result loses the order of the others (I8, I11).</td><td>The source place, stored for each result.</td><td>2</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section>
+    <p class="kicker">04 · Decide this first</p>
+    <h2>Ten questions, all signed</h2>
+    <p>You signed Q1 to Q10 on 2 Dec. Each note below keeps its question and your answer.</p>
+
+    <div class="note good">
+      <p class="lede">Q5 · Answered: reuse the registration rule</p>
+      <p>Your word on 2 Dec: use the check of the registration UI, because it has a dynamic range that fits a human fencer. I did this.</p>
+      <ul>
+        <li><b>The rule.</b> Oldest year: this year minus 120. Youngest year: the season's later year minus 30. The database computes both with <code>fn_registration_birth_year_bounds</code>. I dropped the fixed range 1900 to 2020.</li>
+        <li><b>The season of the fencers table.</b> A fencer row has no season. I use the newest season, the one with the latest end date. It is never younger than the season of any event, so this rule is never stricter than the registration rule. The table still accepts a fencer who registers for the next season before it starts. If no season exists, the trigger does not check.</li>
+        <li><b>Why this season.</b> The registration form takes the same two inputs: a season and the clock. The youngest year only moves forward, so no stored year becomes invalid. All 373 fencers of PROD and CERT pass today (F10).</li>
+        <li><b>Why two triggers.</b> A check constraint cannot read the season table, so the registration table uses a trigger, and so does the fencers table. <code>trg_fencer_birth_year_range_insert</code> checks an insert. <code>trg_fencer_birth_year_range_update</code> checks an update that changes the year. A stored year never blocks an unrelated update.</li>
+      </ul>
+    </div>
+
+    <div class="note good">
+      <p class="lede">Q6 · Answered: no tie</p>
+      <p>You said that no fencer tied at place 2. The two tournaments are wrong (F7). MPW: the FTL API gave the source order, and one place changes (section 05). PPW1: the results are no longer online, so you chose to renumber (Q9 asks only for the tie-break).</p>
+    </div>
+
+    <div class="note good">
+      <p class="lede">Q4 · Answered A: a backfill from the current place and the current tournament</p>
+      <ul>
+        <li><b>A (recommended) · A backfill from the current place and the current tournament.</b> It covers each result in a tournament without the joint-pool flag. The three joint-pool tournaments of 2025-2026 stay empty. Their recompute keeps today's rule and sends the message of Q3.</li>
+        <li><b>B · Read the source listings again for the three joint-pool tournaments.</b> You never re-ingest a closed season, so I do not recommend this. The FTL API reaches June 2025 (F15), so it can read them if you change that rule.</li>
+      </ul>
+    </div>
+
+    <div class="note good">
+      <p class="lede">Q7 · Answered A: release 1 also changes the review screen. I built it, and you approved the pixel sheet on 2 Dec.</p>
+      <p>The registration form has two layers: the form offers only valid years, and the table refuses the others. The review screen of F14 has no first layer.</p>
+      <ul>
+        <li><b>A (recommended) · Yes.</b> The screen uses <code>birthYearRange</code>, <code>inRange</code>, <code>cleanYearInput</code> and <code>isYearRefusal</code> from the registration form. The save button stays off outside the range, and a line names the range. This is UI work: I make a before and after pixel sheet, and you approve it before any push.</li>
+        <li><b>B · No, not in release 1.</b> The trigger of Q5 refuses the year. The screen shows the refusal in its red error line. The screen changes later, in its own plan.</li>
+      </ul>
+    </div>
+
+    <div class="note good">
+      <p class="lede">Q8 · Answered A: I repaired <code>MPW-V1-F-EPEE-2024-2025</code> on PROD from the API result</p>
+      <p>One place changes: fencer 127 goes from place 2 to place 3. Section 05 has the proof and the exact statements.</p>
+      <ul>
+        <li><b>A (recommended) · Yes.</b> First PROD, with a SELECT, a guarded UPDATE with <code>RETURNING</code>, the queue and the drain. Then CERT, after your second word.</li>
+        <li><b>B · No.</b> The tournament keeps two results at place 2.</li>
+      </ul>
+    </div>
+
+    <div class="note good">
+      <p class="lede">Q9 · Answered A: fencer 127 keeps place 2 in <code>PPW1-V1-F-EPEE-2024-2025</code>. I repaired PROD.</p>
+      <p>No source gives the order, and you chose to renumber. Today both hold place 2. The audit log shows the V1 order before 14 Jul: 118, 127, 201, 150.</p>
+      <ul>
+        <li><b>A (recommended) · Fencer 127 keeps place 2.</b> Fencer 260 gets 3, fencer 201 gets 4 and fencer 150 gets 5. The repair invents no new order. It keeps the old V1 order and puts the moved fencer after the fencer who already held place 2.</li>
+        <li><b>B · Fencer 260 gets place 2 and fencer 127 gets 3.</b> Fencer 201 gets 4 and fencer 150 gets 5. In MPW of June 2025, fencer 260 placed ahead of fencer 127. That is another event, so it does not prove the order in PPW1.</li>
+      </ul>
+    </div>
+
+    <div class="note accent">
+      <p class="lede">Q10 · Answered A: you tell me. Open: say whether the four tournaments of F18 are correct.</p>
+      <ul>
+        <li><b>A (recommended) · You tell me.</b> If the four ties are real, nothing changes.</li>
+        <li><b>B · A place is wrong.</b> You name the tournament. I look for the source, or I plan a repair like Q8.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section>
+    <p class="kicker">05 · Data repairs</p>
+    <h2>The two tournaments of I11</h2>
+    <div class="note good">
+      <p class="lede">Done on PROD, 2 Dec 2026</p>
+      <p>Both repairs ran on PROD, each with a SELECT first and a guarded UPDATE with <code>RETURNING</code>. The queue held events 277 and 278, and the drain (run 46829406245) recomputed both. The four rows equal the LOCAL rehearsal. CERT stays as it was. It waits for your second word.</p>
+    </div>
+    <h3>MPW-V1-F-EPEE-2024-2025: the FTL API gave the source order</h3>
+    <p>The listing <q>Szpada kobiet kat. 0-1</q> holds the V0 and V1 women together. Our ingest split it by V-cat. After the move of fencer 260 to V1, the V1 places must follow the source order of 118, 260 and 127.</p>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Joint place (API)</th><th>Fencer</th><th>V-cat today</th><th>Place stored today</th><th>Correct place</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>118</td><td>V1</td><td>1</td><td>1</td></tr>
+        <tr><td>2</td><td>82</td><td>V0</td><td>1</td><td>1</td></tr>
+        <tr><td>3</td><td>260</td><td>V1</td><td>2</td><td>2</td></tr>
+        <tr><td>4</td><td>127</td><td>V1</td><td>2</td><td><b>3</b></td></tr>
+        <tr><td>5</td><td>103</td><td>V0</td><td>2</td><td>2</td></tr>
+        <tr><td>6</td><td>35</td><td>V0</td><td>3</td><td>3</td></tr>
+      </tbody>
+    </table></div>
+    <p>Only the row of fencer 127 changes. This is also the proof for the design. With the source place stored, the recompute finds these places by itself.</p>
+    <h3>PPW1-V1-F-EPEE-2024-2025: renumber (Q9)</h3>
+    <p>The FTL results are no longer online. Option A changes three rows, and option B changes four rows.</p>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Fencer</th><th>Today</th><th>Option A</th><th>Option B</th></tr></thead>
+      <tbody>
+        <tr><td>118</td><td>place 1 · 95.39</td><td>unchanged</td><td>unchanged</td></tr>
+        <tr><td>127</td><td>place 2 · 59.16</td><td>unchanged</td><td>place 3 · 31.68</td></tr>
+        <tr><td>260</td><td>place 2 · 59.16</td><td>place 3 · 31.68</td><td>place 2 · 59.16</td></tr>
+        <tr><td>201</td><td>place 3 · 31.68</td><td>place 4 · 17.79</td><td>place 4 · 17.79</td></tr>
+        <tr><td>150</td><td>place 4 · 17.79</td><td>place 5 · 1.00</td><td>place 5 · 1.00</td></tr>
+      </tbody>
+    </table></div>
+    <div class="note good">
+      <p class="lede">LOCAL rehearsal: done</p>
+      <p>I applied MPW and PPW1 option A on LOCAL, queued both SPWS events and ran the drain code with no Telegram message. Of the 216 results of the two SPWS events, only the 4 repaired rows changed. The MPW score of fencer 127 went from 45.29 to 6.39. The PPW1 scores are those of the table above. LOCAL holds this state now.</p>
+    </div>
+    <h3>The statements for PROD and CERT</h3>
+    <p>They find the tournament by its code, because the ids differ in each environment (F11). Each write waits for your typed word. I read the rows first, and I show them to you.</p>
+    <pre class="trace">-- 1 · SELECT (read only), both tournaments
+SELECT t.txt_code, r.id_result, r.id_fencer, r.int_place, r.num_final_score
+FROM tbl_result r JOIN tbl_tournament t ON t.id_tournament = r.id_tournament
+WHERE t.txt_code IN ('MPW-V1-F-EPEE-2024-2025','PPW1-V1-F-EPEE-2024-2025')
+ORDER BY t.txt_code, r.int_place, r.id_fencer;
+
+-- 2 · MPW, one row, guarded by its old place
+UPDATE tbl_result SET int_place = 3
+WHERE id_tournament = (SELECT id_tournament FROM tbl_tournament WHERE txt_code = 'MPW-V1-F-EPEE-2024-2025')
+  AND id_fencer = 127 AND int_place = 2
+RETURNING id_result, id_fencer, int_place;
+
+-- 3 · PPW1, option A of Q9, each row guarded by its old place
+UPDATE tbl_result SET int_place = CASE id_fencer WHEN 260 THEN 3 WHEN 201 THEN 4 WHEN 150 THEN 5 END
+WHERE id_tournament = (SELECT id_tournament FROM tbl_tournament WHERE txt_code = 'PPW1-V1-F-EPEE-2024-2025')
+  AND ((id_fencer = 260 AND int_place = 2) OR (id_fencer = 201 AND int_place = 3) OR (id_fencer = 150 AND int_place = 4))
+RETURNING id_result, id_fencer, int_place;
+
+-- 4 · queue the two SPWS events only, then start the drain workflow
+INSERT INTO tbl_recompute_queue (id_event)
+SELECT DISTINCT id_event FROM tbl_tournament
+WHERE txt_code IN ('MPW-V1-F-EPEE-2024-2025','PPW1-V1-F-EPEE-2024-2025')
+RETURNING id_queue, id_event, enum_status;</pre>
+    <ol class="steps">
+      <li>Run statement 1 on PROD. Show you the rows.</li>
+      <li>Wait for your typed word for the PROD write.</li>
+      <li>Run statements 2 and 3 on PROD. Read the <code>RETURNING</code> rows.</li>
+      <li>Run statement 4 on PROD. Start <code>recompute-drain-prod.yml</code> with debounce 0.</li>
+      <li>Compare the two tournaments and the ranking views of 2024-2025 with the LOCAL rehearsal.</li>
+      <li>Repeat steps 1 to 5 on CERT, after your second typed word.</li>
+    </ol>
+    <p>The repair needs no code and no release. A later drain keeps the new places, because they are dense. The nightly seed job exports the repaired PROD rows.</p>
+  </section>
+
+  <section>
+    <p class="kicker">06 · Design</p>
+    <h2>What changes, release by release</h2>
+    <p>The names below follow your signed answers. I built release 1.</p>
+
+    <h3>Release 1 · branch <code>claude/birth-year-range-and-move-report</code></h3>
+    <ul>
+      <li><b>R1.1 Range triggers.</b> The migration <code>20261202000001</code> adds <code>trg_fencer_birth_year_range_insert</code> and <code>trg_fencer_birth_year_range_update</code> on <code>tbl_fencer</code>. The first runs before an insert. The second runs before an update that changes <code>int_birth_year</code>. Their function <code>fn_fencer_birth_year_range</code> calls <code>fn_registration_birth_year_bounds</code> with the later year of the newest season and <code>current_date</code>. It raises <code>FENCER_BIRTH_YEAR_OUT_OF_RANGE</code> with the value and the range. NULL stays allowed.</li>
+      <li><b>R1.2 One rule.</b> The registration trigger and the new trigger call the same bounds function. The frontend keeps <code>birthYearRange</code>. A test pins both to the same edges.</li>
+      <li><b>R1.3 Move report.</b> <code>Commit._commit_recompute</code> lists each result whose stored V-cat differs from the V-cat of its governed birth year. The list goes into <code>ctx["committed"]["moved"]</code>. The tournament codes come from <code>tbl_tournament.txt_code</code>, read with the stored rows and, for a new bracket, after the write. The name of the module that filed the results goes into <code>ctx["committed"]["module"]</code>.</li>
+      <li><b>R1.4 Message.</b> <code>_default_run_recompute</code> in <code>worker.py</code> sends one Telegram message for each SPWS event. It names the fencer id, both tournament codes and the place. The job log holds counts only.</li>
+      <li><b>R1.5 Place check.</b> <code>_check_places</code> runs next to <code>_check_joining</code>. It reports a gap, and it reports a repeated place that the tournament did not have before the recompute. It checks classic brackets only (<code>PER_CATEGORY_RENUMBER</code>). The 2026/27 engine keeps joined places, and an international result keeps its source place, so both can hold gaps and ties by design.</li>
+      <li><b>R1.6 Admin screen (Q7 A).</b> <code>BirthYearReview.svelte</code> uses the four functions of <code>birthYearRange.ts</code>. The box has type text and keeps digits only. <code>App.svelte</code> passes the later year of the newest season. <code>isYearRefusal</code> knows both error codes. A pixel sheet came first: <a href="recompute-keeps-fenced-order-on-vcat-move-pixel-sheet-2026-12-02.html">recompute-keeps-fenced-order-on-vcat-move-pixel-sheet-2026-12-02.html</a>.</li>
+      <li>The report and the check never raise and never block a write. This follows your rule of 29 Nov.</li>
+    </ul>
+
+    <h3>Release 2 · branch <code>claude/results-keep-source-place</code></h3>
+    <ul>
+      <li><b>R2.1 Columns.</b> A migration adds <code>int_source_place</code> (greater than 0, NULL allowed) and <code>txt_source_bracket</code> (NULL allowed) to <code>tbl_result</code>. The bracket is the results URL, or the tournament code if the tournament has no URL.</li>
+      <li><b>R2.2 Ingest RPC.</b> A new migration replaces <code>fn_ingest_tournament_results</code>. It stores both values from each element of <code>p_results</code>. Migration <code>20260511000001</code> did the same for the source V-cat.</li>
+      <li><b>R2.3 Ingest code.</b> <code>RowPlan</code> gets the source place. <code>_row</code> writes both values. <code>pzsz_commit.py</code> and <code>review_cli.py</code> write them too.</li>
+      <li><b>R2.4 Recompute.</b> <code>fetch_event_results</code> reads both columns. <code>LoadCommitted</code> carries them. In the <code>PER_CATEGORY_RENUMBER</code> branch, a group of one source bracket renumbers from the source places. A move inside one joint listing then finds the right place, as in the MPW proof of section 05.</li>
+      <li><b>R2.5 Mixed group.</b> A group of rows with more than one source bracket, or with an empty source place, keeps today's rule. A Telegram message names the tournament (Q3 A).</li>
+      <li><b>R2.6 Backfill.</b> <code>fn_backfill_source_place()</code> sets both values for each result of a tournament without the joint-pool flag (Q4 A). It is idempotent. <code>seed_post_backfill.sql</code> calls it, because migrations run before the seed (ADR-036 amendment).</li>
+      <li><b>R2.7 Seed and promote.</b> <code>export_seed.py</code> writes both columns. The promote apply carries them through <code>jsonb_populate</code> (F12).</li>
+    </ul>
+  </section>
+
+  <section>
+    <p class="kicker">07 · Scenario walk-throughs</p>
+    <h2>Ten scenarios, before and after</h2>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Scenario</th><th>Today</th><th>After this plan</th></tr></thead>
+      <tbody>
+        <tr><td>S1 · The I7 history: typo, move, repair</td><td>Two results at place 1. No message follows.</td><td>The database refuses <code>-1972</code>. If a wrong year still moves a result, a message names it within the drain. In release 2, the return restores places 1 to 6 by itself.</td></tr>
+        <tr><td>S2 · A real correction from V0 to V1 inside one joint listing (14 Jul 2026, MPW)</td><td>Her V0 place goes into V1 and ties with a V1 fencer. No message follows.</td><td>Release 2 renumbers from the source places and finds 118, 260, 127. A message names the move.</td></tr>
+        <tr><td>S3 · A real correction into a category of another source bracket</td><td>The old place goes into the new category. It can tie.</td><td>Same places (Q3 A). A message names the move and says that the places do not compare.</td></tr>
+        <tr><td>S4 · A move out and back inside a joint pool (the case D3 of 1 Oct)</td><td>A tie at place 3 and a lost place 4.</td><td>Release 2 restores both places, because both results keep their source place.</td></tr>
+        <tr><td>S5 · A new SPWS event after release 2</td><td>Not applicable.</td><td>The ingest writes both values. The first recompute changes nothing.</td></tr>
+        <tr><td>S6 · An international result</td><td>It stays in its tournament (ADR-105).</td><td>No change.</td></tr>
+        <tr><td>S7 · A 2026/27 joined event</td><td>The recompute patches the digits of the category order.</td><td>No change.</td></tr>
+        <tr><td>S8 · CERT ingest, then PROD promote</td><td>The apply copies the rows through <code>jsonb_populate</code>.</td><td>The two new values travel with the row. Test RSRC.04 proves it.</td></tr>
+        <tr><td>S9 · A fresh LOCAL bootstrap with <code>reset-dev.sh</code></td><td>The seed restores the results.</td><td>A seed without the columns gets the backfill after the seed. A seed with the columns restores them.</td></tr>
+        <tr><td>S10 · An admin types <code>-1972</code> in the review screen</td><td>The fencers table accepts it. The drain moves results.</td><td>The screen refuses it (Q7 A), or the trigger refuses it with a clear line (Q7 B).</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section>
+    <p class="kicker">08 · Tests first</p>
+    <h2>RED before GREEN</h2>
+    <p>I write each test first and run it. A test that passes before the code exists is wrong, and I rewrite it. The IDs land in the RTM before the code.</p>
+    <div class="tablewrap"><table>
+      <thead><tr><th>ID</th><th>Layer</th><th>What it proves</th><th>Release</th></tr></thead>
+      <tbody>
+        <tr><td>BYRANGE.01</td><td>pgTAP</td><td>The trigger refuses <code>-1972</code>, the year after the youngest edge and the year before the oldest edge. It accepts both edges and NULL. The test computes the edges from the clock and the newest season.</td><td>1</td></tr>
+        <tr><td>BYRANGE.02</td><td>pgTAP</td><td>The error names the value and the range. The row does not change.</td><td>1</td></tr>
+        <tr><td>BYRANGE.03</td><td>pgTAP</td><td>No stored fencer lies outside the range.</td><td>1</td></tr>
+        <tr><td>BYRANGE.04</td><td>pgTAP</td><td><code>fn_update_fencer_birth_year</code>, a direct update and an insert are all refused outside the range. An update that leaves the year alone passes, and so does an update that saves the same year again.</td><td>1</td></tr>
+        <tr><td>BYRANGE.05</td><td>pgTAP</td><td>The youngest edge moves with the newest season: a season that ends in 2099 accepts 2069 and refuses 2070.</td><td>1</td></tr>
+        <tr><td>BYRANGE.UI.01 to 03</td><td>vitest</td><td>The review screen uses the registration range. A minus sign never reaches the box. The save button stays off outside the range. A refusal of the database shows the range, not the code.</td><td>1</td></tr>
+        <tr><td>RORD.03</td><td>pytest</td><td>A result that enters a category of another source bracket keeps today's rule, and one message names the tournament.</td><td>1 and 2</td></tr>
+        <tr><td>RORD.07</td><td>pytest</td><td>The place check reports a gap and a new repeated place. It never raises.</td><td>1</td></tr>
+        <tr><td>RORD.08</td><td>pytest</td><td>The move report names the fencer id and both tournament codes. The job log holds counts only.</td><td>1</td></tr>
+        <tr><td>RORD.01</td><td>pytest</td><td>The I7 replay: one result leaves a V-cat and returns. Every place equals the original.</td><td>2</td></tr>
+        <tr><td>RORD.02</td><td>pytest</td><td>A result that only leaves: the other places renumber to 1 to K-1 in the same order.</td><td>2</td></tr>
+        <tr><td>RORD.04</td><td>pytest</td><td>A result without a source place keeps today's rule.</td><td>2</td></tr>
+        <tr><td>RORD.05</td><td>pytest</td><td>The ingest writes both values, in a joint pool and in a single listing.</td><td>2</td></tr>
+        <tr><td>RORD.06</td><td>pytest</td><td>The 2026/27 recompute and the international recompute do not change. The tests <code>INTL.RECOMP.*</code> and <code>EJ27.*</code> stay green.</td><td>1 and 2</td></tr>
+        <tr><td>RORD.09</td><td>pytest</td><td>The replay of the MPW move of 14 Jul uses the joint places 1 to 6 of F16. V1 gets places 1, 2, 3 for fencers 118, 260, 127. V0 gets places 1, 2, 3 for fencers 82, 103, 35.</td><td>2</td></tr>
+        <tr><td>RSRC.01</td><td>pgTAP</td><td>The two columns exist, allow NULL and refuse place 0.</td><td>2</td></tr>
+        <tr><td>RSRC.02</td><td>pgTAP</td><td><code>fn_ingest_tournament_results</code> stores both values.</td><td>2</td></tr>
+        <tr><td>RSRC.03</td><td>pgTAP</td><td>The backfill is idempotent and skips the joint-pool tournaments.</td><td>2</td></tr>
+        <tr><td>RSRC.04</td><td>pgTAP and pytest</td><td>The promote apply carries both columns from CERT to PROD.</td><td>2</td></tr>
+        <tr><td>RSRC.05</td><td>pytest</td><td>The seed export writes both columns.</td><td>2</td></tr>
+      </tbody>
+    </table></div>
+    <div class="note accent">
+      <p class="lede">Two proofs on LOCAL, before CERT</p>
+      <ul style="margin-bottom:0">
+        <li><b>No change:</b> the recompute of every SPWS event of 2023-2024 to 2026-2027 changes no place and no score. I compare before and after, by tournament code and fencer id.</li>
+        <li><b>The D3 case:</b> a fencer leaves a joint pool and returns. Every place equals the original.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section>
+    <p class="kicker">09 · Steps</p>
+    <h2>The work, in order</h2>
+    <h3>Release 1</h3>
+    <p><b>Status on 2 Dec.</b> I did steps 1 to 7 and 9. You approved the pixel sheet of step 8 on 2 Dec. I wrote the documentation of step 10, with ADR-123 and the three amendments, which you signed. The checks of step 11 are done, and you gave your word for step 12.</p>
+    <ol class="steps">
+      <li>Create a new worktree and the branch <code>claude/birth-year-range-and-move-report</code>.</li>
+      <li>Write the RED tests BYRANGE.01 to 05, RORD.03, RORD.07 and RORD.08.</li>
+      <li>Run the tests. Confirm that each test fails for the right reason.</li>
+      <li>Write the migration with the trigger and its function.</li>
+      <li>Run <code>postgrestools check</code> on the migration.</li>
+      <li>Write the move report, the message and the place check.</li>
+      <li>Run the tests. Confirm that they pass.</li>
+      <li>With Q7 A, write the pixel sheet of the review screen and wait for your sign-off.</li>
+      <li>With Q7 A, write the RED tests BYRANGE.UI.01 to 03, then the screen change, then run <code>svelte-check</code>.</li>
+      <li>Write the documentation of section 11 for release 1.</li>
+      <li>Run <code>scripts/preflight.sh</code>. Confirm exit code 0.</li>
+      <li>Wait for your word. Then integrate from the integration checkout and push.</li>
+      <li>Watch the CI run and the Release run in the foreground.</li>
+      <li>Compare PROD and CERT, read-only. Confirm 0 differences.</li>
+    </ol>
+    <h3>Release 2</h3>
+    <ol class="steps">
+      <li>Create a new worktree and the branch <code>claude/results-keep-source-place</code>.</li>
+      <li>Write the RED tests RORD.01, 02, 04, 05, 09 and RSRC.01 to 05.</li>
+      <li>Run the tests. Confirm that each test fails for the right reason.</li>
+      <li>Write the two migrations: the columns and the ingest RPC.</li>
+      <li>Write the ingest code, the recompute code and the backfill function.</li>
+      <li>Write the seed export change and the call in <code>seed_post_backfill.sql</code>.</li>
+      <li>Run the tests. Confirm that they pass.</li>
+      <li>Run the two LOCAL proofs of section 08.</li>
+      <li>Write the documentation of section 11 for release 2.</li>
+      <li>Run <code>scripts/preflight.sh</code>. Confirm exit code 0.</li>
+      <li>Wait for your word. Then integrate and push.</li>
+      <li>Watch the CI run and the Release run in the foreground.</li>
+      <li>Compare PROD and CERT, read-only. Confirm 0 differences.</li>
+    </ol>
+  </section>
+
+  <section>
+    <p class="kicker">10 · Parity</p>
+    <h2>LOCAL, CERT and PROD</h2>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Item</th><th>LOCAL</th><th>CERT</th><th>PROD</th></tr></thead>
+      <tbody>
+        <tr><td>Range trigger</td><td>Migration at <code>reset-dev.sh</code>.</td><td>Migration in the Release.</td><td>Migration in the Release.</td></tr>
+        <tr><td>Source columns and backfill</td><td>Migration, then the backfill after the seed.</td><td>Migration with the backfill.</td><td>Migration with the backfill.</td></tr>
+        <tr><td>Drain</td><td>Manual, as today.</td><td>Every 15 minutes.</td><td>Every 15 minutes.</td></tr>
+        <tr><td>Telegram messages</td><td>None. LOCAL has no token.</td><td>Sent.</td><td>Sent.</td></tr>
+        <tr><td>Data repairs of section 05</td><td>Done as a rehearsal.</td><td>After your second word.</td><td>After your first word.</td></tr>
+        <tr><td>Today's LOCAL work</td><td>No change. The new code has no switch and no new command.</td><td>Not applicable.</td><td>Not applicable.</td></tr>
+      </tbody>
+    </table></div>
+    <p>No new workflow, no new secret and no new bot command. So the bot file and <code>BOT_VERSION</code> stay as they are.</p>
+  </section>
+
+  <section>
+    <p class="kicker">11 · Documentation</p>
+    <h2>The ADR-123 draft and the coherence gate</h2>
+    <div class="note accent">
+      <p class="lede">ADR-123 · A result keeps its source place · Status: Proposed</p>
+      <p><b>Context.</b> The recompute renumbers each category from the stored places. A result that moves to another V-cat brings its old category place, and a result that returns loses the order of the others (I8, I11, D3 of 1 Oct). A birth year of <code>-1972</code> started one incident, and the fencers table accepted it (I10).</p>
+      <p><b>Decision.</b> A result stores its source place and its source bracket at ingest. The recompute renumbers from the source places when a category holds one source bracket. It keeps today's rule otherwise and sends a Telegram message. The fencers table refuses a birth year outside the registration rule, with the season of today. A recompute reports each result that changes V-cat and each new gap or repeated place.</p>
+      <p><b>Alternatives.</b> The category order for the EVF classic seasons (Q2 B). No change and repair by hand (Q2 C). A fixed range 1900 to 2020 (dropped by you on 2 Dec). A check in the admin UI only (Q5, rejected).</p>
+      <p style="margin-bottom:0"><b>Consequences.</b> One more column pair on <code>tbl_result</code>, and a backfill. Joint-pool tournaments of 2025-2026 stay empty. <b>It amends</b> ADR-072 (the recompute), ADR-049 (the renumber module) and ADR-079 (the registration rule now guards the fencers table). <b>It relates to</b> ADR-093 §4 (a bound stops a typo, not a chosen wrong year), ADR-103, ADR-104 and ADR-105. You signed this draft on 2 Dec, and I wrote it to <code>doc/adr/</code>.</p>
+    </div>
+    <pre class="trace">☐ Documentation coherence gate complete
+Impact: domain, architecture, operations, reference
+Canonical docs affected:
+  doc/handbook/subsystems/identity-and-recompute.html
+  doc/handbook/subsystems/ingestion.html
+  doc/handbook/reference/registration-lifecycle.html   (the rule has a second user)
+  doc/handbook/operations/operator-runbooks.html       (the recompute runbook: read the message and the check)
+  doc/handbook/reference/codebase-map.html
+  doc/handbook/reference/test-and-traceability.html
+  doc/adr/123-results-keep-source-place.md  and its html twin
+  doc/adr/079-event-self-registration-identity.md  (amendment)
+  doc/adr/index.html
+  doc/requirements-traceability-matrix.md   (FR-182 to FR-185)
+  doc/Project Specification. SPWS Automated Ranklist System.md   (Appendix C row, Appendix D total)
+ADR impact: new ADR-123, amend ADR-072, amend ADR-049, amend ADR-079
+Operational impact: operator-runbooks.html only. No workflow, no secret, no bot command.
+Source-map / last-verified updated: yes
+Validation: python scripts/check_docs.py --changed-from origin/main [PASS]
+Superseded prose archived rather than appended: not applicable</pre>
+    <p>The new requirements are FR-182 (the range rule on the fencers table), FR-183 (the move report and the place check), FR-184 (the stored source place) and FR-185 (the recompute from the source place). The highest FR on <code>origin/main</code> is FR-181.</p>
+    <p>I also run <code>scripts/refresh-graph.sh</code> and <code>python3 tools/docs-search/ingest.py</code> before each commit.</p>
+  </section>
+
+  <section>
+    <p class="kicker">12 · Boundaries</p>
+    <h2>What this plan does not touch</h2>
+    <ul>
+      <li>The formulas that score results, the 2026/27 engine and the international results.</li>
+      <li>The re-ingest of a closed season. I never do it. The two repairs of section 05 change five places and re-score them.</li>
+      <li>The open items of the 30 Nov page: I6, I9 (H15), the Munich link (H16), H1 and H3.</li>
+      <li>The four tournaments of F18, until Q10 answers.</li>
+    </ul>
+  </section>
+
+  <section>
+    <p class="kicker">13 · Done</p>
+    <h2>The definition of done, for each release</h2>
+    <ul>
+      <li><code>scripts/preflight.sh</code> exits with code 0.</li>
+      <li>The CI run and the Release run end green. CERT and PROD show the same schema fingerprint.</li>
+      <li>A read-only compare of PROD and CERT shows 0 differences in the results of seasons 2024-2025, 2025-2026 and 2026-2027.</li>
+      <li>The documentation coherence gate of section 11 is complete.</li>
+      <li>The memory note of the incident names the two releases.</li>
+    </ul>
+  </section>
+
+  <p class="foot">plan · recompute keeps the fenced order · decision H14 · rev 4 · Q1 to Q10 signed</p>
+</div>
