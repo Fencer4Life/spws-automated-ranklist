@@ -1,7 +1,7 @@
 {
   "cert": {
-    "last_updated": "2026-12-01T23:12:34Z",
-    "last_sha": "3a16e3768bad98c200f64426aaba35cb6f137951",
+    "last_updated": "2026-12-02T06:04:18Z",
+    "last_sha": "7def94583865b8a9971f3ffb13dfb67358ea6386",
     "applied": [
       "20250301000001_enums_tables_indexes.sql",
       "20250301000002_rls_policies.sql",
