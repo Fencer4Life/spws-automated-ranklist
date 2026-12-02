@@ -340,6 +340,7 @@ def build_fie_xml(
     tireurs: list[dict],
     date_fichier_xml: str = "",
     championnat: str = "",
+    categorie: str = "V",
 ) -> str:
     """Builds one FIE <BaseCompetitionIndividuelle> XML document (ADR-080
     Section 1). No DateNaissance (FTL infers/enforces an age category from it
@@ -352,6 +353,10 @@ def build_fie_xml(
     FR-177: ``championnat`` is the root's Championnat. An EVF event's files carry
     the event's name. An empty value gives SPWS, so every other file keeps its
     bytes (the TypeScript twin, frontend/src/lib/ftlSeedExport.ts, does the same).
+
+    FR-180: ``categorie`` is the root's Categorie, which gives Fencing Time the
+    age category. A DE file carries the code of its category
+    (FT_AGE_CATEGORY_CODE); every other file, and an empty value, gives "V".
     """
     root = ET.Element(
         "BaseCompetitionIndividuelle",
@@ -362,7 +367,7 @@ def build_fie_xml(
             "Sexe": gender_code,
             "Domaine": "N",
             "Federation": "POL",
-            "Categorie": "V",
+            "Categorie": categorie or "V",
             "TitreLong": title,
             "Date": "",
             "DateFichierXML": date_fichier_xml,
@@ -592,6 +597,23 @@ def _weapon_seed_file(
     )
 
 
+# FR-180: the root Categorie of a DE file, by its SPWS age category. The probe of
+# 1 Dec 2026 showed what the import window of Fencing Time gives for each code:
+# V0 → Senior, V40 → Vet-40, V50 → Vet-50, V60 → Vet-60, V70 → Vet-70, and the
+# ingest reads those names back as V0..V4 (parse_tournament_name). Plan
+# doc/plans/ft-age-category-in-seed-files-plan-2026-12-01.html rev 18, part B1
+# (Q11 A; the user chose V0 for the V0 file on 2 Dec 2026). The POOLS-MIXED file
+# and the pick-list keep "V" until part B2. The TypeScript twin is
+# FT_AGE_CATEGORY_CODE in frontend/src/lib/ftlSeedExport.ts.
+FT_AGE_CATEGORY_CODE: dict[str, str] = {
+    "V0": "V0",
+    "V1": "V40",
+    "V2": "V50",
+    "V3": "V60",
+    "V4": "V70",
+}
+
+
 def _de_seed_files(
     sub_rankings: dict[str, list[FencerEntry]],
     weapon: str,
@@ -625,6 +647,8 @@ def _de_seed_files(
                     title=title,
                     tireurs=tireurs,
                     date_fichier_xml=date_fichier_xml,
+                    # FR-180: Fencing Time takes the age category from this code.
+                    categorie=FT_AGE_CATEGORY_CODE[vcat],
                 ),
                 kind="DE",
                 weapon=weapon,

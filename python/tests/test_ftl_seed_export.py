@@ -39,6 +39,7 @@ from python.pipeline.ftl_seed_export import (
     roster_title,
     to_canonical_name,
 )
+from python.tools.scrape_ftl_event_urls import parse_tournament_name
 
 
 # ---------------------------------------------------------------------------
@@ -838,3 +839,126 @@ def test_mixorg_04_ppw_and_mpw_keep_one_pools_mixed_file_per_weapon_first_in_its
             assert "_POOLS-MIXED_" in own[0][2]
             assert sum(1 for v in own if v[0] == "MIXALL") == 1
         assert [v for v in view if v[0] != "MIXALL"] == _mixorg_view("PEW5efs-2026-2027")
+
+
+# ---------------------------------------------------------------------------
+# FR-180, part B1 — the age category of each DE file (plan
+# doc/plans/ft-age-category-in-seed-files-plan-2026-12-01.html rev 18, Q11 A,
+# the user's words of 2 Dec 2026). The twin of FTAGE.01 and FTAGE.06 in
+# frontend/tests/ftlSeedExport.test.ts. Fencers invented.
+# ---------------------------------------------------------------------------
+FTAGE_CODE = {"V0": "V0", "V1": "V40", "V2": "V50", "V3": "V60", "V4": "V70"}
+# Birth years that give V0..V4 in the season that ends in 2027.
+FTAGE_BIRTH_YEAR = {"V0": 1990, "V1": 1982, "V2": 1972, "V3": 1962, "V4": 1952}
+FTAGE_REGS = [
+    {
+        "id_fencer": n,
+        "txt_surname": f"ZZTEST{'ABCDEFGHIJ'[n - 1]}",
+        "txt_first_name": "Alfa" if gender == "F" else "Beta",
+        "enum_gender": gender,
+        "int_birth_year": FTAGE_BIRTH_YEAR[cat],
+        "arr_weapons": ["EPEE", "FOIL", "SABRE"],
+        "ts_created": f"2026-09-{n:02d}T00:00:00Z",
+    }
+    for n, (gender, cat) in enumerate(((g, c) for c in FTAGE_CODE for g in ("F", "M")), start=1)
+]
+FTAGE_ROSTERS = {
+    "EPEE": [
+        {
+            "txt_surname": "ZZTESTK",
+            "txt_first_name": "Gamma",
+            "enum_gender": "M",
+            "enum_age_category": "V3",
+            "int_order": 1,
+        }
+    ]
+}
+
+
+def _ftage_files(code: str):
+    return build_event_seed_files(
+        registrations=FTAGE_REGS,
+        weapons=["EPEE", "FOIL", "SABRE"],
+        rankings_by_weapon={},
+        event_code=code,
+        season_end_year=2027,
+        rosters=FTAGE_ROSTERS,
+    )
+
+
+def _ftage_root(xml_text: str) -> dict[str, str]:
+    return dict(ET.fromstring(xml_text.split("\n", 2)[-1]).attrib)
+
+
+def _ftage_file_key(filename: str) -> tuple[str, str, str]:
+    """(weapon, gender, category) from a DE file name, for example
+    PPW1-2026-2027_EPEE_DE_WOMEN_V1.xml gives ('EPEE', 'F', 'V1')."""
+    weapon, _, gender, cat = filename[:-4].split("_")[-4:]
+    return weapon, "F" if gender == "WOMEN" else "M", cat
+
+
+def test_ftage_06_the_root_of_each_de_file_has_the_code_of_its_age_category_at_each_event():
+    for code in ("PPW1-2026-2027", "PEW5efs-2026-2027", "PPS2e-2026-2027"):
+        de = [f for f in _ftage_files(code) if f.kind == "DE"]
+        assert len(de) == 30, code
+        for f in de:
+            _, gender, cat = _ftage_file_key(f.filename)
+            root = _ftage_root(f.xml)
+            assert root["Categorie"] == FTAGE_CODE[cat], f.filename
+            assert root["Sexe"] == gender, f.filename
+
+
+def test_ftage_06_the_pools_mixed_file_and_the_pick_list_keep_v_and_m_until_part_b2():
+    kept = [f for f in _ftage_files("PPW1-2026-2027") if f.kind != "DE"]
+    assert sorted({f.kind for f in kept}) == ["MIXALL", "ROSTER"]
+    for f in kept:
+        root = _ftage_root(f.xml)
+        assert (root["Categorie"], root["Sexe"]) == ("V", "M"), f.filename
+
+
+def test_ftage_06_the_root_of_a_de_file_matches_the_typescript_exporter_byte_for_byte():
+    # The same literal is asserted in frontend/tests/ftlSeedExport.test.ts.
+    root = (
+        '<BaseCompetitionIndividuelle Championnat="SPWS" ID="PPW1-2026-2027_EPEE_DE_WOMEN_V1" '
+        'Arme="E" Sexe="F" Domaine="N" Federation="POL" Categorie="V40" '
+        'TitreLong="SPWS PPW1 2026/27 · SZPADA · DE kobiety V1" Date="" DateFichierXML="">'
+    )
+    files = {f.filename: f.xml for f in _ftage_files("PPW1-2026-2027")}
+    assert f"\n{root}<Tireurs>" in files["PPW1-2026-2027_EPEE_DE_WOMEN_V1.xml"]
+
+
+# The age category that the import window of Fencing Time showed for each code
+# (probe of 1 Dec 2026, plan section 08A). "V" is the code of release 1.
+FTAGE_WINDOW = {
+    "V": "Vet-50",
+    "V0": "Senior",
+    "V40": "Vet-40",
+    "V50": "Vet-50",
+    "V60": "Vet-60",
+    "V70": "Vet-70",
+}
+# The rest of the event name that Fencing Time writes, in Polish and in English.
+# The probe showed "Mężczyźni" and "Szpada"; the other words are the forms that
+# the ingest already reads.
+FTAGE_NAME_WORDS = {
+    "pl": (
+        {"M": "Mężczyźni", "F": "Kobiety"},
+        {"EPEE": "Szpada", "FOIL": "Floret", "SABRE": "Szabla"},
+    ),
+    "en": (
+        {"M": "Men's", "F": "Women's"},
+        {"EPEE": "Epee", "FOIL": "Foil", "SABRE": "Sabre"},
+    ),
+}
+
+
+def test_ftage_05_the_name_fencing_time_gives_each_de_file_reads_back_as_that_file():
+    for code in ("PPW1-2026-2027", "PEW5efs-2026-2027"):
+        de = [f for f in _ftage_files(code) if f.kind == "DE"]
+        assert len(de) == 30, code
+        for f in de:
+            weapon, gender, cat = _ftage_file_key(f.filename)
+            age = FTAGE_WINDOW[_ftage_root(f.xml)["Categorie"]]
+            for genders, weapons in FTAGE_NAME_WORDS.values():
+                name = f"{age} {genders[gender]} {weapons[weapon]}"
+                assert parse_tournament_name(name) == (weapon, gender, cat), (f.filename, name)

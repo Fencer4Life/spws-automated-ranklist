@@ -700,7 +700,20 @@ describe('FR-177 Championnat from the event name (EVFFILE.07–09, 11)', () => {
   // signed 1 Dec 2026): a PEW event has no POOLS-MIXED file. EVFFILE.08 and
   // EVFFILE.09 thus expect main's files without it, on purpose; every other
   // file stays byte for byte as main wrote it.
-  const BEFORE_PEW = BEFORE.filter(([name]) => !name.includes('_POOLS-MIXED_'))
+  //
+  // FR-180, part B1 (the same plan, rev 18, Q11 A, 2 Dec 2026): each DE file
+  // carries the code of its age category, so these two files change in their
+  // root Categorie only, on purpose. The pick-list keeps "V".
+  const B1_CODE: Record<string, string> = {
+    'PEW5efs-2026-2027_EPEE_DE_WOMEN_V1.xml': 'V40',
+    'PEW5efs-2026-2027_EPEE_DE_MEN_V2.xml': 'V50',
+  }
+  const BEFORE_PEW = BEFORE.filter(([name]) => !name.includes('_POOLS-MIXED_')).map(
+    ([name, xml]): [string, string] => [
+      name,
+      B1_CODE[name] ? xml.replace(' Categorie="V" ', ` Categorie="${B1_CODE[name]}" `) : xml,
+    ],
+  )
 
   it('EVFFILE.08 the name goes into the root of every file and changes no other byte', () => {
     const files = buildEventSeedFiles(ROWS, 'PEW5efs-2026-2027', '', ROSTERS, NAME)
@@ -805,5 +818,62 @@ describe('FR-181 POOLS-MIXED only for PPW and MPW events (MIXORG.01–03)', () =
       }
       expect(view(code).filter(([kind]) => kind !== 'MIXALL')).toEqual(view('PEW5efs-2026-2027'))
     }
+  })
+})
+
+// ---------------------------------------------------------------------------
+// FR-180, part B1 — the age category of each DE file (plan
+// doc/plans/ft-age-category-in-seed-files-plan-2026-12-01.html rev 18, Q11 A,
+// the user's words of 2 Dec 2026). The root Categorie tells Fencing Time the age
+// category; the probe of 1 Dec showed V0 → Senior, V40 → Vet-40, V50 → Vet-50,
+// V60 → Vet-60, V70 → Vet-70. The POOLS-MIXED file and the pick-list keep "V"
+// and "M" until part B2. The twin is FTAGE.06 in python/tests/test_ftl_seed_export.py.
+// Fencers invented.
+// ---------------------------------------------------------------------------
+describe('FR-180 the age category of each DE file (FTAGE.01, FTAGE.06)', () => {
+  const CODE: Record<string, string> = { V0: 'V0', V1: 'V40', V2: 'V50', V3: 'V60', V4: 'V70' }
+  const CATS = ['V0', 'V1', 'V2', 'V3', 'V4']
+  const rows: ExportEntryRow[] = CATS.flatMap((cat, i) => [
+    { txt_surname: `ZZTEST${'ABCDE'[i]}`, txt_first_name: 'Alfa', enum_gender: 'F', enum_age_category: cat, enum_weapon: 'EPEE', int_order: i + 1, int_rank: null },
+    { txt_surname: `ZZTEST${'FGHIJ'[i]}`, txt_first_name: 'Beta', enum_gender: 'M', enum_age_category: cat, enum_weapon: 'EPEE', int_order: i + 1, int_rank: null },
+  ])
+  const rosters: Record<string, RosterRow[]> = {
+    EPEE: [{ txt_surname: 'ZZTESTK', txt_first_name: 'Gamma', enum_gender: 'M', enum_age_category: 'V3', int_order: 1 }],
+  }
+  const root = (xml: string, name: string): string | undefined =>
+    new RegExp(`<BaseCompetitionIndividuelle [^>]*\\b${name}="([^"]*)"`).exec(xml)?.[1]
+
+  it('FTAGE.01 the root of each DE file has the code of its age category, at each event', () => {
+    for (const code of ['PPW1-2026-2027', 'PEW5efs-2026-2027', 'PPS2e-2026-2027']) {
+      const de = buildEventSeedFiles(rows, code, '', rosters).filter((f) => f.kind === 'DE')
+      expect(de, code).toHaveLength(10)
+      for (const f of de) {
+        const [, gender, cat] = /_DE_(WOMEN|MEN)_(V[0-4])\.xml$/.exec(f.filename) ?? []
+        expect(root(f.xml, 'Categorie'), f.filename).toBe(CODE[cat])
+        expect(root(f.xml, 'Sexe'), f.filename).toBe(gender === 'WOMEN' ? 'F' : 'M')
+      }
+    }
+  })
+
+  it('FTAGE.01 the POOLS-MIXED file and the pick-list keep Categorie="V" and Sexe="M" until part B2', () => {
+    const files = buildEventSeedFiles(rows, 'PPW1-2026-2027', '', rosters)
+    const kept = files.filter((f) => f.kind !== 'DE')
+    expect(kept.map((f) => f.kind)).toEqual(['MIXALL', 'ROSTER'])
+    for (const f of kept) {
+      expect(root(f.xml, 'Categorie'), f.filename).toBe('V')
+      expect(root(f.xml, 'Sexe'), f.filename).toBe('M')
+    }
+  })
+
+  it('FTAGE.06 the root of a DE file matches the Python exporter byte for byte', () => {
+    // The same literal is asserted in python/tests/test_ftl_seed_export.py.
+    const ROOT =
+      '<BaseCompetitionIndividuelle Championnat="SPWS" ID="PPW1-2026-2027_EPEE_DE_WOMEN_V1" Arme="E" Sexe="F" ' +
+      'Domaine="N" Federation="POL" Categorie="V40" TitreLong="SPWS PPW1 2026/27 · SZPADA · DE kobiety V1" ' +
+      'Date="" DateFichierXML="">'
+    const f = buildEventSeedFiles(rows, 'PPW1-2026-2027', '', rosters).find(
+      (x) => x.filename === 'PPW1-2026-2027_EPEE_DE_WOMEN_V1.xml',
+    )
+    expect(f?.xml).toContain(`\n${ROOT}<Tireurs>`)
   })
 })
