@@ -153,7 +153,11 @@ if [ -f "$RTM" ]; then
   #   category in the seed files, step B of the same plan) lands later.
   # 180 since 2026-12-02: +FR-180 (part B1 of the same plan: the age
   #   category of each DE file; rev 18, Q11 A).
-  EXPECTED=180
+  # 182 since 2026-12-02: +FR-182 (a fencer's birth year lies inside the
+  #   registration range) and +FR-183 (a recompute names the results it moves
+  #   and checks the places); plan recompute-keeps-fenced-order-on-vcat-move,
+  #   release 1.
+  EXPECTED=182
   if [ "$RTM_FR_COUNT" -eq "$EXPECTED" ]; then
     echo "  PASS: $RTM_FR_COUNT FR rows in RTM (matches expected $EXPECTED)"
   else

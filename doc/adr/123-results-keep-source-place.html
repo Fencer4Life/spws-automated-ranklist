@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="adr-source" content="123-results-keep-source-place.md">
+<meta name="adr-source-sha256" content="ed8c9614477be4b9f138a7afeee12bb4f2f376ee912c7834c71af9a6e253bd73">
+<title>ADR-123 · A Result Keeps Its Source Place, and the Fencers Table Refuses an Impossible Birth Year</title>
+<link rel="stylesheet" href="assets/adr.css">
+</head>
+<body><div class="page">
+<header class="mast">
+  <div><p class="eyebrow">Architecture Decision Record · 123</p><h1>A Result Keeps Its Source Place, and the Fencers Table Refuses an Impossible Birth Year</h1><p class="dek">Official architecture decision record for the SPWS Automated Ranklist System.</p></div>
+  <aside class="facts" aria-label="Decision metadata"><dl><div><dt>Status</dt><dd class="accepted">Accepted (the user signed plan rev 3 and this text in chat on 2026-12-02. The words are in the Context). Release 1 (§1 to §3) is built test-first on branch <code>claude/birth-year-range-and-move-report</code>. Release 2 (§4 to §6) is signed, and its work is not started.</dd></div><div><dt>Date</dt><dd class="">2026-12-02</dd></div><div><dt>Source</dt><dd class=""><code>123-results-keep-source-place.md</code></dd></div><div><dt>Length</dt><dd class="">128 lines</dd></div></dl></aside>
+  <div class="source-note"><p><strong>Status:</strong> Accepted (the user signed plan rev 3 and this text in chat on 2026-12-02. The words are in the Context). Release 1 (§1 to §3) is built test-first on branch <code>claude/birth-year-range-and-move-report</code>. Release 2 (§4 to §6) is signed, and its work is not started.</p>
+<p><strong>Date:</strong> 2026-12-02</p>
+<p><strong>Amends:</strong> <a href="072-cdc-recompute-debounce.html">ADR-072</a> (the recompute reports each result that it files under another V-cat and checks the places), <a href="049-joint-pool-split-flag.html">ADR-049</a> (the renumber of a category starts from the source places, release 2), <a href="079-event-self-registration-identity.html">ADR-079</a> (the registration rule of the birth year also guards the fencers table).</p>
+<p><strong>Relates to:</strong> <a href="056-vcat-from-birthyear.html">ADR-056</a> (the V-cat comes from the birth year), <a href="093-registration-as-birth-year-source.html">ADR-093</a> §4 (a bound stops a typing error, not a chosen wrong year), <a href="103-spws-place-medal-engine-per-type.html">ADR-103</a> (the module <code>PER_CATEGORY_RENUMBER</code>), <a href="104-spws-evf-joined-engine-replaces-place-medal.html">ADR-104</a> §3 (the category order of the 2026/27 engine), <a href="105-international-results-keep-source-bracket.html">ADR-105</a> (an international result keeps its source bracket and its own place).</p>
+<p><strong>Source:</strong> <code>doc/plans/recompute-keeps-fenced-order-on-vcat-move-2026-12-02.html</code> (rev 3, signed), <code>doc/plans/recompute-keeps-fenced-order-on-vcat-move-pixel-sheet-2026-12-02.html</code> (approved), <code>supabase/migrations/20261202000001_fencer_birth_year_range.sql</code>, <code>python/pipeline/plugins/ingest.py</code>, <code>python/pipeline/recompute/worker.py</code>, <code>frontend/src/components/BirthYearReview.svelte</code></p>
+</div>
+</header>
+<div class="layout">
+  <nav class="toc" aria-label="Contents"><p class="kicker">On this record</p><ol><li class="depth-2"><a href="#context">Context</a></li><li class="depth-2"><a href="#decision">Decision</a></li><li class="depth-3"><a href="#1-the-fencers-table-refuses-a-birth-year-outside-the-registration-range-release-1-fr-182">1 · The fencers table refuses a birth year outside the registration range (release 1, FR-182)</a></li><li class="depth-3"><a href="#2-a-recompute-names-each-result-that-it-files-under-another-v-cat-release-1-fr-183">2 · A recompute names each result that it files under another V-cat (release 1, FR-183)</a></li><li class="depth-3"><a href="#3-a-place-check-after-each-recompute-release-1-fr-183">3 · A place check after each recompute (release 1, FR-183)</a></li><li class="depth-3"><a href="#4-a-result-stores-its-source-place-and-its-source-bracket-release-2-fr-184">4 · A result stores its source place and its source bracket (release 2, FR-184)</a></li><li class="depth-3"><a href="#5-the-recompute-renumbers-from-the-source-places-release-2-fr-185">5 · The recompute renumbers from the source places (release 2, FR-185)</a></li><li class="depth-3"><a href="#6-a-backfill-from-the-current-place-and-the-current-tournament-release-2">6 · A backfill from the current place and the current tournament (release 2)</a></li><li class="depth-2"><a href="#alternatives-considered">Alternatives considered</a></li><li class="depth-2"><a href="#consequences">Consequences</a></li><li class="depth-2"><a href="#open-items">Open items</a></li></ol></nav>
+  <main><section class="section-card adr-section context"><p class="kicker">context</p><h2 id="context">Context</h2>
+<p>Two incidents in 2026 had one cause: the recompute renumbers each category from the stored places alone, and nobody looked at the result.</p>
+<p><strong>The recompute loses the order of a joint listing.</strong> The recompute files each result under the V-cat of the governed birth year (<code>Commit._commit_recompute</code>, <code>python/pipeline/plugins/ingest.py</code>). Then <code>PerCategoryRenumber</code> renumbers each category from the stored places (<code>python/pipeline/joined_brackets/__init__.py</code>, <code>dense_rank</code>). A result stores no place of its source listing. 0 of 2,111 PPW and MPW results of 2023-2024 to 2026-2027 have <code>enum_source_age_category</code>, and <code>tbl_result</code> has no column for a source place (query of 2026-12-02). Thus a result that moves to another V-cat brings its old category place, and a result that returns loses the order of the others.</p>
+<p>The renumber keeps a repeated place: the dense rank of 1, 1, 2, 3, 4, 5 is 1, 1, 2, 3, 4, 5.</p>
+<ul>
+<li>On 2026-07-14, the confirmation of one birth year (fencer 260) moved her from V0 to V1. In <code>PPW1-V1-F-EPEE-2024-2025</code> and in <code>MPW-V1-F-EPEE-2024-2025</code> she kept her V0 place 2 and tied with the V1 fencer who held place 2 (I8, I11). No message followed.</li>
+<li>On 2026-11-22, a signed-in administrator saved a birth year of <code>-1972</code> for fencer 164. The fencers table accepted it. The drain filed her result under V4 in a new tournament and renumbered the five other fencers of her tournament. On 2026-11-29, the correction of the year filed her result back with her old place 1. The tournament then held two results at place 1 (I10).</li>
+<li>The audit log holds 7 V-cat moves of a result inside one SPWS event, all on 2026-07-14: 4 domestic and 3 international. Two of the four domestic moves produce a repeated place.</li>
+</ul>
+<p><strong>The 2026/27 engine does not have this defect.</strong> Its places keep the place of the whole joined listing, and each tournament holds the category order (ADR-104 §3). 25 of 30 tournaments of 2026-2027 carry an order. The exposure is the EVF classic seasons: 487 PPW, MPW, PPS and MPS tournaments of 2023-2024 to 2025-2026. Three tournaments of 2025-2026 carry the joint-pool flag. Their results still count in the rolling ranking of 2026-2027.</p>
+<p><strong>The fencers table has no range check on the birth year.</strong> The registration table refuses a declared year outside the registration rule (ADR-079, amendment of 2026-11-21, FR-168). <code>tbl_fencer</code> has one check constraint, on the nationality, and <code>fn_update_fencer_birth_year</code> saves any integer. At least four code paths write a birth year through that function. They are the admin screen, <code>db_connector.py</code>, the registration edit of an administrator and the promote apply.</p>
+<p>On 2026-12-02, PROD, CERT and LOCAL held no birth year outside the range of 2026/27 (1906 to 1997). The lowest year was 1929 and the highest was 1996.</p>
+<p><strong>The two tournaments of I11 have a source.</strong> On 2026-12-02, the FTL Final Results API gave the listing of the MPW event of June 2025: 19 entries, all finished. The listing of women's épée, categories 0 and 1, gave 6 results. The PPW1 listing is no longer online.</p>
+<p>The user signed plan rev 3 on 2026-12-02 with the words &quot;Q1 A, Q2 A, Q3 A&quot; and &quot;all as recommended. go&quot;. The user signed the text of this record the same day with the words &quot;I Approve.&quot; The user decided Q5 (reuse the registration rule), Q6 (no tie at place 2, use the FTL API, and renumber PPW1) and Q10 (the user tells whether four more tournaments are correct) in their own words.</p>
+</section>
+<section class="section-card adr-section decision"><p class="kicker">decision</p><h2 id="decision">Decision</h2>
+<h3 id="1-the-fencers-table-refuses-a-birth-year-outside-the-registration-range-release-1-fr-182">1 · The fencers table refuses a birth year outside the registration range (release 1, FR-182)</h3>
+<p>The fencers table uses the rule of the registration table. The youngest allowed year is the later year of the newest season minus 30. The oldest allowed year is this year minus 120. The database computes both edges on every use with <code>fn_registration_birth_year_bounds(season end year, today)</code>. No edge is stored.</p>
+<ul>
+<li><strong>Two triggers.</strong> <code>trg_fencer_birth_year_range_insert</code> checks an insert. <code>trg_fencer_birth_year_range_update</code> checks an update that changes <code>int_birth_year</code>. A stored year never blocks an unrelated update. Both call <code>fn_fencer_birth_year_range</code> (migration <code>20261202000001</code>). The function is <code>SECURITY DEFINER</code>, and its <code>EXECUTE</code> right is revoked from PUBLIC, <code>anon</code> and <code>authenticated</code>.</li>
+<li><strong>The season.</strong> A fencer row has no season. The function uses the newest season, the one with the latest end date. That season is never younger than the season of any event, so this rule is never stricter than the registration rule. If no season exists, the trigger does not check.</li>
+<li><strong>NULL stays allowed.</strong> Nine fencers have no birth year.</li>
+<li><strong>The refusal.</strong> The error is <code>FENCER_BIRTH_YEAR_OUT_OF_RANGE: &lt;year&gt; outside &lt;oldest&gt;–&lt;youngest&gt;</code>, with the code <code>check_violation</code>.</li>
+<li><strong>The review screen of the administrator.</strong> <code>BirthYearReview.svelte</code> uses <code>birthYearRange</code>, <code>inRange</code>, <code>cleanYearInput</code> and <code>isYearRefusal</code> of the registration form. The box keeps digits only, so a minus sign never reaches it. The save button stays off outside the range. A line below the box names the range. A refusal of the database shows the range, not the error code. <code>App.svelte</code> passes the later year of the newest season. The user approved the before and after pixel sheet on 2026-12-02. The box has the type text, so the hover arrows of a number box are gone (item I1 of the sheet).</li>
+</ul>
+<h3 id="2-a-recompute-names-each-result-that-it-files-under-another-v-cat-release-1-fr-183">2 · A recompute names each result that it files under another V-cat (release 1, FR-183)</h3>
+<p><code>Commit._commit_recompute</code> compares the stored V-cat of each result with the V-cat of its governed birth year. It writes the list into <code>ctx[&quot;committed&quot;][&quot;moved&quot;]</code>, with the name of the module in <code>ctx[&quot;committed&quot;][&quot;module&quot;]</code>. The tournament codes come from <code>tbl_tournament.txt_code</code>.</p>
+<p><code>_default_run_recompute</code> in <code>python/pipeline/recompute/worker.py</code> sends one Telegram message for each SPWS event. The message names the fencer id, the place and both tournament codes, with a maximum of 15 lines. The repository and its job logs are public, so the job log holds counts only.</p>
+<p>In release 1, a move into a category of another source bracket keeps today's rule: the places are renumbered as before. Only the message is new (Q3 A).</p>
+<h3 id="3-a-place-check-after-each-recompute-release-1-fr-183">3 · A place check after each recompute (release 1, FR-183)</h3>
+<p>After a recompute of classic brackets (<code>PER_CATEGORY_RENUMBER</code>), <code>_check_places</code> reports each gap in the places of a tournament. It also reports each repeated place that the tournament did not have before the recompute. The worker reads the places before the flow and compares them after it.</p>
+<ul>
+<li><strong>Joined brackets and international brackets are not checked.</strong> The 2026/27 engine keeps joined places (ADR-104 §3). An international result keeps its source place (ADR-105). Both can hold gaps and ties by design.</li>
+<li><strong>Neither report raises, blocks a write or changes a place.</strong> This follows the rule of 2026-11-29: an expectation never drops or blocks data. The administrator gets a Telegram message.</li>
+</ul>
+<h3 id="4-a-result-stores-its-source-place-and-its-source-bracket-release-2-fr-184">4 · A result stores its source place and its source bracket (release 2, FR-184)</h3>
+<p>A migration adds two columns to <code>tbl_result</code>:</p>
+<ul>
+<li><code>int_source_place</code>: the place that the results listing gives the fencer in the source bracket. The value is greater than 0. NULL is allowed.</li>
+<li><code>txt_source_bracket</code>: the results URL of the source bracket, or the tournament code if the tournament has no URL. NULL is allowed.</li>
+</ul>
+<p>The user signed both names in Q2 A. Tournament ids differ between the environments (771 on LOCAL, 699 on PROD and 1607 on CERT for the tournament of I7), so a tournament id cannot name a source bracket.</p>
+<ul>
+<li>A new migration replaces <code>fn_ingest_tournament_results</code>. It stores both values from each element of <code>p_results</code>. Migration <code>20260511000001</code> did the same for the source V-cat.</li>
+<li><code>RowPlan</code> gets the source place. <code>_row</code> writes both values. <code>pzsz_commit.py</code> and <code>review_cli.py</code> write them too.</li>
+<li>The promote apply names no column of <code>tbl_result</code> and uses <code>jsonb_populate</code>, so both values travel with the row (RSRC.04).</li>
+<li><code>export_seed.py</code> writes both columns.</li>
+</ul>
+<h3 id="5-the-recompute-renumbers-from-the-source-places-release-2-fr-185">5 · The recompute renumbers from the source places (release 2, FR-185)</h3>
+<p><code>fetch_event_results</code> reads both columns, and <code>LoadCommitted</code> carries them. In the <code>PER_CATEGORY_RENUMBER</code> branch, a group of results with one source bracket and a source place for each result renumbers from the source places. Thus a result that leaves a V-cat and returns finds every place as it was. A result that only leaves lets the other places close up to 1 to K-1 in the same order.</p>
+<p>A group with more than one source bracket, or with a result that has no source place, keeps today's rule. A Telegram message names the tournament and says that the places do not compare (Q3 A).</p>
+<h3 id="6-a-backfill-from-the-current-place-and-the-current-tournament-release-2">6 · A backfill from the current place and the current tournament (release 2)</h3>
+<p><code>fn_backfill_source_place()</code> sets both values for each result of a tournament without the joint-pool flag (Q4 A). It uses the current place and the current tournament. It is idempotent. <code>seed_post_backfill.sql</code> calls it, because migrations run before the seed (amendment of ADR-036). The three tournaments of 2025-2026 with the joint-pool flag stay empty. Their recompute keeps today's rule and sends the message of §5.</p>
+<p>The 2026/27 recompute and the international recompute do not change (RORD.06).</p>
+</section>
+<section class="section-card adr-section alternatives"><p class="kicker">alternatives</p><h2 id="alternatives-considered">Alternatives considered</h2>
+<ol>
+<li><strong>Keep the category order for the EVF classic seasons (Q2 B).</strong> Not chosen. The user signed Q2 A on 2026-12-02. The plan of 2026-10-01 named both designs. A category order describes the whole joined listing in one string (ADR-104 §3). The source place belongs to one result and travels with it. Thus a move out and back needs no other row.</li>
+<li><strong>No change, and repair each tournament by hand (Q2 C).</strong> Rejected. The defect came back twice in 2026 (2026-07-14 and 2026-11-22), and each repair needs a person to see the damage first.</li>
+<li><strong>A fixed range of 1900 to 2020 on the fencers table.</strong> Dropped by the user on 2026-12-02 (Q5). The registration rule has a dynamic range that fits a human fencer, and one function decides both tables.</li>
+<li><strong>A check in the admin screen only.</strong> Rejected. At least four code paths write the birth year through <code>fn_update_fencer_birth_year</code>, and a screen check guards one of them. The screen check is added as the first layer, as the registration form does.</li>
+<li><strong>Block the recompute when a move would repeat a place.</strong> Rejected. The rule of 2026-11-29 says that an expectation never drops or blocks data. The administrator gets a Telegram message. Release 1 reports, and release 2 renumbers from the source.</li>
+<li><strong>Read the source listings again for the three joint-pool tournaments (Q4 B).</strong> Not chosen. The user never re-ingests a closed season. The FTL API reaches June 2025, so it can read them if the user changes that rule.</li>
+</ol>
+</section>
+<section class="section-card adr-section consequences"><p class="kicker">consequences</p><h2 id="consequences">Consequences</h2>
+<p><strong>New or changed in release 1.</strong></p>
+<ul>
+<li>Migration <code>20261202000001_fencer_birth_year_range.sql</code>: the function and the two triggers.</li>
+<li><code>supabase/tests/149_fencer_birth_year_range.sql</code>: BYRANGE.01–05, with the edges computed from the clock and the newest season.</li>
+<li><code>supabase/tests/09_rolling_score.sql</code>: the fixture season TST-ROOT is 1999-2000 and its fencer is born in 1946. The old fixture used a birth year of 1796, and the trigger refuses it.</li>
+<li><code>python/pipeline/plugins/ingest.py</code>, <code>python/pipeline/recompute/worker.py</code>, <code>python/pipeline/db_connector.py</code>, <code>python/pipeline/types.py</code>, <code>python/pipeline/plugins/recompute.py</code>: the move report and the place check.</li>
+<li><code>frontend/src/components/BirthYearReview.svelte</code>, <code>frontend/src/lib/birthYearRange.ts</code>, <code>frontend/src/App.svelte</code>.</li>
+<li>No workflow, no secret and no bot command changes. Release 1 changes no place and no score.</li>
+</ul>
+<p><strong>Data repairs of 2026-12-02.</strong> <code>MPW-V1-F-EPEE-2024-2025</code> is repaired on PROD from the FTL API result: fencer 127 goes from place 2 to place 3 (Q8 A). <code>PPW1-V1-F-EPEE-2024-2025</code> is renumbered on PROD: fencer 127 keeps place 2, fencer 260 gets 3, fencer 201 gets 4 and fencer 150 gets 5 (Q9 A). The CERT repair needs the second word of the user.</p>
+<p><strong>Tests.</strong></p>
+<ul>
+<li>Release 1, pgTAP: BYRANGE.01–05 (file 149). The pgTAP total is 2020.</li>
+<li>Release 1, Vitest: BYRANGE.UI.01–03 (<code>BirthYearReview.test.ts</code>, <code>birthYearRange.test.ts</code>).</li>
+<li>Release 1, pytest: RORD.03, RORD.07 and RORD.08 (<code>python/tests/test_recompute_moves_and_places.py</code>).</li>
+<li>Release 2, pytest: RORD.01, RORD.02, RORD.04, RORD.05, RORD.06 and RORD.09.</li>
+<li>Release 2, pgTAP: RSRC.01–05. FR-184 and FR-185 enter the traceability matrix with release 2.</li>
+</ul>
+<p><strong>Not fixed here.</strong></p>
+<ul>
+<li>Four more domestic tournaments of the EVF classic seasons hold a repeated place other than 3: <code>GP1-V0-M-EPEE-2023-2024</code> (place 4), <code>GP6-V0-M-EPEE-2023-2024</code> (place 6), <code>MPW-V1-M-EPEE-2023-2024</code> (place 10) and <code>PPW2-V1-M-EPEE-2024-2025</code> (place 8). A tie can be correct. Nothing changes until the user says (Q10).</li>
+<li>The three joint-pool tournaments of 2025-2026 have no source place after the backfill.</li>
+<li>A birth year that is wrong but inside the range passes the check. ADR-093 §4 says the same: a bound stops a typing error, not a chosen wrong year.</li>
+</ul>
+</section>
+<section class="section-card adr-section detail"><p class="kicker">Decision record</p><h2 id="open-items">Open items</h2>
+<ol>
+<li><strong>Q10.</strong> The user says whether the four tournaments above are correct. Recommendation: the user tells. If a place is wrong, the user names the tournament, and a repair is planned like Q8. This item is open.</li>
+<li><strong>The CERT repair of the two tournaments of I11.</strong> It needs the second typed word of the user. This item is open.</li>
+<li><strong>Release 2</strong> (§4 to §6) is signed, and its work is not started. Its branch is <code>claude/results-keep-source-place</code>. It starts after release 1 is on PROD.</li>
+</ol>
+</section></main>
+</div>
+<nav class="pager" aria-label="ADR navigation"><a class="previous" href="122-listings-from-local-files.html">← ADR-122: A Listing That the Final Results API Does Not Give Comes From a Local File, in Each Run</a><a class="registry" href="index.html">ADR registry</a><span class="next"></span></nav>
+<footer class="foot">Generated from <code>123-results-keep-source-place.md</code> · source SHA-256 <code>ed8c9614477be4b9f138a7afeee12bb4f2f376ee912c7834c71af9a6e253bd73</code></footer>
+</div></body></html>

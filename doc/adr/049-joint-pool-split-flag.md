@@ -2,8 +2,22 @@
 
 **Status:** Accepted; implemented LOCAL/CERT/PROD 2026-04-30. Backfill executed on all three, then retired 2026-10-01; ingester contract enforced by pytest.
 **Date:** 2026-04-30
-**Amended by:** [ADR-103](103-spws-place-medal-engine-per-type.md) (renumbering becomes the named module `PER_CATEGORY_RENUMBER`); [ADR-105](105-international-results-keep-source-bracket.md) (2026-10-01 — the per-category count and the bracket-relative place are domestic only).
+**Amended by:** [ADR-103](103-spws-place-medal-engine-per-type.md) (renumbering becomes the named module `PER_CATEGORY_RENUMBER`); [ADR-105](105-international-results-keep-source-bracket.md) (2026-10-01 — the per-category count and the bracket-relative place are domestic only); [ADR-123](123-results-keep-source-place.md) §4 to §6 (2026-12-02 — signed, release 2, not built: a result stores its source place, and the renumber of a category starts from it).
 **Relates to:** ADR-024 (Combined Category Splitting), ADR-038 (per-cat field count), ADR-047 (V-cat invariant trigger), ADR-048 (Source-vs-DB audit). Supersedes the "Joint-pool reference field — also deferred" subsection of ADR-048.
+
+## Amendment (2026-12-02 — the renumber of a category starts from the source places; signed, release 2, not built)
+
+Plan `doc/plans/recompute-keeps-fenced-order-on-vcat-move-2026-12-02.html` (rev 3, Q1 A, Q2 A, Q3 A and Q4 A, signed by the user in chat on 2026-12-02). The text is [ADR-123](123-results-keep-source-place.md) §4 to §6. **Release 2 has not started.** Until it lands, this ADR describes the code as it is.
+
+**Why.** A joint-pool listing is split by V-cat at ingest, and a result keeps only its category place. A result that moves to another V-cat brings its old category place, and a result that returns loses the order of the others. On 2026-07-14, two tournaments of 2024-2025 held a repeated place 2 after one such move.
+
+**What will change.**
+
+1. `tbl_result` gets `int_source_place` and `txt_source_bracket`. The ingest writes both. A backfill sets both for each result of a tournament without the joint-pool flag, from the current place and the current tournament.
+2. In the `PER_CATEGORY_RENUMBER` branch of the recompute, a group of one source bracket renumbers from the source places. A group of more than one source bracket, or with a result that has no source place, keeps the rule of this ADR, and a Telegram message names the tournament.
+3. The three joint-pool tournaments of 2025-2026 stay empty and keep the rule of this ADR.
+
+**What stays.** The per-V-cat count and the bracket-relative place, as the amendments of 2026-06-04 and 2026-06-27 define them.
 
 ## Amendment (2026-10-01 — the count and place rules are domestic only)
 

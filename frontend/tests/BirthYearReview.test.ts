@@ -1,7 +1,7 @@
 // Plan tests: 9.100–9.113
 // ADR-035: Birth year review tab
 
-import { describe, it, expect, vi } from 'vitest'
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { render, fireEvent } from '@testing-library/svelte'
 import BirthYearReview from '../src/components/BirthYearReview.svelte'
 import type { FencerListItem, FencerTournamentRow } from '../src/lib/types'
@@ -204,5 +204,104 @@ describe('BirthYearReview (ADR-035)', () => {
     const { container } = render(BirthYearReview, { props: { ...defaultProps, isAdmin: false } })
     const review = container.querySelector('[data-field="birth-year-review"]')
     expect(review).toBeNull()
+  })
+})
+
+// BYRANGE.UI.01–03 — the review screen applies the registration range (FR-182,
+// plan recompute-keeps-fenced-order-on-vcat-move-2026-12-02, release 1, Q7 A).
+// On 22 Nov 2026 an admin saved -1972 here, and the fencers table accepted it.
+// The table now refuses it (supabase/tests/149_fencer_birth_year_range.sql);
+// this screen stops it earlier, with the same range as a registration.
+describe('BirthYearReview — the registration range (FR-182)', () => {
+  // The season of 2026/27 on 2 Dec 2026: the range is 1906 to 1997.
+  const props = (extra = {}) => ({
+    fencers: MOCK_FENCERS,
+    isAdmin: true,
+    seasonEndYear: 2027,
+    onupdatebirthyear: vi.fn(),
+    onfetchhistory: vi.fn().mockResolvedValue([]),
+    ...extra,
+  })
+
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(new Date('2026-12-02T12:00:00Z'))
+  })
+  afterEach(() => {
+    vi.useRealTimers()
+  })
+
+  async function open(extra = {}) {
+    const view = render(BirthYearReview, { props: props(extra) })
+    const rows = view.container.querySelectorAll('[data-field="fencer-row"]')
+    await fireEvent.click(rows[0].querySelector('.card-header')!)
+    const box = view.container.querySelector('[data-field="birth-year-input"]') as HTMLInputElement
+    const save = view.container.querySelector('[data-field="save-btn"]') as HTMLButtonElement
+    return { ...view, box, save }
+  }
+
+  it.each([
+    ['1906', true],
+    ['1997', true],
+    ['1905', false],
+    ['1998', false],
+    ['0', false],
+  ])('BYRANGE.UI.01 year %s: the save button is on = %s', async (typed, on) => {
+    const { box, save } = await open()
+    await fireEvent.input(box, { target: { value: typed } })
+    expect(save.disabled).toBe(!on)
+  })
+
+  it('BYRANGE.UI.01 a year outside the range shows the range as its own line', async () => {
+    const { box, container } = await open()
+    await fireEvent.input(box, { target: { value: '1998' } })
+    expect(container.querySelector('[data-field="birth-year-range"]')!.textContent).toContain('1906–1997')
+    await fireEvent.input(box, { target: { value: '1997' } })
+    expect(container.querySelector('[data-field="birth-year-range"]')).toBeNull()
+  })
+
+  it.each([
+    ['-1972', '1972'],
+    ['19a7', '197'],
+    ['197312', '1973'],
+    ['+-e', ''],
+  ])('BYRANGE.UI.02 typed %j: the box keeps %j', async (typed, kept) => {
+    const { box } = await open()
+    await fireEvent.input(box, { target: { value: typed } })
+    expect(box.value).toBe(kept)
+  })
+
+  it('BYRANGE.UI.02 a typed minus sign never reaches the save call', async () => {
+    const onupdatebirthyear = vi.fn()
+    const { box, save } = await open({ onupdatebirthyear })
+    await fireEvent.input(box, { target: { value: '-1972' } })
+    await fireEvent.click(save)
+    expect(onupdatebirthyear).toHaveBeenCalledWith(1, 1972, false)
+  })
+
+  it('BYRANGE.UI.03 the save button stays off with an empty box', async () => {
+    const { box, save } = await open()
+    await fireEvent.input(box, { target: { value: '' } })
+    expect(save.disabled).toBe(true)
+  })
+
+  it('BYRANGE.UI.03 the save button stays off for a year outside the range, and no call goes out', async () => {
+    const onupdatebirthyear = vi.fn()
+    const { box, save } = await open({ onupdatebirthyear })
+    await fireEvent.input(box, { target: { value: '1905' } })
+    await fireEvent.click(save)
+    expect(onupdatebirthyear).not.toHaveBeenCalled()
+  })
+
+  it('BYRANGE.UI.03 the refusal of the database shows the range, not the error code', async () => {
+    const { container } = await open({ errorMsg: 'FENCER_BIRTH_YEAR_OUT_OF_RANGE: -1972 outside 1906–2062' })
+    const banner = container.querySelector('.error-banner')!
+    expect(banner.textContent).toContain('1906–1997')
+    expect(banner.textContent).not.toContain('FENCER_BIRTH_YEAR_OUT_OF_RANGE')
+  })
+
+  it('BYRANGE.UI.03 another error keeps its own text', async () => {
+    const { container } = await open({ errorMsg: 'permission denied' })
+    expect(container.querySelector('.error-banner')!.textContent).toContain('permission denied')
   })
 })

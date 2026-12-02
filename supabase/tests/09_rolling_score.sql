@@ -16,8 +16,10 @@
 -- Two synthetic, non-active seasons drive carry-over (prev resolved by DATE):
 --   TST-PREV  2090-09-01 → 2091-08-31  (end year 2091)  — the carry SOURCE
 --   TST-CURR  2091-09-01 → 2092-08-31  (end year 2092)  — the queried season
---   TST-ROOT  1850-09-01 → 1851-08-31  (end year 1851)  — earliest of all, so it
+--   TST-ROOT  1999-09-01 → 2000-08-31  (end year 2000)  — earliest of all, so it
 --                                                          has NO predecessor (R.5)
+-- (TST-ROOT lies in 1999-2000, not in the 1850s: a fencer's birth year must lie
+--  inside the registration range, FR-182, and a V2 fencer of 2000 is born 1941-1950.)
 -- Scenarios are isolated on independent (weapon, gender) lanes because the
 -- carry-stop key `completed_positions` is scoped to weapon+gender (not category).
 -- =============================================================================
@@ -54,7 +56,7 @@ INSERT INTO tbl_organizer (txt_code, txt_name) VALUES ('TST-ORG', 'Test Organize
 INSERT INTO tbl_season (txt_code, dt_start, dt_end, enum_carryover_engine) VALUES
   ('TST-PREV', '2090-09-01', '2091-08-31', 'EVENT_CODE_MATCHING'),
   ('TST-CURR', '2091-09-01', '2092-08-31', 'EVENT_CODE_MATCHING'),
-  ('TST-ROOT', '1850-09-01', '1851-08-31', 'EVENT_CODE_MATCHING');
+  ('TST-ROOT', '1999-09-01', '2000-08-31', 'EVENT_CODE_MATCHING');
 
 -- A season must be assigned a scoring engine before anything in it can be
 -- scored (2026-09-19, versioned season scoring). This is deliberate: nothing
@@ -147,7 +149,7 @@ INSERT INTO tbl_fencer (txt_surname, txt_first_name, int_birth_year, enum_gender
   ('TSTSABRE', 'Sabre', 2032, 'M'),   -- SABRE/M V2→V3 (category crossing)
   ('TSTR10',   'Ten',   2037, 'F'),   -- EPEE/F  V2 (results-based carry-stop)
   ('TSTDEL',   'Del',   2037, 'F'),   -- EPEE/F  V2 (event deletion → carry resume)
-  ('TSTROOT',  'Root',  1796, 'M');   -- EPEE/M  V2 in TST-ROOT (no predecessor)
+  ('TSTROOT',  'Root',  1946, 'M');   -- EPEE/M  V2 in TST-ROOT (no predecessor)
 
 -- ---- EPEE/M lane (TSTMAIN): the rich rolling scenario -------------------
 -- PREV results. Positions PPW1+PPW3 will be "completed" in CURR (so their prev

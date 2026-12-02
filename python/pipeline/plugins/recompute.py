@@ -67,6 +67,8 @@ class LoadCommitted(BasePlugin):
                 joined_order=r.get("joined_order"),
                 # ADR-105: where the row is stored; an international result stays.
                 stored_vcat=r.get("enum_age_category"),
+                # FR-183: named by the move report; never written back.
+                stored_tournament_code=r.get("tournament_code"),
                 # Written back verbatim, NULLs included: a recompute has no
                 # source and no re-match, so who the row is and how it was
                 # matched never change.

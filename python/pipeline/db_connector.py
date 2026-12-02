@@ -439,7 +439,7 @@ class DbConnector:
         tr = (
             self._sb.table("tbl_tournament")
             .select(
-                "id_tournament,enum_weapon,enum_gender,enum_age_category,dt_tournament,"
+                "id_tournament,txt_code,enum_weapon,enum_gender,enum_age_category,dt_tournament,"
                 "int_participant_count,url_results,txt_joined_order"
             )
             .eq("id_event", id_event)
@@ -473,6 +473,7 @@ class DbConnector:
                 "gender": tmeta[r["id_tournament"]].get("enum_gender"),
                 "date": tmeta[r["id_tournament"]].get("dt_tournament"),
                 "id_tournament": r.get("id_tournament"),
+                "tournament_code": tmeta[r["id_tournament"]].get("txt_code"),
                 "participant_count": tmeta[r["id_tournament"]].get("int_participant_count"),
                 "url_results": tmeta[r["id_tournament"]].get("url_results"),
                 "joined_order": tmeta[r["id_tournament"]].get("txt_joined_order"),
@@ -497,7 +498,7 @@ class DbConnector:
         """
         resp = (
             self._sb.table("tbl_tournament")
-            .select("id_tournament,enum_weapon,enum_gender,enum_age_category,enum_type")
+            .select("id_tournament,txt_code,enum_weapon,enum_gender,enum_age_category,enum_type")
             .eq("id_event", id_event)
             .execute()
         )

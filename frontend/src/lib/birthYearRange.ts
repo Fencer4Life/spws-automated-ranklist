@@ -33,10 +33,15 @@ export function cleanYearInput(typed: string): string {
 }
 
 // The database's refusal of a year outside the range, as it reaches the form
-// from an old cached page that did not know the range.
+// from an old cached page that did not know the range. The registration table
+// refuses with REG_… and the fencers table (FR-182, the review screen) with
+// FENCER_…: both name the same range.
 export function isYearRefusal(error: unknown): boolean {
   const message = (error as { message?: unknown } | null)?.message
-  return typeof message === 'string' && message.includes('REG_BIRTH_YEAR_OUT_OF_RANGE')
+  return (
+    typeof message === 'string' &&
+    (message.includes('REG_BIRTH_YEAR_OUT_OF_RANGE') || message.includes('FENCER_BIRTH_YEAR_OUT_OF_RANGE'))
+  )
 }
 
 // FR-173 (D12): the decade the year grid opens on after a pick from the name
