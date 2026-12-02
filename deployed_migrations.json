@@ -261,8 +261,8 @@
     "schema_fingerprint": "f246297e66a41510e17f05de145ce38f"
   },
   "prod": {
-    "last_updated": "2026-12-02T06:08:04Z",
-    "last_sha": "7def94583865b8a9971f3ffb13dfb67358ea6386",
+    "last_updated": "2026-12-02T16:51:16Z",
+    "last_sha": "4cc10b3aec5198ae1dfc5c47020f4befb064e47c",
     "applied": [
       "20250301000001_enums_tables_indexes.sql",
       "20250301000002_rls_policies.sql",
@@ -516,8 +516,9 @@
       "20261129000001_ftl_api_ledger_and_kept_events_list.sql",
       "20261129000002_renamed_event_input_and_mirror_dry_run.sql",
       "20261129000003_event_status_planned_to_completed.sql",
-      "20261130000001_promote_record_status_and_writes.sql"
+      "20261130000001_promote_record_status_and_writes.sql",
+      "20261202000001_fencer_birth_year_range.sql"
     ],
-    "schema_fingerprint": "c7a8b77e36ff858ab004cae4207ef2ff"
+    "schema_fingerprint": "f246297e66a41510e17f05de145ce38f"
   }
 }
