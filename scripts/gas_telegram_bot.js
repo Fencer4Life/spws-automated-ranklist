@@ -39,7 +39,7 @@
  *   4. Send help: its last line gives the same BOT_VERSION as this file on main
  */
 
-var BOT_VERSION = '9f60bc11';
+var BOT_VERSION = '3a2207bb';
 
 
 // ═══════════════════════════════════════════════════════════════
@@ -495,13 +495,26 @@ function callRpc(fnName, params, overrideRef) {
  * trigger starts the results sync's cycle: in the UTC hours 08 to 20 it dispatches
  * results-sync.yml as a scheduled cycle. The workflow takes the 08 hour as the
  * morning cycle, obeys RESULTS_SYNC=off, and ends a cycle that begins within 20
- * minutes of the last; GitHub's cron lines stay as a backstop
+ * minutes of the last; GitHub's morning cron line stays as a backstop
  * (python/tests/test_gas_bot.py GAS.SYNC.02-04).
+ *
+ * FR-186: the 08 UTC morning cycle always starts, and writes on CERT the count of
+ * the events it takes. In the hours 09 to 20 UTC the bot first asks CERT
+ * (fn_results_sync_hourly_due) and starts no cycle on a day without an event. A
+ * failed question starts the cycle and is told in the chat (GAS.SYNC.05-06).
  */
 function dispatchScheduledSync() {
-  var hour = new Date().getUTCHours();
+  var now = new Date();
+  var hour = now.getUTCHours();
   if (hour < 8 || hour > 20) return;
   var props = PropertiesService.getScriptProperties();
+  if (hour > 8) {
+    try {
+      if (callRpc('fn_results_sync_hourly_due', { p_now: now.toISOString() }) === false) return;
+    } catch (e) {
+      sendTelegramMessage(props, '⚠ results sync: the bot could not ask CERT whether today has an event in its window, so it starts the cycle (' + e.message + ')');
+    }
+  }
   try {
     triggerGitHubWorkflow(props.getProperty('GITHUB_PAT'), props.getProperty('GITHUB_REPO'), 'results-sync.yml', { scheduled: 'true' });
   } catch (e) {

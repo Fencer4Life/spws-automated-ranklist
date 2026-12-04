@@ -157,7 +157,10 @@ if [ -f "$RTM" ]; then
   #   registration range) and +FR-183 (a recompute names the results it moves
   #   and checks the places); plan recompute-keeps-fenced-order-on-vcat-move,
   #   release 1.
-  EXPECTED=182
+  # 183 since 2026-12-04: +FR-186 (the results sync runs hourly only on a day
+  #   with an event; plan results-sync-hourly-only-on-event-days, rev 3).
+  #   FR-184 and FR-185 are held by release 2 of ADR-123 and land later.
+  EXPECTED=183
   if [ "$RTM_FR_COUNT" -eq "$EXPECTED" ]; then
     echo "  PASS: $RTM_FR_COUNT FR rows in RTM (matches expected $EXPECTED)"
   else

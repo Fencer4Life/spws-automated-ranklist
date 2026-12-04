@@ -1,6 +1,6 @@
 # ADR-120: FencingTimeLive Is Read Under a Daily Cap, With One Reused Session and a Name
 
-**Status:** Accepted (signed by the user in chat on 2026-11-04, "F4 - B, the rest as recommended", on `doc/plans/ftl-daily-read-budget-2026-11-04.html`); implemented test-first on branch `claude/ftl-read-cap-and-reused-login`; released to CERT and PROD 2026-11-04 (main `7f35731a`, CI run 41796842076, Release run 41797115355)
+**Status:** Accepted (signed by the user in chat on 2026-11-04, "F4 - B, the rest as recommended", on `doc/plans/ftl-daily-read-budget-2026-11-04.html`); implemented test-first on branch `claude/ftl-read-cap-and-reused-login`; released to CERT and PROD 2026-11-04 (main `7f35731a`, CI run 41796842076, Release run 41797115355) **Amended 2026-12-04 (FR-186):** §3's four cycles are gone; an FTL event follows the cycles of every other event.
 **Date:** 2026-11-04
 **Amends:** [ADR-068](068-ftl-www-host-and-session-cache.md) (its deferred alternative, the session kept across processes, is now the rule; every request carries a name), [ADR-119](119-partial-ingest-promote-and-organizer-registry.md) (§4: an event read only from FTL is taken at four hours a day and compared by its schedule alone, and a new verdict `budget`; G42 A (2): an FTL event is dry-read only the day before it starts; G45 A: a completed FTL event is no longer re-read automatically, and one event is re-read by hand)
 **Relates to:** [ADR-083](083-server-enforced-authorization.md) (the two new tables are deny-by-default, service role only), [ADR-108](108-promote-replays-verified-cert-ingestion.md) §7 (the close's schedule check, which the sync's FTL compare reuses), [ADR-036](036-prod-export-local-mirror.md) (the PROD seed export names its tables one by one and never these)
@@ -96,3 +96,15 @@ With no FTL event in progress (most days): nothing, or one schedule read for an 
 - §3: the Tournament Events List of one event goes out at most one time in 15 minutes, as the document of the API asks. The reader keeps the last response on CERT (`tbl_ftl_events_list`) and gives it again in those 15 minutes. It never waits.
 
 The switch `FTL_READS` stays `off`, so no run reads an FTL page. §2 and §4 apply to the old reader only.
+
+## Amendment (2026-12-04, FR-186) — an FTL event follows the cycles of every other event
+
+**Source:** `doc/plans/results-sync-hourly-only-on-event-days-2026-12-02.html` rev 3, Q6 A and Q7 A, signed by the user in chat on 4 December 2026 ("All as recommended").
+
+§3 took an event read only from FencingTimeLive only in the cycles of the UTC hours 08, 12, 16 and 20. The reason was the cap of the page reader: 120 requests a day. Since 29 November 2026 the FTL_API reader reads FTL, with its own cap of 1200 requests a day ([ADR-121](121-ftl-final-results-api-reader.md)). The user's rules for that reader say that the request count is not a problem and that the current timers read the API.
+
+- **§3, four cycles a day: removed.** The select takes such an event in each cycle of its window, as every other event. `FTL_HOURS`, the wait and the log line of the events that wait are gone from `python/pipeline/promotion/results_sync.py`. With [ADR-119](119-partial-ingest-promote-and-organizer-registry.md) as amended on the same date, the cycles run hourly only on a day with an event.
+- **§3, the schedule alone: unchanged.** The compare of such an event is still one request, the Tournament Events List (`schedule_unchanged`).
+- **§1, the cap: unchanged** (Q7 A). The FTL_API reader keeps 1200 requests a day. A typical event day needs about 223 requests for each FTL event. A cycle stopped by the cap still records `budget` and pauses nothing.
+- **§3, verification reads: unchanged.** The weekly source re-read, the dry read on the day before an event and the daily close keep their rules.
+- **Tests.** Pytest SYNC.SEL.06–09, rewritten (`python/tests/test_results_sync.py`).

@@ -1,8 +1,11 @@
 """The hourly results sync (ADR-119 §4: D5–D9, D12, G7).
 
 `results-sync.yml` runs a cycle every hour from 08:13 to 20:13 UTC, started by
-the Telegram bot's hourly trigger, GitHub's two cron lines staying as a backstop
-(G47 A); a scheduled cycle within 20 minutes of the last ends at its select. Its select
+the Telegram bot's hourly trigger, GitHub's morning cron line staying as a
+backstop (G47 A); a scheduled cycle within 20 minutes of the last ends at its
+select. The hourly cycles run only on a day whose morning cycle took an event:
+that cycle writes its count on CERT, and the bot asks for it before each hourly
+dispatch (FR-186). Its select
 takes the active-season events on the route whose window is open (the first
 day to the day after the end date in Warsaw, by the moment the cron was due),
 neither COMPLETED nor CANCELLED, with a results link on CERT or on PROD (the
@@ -41,8 +44,10 @@ from python.supabase_token import supabase_access_token
 CLOSED = ("COMPLETED", "CANCELLED")
 NO_LINK = "no results link on CERT or PROD; set it in Admin, then sync again"
 
-# The thirteen cycles, as two cron lines (G28 A): GitHub names the line that
-# fired, so a morning run it starts late is still the morning cycle.
+# The thirteen cycles, as two slots (G28 A, G47 A). MORNING is the one cron
+# line of results-sync.yml (FR-186): GitHub names the line that fired, so a
+# morning run it starts late is still the morning cycle. HOURLY is the slot of
+# the bot's cycles in the UTC hours 09 to 20 (bot_slot).
 MORNING = "13 8 * * *"
 HOURLY = "13 9-20 * * *"
 
@@ -57,9 +62,9 @@ STOPPED = "stopped"
 BUDGET = "budget"  # ADR-120: FTL's daily cap reached; nothing read, nothing paused
 VERDICTS = (UNCHANGED, PROMOTED, NOTHING_FINAL, FAILED, BLOCKED, REFUSED, STOPPED, BUDGET)
 
-# ADR-120 §3 (F3 A): the UTC hours whose cycles take an event read only from
-# FencingTimeLive; the other cycles leave it for the next of these.
-FTL_HOURS = (8, 12, 16, 20)
+# An event read only from FencingTimeLive follows the cycles of every other
+# event (FR-186, Q6 A of 4 Dec 2026; the four FTL hours of ADR-120 §3 are gone).
+# Its compare stays the schedule alone (schedule_only), and the cap stays.
 # ADR-120 §1: from this share of the day's cap, a sent line carries the count.
 FTL_WARN_SHARE = 0.8
 
@@ -147,20 +152,14 @@ def schedule_only(code: str, row: Mapping[str, Any]) -> bool:
     return route_of(code) != ROSTER and ftl_only(code, row)
 
 
-def _next_ftl_hour(hour: int) -> int:
-    return next((h for h in FTL_HOURS if h > hour), FTL_HOURS[0])
-
-
 @dataclass
 class Selection:
-    """What one cycle takes (`events`, the matrix) and what it does not;
-    `deferred` are FTL-only events left for the next FTL hour (ADR-120 §3)."""
+    """What one cycle takes (`events`, the matrix) and what it does not."""
 
     events: list[str] = field(default_factory=list)
     paused: list[dict] = field(default_factory=list)
     no_link: list[str] = field(default_factory=list)
     resume: list[str] = field(default_factory=list)
-    deferred: list[str] = field(default_factory=list)
     refused: str | None = None
     off: bool = False
 
@@ -193,24 +192,16 @@ def select(
     code: str | None = None,
     scheduled: bool = True,
     switch: str | None = None,
-    hour: int | None = None,
 ) -> Selection:
     """The events of a cycle. `cert_rows` are CERT's active-season events on
     the route, `prod_rows` PROD's link columns by code, `pauses` the pause rows
     by code. A manual code is taken in or out of its window, and its pause is
     lifted first (`resume`); the switch `RESULTS_SYNC=off` ends a scheduled
-    select only. A scheduled cycle due in another UTC `hour` than FTL_HOURS
-    leaves an FTL-only event for the next of them (`deferred`, ADR-120 §3)."""
+    select only. An FTL-only event is taken as every other event (FR-186)."""
     rows = {str(r["txt_code"]): r for r in cert_rows}
 
     def linked(c: str) -> bool:
         return has_link(c, rows[c]) or has_link(c, prod_rows.get(c) or {})
-
-    def waits(c: str) -> bool:
-        if hour is None or hour in FTL_HOURS:
-            return False
-        row = rows[c] if has_link(c, rows[c]) else prod_rows.get(c) or {}
-        return ftl_only(c, row)
 
     def paused(c: str) -> bool:
         return bool((pauses.get(c) or {}).get("paused_at"))
@@ -237,8 +228,6 @@ def select(
             out.no_link.append(c)
         elif paused(c):
             out.paused.append({"code": c, **pauses[c]})
-        elif waits(c):
-            out.deferred.append(c)
         else:
             out.events.append(c)
     return out
@@ -822,6 +811,16 @@ class SyncSql:
             or {}
         )
 
+    def morning_count(self, day: dt.date, count: int) -> None:
+        """FR-186: the day's first morning cycle writes the count of the events
+        it takes; the bot reads it before each hourly dispatch."""
+        self._call(
+            "SELECT to_jsonb(fn_results_sync_morning_count((p->>'day')::date, "
+            "(p->>'count')::int)) AS j FROM {p}",
+            day=day.isoformat(),
+            count=count,
+        )
+
     def latest_finished_run(self, code: str) -> dict | None:
         return self._call(
             "SELECT jsonb_build_object('id', id_ingest_run, 'url_event', url_event, "
@@ -913,8 +912,6 @@ def run_select(
         moment = now.astimezone(lifecycle.WARSAW)
     else:
         moment = due_moment(cron, now)
-    # ADR-120 §3: the UTC hour the cycle was due decides whether it reads FTL.
-    hour = None if cron is None else moment.astimezone(dt.UTC).hour
     selection = select(
         cert.events(),
         prod.links(),
@@ -923,7 +920,6 @@ def run_select(
         code=code,
         scheduled=cron is not None,
         switch=switch,
-        hour=hour,
     )
     morning = is_morning(cron)
     if cron is not None and not selection.off and not dry_run:
@@ -936,6 +932,9 @@ def run_select(
             )
             return 0
         morning = morning and bool(begun.get("morning_line"))
+        if morning:
+            # FR-186: the bot reads this count before each hourly dispatch.
+            cert.morning_count(moment.date(), selection.count)
     output(events=selection.matrix(), count=selection.count, moment=moment.isoformat())
     if selection.off:
         print("RESULTS_SYNC=off: no scheduled cycle runs")
@@ -953,11 +952,6 @@ def run_select(
             cert.resume(c)
             print(f"lifted the pause of {c}")
     print(f"{selection.count} event(s) to sync: {', '.join(selection.events) or 'none'}")
-    if selection.deferred and hour is not None:
-        print(
-            f"{len(selection.deferred)} FTL event(s) wait for the "
-            f"{_next_ftl_hour(hour):02d} UTC cycle: {', '.join(selection.deferred)}"
-        )
     if morning:
         line = morning_line(moment, selection)
         print(line)

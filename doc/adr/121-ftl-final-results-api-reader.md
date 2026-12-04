@@ -1,6 +1,6 @@
 # ADR-121: FencingTimeLive Is Read Through Its Final Results API, and a Weapon in the Results Joins the Event
 
-**Status:** Accepted (the user signed plan rev 8 on 2026-11-28 and rev 9 on 2026-11-29, and decided Q21 B, I105, I106 and Q22 A on 2026-11-29). The words of each sign-off are in section 06 of the plan. Implemented test-first on branch `claude/ftl-results-api-reader`. Released on 2026-11-29 (main `4e612d7e`; CERT and PROD at that commit). Amended on 2026-11-29 (§7: a renamed event passes the gate and the apply; I129, I132), implemented test-first and released on 2026-11-29 (main `c1964271`; CERT and PROD at that commit).
+**Status:** Accepted (the user signed plan rev 8 on 2026-11-28 and rev 9 on 2026-11-29, and decided Q21 B, I105, I106 and Q22 A on 2026-11-29). The words of each sign-off are in section 06 of the plan. Implemented test-first on branch `claude/ftl-results-api-reader`. Released on 2026-11-29 (main `4e612d7e`; CERT and PROD at that commit). Amended on 2026-11-29 (§7: a renamed event passes the gate and the apply; I129, I132), implemented test-first and released on 2026-11-29 (main `c1964271`; CERT and PROD at that commit). **Amended 2026-12-04 (FR-186):** the hours of an FTL event in the results sync (finding N1).
 
 **Date:** 2026-11-29
 
@@ -138,3 +138,17 @@ On 2026-11-29 the gate stopped a later CERT run of `PEW3efs-2026-2027` on `input
 - A different date, season, prior event or source override still stops the gate and the apply (INPUT.ASCODE.03).
 
 pgTAP tests: INPUT.ASCODE.01–06 (`supabase/tests/145_input_fingerprint_as_code.sql`). pytest tests: GATE.RENAME.01–05 (`python/tests/test_event_header_weapons.py`). Migration: `supabase/migrations/20261129000002_renamed_event_input_and_mirror_dry_run.sql`.
+
+## Amendment (2026-12-04, FR-186) — the hours of an FTL event in the results sync (finding N1)
+
+**Source:** `doc/plans/results-sync-hourly-only-on-event-days-2026-12-02.html` rev 3, section 02 (fact T6) and Q6 A, signed by the user in chat on 4 December 2026 ("All as recommended").
+
+The plan of this record, `doc/plans/ftl-results-api-reader-2026-11-27.html` (section 03.8 and Q3 A, signed on 28 November 2026), said:
+
+> The results sync reads an event with a FencingTimeLive URL at 20:13 UTC on each day of the event. It reads one more time at 08:13 UTC on the day after the end date.
+
+This record did not carry that rule, and the code did not have it: the select kept the four hours of [ADR-120](120-ftl-read-cap-and-reused-session.md) §3. The plan of FR-186 records this gap as finding N1 (4 December 2026), and the user chose one rule for all events instead (Q6 A).
+
+- **The rule now.** An event read only from FencingTimeLive follows the cycles of every other event. These are the hourly cycles on a day with an event, and the morning cycle on every day ([ADR-119](119-partial-ingest-promote-and-organizer-registry.md) and ADR-120, amendments of 2026-12-04).
+- **Replaced.** Q3 A of the plan: the evening read at 20:13 UTC and the morning read on the day after the end date.
+- **Unchanged.** §1 and its cap of 1200 requests a day stay (Q7 A). The Tournament Events List stays on CERT for 15 minutes. Every other part of this record stays.
