@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="doc-source" content="requirements-traceability-matrix.md">
-<meta name="doc-source-sha256" content="2d36f37b088b690da467906664d134246eba7820aa926e3969b758cddb857856">
+<meta name="doc-source-sha256" content="497c018280d351a4edf57021e671757e683646052039a5298bae2bd60c900039">
 <title>Requirements Traceability Matrix (RTM) · SPWS</title>
 <link rel="stylesheet" href="adr/assets/adr.css">
 </head>
@@ -1252,7 +1252,7 @@
 <td><strong>The results sync runs hourly only on a day with an event, and an FTL event follows the same cycles.</strong> The Telegram bot always starts the morning cycle in the 08 UTC hour. That cycle writes on CERT the count of the events it takes: in their window, with a results link, not COMPLETED, not CANCELLED and not paused (<code>fn_results_sync_morning_count</code>, <code>tbl_results_sync_cycle.int_events_in_window</code>). In the hours 09 to 20 UTC the bot first asks CERT (<code>fn_results_sync_hourly_due</code>, by the Warsaw date) and starts no cycle on a day with a count of 0. A missing record or count starts the cycle, and a failed question starts it and is told in the chat. <code>results-sync.yml</code> keeps one cron line, the morning line <code>13 8 * * *</code>, as a backstop. An event read only from FencingTimeLive is taken by each cycle of its window, as every other event; its compare stays the schedule alone, and the daily cap of 1200 requests stays. Cause: the bot started 13 cycles on each day of the week, most of them with no event, and the late hourly cron line added runs at night. Plan <code>doc/plans/results-sync-hourly-only-on-event-days-2026-12-02.html</code> (rev 3, Q1 to Q7 A, signed 2026-12-04). FR-184 and FR-185 are held by release 2 of ADR-123.</td>
 <td>FR-115, ADR-119, ADR-120, ADR-121</td>
 <td>SYNC.DAY.01–03, GAS.SYNC.05–06, SYNC.CRON.01, SYNC.SEL.06–09</td>
-<td><strong>Landed</strong> (2026-12-04, not yet released)</td>
+<td><strong>Released</strong> (2026-12-04, main 20bc90f2, CERT + PROD)</td>
 </tr>
 <tr>
 <td>NFR-15</td>
@@ -4571,7 +4571,7 @@
 <td>The sync and the two workflows it calls: their triggers, the one cron line of the sync (the morning line, FR-186), and a called job keeping its lane (<code>cert-write</code>, <code>prod-write</code>); the sync holds none.</td>
 <td>pytest</td>
 <td><code>python/tests/test_workflow_lanes.py</code></td>
-<td><strong>Released</strong> (2026-11-01, main e7f8a3a3, CERT + PROD); amended <strong>Landed</strong> (2026-12-04, FR-186)</td>
+<td><strong>Released</strong> (2026-11-01, main e7f8a3a3, CERT + PROD); amended <strong>Released</strong> (2026-12-04, FR-186, main 20bc90f2, CERT + PROD)</td>
 </tr>
 <tr>
 <td>SYNC.PAUSE.01–06</td>
@@ -5383,7 +5383,7 @@
 <td>Each cycle of its window takes an FTL-only event, as every other event: no hour holds it back, a late cron cycle and a manual run take it too, and a manual code is always taken (FR-186, Q6 A of 2026-12-04; until then only the cycles of 08, 12, 16 and 20 UTC took it).</td>
 <td>pytest</td>
 <td><code>python/tests/test_results_sync.py</code></td>
-<td><strong>Landed</strong> (2026-12-04, rewritten for FR-186; first released 2026-11-04, main 7f35731a)</td>
+<td><strong>Released</strong> (2026-12-04, rewritten for FR-186, main 20bc90f2, CERT + PROD; first released 2026-11-04, main 7f35731a)</td>
 </tr>
 <tr>
 <td>SYNC.CYCLE.10–13</td>
@@ -8893,42 +8893,42 @@
 <td><code>fn_results_sync_hourly_due</code> is true for a morning count above 0, false for 0, and true when the morning record or its count is missing. <code>fn_results_sync_morning_count</code> writes the morning record of the day only, and returns false for a day without one. A count below 0 is refused. Both functions are service_role only.</td>
 <td>pgTAP</td>
 <td><code>supabase/tests/150_results_sync_event_days.sql</code></td>
-<td><strong>Landed</strong> (2026-12-04)</td>
+<td><strong>Released</strong> (2026-12-04, main 20bc90f2, CERT + PROD)</td>
 </tr>
 <tr>
 <td>SYNC.DAY.02</td>
 <td>The day is the Warsaw date: 22:30 UTC in winter is the same day, 23:30 UTC in winter and 22:30 UTC in summer are the next day.</td>
 <td>pgTAP</td>
 <td><code>supabase/tests/150_results_sync_event_days.sql</code></td>
-<td><strong>Landed</strong> (2026-12-04)</td>
+<td><strong>Released</strong> (2026-12-04, main 20bc90f2, CERT + PROD)</td>
 </tr>
 <tr>
 <td>SYNC.DAY.03</td>
 <td>The day's first morning cycle writes the count of the events it takes (a paused event and an event without a link are not counted). An hourly cycle, a manual run, a manual code, a dry run and a morning cycle that ends at once write no count.</td>
 <td>pytest</td>
 <td><code>python/tests/test_results_sync.py</code></td>
-<td><strong>Landed</strong> (2026-12-04)</td>
+<td><strong>Released</strong> (2026-12-04, main 20bc90f2, CERT + PROD)</td>
 </tr>
 <tr>
 <td>GAS.SYNC.05</td>
 <td>The bot always dispatches in the 08 UTC hour. In the hours 09 to 20 UTC it first asks CERT <code>fn_results_sync_hourly_due</code> with the time of now, and dispatches nothing when the answer is false.</td>
 <td>pytest</td>
 <td><code>python/tests/test_gas_bot.py</code></td>
-<td><strong>Landed</strong> (2026-12-04)</td>
+<td><strong>Released</strong> (2026-12-04, main 20bc90f2, CERT + PROD)</td>
 </tr>
 <tr>
 <td>GAS.SYNC.06</td>
 <td>A question that fails starts the cycle, and one ⚠ line in the chat says so with the error.</td>
 <td>pytest</td>
 <td><code>python/tests/test_gas_bot.py</code></td>
-<td><strong>Landed</strong> (2026-12-04)</td>
+<td><strong>Released</strong> (2026-12-04, main 20bc90f2, CERT + PROD)</td>
 </tr>
 <tr>
 <td>SYNC.CRON.01</td>
 <td><code>results-sync.yml</code> has one cron line, the morning line <code>13 8 * * *</code>.</td>
 <td>pytest</td>
 <td><code>python/tests/test_results_sync.py</code>, <code>python/tests/test_workflow_lanes.py</code></td>
-<td><strong>Landed</strong> (2026-12-04)</td>
+<td><strong>Released</strong> (2026-12-04, main 20bc90f2, CERT + PROD)</td>
 </tr>
 </tbody>
 </table></div>
@@ -8943,5 +8943,5 @@
 </section></main>
 </div>
 <nav class="pager" aria-label="Documentation navigation"><a class="registry" href="handbook/index.html">← Current handbook</a><a class="next" href="adr/index.html">ADR registry →</a></nav>
-<footer class="foot">Generated from <code>requirements-traceability-matrix.md</code> · source SHA-256 <code>2d36f37b088b690da467906664d134246eba7820aa926e3969b758cddb857856</code></footer>
+<footer class="foot">Generated from <code>requirements-traceability-matrix.md</code> · source SHA-256 <code>497c018280d351a4edf57021e671757e683646052039a5298bae2bd60c900039</code></footer>
 </div></body></html>
