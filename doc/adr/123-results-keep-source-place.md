@@ -1,6 +1,6 @@
 # ADR-123: A Result Keeps Its Source Place, and the Fencers Table Refuses an Impossible Birth Year
 
-**Status:** Accepted (the user signed plan rev 3 and this text in chat on 2026-12-02. The words are in the Context). Release 1 (§1 to §3) is built test-first on branch `claude/birth-year-range-and-move-report`. Release 2 (§4 to §6) is signed, and its work is not started.
+**Status:** Accepted (the user signed plan rev 3 and this text in chat on 2026-12-02. The words are in the Context). Release 1 (§1 to §3) is built test-first on branch `claude/birth-year-range-and-move-report`, and released on 2026-12-02 (main `4cc10b3a`; CI run 46927133158 and Release run 46928579036 green; the triggers checked on CERT and PROD). Release 2 (§4 to §6) is signed, and its work is not started.
 
 **Date:** 2026-12-02
 

@@ -87,7 +87,7 @@ def test_WFLANE_02_the_sync_and_the_two_workflows_it_calls():
     assert _lane(ingest["jobs"]["ingest-event"]) == "cert-write"
     assert _lane(promote["jobs"]["promote"]) == "prod-write"
     on = _on(sync)
-    assert [s["cron"] for s in on["schedule"]] == [rs.MORNING, rs.HOURLY]
+    assert [s["cron"] for s in on["schedule"]] == [rs.MORNING]  # SYNC.CRON.01 (FR-186)
     assert set(on["workflow_dispatch"]["inputs"]) == {"event_code", "dry_run", "scheduled"}
     # The sync itself holds no lane; the cycles take the called workflows' lanes.
     assert sync.get("concurrency") is None

@@ -36,10 +36,14 @@ outputs, no database and no network:
                last ends at its select, the day's ☀ line is sent once, and a
                manual run or a dry run records no start;
   SYNC.FTL.01, SYNC.SEL.06-09, SYNC.CYCLE.10-16  an event read only from
-               FencingTimeLive (ADR-120): taken at 08, 12, 16 and 20 UTC,
-               compared by its schedule alone, a cycle stopped by the daily
-               cap records "budget" and pauses nothing, and a sent line
-               carries the day's count from 80% of the cap.
+               FencingTimeLive (ADR-120): taken by each cycle of its window,
+               as every other event (FR-186, Q6 A of 4 Dec 2026), compared
+               by its schedule alone, a cycle stopped by the daily cap
+               records "budget" and pauses nothing, and a sent line carries
+               the day's count from 80% of the cap;
+  SYNC.DAY.03  the first morning cycle writes the count of the events it
+               takes on CERT, and no other cycle writes it (FR-186);
+  SYNC.CRON.01  results-sync.yml keeps one cron line, the morning line.
 
 The morning cycle is told by the cron line that fired (G28 A), or by the hour
 the bot runs in (G47 A), and the select sends the ☀ line (G29 A).
@@ -49,6 +53,7 @@ from __future__ import annotations
 
 import datetime as dt
 import json
+from pathlib import Path
 from unittest.mock import MagicMock
 
 import pytest
@@ -843,6 +848,9 @@ class _Sql:
         self.writes.append(("begin", trigger, morning, day))
         return self._begun or {"begun": True, "morning_line": morning}
 
+    def morning_count(self, day, count):
+        self.writes.append(("morning_count", day, count))
+
     def events(self):
         return [dict(e) for e in self._events]
 
@@ -999,7 +1007,7 @@ class TestBotCycle:
         code, sent, out = _cli_select(cert, now=BOT_MORNING, cron=None, by_bot=True)
         assert (code, out["count"]) == (0, "1")
         assert sent == [f"☀ 09:41 · in window: {PEW} (syncing)"]
-        assert cert.writes == [("begin", "bot", True, DAY)]
+        assert cert.writes == [("begin", "bot", True, DAY), ("morning_count", DAY, 1)]
 
     def test_SYNC_BOT_02_the_switch_ends_a_bot_cycle_silently(self, capsys):
         cert = _Sql([_event(code=PEW, url_event="https://e/1")])
@@ -1049,6 +1057,8 @@ class TestOneCycleAtATime:
         late = dt.datetime(2026, 11, 14, 11, 19, tzinfo=UTC)
         code, sent, out = _cli_select(cert, now=late, cron=rs.MORNING)
         assert (code, sent, out["count"]) == (0, [], "1")
+        # Not the day's first morning cycle: it writes no count (FR-186).
+        assert cert.writes == [("begin", "cron", True, DAY)]
 
     def test_SYNC_DEDUP_03_a_manual_run_or_a_dry_run_records_no_start(self):
         cert = _Sql([_event(code=PEW, url_event="https://e/1")])
@@ -1301,35 +1311,94 @@ class TestFtlOnly:
         assert not rs.ftl_only(PEW, {"id_evf_event": 85})
 
 
-class TestFtlHours:
+class TestFtlEveryCycle:
+    """FR-186, Q6 A (4 Dec 2026): an FTL event follows the cycles of every
+    other event. The four FTL hours of ADR-120 §3 are gone; the compare of one
+    request (TestScheduleOnlyCompare) and the daily cap stay."""
+
     def _rows(self):
         return [_event(code=PPW, url_event=FTL_SCHEDULE), _event(code=PEW, url_event=ENGARDE)]
 
-    def test_SYNC_SEL_06_an_ftl_event_is_taken_in_the_ftl_hours(self):
-        assert rs.FTL_HOURS == (8, 12, 16, 20)
-        for hour in rs.FTL_HOURS:
-            got = _select(self._rows(), hour=hour)
-            assert (got.events, got.deferred) == ([PEW, PPW], [])
+    def test_SYNC_SEL_06_an_ftl_event_is_taken_by_each_cycle_of_its_window(self):
+        assert not hasattr(rs, "FTL_HOURS")
+        assert not hasattr(rs.Selection(), "deferred")
+        assert _select(self._rows()).events == [PEW, PPW]
 
-    def test_SYNC_SEL_07_in_another_hour_it_waits_and_other_engines_do_not(self):
-        got = _select(self._rows(), hour=13)
-        assert (got.events, got.deferred) == ([PEW], [PPW])
+    def test_SYNC_SEL_07_no_hour_of_a_cycle_holds_an_ftl_event_back(self, capsys):
+        for hour in range(8, 21):
+            now = dt.datetime(2026, 11, 14, hour, 41, tzinfo=UTC)
+            assert (
+                _cli_select(_Sql(self._rows()), now=now, cron=None, by_bot=True)[2]["count"] == "2"
+            )
+        assert "wait" not in capsys.readouterr().out
 
     def test_SYNC_SEL_08_a_manual_code_is_always_taken(self):
-        got = _select(self._rows(), code=PPW, scheduled=False, hour=13)
-        assert (got.events, got.deferred) == ([PPW], [])
+        got = _select(self._rows(), code=PPW, scheduled=False)
+        assert got.events == [PPW]
 
-    def test_SYNC_SEL_09_the_select_takes_the_hour_the_cycle_was_due_and_says_who_waits(
-        self, capsys
-    ):
-        code, _, out = _cli_select(_Sql(self._rows()))  # due 13:13 UTC
-        assert (code, out["count"]) == (0, "1")
-        assert f"1 FTL event(s) wait for the 16 UTC cycle: {PPW}" in capsys.readouterr().out
+    def test_SYNC_SEL_09_a_late_cron_cycle_and_a_manual_cycle_take_it_too(self):
         late = dt.datetime(2026, 11, 14, 13, 40, tzinfo=UTC)  # the 12:13 cycle, started late
         assert _cli_select(_Sql(self._rows()), now=late, cron="13 12 * * *")[2]["count"] == "2"
-        bot = dt.datetime(2026, 11, 14, 16, 41, tzinfo=UTC)
-        assert _cli_select(_Sql(self._rows()), now=bot, cron=None, by_bot=True)[2]["count"] == "2"
-        assert _cli_select(_Sql(self._rows()), cron=None)[2]["count"] == "2"  # manual: no hour
+        assert _cli_select(_Sql(self._rows()))[2]["count"] == "2"  # due 13:13 UTC
+        assert _cli_select(_Sql(self._rows()), cron=None)[2]["count"] == "2"  # manual
+
+
+class TestEventDays:
+    """FR-186 (plan results-sync-hourly-only-on-event-days, signed 4 Dec 2026,
+    Q2 A and Q4 A): the day's first morning cycle writes on CERT the count of
+    the events it takes. The bot reads it before each hourly dispatch
+    (fn_results_sync_hourly_due, pgTAP SYNC.DAY.01-02, GAS.SYNC.05-06)."""
+
+    def test_SYNC_DAY_03_the_first_morning_cycle_writes_its_count(self):
+        cert = _Sql(
+            [
+                _event(code=PEW, url_event="https://e/1"),
+                _event(code=PPW, url_event=FTL_SCHEDULE),
+                _event(code=PPS),  # no link: not counted
+            ]
+        )
+        _cli_select(cert, now=LATE_MORNING, cron=rs.MORNING)
+        assert cert.writes == [("begin", "cron", True, DAY), ("morning_count", DAY, 2)]
+        # No other cycle writes a count: an hourly cron or bot cycle, a manual
+        # run, a manual code, a dry run, or a morning cycle that ends at once.
+        cert.writes.clear()
+        _cli_select(cert)
+        _cli_select(cert, now=BOT_HOURLY, cron=None, by_bot=True)
+        _cli_select(cert, cron=None)
+        _cli_select(cert, cron=None, code=PEW)
+        _cli_select(cert, now=LATE_MORNING, cron=rs.MORNING, dry_run=True)
+        assert [w for w in cert.writes if w[0] == "morning_count"] == []
+        ended = _Sql(
+            [_event(code=PEW, url_event="https://e/1")], begun={"begun": False, "minutes": 3}
+        )
+        _cli_select(ended, now=LATE_MORNING, cron=rs.MORNING)
+        assert ended.writes == [("begin", "cron", True, DAY)]
+
+    def test_SYNC_DAY_03_a_paused_event_is_not_counted(self):
+        cert = _Sql([_event(code=PEW, url_event="https://e/1")], pauses={PEW: PAUSED})
+        _cli_select(cert, now=BOT_MORNING, cron=None, by_bot=True)
+        assert cert.writes == [("begin", "bot", True, DAY), ("morning_count", DAY, 0)]
+
+    def test_SYNC_DAY_03_the_count_is_written_on_cert_by_one_function(self):
+        transport = MagicMock()
+        transport.fetch_json.return_value = True
+        rs.SyncSql(transport).morning_count(DAY, 2)
+        (sql,), _ = transport.fetch_json.call_args
+        assert "fn_results_sync_morning_count((p->>'day')::date, (p->>'count')::int)" in sql
+
+
+def test_SYNC_CRON_01_the_workflow_keeps_one_cron_line_the_morning_line():
+    """Q5 A: the hourly cron line is gone. GitHub started it hours late, at
+    night. The bot starts the hourly cycles; the morning line is the backstop."""
+    import yaml
+
+    spec = yaml.safe_load(
+        (Path(__file__).resolve().parents[2] / ".github/workflows/results-sync.yml").read_text(
+            encoding="utf-8"
+        )
+    )
+    on = spec.get("on", spec.get(True))
+    assert [s["cron"] for s in on["schedule"]] == [rs.MORNING] == ["13 8 * * *"]
 
 
 def _ftl_run(run_id=14, fingerprint="a" * 64, sha="s" * 64, url: str | None = FTL_SCHEDULE):

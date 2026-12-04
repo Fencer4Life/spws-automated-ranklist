@@ -22,17 +22,24 @@ run-name: Results sync · ${{ (github.event_name == 'schedule' || inputs.schedul
 # G47 A: GitHub starts this repository's crons hours late or not at all, so
 # the Telegram bot's hourly trigger (scripts/gas_telegram_bot.js) dispatches
 # this workflow with `scheduled`: a scheduled cycle whose slot is the UTC hour
-# it runs in. The two cron lines stay as a backstop. Each scheduled select
-# records its start on CERT first (fn_results_sync_begin): within 20 minutes
-# of the last start the cycle ends there, and the day's ☀ line is sent once.
+# it runs in. Each scheduled select records its start on CERT first
+# (fn_results_sync_begin): within 20 minutes of the last start the cycle ends
+# there, and the day's ☀ line is sent once.
+#
+# FR-186 (plan results-sync-hourly-only-on-event-days-2026-12-02, signed
+# 4 Dec 2026): the bot always starts the 08 UTC morning cycle, which writes on
+# CERT the count of the events it takes (fn_results_sync_morning_count). In the
+# hours 09 to 20 UTC the bot first asks fn_results_sync_hourly_due, and starts
+# no cycle on a day without an event. An event read only from FencingTimeLive
+# follows the same cycles. Only the morning cron line stays as a backstop: the
+# hourly line ran hours late, at night.
 # No log line names a fencer or a birth year (D12).
 
 on:
   schedule:
-    # G28 A: the thirteen cycles as two lines, so the morning cycle is known by
-    # the line that fired even when GitHub starts it late. It sends the ☀ line.
+    # G28 A: the morning cycle is known by the line that fired, even when
+    # GitHub starts it late. It sends the ☀ line and writes the day's count.
     - cron: '13 8 * * *'     # the morning cycle — 09:13 Warsaw in winter, 10:13 in summer
-    - cron: '13 9-20 * * *'  # hourly — 10:13–21:13 Warsaw in winter, 11:13–22:13 in summer
   workflow_dispatch:
     inputs:
       event_code:

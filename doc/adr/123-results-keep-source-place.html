@@ -4,15 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="adr-source" content="123-results-keep-source-place.md">
-<meta name="adr-source-sha256" content="ed8c9614477be4b9f138a7afeee12bb4f2f376ee912c7834c71af9a6e253bd73">
+<meta name="adr-source-sha256" content="960d8fe5b9ae4758367f5ba521d2e37a9501f99563d875a348ede0e608bb3f97">
 <title>ADR-123 · A Result Keeps Its Source Place, and the Fencers Table Refuses an Impossible Birth Year</title>
 <link rel="stylesheet" href="assets/adr.css">
 </head>
 <body><div class="page">
 <header class="mast">
   <div><p class="eyebrow">Architecture Decision Record · 123</p><h1>A Result Keeps Its Source Place, and the Fencers Table Refuses an Impossible Birth Year</h1><p class="dek">Official architecture decision record for the SPWS Automated Ranklist System.</p></div>
-  <aside class="facts" aria-label="Decision metadata"><dl><div><dt>Status</dt><dd class="accepted">Accepted (the user signed plan rev 3 and this text in chat on 2026-12-02. The words are in the Context). Release 1 (§1 to §3) is built test-first on branch <code>claude/birth-year-range-and-move-report</code>. Release 2 (§4 to §6) is signed, and its work is not started.</dd></div><div><dt>Date</dt><dd class="">2026-12-02</dd></div><div><dt>Source</dt><dd class=""><code>123-results-keep-source-place.md</code></dd></div><div><dt>Length</dt><dd class="">128 lines</dd></div></dl></aside>
-  <div class="source-note"><p><strong>Status:</strong> Accepted (the user signed plan rev 3 and this text in chat on 2026-12-02. The words are in the Context). Release 1 (§1 to §3) is built test-first on branch <code>claude/birth-year-range-and-move-report</code>. Release 2 (§4 to §6) is signed, and its work is not started.</p>
+  <aside class="facts" aria-label="Decision metadata"><dl><div><dt>Status</dt><dd class="accepted">Accepted (the user signed plan rev 3 and this text in chat on 2026-12-02. The words are in the Context). Release 1 (§1 to §3) is built test-first on branch <code>claude/birth-year-range-and-move-report</code>, and released on 2026-12-02 (main <code>4cc10b3a</code>; CI run 46927133158 and Release run 46928579036 green; the triggers checked on CERT and PROD). Release 2 (§4 to §6) is signed, and its work is not started.</dd></div><div><dt>Date</dt><dd class="">2026-12-02</dd></div><div><dt>Source</dt><dd class=""><code>123-results-keep-source-place.md</code></dd></div><div><dt>Length</dt><dd class="">128 lines</dd></div></dl></aside>
+  <div class="source-note"><p><strong>Status:</strong> Accepted (the user signed plan rev 3 and this text in chat on 2026-12-02. The words are in the Context). Release 1 (§1 to §3) is built test-first on branch <code>claude/birth-year-range-and-move-report</code>, and released on 2026-12-02 (main <code>4cc10b3a</code>; CI run 46927133158 and Release run 46928579036 green; the triggers checked on CERT and PROD). Release 2 (§4 to §6) is signed, and its work is not started.</p>
 <p><strong>Date:</strong> 2026-12-02</p>
 <p><strong>Amends:</strong> <a href="072-cdc-recompute-debounce.html">ADR-072</a> (the recompute reports each result that it files under another V-cat and checks the places), <a href="049-joint-pool-split-flag.html">ADR-049</a> (the renumber of a category starts from the source places, release 2), <a href="079-event-self-registration-identity.html">ADR-079</a> (the registration rule of the birth year also guards the fencers table).</p>
 <p><strong>Relates to:</strong> <a href="056-vcat-from-birthyear.html">ADR-056</a> (the V-cat comes from the birth year), <a href="093-registration-as-birth-year-source.html">ADR-093</a> §4 (a bound stops a typing error, not a chosen wrong year), <a href="103-spws-place-medal-engine-per-type.html">ADR-103</a> (the module <code>PER_CATEGORY_RENUMBER</code>), <a href="104-spws-evf-joined-engine-replaces-place-medal.html">ADR-104</a> §3 (the category order of the 2026/27 engine), <a href="105-international-results-keep-source-bracket.html">ADR-105</a> (an international result keeps its source bracket and its own place).</p>
@@ -121,5 +121,5 @@
 </section></main>
 </div>
 <nav class="pager" aria-label="ADR navigation"><a class="previous" href="122-listings-from-local-files.html">← ADR-122: A Listing That the Final Results API Does Not Give Comes From a Local File, in Each Run</a><a class="registry" href="index.html">ADR registry</a><span class="next"></span></nav>
-<footer class="foot">Generated from <code>123-results-keep-source-place.md</code> · source SHA-256 <code>ed8c9614477be4b9f138a7afeee12bb4f2f376ee912c7834c71af9a6e253bd73</code></footer>
+<footer class="foot">Generated from <code>123-results-keep-source-place.md</code> · source SHA-256 <code>960d8fe5b9ae4758367f5ba521d2e37a9501f99563d875a348ede0e608bb3f97</code></footer>
 </div></body></html>

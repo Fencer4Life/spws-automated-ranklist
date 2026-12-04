@@ -281,6 +281,7 @@ const out = { runs: [], triggers: [], deleted: [] };
 let hour = 0;
 let dispatched = [];
 let sent = [];
+let asked = [];
 class FakeDate extends Date {
   constructor(...a) { if (a.length) { super(...a); } else { super(Date.UTC(2026, 10, 14, hour, 41)); } }
 }
@@ -293,6 +294,12 @@ const ctx = {
     dispatched.push({ workflow: workflow, inputs: inputs });
   },
   sendTelegramMessage: (props, message) => { sent.push(message); },
+  // FR-186: the bot asks CERT before an hourly dispatch (default: a day with an event).
+  callRpc: (fn, params, ref) => {
+    asked.push({ fn: fn, params: params, ref: ref === undefined ? null : ref });
+    if (args.rpcFail) { throw new Error('Unauthorized: SUPABASE_ACCESS_TOKEN in Script Properties is stale or missing.'); }
+    return args.due === undefined ? true : args.due;
+  },
   ScriptApp: {
     getProjectTriggers: () => [{ id: 'old-1' }, { id: 'old-2' }],
     deleteTrigger: (t) => { out.deleted.push(t.id); },
@@ -316,9 +323,9 @@ if (mode === 'setup') {
 } else {
   vm.runInContext(pick('dispatchScheduledSync'), ctx);
   for (const h of args.hours) {
-    hour = h; dispatched = []; sent = [];
+    hour = h; dispatched = []; sent = []; asked = [];
     ctx.dispatchScheduledSync();
-    out.runs.push({ hour: h, dispatched: dispatched, sent: sent });
+    out.runs.push({ hour: h, dispatched: dispatched, sent: sent, asked: asked });
   }
 }
 console.log(JSON.stringify(out));
@@ -371,6 +378,43 @@ def test_GAS_SYNC_04_one_setup_starts_both_timers():
         {"fn": "checkTelegramCommands", "everyMinutes": 5, "created": True},
         {"fn": "dispatchScheduledSync", "everyHours": 1, "created": True},
     ]
+
+
+# --------------------------------------------------------------------------
+# GAS.SYNC.05-06 — hourly cycles only on a day with an event (FR-186; plan
+# results-sync-hourly-only-on-event-days-2026-12-02, Q4 A, signed 4 Dec 2026)
+# --------------------------------------------------------------------------
+
+
+def test_GAS_SYNC_05_the_bot_asks_cert_before_an_hourly_dispatch():
+    """The 08 UTC hour always starts the morning cycle. In the hours 09 to 20
+    UTC, the bot first asks CERT whether the day has an event in its window
+    (fn_results_sync_hourly_due), and dispatches nothing on a day without one."""
+    quiet = _timer("dispatch", hours=list(range(24)), due=False)["runs"]
+    assert {r["hour"] for r in quiet if r["dispatched"]} == {8}
+    assert {r["hour"] for r in quiet if r["asked"]} == set(range(9, 21))
+    (thirteen,) = [r for r in quiet if r["hour"] == 13]
+    assert thirteen["asked"] == [
+        {
+            "fn": "fn_results_sync_hourly_due",
+            "params": {"p_now": "2026-11-14T13:41:00.000Z"},
+            "ref": None,  # CERT, the bot's default project
+        }
+    ]
+    assert all(r["sent"] == [] for r in quiet)
+    busy = _timer("dispatch", hours=list(range(24)), due=True)["runs"]
+    assert {r["hour"] for r in busy if r["dispatched"]} == set(range(8, 21))
+
+
+def test_GAS_SYNC_06_a_failed_question_dispatches_and_is_told_in_the_chat():
+    """A day with an event never loses its cycles to a failed read of CERT."""
+    (run,) = _timer("dispatch", hours=[13], rpcFail=True)["runs"]
+    assert run["dispatched"] == [{"workflow": "results-sync.yml", "inputs": {"scheduled": "true"}}]
+    (line,) = run["sent"]
+    assert line.startswith(
+        "⚠ results sync: the bot could not ask CERT whether today has an event in its window"
+    )
+    assert "SUPABASE_ACCESS_TOKEN in Script Properties is stale" in line
 
 
 # --------------------------------------------------------------------------

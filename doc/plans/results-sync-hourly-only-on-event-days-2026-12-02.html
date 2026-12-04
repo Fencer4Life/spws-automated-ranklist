@@ -1,0 +1,399 @@
+<meta charset="utf-8">
+<title>Results sync on event days</title>
+<style>
+  :root{
+    --bg:#e8ecf3; --surface:#ffffff; --surface-2:#dce2ec;
+    --ink:#0f1319; --muted:#414b59; --faint:#6b7482;
+    --line:#c9d1dc; --line-strong:#b3bdcc;
+    --accent:#12467e; --accent-ink:#0d3763; --accent-soft:#dbe7f5;
+    --danger:#9e2418; --danger-soft:#f7ddd9;
+    --good:#0f5f37; --good-soft:#d8eede;
+    --warn:#7a4d02; --warn-soft:#f4e6c8;
+    --serif:"Iowan Old Style","Charter","Palatino Linotype",Palatino,Georgia,serif;
+    --sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,"Cascadia Code",Consolas,monospace;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --bg:#12151b; --surface:#1b2029; --surface-2:#232935;
+      --ink:#f1f4f8; --muted:#aeb8c6; --faint:#7c8797;
+      --line:#2c333f; --line-strong:#3c4552;
+      --accent:#8cbdec; --accent-ink:#a9d0f5; --accent-soft:#1a2a3c;
+      --danger:#f59a90; --danger-soft:#331d1a;
+      --good:#6cdc98; --good-soft:#15271b;
+      --warn:#e6bd6f; --warn-soft:#282011;
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#12151b; --surface:#1b2029; --surface-2:#232935;
+    --ink:#f1f4f8; --muted:#aeb8c6; --faint:#7c8797;
+    --line:#2c333f; --line-strong:#3c4552;
+    --accent:#8cbdec; --accent-ink:#a9d0f5; --accent-soft:#1a2a3c;
+    --danger:#f59a90; --danger-soft:#331d1a;
+    --good:#6cdc98; --good-soft:#15271b;
+    --warn:#e6bd6f; --warn-soft:#282011;
+  }
+  :root[data-theme="light"]{
+    --bg:#e8ecf3; --surface:#ffffff; --surface-2:#dce2ec;
+    --ink:#0f1319; --muted:#414b59; --faint:#6b7482;
+    --line:#c9d1dc; --line-strong:#b3bdcc;
+    --accent:#12467e; --accent-ink:#0d3763; --accent-soft:#dbe7f5;
+    --danger:#9e2418; --danger-soft:#f7ddd9;
+    --good:#0f5f37; --good-soft:#d8eede;
+    --warn:#7a4d02; --warn-soft:#f4e6c8;
+  }
+
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:20px;line-height:1.62;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:56rem;margin:0 auto;padding:60px 30px 110px}
+  code,.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+  code{background:var(--surface-2);color:var(--ink);padding:.1em .4em;border-radius:5px;font-size:.82em;font-weight:600;border:1px solid var(--line)}
+  a{color:var(--accent)}
+  a:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:2px}
+
+  .eyebrow{font-family:var(--mono);font-size:14px;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);margin:0 0 16px;font-weight:700}
+  h1{font-family:var(--serif);font-weight:700;font-size:clamp(38px,6vw,56px);line-height:1.06;letter-spacing:-.015em;margin:0 0 20px;text-wrap:balance;max-width:19ch;color:var(--ink)}
+  .dek{font-size:23px;line-height:1.5;color:var(--muted);margin:0 0 28px;max-width:56ch}
+  .dek b{color:var(--ink);font-weight:700}
+  .meta{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 8px}
+  .pill{display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);font-size:14px;letter-spacing:.02em;font-weight:600;padding:7px 13px;border-radius:7px;border:1px solid var(--line-strong);background:var(--surface);color:var(--muted)}
+  .pill .dot{width:8px;height:8px;border-radius:50%;background:var(--accent)}
+  .pill.warn .dot{background:var(--warn)}
+  .pill.danger .dot{background:var(--danger)}
+
+  .rule{height:2px;background:var(--line);border:0;margin:48px 0}
+  section{margin-top:52px}
+  .kicker{font-family:var(--mono);font-size:14px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:700;margin:0 0 10px}
+  h2{font-family:var(--serif);font-weight:700;font-size:33px;line-height:1.14;letter-spacing:-.012em;margin:0 0 18px;text-wrap:balance;color:var(--ink)}
+  h3{font-size:20px;font-weight:800;margin:26px 0 10px;letter-spacing:.005em;color:var(--ink)}
+  p{margin:0 0 16px;max-width:64ch}
+  ul,ol{margin:0 0 16px;padding-left:1.4em;max-width:64ch}
+  li{margin:9px 0}
+  li::marker{color:var(--accent)}
+  strong{font-weight:700;color:var(--ink)}
+  em{font-style:italic;color:var(--ink)}
+
+  .note{border:1px solid var(--line);border-left-width:5px;border-radius:10px;background:var(--surface);padding:18px 22px;margin:20px 0;max-width:none}
+  .note>:last-child{margin-bottom:0}
+  .note .lede{font-weight:800;font-size:19px;margin:0 0 8px;display:flex;align-items:center;gap:11px}
+  .note p{max-width:62ch}
+  .note.danger{border-left-color:var(--danger);background:var(--danger-soft)}
+  .note.danger .lede{color:var(--danger)}
+  .note.good{border-left-color:var(--good);background:var(--good-soft)}
+  .note.good .lede{color:var(--good)}
+  .note.warn{border-left-color:var(--warn);background:var(--warn-soft)}
+  .note.warn .lede{color:var(--warn)}
+  .note.accent{border-left-color:var(--accent);background:var(--accent-soft)}
+  .note.accent .lede{color:var(--accent-ink)}
+  .tick{font-family:var(--mono);font-weight:800;font-size:17px}
+
+  .op{margin:22px 0}
+  .op-tag{display:inline-block;font-family:var(--mono);font-size:14px;font-weight:800;letter-spacing:.09em;padding:5px 12px;border-radius:6px;margin-bottom:2px;background:var(--surface-2);border:1px solid var(--line);color:var(--muted)}
+  .op-tag.c{color:var(--good);background:var(--good-soft);border-color:transparent}
+  .op-tag.u{color:var(--accent);background:var(--accent-soft);border-color:transparent}
+  .op-tag.d{color:var(--danger);background:var(--danger-soft);border-color:transparent}
+  .op .set{font-family:var(--mono);font-size:16px;color:var(--faint);margin-left:10px}
+
+  .tablewrap{overflow-x:auto;margin:18px 0;border:1px solid var(--line);border-radius:10px}
+  table{border-collapse:collapse;width:100%;font-size:17px;min-width:560px}
+  th,td{text-align:left;vertical-align:top;padding:13px 16px;border-bottom:1px solid var(--line)}
+  tr:last-child td{border-bottom:0}
+  thead th{background:var(--surface-2);font-family:var(--mono);font-size:13px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:700}
+  tbody tr:hover{background:var(--surface-2)}
+  td code{background:transparent;border:0;padding:0;font-size:.9em;color:var(--muted)}
+  .chip{font-family:var(--mono);font-size:13px;font-weight:800;letter-spacing:.03em;padding:3px 9px;border-radius:6px;white-space:nowrap}
+  .chip.over{color:var(--danger);background:var(--danger-soft)}
+  .chip.fill{color:var(--accent);background:var(--accent-soft)}
+  .chip.never{color:var(--good);background:var(--good-soft)}
+  .chip.warn{color:var(--warn);background:var(--warn-soft)}
+  .chip.plain{color:var(--muted);background:var(--surface-2);border:1px solid var(--line)}
+  .strike{text-decoration:line-through;color:var(--faint)}
+
+  pre.trace{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-left:5px solid var(--warn);border-radius:10px;padding:16px 20px;margin:18px 0;font-family:var(--mono);font-size:15px;line-height:1.7;color:var(--ink)}
+  pre.trace b{color:var(--danger)}
+
+  ol.steps{counter-reset:step;list-style:none;padding-left:0;max-width:64ch}
+  ol.steps>li{position:relative;padding-left:48px;margin:15px 0;min-height:32px}
+  ol.steps>li::before{counter-increment:step;content:counter(step);position:absolute;left:0;top:-2px;width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:16px;font-weight:800;background:var(--accent);color:#fff;border:0}
+  .foot{margin-top:60px;padding-top:24px;border-top:2px solid var(--line);font-size:15px;color:var(--faint);font-family:var(--mono)}
+</style>
+
+<div class="wrap">
+
+  <p class="eyebrow">Results sync · schedule · plan rev 3 · 4 Dec 2026</p>
+  <h1>The results sync runs hourly only on a day with an event</h1>
+  <p class="dek">Today the results sync starts 13 cycles a day, from 08 to 20 UTC, on every day of the week. On a day without an event in its window, each cycle stops at its select and does nothing. You asked for hourly cycles only on a weekend with an event, and one cycle on each other day. Rev 2 adds FencingTimeLive: today it has its own four hours. <b>You signed Q1 to Q7 on 4 Dec (<q>All as recommended</q>), and I built steps 2 to 9 of section 07 test first. The push waits for your word, and then you paste the bot.</b></p>
+  <div class="meta">
+    <span class="pill"><span class="dot"></span>Signed 4 Dec · all as recommended</span>
+    <span class="pill">7 questions</span>
+    <span class="pill">Amends ADR-119 §4, ADR-120 §3, ADR-121</span>
+    <span class="pill">1 release + 1 bot paste</span>
+  </div>
+
+  <hr class="rule">
+
+  <section>
+    <p class="kicker">Your words</p>
+    <h2>What you asked on 2 Dec</h2>
+    <blockquote>change the Results sync workflow to run hourly only on weekends when we have something on the calendar. otherwise once a day. why is it running every hour 24/7 why? explain this to me</blockquote>
+    <p>On 4 Dec, about fact F10:</p>
+    <blockquote>elaborate more on this. is the FTL read on weekdays aswell ? should we change the FTL behaviour? why are we having it separate? can we unify the behavior and add FTL the thi sync and remove its own cron logic?</blockquote>
+  </section>
+
+  <section>
+    <p class="kicker">00 · Terms</p>
+    <h2>The names in this plan</h2>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Name</th><th>Definition</th><th>Source</th></tr></thead>
+      <tbody>
+        <tr><td>Event</td><td>One entry of the Event database table (<code>tbl_event</code>). Its organizer names it, for example an SPWS event or an EVF event.</td><td>the user, 28 Nov 2026</td></tr>
+        <tr><td>Results sync</td><td>The workflow <code>results-sync.yml</code>.</td><td>ADR-119 §4</td></tr>
+        <tr><td>Cycle</td><td>One run of the results sync. It reads each event in its window, ingests it on CERT, and promotes it to PROD when its results changed.</td><td><code>results-sync.yml</code>, header</td></tr>
+        <tr><td>Window</td><td>The days on which a cycle reads an event: from its first day to the day after its end date, in Warsaw.</td><td><code>in_window</code>, <code>python/pipeline/promotion/results_sync.py</code></td></tr>
+        <tr><td>Select</td><td>The first job of a cycle, <q>The events in window</q>. It finds the events that the cycle reads.</td><td><code>results-sync.yml</code></td></tr>
+        <tr><td>Morning cycle</td><td>The cycle of the 08 UTC hour. It sends the ☀ line.</td><td>ADR-119 G28 A, G47 A</td></tr>
+        <tr><td>Bot</td><td>The Telegram bot: the Apps Script project that runs <code>scripts/gas_telegram_bot.js</code>.</td><td>operator runbook, <q>Change the Telegram bot</q></td></tr>
+        <tr><td>Hourly trigger</td><td>The time trigger of the bot that calls <code>dispatchScheduledSync</code> once an hour.</td><td><code>scripts/gas_telegram_bot.js</code></td></tr>
+        <tr><td>Backstop</td><td>The two cron lines of <code>results-sync.yml</code>. GitHub starts them late or not at all.</td><td>ADR-119 G47 A</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section>
+    <p class="kicker">01 · Your question</p>
+    <h2>Why it runs every hour</h2>
+    <p>The results sync does not run 24 hours a day. It runs 13 cycles a day, from 08 to 20 UTC. GitHub also starts late cron runs at night, so runs appear at almost every hour. Each fact below has its source.</p>
+    <div class="tablewrap"><table>
+      <thead><tr><th>No.</th><th>Fact</th><th>Source</th></tr></thead>
+      <tbody>
+        <tr><td>F1</td><td><b>The design is hourly.</b> ADR-119 §4 (released 1 Nov 2026) reads each event in its window every hour. Results reach PROD within an hour of their publication, with no step by hand.</td><td>ADR-119 §4. Your rule: fully automatic.</td></tr>
+        <tr><td>F2</td><td><b>The cycles.</b> 13 a day, at minute 13 of each UTC hour from 08 to 20: 09:13 to 21:13 in Warsaw in winter. The 08 UTC cycle is the morning cycle.</td><td><code>results-sync.yml</code>, <code>MORNING</code> and <code>HOURLY</code> in <code>results_sync.py</code></td></tr>
+        <tr><td>F3</td><td><b>GitHub starts the crons late.</b> From 25 to 28 Nov, GitHub started 3 or 4 of the 13 cron cycles a day. So decision G47 A moved the clock to the bot. Its hourly trigger dispatches the cycle in the UTC hours 08 to 20.</td><td>ADR-119 G47 A. Run list of <code>results-sync.yml</code>, 2 Dec.</td></tr>
+        <tr><td>F4</td><td><b>The bot cycles started on 29 Nov.</b> The run list shows the first bot cycle on 29 Nov at 09 UTC. Since then there are 13 cycles a day.</td><td>run list, 2 Dec</td></tr>
+        <tr><td>F5</td><td><b>The bot does not read the calendar.</b> <code>dispatchScheduledSync</code> checks only the UTC hour. Thus it dispatches 13 cycles on each day of the week.</td><td><code>scripts/gas_telegram_bot.js</code>, <code>dispatchScheduledSync</code></td></tr>
+        <tr><td>F6</td><td><b>Most cycles find nothing.</b> On 29 Nov and on 1 Dec, the 12 UTC cycle printed <q>0 event(s) to sync: none</q>. A cycle without an event stops at its select.</td><td>logs of runs 46261076951 and 46643901090</td></tr>
+        <tr><td>F7</td><td><b>The backstop adds night runs.</b> The two cron lines stay as a backstop. GitHub starts them hours late, so runs appeared at 21, 22, 00, 05 and 06 UTC in the last week.</td><td>run list, 25 Nov to 2 Dec</td></tr>
+        <tr><td>F8</td><td><b>The calendar is mostly weekends.</b> The season 2026-2027 on PROD has 32 events with dates. 29 of them fall on a Saturday or a Sunday only. Three have weekdays: <code>MSW-2026-2027</code> (Fri 9 Oct to Sat 17 Oct), <code>IMEW-2026-2027</code> (Wed 5 May to Sun 9 May) and <code>PEW17efs-2026-2027</code> (Fri 18 Jun to Sun 20 Jun). Two events have no dates yet.</td><td>PROD query, 2 Dec</td></tr>
+        <tr><td>F9</td><td><b>The window adds one day.</b> The window ends on the day after the end date. After an event that ends on a Sunday, the Monday is in the window.</td><td><code>in_window</code></td></tr>
+        <tr><td>F10</td><td><b>FTL-only events have their own hours.</b> A cycle reads an event with only FencingTimeLive sources at 08, 12, 16 and 20 UTC. Section 02 explains why, and Q6 asks what to do.</td><td>ADR-120 §3, <code>FTL_HOURS</code></td></tr>
+        <tr><td>F11</td><td><b>The bot can read the database.</b> It already calls functions on CERT and PROD through the Management API (<code>callRpc</code>).</td><td><code>scripts/gas_telegram_bot.js</code></td></tr>
+        <tr><td>F12</td><td><b>A bot change needs a paste.</b> A new bot file reaches the bot only when you paste it into Apps Script. Until then, the old code runs.</td><td>operator runbook, <q>Change the Telegram bot</q></td></tr>
+      </tbody>
+    </table></div>
+    <h3>Runs of the results sync per day</h3>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Day (UTC)</th><th>All runs</th><th>Dispatched (the bot, or a sync command)</th><th>Started by a cron line</th></tr></thead>
+      <tbody>
+        <tr><td>25 Nov</td><td>3</td><td>0</td><td>3</td></tr>
+        <tr><td>26 Nov</td><td>3</td><td>0</td><td>3</td></tr>
+        <tr><td>27 Nov</td><td>3</td><td>0</td><td>3</td></tr>
+        <tr><td>28 Nov</td><td>4</td><td>0</td><td>4</td></tr>
+        <tr><td>29 Nov</td><td>15</td><td>13</td><td>2</td></tr>
+        <tr><td>30 Nov</td><td>16</td><td>13</td><td>3</td></tr>
+        <tr><td>1 Dec</td><td>13</td><td>13</td><td>0</td></tr>
+        <tr><td>2 Dec, to 17 UTC</td><td>11</td><td>9</td><td>2</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section>
+    <p class="kicker">02 · FencingTimeLive</p>
+    <h2>Why FTL has its own hours, and when the system reads FTL</h2>
+    <p>FTL is not a separate cron. The results sync reads FTL events, but its select holds a second rule for them. The rule came from the page reader and its small cap. The page reader is off since 29 Nov, and the rule stayed.</p>
+    <div class="tablewrap"><table>
+      <thead><tr><th>No.</th><th>Fact</th><th>Source</th></tr></thead>
+      <tbody>
+        <tr><td>T1</td><td><b>The rule.</b> An event whose every source is an FTL schedule (<code>ftl_only</code>) goes only to the cycles of 08, 12, 16 and 20 UTC. Each other cycle leaves it for the next of these hours and names it in its log. The rule applies on each day of the window: a weekday or a weekend.</td><td><code>select</code>, <code>waits</code> and <code>FTL_HOURS</code> in <code>results_sync.py</code>, main 09ffb91d. ADR-120 §3.</td></tr>
+        <tr><td>T2</td><td><b>The compare of such an event is one request.</b> It reads only the Tournament Events List and compares it with the last CERT run (<code>schedule_unchanged</code>). CERT keeps that list for 15 minutes. A PZSz event keeps its full compare.</td><td>ADR-120 §3, ADR-121 §1 and §4</td></tr>
+        <tr><td>T3</td><td><b>Why four hours.</b> On the night of 1 to 2 Nov 2026, FTL blocked the account of the pipeline. That day had about 700 requests and 13 sign-ins. ADR-120 then set the page reader a cap of 120 requests and 2 sign-ins a day. It gave an FTL event four cycles a day.</td><td>ADR-120, Context and §3</td></tr>
+        <tr><td>T4</td><td><b>The reader changed.</b> Since 29 Nov, the FTL_API reader reads FTL through the paid Final Results API. No run reads an FTL page (<code>FTL_READS=off</code>). The FTL_API reader has its own cap: 1200 requests a day (<code>DAILY_REQUESTS</code>).</td><td>ADR-121, Context and §1. <code>python/scrapers/ftl_api.py</code>.</td></tr>
+        <tr><td>T5</td><td><b>The hours did not change.</b> ADR-121 did not amend the four hours. The code on main still holds <code>FTL_HOURS = (8, 12, 16, 20)</code>, and the tests SYNC.SEL.06 to SYNC.SEL.09 pin them.</td><td>main 09ffb91d, <code>python/tests/test_results_sync.py</code></td></tr>
+        <tr><td>T6</td><td><b>N1 · A signed rule that nobody built.</b> The signed API reader plan says: <q>The results sync reads an event with a FencingTimeLive URL at 20:13 UTC on each day of the event. It reads one more time at 08:13 UTC on the day after the end date.</q> You signed its Q3 A: the evening read at 20:13 UTC, with no new timer. ADR-121 does not record this rule, and the code does not have it. I found this gap on 4 Dec.</td><td><code>doc/plans/ftl-results-api-reader-2026-11-27.html</code>, section 03.8 and Q3. ADR-121.</td></tr>
+        <tr><td>T7</td><td><b>Your rules for the FTL_API reader.</b> The request count is not a problem, and the system keeps no cache only to save requests. The current timers read the API.</td><td>your words of 28 Nov, in the API reader plan</td></tr>
+        <tr><td>T8</td><td><b>When the system read the API.</b> The ledger on CERT counts each API request. 29 Nov: 229. 30 Nov: 9, from a manual ingest and promote at 06:42 to 06:50 UTC. 2 Dec: 3, at 06:45 UTC. No GitHub run started then, and the ledger also counts LOCAL runs, so I cannot name that caller. 25 to 28 Nov and 1 Dec: 0.</td><td><code>tbl_ftl_read_ledger</code> on CERT, read 4 Dec. Run list.</td></tr>
+        <tr><td>T9</td><td><b>The results sync read no FTL since 25 Nov.</b> No FTL event with a results link was in its window. <code>PEW4fs-2026-2027</code> (28 to 29 Nov) had no link.</td><td>T8. The calendar query of F8.</td></tr>
+        <tr><td>T10</td><td><b>Other workflows read FTL on weekdays too.</b> The weekly source re-read reads each open FTL event on Monday. It dry-reads an FTL event on the day before it starts. The daily close reads the schedule of an FTL event that is IN_PROGRESS. The EVF sync reads FTL to repair a COMPLETED event with a future date. Manual commands read FTL too. This plan does not change these readers, because you named only the results sync.</td><td>ADR-120 §3, workflow catalog</td></tr>
+        <tr><td>T11</td><td><b>The cost of one full read.</b> On 28 Nov, one full read of <code>PPW1-2026-2027</code> through the API took 29 requests. One full read of Budapest took 35.</td><td>the API comparison test of PPW1, 28 Nov. The API reader plan.</td></tr>
+      </tbody>
+    </table></div>
+    <h3>So: is FTL read on weekdays?</h3>
+    <ul>
+      <li><b>The results sync:</b> only on a day in the window of an FTL event with a results link, at 08, 12, 16 and 20 UTC. That day can be a weekday: MSW, IMEW, a Friday start, and the Monday after an event.</li>
+      <li><b>The other workflows of T10:</b> yes, on their own days. They are few requests: T8 shows 0 to 9 a day on weekdays.</li>
+    </ul>
+    <h3>The cost if FTL follows the hourly cycles</h3>
+    <p>On an event day, each FTL event gets 13 compares of one request each. Each cycle that sees a change reads the event again, at about 35 requests. A typical event changes in about 6 cycles: 13 + 6 × 35 = 223 requests. In the worst case, each cycle sees a change: 13 × 36 = 468 requests.</p>
+    <p>On 30 and 31 Jan 2027, three events share one weekend: <code>PPW2-2026-2027</code>, <code>PPW3-2026-2027</code> and <code>PEW8efs-2026-2027</code>. If the three are FTL events and each cycle sees a change, they need 1404 requests in one day, above the cap of 1200. Then the cap stops the cycle with the verdict <code>budget</code>. It pauses nothing, and the next day's allowance reads the event. The typical case needs about 670 requests.</p>
+  </section>
+
+  <section>
+    <p class="kicker">03 · Decide this first</p>
+    <h2>Seven questions</h2>
+    <p>Each question has a recommendation. Answer in chat, for example <q>Q1 A, Q2 A</q>.</p>
+
+    <div class="note accent">
+      <p class="lede">Q1 · Which days get the hourly cycles?</p>
+      <ul>
+        <li><b>A (recommended) · Each day with an event in its window, on any weekday.</b> This covers the weekdays of MSW and IMEW, a Friday start and the Monday after a Sunday end (F8, F9). In the season 2026-2027, 29 of 32 events fall on a weekend only, so the result is almost the same as B.</li>
+        <li><b>B · Only a Saturday or a Sunday with an event in its window (your words).</b> The weekdays of MSW, IMEW and <code>PEW17efs-2026-2027</code>, and each Monday after an event, get one cycle. Their results reach PROD up to one day late, or at once with <code>sync &lt;code&gt;</code>.</li>
+      </ul>
+    </div>
+
+    <div class="note accent">
+      <p class="lede">Q2 · What is <q>something on the calendar</q>?</p>
+      <ul>
+        <li><b>A (recommended) · The rule of the select.</b> An event of the active season in its window, with a results link, not COMPLETED, not CANCELLED and not paused. An event without a results link gets nothing from an hourly cycle (F6).</li>
+        <li><b>B · Each event of the calendar in its window, with or without a results link.</b> A day of an event without a link then gets 13 empty cycles.</li>
+      </ul>
+    </div>
+
+    <div class="note accent">
+      <p class="lede">Q3 · On the other days, when is the one cycle?</p>
+      <ul>
+        <li><b>A (recommended) · The morning cycle, 08:13 UTC.</b> That is 09:13 in Warsaw in winter and 10:13 in summer. It sends the ☀ line, as today.</li>
+        <li><b>B · Another hour.</b> You name the hour.</li>
+      </ul>
+    </div>
+
+    <div class="note accent">
+      <p class="lede">Q4 · What decides, before a run starts?</p>
+      <ul>
+        <li><b>A (recommended) · The morning cycle counts, and the bot reads the count.</b> The select of the morning cycle writes the count of events in window on CERT. Before each hourly dispatch, the bot reads that count with one read-only function. If the count is 0, the bot dispatches nothing, and no run appears on GitHub. If the count is missing, the bot dispatches. Thus a failed morning cycle never removes the cycles of an event day. The rule of the window stays in one place: the select.</li>
+        <li><b>B · The bot calculates the window itself, each hour.</b> The rule then exists twice, in Python and in SQL. Only the Python code knows the sources of an international event.</li>
+        <li><b>C · The select decides.</b> The bot dispatches each hour as today, and the select stops the cycle on a day without an event. A run still appears each hour, so this does not answer your request.</li>
+      </ul>
+      <p style="margin-bottom:0">With A, an event that gets its results link after the morning cycle gets hourly cycles from the next morning. The command <code>sync &lt;code&gt;</code> syncs it at once, as today.</p>
+    </div>
+
+    <div class="note accent">
+      <p class="lede">Q5 · What happens to the backstop?</p>
+      <ul>
+        <li><b>A (recommended) · Keep only the morning line <code>13 8 * * *</code>.</b> Remove the hourly line <code>13 9-20 * * *</code>. The night runs of F7 stop. If the bot stops, the morning cron line still starts one cycle a day. The 20-minute rule keeps one morning cycle when the bot and the cron both start it.</li>
+        <li><b>B · Keep both lines.</b> The select stops a late hourly cron cycle on a day without an event. Runs still appear at night.</li>
+      </ul>
+    </div>
+
+    <div class="note accent">
+      <p class="lede">Q6 · Does an FTL event follow the same cycles as every other event?</p>
+      <ul>
+        <li><b>A (recommended) · Yes, one rule for all events.</b> Remove the FTL hours from the select (<code>FTL_HOURS</code>, <code>waits</code>, <code>deferred</code>). An FTL event then follows the cycles of Q1 to Q5, as each other event does. Its compare stays one request (T2), because the Tournament Events List is how the API shows a new finished listing. This follows your rules of T7. It replaces Q3 A of the API reader plan (N1), and ADR-121 records that.</li>
+        <li><b>B · Keep separate FTL hours, and build the signed rule of N1.</b> 20:13 UTC on each day of the event, and 08:13 UTC on the day after the end date. Results of an FTL event then reach PROD once a day, in the evening.</li>
+        <li><b>C · No change.</b> 08, 12, 16 and 20 UTC, as today. N1 stays a gap between the signed plan and the code.</li>
+      </ul>
+    </div>
+
+    <div class="note accent">
+      <p class="lede">Q7 · With Q6 A, does the daily cap of the FTL_API reader stay at 1200?</p>
+      <ul>
+        <li><b>A (recommended) · Yes.</b> A typical event day needs about 223 requests for each FTL event. The cap stops only a loop or a very busy day, with the verdict <code>budget</code>. From 80% of the cap, the message of each cycle gives the day's count, so you see it before the cap.</li>
+        <li><b>B · Raise it.</b> You name the new cap. I do not know the limit of Fencing Time for the paid API. The API test of 28 Nov saw no quota header.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section>
+    <p class="kicker">04 · Design</p>
+    <h2>What changes, with the recommended answers</h2>
+    <ul>
+      <li><b>D1 Database.</b> A migration adds <code>int_events_in_window</code> (NULL allowed) to <code>tbl_results_sync_cycle</code>. A new function <code>fn_results_sync_hourly_due(p_now)</code> reads the morning record of that Warsaw day. It returns true for a count above 0, and true when the record is missing. With Q1 B, it also requires a Saturday or a Sunday in Warsaw.</li>
+      <li><b>D2 Select.</b> <code>run_select</code> in <code>results_sync.py</code> writes the count of the morning cycle into its record.</li>
+      <li><b>D3 Bot.</b> <code>dispatchScheduledSync</code> always dispatches the 08 UTC cycle. In the hours 09 to 20 UTC, it calls <code>fn_results_sync_hourly_due</code> on CERT first. If the answer is false, it dispatches nothing. If the call fails, it dispatches and tells the chat. <code>BOT_VERSION</code> changes.</li>
+      <li><b>D4 Workflow.</b> <code>results-sync.yml</code> keeps the cron line <code>13 8 * * *</code> only (Q5 A). Its header text says the new rule.</li>
+      <li><b>D5 FTL (Q6 A).</b> <code>select</code> loses <code>waits</code>, and <code>results_sync.py</code> loses <code>FTL_HOURS</code> and <code>_next_ftl_hour</code>. The select log loses the line of the events that wait. <code>schedule_only</code> and the cap stay.</li>
+      <li><b>D6 Not changed.</b> The window rule, the compare of one request, the 20-minute rule, the switch <code>RESULTS_SYNC=off</code>, the command <code>sync &lt;code&gt;</code> and the other FTL readers of T10.</li>
+    </ul>
+  </section>
+
+  <section>
+    <p class="kicker">05 · Scenario walk-throughs</p>
+    <h2>Eleven days, before and after</h2>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Scenario</th><th>Today</th><th>After this plan (Q1 A)</th></tr></thead>
+      <tbody>
+        <tr><td>S1 · A Tuesday without an event</td><td>13 bot cycles, and late cron runs at night</td><td>One cycle, at 08:13 UTC</td></tr>
+        <tr><td>S2 · Saturday 5 Dec, <code>PPS2f-2026-2027</code>, after it gets its results link</td><td>13 cycles</td><td>13 cycles</td></tr>
+        <tr><td>S3 · Sunday 6 Dec, the day after <code>PPS2f-2026-2027</code></td><td>13 cycles</td><td>13 cycles. The day is in the window.</td></tr>
+        <tr><td>S4 · Monday 14 Dec, the day after <code>PEW5efs-2026-2027</code></td><td>13 cycles</td><td>13 cycles. With Q1 B: one cycle.</td></tr>
+        <tr><td>S5 · Wednesday 5 May, <code>IMEW-2026-2027</code></td><td>13 cycles</td><td>13 cycles. With Q1 B: one cycle.</td></tr>
+        <tr><td>S6 · The morning cycle fails on an event day</td><td>The next hourly cycle reads the event</td><td>The bot finds no count and dispatches each hour.</td></tr>
+        <tr><td>S7 · The bot stops</td><td>The cron lines start a few cycles, hours late</td><td>The morning cron line starts one cycle a day. You start more from the Actions page.</td></tr>
+        <tr><td>S8 · <code>RESULTS_SYNC=off</code></td><td>Each scheduled cycle stops at its select</td><td>No change</td></tr>
+        <tr><td>S9 · An event with only FTL sources</td><td>Read at 08, 12, 16 and 20 UTC on its days</td><td>With Q6 A: each cycle of its days, as any event. With Q6 B: 20:13 UTC, and 08:13 UTC the day after.</td></tr>
+        <tr><td>S10 · A results link set at 14 UTC on a day without another event</td><td>The 15 UTC cycle reads the event</td><td>Hourly cycles start the next morning. <code>sync &lt;code&gt;</code> reads it at once.</td></tr>
+        <tr><td>S11 · 30 Jan 2027, three events in one weekend</td><td>Four cycles read each FTL event</td><td>With Q6 A: 13 cycles read each event. In the worst case, the cap stops the last cycles of the day with <code>budget</code>.</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section>
+    <p class="kicker">06 · Tests first</p>
+    <h2>RED before GREEN</h2>
+    <div class="tablewrap"><table>
+      <thead><tr><th>ID</th><th>Layer</th><th>What it proves</th></tr></thead>
+      <tbody>
+        <tr><td>SYNC.DAY.01</td><td>pgTAP</td><td><code>fn_results_sync_hourly_due</code> is true with a morning count above 0, false with 0, and true without a morning record.</td></tr>
+        <tr><td>SYNC.DAY.02</td><td>pgTAP</td><td>The day is the Warsaw date, also at 23:30 UTC in winter and in summer.</td></tr>
+        <tr><td>SYNC.DAY.03</td><td>pytest</td><td>The morning cycle writes its count. Another cycle writes nothing.</td></tr>
+        <tr><td>GAS.SYNC.05</td><td>pytest on the bot file</td><td>In the hours 09 to 20 UTC, the bot asks before it dispatches. At 08 UTC it always dispatches.</td></tr>
+        <tr><td>GAS.SYNC.06</td><td>pytest on the bot file</td><td>A failed call dispatches and tells the chat.</td></tr>
+        <tr><td>SYNC.CRON.01</td><td>pytest</td><td><code>results-sync.yml</code> has one cron line, <code>13 8 * * *</code>. The current tests of the two lines change with it.</td></tr>
+        <tr><td>SYNC.SEL.06 to 09</td><td>pytest, rewritten (Q6 A)</td><td>Each cycle of its window takes an FTL event, and no event waits. A cycle always takes a manual code, as today.</td></tr>
+      </tbody>
+    </table></div>
+    <p>The workflow catalog test (GHWF.01–06) fails until the catalog shows the new schedule.</p>
+  </section>
+
+  <section>
+    <p class="kicker">07 · Steps</p>
+    <h2>The work, in order</h2>
+    <ol class="steps">
+      <li>Wait for your answers to Q1 to Q7.</li>
+      <li>Write the tests of section 05, and see each one fail.</li>
+      <li>Write the migration and the function.</li>
+      <li>Change the select.</li>
+      <li>Change the bot.</li>
+      <li>Change the workflow.</li>
+      <li>Write the documentation of section 08.</li>
+      <li>Refresh the graph and the search index.</li>
+      <li>Run <code>scripts/preflight.sh</code>. The result must be exit code 0.</li>
+      <li>Wait for your word to push.</li>
+      <li>Watch CI and the Release to the end.</li>
+      <li>Paste the new bot file into Apps Script (your step, as the runbook says).</li>
+      <li>Check the next day: the run list shows the expected count of cycles.</li>
+    </ol>
+  </section>
+
+  <section>
+    <p class="kicker">08 · Documentation</p>
+    <h2>The coherence gate</h2>
+    <pre class="trace">☐ Documentation coherence gate complete
+Impact: architecture, operations, reference
+Canonical docs affected:
+  doc/adr/119-partial-ingest-promote-and-organizer-registry.md  (amendment of §4, G47 A)
+  doc/adr/120-ftl-read-cap-and-reused-session.md                (amendment of §3, four cycles, Q6)
+  doc/adr/121-ftl-final-results-api-reader.md                   (amendment: the hours of an FTL event, N1)
+  doc/handbook/reference/codebase-map.html                      (FTL_HOURS)
+  doc/handbook/reference/workflow-catalog.html                  (the schedule of the results sync)
+  doc/handbook/operations/operator-runbooks.html                (the bot paste)
+  doc/handbook/subsystems/ingestion.html                        (the results sync)
+  doc/requirements-traceability-matrix.md                       (one new FR, after FR-184 and FR-185)
+  doc/Project Specification. SPWS Automated Ranklist System.md  (Appendix C row of ADR-119, pgTAP total)
+ADR impact: amend ADR-119 §4, ADR-120 §3 and ADR-121
+Operational impact: one bot paste. No new secret, no new workflow.
+Validation: python scripts/check_docs.py --changed-from origin/main</pre>
+    <p>ADR-123 release 2 holds FR-184 and FR-185. This plan takes the next free number.</p>
+  </section>
+
+  <section>
+    <p class="kicker">09 · Boundaries</p>
+    <h2>What this plan does not touch</h2>
+    <ul>
+      <li>What a cycle does with an event: the compare, the ingest on CERT and the promote to PROD.</li>
+      <li>The daily close, the source re-read, the EVF sync and the manual FTL commands (T10).</li>
+      <li>Release 2 of ADR-123, the CERT repair of the two tournaments of I11, and Q10. They wait for you as before.</li>
+    </ul>
+  </section>
+
+  <p class="foot">plan · results sync hourly only on event days · rev 3 · signed 4 Dec</p>
+</div>
