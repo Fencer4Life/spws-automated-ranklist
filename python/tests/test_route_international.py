@@ -283,6 +283,51 @@ class TestOtherSources:
         assert [k["uuid"] for k in kept] == ["https://e/1", "https://e/2"]
         assert skipped == [{"name": "Equipes", "url": "https://e/t", "reason": "team event"}]
 
+    def test_OPH_EVT_06_an_ophardt_title_of_two_age_bands_refuses_or_is_the_pool_round(self):
+        """OPH.EVT.05-06 (D5 A of doc/plans/fixes-after-munich-trial-…-2026-12-05.html)
+        the EVF circuit has no mixed bracket after the pools. An Ophardt title
+        with two age bands whose page links a DE table has no single category:
+        the route refuses the event with the reason combined, as for
+        FencingTimeLive. With no DE table the title is the joint pool round,
+        and the run takes each other source bracket."""
+        from python.pipeline import international_sources as src
+        from python.pipeline.core.contract import SourceRefused
+        from python.tests import test_ophardt_dartagnan_event_readers as oph
+
+        event = {"txt_code": "PEW4fs-2026-2027"}
+        page = oph._tournament_page(("1-2026", oph.O60), ("2-2026", oph.O60_O70))
+        single = oph._results_page(oph._results_row("1.", 11), cid="1-2026")
+        rows = (oph._results_row("1.", 21), oph._results_row("2.", 22))
+
+        def fetcher(joint_page: str):
+            return oph._fetcher(
+                {
+                    oph.TWO_BANDS: page,
+                    f"{oph.FWW}/en/1-2026/results/": single,
+                    f"{oph.FWW}/en/2-2026/results/": joint_page,
+                }
+            )
+
+        with_de = fetcher(oph._results_page(*rows, cid="2-2026", pools=False))
+        with pytest.raises(SourceRefused) as refused:
+            src.read_brackets(event, [oph.TWO_BANDS], fetcher=with_de, finality=src.SETTLED)
+        assert refused.value.kind == "combined"
+        assert refused.value.summary == (
+            'a combined bracket (no single category): "Sabre Women\'s O60 O70"'
+        )
+
+        pools_only = fetcher(oph._results_page(*rows, cid="2-2026", direct=False))
+        recs, kept, skipped = src.read_brackets(
+            event, [oph.TWO_BANDS], fetcher=pools_only, finality=src.SETTLED
+        )
+        assert [(r["name"], r["cats"], r["count"]) for r in recs] == [
+            ("Sabre Women's O60", ["V3"], 1)
+        ]
+        assert len(kept) == 1
+        assert [(s["name"], s["reason"]) for s in skipped] == [
+            ("Sabre Women's O60 O70", src.POOL_ROUND)
+        ]
+
     def test_two_sources_for_one_bracket_refuse_the_event(self):
         """ROUTE.SRC.06 a tournament holds one source bracket's N (ADR-105 §5.4)."""
         from python.pipeline import international_sources as src
@@ -454,14 +499,16 @@ def _recs():
 
 
 class TestDriver:
-    def _ingest(self, db, flow, *, record_run="cert", code="MSW-2026-2027"):
+    def _ingest(
+        self, db, flow, *, record_run="cert", code="MSW-2026-2027", recs=None, notifier=None
+    ):
         from python.pipeline import ingest_cli
 
         kept = [{"uuid": "A1", "name": "x"}, {"uuid": "A2", "name": "y"}]
         with (
             patch(
                 "python.pipeline.international_sources.read_brackets",
-                return_value=(_recs(), kept, []),
+                return_value=(recs or _recs(), kept, []),
             ) as read,
             patch("python.pipeline.ingest_cli._run_parsed_through_flow", side_effect=flow),
             patch("python.pipeline.ingest_cli._fire_staging_report", return_value=None),
@@ -470,9 +517,82 @@ class TestDriver:
         ):
             # ADR-119 §3: a recorded run is plan + apply, and replaces through the apply.
             ingest_cli.ingest_event_from_url(
-                event_code=code, season_end_year=2027, db=db, record_run=record_run
+                event_code=code,
+                season_end_year=2027,
+                db=db,
+                record_run=record_run,
+                notifier=notifier,
             )
         return read
+
+    def test_OPH_ROW_04_dropped_rows_send_one_error_and_the_run_commits_each_bracket(self):
+        """OPH.ROW.04 (D4 B of doc/plans/fixes-after-munich-trial-…-2026-12-05.html)
+        a reader that drops rows counts them on the source bracket. The run sends
+        one Telegram error for the event, with each such source bracket and its
+        counts. The error stops nothing: the run commits each source bracket."""
+        from dataclasses import replace
+
+        from python.pipeline import source_consistency as sc
+
+        no_link = sc.dropped_rows({"with a place and no athlete link": 1})
+        no_place = sc.dropped_rows({"with a place text that is not a number": 2})
+        recs = _recs()
+        recs[0]["_base"] = replace(recs[0]["_base"], source_disagreements=no_link)
+        recs[1]["_base"] = replace(recs[1]["_base"], source_disagreements=no_place)
+        db = _intl_db()
+        db.find_event_by_code.return_value["arr_weapons"] = ["FOIL"]
+        notifier = MagicMock()
+        flow = MagicMock(side_effect=_committed)
+
+        self._ingest(db, flow, recs=recs, notifier=notifier)
+
+        assert flow.call_count == 2
+        _, listings = db.finish_ingest_run.call_args.args
+        assert [r["status"] for r in listings["rounds"]] == ["committed", "committed"]
+        assert [c.args[0] for c in notifier.error.call_args_list] == [
+            "MSW-2026-2027: the reader dropped rows of the source. "
+            "The run took each other row.\n"
+            "FOIL M V1: 1 row with a place and no athlete link\n"
+            "FOIL M V2: 2 rows with a place text that is not a number"
+        ]
+
+        # A run with no dropped row sends no error.
+        quiet = MagicMock()
+        db = _intl_db()
+        db.find_event_by_code.return_value["arr_weapons"] = ["FOIL"]
+        self._ingest(db, MagicMock(side_effect=_committed), notifier=quiet)
+        quiet.error.assert_not_called()
+
+    def test_PLANCHK_01_a_run_fills_the_listing_log_that_its_caller_gives(self):
+        """PLANCHK.01 (D7 A) a run that is not recorded keeps the listings it
+        read in a ListingLog. `plan_check live` gives its own, and reads the
+        sources and the hash of each listing from it."""
+        from python.pipeline import ingest_cli
+        from python.pipeline.promotion.run_record import ListingLog
+
+        log = ListingLog()
+        kept = [{"uuid": "A1", "name": "x"}, {"uuid": "A2", "name": "y"}]
+        db = _intl_db()
+        with (
+            patch(
+                "python.pipeline.international_sources.read_brackets",
+                return_value=(_recs(), kept, []),
+            ),
+            patch(
+                "python.pipeline.ingest_cli._run_parsed_through_flow",
+                side_effect=MagicMock(side_effect=_committed),
+            ),
+            patch("python.pipeline.ingest_cli._fire_staging_report", return_value=None),
+            patch("python.pipeline.ingest_cli._after_event_run"),
+            patch("python.pipeline.promotion.lifecycle.apply"),
+        ):
+            ingest_cli.ingest_event_from_url(
+                event_code="MSW-2026-2027", season_end_year=2027, db=db, listing_log=log
+            )
+
+        assert log.sources == [{"slot": "url_event", "url": SCHEDULE}]
+        assert [r["uuid"] for r in log.rounds] == ["A1", "A2"]
+        assert all(len(r["sha256"]) == 64 for r in log.rounds)
 
     @pytest.mark.parametrize(
         "code", ["MSW-2026-2027", "IMSW-2026-2027", "PEW3-2026-2027", "IMEW-2026-2027"]

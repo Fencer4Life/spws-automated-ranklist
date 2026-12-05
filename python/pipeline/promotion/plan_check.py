@@ -15,11 +15,16 @@ recorded path, plan with reserved fencer ids and one fn_promote_event_apply,
 compared with the live run. It needs SUPABASE_ACCESS_TOKEN, since the gate
 reads PROD after each apply.
 
-`live` ingests each event from its FTL URL as `ingest-event.yml` does, notes the
-fencers each one created, and saves what the events left in the database. `plan`
-plans each event on LOCAL through the recording connector, with the live run's
-created fencers and, for a PZSz event, the start lists LOCAL stores (the live
-half read the same), applies the plan with `apply_plan`, and compares the database
+`live` ingests each event from its result link as `ingest-event.yml` does, notes
+the fencers each one created, and saves what the events left in the database. It
+saves the sources and the content of its run too: the result slots and URLs that
+an international run read, and the key and the hash of each listing (PLANCHK.01).
+`plan` plans each event on LOCAL through the recording connector, with the live
+run's created fencers, its sources and its content (as promote takes them from
+the CERT run, so a bracket of an engine with no finished signal is final when
+the live run took the same content) and, for a PZSz event, the start lists LOCAL
+stores (the live half read the same), applies the plan with `apply_plan`, and
+compares the database
 with the saved state. `--apply sql` applies through fn_promote_event_apply instead
 (build step 9): a dry run, then the apply, with the live run's result fingerprint,
 the inputs it started from and, as the prior, the result fingerprint the event
@@ -117,8 +122,24 @@ def _diff(a: Any, b: Any, path: str = "") -> list[str]:
     return [] if a == b else [f"{path}: live {a!r} / applied {b!r}"]
 
 
+def run_content(log: Any) -> dict:
+    """What the plan half needs from the listings of the live run (PLANCHK.01):
+    the result slots and URLs that an international run read, and the key and
+    the hash of each listing. Promote takes the same from the CERT run
+    (`replay`): the plan reads exactly these sources, and it takes a bracket of
+    an engine with no finished signal when the run took the same content
+    (ADR-119 §1). No fencer is in it."""
+    return {
+        "sources": log.sources,
+        "rounds": [
+            {"uuid": r["uuid"], "sha256": r["sha256"]} for r in log.rounds if r.get("sha256")
+        ],
+    }
+
+
 def live(event_codes: list[str], out: Path) -> int:
     from python.pipeline import ingest_cli
+    from python.pipeline.promotion.run_record import ListingLog
 
     db = _local_db()
     created: dict[str, list[dict]] = {}
@@ -126,17 +147,22 @@ def live(event_codes: list[str], out: Path) -> int:
     inputs: dict[str, dict] = {}
     priors: dict[str, str | None] = {}
     fingerprints: dict[str, str] = {}
+    listings: dict[str, dict] = {}
     for code in event_codes:
         before = {f["id_fencer"] for f in db.fetch_fencer_db()}
         inputs[code] = _rpc(db, "fn_event_input_fingerprint", {"p_event_code": code})["parts"]
         # What the event held before the run: the SQL apply's prior (G18).
         held = db.event_result_state(code)
         priors[code] = held.get("fingerprint") if held.get("has_results") else None
+        log = ListingLog()
         try:
-            ingest_cli.ingest_event_from_url(code, _season_end(code), db=db, md_target="none")
+            ingest_cli.ingest_event_from_url(
+                code, _season_end(code), db=db, md_target="none", listing_log=log
+            )
         except Exception as e:  # recorded: an event that fails live has nothing to compare
             errors[code] = f"{type(e).__name__}: {e}"
             print(f"live {code}: FAILED {errors[code]}")
+        listings[code] = run_content(log)
         created[code] = [
             {
                 "id_fencer": f["id_fencer"],
@@ -157,6 +183,7 @@ def live(event_codes: list[str], out: Path) -> int:
         "inputs": inputs,
         "priors": priors,
         "fingerprints": fingerprints,
+        "listings": listings,
         "snapshot": snapshot(db, event_codes),
     }
     out.write_text(json.dumps(state, ensure_ascii=False, default=str, indent=1))
@@ -206,6 +233,14 @@ def _stored_start_lists(db: Any, event: dict | None) -> dict | None:
     return newest_by_series(db.fetch_pzsz_start_lists(int(id_pzsz)))
 
 
+def _run_listings(state: dict, code: str) -> dict:
+    """The sources and the content that the live half saved for `code`, as the
+    arguments of plan_event (PLANCHK.02). A state file of an earlier version
+    has none: the plan then reads the event's own link, as before."""
+    saved = (state.get("listings") or {}).get(code) or {}
+    return {"sources": saved.get("sources"), "taken": saved.get("rounds")}
+
+
 def plan(state_path: Path, apply: str = "python") -> int:
     from python.pipeline.promotion.plan import PlanRefused, apply_plan, plan_event
 
@@ -225,6 +260,7 @@ def plan(state_path: Path, apply: str = "python") -> int:
                     url_event=url,
                     created=state["created"][code],
                     pzsz_start_lists=_stored_start_lists(db, event),
+                    **_run_listings(state, code),
                 )
                 print(f"  plan mode: {len(p.ops)} operation(s); the apply meets the same error")
             except PlanRefused as e:
@@ -242,6 +278,7 @@ def plan(state_path: Path, apply: str = "python") -> int:
             url_event=url,
             created=state["created"][code],
             pzsz_start_lists=_stored_start_lists(db, event),
+            **_run_listings(state, code),
         )
         counts: dict[str, int] = {}
         for op in p.ops:

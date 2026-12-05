@@ -12,12 +12,17 @@ the push 2b build sheet, 2b.1–2b.6).
 Every detail names the bracket's facts and places, never a fencer (D12): the
 read's log is public.
 
-Tests: python/tests/test_source_consistency.py (SRC.CONS.01–10).
+A reader that drops a row of a results table counts it here too
+(`dropped_rows`, D4 B of doc/plans/fixes-after-munich-trial-staging-report-
+ophardt-reader-tools-2026-12-05.html). The counts go the same way, and the
+run sends one Telegram error for the event (`dropped_rows_error`).
+
+Tests: python/tests/test_source_consistency.py (SRC.CONS.01–10, OPH.ROW.03–04).
 """
 
 from __future__ import annotations
 
-from collections.abc import Iterable
+from collections.abc import Iterable, Mapping
 from dataclasses import replace
 from typing import Any
 
@@ -27,6 +32,7 @@ CATEGORY = "category"
 PLACES = "places"
 COUNT = "count"
 NATIONALITY = "no nationality"
+DROPPED_ROWS = "dropped rows"
 
 
 def label(kind: str, title: str, titled: Any, declared: Any, chosen: Any) -> dict | None:
@@ -84,6 +90,37 @@ def nationality(results: Iterable[Any]) -> dict | None:
         "detail": f"none of the {len(rows)} rows has a country: "
         "admission decides each by identity alone",
     }
+
+
+def dropped_rows(counts: Mapping[str, int]) -> list[dict]:
+    """The rows of a results table that a reader drops (OPH.ROW.03, D4 B): one
+    entry for each type of row with a count above zero. `counts` gives each
+    type as the words after "row", for example "with a place and no athlete
+    link". The reader drops the row as before; this is its count."""
+    return [
+        {"kind": DROPPED_ROWS, "detail": f"{n} row{'' if n == 1 else 's'} {what}"}
+        for what, n in counts.items()
+        if n
+    ]
+
+
+def dropped_rows_error(code: str, listings: Mapping[str, Any]) -> str | None:
+    """The one error of a run for the rows that its reader dropped (OPH.ROW.04,
+    the user's rule of 29 Nov 2026: take all the data, and send a Telegram
+    error for the admin), or None. `listings` is the run's record
+    (`jsonb_listings`): a manual CERT ingest sends the text, and the cycle
+    line of the results sync gives it. A line names a source bracket and a
+    count, never a fencer. The error stops nothing."""
+    found = [
+        f"{entry.get('name')}: {d['detail']}"
+        for entry in listings.get("rounds") or []
+        for d in entry.get("source_disagreements") or []
+        if d.get("kind") == DROPPED_ROWS
+    ]
+    if not found:
+        return None
+    head = f"{code}: the reader dropped rows of the source. The run took each other row."
+    return "\n".join([head, *found])
 
 
 def of(parsed: Any, *, international: bool = True) -> list[dict]:

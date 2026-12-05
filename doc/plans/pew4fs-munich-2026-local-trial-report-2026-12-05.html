@@ -1,0 +1,393 @@
+<meta charset="utf-8">
+<title>Munich 2026 (PEW4fs-2026-2027): the LOCAL trial report</title>
+<style>
+  :root{
+    --bg:#e8ecf3; --surface:#ffffff; --surface-2:#dce2ec;
+    --ink:#0f1319; --muted:#414b59; --faint:#6b7482;
+    --line:#c9d1dc; --line-strong:#b3bdcc;
+    --accent:#12467e; --accent-ink:#0d3763; --accent-soft:#dbe7f5;
+    --danger:#9e2418; --danger-soft:#f7ddd9;
+    --good:#0f5f37; --good-soft:#d8eede;
+    --warn:#7a4d02; --warn-soft:#f4e6c8;
+    --serif:"Iowan Old Style","Charter","Palatino Linotype",Palatino,Georgia,serif;
+    --sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,"Cascadia Code",Consolas,monospace;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --bg:#12151b; --surface:#1b2029; --surface-2:#232935;
+      --ink:#f1f4f8; --muted:#aeb8c6; --faint:#7c8797;
+      --line:#2c333f; --line-strong:#3c4552;
+      --accent:#8cbdec; --accent-ink:#a9d0f5; --accent-soft:#1a2a3c;
+      --danger:#f59a90; --danger-soft:#331d1a;
+      --good:#6cdc98; --good-soft:#15271b;
+      --warn:#e6bd6f; --warn-soft:#282011;
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#12151b; --surface:#1b2029; --surface-2:#232935;
+    --ink:#f1f4f8; --muted:#aeb8c6; --faint:#7c8797;
+    --line:#2c333f; --line-strong:#3c4552;
+    --accent:#8cbdec; --accent-ink:#a9d0f5; --accent-soft:#1a2a3c;
+    --danger:#f59a90; --danger-soft:#331d1a;
+    --good:#6cdc98; --good-soft:#15271b;
+    --warn:#e6bd6f; --warn-soft:#282011;
+  }
+  :root[data-theme="light"]{
+    --bg:#e8ecf3; --surface:#ffffff; --surface-2:#dce2ec;
+    --ink:#0f1319; --muted:#414b59; --faint:#6b7482;
+    --line:#c9d1dc; --line-strong:#b3bdcc;
+    --accent:#12467e; --accent-ink:#0d3763; --accent-soft:#dbe7f5;
+    --danger:#9e2418; --danger-soft:#f7ddd9;
+    --good:#0f5f37; --good-soft:#d8eede;
+    --warn:#7a4d02; --warn-soft:#f4e6c8;
+  }
+
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:20px;line-height:1.62;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:56rem;margin:0 auto;padding:60px 30px 110px}
+  code,.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+  code{background:var(--surface-2);color:var(--ink);padding:.1em .4em;border-radius:5px;font-size:.82em;font-weight:600;border:1px solid var(--line)}
+  a{color:var(--accent)}
+  a:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:2px}
+
+  .eyebrow{font-family:var(--mono);font-size:14px;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);margin:0 0 16px;font-weight:700}
+  h1{font-family:var(--serif);font-weight:700;font-size:clamp(38px,6vw,56px);line-height:1.06;letter-spacing:-.015em;margin:0 0 20px;text-wrap:balance;max-width:19ch;color:var(--ink)}
+  .dek{font-size:23px;line-height:1.5;color:var(--muted);margin:0 0 28px;max-width:56ch}
+  .dek b{color:var(--ink);font-weight:700}
+  .meta{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 8px}
+  .pill{display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);font-size:14px;letter-spacing:.02em;font-weight:600;padding:7px 13px;border-radius:7px;border:1px solid var(--line-strong);background:var(--surface);color:var(--muted)}
+  .pill .dot{width:8px;height:8px;border-radius:50%;background:var(--accent)}
+  .pill.warn .dot{background:var(--warn)}
+  .pill.danger .dot{background:var(--danger)}
+
+  .rule{height:2px;background:var(--line);border:0;margin:48px 0}
+  section{margin-top:52px}
+  .kicker{font-family:var(--mono);font-size:14px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:700;margin:0 0 10px}
+  h2{font-family:var(--serif);font-weight:700;font-size:33px;line-height:1.14;letter-spacing:-.012em;margin:0 0 18px;text-wrap:balance;color:var(--ink)}
+  h3{font-size:20px;font-weight:800;margin:26px 0 10px;letter-spacing:.005em;color:var(--ink)}
+  p{margin:0 0 16px;max-width:64ch}
+  ul,ol{margin:0 0 16px;padding-left:1.4em;max-width:64ch}
+  li{margin:9px 0}
+  li::marker{color:var(--accent)}
+  strong{font-weight:700;color:var(--ink)}
+  em{font-style:italic;color:var(--ink)}
+
+  .note{border:1px solid var(--line);border-left-width:5px;border-radius:10px;background:var(--surface);padding:18px 22px;margin:20px 0;max-width:none}
+  .note>:last-child{margin-bottom:0}
+  .note .lede{font-weight:800;font-size:19px;margin:0 0 8px;display:flex;align-items:center;gap:11px}
+  .note p{max-width:62ch}
+  .note.danger{border-left-color:var(--danger);background:var(--danger-soft)}
+  .note.danger .lede{color:var(--danger)}
+  .note.good{border-left-color:var(--good);background:var(--good-soft)}
+  .note.good .lede{color:var(--good)}
+  .note.warn{border-left-color:var(--warn);background:var(--warn-soft)}
+  .note.warn .lede{color:var(--warn)}
+  .note.accent{border-left-color:var(--accent);background:var(--accent-soft)}
+  .note.accent .lede{color:var(--accent-ink)}
+  .tick{font-family:var(--mono);font-weight:800;font-size:17px}
+
+  .op{margin:22px 0}
+  .op-tag{display:inline-block;font-family:var(--mono);font-size:14px;font-weight:800;letter-spacing:.09em;padding:5px 12px;border-radius:6px;margin-bottom:2px;background:var(--surface-2);border:1px solid var(--line);color:var(--muted)}
+  .op-tag.c{color:var(--good);background:var(--good-soft);border-color:transparent}
+  .op-tag.u{color:var(--accent);background:var(--accent-soft);border-color:transparent}
+  .op-tag.d{color:var(--danger);background:var(--danger-soft);border-color:transparent}
+  .op .set{font-family:var(--mono);font-size:16px;color:var(--faint);margin-left:10px}
+
+  .tablewrap{overflow-x:auto;margin:18px 0;border:1px solid var(--line);border-radius:10px}
+  table{border-collapse:collapse;width:100%;font-size:17px;min-width:560px}
+  th,td{text-align:left;vertical-align:top;padding:13px 16px;border-bottom:1px solid var(--line)}
+  tr:last-child td{border-bottom:0}
+  thead th{background:var(--surface-2);font-family:var(--mono);font-size:13px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:700}
+  tbody tr:hover{background:var(--surface-2)}
+  td code{background:transparent;border:0;padding:0;font-size:.9em;color:var(--muted)}
+  .chip{font-family:var(--mono);font-size:13px;font-weight:800;letter-spacing:.03em;padding:3px 9px;border-radius:6px;white-space:nowrap}
+  .chip.over{color:var(--danger);background:var(--danger-soft)}
+  .chip.fill{color:var(--accent);background:var(--accent-soft)}
+  .chip.never{color:var(--good);background:var(--good-soft)}
+  .chip.warn{color:var(--warn);background:var(--warn-soft)}
+  .chip.plain{color:var(--muted);background:var(--surface-2);border:1px solid var(--line)}
+  .strike{text-decoration:line-through;color:var(--faint)}
+
+  pre.trace{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-left:5px solid var(--warn);border-radius:10px;padding:16px 20px;margin:18px 0;font-family:var(--mono);font-size:15px;line-height:1.7;color:var(--ink)}
+  pre.trace b{color:var(--danger)}
+
+  ol.steps{counter-reset:step;list-style:none;padding-left:0;max-width:64ch}
+  ol.steps>li{position:relative;padding-left:48px;margin:15px 0;min-height:32px}
+  ol.steps>li::before{counter-increment:step;content:counter(step);position:absolute;left:0;top:-2px;width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:16px;font-weight:800;background:var(--accent);color:#fff;border:0}
+  .foot{margin-top:60px;padding-top:24px;border-top:2px solid var(--line);font-size:15px;color:var(--faint);font-family:var(--mono)}
+</style>
+
+<div class="wrap">
+
+  <p class="eyebrow">EVF event · PEW4fs-2026-2027 · Ophardt · LOCAL trial report</p>
+  <h1>Munich 2026: the LOCAL trial passed</h1>
+  <p class="dek">The route read <b>16 source brackets</b> from Ophardt and stored <b>5 tournaments with 11 results</b> on LOCAL. The run finished, the gate passed, and the rehearsal of promote ended on the fingerprint of the run.</p>
+  <p class="dek">The trial found no defect in the stored data. It found <b>four new defects around the route</b>: in the staging report, in two tools and in one stored field. They are in section 06.</p>
+  <div class="meta">
+    <span class="pill"><span class="dot"></span>Trial report · 5 Dec 2026 · rev 1 · Q6–Q8 signed 5 Dec</span>
+    <span class="pill">LOCAL only · PROD and CERT read only</span>
+    <span class="pill warn"><span class="dot"></span>LOCAL keeps the trial</span>
+  </div>
+
+  <hr class="rule">
+
+  <section>
+    <p class="kicker">00 · Terms</p>
+    <h2>The names on this page</h2>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Name</th><th>Definition</th><th>Source</th></tr></thead>
+      <tbody>
+        <tr><td>event</td><td>One entry of the Event database table (<code>tbl_event</code>). PEW4fs-2026-2027 is an EVF event.</td><td>The user, 28 Nov 2026</td></tr>
+        <tr><td>tournament</td><td>One entry of the Tournament database table (<code>tbl_tournament</code>): one weapon, one gender, one age category, under one event.</td><td>Database schema</td></tr>
+        <tr><td>source bracket</td><td>One weapon, one gender and one age band on the site of the organiser, with its own results page.</td><td>ADR-105 §1, ADR-113</td></tr>
+        <tr><td>the route</td><td>The command <code>ingest &lt;code&gt;</code> writes CERT. Then the command <code>promote &lt;code&gt;</code> replays that run on PROD.</td><td>ADR-113, ADR-108</td></tr>
+        <tr><td>run record</td><td>One row of <code>tbl_ingest_run</code>. It holds what a run read and wrote.</td><td>ADR-108 §4</td></tr>
+        <tr><td>result fingerprint</td><td>The hash of the stored results of one event (<code>fn_event_result_fingerprint</code>).</td><td>ADR-108 §4</td></tr>
+        <tr><td>gate</td><td>The check of a run before promote (<code>promotion/gate.py</code>).</td><td>ADR-108 §5</td></tr>
+        <tr><td>PENDING row</td><td>A row that the source prints for Poland and that is not an exact identity of a fencer with an SPWS start.</td><td>Handbook glossary, ADR-106</td></tr>
+        <tr><td>staging report</td><td>The report of a run. The CERT run sends it to Telegram.</td><td>ADR-075</td></tr>
+      </tbody>
+    </table></div>
+    <p>The analysis page with your signature is <code>doc/plans/pew4fs-munich-2026-ophardt-through-ingest-and-promote-2026-12-05.html</code>. You signed it on 5 Dec 2026 with the words <q>all as recommended</q>.</p>
+  </section>
+
+  <section>
+    <p class="kicker">01 · What ran</p>
+    <h2>The steps and their results</h2>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Step</th><th>Time (UTC)</th><th>Result</th></tr></thead>
+      <tbody>
+        <tr><td>Look at LOCAL before the reset</td><td>15:36</td><td>373 fencers, 0 run records, the event with no link. No trial was at risk.</td></tr>
+        <tr><td>Mirror of PROD (<code>scripts/mirror-prod-local.sh</code>)</td><td>15:36:26 – 15:37:00</td><td><span class="chip never">pass</span> The roster equals the roster of PROD, id for id. LOCAL holds the event with its link, status PLANNED.</td></tr>
+        <tr><td>Recorded ingest, run on commit <code>0c964c6e</code></td><td>15:37:33 – 15:37:39</td><td><span class="chip never">pass</span> 16 source brackets, 5 tournaments, 11 results, status COMPLETED, result fingerprint <code>2e0c42744de2</code>.</td></tr>
+        <tr><td>Row count of the 16 results pages</td><td>15:38</td><td><span class="chip never">pass</span> 274 table rows, 274 kept rows. The reader drops no row.</td></tr>
+        <tr><td>Gate, as a separate command</td><td>15:40</td><td><span class="chip warn">blocked</span> <code>code.commit</code>: my worktree was one merge commit behind main. The gate is correct.</td></tr>
+        <tr><td>Worktree to main (fast-forward to <code>e10e540a</code>), mirror, recorded ingest again</td><td>15:41:39 – 15:42:17</td><td><span class="chip never">pass</span> The same numbers and the same result fingerprint <code>2e0c42744de2</code>. The gate in the run passed.</td></tr>
+        <tr><td>Gate against PROD (read only)</td><td>15:43</td><td><span class="chip never">pass</span> <q>No finding: promote may replay this run.</q></td></tr>
+        <tr><td>Mirror of PROD, then the rehearsal of promote</td><td>15:43:43 – 15:44:36</td><td><span class="chip never">pass</span> 11 writes, status COMPLETED, the fingerprint of the run, and the stored rows equal the rows of the ingest.</td></tr>
+      </tbody>
+    </table></div>
+    <p>No Telegram message went out. The commands had no Telegram token in their environment.</p>
+    <div class="note warn">
+      <p class="lede"><span class="tick">!</span> Requests to the source: 68, not 50</p>
+      <p>The plan said 50 requests. The trial sent 68 requests to fencingworldwide.com. The second ingest on the commit of main added 17, and the page read of the analysis added 1. Each page read took less than one second.</p>
+    </div>
+  </section>
+
+  <section>
+    <p class="kicker">02 · The source</p>
+    <h2>The 16 source brackets</h2>
+    <p><q>Rows on the page</q> is the number of table rows of the results page. <q>Kept</q> is the number of rows that the reader keeps. The two numbers are equal on each page.</p>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Source bracket</th><th>Category</th><th>Sent by the organiser</th><th>Rows on the page</th><th>Kept</th><th>Highest place</th><th>Printed POL</th><th>Stored</th><th>Tournament</th></tr></thead>
+      <tbody>
+        <tr><td>Foil · Women · O40</td><td>V1</td><td>28 Nov, 16:00</td><td>15</td><td>15</td><td>15</td><td>0</td><td>0</td><td>—</td></tr>
+        <tr><td>Foil · Women · O50</td><td>V2</td><td>29 Nov, 11:45</td><td>22</td><td>22</td><td>22</td><td>0</td><td>0</td><td>—</td></tr>
+        <tr><td>Foil · Women · O60</td><td>V3</td><td>28 Nov, 15:15</td><td>16</td><td>16</td><td>16</td><td>0</td><td>0</td><td>—</td></tr>
+        <tr><td>Foil · Women · O70</td><td>V4</td><td>28 Nov, 14:50</td><td>8</td><td>8</td><td>8</td><td>0</td><td>0</td><td>—</td></tr>
+        <tr><td>Foil · Men · O40</td><td>V1</td><td>29 Nov, 11:00</td><td>15</td><td>15</td><td>15</td><td>1</td><td><b>2</b></td><td><code>PEW4fs-V1-M-FOIL-2026-2027</code></td></tr>
+        <tr><td>Foil · Men · O50</td><td>V2</td><td>29 Nov, 14:40</td><td>33</td><td>33</td><td>33</td><td>2</td><td><b>2</b></td><td><code>PEW4fs-V2-M-FOIL-2026-2027</code></td></tr>
+        <tr><td>Foil · Men · O60</td><td>V3</td><td>28 Nov, 13:40</td><td>37</td><td>37</td><td>37</td><td>0</td><td>0</td><td>—</td></tr>
+        <tr><td>Foil · Men · O70</td><td>V4</td><td>28 Nov, 13:30</td><td>12</td><td>12</td><td>12</td><td>0</td><td><b>1</b></td><td><code>PEW4fs-V4-M-FOIL-2026-2027</code></td></tr>
+        <tr><td>Sabre · Women · O40</td><td>V1</td><td>29 Nov, 12:05</td><td>11</td><td>11</td><td>11</td><td>0</td><td>0</td><td>—</td></tr>
+        <tr><td>Sabre · Women · O50</td><td>V2</td><td>28 Nov, 10:50</td><td>10</td><td>10</td><td>10</td><td>0</td><td>0</td><td>—</td></tr>
+        <tr><td>Sabre · Women · O60</td><td>V3</td><td>29 Nov, 14:40</td><td>9</td><td>9</td><td>9</td><td>0</td><td>0</td><td>—</td></tr>
+        <tr><td>Sabre · Women · O70</td><td>V4</td><td>29 Nov, 14:30</td><td>5</td><td>5</td><td>5</td><td>0</td><td>0</td><td>—</td></tr>
+        <tr><td>Sabre · Men · O40</td><td>V1</td><td>28 Nov, 12:55</td><td>16</td><td>16</td><td>16</td><td>0</td><td>0</td><td>—</td></tr>
+        <tr><td>Sabre · Men · O50</td><td>V2</td><td>28 Nov, 15:50</td><td>27</td><td>27</td><td>27</td><td>5</td><td><b>5</b></td><td><code>PEW4fs-V2-M-SABRE-2026-2027</code></td></tr>
+        <tr><td>Sabre · Men · O60</td><td>V3</td><td>29 Nov, 13:20</td><td>24</td><td>24</td><td>24</td><td>0</td><td><b>1</b></td><td><code>PEW4fs-V3-M-SABRE-2026-2027</code></td></tr>
+        <tr><td>Sabre · Men · O70</td><td>V4</td><td>29 Nov, 13:40</td><td>14</td><td>14</td><td>13</td><td>0</td><td>0</td><td>—</td></tr>
+      </tbody>
+    </table></div>
+    <ul>
+      <li>The places are 1 to N with ties on each page.</li>
+      <li>Four source brackets have a direct elimination table and no pool round of their own. They are women’s foil O60 and O70, and women’s sabre O60 and O70. This agrees with the EVF rule: joint pools, then the direct elimination of each category. Each of the four has its own final ranking.</li>
+      <li>Each row has a country.</li>
+      <li>Men’s sabre O70 has 14 rows and the highest place 13: two fencers share place 13.</li>
+      <li>The source prints 8 rows for Poland. The run stored the 8 rows. There is no PENDING row.</li>
+      <li>The run stored 3 rows that the source prints for a different federation (section 03).</li>
+      <li>Eleven source brackets hold no fencer of ours. The run record keeps them with the status <q>dropped</q>, and LOCAL holds no tournament for them.</li>
+    </ul>
+  </section>
+
+  <section>
+    <p class="kicker">03 · The stored results</p>
+    <h2>Five tournaments, eleven results</h2>
+    <p>Each tournament has the type PEW, the multiplier 1 and the status SCORED. N is the size of the source bracket. Each place is the place that the source prints. Each tournament keeps the URL of its results page in <code>url_results</code>.</p>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Tournament</th><th>Day</th><th>N</th><th>Place</th><th>Fencer (birth year)</th><th>Name on the page</th><th>Printed federation</th><th>Place points</th><th>DE bonus</th><th>Podium bonus</th><th>Final score</th></tr></thead>
+      <tbody>
+        <tr><td><code>PEW4fs-V1-M-FOIL-2026-2027</code></td><td>29 Nov</td><td>15</td><td>3</td><td>GINZERY Tomas (1980)</td><td>GINZERY Tomas</td><td><span class="chip warn">SVK</span></td><td>30.12</td><td>20.00</td><td>7.40</td><td><b>57.52</b></td></tr>
+        <tr><td><code>PEW4fs-V1-M-FOIL-2026-2027</code></td><td>29 Nov</td><td>15</td><td>6</td><td>KANIECKI Rafał (1987)</td><td>KANIECKI Rafal</td><td>POL</td><td>17.58</td><td>10.00</td><td>0.00</td><td><b>27.58</b></td></tr>
+        <tr><td><code>PEW4fs-V2-M-FOIL-2026-2027</code></td><td>29 Nov</td><td>33</td><td>11</td><td>KOŃCZYŁO Tomasz (1973)</td><td>KONCZYLO Tomasz</td><td>POL</td><td>16.40</td><td>20.00</td><td>0.00</td><td><b>36.40</b></td></tr>
+        <tr><td><code>PEW4fs-V2-M-FOIL-2026-2027</code></td><td>29 Nov</td><td>33</td><td>24</td><td>KORONA Przemysław (1976)</td><td>Korona Przemyslaw</td><td>POL</td><td>5.46</td><td>10.00</td><td>0.00</td><td><b>15.46</b></td></tr>
+        <tr><td><code>PEW4fs-V2-M-SABRE-2026-2027</code></td><td>28 Nov</td><td>27</td><td>5</td><td>NOWICKI Robert (1970)</td><td>NOWICKI Robert</td><td>POL</td><td>26.07</td><td>20.00</td><td>0.00</td><td><b>46.07</b></td></tr>
+        <tr><td><code>PEW4fs-V2-M-SABRE-2026-2027</code></td><td>28 Nov</td><td>27</td><td>7</td><td>KOŃCZYŁO Tomasz (1973)</td><td>KONCZYLO Tomasz</td><td>POL</td><td>21.07</td><td>20.00</td><td>0.00</td><td><b>41.07</b></td></tr>
+        <tr><td><code>PEW4fs-V2-M-SABRE-2026-2027</code></td><td>28 Nov</td><td>27</td><td>10</td><td>TECŁAW Robert (1977)</td><td>TECLAW Robert</td><td>POL</td><td>15.77</td><td>10.00</td><td>0.00</td><td><b>25.77</b></td></tr>
+        <tr><td><code>PEW4fs-V2-M-SABRE-2026-2027</code></td><td>28 Nov</td><td>27</td><td>14</td><td>MAZIK Aleksander (1970)</td><td>MAZIK Aleksander</td><td>POL</td><td>10.76</td><td>10.00</td><td>0.00</td><td><b>20.76</b></td></tr>
+        <tr><td><code>PEW4fs-V2-M-SABRE-2026-2027</code></td><td>28 Nov</td><td>27</td><td>17</td><td>WIERZBICKI Jacek (1970)</td><td>WIERZBICKI Jacek</td><td>POL</td><td>7.88</td><td>0.00</td><td>0.00</td><td><b>7.88</b></td></tr>
+        <tr><td><code>PEW4fs-V3-M-SABRE-2026-2027</code></td><td>29 Nov</td><td>24</td><td>21</td><td>FARAGO József (1959)</td><td>FARAGO Jozsef</td><td><span class="chip warn">HUN</span></td><td>3.06</td><td>0.00</td><td>0.00</td><td><b>3.06</b></td></tr>
+        <tr><td><code>PEW4fs-V4-M-FOIL-2026-2027</code></td><td>28 Nov</td><td>12</td><td>3</td><td>ZYLKA Henryk (1955)</td><td>ZYLKA Henryk</td><td><span class="chip warn">GER</span></td><td>28.34</td><td>20.00</td><td>6.87</td><td><b>55.20</b></td></tr>
+      </tbody>
+    </table></div>
+    <ul>
+      <li>Each identity is an exact identity: surname, first name, and a birth year that fits the category. The match method is AUTO_MATCH for the 11 rows.</li>
+      <li>The page prints the names with no Polish letters. The search folds the letters, as your rule says.</li>
+      <li>The score method is <code>EVF_CLASSIC</code>. I did not compare the points with the numbers of EVF. That check needs the results of EVF.</li>
+    </ul>
+    <div class="note accent">
+      <p class="lede"><span class="tick">▸</span> Three rows for your eyes</p>
+      <p>The source prints SVK, HUN and GER for three fencers. Each one has a PPW or MPW result with us, so ADR-106 stores the row, whatever country the source prints. The result keeps the printed federation in <code>txt_entered_for</code>.</p>
+    </div>
+  </section>
+
+  <section>
+    <p class="kicker">04 · The rehearsal of promote</p>
+    <h2>How the rehearsal ran with no CERT run</h2>
+    <p>The standard rehearsal reads the run from CERT. CERT has no run of this event. Thus step 8 of my plan was not possible as I wrote it. That was my error.</p>
+    <p>I ran the same code with the LOCAL run in the place of the CERT run:</p>
+    <ol>
+      <li>LOCAL held the run and its results. The real gate checked the run against PROD, read only. It passed.</li>
+      <li>I saved the run record and the stored rows.</li>
+      <li>The mirror made LOCAL equal to PROD again.</li>
+      <li>I put the saved run record back, with the environment <code>cert</code>.</li>
+      <li>The real function <code>replay()</code> ran: the plan, the source check, the master data check, the dry apply and the apply.</li>
+    </ol>
+    <p>One part was not real: the function got the saved outcome of the gate of step 1. One database cannot hold the state of CERT and the state of PROD at the same time.</p>
+    <div class="note good">
+      <p class="lede"><span class="tick">✓</span> The result</p>
+      <ul>
+        <li>The plan read the source again and took the 16 source brackets. Each content hash equals the hash of the run. This is the first run of <code>TakenByRun</code> on real pages.</li>
+        <li>The plan has 11 operations and the status COMPLETED.</li>
+        <li>The dry apply ended on the fingerprint of the run, <code>2e0c42744de2</code>.</li>
+        <li>The apply wrote 11 rows.</li>
+        <li>The stored event, tournaments and results equal the rows of the ingest, field by field.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section>
+    <p class="kicker">05 · The five findings of the analysis</p>
+    <h2>What the trial says about F1 to F5</h2>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Finding</th><th>On this event</th></tr></thead>
+      <tbody>
+        <tr><td><b>F1.</b> The 60-minute rule has no live proof.</td><td>As expected. <code>tbl_listing_sighting</code> on LOCAL has 0 rows after the run: the event ended, so the rule stored no record.</td></tr>
+        <tr><td><b>F2.</b> The reader drops a row with no athlete link and records nothing.</td><td><span class="chip never">not triggered</span> 274 rows on the pages, 274 kept. The gap in the code stays.</td></tr>
+        <tr><td><b>F3.</b> A title with two age bands goes under the first band.</td><td><span class="chip never">not triggered</span> Each of the 16 titles has one band. The gap in the code stays.</td></tr>
+        <tr><td><b>F4.</b> The error text for an absent weapon names a cause of FencingTimeLive.</td><td><span class="chip never">not triggered</span> The source has the two weapons of the event.</td></tr>
+        <tr><td><b>F5.</b> An event ended with no results link, and no message said so.</td><td>No change. It gets its own plan (Q4 A).</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section>
+    <p class="kicker">06 · New findings</p>
+    <h2>Four defects that the trial found</h2>
+    <p>None of them changes a stored result. F9 changes what you read on Telegram after the CERT run.</p>
+
+    <div class="note danger">
+      <p class="lede"><span class="tick">F9</span> The staging report says wrong things about an international event</p>
+      <p>The CERT run sends this report to Telegram. For this event it says:</p>
+      <ul>
+        <li><b><q>5 tournaments, 111 results.</q></b> LOCAL holds 11 results. The number 111 is the sum of N. The column <q>Results</q> of the table shows N.</li>
+        <li><b><q>11 pools-only round(s) dropped (no DE — qualification phase)</q></b> and <b><q>11 bracket(s) below the minimum participant count (dropped)</q>.</b> The two lines are about the 11 source brackets with no fencer of ours. No source bracket is a pool round, and no source bracket is too small.</li>
+        <li><b><q>🚨 no birth year</q></b> for each of the 11 stored fencers, in the section <q>Category split per source listing</q>. The same report counts 11 known and confirmed birth years. The source prints no birth year. The fencer table has each one.</li>
+        <li><b><q>↗ FTL</q></b> and <b><q>FTL source</q></b> as the label of each link to an Ophardt page.</li>
+        <li>The second report, the diff, joins the rows of all tournaments by place. It shows 10 rows for 11 results, and it names each row a <q>three-way-disagreement</q>.</li>
+      </ul>
+      <p>The section <q>International brackets — source size and admission</q> of the same report is correct.</p>
+    </div>
+
+    <div class="note warn">
+      <p class="lede"><span class="tick">F6</span> Two rehearsal tools cannot rehearse this event on LOCAL alone</p>
+      <ul>
+        <li><code>replay --prod-target local</code> reads the run from CERT only. A rehearsal before the CERT run is not possible with it.</li>
+        <li><code>plan_check plan</code> gives <code>plan_event</code> no sources and no content of a run. For an engine with no finished signal, its plan then takes no source bracket. I read this in the code. I did not run it.</li>
+      </ul>
+    </div>
+
+    <div class="note warn">
+      <p class="lede"><span class="tick">F7</span> A tournament of the route has no record of its parser</p>
+      <p>The Phase 5 route wrote <code>enum_parser_kind</code> and <code>txt_source_url_used</code> on each tournament (ADR-055). <code>PEW3fs-2025-2026</code> has OPHARDT_HTML on its 5 tournaments. The route writes neither field. That is true for each event of the route on LOCAL: <code>PPW1-2026-2027</code>, <code>MSW-2026-2027</code>, <code>PEW2efs-2026-2027</code>, <code>PEW3efs-2026-2027</code> and this event.</p>
+      <p>The route writes <code>json_ingest_sources</code> on the event and <code>url_results</code> on each tournament. I found no decision that retires the two fields.</p>
+    </div>
+
+    <div class="note warn">
+      <p class="lede"><span class="tick">F8</span> <code>gate --no-record</code> has no effect with <code>--target local</code></p>
+      <p><code>gate.py</code> gives the read-only switch to the CERT transport only. With <code>--target local</code> the gate writes its outcome on the run record. My read-only gate call changed the gate record of the first LOCAL run from passed to blocked. The second run replaced that run, so no wrong record stays.</p>
+    </div>
+  </section>
+
+  <section>
+    <p class="kicker">07 · Decide this</p>
+    <h2>Three questions</h2>
+    <div class="note good">
+      <p class="lede"><span class="tick">✓</span> Status on 5 Dec 2026</p>
+      <p>You signed Q6, Q7 and Q8 with the words <q>I accept all A</q>. The three rows with a foreign federation stay. The CERT run comes before the fix of the staging report. One plan holds the fixes.</p>
+    </div>
+
+    <h3>Q6 · The three rows with a foreign federation</h3>
+    <ul>
+      <li><b>A (recommended).</b> Accept the three rows. ADR-106 stores a fencer with an SPWS start, whatever country the source prints.</li>
+      <li><b>B.</b> You name a row that must not count. I write the override file with an EXCLUDED entry, and the file goes to main before the CERT run.</li>
+    </ul>
+
+    <h3>Q7 · The CERT run now, or after the fix of the staging report (F9)</h3>
+    <ul>
+      <li><b>A (recommended).</b> Send <code>ingest PEW4fs-2026-2027</code> now. The stored data is correct. Read the section <q>International brackets</q> of the Telegram report, and ignore the four wrong statements of F9.</li>
+      <li><b>B.</b> I fix F9 first, in a signed plan, test first. The event waits for the release.</li>
+    </ul>
+
+    <h3>Q8 · The plan for the fixes</h3>
+    <ul>
+      <li><b>A (recommended).</b> One plan for F2, F3, F4, F6, F8 and F9, test first, in this session. You signed Q3 A for F2, F3 and F4. F7 goes into the same plan as a question: write the two fields in the route, or retire them.</li>
+      <li><b>B.</b> Two plans: the staging report (F9) first, the remaining findings second.</li>
+    </ul>
+  </section>
+
+  <section>
+    <p class="kicker">08 · Next</p>
+    <h2>The steps after your answer (Q7 A)</h2>
+    <ol class="steps">
+      <li>You send <code>ingest PEW4fs-2026-2027</code> on Telegram. The workflow refreshes CERT from PROD first.</li>
+      <li>You read the Telegram report. I read the run record on CERT.</li>
+      <li>I run the standard rehearsal on LOCAL: the mirror, then <code>replay --event PEW4fs-2026-2027 --prod-target local</code>. It reads the CERT run.</li>
+      <li>You send <code>promote PEW4fs-2026-2027</code>.</li>
+      <li>I check PROD through what the site reads.</li>
+    </ol>
+    <div class="note good">
+      <p class="lede"><span class="tick">✓</span> What the CERT run must show</p>
+      <ul>
+        <li>16 source brackets read, 0 skipped.</li>
+        <li>5 tournaments and 11 results, the rows of section 03.</li>
+        <li>The status COMPLETED.</li>
+        <li>The gate passed.</li>
+        <li>The result fingerprint <code>2e0c42744de2</code>, if CERT holds the same fencer ids as PROD after the refresh.</li>
+      </ul>
+    </div>
+    <h3>LOCAL now</h3>
+    <ul>
+      <li>LOCAL is the mirror of PROD of 15:43 UTC plus this event: COMPLETED, 5 tournaments, 11 results.</li>
+      <li>LOCAL holds one run record of the event. It is the copy with the environment <code>cert</code> that the rehearsal used.</li>
+      <li>LOCAL keeps the trial until you say that the check is over.</li>
+      <li>The worktree holds one new file that git does not track: <code>supabase/seed_prod_2026-12-05.sql</code>, the export of the mirror. It goes into no commit.</li>
+    </ul>
+  </section>
+
+  <section>
+    <p class="kicker">09 · Evidence</p>
+    <h2>Where the numbers come from</h2>
+    <ul>
+      <li>The logs of the two ingests, the row count and the rehearsal are in the scratchpad of this session. They are not in the repository.</li>
+      <li>The staging report of the LOCAL run is <code>doc/staging/PEW4fs-2026-2027.20261205-153738Z.md</code>. Git ignores the folder.</li>
+      <li>The stored rows come from LOCAL through <code>docker exec supabase_db_SPWSranklist psql</code>.</li>
+      <li>The gate read PROD through the Management API, read only.</li>
+      <li>The code of F6, F7 and F8: <code>promotion/replay.py</code> (<code>SqlSide.latest_run</code>), <code>promotion/plan_check.py</code> (<code>plan</code>), <code>promotion/gate.py</code> (<code>main</code>).</li>
+    </ul>
+  </section>
+
+  <p class="foot">trial report · PEW4fs-2026-2027 · LOCAL · rev 1 · 5 Dec 2026 · main e10e540a · Q6–Q8 signed 5 Dec, all A</p>
+</div>

@@ -1630,6 +1630,46 @@ class TestFtlOutcome:
             "The event waits for it through 2026-11-16."
         )
 
+    def test_FINAL_WPN_13_a_cycle_of_an_event_with_no_ftl_link_sends_one_sentence(self):
+        """Plan fixes-after-munich-trial (D6 A): the sentence about a person at the
+        event is true for FencingTimeLive only. A run that read an Ophardt link
+        sends one sentence."""
+        run = self._two_weapons_read()
+        run["listings"]["sources"] = [
+            {
+                "slot": "url_event",
+                "url": "https://www.fencingworldwide.com/en/34654-2026/tournament/",
+            }
+        ]
+        sent, _ = self._run(
+            run=run, weapons={PPW: ["EPEE", "FOIL", "SABRE"]}, ends={PPW: "2026-11-15"}
+        )
+        _, error = sent[0].split("\n❌ ", 1)
+        assert error == (
+            f"{PPW}: the source gives no source bracket of SABRE, a weapon of the event.\n"
+            "The event waits for it through 2026-11-16."
+        )
+
+    def test_OPH_ROW_05_a_cycle_that_ingested_sends_the_error_of_the_dropped_rows(self):
+        """Plan fixes-after-munich-trial (D4 B): the ingest of the sync is quiet, so
+        the cycle's line carries the one error of the rows that the reader dropped.
+        The run record holds the counts. The error changes no verdict and no pause."""
+        dropped = {"kind": "dropped rows", "detail": "1 row with a place and no athlete link"}
+        run = self._promoted()
+        run["listings"]["rounds"][1]["source_disagreements"] = [dropped]
+        sent, writes = self._run(run=run)
+        assert writes == [("cycle", PPW, "promoted")]
+        head, error = sent[0].split("\n❌ ", 1)
+        assert head.startswith(f"✅ {PPW}")
+        assert error == (
+            f"{PPW}: the reader dropped rows of the source. The run took each other row.\n"
+            "Women's Foil V1: 1 row with a place and no athlete link"
+        )
+        # A cycle that only promotes ingested nothing: it sends no error.
+        promote_only = rs.Comparison(changed=False, promote_only=True, previous_run=14, new=[])
+        sent, _ = self._run(run=run, comparison=promote_only)
+        assert "❌" not in sent[0]
+
     def test_SYNC_CYCLE_21_a_cycle_that_only_promotes_and_a_run_that_read_each_weapon_send_none(
         self,
     ):

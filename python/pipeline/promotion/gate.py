@@ -699,8 +699,10 @@ def main(argv: list[str] | None = None) -> int:
         print("SUPABASE_ACCESS_TOKEN is required to read PROD", file=sys.stderr)
         return 1
     prod = ManagementTransport(PROD_REF, token, read_only=True)
+    # `--no-record` is the read-only switch of the target, LOCAL included: a
+    # read-only target makes `run_gate` write no gate record (GATE.LOCAL.01).
     target: Transport = (
-        LocalTransport()
+        LocalTransport(read_only=args.no_record)
         if args.target == "local"
         else ManagementTransport(CERT_REF, token, read_only=args.no_record)
     )

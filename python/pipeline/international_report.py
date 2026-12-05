@@ -23,6 +23,12 @@ from collections import Counter
 from collections.abc import Iterable
 from typing import Any
 
+# The reason of a source bracket in which no row is a fencer of ours: the run
+# stores nothing of it, and it needs nothing from a person (ADR-113).
+NO_FENCER_OF_OURS = "no fencer of ours"
+# A match that the run does not store (ADR-106 §1).
+NOT_STORED = ("EXCLUDED", "PENDING")
+
 
 def source_n(parsed: Any) -> int:
     """The bracket's source N: the size the parser recorded for the whole
@@ -59,7 +65,7 @@ def section_lines(event_code: str, brackets: Iterable[tuple[Any, Any]]) -> list[
             continue
         places = [r.place for r in parsed.results]
         n = source_n(parsed)
-        stored = [m for m in ctx.matches if m.method not in ("EXCLUDED", "PENDING")]
+        stored = [m for m in ctx.matches if m.method not in NOT_STORED]
         held = [m for m in ctx.matches if m.method == "PENDING"]
         printed_pol = sum(1 for r in parsed.results if r.fencer_country == "POL")
         flags: list[str] = []

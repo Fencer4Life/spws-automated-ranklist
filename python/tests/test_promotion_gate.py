@@ -653,3 +653,55 @@ class TestTheEnvironmentOfTheRun:
             "PROD's roster changed since the LOCAL run. Reset LOCAL from PROD "
             "(./scripts/reset-dev.sh), then re-ingest LOCAL and run the gate again."
         ]
+
+
+# --------------------------------------------------------------------------
+# Plan fixes-after-munich-trial-staging-report-ophardt-reader-tools-2026-12-05
+# (F8): `--no-record` is the read-only switch for LOCAL too. On 5 Dec 2026 a
+# gate call with `--target local --no-record` wrote the gate record of a run.
+# --------------------------------------------------------------------------
+
+
+class TestTheCommandLine:
+    def _main(self, monkeypatch, argv: list[str]) -> Any:
+        seen: dict[str, Any] = {}
+
+        class Passed:
+            passed = True
+
+            def lines(self) -> list[str]:
+                return []
+
+        def fake_run_gate(event_code, target, prod, **kwargs):
+            seen.update(event=event_code, target=target, prod=prod, **kwargs)
+            return Passed()
+
+        monkeypatch.setattr(g, "supabase_access_token", lambda: "token")
+        monkeypatch.setattr(g, "run_gate", fake_run_gate)
+        assert g.main(argv) == 0
+        return seen
+
+    def test_GATE_LOCAL_01_no_record_is_read_only_on_local(self, monkeypatch):
+        """GATE.LOCAL.01 — the LOCAL transport gets the read-only switch, so
+        `run_gate` writes no gate record."""
+        quiet = self._main(
+            monkeypatch,
+            [
+                "--event",
+                "PPW1-2026-2027",
+                "--target",
+                "local",
+                "--no-record",
+                "--main-commit",
+                COMMIT,
+            ],
+        )
+        assert type(quiet["target"]).__name__ == "LocalTransport"
+        assert quiet["target"].read_only is True
+        assert quiet["prod"].read_only is True
+
+        recorded = self._main(
+            monkeypatch,
+            ["--event", "PPW1-2026-2027", "--target", "local", "--main-commit", COMMIT],
+        )
+        assert recorded["target"].read_only is False

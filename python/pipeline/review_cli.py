@@ -435,10 +435,18 @@ class Fetcher:
         """An Ophardt tournament page (INTL.EVT.01): one bracket per individual
         competition of one weapon, gender and EVF age band, read from its
         results page. The page prints "dd.mm." only; the year comes from when
-        the results page was transmitted, never from the URL (OPH.EVT.04)."""
+        the results page was transmitted, never from the URL (OPH.EVT.04).
+
+        A title with two or more age bands has no category (OPH.EVT.05-06, the
+        rule of FencingTimeLive in `international_sources._classify_ftl`). If
+        its results page links no direct elimination table, it is the joint
+        pool round, skipped with that reason. If the page links one, the
+        bracket goes on with no category, and the route refuses the event."""
         import dataclasses as _dc
 
+        from python.pipeline.international_sources import POOL_ROUND
         from python.scrapers.ophardt import (
+            links_direct_elimination,
             parse_results,
             parse_tournament_competitions,
             resolve_day_month,
@@ -449,6 +457,16 @@ class Fetcher:
         results: list = []
         for comp in kept:
             html = self._get(comp["url"])
+            if comp["category"] is None and not links_direct_elimination(html, comp["id"]):
+                skipped.append(
+                    {
+                        "weapon": comp["weapon"],
+                        "name": comp["title"],
+                        "url": comp["url"],
+                        "reason": POOL_ROUND,
+                    }
+                )
+                continue
             parsed = parse_results(html, source_url=comp["url"])
             if not parsed.results:
                 skipped.append(
@@ -685,15 +703,14 @@ def _is_fourfence_event(url: str) -> bool:
     return bool(url) and "4fence." in url and "/Risultati/" in url and "f=" not in url
 
 
-_OPHARDT_TOURNAMENT_RE = re.compile(
-    r"^https?://[^/]*(?:fencingworldwide\.com|ophardt)[^/]*/\w{2}/\d+-\d{4}/tournament/?(?:[?#].*)?$"
-)
-
-
 def _is_ophardt_tournament(url: str) -> bool:
     """True iff `url` is an Ophardt tournament page (all its competitions),
-    not one competition's results page (INTL.EVT.01-02)."""
-    return bool(url) and bool(_OPHARDT_TOURNAMENT_RE.match(url))
+    not one competition's results page (INTL.EVT.01-02). The pattern is in the
+    reader module, so a tool that reads only that page needs no part of the
+    pipeline (POPURL.OPH.03, WFDEPS.01)."""
+    from python.scrapers.ophardt import is_tournament_url
+
+    return is_tournament_url(url)
 
 
 def _is_dartagnan_index(url: str) -> bool:

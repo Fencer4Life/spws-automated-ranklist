@@ -102,3 +102,14 @@ Cross-references: **ADR-076** (keep-rule + source decisions), **ADR-068** (FTL s
 ## Amendment (2026-11-29, by ADR-122) — a local file with the URL of its results page writes `url_results`
 
 [ADR-122](122-listings-from-local-files.md) adds `FILE_IMPORT` to `_WEB_SOURCE_KINDS`. A local file of a listing that the Final Results API does not give carries the URL of its results page, the evidence of its rows (the user, 29 Nov 2026). The Commit plugin writes that URL into `url_results` when it starts with http, and the text stays as the file gives it. A file with a `file://` path (the review tool) or with no URL writes nothing, as before. XML and EVF-API sources still write nothing. Tests: LFILE.URL.01–02 in `python/tests/test_url_results_on_ingest.py`; the N14.5 test no longer names `FILE_IMPORT`.
+
+## Amendment (2026-12-05, plan fixes-after-munich-trial, D3 B) — the tool of the Admin button reads an Ophardt tournament page
+
+**Source:** `doc/plans/fixes-after-munich-trial-staging-report-ophardt-reader-tools-2026-12-05.html` rev 3, signed by the user in chat on 5 December 2026 ("D3 B D4 B rest as recommeded go") (finding F10, decision D3 B).
+
+The N14 amendment left one part not done. `populate_tournament_urls.py` refused each Ophardt link with `NotImplementedError`, and the staging report of each Ophardt event had a notice about it.
+
+- **The tool.** `discover_tournament_urls` now reads an Ophardt tournament page (`/{lang}/{id}-{season}/tournament/`). It uses `parse_tournament_competitions`, the parser of the ingest route since 2 October 2026. It gives the results URL of each source bracket with its weapon, gender and category. A team title, an age band outside EVF and a title with two or more age bands give no URL. An Ophardt link that is not a tournament page stops the tool with a clear error: a results page names no weapon, gender or category.
+- **The notice.** The line `⚠ Ophardt event` of "Detected automation gaps" goes.
+- **Unchanged.** The Commit plugin still writes `url_results` in the ingest. The button fills the results URL of a tournament that has none. On 5 December 2026 no Ophardt tournament on PROD has an empty results URL.
+- Tests: POPURL.OPH.01–03 (`python/tests/test_url_discovery.py`), STG.INTL.06 (`python/tests/test_staging_report.py`).

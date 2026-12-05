@@ -618,6 +618,8 @@ def _run_formatter(
     event_meta=None,
     live_rows=None,
     fencer_db=None,
+    source_decisions=None,
+    cert_rows=None,
 ):
     from python.pipeline.core.contract import Context, Services
     from python.pipeline.plugins.staging_formatter import StagingFormatter
@@ -627,11 +629,13 @@ def _run_formatter(
     ctx.data["event"] = event or {"id_event": 66, "txt_code": "PPW3-2025-2026"}
     if schedule_skips is not None:
         ctx.data["_schedule_skips"] = schedule_skips
+    if source_decisions is not None:
+        ctx.data["_source_decisions"] = source_decisions
     db = MagicMock()
     # ADR-103: the engine these fixtures assume, so Commit files brackets
     # with the classic PER_CATEGORY_RENUMBER module.
     db.get_type_engine.return_value = "EVF_CLASSIC_V1_2025_2026"
-    db.fetch_cert_rows_for_event.return_value = []
+    db.fetch_cert_rows_for_event.return_value = cert_rows or []
     db.fetch_fencer_db.return_value = fencer_db or []
     svc = Services(db=db, config={"staging_dir": str(tmp_path)})
     with (
@@ -943,3 +947,432 @@ class TestSourceDecisionsRendering:
         # per-source category split with fencers + BY
         assert "Category split per source listing" in md
         assert "Szpada kat. 0-1" in md and "A A (1990)" in md and "B B (1980)" in md
+
+
+# ===========================================================================
+# STG.INTL / STG.DIFF.03 — the report of an international event (F9, F10 of
+# doc/plans/fixes-after-munich-trial-staging-report-ophardt-reader-tools-2026-12-05.html)
+# ===========================================================================
+
+MUNICH = "PEW4fs-2026-2027"
+OPHARDT_EVENT = "https://www.fencingworldwide.com/en/34654-2026/tournament/"
+FTL_RESULT = "https://www.fencingtimelive.com/events/results/" + "AB" * 16
+
+
+def _ophardt(cid: int) -> str:
+    return f"https://www.fencingworldwide.com/en/{cid}-2026/results/"
+
+
+def _match(name, id_fencer, place, *, by=None):
+    """One match as ResolveFencers reports it. A match of the international
+    route has no governed birth year: the category is the source bracket's."""
+    return {
+        "scraped_name": name,
+        "id_fencer": id_fencer,
+        "place": place,
+        "method": "AUTO_MATCHED",
+        "confidence": 100.0,
+        "governed_birth_year": by,
+    }
+
+
+def _source_bracket(title, weapon, gender, category, cid, n, matches=()):
+    """The report of one international source bracket of `n` fencers. With no
+    match it is a source bracket with no fencer of ours: Commit skips it."""
+    return [
+        _frag(
+            "SOURCE",
+            weapon=weapon,
+            gender=gender,
+            category_hint=category,
+            n_rows=n,
+            tournament_name=title,
+            source_url=_ophardt(cid),
+            season_end_year=2027,
+        ),
+        _frag(
+            "IDENTITY",
+            matches=list(matches),
+            created=[],
+            reconciled=[],
+            conflicts=[],
+            alias_writebacks=[],
+        ),
+        _frag("VALIDATION", check="count", below_min=not matches, count_mismatch=False),
+        _frag("VALIDATION", check="pool_round", is_pool_round=False),
+        _frag(
+            "COMMIT",
+            skipped=not matches,
+            dropped=[] if matches else ["0<1 participants"],
+            tournaments=[{"vcat": category, "id_tournament": cid, "n": n}] if matches else [],
+        ),
+    ]
+
+
+def _decision(title, weapon, gender, category, cid, n, *, status="committed", reason=""):
+    return {
+        "name": title,
+        "url": _ophardt(cid),
+        "weapon": weapon,
+        "gender": gender,
+        "categories": [category],
+        "count": n,
+        "status": status,
+        "reason": reason,
+        "committed_categories": [category] if status == "committed" else [],
+        "duplicate_of": [],
+    }
+
+
+def _live(code, category, weapon, gender, n, url):
+    return {
+        "id_tournament": 1,
+        "txt_code": code,
+        "enum_age_category": category,
+        "enum_weapon": weapon,
+        "enum_gender": gender,
+        "dt_tournament": "2026-11-29",
+        "url_results": url,
+        "bool_joint_pool_split": False,
+        "int_participant_count": n,
+    }
+
+
+FOIL_V2 = ("Foil Men's O50", "FOIL", "M", "V2", 903540, 33)
+SABRE_V2 = ("Sabre Men's O50", "SABRE", "M", "V2", 912306, 27)
+FOIL_F_V1 = ("Foil Women's O40", "FOIL", "F", "V1", 903535, 15)
+
+
+def _munich(tmp_path, *, extra_decisions=(), event_meta=None, cert_rows=None):
+    """The report and the diff of an event with three Ophardt source brackets:
+    two with fencers of ours (each has a row with place 3), one with none."""
+    foil = [_match("KOWALSKI Jan", 80, 3), _match("NOWAK Adam", 208, 14)]
+    sabre = [_match("WISNIEWSKI Piotr", 370, 3), _match("NOWAK Adam", 208, 5)]
+    md = _run_formatter(
+        [
+            _source_bracket(*FOIL_V2, matches=foil),
+            _source_bracket(*SABRE_V2, matches=sabre),
+            _source_bracket(*FOIL_F_V1),
+        ],
+        tmp_path,
+        event={"id_event": 84, "txt_code": MUNICH},
+        event_meta=event_meta,
+        live_rows=[
+            _live("PEW4fs-V2-M-FOIL-2026-2027", "V2", "FOIL", "M", 33, _ophardt(903540)),
+            _live("PEW4fs-V2-M-SABRE-2026-2027", "V2", "SABRE", "M", 27, _ophardt(912306)),
+        ],
+        fencer_db=[
+            {"id_fencer": 80, "int_birth_year": 1970},
+            {"id_fencer": 208, "int_birth_year": 1968},
+            {"id_fencer": 370, "int_birth_year": 1975},
+        ],
+        source_decisions=[
+            _decision(*FOIL_V2),
+            _decision(*SABRE_V2),
+            _decision(*FOIL_F_V1, status="dropped", reason="no fencer of ours"),
+            *extra_decisions,
+        ],
+        cert_rows=cert_rows,
+    )
+    diff = list(tmp_path.glob("*.diff.md"))[0].read_text()
+    return md, diff
+
+
+def _section(md: str, heading: str) -> str:
+    """One section of the report: from its heading to the next heading of its level."""
+    start = md.index(f"## {heading}")
+    end = md.find("\n## ", start + 1)
+    return md[start : end if end != -1 else len(md)]
+
+
+class TestInternationalReport:
+    def test_STG_INTL_01_the_head_line_counts_the_stored_results_and_names_the_source(
+        self, tmp_path
+    ):
+        md, _ = _munich(tmp_path)
+        committed = _section(md, "Committed tournaments")
+        assert (
+            "**2 tournaments, 4 results stored (60 fencers in the source brackets).**" in committed
+        )
+        head = "| Code | V-cat | Wpn | Gen | Date | Joint | N (source) | Stored | Results URL"
+        assert head in committed
+        assert "| `PEW4fs-V2-M-FOIL-2026-2027` | V2 | FOIL | M | 2026-11-29 |  | 33 | 2 |" in md
+        assert "| `PEW4fs-V2-M-SABRE-2026-2027` | V2 | SABRE | M | 2026-11-29 |  | 27 | 2 |" in md
+
+    def test_STG_INTL_02_an_spws_event_keeps_its_head_line_and_the_column_results(self, tmp_path):
+        live = [
+            _live("PPW3-V2-M-EPEE-2025-2026", "V2", "EPEE", "M", 19, "https://r/1"),
+            _live("PPW3-V3-M-EPEE-2025-2026", "V3", "EPEE", "M", 8, "https://r/2"),
+        ]
+        md = _run_formatter([_bracket()], tmp_path, live_rows=live)
+        committed = _section(md, "Committed tournaments")
+        assert "**2 tournaments, 27 results.**" in committed
+        assert (
+            "| Code | V-cat | Wpn | Gen | Date | Joint | Results | Results URL (url_results) |"
+            in committed
+        )
+        assert "| `PPW3-V2-M-EPEE-2025-2026` | V2 | EPEE | M | 2026-11-29 |  | 19 |" in committed
+        assert "stored" not in committed and "N (source)" not in committed
+
+    def test_STG_INTL_03_a_source_bracket_with_no_fencer_of_ours_gives_no_gap_line(self, tmp_path):
+        """D1 A: such a source bracket needs nothing. It stays in the section of
+        the omitted rounds and in the international section."""
+        md, _ = _munich(tmp_path)
+        gaps = _section(md, "Detected automation gaps")
+        assert "pools-only" not in gaps
+        assert "below the minimum participant count" not in gaps
+        omitted = _section(md, "Rounds present but omitted from scoring")
+        assert "| FOIL | Foil Women's O40 | no fencer of ours | n=15 |" in omitted
+
+    def test_STG_INTL_03_a_real_pools_only_round_and_a_small_spws_bracket_keep_their_lines(
+        self, tmp_path
+    ):
+        from python.pipeline.international_sources import POOL_ROUND
+
+        pools = _decision(
+            "Foil Men's O40 O50", "FOIL", "M", "V1", 903999, 48, status="dropped", reason=POOL_ROUND
+        )
+        md, _ = _munich(tmp_path, extra_decisions=[pools])
+        gaps = _section(md, "Detected automation gaps")
+        assert "**1 pools-only round(s) dropped**" in gaps
+        assert "below the minimum participant count" not in gaps
+
+        small = _bracket(count={"below_min": True}, committed={"skipped": True, "tournaments": []})
+        spws = _run_formatter([small], tmp_path / "spws")
+        assert "**1 bracket(s) below the minimum participant count**" in _section(
+            spws, "Detected automation gaps"
+        )
+
+    def test_STG_INTL_04_the_split_shows_the_category_the_mark_and_the_birth_year(self, tmp_path):
+        """The category is the source bracket's, and the birth year is the fencer
+        table's: a match of the international route has no governed birth year."""
+        md, _ = _munich(tmp_path)
+        split = _section(md, "Category split per source listing")
+        assert "| V2 | ✅ | KOWALSKI Jan (1970)<br>NOWAK Adam (1968) |" in split
+        assert "| V2 | ✅ | WISNIEWSKI Piotr (1975)<br>NOWAK Adam (1968) |" in split
+        assert "no birth year" not in split and "(—)" not in split
+
+    def test_STG_INTL_05_each_source_link_has_the_name_of_its_results_engine(self, tmp_path):
+        md, _ = _munich(tmp_path)
+        assert "↗ FTL" not in md and "FTL source" not in md
+        split = _section(md, "Category split per source listing")
+        assert f"### Foil Men's O50 — FOIL·M — [↗ Ophardt]({_ophardt(903540)})" in split
+        omitted = _section(md, "Rounds present but omitted from scoring")
+        assert "| Weapon | Round | Reason | Stats | Source (click to validate) |" in omitted
+        assert f"| n=15 | [↗ Ophardt]({_ophardt(903535)}) |" in omitted
+
+        # An SPWS event: the links are links of FencingTimeLive.
+        skip = {
+            "weapon": "EPEE",
+            "name": "Turniej Amatorów",
+            "reason": "amateur",
+            "url": FTL_RESULT,
+        }
+        spws = _run_formatter([_bracket()], tmp_path / "spws", schedule_skips=[skip])
+        assert f"[↗ FencingTimeLive]({FTL_RESULT})" in spws
+
+    def test_STG_INTL_05_a_skip_keeps_its_own_link_and_never_gets_a_link_of_a_second_engine(self):
+        """F13: the display record of a skip had a FencingTimeLive link made from
+        its key. For Ophardt the key is the results link itself."""
+        from python.pipeline import ingest_cli
+        from python.pipeline.international_sources import engine_label
+
+        waits = {
+            "uuid": _ophardt(903540),
+            "name": "Foil Men's O50",
+            "url": _ophardt(903540),
+            "weapon": "FOIL",
+            "reason": "seen once",
+        }
+        not_final = {"uuid": "AB" * 16, "name": "Men's Epee V2", "reason": "not final"}
+        evf = {"uuid": "evf:412:EPEE:M:V2", "name": "EVF EPEE M V2", "url": None, "reason": "x"}
+        records = ingest_cli._ingest_source_records([], [waits, not_final, evf])
+        assert [r["url"] for r in records] == [_ophardt(903540), FTL_RESULT, None]
+
+        assert engine_label(OPHARDT_EVENT) == engine_label(_ophardt(903540)) == "Ophardt"
+        assert engine_label(FTL_RESULT) == "FencingTimeLive"
+        assert engine_label("https://engarde-service.com/competition/evf/x/y") == "Engarde"
+        assert engine_label("https://pzszerm.pl/wyniki/1") == "pzszerm.pl"
+        assert engine_label(None) == "source"
+
+    def test_STG_INTL_06_an_ophardt_event_has_no_notice_about_the_admin_button(self, tmp_path):
+        """D3 B: the tool of the button reads an Ophardt tournament page (POPURL.OPH)."""
+        meta = {"_full_row": {"txt_code": MUNICH}, "urls": [(1, OPHARDT_EVENT)]}
+        md, _ = _munich(tmp_path, event_meta=meta)
+        assert OPHARDT_EVENT in md
+        assert "Ophardt event" not in md and "populate from event URL" not in md
+
+    def test_STG_DIFF_03_the_formatter_gives_each_row_its_tournament(self, tmp_path):
+        _, diff = _munich(tmp_path)
+        assert "rows joined by tournament and place" in diff
+        assert "| Tournament | Place | Source | CERT | New LOCAL |" in diff
+        assert "| FOIL M V2 | 3 | KOWALSKI Jan | _(missing)_ | KOWALSKI Jan (id=80) |" in diff
+        assert "| FOIL M V2 | 14 | NOWAK Adam |" in diff
+        assert "| SABRE M V2 | 3 | WISNIEWSKI Piotr |" in diff
+        assert "| SABRE M V2 | 5 | NOWAK Adam |" in diff
+        assert "| new-corrects-cert | 4 |" in diff
+        assert "| three-way-disagreement | 0 |" in diff
+
+    def test_STG_DIFF_03_a_joint_spws_listing_gives_each_row_the_category_of_its_fencer(
+        self, tmp_path
+    ):
+        """A listing of two categories is split by birth year: the tournament of
+        a row is the category of its fencer."""
+        joint = [
+            _frag(
+                "SOURCE",
+                weapon="EPEE",
+                gender="M",
+                category_hint=None,
+                n_rows=2,
+                tournament_name="Szpada kat. 0-1",
+                season_end_year=2026,
+            ),
+            _frag(
+                "IDENTITY",
+                matches=[_match("A A", 1, 1, by=1990), _match("B B", 2, 1, by=1980)],
+                created=[],
+                reconciled=[],
+                conflicts=[],
+                alias_writebacks=[],
+            ),
+        ]
+        _run_formatter([joint], tmp_path)
+        diff = list(tmp_path.glob("*.diff.md"))[0].read_text()
+        assert "| EPEE M V0 | 1 | A A | _(missing)_ | A A (id=1) |" in diff
+        assert "| EPEE M V1 | 1 | B B | _(missing)_ | B B (id=2) |" in diff
+
+
+# ===========================================================================
+# STG.DIFF.04 / STG.GAP / STG.INTL.07 — three findings of the build of release 1
+# (D11 A, D12 A, D13 A of
+# doc/plans/fixes-after-munich-trial-release-1-build-report-2026-12-05.html)
+# ===========================================================================
+
+
+def _skip(name, reason, *, weapon="EPEE", uuid="AB" * 16):
+    """One skipped entry of a schedule, as a reader gives it."""
+    return {"uuid": uuid, "name": name, "weapon": weapon, "reason": reason}
+
+
+def _gaps_of(tmp_path, skips, rounds=()):
+    """The gaps and the report of an event. The source records come from the
+    code of the route: the keep rule, then the builder of the source records."""
+    from python.pipeline import ingest_cli
+
+    decisions = ingest_cli._resolve_sources(list(rounds))
+    records = ingest_cli._ingest_source_records(decisions, skips)
+    md = _run_formatter([_bracket()], tmp_path, schedule_skips=skips, source_decisions=records)
+    return _section(md, "Detected automation gaps"), md
+
+
+class TestCertReferenceNote:
+    def test_STG_DIFF_04_the_diff_says_that_the_cert_reference_holds_no_row_of_the_event(
+        self, tmp_path
+    ):
+        """D11 A: with no row in the reference, each row of the run is in the
+        bucket new-corrects-cert. One note line says that it names no correction."""
+        from python.pipeline.plugins.staging_formatter import NO_CERT_REFERENCE
+
+        _, diff = _munich(tmp_path)
+        assert "holds no row of this event" in NO_CERT_REFERENCE
+        assert "no correction" in NO_CERT_REFERENCE
+        assert diff.count(f"> {NO_CERT_REFERENCE}\n") == 1
+        assert "| new-corrects-cert | 4 |" in diff
+        assert "| Tournament | Place | Source | CERT | New LOCAL |" in diff
+
+    def test_STG_DIFF_04_a_reference_with_a_row_of_the_event_gets_no_such_note(self, tmp_path):
+        from python.pipeline.plugins.staging_formatter import NO_CERT_REFERENCE
+
+        cert = [{"place": 3, "fencer_name": "KOWALSKI Jan", "id_fencer": 80}]
+        _, diff = _munich(tmp_path, cert_rows=cert)
+        assert NO_CERT_REFERENCE not in diff
+        assert "rows joined by tournament and place" in diff
+
+
+class TestGapLines:
+    def test_STG_GAP_01_a_skipped_entry_that_is_no_pool_round_is_no_pools_only_round(
+        self, tmp_path
+    ):
+        """D12 A: a team event, an amateur event and a weapon of a second event
+        stay in the line of the schedule-level skips and in the omitted rounds."""
+        from python.pipeline.international_sources import OTHER_WEAPON
+        from python.tools.scrape_ftl_event_urls import _skip_reason
+
+        skips = [
+            _skip("Team Epee Men", _skip_reason("Team Epee Men")),
+            _skip("Szabla AMATOR", _skip_reason("Szabla AMATOR"), weapon="SABRE", uuid="CD" * 16),
+            _skip("Foil Men's O50", OTHER_WEAPON, weapon="FOIL", uuid="EF" * 16),
+        ]
+        assert all(s["reason"] for s in skips)
+        gaps, md = _gaps_of(tmp_path, skips)
+        assert "pools-only" not in gaps
+        assert "**3 schedule-level skip(s)**" in gaps
+        omitted = _section(md, "Rounds present but omitted from scoring")
+        for s in skips:
+            assert f"| {s['name']} | {s['reason']} |" in omitted
+
+    def test_STG_GAP_02_each_pool_round_is_in_the_line_of_the_pools_only_rounds(self, tmp_path):
+        """The reason of a pool round comes from the keep rule, from the name of
+        a schedule entry, or from the international reader."""
+        from python.pipeline.international_sources import POOL_ROUND
+        from python.tools.scrape_ftl_event_urls import _skip_reason
+
+        no_de = {
+            "name": "Szpada M kat. 2",
+            "uuid": "11" * 16,
+            "url": "https://r/1",
+            "weapon": "EPEE",
+            "gender": "M",
+            "cats": ["V2"],
+            "count": 12,
+            "has_de": False,
+        }
+        skips = [
+            _skip("ELIMINACJE Szpada M", _skip_reason("ELIMINACJE Szpada M")),
+            _skip("Szpada Mikst", _skip_reason("Szpada Mikst"), uuid="CD" * 16),
+            _skip("Foil Men's O40 O50", POOL_ROUND, weapon="FOIL", uuid="EF" * 16),
+            _skip("Team Epee Men", _skip_reason("Team Epee Men"), uuid="12" * 16),
+        ]
+        assert all(s["reason"] for s in skips)
+        gaps, _ = _gaps_of(tmp_path, skips, rounds=[no_de])
+        assert "**4 pools-only round(s) dropped**" in gaps
+        assert "**4 schedule-level skip(s)**" in gaps
+
+
+class TestParseStatusOfAnInternationalEvent:
+    def test_STG_INTL_07_the_parse_status_has_one_line_for_the_brackets_with_no_fencer_of_ours(
+        self, tmp_path
+    ):
+        """D13 A: such a source bracket is not skipped and not faulted. It gets
+        its own count and no reason line."""
+        md, _ = _munich(tmp_path)
+        status = _section(md, "Bracket parse status")
+        assert "- ✅ clean (committed): **2**" in status
+        assert "- ⊘ skipped / faulted: **0**" in status
+        assert "- ➖ no fencer of ours: **1**" in status
+        assert "Reasons" not in status
+        assert "0<1 participants" not in status
+
+    def test_STG_INTL_07_an_spws_bracket_below_the_minimum_keeps_its_reason_line(self, tmp_path):
+        small = _bracket(
+            count={"below_min": True},
+            committed={"skipped": True, "dropped": ["0<1 participants"], "tournaments": []},
+        )
+        status = _section(_run_formatter([small], tmp_path), "Bracket parse status")
+        assert "- ⊘ skipped / faulted: **1**" in status
+        assert "dropped ['0<1 participants']" in status
+        assert "no fencer of ours" not in status
+
+    def test_STG_INTL_07_a_source_bracket_with_a_pending_row_keeps_its_exception_line(
+        self, tmp_path
+    ):
+        """A PENDING row counts as a participant, and Commit refuses it
+        (ADR-106 §1). That source bracket needs a person."""
+        pending = {**_match("NOWAK Adam", None, 7), "method": "PENDING"}
+        no_commit = _source_bracket(*FOIL_F_V1, matches=[pending])[:-1]
+        md = _run_formatter([no_commit], tmp_path, event={"id_event": 84, "txt_code": MUNICH})
+        status = _section(md, "Bracket parse status")
+        assert "- 🔥 exception (no commit): **1**" in status
+        assert "did not reach Commit" in status
+        assert "no fencer of ours" not in status

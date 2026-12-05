@@ -388,3 +388,14 @@ The bot of G47 A started 13 cycles a day, 08 to 20 UTC, on each day of the week.
 - **Tests.** pgTAP SYNC.DAY.01–02 (`supabase/tests/150_results_sync_event_days.sql`). Pytest SYNC.DAY.03, SYNC.CRON.01, WFLANE.02 (amended), GAS.SYNC.05–06.
 - **The bot.** The change reaches the bot only when the user pastes `scripts/gas_telegram_bot.js` into Apps Script (operator runbook). Until then the old bot starts 13 cycles a day, as before.
 - **Release.** Built test-first and released to CERT and PROD on 2026-12-04 (main `20bc90f2`, CI run 47290142620, Release run 47290495885). CERT and PROD report schema fingerprint `f6482c0e339dd6fcfaa740f654d5d65b`.
+
+## Amendment (2026-12-05, plan fixes-after-munich-trial, D4 B) — the Ophardt reader counts the rows that it drops
+
+**Source:** `doc/plans/fixes-after-munich-trial-staging-report-ophardt-reader-tools-2026-12-05.html` rev 3, signed by the user in chat on 5 December 2026 ("D3 B D4 B rest as recommeded go") (finding F2, decision D4 B). The rule of the user of 29 November 2026 applies: take all the data, and send a Telegram error for the admin.
+
+`parse_results` of the Ophardt reader drops three types of table row. The first is a row with less than three cells. The second is a row with a place text that is not a number. The third is a row with a place and no `/athlete/` link. The reader counted none of them.
+
+- **The rule now.** The reader drops the rows as before, and N does not count them (D4 B). It counts each type on the source bracket, as a source disagreement of the kind `dropped rows` (`source_consistency.dropped_rows`). The counts go where each source disagreement goes (G42 A). These are the log of the read, the staging report ("Detected automation gaps") and the run record. A detail gives a count and names no fencer (D12).
+- **One Telegram error.** A manual CERT ingest sends one error for the event. The error names each such source bracket and its counts (`source_consistency.dropped_rows_error`). The ingest of the results sync is quiet, so the cycle line gives the same error. The error stops nothing: the run commits each source bracket.
+- **Unchanged.** The hash of a source bracket (`listing_sha256`): a disagreement is not in it (SRC.CONS.10). The 16 results pages of `PEW4fs-2026-2027` have no dropped row.
+- Tests: OPH.ROW.01–02 (`python/tests/test_ophardt_dartagnan_event_readers.py`), OPH.ROW.03–04 (`python/tests/test_source_consistency.py`, `python/tests/test_route_international.py`), OPH.ROW.05 (`python/tests/test_results_sync.py`).

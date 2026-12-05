@@ -181,7 +181,7 @@ def check(
     if prod.result_fingerprint(code) != fingerprint:
         reasons.append(_promote_reason(run.get("promote")))
     if absent:
-        reasons.append(Absent(absent, end))
+        reasons.append(Absent(absent, end, ftl=lifecycle.reads_ftl(listings)))
     return reasons
 
 
@@ -206,17 +206,21 @@ class Absent(str):
 
     weapons: tuple[str, ...]
     end: dt.date
+    # Whether the CERT run read FencingTimeLive (`lifecycle.reads_ftl`): the
+    # sentence about a person at the event is for FencingTimeLive only (D6 A).
+    ftl: bool
 
-    def __new__(cls, weapons: Iterable[str], end: dt.date) -> Absent:
+    def __new__(cls, weapons: Iterable[str], end: dt.date, *, ftl: bool = True) -> Absent:
         names = tuple(weapons)
         absent = super().__new__(cls, "absent from the source: " + ", ".join(names))
         absent.weapons = names
         absent.end = end
+        absent.ftl = ftl
         return absent
 
     def message(self, code: str, *, today: dt.date, completed: bool) -> str:
         return lifecycle.weapon_absent_error(
-            code, self.weapons, dt_end=self.end, today=today, completed=completed
+            code, self.weapons, dt_end=self.end, today=today, completed=completed, ftl=self.ftl
         )
 
 

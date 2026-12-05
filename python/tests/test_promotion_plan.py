@@ -783,6 +783,141 @@ class TestPlanEvent:
         plan_check._sql_apply(_Db(), _Plan(), state, "PPW1-2026-2027")
         assert [a["p_prior_fingerprint"] for a in applies] == ["b" * 64, "b" * 64]
 
+    MUNICH = "PEW4fs-2026-2027"
+    OPHARDT = "https://www.fencingworldwide.com/en/34654-2026/tournament/"
+    OPHARDT_SOURCE = {"slot": "url_event", "url": OPHARDT}
+    OPHARDT_BRACKET = "https://www.fencingworldwide.com/en/903540-2026/results/"
+
+    def test_PLANCHK_01_live_saves_the_sources_and_the_content_of_its_run(
+        self, tmp_path, monkeypatch
+    ):
+        """PLANCHK.01 (D7 A of doc/plans/fixes-after-munich-trial-staging-report-
+        ophardt-reader-tools-2026-12-05.html) — the live half keeps the result
+        slots and URLs that its run read, and the key and the hash of each
+        listing: what promote takes from the CERT run. The state names no fencer
+        for them."""
+        from python.pipeline import ingest_cli
+        from python.pipeline.promotion import plan_check
+
+        class _Db:
+            def fetch_fencer_db(self):
+                return []
+
+            def event_result_state(self, code):
+                return {"fingerprint": "0" * 64, "has_results": False}
+
+        def ingest(code, season_end, *, db, md_target, listing_log):
+            assert (code, season_end, md_target) == (self.MUNICH, 2027, "none")
+            listing_log.add_sources([self.OPHARDT_SOURCE])
+            listing_log.rounds.append(
+                {
+                    "name": "Foil Men's O50",
+                    "uuid": self.OPHARDT_BRACKET,
+                    "sha256": "a" * 64,
+                    "status": "committed",
+                    "rows": [[3, "SURNAME First"]],
+                }
+            )
+            listing_log.add_unparseable("a name not understood", "U9")
+
+        def rpc(_db, fn, _params):
+            return {"parts": {"schema": "s"}} if fn == "fn_event_input_fingerprint" else "f" * 64
+
+        monkeypatch.setattr(plan_check, "_local_db", _Db)
+        monkeypatch.setattr(plan_check, "_rpc", rpc)
+        monkeypatch.setattr(plan_check, "snapshot", lambda _db, _codes: {})
+        monkeypatch.setattr(ingest_cli, "ingest_event_from_url", ingest)
+        out = tmp_path / "s.json"
+
+        plan_check.live([self.MUNICH], out)
+
+        state = json.loads(out.read_text())
+        assert state["listings"] == {
+            self.MUNICH: {
+                "sources": [self.OPHARDT_SOURCE],
+                "rounds": [{"uuid": self.OPHARDT_BRACKET, "sha256": "a" * 64}],
+            }
+        }
+        assert "SURNAME" not in json.dumps(state["listings"])
+
+    def test_PLANCHK_02_plan_gives_the_saved_sources_and_content_to_plan_event(
+        self, tmp_path, monkeypatch
+    ):
+        """PLANCHK.02 — before D7 A the plan half gave plan_event no sources and
+        no content. A state file of an earlier version has none: it plans as
+        before."""
+        from python.pipeline.promotion import plan_check
+
+        saved = {
+            "sources": [self.OPHARDT_SOURCE],
+            "rounds": [{"uuid": self.OPHARDT_BRACKET, "sha256": "a" * 64}],
+        }
+
+        class _Db:
+            def find_event_by_code(self, code):
+                return {"url_event": TestPlanEvent.OPHARDT, "id_pzsz_event": None}
+
+        given: list[tuple] = []
+
+        class _Stop(Exception):
+            pass
+
+        def capture(_code, *_a, **k):
+            given.append((k.get("sources"), k.get("taken")))
+            raise _Stop
+
+        monkeypatch.setattr(plan_check, "_local_db", _Db)
+        monkeypatch.setattr(pl, "plan_event", capture)
+        code = self.MUNICH
+        for name, state in (
+            ("new", {"events": [code], "created": {code: []}, "listings": {code: saved}}),
+            ("old", {"events": [code], "created": {code: []}}),
+        ):
+            path = tmp_path / f"{name}.json"
+            path.write_text(json.dumps(state))
+            with pytest.raises(_Stop):
+                plan_check.plan(path)
+        assert given == [(saved["sources"], saved["rounds"]), (None, None)]
+
+    def test_PLANCHK_02_with_the_saved_content_the_plan_takes_each_source_bracket(self):
+        """PLANCHK.02 — Ophardt gives no finished signal. Promote's plan takes a
+        source bracket exactly when the run took the same content (TakenByRun,
+        ADR-119 §1). With no content from the run, no source bracket is final:
+        that was the plan half before D7 A."""
+        from python.pipeline import international_sources as src
+        from python.pipeline.promotion import lifecycle, plan_check
+        from python.pipeline.promotion.run_record import ListingLog
+        from python.tests import test_ophardt_dartagnan_event_readers as oph
+
+        event = {"txt_code": self.MUNICH}
+        served = {
+            oph.TWO_BANDS: oph._tournament_page(("1-2026", oph.O60)),
+            f"{oph.FWW}/en/1-2026/results/": oph._results_page(
+                oph._results_row("1.", 11), oph._results_row("2.", 12), cid="1-2026"
+            ),
+        }
+
+        def read(finality):
+            return src.read_brackets(
+                event, [oph.TWO_BANDS], fetcher=oph._fetcher(served), finality=finality
+            )
+
+        # The live run: the event is over, so each source bracket is final.
+        recs, _, _ = read(src.SETTLED)
+        log = ListingLog()
+        log.add_sources([{"slot": "url_event", "url": oph.TWO_BANDS}])
+        for rec in recs:
+            log.add_round(rec, {"status": "committed"})
+        content = plan_check.run_content(log)
+        assert content["sources"] == [{"slot": "url_event", "url": oph.TWO_BANDS}]
+
+        none, _, waits = read(src.TakenByRun([]))
+        assert none == [] and [s["reason"] for s in waits] == [lifecycle.SEEN_ONCE]
+
+        taken, _, skipped = read(src.TakenByRun(content["rounds"]))
+        assert [(r["name"], r["count"]) for r in taken] == [("Sabre Women's O60", 2)]
+        assert skipped == []
+
     def test_the_plan_carries_every_listings_hash(self):
         """PROMO.PLAN.12 — promote compares them with the CERT run's."""
         plan, _, _ = _drive(

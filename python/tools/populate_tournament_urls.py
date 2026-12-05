@@ -1,10 +1,12 @@
 """
 Discover and populate tournament result URLs from event pages (ADR-029).
 
-Supports three platforms:
-- FencingTimeLive (FTL): scrape event schedule HTML
+Supports five platforms:
+- FencingTimeLive (FTL): the Tournament Events List, through the reader of the run
 - Engarde: XML API for competition listing
 - 4Fence: deterministic URL generation from parameters
+- d'Artagnan: the event index page
+- Ophardt (fencingworldwide.com): the tournament page (POPURL.OPH, ADR-073 N14)
 
 Usage:
     python -m python.tools.populate_tournament_urls --event-code PP4-2025-2026 [--dry-run]
@@ -151,6 +153,32 @@ def discover_dartagnan_tournament_urls(index_html: str, index_url: str) -> list[
     return results
 
 
+def discover_ophardt_tournament_urls(tournament_html: str, tournament_url: str) -> list[dict]:
+    """Discover the results URL of each source bracket of an Ophardt
+    tournament page (POPURL.OPH.01-02, ADR-073 N14).
+
+    Returns [{weapon, gender, category, url, source_name}, ...], read with the
+    parser that the ingest route uses. A team title and an age band outside
+    EVF give no URL. A title with two or more age bands gives none too: it
+    names no single category (the joint pool round, or the direct elimination
+    of the younger category with one older fencer).
+    """
+    from python.scrapers.ophardt import parse_tournament_competitions
+
+    kept, _skipped = parse_tournament_competitions(tournament_html, tournament_url)
+    return [
+        {
+            "weapon": c["weapon"],
+            "gender": c["gender"],
+            "category": c["category"],
+            "url": c["url"],
+            "source_name": c["title"],
+        }
+        for c in kept
+        if c["category"] is not None
+    ]
+
+
 def generate_fourfence_urls(base_url: str) -> list[dict]:
     """Generate all possible 4Fence tournament result URLs from base path.
 
@@ -242,6 +270,10 @@ def discover_tournament_urls_from_html(html_or_xml: str, platform: str, **kwargs
         return discover_dartagnan_tournament_urls(
             html_or_xml, index_url=kwargs.get("index_url", "")
         )
+    elif platform == "ophardt":
+        return discover_ophardt_tournament_urls(
+            html_or_xml, kwargs.get("tournament_url", "https://www.fencingworldwide.com/")
+        )
     else:
         raise ValueError(f"Unknown platform: {platform}")
 
@@ -291,16 +323,20 @@ def discover_tournament_urls(event_url: str) -> list[dict]:
     """
     import httpx
 
-    # N14 (ADR-073) — NOT DONE: Ophardt (fencingworldwide.com) event-index discovery
-    # is unimplemented in the standalone button/tool. url_results for Ophardt rounds is
-    # populated during full ingestion (Commit plugin gate), so this path is not a
-    # fallback for Ophardt events. Fail with a clear message rather than a generic one.
+    # N14 (ADR-073), POPURL.OPH.03: an Ophardt (fencingworldwide.com) tournament
+    # page lists each competition, read with the parser of the ingest route. A
+    # link of one results page names no weapon, gender or category.
     if "fencingworldwide.com" in event_url.lower() or "ophardt" in event_url.lower():
-        raise NotImplementedError(
-            "Ophardt (fencingworldwide.com) event-URL populate is NOT IMPLEMENTED "
-            "(N14/ADR-073). url_results for Ophardt is populated during full ingestion "
-            "only. Re-ingest the event instead of using the populate button."
-        )
+        from python.scrapers.ophardt import is_tournament_url
+
+        if not is_tournament_url(event_url):
+            raise ValueError(
+                f"The Ophardt link is not a tournament page (/{{lang}}/{{id}}-{{season}}/"
+                f"tournament/): {event_url}"
+            )
+        resp = httpx.get(event_url, follow_redirects=True, timeout=30)
+        resp.raise_for_status()
+        return discover_ophardt_tournament_urls(resp.text, event_url)
 
     platform = detect_platform(event_url)
 

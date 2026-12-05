@@ -7,14 +7,14 @@
 <meta name="doc-status" content="current">
 <meta name="doc-type" content="reference">
 <meta name="doc-owner" content="Pipeline">
-<meta name="last-verified" content="2026-11-29">
+<meta name="last-verified" content="2026-12-05">
 <meta name="source-globs" content="python/pipeline/organizers.py; python/pipeline/international_sources.py; python/pipeline/promotion/lifecycle.py; supabase/migrations/*listing_sighting*">
 <meta name="review-triggers" content="An organizer, code family, tournament type or results engine added or changed; a finality rule or the settle time changed; any new code that reads an event-code prefix">
 <title>Organizers and Results Engines · SPWS Handbook</title>
 <link rel="stylesheet" href="../../adr/assets/adr.css"><link rel="stylesheet" href="../assets/handbook.css">
 </head>
 <body><div class="page">
-<header class="handbook-header mast"><div class="mast-main"><nav class="breadcrumb"><a href="../index.html">Handbook</a><span>Reference</span></nav><p class="eyebrow">Reference · Results route · Registries</p><h1>Organizers and results engines</h1><p class="dek">Who organizes an event, what its code stands for, how its results are ingested, and when one of its brackets counts as final.</p><div class="doc-meta"><span>Two registries, one page</span><span>Checked by ROUTE.ORG.13 and ENGINE.03</span></div></div><aside class="facts" data-frame="handbook" aria-label="Page metadata"><dl><div><dt>Status</dt><dd class="current">Current</dd></div><div><dt>Owner</dt><dd class="">Pipeline</dd></div><div><dt>Type</dt><dd class="">Reference</dd></div><div><dt>Last verified</dt><dd class="">29 November 2026</dd></div><div><dt>Page id</dt><dd class="">HB-REF-ORGANIZERS</dd></div></dl></aside></header>
+<header class="handbook-header mast"><div class="mast-main"><nav class="breadcrumb"><a href="../index.html">Handbook</a><span>Reference</span></nav><p class="eyebrow">Reference · Results route · Registries</p><h1>Organizers and results engines</h1><p class="dek">Who organizes an event, what its code stands for, how its results are ingested, and when one of its brackets counts as final.</p><div class="doc-meta"><span>Two registries, one page</span><span>Checked by ROUTE.ORG.13 and ENGINE.03</span></div></div><aside class="facts" data-frame="handbook" aria-label="Page metadata"><dl><div><dt>Status</dt><dd class="current">Current</dd></div><div><dt>Owner</dt><dd class="">Pipeline</dd></div><div><dt>Type</dt><dd class="">Reference</dd></div><div><dt>Last verified</dt><dd class="">5 December 2026</dd></div><div><dt>Page id</dt><dd class="">HB-REF-ORGANIZERS</dd></div></dl></aside></header>
 <div class="layout" data-frame="handbook"><nav class="toc" aria-label="Contents"><p class="kicker">On this page</p><ol><li class="depth-2"><a href="#purpose">Purpose</a></li><li class="depth-2"><a href="#routes">Route classes</a></li><li class="depth-2"><a href="#organizers">The organizers</a></li><li class="depth-2"><a href="#families">The code families</a></li><li class="depth-2"><a href="#engines">The results engines</a></li><li class="depth-2"><a href="#finality">When a bracket is final</a></li><li class="depth-2"><a href="#adding-an-organizer">Adding an organizer</a></li><li class="depth-2"><a href="#adding-an-engine">Adding a results engine</a></li><li class="depth-2"><a href="#look-alikes">Sets that look like the registry and are not</a></li><li class="depth-2"><a href="#tests">Tests</a></li><li class="depth-2"><a href="#decisions">Related decisions</a></li><li class="depth-2"><a href="#change-triggers">Change triggers</a></li></ol></nav><main>
 
 <section id="purpose">
@@ -95,6 +95,8 @@
 <tr data-engine="page" data-signal="no"><td>a single results page</td><td>any other link</td><td>no</td><td>the 60-minute rule</td></tr>
 </tbody></table></div>
 <p><code>engine_of</code> recognises a link in the order of the table and dispatches it exactly as the reader does (ENGINE.01).</p>
+<p><code>engine_label</code> gives the name of the results engine of a link for the staging report. It knows the link of an event, and it knows the link of one bracket by its host (STG.INTL.05).</p>
+<p>An international organizer joins the pools of two or more age categories, and each category has its own direct elimination. Thus a title of two or more age categories is no bracket of one category. On FencingTimeLive and on Ophardt the route skips it as the joint pool round. If its results hold a direct elimination, the route refuses the event with the reason <code>combined</code> (<a href="../../adr/105-international-results-keep-source-bracket.html">ADR-105</a>, amended 2026-12-05).</p>
 </section>
 
 <section id="finality">

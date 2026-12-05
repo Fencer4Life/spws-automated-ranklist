@@ -194,3 +194,18 @@ Signed by the user in chat on 2026-11-02 ("All as recommended", G63–G70 of `do
 - Its results have one fencer at place 3, and a direct elimination has two (Q12 A).
 
 The route skips such a listing, and reads each listing of one age category. A joined direct elimination still stops the read (INTL.API.02). This record refuses a joined engine on an international type (§2), and no age category comes from a birth year (§5).
+
+## Amendment (2026-12-05, plan fixes-after-munich-trial, D5 A) — the rule for two or more age categories holds for an Ophardt page
+
+**Source:** `doc/plans/fixes-after-munich-trial-staging-report-ophardt-reader-tools-2026-12-05.html` rev 3, signed by the user in chat on 5 December 2026 ("D3 B D4 B rest as recommeded go") (finding F3, decision D5 A). The correction of the user of 5 December 2026: "In EVF circuit there is no mixed brackets after the pools".
+
+The EVF Veterans Circuit Handbook v6.3 gives the rule. A category with fewer than 12 fencers can join the nearer younger category for the pool round. After the pools, each fencer fences the direct elimination in the category of that fencer. A category with fewer than 2 fencers joins the nearer younger category for the direct elimination.
+
+Thus a title with two age bands is one of two things. It is the joint pool round, or it is the direct elimination of the younger category with one older fencer. It is never the result of two categories.
+
+The route had this rule for FencingTimeLive (amendments of 2026-11-04 and 2026-11-29). The Ophardt reader did not have it. It filed a title with two age bands under the first band.
+
+- **The rule now.** `parse_tournament_competitions` gives a title with two or more age bands no category. The reader then looks at the results page of the title. If the page links no direct elimination table (`links_direct_elimination`), the title is the joint pool round. The reader skips it with the reason of a pool round. If the page links one, the source bracket goes on with no category, and §5.3 refuses the event with the reason `combined`. That case is the one older fencer (C3 of `doc/plans/international-combined-brackets-2026-11-02.html`, open).
+- **No second request.** The results page has the link to the pool round and the link to the direct elimination table. The reader reads that page for the results.
+- **Unchanged.** A title with one age band is a source bracket of its category, with or without a pool round of its own. Four source brackets of `PEW4fs-2026-2027` have a direct elimination table and no pool round: women's foil O60 and O70, and women's sabre O60 and O70. Each has its own final ranking.
+- Tests: OPH.EVT.05–07 (`python/tests/test_ophardt_dartagnan_event_readers.py`), OPH.EVT.06 (`python/tests/test_route_international.py`).

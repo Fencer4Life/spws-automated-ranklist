@@ -1,0 +1,544 @@
+<meta charset="utf-8">
+<title>Fixes after the Munich trial: staging report, Ophardt reader, tools (plan)</title>
+<style>
+  :root{
+    --bg:#e8ecf3; --surface:#ffffff; --surface-2:#dce2ec;
+    --ink:#0f1319; --muted:#414b59; --faint:#6b7482;
+    --line:#c9d1dc; --line-strong:#b3bdcc;
+    --accent:#12467e; --accent-ink:#0d3763; --accent-soft:#dbe7f5;
+    --danger:#9e2418; --danger-soft:#f7ddd9;
+    --good:#0f5f37; --good-soft:#d8eede;
+    --warn:#7a4d02; --warn-soft:#f4e6c8;
+    --serif:"Iowan Old Style","Charter","Palatino Linotype",Palatino,Georgia,serif;
+    --sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,"Cascadia Code",Consolas,monospace;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --bg:#12151b; --surface:#1b2029; --surface-2:#232935;
+      --ink:#f1f4f8; --muted:#aeb8c6; --faint:#7c8797;
+      --line:#2c333f; --line-strong:#3c4552;
+      --accent:#8cbdec; --accent-ink:#a9d0f5; --accent-soft:#1a2a3c;
+      --danger:#f59a90; --danger-soft:#331d1a;
+      --good:#6cdc98; --good-soft:#15271b;
+      --warn:#e6bd6f; --warn-soft:#282011;
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#12151b; --surface:#1b2029; --surface-2:#232935;
+    --ink:#f1f4f8; --muted:#aeb8c6; --faint:#7c8797;
+    --line:#2c333f; --line-strong:#3c4552;
+    --accent:#8cbdec; --accent-ink:#a9d0f5; --accent-soft:#1a2a3c;
+    --danger:#f59a90; --danger-soft:#331d1a;
+    --good:#6cdc98; --good-soft:#15271b;
+    --warn:#e6bd6f; --warn-soft:#282011;
+  }
+  :root[data-theme="light"]{
+    --bg:#e8ecf3; --surface:#ffffff; --surface-2:#dce2ec;
+    --ink:#0f1319; --muted:#414b59; --faint:#6b7482;
+    --line:#c9d1dc; --line-strong:#b3bdcc;
+    --accent:#12467e; --accent-ink:#0d3763; --accent-soft:#dbe7f5;
+    --danger:#9e2418; --danger-soft:#f7ddd9;
+    --good:#0f5f37; --good-soft:#d8eede;
+    --warn:#7a4d02; --warn-soft:#f4e6c8;
+  }
+
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:20px;line-height:1.62;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:56rem;margin:0 auto;padding:60px 30px 110px}
+  code,.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+  code{background:var(--surface-2);color:var(--ink);padding:.1em .4em;border-radius:5px;font-size:.82em;font-weight:600;border:1px solid var(--line)}
+  a{color:var(--accent)}
+  a:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:2px}
+
+  .eyebrow{font-family:var(--mono);font-size:14px;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);margin:0 0 16px;font-weight:700}
+  h1{font-family:var(--serif);font-weight:700;font-size:clamp(38px,6vw,56px);line-height:1.06;letter-spacing:-.015em;margin:0 0 20px;text-wrap:balance;max-width:19ch;color:var(--ink)}
+  .dek{font-size:23px;line-height:1.5;color:var(--muted);margin:0 0 28px;max-width:56ch}
+  .dek b{color:var(--ink);font-weight:700}
+  .meta{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 8px}
+  .pill{display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);font-size:14px;letter-spacing:.02em;font-weight:600;padding:7px 13px;border-radius:7px;border:1px solid var(--line-strong);background:var(--surface);color:var(--muted)}
+  .pill .dot{width:8px;height:8px;border-radius:50%;background:var(--accent)}
+  .pill.warn .dot{background:var(--warn)}
+  .pill.danger .dot{background:var(--danger)}
+
+  .rule{height:2px;background:var(--line);border:0;margin:48px 0}
+  section{margin-top:52px}
+  .kicker{font-family:var(--mono);font-size:14px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:700;margin:0 0 10px}
+  h2{font-family:var(--serif);font-weight:700;font-size:33px;line-height:1.14;letter-spacing:-.012em;margin:0 0 18px;text-wrap:balance;color:var(--ink)}
+  h3{font-size:20px;font-weight:800;margin:26px 0 10px;letter-spacing:.005em;color:var(--ink)}
+  p{margin:0 0 16px;max-width:64ch}
+  ul,ol{margin:0 0 16px;padding-left:1.4em;max-width:64ch}
+  li{margin:9px 0}
+  li::marker{color:var(--accent)}
+  strong{font-weight:700;color:var(--ink)}
+  em{font-style:italic;color:var(--ink)}
+
+  .note{border:1px solid var(--line);border-left-width:5px;border-radius:10px;background:var(--surface);padding:18px 22px;margin:20px 0;max-width:none}
+  .note>:last-child{margin-bottom:0}
+  .note .lede{font-weight:800;font-size:19px;margin:0 0 8px;display:flex;align-items:center;gap:11px}
+  .note p{max-width:62ch}
+  .note.danger{border-left-color:var(--danger);background:var(--danger-soft)}
+  .note.danger .lede{color:var(--danger)}
+  .note.good{border-left-color:var(--good);background:var(--good-soft)}
+  .note.good .lede{color:var(--good)}
+  .note.warn{border-left-color:var(--warn);background:var(--warn-soft)}
+  .note.warn .lede{color:var(--warn)}
+  .note.accent{border-left-color:var(--accent);background:var(--accent-soft)}
+  .note.accent .lede{color:var(--accent-ink)}
+  .tick{font-family:var(--mono);font-weight:800;font-size:17px}
+
+  .op{margin:22px 0}
+  .op-tag{display:inline-block;font-family:var(--mono);font-size:14px;font-weight:800;letter-spacing:.09em;padding:5px 12px;border-radius:6px;margin-bottom:2px;background:var(--surface-2);border:1px solid var(--line);color:var(--muted)}
+  .op-tag.c{color:var(--good);background:var(--good-soft);border-color:transparent}
+  .op-tag.u{color:var(--accent);background:var(--accent-soft);border-color:transparent}
+  .op-tag.d{color:var(--danger);background:var(--danger-soft);border-color:transparent}
+  .op .set{font-family:var(--mono);font-size:16px;color:var(--faint);margin-left:10px}
+
+  .tablewrap{overflow-x:auto;margin:18px 0;border:1px solid var(--line);border-radius:10px}
+  table{border-collapse:collapse;width:100%;font-size:17px;min-width:560px}
+  th,td{text-align:left;vertical-align:top;padding:13px 16px;border-bottom:1px solid var(--line)}
+  tr:last-child td{border-bottom:0}
+  thead th{background:var(--surface-2);font-family:var(--mono);font-size:13px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:700}
+  tbody tr:hover{background:var(--surface-2)}
+  td code{background:transparent;border:0;padding:0;font-size:.9em;color:var(--muted)}
+  .chip{font-family:var(--mono);font-size:13px;font-weight:800;letter-spacing:.03em;padding:3px 9px;border-radius:6px;white-space:nowrap}
+  .chip.over{color:var(--danger);background:var(--danger-soft)}
+  .chip.fill{color:var(--accent);background:var(--accent-soft)}
+  .chip.never{color:var(--good);background:var(--good-soft)}
+  .chip.warn{color:var(--warn);background:var(--warn-soft)}
+  .chip.plain{color:var(--muted);background:var(--surface-2);border:1px solid var(--line)}
+  .strike{text-decoration:line-through;color:var(--faint)}
+
+  pre.trace{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-left:5px solid var(--warn);border-radius:10px;padding:16px 20px;margin:18px 0;font-family:var(--mono);font-size:15px;line-height:1.7;color:var(--ink)}
+  pre.trace b{color:var(--danger)}
+
+  ol.steps{counter-reset:step;list-style:none;padding-left:0;max-width:64ch}
+  ol.steps>li{position:relative;padding-left:48px;margin:15px 0;min-height:32px}
+  ol.steps>li::before{counter-increment:step;content:counter(step);position:absolute;left:0;top:-2px;width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:16px;font-weight:800;background:var(--accent);color:#fff;border:0}
+  .foot{margin-top:60px;padding-top:24px;border-top:2px solid var(--line);font-size:15px;color:var(--faint);font-family:var(--mono)}
+</style>
+
+<div class="wrap">
+
+  <p class="eyebrow">International route · Staging report · Ophardt reader · Tools · Plan</p>
+  <h1>Fixes after the Munich trial</h1>
+  <p class="dek">The LOCAL trial of <b>PEW4fs-2026-2027</b> found defects in the staging report, in the Ophardt reader and in two tools. This plan fixes them, <b>test first</b>.</p>
+  <p class="dek">No fix changes a stored result. You signed the nine decisions on 5 Dec 2026.</p>
+  <div class="meta">
+    <span class="pill"><span class="dot"></span>Plan · rev 3 · signed 5 Dec 2026</span>
+    <span class="pill">Release 1: Python and documents</span>
+    <span class="pill warn"><span class="dot"></span>Release 2: one migration (F7)</span>
+  </div>
+
+  <hr class="rule">
+
+  <div class="note good">
+    <p class="lede"><span class="tick">✓</span> Status on 5 Dec 2026, after the preflight</p>
+    <p>I built release 1 test first and proved it on LOCAL. I committed nothing and I pushed nothing. The build report is <code>doc/plans/fixes-after-munich-trial-release-1-build-report-2026-12-05.html</code>. The user signed D10 to D13 with option A, and D11 to D13 are in release 1. The rehearsal of promote from CERT run 21 passed.</p>
+    <p>The user signed D14 A and D15 A after that. F15 goes into release 2 with F7. The correction of the release record tests (F16) is in release 1. Promote passed on 5 Dec at 20:58 UTC, and PROD holds the event with 5 tournaments and 11 results.</p>
+  </div>
+
+  <section>
+    <p class="kicker">00 · Read order</p>
+    <h2>The parts of this page</h2>
+    <ol>
+      <li>Section 01 gives the names.</li>
+      <li>Section 02 lists the findings and the evidence.</li>
+      <li>Section 03 shows the code of today and the fix, finding by finding.</li>
+      <li>Section 04 has the nine decisions.</li>
+      <li>Section 05 walks through six cases.</li>
+      <li>Section 06 lists the tests that I write first.</li>
+      <li>Sections 07 to 09 give the environments, the documents and the build steps.</li>
+    </ol>
+    <div class="note good">
+      <p class="lede"><span class="tick">✓</span> Rev 3: your signature</p>
+      <p>You signed on 5 Dec 2026 with the words <q>D3 B D4 B rest as recommeded go</q>.</p>
+      <ul>
+        <li><b>Signed:</b> D1 A, D2 A, D3 B, D4 B, D5 A, D6 A, D7 A, D8 A, D9 A.</li>
+        <li><b>D3 B:</b> I build the Ophardt part of the Admin button, and the notice of the report goes.</li>
+        <li><b>D4 B:</b> the reader drops the rows as today. It counts them, the report lists them, and Telegram gets one error.</li>
+      </ul>
+      <p>Rev 3 changes case S3, the tests <code>STG.INTL.06</code> and <code>OPH.ROW.01</code> to <code>OPH.ROW.04</code>, and one row of section 08. It adds the tests <code>POPURL.OPH.01</code> to <code>POPURL.OPH.03</code>.</p>
+    </div>
+    <div class="note danger">
+      <p class="lede"><span class="tick">!</span> Rev 2: what changed</p>
+      <p>You corrected decision D5: in the EVF circuit there is no mixed bracket after the pools. Rev 1 named a title with two age bands <q>a joined source bracket</q>. That was wrong. The rule was in ADR-119 (G68 B) and in my notes since 3 Nov 2026, and I did not apply it.</p>
+      <p>Rev 2 changes F3 in section 03, decision D5, case S4, the tests <code>OPH.EVT.05</code> to <code>OPH.EVT.07</code> and one row of section 08. The other parts are the parts of rev 1.</p>
+    </div>
+    <div class="note warn">
+      <p class="lede"><span class="tick">!</span> The CERT run is not in this revision</p>
+      <p>At 16:05 UTC on 5 Dec, CERT had no run of the event. When the CERT run shows a new defect, I add it in rev 2 and show you the page again.</p>
+    </div>
+  </section>
+
+  <section>
+    <p class="kicker">01 · Terms</p>
+    <h2>The names on this page</h2>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Name</th><th>Definition</th><th>Source</th></tr></thead>
+      <tbody>
+        <tr><td>event</td><td>One entry of the Event database table (<code>tbl_event</code>). An event has an organizer: SPWS, EVF, FIE or PZSz.</td><td>The user, 28 Nov 2026</td></tr>
+        <tr><td>SPWS event</td><td>An event that SPWS organizes: PPW or MPW.</td><td>The user, 28 Nov 2026</td></tr>
+        <tr><td>international event</td><td>An event on the international route: an EVF event or an FIE event (PEW, MEW, MSW, PSW).</td><td>ADR-113, handbook glossary</td></tr>
+        <tr><td>tournament</td><td>One entry of the Tournament database table (<code>tbl_tournament</code>): one weapon, one gender, one age category, under one event.</td><td>Database schema</td></tr>
+        <tr><td>source bracket</td><td>One weapon, one gender and one age band on the site of the organiser, with its own results page.</td><td>ADR-105 §1, ADR-113</td></tr>
+        <tr><td>N</td><td>The number of placed fencers of a source bracket. A fencer with no place is not in N.</td><td>ADR-105, the user</td></tr>
+        <tr><td>the route</td><td>The command <code>ingest &lt;code&gt;</code> writes CERT. Then the command <code>promote &lt;code&gt;</code> replays that run on PROD.</td><td>ADR-113, ADR-108</td></tr>
+        <tr><td>staging report</td><td>The report of a run (<code>StagingFormatter</code>). A manual CERT run sends it to Telegram, with its diff.</td><td>ADR-075</td></tr>
+        <tr><td>diff</td><td>The second file of the staging report. It compares the source rows, a reference copy of CERT and the rows of the run.</td><td>ADR-075, <code>three_way_diff.py</code></td></tr>
+        <tr><td>results engine</td><td>The software that publishes the results: FencingTimeLive, Engarde, 4fence, Ophardt, d’Artagnan, EVF results.</td><td>Handbook, Organizers and Results Engines</td></tr>
+        <tr><td>source disagreement</td><td>A fact of a source bracket that the reader records and the staging report lists. It stops nothing.</td><td>ADR-119, G42 A</td></tr>
+        <tr><td>gate</td><td>The check of a run before promote (<code>promotion/gate.py</code>).</td><td>ADR-108 §5</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section>
+    <p class="kicker">02 · Why</p>
+    <h2>The findings</h2>
+    <p>The numbers F1 to F9 are the numbers of the analysis page and of the trial report. F10 is new: I found it in the code for this plan.</p>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Finding</th><th>What is wrong</th><th>Evidence</th><th>In this plan</th></tr></thead>
+      <tbody>
+        <tr><td><b>F9 a</b></td><td>The staging report of an international event says <q>5 tournaments, 111 results</q>. LOCAL holds 11 results.</td><td>The LOCAL report of 5 Dec, 15:37 UTC</td><td><span class="chip fill">release 1</span></td></tr>
+        <tr><td><b>F9 b</b></td><td>The report names the 11 source brackets with no fencer of ours <q>pools-only round(s)</q> and <q>below the minimum participant count</q>.</td><td>The same report</td><td><span class="chip fill">release 1</span></td></tr>
+        <tr><td><b>F9 c</b></td><td>The report says <q>🚨 no birth year</q> for each stored fencer of an international event.</td><td>The same report</td><td><span class="chip fill">release 1</span></td></tr>
+        <tr><td><b>F9 d</b></td><td>Each link to a source has the label <q>FTL</q>, for each results engine.</td><td>The same report</td><td><span class="chip fill">release 1</span></td></tr>
+        <tr><td><b>F9 e</b></td><td>The diff joins the rows of all tournaments by place. It names each row a <q>three-way-disagreement</q>. This is true for each event with more than one tournament, of each organizer.</td><td>The LOCAL diff: 10 rows for 11 results</td><td><span class="chip fill">release 1</span></td></tr>
+        <tr><td><b>F10</b></td><td>The report of an Ophardt event warns that a button of Admin does not support Ophardt. The run filled 5 of 5 results URLs.</td><td>The same report</td><td><span class="chip fill">release 1</span></td></tr>
+        <tr><td><b>F2</b></td><td>The Ophardt reader drops a row with no athlete link and records nothing.</td><td>Code. Not triggered on 5 Dec: 274 rows, 274 kept.</td><td><span class="chip fill">release 1</span></td></tr>
+        <tr><td><b>F3</b></td><td>An Ophardt title with two age bands goes under the first band.</td><td>Code. Not triggered on 5 Dec.</td><td><span class="chip fill">release 1</span></td></tr>
+        <tr><td><b>F4</b></td><td>The error text for an absent weapon names a cause of FencingTimeLive for each results engine.</td><td>Code. Not triggered on 5 Dec.</td><td><span class="chip fill">release 1</span></td></tr>
+        <tr><td><b>F6</b></td><td><code>plan_check plan</code> takes no source bracket of an engine with no finished signal. The rehearsal of promote needs a CERT run.</td><td>Code, and the trial</td><td><span class="chip fill">release 1</span></td></tr>
+        <tr><td><b>F8</b></td><td><code>gate --no-record</code> has no effect with <code>--target local</code>.</td><td>The trial: the call wrote the run record</td><td><span class="chip fill">release 1</span></td></tr>
+        <tr><td><b>F7</b></td><td>A tournament of the route has no <code>enum_parser_kind</code> and no <code>txt_source_url_used</code>. ADR-055 says that each tournament has them.</td><td>LOCAL: 0 of 73 tournaments of five route events</td><td><span class="chip warn">release 2</span></td></tr>
+        <tr><td><b>F1</b></td><td>The 60-minute rule has no live proof.</td><td>CERT: 0 rows in <code>tbl_listing_sighting</code></td><td><span class="chip plain">Q2 A: no code</span></td></tr>
+        <tr><td><b>F5</b></td><td>An event ended with no results link, and no message said so.</td><td>This event</td><td><span class="chip plain">Q4 A: own plan</span></td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section>
+    <p class="kicker">03 · The code today and the fix</p>
+    <h2>Finding by finding</h2>
+
+    <h3>F9 a · The count of results</h3>
+    <p><b>Today.</b> <code>_render_committed</code> in <code>python/pipeline/plugins/staging_formatter.py</code> adds <code>int_participant_count</code> of each tournament (line 457) and names the sum <q>results</q>. The column <q>Results</q> shows the same field. For an SPWS event that number is the number of stored results. For an international event it is N of the source bracket (ADR-105).</p>
+    <p><b>Fix.</b> For an international event the head line gives the stored results and the fencers of the source: <q>5 tournaments, 11 results stored (111 fencers in the source brackets)</q>. The table gets two columns, <q>N (source)</q> and <q>Stored</q>. For an SPWS event and a PZSz event nothing changes.</p>
+
+    <h3>F9 b · The source brackets with no fencer of ours</h3>
+    <p><b>Today.</b> <code>_render_automation_gaps</code> counts each source decision with the status <code>dropped</code> as a pools-only round (line 157). ADR-113 gave that status a second use: a source bracket with no fencer of ours. The same function counts each bracket with <code>below_min</code> (line 211), and such a source bracket has 0 participants of ours.</p>
+    <p><b>Fix.</b> The two lines count only the decisions that are not <q>no fencer of ours</q>. Decision D1 says what the report shows for those source brackets.</p>
+
+    <h3>F9 c · The birth year in the split by category</h3>
+    <p><b>Today.</b> <code>_render_source_split</code> takes the category from <code>governed_birth_year</code> of each match (line 565). An international match has none: the category is the category of the source bracket. The section then shows <q>—</q> and <q>🚨 no birth year</q>.</p>
+    <p><b>Fix.</b> For an international source bracket the section shows the category of the source bracket. It shows the mark ✅ for a committed tournament. It shows the birth year of the fencer table.</p>
+
+    <h3>F9 d · The label of a source link</h3>
+    <p><b>Today.</b> Lines 544, 568 and 617 hold the text <q>↗ FTL</q>. Line 540 holds the column head <q>FTL source (click to validate)</q>.</p>
+    <p><b>Fix.</b> The label is the name of the results engine of the link, from <code>international_sources.engine_of</code> and <code>ENGINES</code>: <q>↗ Ophardt</q>, <q>↗ Engarde</q>, <q>↗ FencingTimeLive</q>. The column head is <q>Source (click to validate)</q>.</p>
+
+    <h3>F9 e · The diff</h3>
+    <p><b>Today.</b> <code>build_diff</code> in <code>python/pipeline/three_way_diff.py</code> (line 90) keeps one row for each place. The formatter gives it the rows of all tournaments of the event, so a second row with the same place replaces the first. <code>_row_key</code> (line 40) gives a source row a key by name and a stored row a key by fencer id. The two keys are never equal, so each row is a <q>three-way-disagreement</q>.</p>
+    <p><b>Fix.</b> The formatter gives each row its tournament (weapon, gender, category). <code>build_diff</code> joins by tournament and place. A source row and a stored row are equal when the stored row came from that source row. The four names of the buckets stay. The note of the file says <q>joined by tournament and place</q>.</p>
+
+    <h3>F10 · The notice about the Admin button</h3>
+    <p><b>Today.</b> <code>_render_automation_gaps</code> adds the line <q>⚠ Ophardt event — the populate from event URL (⬇) button does not support Ophardt yet</q> for each Ophardt event (line 226). The button fills the results URL of a tournament that has none. <code>python/tools/populate_tournament_urls.py</code> refuses an Ophardt link (line 298).</p>
+    <p><b>Fix.</b> Decision D3.</p>
+
+    <h3>F2 · A row that the Ophardt reader drops</h3>
+    <p><b>Today.</b> <code>parse_results</code> in <code>python/scrapers/ophardt.py</code> skips three types of table row and counts none of them:</p>
+    <ul>
+      <li>A row with less than three cells (line 84).</li>
+      <li>A row with a place text that is not a number (line 90).</li>
+      <li>A row with a place and no <code>/athlete/</code> link (line 110).</li>
+    </ul>
+    <p><b>Fix.</b> Decision D4.</p>
+
+    <h3>F3 · Two age bands in one title</h3>
+    <p><b>Today.</b> <code>parse_tournament_competitions</code> takes the first band of the title (<code>_BAND_RE.search</code>, line 200). A title such as <q>Sabre Women’s O60 O70</q> becomes a source bracket of V3, and the route stores its page as the result of V3.</p>
+    <p>The EVF circuit has no mixed bracket after the pools. So that result is wrong: the page is the joint pool round, or it is the direct elimination of V3 with one fencer of V4.</p>
+    <p>For FencingTimeLive the route has the correct rule since 28 Nov 2026 (<code>_classify_ftl</code> in <code>python/pipeline/international_sources.py</code>). The Ophardt reader does not have it.</p>
+    <p><b>Fix.</b> Decision D5.</p>
+
+    <h3>F4 · The error text for an absent weapon</h3>
+    <p><b>Today.</b> <code>lifecycle.ABSENT_ERROR</code> (<code>python/pipeline/promotion/lifecycle.py</code>, line 46) has two sentences. The second is <q>A person at the event possibly did not mark its tournaments finished.</q> Three callers send it: <code>cert_apply.py</code> line 145, <code>close.py</code> line 218 and <code>results_sync.py</code> line 478. The second sentence is true for FencingTimeLive only.</p>
+    <p><b>Fix.</b> Decision D6.</p>
+
+    <h3>F6 · The rehearsal tools</h3>
+    <p><b>Today.</b> <code>plan_check plan</code> calls <code>plan_event</code> with no <code>sources</code> and no <code>taken</code> (<code>python/pipeline/promotion/plan_check.py</code>, lines 221 and 238). <code>plan_event</code> then asks <code>TakenByRun</code> with an empty record, and each source bracket of an engine with no finished signal is <q>not final</q>. <code>replay</code> reads only a run with the environment <code>cert</code> (<code>replay.py</code>, line 638).</p>
+    <p><b>Fix.</b> Decision D7.</p>
+
+    <h3>F8 · The gate switch</h3>
+    <p><b>Today.</b> <code>gate.py</code> line 703 builds <code>LocalTransport()</code> with no read-only switch. The CERT transport in the next line gets <code>read_only=args.no_record</code>.</p>
+    <p><b>Fix.</b> The LOCAL transport gets the same switch. No decision is necessary.</p>
+
+    <h3>F7 · The record of the parser</h3>
+    <p><b>Today.</b> One place in the code writes <code>enum_parser_kind</code> and <code>txt_source_url_used</code>: the draft path of <code>python/pipeline/review_cli.py</code> (lines 1236 and 1237). The Phase 5 route used it. The route writes through the plan and <code>fn_promote_event_apply</code>, and neither carries the two fields.</p>
+    <p><b>Fix.</b> Decision D8.</p>
+  </section>
+
+  <section>
+    <p class="kicker">04 · Decide this first</p>
+    <h2>Nine decisions</h2>
+
+    <h3>D1 · F9 b: a source bracket with no fencer of ours</h3>
+    <ul>
+      <li><b>A (recommended).</b> No line in <q>Detected automation gaps</q>. The handbook says that such a source bracket needs nothing. It stays in the section <q>Rounds present but omitted from scoring</q> and in the international section.</li>
+      <li><b>B.</b> One information line: <q>11 source bracket(s) with no fencer of ours</q>.</li>
+    </ul>
+
+    <h3>D2 · F9 e: the diff</h3>
+    <ul>
+      <li><b>A (recommended).</b> The fix of section 03: the join by tournament and place, and equal keys.</li>
+      <li><b>B.</b> No change of the diff.</li>
+    </ul>
+
+    <h3>D3 · F10: the notice about the Admin button</h3>
+    <ul>
+      <li><b>A (recommended).</b> The notice shows only when a committed tournament of the run has no results URL. In that case the button matters. On 5 Dec the notice does not show: 5 of 5 URLs are there.</li>
+      <li><b>B.</b> I build the Ophardt part of the button with the parser of the tournament page, which exists since 2 Oct 2026. Then the notice goes. Today no Ophardt tournament on PROD has an empty results URL, so the button has no use now.</li>
+      <li><b>C.</b> No change.</li>
+    </ul>
+
+    <h3>D4 · F2: the rows that the reader drops</h3>
+    <p>Your rule of 29 Nov 2026 says: take all the data, and send a Telegram error for the admin.</p>
+    <ul>
+      <li><b>A (recommended).</b>
+        <ul>
+          <li>A row with a place and a name and no athlete link stays in the source bracket. It gets a made identifier, and N counts it.</li>
+          <li>A row with a place text that is not a number has no place. It stays out of N, by your rule for N.</li>
+          <li>The reader counts the two types and a row with less than three cells. Each count is a source disagreement of the source bracket.</li>
+          <li>The run sends one Telegram error that names each such source bracket and its counts. The error stops nothing.</li>
+        </ul>
+      </li>
+      <li><b>B.</b> The reader drops the rows as today, and counts and reports them as in A.</li>
+    </ul>
+
+    <h3>D5 · F3: a title with two age bands</h3>
+    <p>Your correction of 5 Dec 2026: in the EVF circuit there is no mixed bracket after the pools. The EVF Veterans Circuit Handbook v6.3 says:</p>
+    <ul>
+      <li>A category with fewer than 12 fencers can join the nearer younger category for the poule round.</li>
+      <li>After the poules, each fencer fences the direct elimination in the category of that fencer.</li>
+      <li>A category with fewer than 2 fencers joins the nearer younger category for the direct elimination.</li>
+    </ul>
+    <p>Thus a title with two age bands is never the result of two categories. It is the joint pool round, or it is the direct elimination of the younger category with one older fencer.</p>
+    <p>The pages of this event show the rule. Four source brackets have a direct elimination table and no pool round of their own. They are women’s foil O60 and O70, and women’s sabre O60 and O70. Each has its own final ranking. No title has two age bands.</p>
+    <p>The route has this rule for FencingTimeLive. A source bracket of two or more age categories is the joint pool round, and the route skips it. If its content has a direct elimination, the route refuses the event. That is the case of one older fencer, and decision C3 of <code>doc/plans/international-combined-brackets-2026-11-02.html</code> is open.</p>
+    <ul>
+      <li><b>A (recommended).</b> The Ophardt reader gets the rule of FencingTimeLive.
+        <ul>
+          <li>A title with two or more age bands whose page links no direct elimination table is the joint pool round. The reader skips it with the reason <q>pool round</q>.</li>
+          <li>A title with two or more age bands whose page links a direct elimination table has no single category. The route refuses the event with the reason <q>combined</q>, as for FencingTimeLive.</li>
+          <li>The reader never files such a title under one category.</li>
+        </ul>
+      </li>
+      <li><b>B.</b> No change of the reader now. Our data has no Ophardt page with such a title. F3 goes to the open plan of decision C3.</li>
+    </ul>
+
+    <h3>D6 · F4: the error text</h3>
+    <ul>
+      <li><b>A (recommended).</b> An event with a FencingTimeLive link keeps the text of today. A different event gets one sentence: <q>PEW4fs-2026-2027: the source gives no source bracket of SABRE, a weapon of the event.</q> The last line with the date stays.</li>
+      <li><b>B.</b> No change.</li>
+    </ul>
+
+    <h3>D7 · F6: the rehearsal tools</h3>
+    <ul>
+      <li><b>A (recommended).</b> <code>plan_check live</code> saves the sources and the content of its run, and <code>plan_check plan</code> gives them to <code>plan_event</code>. The handbook says that the rehearsal of promote comes after the CERT run. No new tool.</li>
+      <li><b>B.</b> A and a new command that does the LOCAL rehearsal of this trial: save, mirror, replay.</li>
+    </ul>
+
+    <h3>D8 · F7: the record of the parser</h3>
+    <ul>
+      <li><b>A (recommended).</b> The route writes the two fields on each tournament, as ADR-055 says. The plan carries them, and <code>fn_promote_event_apply</code> writes them. A second migration fills the tournaments of the earlier route events from their run records. This is release 2, with its own tests and its own push.</li>
+      <li><b>B.</b> The two fields stay empty for a tournament of the route. An amendment of ADR-055 says so and names the run record as the record of the parser.</li>
+    </ul>
+    <p>In the trial report I wrote a third option: retire the two fields. I take that back. You did not name a removal.</p>
+
+    <h3>D9 · The releases</h3>
+    <ul>
+      <li><b>A (recommended).</b> Release 1 holds F2, F3, F4, F6, F8, F9 and F10: Python and documents, no migration. Release 2 holds F7. Each release waits for your word before the push.</li>
+      <li><b>B.</b> One release with all of it.</li>
+    </ul>
+  </section>
+
+  <section>
+    <p class="kicker">05 · Scenarios</p>
+    <h2>Six cases, step by step</h2>
+
+    <h3>S1 · You send <code>ingest PEW4fs-2026-2027</code> after release 1</h3>
+    <ol>
+      <li>The run reads 16 source brackets and writes 5 tournaments with 11 results, as today.</li>
+      <li>The report says <q>5 tournaments, 11 results stored (111 fencers in the source brackets)</q>.</li>
+      <li><q>Detected automation gaps</q> has no line about pool rounds, about the minimum count or about the Admin button (D3 B).</li>
+      <li>The split by category shows V1 to V4 with ✅ and the 11 birth years.</li>
+      <li>Each link has the label <q>↗ Ophardt</q>.</li>
+      <li>The diff has 11 rows in 5 tournaments.</li>
+      <li>The result fingerprint is the fingerprint of the first run. Promote has nothing to write.</li>
+    </ol>
+
+    <h3>S2 · An SPWS event (PPW) after release 1</h3>
+    <ol>
+      <li>The head line and the column <q>Results</q> stay as they are.</li>
+      <li>A pools-only round still gives its line in <q>Detected automation gaps</q>.</li>
+      <li>The split by category still comes from the birth years.</li>
+      <li>Each link has the label <q>↗ FencingTimeLive</q>.</li>
+      <li>The diff has one row for each result, in its tournament.</li>
+    </ol>
+
+    <h3>S3 · An Ophardt results page has a row with no athlete link (D4 B)</h3>
+    <ol>
+      <li>The reader drops the row, as today.</li>
+      <li>N of the source bracket does not count the row.</li>
+      <li>The reader counts the row as a row with no athlete link.</li>
+      <li>The report lists <q>1 row with no athlete link</q> for that source bracket.</li>
+      <li>Telegram gets one error for the event. The run commits each source bracket.</li>
+    </ol>
+
+    <h3>S4 · An Ophardt tournament page has a title with two age bands (D5 A)</h3>
+    <ol>
+      <li>The reader reads the page of that title.</li>
+      <li>If the page links no direct elimination table, the reader skips the title as a pool round.</li>
+      <li>The run then takes each other source bracket, and the report lists the skip.</li>
+      <li>If the page links a direct elimination table, the route refuses the event with the reason <q>combined</q>.</li>
+      <li>The run then writes nothing, and Telegram gets the refusal with the title.</li>
+    </ol>
+
+    <h3>S5 · A weapon of the event is absent from the source (D6 A)</h3>
+    <ol>
+      <li>For an event with a FencingTimeLive link, Telegram gets the two sentences of today.</li>
+      <li>For an event with an Ophardt link, Telegram gets the sentence of D6 A and the line with the date.</li>
+      <li>In each case the run takes each source bracket that the source gives.</li>
+    </ol>
+
+    <h3>S6 · <code>gate --event X --target local --no-record</code></h3>
+    <ol>
+      <li>The gate reads LOCAL and PROD.</li>
+      <li>It prints its verdict.</li>
+      <li>The gate record of the run on LOCAL stays as it was.</li>
+    </ol>
+  </section>
+
+  <section>
+    <p class="kicker">06 · Tests first</p>
+    <h2>The tests, written before the code</h2>
+    <p>I write each test, run it, and see it fail. Then I write the code. A test that passes before the code is a guard, and the list says so.</p>
+    <div class="tablewrap"><table>
+      <thead><tr><th>ID</th><th>What the test proves</th><th>File</th><th>Before the code</th></tr></thead>
+      <tbody>
+        <tr><td><code>STG.INTL.01</code></td><td>The head line of an international event counts the stored results and names the fencers of the source. The table has <q>N (source)</q> and <q>Stored</q>.</td><td><code>python/tests/test_staging_report.py</code></td><td>fails</td></tr>
+        <tr><td><code>STG.INTL.02</code></td><td>An SPWS event keeps its head line and the column <q>Results</q>.</td><td>the same</td><td>guard</td></tr>
+        <tr><td><code>STG.INTL.03</code></td><td>A source bracket with no fencer of ours gives no line about pool rounds and no line about the minimum count. A real pools-only round gives its line.</td><td>the same</td><td>fails</td></tr>
+        <tr><td><code>STG.INTL.04</code></td><td>The split by category of an international source bracket shows its category, ✅ and the birth year of the fencer table.</td><td>the same</td><td>fails</td></tr>
+        <tr><td><code>STG.INTL.05</code></td><td>Each source link has the name of its results engine. The column head says <q>Source</q>.</td><td>the same</td><td>fails</td></tr>
+        <tr><td><code>STG.INTL.06</code></td><td>The report of an Ophardt event has no notice about the Admin button (D3 B).</td><td>the same</td><td>fails</td></tr>
+        <tr><td><code>POPURL.OPH.01</code></td><td>The tool of the Admin button reads an Ophardt tournament page. It gives the results URL of each source bracket, with its weapon, gender and category.</td><td><code>python/tests/test_url_discovery.py</code></td><td>fails</td></tr>
+        <tr><td><code>POPURL.OPH.02</code></td><td>The tool gives no URL for a team title, for an age band outside EVF and for a title with two age bands.</td><td>the same</td><td>fails</td></tr>
+        <tr><td><code>POPURL.OPH.03</code></td><td><code>discover_tournament_urls</code> sends an Ophardt tournament link to that part. It refuses the link no more.</td><td>the same</td><td>fails</td></tr>
+        <tr><td><code>STG.DIFF.01</code></td><td>Two tournaments with a row of the same place give two rows in the diff.</td><td><code>python/tests/test_three_way_diff.py</code></td><td>fails</td></tr>
+        <tr><td><code>STG.DIFF.02</code></td><td>A source row and the stored row that came from it are equal. The row is not a <q>three-way-disagreement</q>.</td><td>the same</td><td>fails</td></tr>
+        <tr><td><code>STG.DIFF.03</code></td><td>The formatter gives each row its tournament, and the note says <q>joined by tournament and place</q>.</td><td><code>python/tests/test_staging_report.py</code></td><td>fails</td></tr>
+        <tr><td><code>OPH.ROW.01</code></td><td>The reader drops a row with a place and no athlete link, as today, and counts it (D4 B).</td><td><code>python/tests/test_ophardt_dartagnan_event_readers.py</code></td><td>fails</td></tr>
+        <tr><td><code>OPH.ROW.02</code></td><td>A row with a place text that is not a number is not in N, and the reader counts it. It counts a row with less than three cells too.</td><td>the same</td><td>fails</td></tr>
+        <tr><td><code>OPH.ROW.03</code></td><td>The source bracket records the count of each type of row as a source disagreement.</td><td><code>python/tests/test_source_consistency.py</code></td><td>fails</td></tr>
+        <tr><td><code>OPH.ROW.04</code></td><td>The run sends one Telegram error with the source brackets and the counts, and it commits each source bracket.</td><td><code>python/tests/test_route_international.py</code></td><td>fails</td></tr>
+        <tr><td><code>OPH.EVT.05</code></td><td>The reader skips a title with two age bands whose page links no direct elimination table, with the reason <q>pool round</q>. Such a title is never a source bracket of one category (D5 A).</td><td><code>python/tests/test_ophardt_dartagnan_event_readers.py</code></td><td>fails</td></tr>
+        <tr><td><code>OPH.EVT.06</code></td><td>A title with two age bands whose page links a direct elimination table has no category. The route refuses the event with the reason <q>combined</q> (D5 A).</td><td><code>python/tests/test_ophardt_dartagnan_event_readers.py</code>, <code>python/tests/test_route_international.py</code></td><td>fails</td></tr>
+        <tr><td><code>OPH.EVT.07</code></td><td>A title with one age band stays a source bracket of its category when its page has a direct elimination table and no pool round. The four pages of this event are the pattern.</td><td><code>python/tests/test_ophardt_dartagnan_event_readers.py</code></td><td>guard</td></tr>
+        <tr><td><code>FINAL.WPN.13</code></td><td>The error for an event with no FencingTimeLive link has the one sentence of D6 A.</td><td><code>python/tests/test_results_finality.py</code></td><td>fails</td></tr>
+        <tr><td><code>FINAL.WPN.14</code></td><td>The error for an event with a FencingTimeLive link is the text of today, from the three callers.</td><td>the same</td><td>guard</td></tr>
+        <tr><td><code>GATE.LOCAL.01</code></td><td><code>gate --target local --no-record</code> builds a read-only LOCAL transport and writes no gate record.</td><td><code>python/tests/test_promotion_gate.py</code></td><td>fails</td></tr>
+        <tr><td><code>PLANCHK.01</code></td><td><code>plan_check live</code> saves the sources and the content of its run.</td><td><code>python/tests/test_promotion_plan.py</code></td><td>fails</td></tr>
+        <tr><td><code>PLANCHK.02</code></td><td><code>plan_check plan</code> gives them to <code>plan_event</code>. With an engine with no finished signal the plan takes each source bracket.</td><td>the same</td><td>fails</td></tr>
+        <tr><td><code>TRACE.ROUTE.01</code></td><td>Release 2: the plan carries the parser and the URL of each tournament, and the apply writes them.</td><td>pytest and a new pgTAP file</td><td>fails</td></tr>
+        <tr><td><code>TRACE.ROUTE.02</code></td><td>Release 2: the result fingerprint of an event does not change.</td><td>pgTAP</td><td>guard</td></tr>
+        <tr><td><code>TRACE.ROUTE.03</code></td><td>Release 2: the second migration fills the tournaments of the earlier route events, and it skips on an empty database.</td><td>pgTAP</td><td>fails</td></tr>
+      </tbody>
+    </table></div>
+    <p>The test IDs are free: no test and no row of the RTM has them today. The last number of <code>FINAL.WPN</code> is 12.</p>
+  </section>
+
+  <section>
+    <p class="kicker">07 · Environments</p>
+    <h2>LOCAL, CERT and PROD</h2>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Part</th><th>LOCAL</th><th>CERT</th><th>PROD</th></tr></thead>
+      <tbody>
+        <tr><td>Staging report and diff</td><td>The same text, in a file of <code>doc/staging/</code></td><td>The same text, in Storage and on Telegram</td><td>The same text after promote</td></tr>
+        <tr><td>Ophardt reader</td><td colspan="3">The same code in each environment</td></tr>
+        <tr><td>Error text</td><td>Printed</td><td>Printed and sent to Telegram</td><td>The daily close sends it</td></tr>
+        <tr><td>Gate switch</td><td>The fix</td><td>No change</td><td>No use</td></tr>
+        <tr><td><code>plan_check</code></td><td>The fix. The tool refuses each database that is not LOCAL.</td><td>No use</td><td>No use</td></tr>
+        <tr><td>Release 2 (F7)</td><td>The migration and the fill</td><td>The same, by the Release</td><td>The same, after your approval</td></tr>
+      </tbody>
+    </table></div>
+    <p>Release 1 has no migration, no new workflow, no new secret and no new Telegram command. The bot file does not change.</p>
+  </section>
+
+  <section>
+    <p class="kicker">08 · Documents</p>
+    <h2>What I change in the documents</h2>
+    <p>Each amendment is a draft in this plan. I write it into its file after your signature.</p>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Document</th><th>Change</th></tr></thead>
+      <tbody>
+        <tr><td>ADR-075 (staging report)</td><td>Amendment: the count of an international event, the name of the results engine on each link, the diff joined by tournament and place.</td></tr>
+        <tr><td>ADR-113 §5</td><td>Amendment: a source bracket with no fencer of ours is no automation gap (D1).</td></tr>
+        <tr><td>ADR-073, amendment N14</td><td>Amendment: the tool of the Admin button reads an Ophardt tournament page. The notice of the report goes (D3 B).</td></tr>
+        <tr><td>ADR-119, G42 A</td><td>Amendment: the Ophardt reader counts the rows that it drops: no athlete link, no place, less than three cells (D4 B).</td></tr>
+        <tr><td>ADR-105, amendment of 4 Nov 2026</td><td>Amendment: the rule for a source bracket of two or more age categories holds for an Ophardt page too. The page says which case it is (D5).</td></tr>
+        <tr><td>ADR-121 §5</td><td>Amendment: the second sentence of the error is for FencingTimeLive only (D6).</td></tr>
+        <tr><td>ADR-108</td><td>Amendment: <code>plan_check</code> gives the plan the sources and the content of the run. <code>gate --no-record</code> writes nothing on LOCAL too.</td></tr>
+        <tr><td>ADR-055</td><td>Release 2: the route writes the two fields (D8 A).</td></tr>
+        <tr><td>Handbook: Ingestion Subsystem</td><td>The Ophardt rows and the title with two age bands.</td></tr>
+        <tr><td>Handbook: Operator Runbooks</td><td>What the staging report of an international event shows. The rehearsal of promote comes after the CERT run.</td></tr>
+        <tr><td>Handbook: Event status lifecycle, Codebase Map</td><td>The error text. <code>plan_check</code>.</td></tr>
+        <tr><td>RTM</td><td>One section with the acceptance IDs of this plan. No new FR number: each fix belongs to a requirement that exists.</td></tr>
+        <tr><td>Specification, Appendix C and D</td><td>The amended ADRs and the new test counts.</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section>
+    <p class="kicker">09 · Steps</p>
+    <h2>The build, after your signature</h2>
+    <ol class="steps">
+      <li>Add the test IDs to the RTM.</li>
+      <li>Write the tests of release 1.</li>
+      <li>Run the tests and record each failure.</li>
+      <li>Write the code of release 1, one finding after the other.</li>
+      <li>Run the tests again until each one passes.</li>
+      <li>Run the recorded ingest of this event on LOCAL and read the new report.</li>
+      <li>Write the documents and the amendments.</li>
+      <li>Run <code>scripts/preflight.sh</code> until it ends with exit code 0.</li>
+      <li>Show you the report of LOCAL, before and after.</li>
+      <li>Push on your word, and watch CI and the Release in the foreground.</li>
+      <li>You send <code>ingest PEW4fs-2026-2027</code> again. The new report on Telegram is the live proof.</li>
+      <li>Release 2 (F7) follows with the same steps and its migration.</li>
+    </ol>
+    <div class="note good">
+      <p class="lede"><span class="tick">✓</span> Release 1 is complete when</p>
+      <ul>
+        <li>Each test of section 06 failed first and passes now, and each guard passes.</li>
+        <li><code>scripts/preflight.sh</code> ends with exit code 0.</li>
+        <li>CI and the Release are green.</li>
+        <li>The report of this event on CERT says what case S1 says, with the same result fingerprint.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section>
+    <p class="kicker">10 · Limits</p>
+    <h2>What this plan does not do</h2>
+    <ul>
+      <li>It changes no stored result, no score and no rule of admission.</li>
+      <li>It removes nothing: no report, no field, no tool, no button.</li>
+      <li>It does not build the Telegram line for an ended event with no results link (F5). That is its own plan, after the event is on PROD (Q4 A).</li>
+      <li>It does not change the 60-minute rule (F1).</li>
+      <li>It does not read a closed event again.</li>
+    </ul>
+  </section>
+
+  <p class="foot">plan · fixes after the Munich trial · rev 3 · signed 5 Dec 2026 (D3 B, D4 B, the rest A) · main e10e540a</p>
+</div>

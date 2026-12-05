@@ -50,7 +50,6 @@ class Section:
 
 
 ADMIN_URL = "http://localhost:5173/?admin=1"
-_FTL_RESULTS = "https://www.fencingtimelive.com/events/results/"  # for schedule-skip URL fallback
 
 
 def _utc_stamp() -> str:
@@ -60,6 +59,68 @@ def _utc_stamp() -> str:
 
 def _norm(s) -> str:
     return (s or "").strip().casefold()
+
+
+def _is_stored(mm) -> bool:
+    """A match that the run stores: it names a fencer, and it is not EXCLUDED
+    or PENDING (the rule of the international section, ADR-106 §1)."""
+    from python.pipeline.international_report import NOT_STORED
+
+    return mm.get("id_fencer") is not None and mm.get("method") not in NOT_STORED
+
+
+def _no_fencer_of_ours(m, b) -> bool:
+    """A source bracket of an international event of which the run stores no
+    row (ADR-113). It needs nothing from a person, so the gaps do not count it
+    (STG.INTL.03, D1 A)."""
+    return bool(m["international"]) and not any(_is_stored(mm) for mm in b["matches"])
+
+
+def _skipped_with_no_fencer(m, b) -> bool:
+    """A source bracket of an international event whose commit was skipped with
+    the count 0: no row resolved to one of our fencers. It is the rule of the
+    route (`ingest_cli._no_fencer_of_ours`). A PENDING row counts as a
+    participant, so its source bracket is not one of these (STG.INTL.07, D13 A)."""
+    committed = b.get("committed") or {}
+    return (
+        bool(m["international"])
+        and bool(committed.get("skipped"))
+        and any(str(x).startswith("0<") for x in committed.get("dropped") or [])
+    )
+
+
+def _is_pool_round(reason) -> bool:
+    """The reason of a pool round. The keep rule, the name of a schedule entry
+    and the international reader each name the pool in the reason. A team
+    event, a weapon of a second event and each other reason do not
+    (STG.GAP.01-02, D12 A)."""
+    return "pool" in (reason or "").casefold()
+
+
+# D11 A: the CERT reference with no row of the event. The column CERT of the
+# diff reads the schema `cert_ref` (STG.DIFF.04).
+NO_CERT_REFERENCE = (
+    "The CERT reference (`cert_ref`) holds no row of this event. Thus the column CERT "
+    "is empty, and each row of the run is in the bucket `new-corrects-cert`. "
+    "That bucket names no correction of CERT here."
+)
+
+
+def _source_link(url) -> str:
+    """The link to a source, with the name of its results engine (STG.INTL.05)."""
+    from python.pipeline.international_sources import engine_label
+
+    return f"[↗ {engine_label(url)}]({url})"
+
+
+def _tournament_label(b, mm) -> str:
+    """The tournament of one row of the diff (STG.DIFF.03): the weapon, the
+    gender and the category of its source listing. A joint listing has no
+    category of its own; its row has the category of the fencer."""
+    category = b["category"]
+    if category == "COMB":
+        category = _vcat_of(mm.get("governed_birth_year"), b.get("season_end")) or "?"
+    return f"{b['weapon']} {b['gender']} {category}"
 
 
 # ---------------------------------------------------------------------------
@@ -154,7 +215,15 @@ def _render_automation_gaps(m) -> str:
             f"already covers their categories; review + toggle in the accordion: "
             f"{', '.join(d.get('name', '?') for d in set_aside)}"
         )
-    dropped = [d for d in m["source_decisions"] if d.get("status") == "dropped"]
+    # The status dropped has more than one reason: a pool round, a source
+    # bracket with no fencer of ours (ADR-113), a team event, a weapon of a
+    # second event. The line counts a pool round only (STG.INTL.03, D1 A;
+    # STG.GAP.01-02, D12 A).
+    dropped = [
+        d
+        for d in m["source_decisions"]
+        if d.get("status") == "dropped" and _is_pool_round(d.get("reason"))
+    ]
     if dropped:
         gaps.append(
             f"- **{len(dropped)} pools-only round(s) dropped** (no DE — qualification phase)."
@@ -208,24 +277,17 @@ def _render_automation_gaps(m) -> str:
             f"- **{len(bad_aliases)} suspected wrong alias link(s)** "
             f"(different person? — see *Fencer matching → alias verdicts*)."
         )
-    below = [b for b in m["brackets"] if (b.get("count") or {}).get("below_min")]
+    below = [
+        b
+        for b in m["brackets"]
+        if (b.get("count") or {}).get("below_min") and not _no_fencer_of_ours(m, b)
+    ]
     if below:
         gaps.append(f"- **{len(below)} bracket(s) below the minimum participant count** (dropped).")
     mism = [b for b in m["brackets"] if (b.get("count") or {}).get("count_mismatch")]
     if mism:
         gaps.append(
             f"- **{len(mism)} bracket(s) with a URL↔data count mismatch** (accepted, flag)."
-        )
-    # N14 (ADR-073): the standalone "populate from event URL" (⬇) button does NOT yet
-    # support Ophardt (fencingworldwide.com event-index discovery is unimplemented).
-    # During ingestion url_results IS populated for OPHARDT_HTML rounds; this warns the
-    # operator the button is not a fallback for Ophardt events.
-    urls = [u for (_slot, u) in ((m["event_meta"] or {}).get("urls") or []) if u]
-    if any(("fencingworldwide.com" in u or "ophardt" in u.lower()) for u in urls):
-        gaps.append(
-            "- **⚠ Ophardt event** — the *populate from event URL* (⬇) button does **not** "
-            "support Ophardt yet (NOT DONE; fencingworldwide.com index discovery unimplemented). "
-            "`url_results` is populated during full ingestion only; the button is not a fallback here."
         )
     to_check = _pzsz_rows_to_check(m["brackets"])
     if to_check:
@@ -455,6 +517,14 @@ def _render_committed(m) -> str:
             src_url[(d.get("weapon"), d.get("gender"), cat)] = d["url"]
 
     total_results = sum(r.get("int_participant_count") or 0 for r in rows)
+    # STG.INTL.01: int_participant_count of an international tournament is N of
+    # its source bracket (ADR-105), not the stored results. The stored results
+    # are the stored matches of the source bracket of that tournament.
+    stored: dict = {}
+    if m["international"]:
+        for b in m["brackets"]:
+            key = (b["weapon"], b["gender"], b["category"])
+            stored[key] = stored.get(key, 0) + sum(1 for mm in b["matches"] if _is_stored(mm))
     # N14 (ADR-073): the link column is the value persisted to tbl_tournament.url_results.
     # A URL from this run's keep-rule (src_url) was (re)written; a URL only on the live
     # row (admin/XML/EVF) was preserved, not written. Count populated rows for a summary.
@@ -471,19 +541,33 @@ def _render_committed(m) -> str:
             link = f"[↗ results]({url})" + ("" if written else " _(preserved)_")
         else:
             link = ""
+        kept = stored.get((r.get("enum_weapon"), r.get("enum_gender"), r.get("enum_age_category")))
+        counts = f"| {r.get('int_participant_count', '?')} "
+        if m["international"]:
+            counts += f"| {'—' if kept is None else kept} "
         body.append(
             f"| `{r.get('txt_code', '?')}` | {r.get('enum_age_category', '?')} "
             f"| {r.get('enum_weapon', '?')} | {r.get('enum_gender', '?')} "
             f"| {r.get('dt_tournament', '?')} | {joint} "
-            f"| {r.get('int_participant_count', '?')} | {link} |"
+            f"{counts}| {link} |"
         )
-    lines = [
-        f"**{len(rows)} tournaments, {total_results} results.** "
-        f"Tournament URLs populated: {populated}/{len(rows)} (web sources).",
-        "",
-        "| Code | V-cat | Wpn | Gen | Date | Joint | Results | Results URL (url_results) |",
-        "|---|---|---|---|---|---|---:|---|",
-    ]
+    urls = f"Tournament URLs populated: {populated}/{len(rows)} (web sources)."
+    if m["international"]:
+        lines = [
+            f"**{len(rows)} tournaments, {sum(stored.values())} results stored "
+            f"({total_results} fencers in the source brackets).** {urls}",
+            "",
+            "| Code | V-cat | Wpn | Gen | Date | Joint | N (source) | Stored "
+            "| Results URL (url_results) |",
+            "|---|---|---|---|---|---|---:|---:|---|",
+        ]
+    else:
+        lines = [
+            f"**{len(rows)} tournaments, {total_results} results.** {urls}",
+            "",
+            "| Code | V-cat | Wpn | Gen | Date | Joint | Results | Results URL (url_results) |",
+            "|---|---|---|---|---|---|---:|---|",
+        ]
     lines.extend(body)
     return "\n".join(lines)
 
@@ -491,6 +575,8 @@ def _render_committed(m) -> str:
 def _render_omitted(m) -> str:
     """G3 / N13 — sources present on the event page but NOT scored: pools-only rounds
     (dropped), duplicate sources (set aside by the keep-rule), and schedule skips."""
+    from python.pipeline.international_sources import skip_url
+
     rows = []
     seen = set()
     # N13 keep-rule decisions: dropped (pools-only) + skipped (duplicate) sources.
@@ -529,7 +615,7 @@ def _render_omitted(m) -> str:
     for s in m["schedule_skips"]:
         if s.get("name") in seen:
             continue
-        url = s.get("url") or (f"{_FTL_RESULTS}{s['uuid']}" if s.get("uuid") else "")
+        url = skip_url(s) or ""
         rows.append((s.get("weapon", "?"), s.get("name", "?"), s.get("reason", "skip"), "", url))
         seen.add(s.get("name"))
     if not rows:
@@ -537,11 +623,11 @@ def _render_omitted(m) -> str:
     lines = [
         "These rounds were **present but omitted from scoring**:",
         "",
-        "| Weapon | Round | Reason | Stats | FTL source (click to validate) |",
+        "| Weapon | Round | Reason | Stats | Source (click to validate) |",
         "|---|---|---|---|---|",
     ]
     for w, name, reason, stats, url in rows:
-        link = f"[↗ FTL]({url})" if url else ""
+        link = _source_link(url) if url else ""
         lines.append(f"| {w} | {name} | {reason} | {stats} | {link} |")
     for warn in _check_pool_round_count(m["pool_rounds"]):
         lines += ["", f"> {warn}"]
@@ -561,11 +647,27 @@ def _render_source_split(m) -> str:
             out += _render_pzsz_field(b)
             continue
         by_vcat: dict = defaultdict(list)
+        # STG.INTL.04: an international source bracket has one category, its
+        # own (ADR-105), and its match has no governed birth year. The birth
+        # year shown is the year of the fencer table.
+        international = bool(m["international"])
         for mm in b["matches"]:
-            by_vcat[_vcat_of(mm.get("governed_birth_year"), b.get("season_end"))].append(mm)
+            vcat = (
+                b["category"]
+                if international
+                else _vcat_of(mm.get("governed_birth_year"), b.get("season_end"))
+            )
+            by_vcat[vcat].append(mm)
         committed_vcats = {t.get("vcat") for t in (b.get("committed") or {}).get("tournaments", [])}
         name = b.get("source_name") or b["label"]
-        link = f" — [↗ FTL]({b['source_url']})" if b.get("source_url") else ""
+        link = f" — {_source_link(b['source_url'])}" if b.get("source_url") else ""
+
+        def birth_year(mm, international=international):
+            if international:
+                fencer = m["fencer_by_id"].get(mm.get("id_fencer")) or {}
+                return fencer.get("int_birth_year") or mm.get("governed_birth_year") or "—"
+            return mm.get("governed_birth_year") or "—"
+
         out += [
             f"### {name} — {b['weapon']}·{b['gender']}{link}",
             "",
@@ -581,8 +683,7 @@ def _render_source_split(m) -> str:
                 mark = "⚠ set-aside"
             # One fencer per line (<br> inside the cell) — comma-runs are unreadable.
             fencers = "<br>".join(
-                f"{mm.get('scraped_name')} ({mm.get('governed_birth_year') or '—'})"
-                for mm in by_vcat[v]
+                f"{mm.get('scraped_name')} ({birth_year(mm)})" for mm in by_vcat[v]
             )
             out.append(f"| {v or '—'} | {mark} | {fencers} |")
         out.append("")
@@ -614,7 +715,7 @@ def _render_pzsz_field(b) -> list[str]:
     with the start list's birth year and the reason — namesakes first, as the
     admission ordered them."""
     name = b.get("source_name") or b["label"]
-    link = f" — [↗ FTL]({b['source_url']})" if b.get("source_url") else ""
+    link = f" — {_source_link(b['source_url'])}" if b.get("source_url") else ""
     stored = [mm for mm in b["matches"] if mm.get("id_fencer") is not None]
     skipped = b["pzsz_skipped"]
     out = [
@@ -654,7 +755,9 @@ def _vcat_of(birth_year, season_end):
 
 def _render_parse_status(m) -> str:
     """G7 — tally over the brackets + per-affected skip/exception reasons."""
-    clean = skipped = empty = exception = 0
+    from python.pipeline.international_report import NO_FENCER_OF_OURS
+
+    clean = skipped = empty = exception = none_of_ours = 0
     reasons: list[str] = []
     for b in m["brackets"]:
         committed = b.get("committed")
@@ -664,6 +767,9 @@ def _render_parse_status(m) -> str:
         if pr:
             skipped += 1
             reasons.append(f"- ⊘ {label}: pool round — {pr.get('reason')}")
+        elif _skipped_with_no_fencer(m, b):
+            # It needs nothing from a person: its own count, no reason line.
+            none_of_ours += 1
         elif committed and committed.get("skipped"):
             skipped += 1
             reasons.append(f"- ⊘ {label}: dropped {committed.get('dropped')}")
@@ -683,6 +789,8 @@ def _render_parse_status(m) -> str:
         f"- ⊝ empty (no fencers): **{empty}**",
         f"- 🔥 exception (no commit): **{exception}**",
     ]
+    if none_of_ours:
+        lines.append(f"- ➖ {NO_FENCER_OF_OURS}: **{none_of_ours}**")
     if reasons:
         lines += ["", "**Reasons:**", *reasons]
     return "\n".join(lines)
@@ -792,7 +900,13 @@ def _assemble(
     except Exception:
         live_rows = []
 
+    from python.pipeline.stages import _is_international_intake
+
     return {
+        "event_code": event_code,
+        # ADR-113: an event of EVF or the FIE. Its tournament holds N of the
+        # source bracket, and its category is the category of that bracket.
+        "international": _is_international_intake({"txt_code": event_code}),
         "brackets": brackets,
         "matches_flat": matches_flat,
         "created": created,
@@ -909,17 +1023,21 @@ class StagingFormatter(BasePlugin):
             write_diff,
         )
 
-        matches = [
-            mm
-            for report in reports
-            for f in report
-            if f.section == Section.IDENTITY
-            for mm in f.payload.get("matches", [])
+        # STG.DIFF.03: each row names its tournament. The tournaments of an
+        # event have the same places, so the join is by tournament and place.
+        placed = [(b, mm) for b in map(_bracket_model, reports) for mm in b["matches"]]
+        matches = [mm for _, mm in placed]
+        source_rows = [
+            {
+                "fencer_name": mm["scraped_name"],
+                "place": mm["place"],
+                "tournament": _tournament_label(b, mm),
+            }
+            for b, mm in placed
         ]
-        source_rows = [{"fencer_name": mm["scraped_name"], "place": mm["place"]} for mm in matches]
         new_rows = [
-            {"fencer_name": mm["scraped_name"], "place": mm["place"], "id_fencer": mm["id_fencer"]}
-            for mm in matches
+            {**row, "id_fencer": mm["id_fencer"]}
+            for row, mm in zip(source_rows, matches, strict=True)
         ]
         cert_rows = (
             db.fetch_cert_rows_for_event(event_code)
@@ -935,7 +1053,9 @@ class StagingFormatter(BasePlugin):
             diff_rows,
             hist,
             notes=[
-                "Aggregated across all brackets; rows joined by place (ADR-075 informational diff)."
+                "Aggregated across all brackets; rows joined by tournament and place "
+                "(ADR-075 informational diff).",
+                *([] if cert_rows else [NO_CERT_REFERENCE]),
             ],
         )
         from pathlib import Path

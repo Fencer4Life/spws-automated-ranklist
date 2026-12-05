@@ -153,3 +153,14 @@ This record did not carry that rule, and the code did not have it: the select ke
 - **Replaced.** Q3 A of the plan: the evening read at 20:13 UTC and the morning read on the day after the end date.
 - **Unchanged.** §1 and its cap of 1200 requests a day stay (Q7 A). The Tournament Events List stays on CERT for 15 minutes. Every other part of this record stays.
 - **Release.** Built test-first and released to CERT and PROD on 2026-12-04 (main `20bc90f2`, CI run 47290142620, Release run 47290495885).
+
+## Amendment (2026-12-05, plan fixes-after-munich-trial, D6 A) — the sentence about a person at the event is for FencingTimeLive only
+
+**Source:** `doc/plans/fixes-after-munich-trial-staging-report-ophardt-reader-tools-2026-12-05.html` rev 3, signed by the user in chat on 5 December 2026 ("D3 B D4 B rest as recommeded go") (finding F4, decision D6 A).
+
+The error of §5 has two sentences. The second is "A person at the event possibly did not mark its tournaments finished." That cause is true for FencingTimeLive only: its Final Results API gives a result only with the status Finished (§2). The three callers sent the two sentences for each results engine.
+
+- **The rule now.** A run that read a FencingTimeLive link sends the two sentences, as before. A run that read no FencingTimeLive link sends one sentence: "{code}: the source gives no source bracket of {weapon}, a weapon of the event." The line with the date follows in each case. `lifecycle.reads_ftl` reads the sources of the run record. A run record with no sources is a run of the domestic route, which reads FencingTimeLive.
+- **The three callers.** The CERT ingest (`cert_apply.absent_error`), the daily close (`close.Absent`) and the cycle line of the results sync.
+- **Unchanged.** The time of the error, the status rule, and the rule that the error stops nothing.
+- Tests: FINAL.WPN.13–14 (`python/tests/test_results_finality.py`, `python/tests/test_results_sync.py`).

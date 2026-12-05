@@ -898,3 +898,87 @@ def test_FINAL_WPN_11_no_error_when_each_weapon_was_read_and_none_on_a_dry_run()
     _, quiet = _weapon_close(END + dt.timedelta(days=1), write=False)
     quiet.error.assert_not_called()
     quiet.warning.assert_not_called()
+
+
+# --------------------------------------------------------------------------
+# Plan fixes-after-munich-trial-staging-report-ophardt-reader-tools-2026-12-05
+# (D6 A, F4): the sentence about a person at the event is true for
+# FencingTimeLive only. An event read from a different results engine gets one
+# sentence.
+# --------------------------------------------------------------------------
+
+OPHARDT_SOURCES = [
+    {"slot": "url_event", "url": "https://www.fencingworldwide.com/en/34654-2026/tournament/"}
+]
+FTL_SOURCES = [
+    {
+        "slot": "url_event",
+        "url": "https://www.fencingtimelive.com/tournaments/eventSchedule/" + "A" * 32,
+    }
+]
+MUNICH = "PEW4fs-2026-2027"
+ONE_SENTENCE = f"{MUNICH}: the source gives no source bracket of SABRE, a weapon of the event."
+
+
+def test_FINAL_WPN_13_an_event_with_no_ftl_link_gets_one_sentence():
+    from types import SimpleNamespace
+
+    from python.pipeline.promotion import cert_apply, lifecycle
+    from python.pipeline.promotion.close import Absent
+
+    day_after = END + dt.timedelta(days=1)
+    text = lifecycle.weapon_absent_error(
+        MUNICH, ["SABRE"], dt_end=END, today=day_after, completed=False, ftl=False
+    )
+    assert text == f"{ONE_SENTENCE}\nThe event waits for it through {day_after.isoformat()}."
+    assert "person" not in text
+
+    # Which text: a domestic run records no sources and reads FencingTimeLive.
+    assert lifecycle.reads_ftl({"sources": OPHARDT_SOURCES}) is False
+    assert lifecycle.reads_ftl({"sources": FTL_SOURCES}) is True
+    assert lifecycle.reads_ftl({"sources": [*OPHARDT_SOURCES, *FTL_SOURCES]}) is True
+    assert lifecycle.reads_ftl({}) is True
+
+    # The CERT ingest.
+    event = {"txt_code": MUNICH, "arr_weapons": ["FOIL", "SABRE"], "dt_end": END.isoformat()}
+    plan = SimpleNamespace(
+        ops=[],
+        event_code=MUNICH,
+        status="IN_PROGRESS",
+        listings={
+            "sources": OPHARDT_SOURCES,
+            "rounds": [{"name": "Foil Men's O50", "weapon": "FOIL", "status": "committed"}],
+        },
+    )
+    sent = cert_apply.absent_error(event, plan, day_after)
+    assert sent is not None and sent.splitlines()[0] == ONE_SENTENCE
+
+    # The daily close.
+    closed = Absent(("SABRE",), END, ftl=False).message(MUNICH, today=day_after, completed=True)
+    assert closed == f"{ONE_SENTENCE}\nThe event is COMPLETED without the weapon."
+
+
+def test_FINAL_WPN_14_an_event_with_an_ftl_link_keeps_the_text():
+    from types import SimpleNamespace
+
+    from python.pipeline.promotion import cert_apply, lifecycle
+    from python.pipeline.promotion.close import Absent
+
+    day_after = END + dt.timedelta(days=1)
+    expected = f"{ABSENT_HEAD}\nThe event waits for it through {day_after.isoformat()}."
+    kwargs = {"dt_end": END, "today": day_after, "completed": False}
+    assert lifecycle.weapon_absent_error(WPN_CODE, ["EPEE"], **kwargs) == expected
+    assert lifecycle.weapon_absent_error(WPN_CODE, ["EPEE"], ftl=True, **kwargs) == expected
+
+    event = {"txt_code": WPN_CODE, "arr_weapons": ["EPEE", "FOIL"], "dt_end": END.isoformat()}
+    plan = SimpleNamespace(
+        ops=[],
+        event_code=WPN_CODE,
+        status="IN_PROGRESS",
+        listings={
+            "sources": FTL_SOURCES,
+            "rounds": [{"name": "Vet-50 Men's Foil", "weapon": "FOIL", "status": "committed"}],
+        },
+    )
+    assert cert_apply.absent_error(event, plan, day_after) == expected
+    assert Absent(("EPEE",), END).message(WPN_CODE, today=day_after, completed=False) == expected

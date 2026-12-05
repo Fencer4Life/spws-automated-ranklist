@@ -147,3 +147,24 @@ Tests: ROUTE.ORG.01–13, FINAL.01–08, ENGINE.01–03.
 ## Amendment (2026-11-01, [ADR-119](119-partial-ingest-promote-and-organizer-registry.md) §4) — the sync refreshes only when something changed
 
 §7's refresh of CERT from PROD before an ingest holds for a manual ingest as before. In the results sync's mode the compare step reads first and writes no result; the refresh and the ingest run only when it found a change, so a quiet cycle reads and writes none of CERT's master data (R3.3 A). A refresh that stops (`stopped_renumbering`, `stopped_unpaired`) pauses the event until a person applies it and sends `sync <code>`.
+
+## Amendment (2026-12-05, plan fixes-after-munich-trial, D1 A) — a source bracket with no fencer of ours is no automation gap
+
+**Source:** `doc/plans/fixes-after-munich-trial-staging-report-ophardt-reader-tools-2026-12-05.html` rev 3, signed by the user in chat on 5 December 2026 ("D3 B D4 B rest as recommeded go") (finding F9 b, decision D1 A).
+
+§3 records a bracket with no fencer of ours as `dropped`, with the reason "no fencer of ours". The staging report counted each `dropped` decision as a pools-only round. It counted each such bracket as a bracket below the minimum participant count too. The report of `PEW4fs-2026-2027` on LOCAL had the lines `11 pools-only round(s) dropped` and `11 bracket(s) below the minimum participant count`. The two lines were wrong.
+
+- **The rule now.** Such a source bracket needs nothing from a person, so "Detected automation gaps" has no line for it (D1 A). The two lines count only the other decisions and brackets. A real pools-only round and a small bracket of an SPWS event keep their lines.
+- **Unchanged.** The source bracket stays in the section "Rounds present but omitted from scoring", with its reason and its N. It stays in the international section (§5) too. §3 and the gate do not change.
+- **One definition.** The reason text is `international_report.NO_FENCER_OF_OURS`. The ingest and the report read the same constant.
+- Tests: STG.INTL.03 (`python/tests/test_staging_report.py`).
+
+## Amendment (2026-12-05, analysis of PEW4fs-2026-2027, Q5 A) — Ophardt has a live proof for an event that ended
+
+**Source:** `doc/plans/pew4fs-munich-2026-ophardt-through-ingest-and-promote-2026-12-05.html`, signed by the user in chat on 5 December 2026 ("all as recommended"), decision Q5 A.
+
+- **The proof.** The EVF event `PEW4fs-2026-2027` (Munich, 28 and 29 November 2026) is the first event that the route read from Ophardt. The CERT ingest (run 21, 5 December 2026) gave 16 source brackets, 5 tournaments and 11 results, and the gate passed. Promote (GitHub run 47568267528, the same day) made 11 writes, with the status COMPLETED and the fingerprint of the CERT run. The stored rows of PROD equal the rows of CERT. Each tournament holds the results link of its source bracket.
+- **The list.** The paragraph "Not proved live" of the section Consequences names Ophardt. Ophardt now has a live proof for an event that ended.
+- **Not proved.** The results link came into the event six days after its end date. Thus the rule of 60 minutes for an engine with no finished signal ([ADR-119](119-partial-ingest-promote-and-organizer-registry.md) §1) had no live use. `tbl_listing_sighting` of CERT holds no row on 5 December 2026.
+- **Not in this amendment.** Engarde, 4fence, d'Artagnan and the EVF fallback. This amendment says nothing about their proof.
+- **Unchanged.** The route and its code.

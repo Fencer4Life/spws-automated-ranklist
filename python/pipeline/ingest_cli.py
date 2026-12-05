@@ -38,6 +38,9 @@ from typing import Any
 from python.pipeline.db_connector import create_db_connector
 from python.pipeline.draft_diff import format_diff
 from python.pipeline.draft_store import DraftStore
+
+# The reason has one definition; the staging report reads the same one.
+from python.pipeline.international_report import NO_FENCER_OF_OURS
 from python.pipeline.notifications import TelegramNotifier
 from python.pipeline.orchestrator import IngestResult, process_xml_file
 from python.pipeline.storage_handler import unzip_in_memory
@@ -713,6 +716,7 @@ def ingest_event_from_url(
     send_telegram: bool = False,
     md_target: str = "local",
     record_run: str | None = None,
+    listing_log=None,
 ) -> list:
     """NEW pipeline ingest of a whole SPWS FTL event from its `url_event`
     (eventSchedule) — the URL entry the engine previously lacked (§3.2 gap).
@@ -734,6 +738,10 @@ def ingest_event_from_url(
     ingestion planned against the database and written by one
     fn_promote_event_apply call, which replaces the event, so `replace` is
     refused with it. A recorded run returns the plan's per-listing contexts.
+
+    `listing_log` is a ListingLog of the caller, for a run that is not
+    recorded: the run fills it with the sources and the listings that it read
+    (`plan_check live` saves them for the plan half, PLANCHK.01).
     """
     # ADR-119 §2: an event the route does not carry is refused by name, before
     # anything is read or recorded.
@@ -787,7 +795,7 @@ def ingest_event_from_url(
 
     # ADR-108 §7: every run keeps the listings it read, so the lifecycle rule
     # can set the event's status at the end.
-    log = ListingLog()
+    log = listing_log if listing_log is not None else ListingLog()
     contexts = _ingest_event_rounds(
         event,
         event_code,
@@ -1129,9 +1137,6 @@ def _ingest_event_rounds(
     return contexts
 
 
-NO_FENCER_OF_OURS = "no fencer of ours"
-
-
 def _no_fencer_of_ours(ctx) -> bool:
     """An international bracket whose commit was skipped because no row
     resolved to one of our fencers: ValidateCounts counted 0 participants. A
@@ -1454,14 +1459,17 @@ def _ingest_source_records(decisions, schedule_skips):
                 "duplicate_of": d.get("duplicate_of", []),
             }
         )
+    from python.pipeline.international_sources import skip_url
+
     for s in schedule_skips or []:
-        # Build the FTL results URL from the skip's uuid so the operator can click
-        # and validate a name-skipped round (e.g. ELIMINACJE) really is a pools round.
-        uuid = s.get("uuid")
+        # The link of the skip, so the operator can click and validate a
+        # name-skipped round (e.g. ELIMINACJE) really is a pools round. A skip of
+        # FencingTimeLive with no link gets the results link of its id; a skip
+        # of a second engine keeps its own link (STG.INTL.05, F13).
         out.append(
             {
                 "name": s["name"],
-                "url": f"{_FTL_RESULTS}{uuid}" if uuid else None,
+                "url": skip_url(s),
                 "status": "dropped",
                 "reason": s["reason"],
                 "categories": [],

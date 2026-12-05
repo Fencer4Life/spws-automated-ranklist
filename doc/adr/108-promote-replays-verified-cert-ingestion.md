@@ -396,3 +396,12 @@ The rule of §1 stands: promote copies nothing, and it uses no ID of the other d
 - Each other rule of §6 and §7 stands. The apply still sets IN_PROGRESS on a COMPLETED event before it writes a correction. A plan with no tournament for an event that holds results still raises `PROMOTE_PLAN_EMPTY`.
 
 Tests: pgTAP STATUS.PC.01–04 (`147_planned_to_completed.sql`). Pytest: PROMO.LIFE.10 and PROMO.LIFE.12.
+
+## Amendment (2026-12-05, plan fixes-after-munich-trial, D7 A) — `plan_check` gives the plan the sources and the content of the run, and `gate --no-record` writes nothing on LOCAL
+
+**Source:** `doc/plans/fixes-after-munich-trial-staging-report-ophardt-reader-tools-2026-12-05.html` rev 3, signed by the user in chat on 5 December 2026 ("D3 B D4 B rest as recommeded go") (findings F6 and F8, decision D7 A).
+
+- **`plan_check` (F6).** The plan half called `plan_event` with no sources and no content. For an engine with no finished signal, promote's plan takes a source bracket when the CERT run took the same content ([ADR-119](119-partial-ingest-promote-and-organizer-registry.md) §1). With no content, no source bracket was final. `plan_check live` now saves the result slots and URLs that its run read, and the key and the hash of each source bracket. `plan_check plan` gives them to `plan_event`, as `replay` gives the record of the CERT run. A state file of an earlier version has none, and the plan half works as before. Tests: PLANCHK.01–02 (`python/tests/test_promotion_plan.py`, `python/tests/test_route_international.py`).
+- **The gate switch (F8).** `gate --target local --no-record` made a LOCAL transport that writes. Thus the read-only call wrote the gate record of the run. The switch now makes the LOCAL transport read-only, as it makes the CERT transport. Test: GATE.LOCAL.01 (`python/tests/test_promotion_gate.py`).
+- **The rehearsal of promote.** `replay --prod-target local` reads the run from CERT (§6). Thus the LOCAL rehearsal of promote comes after the CERT run. The Operator Runbooks page of the handbook says so.
+- **Unchanged.** `replay`, the apply and the checks of the gate.
