@@ -316,44 +316,135 @@ def test_rnat_15_the_workflow_runs_cert_then_prod_in_their_write_lanes() -> None
 # ---------------------------------------------------------------------------
 # RNAT.16 — the LOCAL seed keeps an administrator's season nationality.
 # ---------------------------------------------------------------------------
-def test_rnat_16_the_seed_export_writes_admin_season_rows_only() -> None:
+#
+# No test of RNAT.16 names a fencer or a country of PROD. An administrator can
+# change a season nationality on PROD at any time, and the next seed then holds
+# the new value. A test with such a value as a constant fails with no defect in
+# the system: that occurred on 5 December 2026, after an edit of 1 December
+# (the user: "why is the country of a given fencer in the test"). The tests
+# use invented rows, and they check the form of the block in the seed.
+INVENTED_ADMIN_ROWS = [
+    {"id_fencer": 900001, "season_code": "SPWS-2098-2099", "txt_country": "AAA"},
+    {"id_fencer": 900002, "season_code": "SPWS-2098-2099", "txt_country": "BBB"},
+]
+
+
+def _seed_with_block(rows: list[dict[str, Any]]) -> str:
+    """A small seed text with the administrator block that the export writes."""
     from python.pipeline import export_seed
 
-    sql = export_seed.admin_nationality_lines(
-        [{"id_fencer": 140, "season_code": "SPWS-2025-2026", "txt_country": "POL"}]
-    )
-    assert sql[0].startswith("-- tbl_fencer_nationality (1 administrator's row")
-    assert (
-        "(140, (SELECT id_season FROM tbl_season WHERE txt_code = 'SPWS-2025-2026'), 'POL', 'ADMIN')"
-        in sql[1]
-    )
-    assert "ON CONFLICT (id_fencer, id_season) DO UPDATE" in sql[1]
-    assert export_seed.ADMIN_NATIONALITY_SQL.count("enum_source = 'ADMIN'") == 1
+    return "\n".join(["-- a seed", *export_seed.admin_nationality_lines(rows), "-- the end"])
 
 
-# The administrator's season nationalities of 22 Nov 2026 on PROD: the two of the
-# migration 20261122000002 (#140), and six registration edits for PEW5efs-2026-2027
-# (FR-170, fn_update_registration_as_admin). I138: the test checks each decision by
-# its content, so a later decision of an administrator does not break it.
-DECISIONS_OF_22_NOV = (
-    (140, "SPWS-2024-2025", "POL"),
-    (140, "SPWS-2025-2026", "POL"),
-    (76, "SPWS-2026-2027", "GER"),
-    (87, "SPWS-2026-2027", "POL"),
-    (103, "SPWS-2026-2027", "POL"),
-    (151, "SPWS-2026-2027", "POL"),
-    (216, "SPWS-2026-2027", "POL"),
-    (282, "SPWS-2026-2027", "POL"),
+_ADMIN_HEADER = re.compile(r"^-- tbl_fencer_nationality \((\d+) administrator's rows?;", re.M)
+_ADMIN_INSERT = (
+    "INSERT INTO tbl_fencer_nationality (id_fencer, id_season, txt_country, enum_source) VALUES "
+)
+_ADMIN_ROW = re.compile(
+    r"\((\d+), \(SELECT id_season FROM tbl_season WHERE txt_code = '([^']*)'\), "
+    r"'([^']*)', '([^']*)'\)"
 )
 
 
-def test_rnat_16_the_current_seed_carries_the_decisions_of_22_nov() -> None:
+def admin_block_faults(seed_text: str) -> list[str]:
+    """What is wrong with the administrator block of a seed text. The list is
+    empty for a whole block, and for a seed with no row of an administrator.
+    Each fault gives a count: it names no fencer and no country."""
+    headers = _ADMIN_HEADER.findall(seed_text)
+    inserts = [line for line in seed_text.splitlines() if line.startswith(_ADMIN_INSERT)]
+    if not headers and not inserts:
+        return []
+    if len(headers) != 1 or len(inserts) != 1:
+        return [f"{len(headers)} header(s) and {len(inserts)} INSERT line(s), not one of each"]
+    rows = _ADMIN_ROW.findall(inserts[0].split(" ON CONFLICT ")[0])
+    faults: list[str] = []
+    if len(rows) != int(headers[0]):
+        faults.append(f"the header says {headers[0]} row(s), the INSERT has {len(rows)}")
+    not_admin = sum(1 for _, _, _, source in rows if source != "ADMIN")
+    if not_admin:
+        faults.append(f"{not_admin} row(s) with a source that is not ADMIN")
+    no_code = sum(1 for _, _, country, _ in rows if not re.fullmatch(r"[A-Z]{3}", country))
+    if no_code:
+        faults.append(f"{no_code} row(s) with a country that is not a code of three letters")
+    pairs = [(fencer, season) for fencer, season, _, _ in rows]
+    twice = len(pairs) - len(set(pairs))
+    if twice:
+        faults.append(f"{twice} fencer and season pair(s) more than one time")
+    return faults
+
+
+def test_rnat_16_the_seed_export_writes_admin_season_rows_only() -> None:
+    from python.pipeline import export_seed
+
+    sql = export_seed.admin_nationality_lines(INVENTED_ADMIN_ROWS[:1])
+    assert sql[0].startswith("-- tbl_fencer_nationality (1 administrator's row")
+    assert (
+        "(900001, (SELECT id_season FROM tbl_season WHERE txt_code = 'SPWS-2098-2099'), "
+        "'AAA', 'ADMIN')" in sql[1]
+    )
+    assert "ON CONFLICT (id_fencer, id_season) DO UPDATE" in sql[1]
+    assert export_seed.ADMIN_NATIONALITY_SQL.count("enum_source = 'ADMIN'") == 1
+    assert export_seed.admin_nationality_lines([]) == []
+
+
+def test_rnat_16_the_block_check_accepts_the_block_that_the_export_writes() -> None:
+    assert admin_block_faults(_seed_with_block(INVENTED_ADMIN_ROWS)) == []
+    assert admin_block_faults(_seed_with_block(INVENTED_ADMIN_ROWS[:1])) == []
+    assert admin_block_faults("-- a seed with no row of an administrator") == []
+
+
+def test_rnat_16_the_block_check_finds_each_fault_of_a_block() -> None:
+    block = _seed_with_block(INVENTED_ADMIN_ROWS)
+    assert admin_block_faults(block.replace("(2 administrator's", "(3 administrator's")) == [
+        "the header says 3 row(s), the INSERT has 2"
+    ]
+    assert admin_block_faults(block.replace("'BBB', 'ADMIN'", "'BBB', 'SOURCE'")) == [
+        "1 row(s) with a source that is not ADMIN"
+    ]
+    assert admin_block_faults(block.replace("'BBB'", "'PL'")) == [
+        "1 row(s) with a country that is not a code of three letters"
+    ]
+    assert admin_block_faults(_seed_with_block([INVENTED_ADMIN_ROWS[0]] * 2)) == [
+        "1 fencer and season pair(s) more than one time"
+    ]
+    assert admin_block_faults(block + "\n" + block) == [
+        "2 header(s) and 2 INSERT line(s), not one of each"
+    ]
+    header_only = block.splitlines()[1]
+    assert admin_block_faults(header_only) == ["1 header(s) and 0 INSERT line(s), not one of each"]
+
+
+def test_rnat_16_the_full_export_writes_each_administrator_row_that_it_reads() -> None:
+    """D19 A (5 Dec 2026): the block check accepts a seed with no block. Thus
+    this test runs the whole export with a reader that gives two invented
+    administrator rows, and it expects the two rows in one whole block."""
+    from unittest.mock import patch
+
+    from python.pipeline import export_seed
+
+    def reader(_ref: str, _token: str, sql: str) -> list[dict[str, Any]]:
+        if sql == export_seed.ROSTER_SQL:
+            return [{"j": "[]"}]
+        if sql == export_seed.SEQUENCE_SQL:
+            return [{"j": "1"}]
+        if sql == export_seed.ADMIN_NATIONALITY_SQL:
+            return INVENTED_ADMIN_ROWS
+        return []
+
+    with patch.object(export_seed, "mgmt_query", side_effect=reader):
+        dump = export_seed.export_monolithic("ref", "token")
+    assert _ADMIN_HEADER.findall(dump) == ["2"]
+    assert admin_block_faults(dump) == []
+    for row in INVENTED_ADMIN_ROWS:
+        assert (
+            f"({row['id_fencer']}, (SELECT id_season FROM tbl_season WHERE txt_code = "
+            f"'{row['season_code']}'), '{row['txt_country']}', 'ADMIN')"
+        ) in dump
+
+
+def test_rnat_16_the_current_seed_has_a_whole_administrator_block() -> None:
+    """The committed seed of PROD. The test reads the form of its block, and it
+    reads no value of a fencer."""
     text = (REPO / "supabase/seed_prod_latest.sql").read_text(encoding="utf-8")
     assert '"txt_nationality": "PL"' not in text
-    missing = [
-        (fencer, season, country)
-        for fencer, season, country in DECISIONS_OF_22_NOV
-        if f"({fencer}, (SELECT id_season FROM tbl_season WHERE txt_code = '{season}'), "
-        f"'{country}', 'ADMIN')" not in text
-    ]
-    assert missing == []
+    assert admin_block_faults(text) == []

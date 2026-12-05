@@ -124,10 +124,11 @@
   <p class="eyebrow">EVF event · PEW4fs-2026-2027 · release 1 · build report</p>
   <h1>I built release 1 and proved it on LOCAL</h1>
   <p class="dek">Each fix of the signed plan has its test, and each test failed before its code. The new report of the event on LOCAL says what case S1 of the plan says, with the same result fingerprint.</p>
-  <p class="dek"><b>I committed nothing and I pushed nothing.</b> You signed D10 to D13 with option A, and I built D11 to D13 test first. The rehearsal of promote passed. You signed D14 and D15 with option A, and I built D15 test first. Promote passed, and PROD holds the event with 5 tournaments and 11 results, equal to CERT. One thing waits for you: the word for the push.</p>
+  <p class="dek"><b>Release 1 is commit <code>89119eca</code> on the branch, and one correction of a test. I did not commit the correction, and I pushed nothing.</b> You signed D10 to D15 with option A. Promote passed, and PROD holds the event with 5 tournaments and 11 results, equal to CERT.</p>
+  <p class="dek">You gave the word for the push, but the preflight on the commit failed on the test RNAT.16. You objected to the test, and you were right: it held data of PROD as constants. RNAT.16 names no fencer and no country now. You signed D17, D18 and D19 with option A, and I built the three options. The push waits for your word.</p>
   <div class="meta">
-    <span class="pill"><span class="dot"></span>Build report · 5 Dec 2026 · rev 4</span>
-    <span class="pill">Branch <code>claude/international-report-ophardt-reader-and-tool-fixes</code> · base <code>87242788</code> · main <code>1a62db38</code></span>
+    <span class="pill"><span class="dot"></span>Build report · 5 Dec 2026 · rev 8</span>
+    <span class="pill">Branch <code>claude/international-report-ophardt-reader-and-tool-fixes</code> · commit <code>89119eca</code> · main <code>1a62db38</code></span>
     <span class="pill"><span class="dot"></span>PROD holds the event</span>
   </div>
 
@@ -135,15 +136,111 @@
 
   <section>
     <p class="kicker">00 · Do this first</p>
-    <h2>The one thing that waits for you</h2>
+    <h2>No decision is open. The push waits for your word</h2>
+    <h3>What I built for D17, D18 and D19</h3>
+    <p>You answered: <q>A for all three</q>. I built the three options. I committed nothing, and I pushed nothing.</p>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Decision</th><th>The change</th><th>The red run</th></tr></thead>
+      <tbody>
+        <tr><td>D19 A</td><td>A new test of RNAT.16 runs the full export with a reader that gives two invented administrator rows. It expects one whole block with the two rows.</td><td>The export writes the block today, so the test passed at once. Thus I ran it with a mutation: the export gave no line for the block. The test failed. On the code as it is, the test passes.</td></tr>
+        <tr><td>D18 A</td><td>RNAT.07 writes its own fencer <code>RNATADM</code> in the event <code>RNAT-EVF</code> of RNAT.04. The fencer gets an administrator row with POL and then a result that prints NED. The two assertions stay.</td><td>I ran the file on LOCAL with a mutation of the refresh function: no guard for an administrator row. The two assertions of RNAT.07 failed: the row had NED and the source SOURCE. On the real function, the 8 assertions pass. The file ends with ROLLBACK, and LOCAL kept no row of the test.</td></tr>
+        <tr><td>D17 A</td><td>RNAT.06 is out of the file. The plan of the file goes from 9 to 8. The head of the file says why, and it names your rule.</td><td>A removal has no red run.</td></tr>
+      </tbody>
+    </table></div>
+    <p>The documents changed with the tests:</p>
+    <ul>
+      <li>The RTM: RNAT.06 has the status Retired with the reason. RNAT.07 and RNAT.16 have the new form.</li>
+      <li>ADR-106 has an amendment of 5 Dec. It changes tests only, and the decisions of the ADR do not change.</li>
+      <li>The specification: the pgTAP total is 2035, and the pytest count is 3459.</li>
+    </ul>
+    <p>The checks: postgrestools found 0 problems in 186 files. ruff and basedpyright found nothing. The 18 tests of <code>test_roster_nationality.py</code> pass. The coherence check and the spec-sync check pass.</p>
 
-    <h3>Give the word for the push of release 1</h3>
-    <p><code>scripts/preflight.sh</code> ended with exit code 0 on 5 Dec at 19:07 UTC, in the Terminal tab of the desktop app. Each of its 24 gates passed. That is the tab where four tests failed before D15 (F16, section 04).</p>
-    <p>A push to main deploys to PROD, so I push only on your word. Before the push I mirror LOCAL again. Then I commit, and I run the preflight on the commit.</p>
-    <p>Two things changed after that preflight. Promote put the seed commit <code>1a62db38</code> on main, and the merge in the integration checkout takes it. I added one amendment to ADR-113 (Q5 A, section 05). The preflight on the commit covers the two.</p>
+    <h3>What I did on your word of the examination</h3>
+    <p>You said: <q>do as recommended and examine the other two tests</q>. I did the two things. Then I did not change <code>supabase/tests/136_roster_nationality.sql</code>. D17 and D18 changed it later.</p>
+
+    <h3>What I did to RNAT.16</h3>
+    <p>You asked: <q>why is the country of a given fencer in the test</q>. The test was wrong, and the data of PROD was correct. The test held eight decisions of an administrator as constants: fencer, season and country. An administrator changed one decision on PROD on 1 Dec. Then the test failed with no defect in the system.</p>
+    <ul>
+      <li>I took back my change of GER to ISR. That change kept the defect.</li>
+      <li>RNAT.16 now names no fencer and no country of PROD.</li>
+      <li>Each test of RNAT.16 uses invented rows: fencers 900001 and 900002, season <code>SPWS-2098-2099</code>, countries AAA and BBB.</li>
+      <li>The new tests failed first, because the block check did not exist. Then I wrote the block check, and the 17 tests of the file pass.</li>
+    </ul>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Test of RNAT.16</th><th>What it proves</th></tr></thead>
+      <tbody>
+        <tr><td>The export writes the block</td><td>For one invented row, the export writes the header and the INSERT with the source ADMIN. For no row, it writes nothing.</td></tr>
+        <tr><td>The block check accepts a whole block</td><td>The check finds no fault in the block that the export writes for one row and for two rows.</td></tr>
+        <tr><td>The block check finds each fault</td><td>A wrong row count in the header. A source that is not ADMIN. A country that is not a code of three letters. A fencer and season pair two times. Two blocks. A header with no INSERT.</td></tr>
+        <tr><td>The current seed has a whole block</td><td>The committed seed of PROD has no fault of that list. Today its block has 9 rows. The test reads the form only.</td></tr>
+      </tbody>
+    </table></div>
+    <p><b>Two corrections of what I said before.</b> First, I said that the first half of the old test used invented input. That was wrong: it used fencer 140 and POL. It uses an invented row now. Second, this was the second failure of this test from the same cause. On 29 Nov the test expected 2 decisions, and the seed had 8 (I138).</p>
+    <p>The repair of 29 Nov put 8 decisions into the test. My D16 A of today was the same wrong repair.</p>
+
+    <h3>D16 is withdrawn</h3>
+    <p>D16 asked which country is correct for fencer 76. You answered: <q>ISR is correct</q>. PROD has ISR, so the data needs no change. The test needs no country, so D16 has no subject now.</p>
+
+    <h3>The examination of RNAT.06 and RNAT.07</h3>
+    <p>The two tests are in <code>supabase/tests/136_roster_nationality.sql</code>. They have the same defect as RNAT.16: each one holds data of PROD as a constant. They pass today.</p>
+    <p>They read the seed of PROD, not the migration of 22 Nov. The migration <code>20261122000002</code> changes a fencer only when the id exists with the value PL. In a new database the migrations run before the seed, so the migration finds no fencer. ADR-106 says the same: <q>a fresh database changes nothing</q>. Then the seed loads the data of PROD, and the two tests compare that data with their constants.</p>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Fact</th><th>RNAT.06</th><th>RNAT.07</th></tr></thead>
+      <tbody>
+        <tr><td>The constant</td><td>25 fencers by id, each with one country code of the fencer table.</td><td>Fencer 140: two administrator rows with POL, for 2024/25 and 2025/26.</td></tr>
+        <tr><td>The source of the constant</td><td>Decisions N1 and N4 of the plan of 22 Nov. 20 fencers got the country of EVF, four got POL, and one got USA.</td><td>Decisions N3 and N7 of the same plan.</td></tr>
+        <tr><td>A rule in the test</td><td>None. The test compares data only.</td><td>One, in its second assertion: a refresh from the results keeps an administrator row.</td></tr>
+        <tr><td>What changes the data on PROD</td><td>The workflow <code>evf-ranking-sync.yml</code>. It starts each day at 05:41 UTC, and it reads the EVF ranking when a read is due. Then a fencer of the fencer table gets the country of EVF (ADR-106, N5). 20 of the 25 fencers have the country of EVF.</td><td>A write of an administrator to one of the two rows. The two seasons are past seasons, so such a write is not probable.</td></tr>
+        <tr><td>The result of a change</td><td colspan="2">The next seed export has the new value. Then pgTAP fails in the preflight and in CI, on a push that did not change the test.</td></tr>
+        <tr><td>The same rule with invented rows</td><td>RNAT.02 and RNAT.03: the column accepts a code of three capital letters only, and no fencer has a different value. RNAT.11 to 13: the EVF rule.</td><td>NAT.SEASON.05 in <code>96_season_nationality.sql</code>: the trigger of a result keeps an administrator row.</td></tr>
+      </tbody>
+    </table></div>
+    <p>The plan of 22 Nov, which you signed, said: <q>A test pins each of the five</q>. Thus RNAT.06 came from a signed sentence, and it holds 25 fencers, not five. Your rule of today replaces that sentence.</p>
+
+    <h3>D17 · RNAT.06: the 25 fencers with their countries (F20)</h3>
+    <p>RNAT.06 tests no rule, so I cannot write it again with invented rows. With invented rows it is the same test as RNAT.03.</p>
+    <ul>
+      <li><b>A (signed 5 Dec, built).</b> RNAT.06 goes out of the file. This is a removal of one assertion, so I do it only on your word that names it. The plan count of the file goes from 9 to 8. The RTM row gets the status Retired, with the reason.</li>
+      <li><b>B.</b> RNAT.06 stays. When the EVF workflow changes one of the 25 countries on PROD, the test fails. Then someone must edit its constant.</li>
+    </ul>
+    <p>I recommend A, because B keeps the defect that you found in RNAT.16.</p>
+
+    <h3>D18 · RNAT.07: the two rows of fencer 140 (F21)</h3>
+    <ul>
+      <li><b>A (signed 5 Dec, built).</b> RNAT.07 uses an invented fencer. The test writes the fencer, an administrator row with POL, and a result that prints NED. The first assertion: the row still has POL and the source ADMIN. The second assertion: after a direct refresh, the row still has POL. Then the file names no stored fencer.</li>
+      <li><b>B.</b> RNAT.07 goes out of the file, because NAT.SEASON.05 tests the rule through the trigger. This is a removal of two assertions.</li>
+      <li><b>C.</b> RNAT.07 stays as it is.</li>
+    </ul>
+    <p>I recommend A. It keeps the two assertions and the rule. It also keeps the direct call of the refresh function, which no other pgTAP file has.</p>
+
+    <h3>D19 · the limit of the new RNAT.16 (F22)</h3>
+    <p>The old test failed when the seed lost an administrator row. The new test of the current seed accepts a seed with no block, because a database with no administrator row gives no block. Thus no test proves that the full export puts the rows that it reads into the seed.</p>
+    <ul>
+      <li><b>A (signed 5 Dec, built).</b> One more test with invented rows. It runs the full export with a reader that gives two invented administrator rows. It expects a whole block with two rows in the seed text. A test in <code>test_results_finality.py</code> runs the full export in the same way.</li>
+      <li><b>B.</b> No further test.</li>
+    </ul>
+    <p>I recommend A, because it gives back the protection of the old test with no data of PROD.</p>
+
+    <h3>What else I scanned</h3>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Scan</th><th>Result</th></tr></thead>
+      <tbody>
+        <tr><td>pgTAP files that name a stored row by a fixed id</td><td>Only file 136, in RNAT.06 and RNAT.07. 13 other files use fixed ids, and each id is an invented row that the file writes (90801 to 99002).</td></tr>
+        <tr><td>pgTAP files that name an event or a tournament by its code</td><td>Three assertions use one stored tournament of a closed season as the row for a rule (1.12d, 9.05 and 10.25). None holds data of a person. The files invent the other codes, for example <code>PPW97</code>.</td></tr>
+        <tr><td>Python tests that read the committed seed of PROD</td><td>RNAT.16, which now reads the form only. ROUTE.ORG.02 reads the event codes of the seed, and it checks the organizer rule on each code. Two other files name the seed file, and they read no data of it.</td></tr>
+        <tr><td>The other tests of <code>test_roster_nationality.py</code></td><td>RNAT.11, 12 and 14 use example rows as the input of the EVF rule. Four rows follow fencers of the fencer table: the id, the start of the surname and the birth year. These tests read no stored data, so a change on PROD cannot fail them.</td></tr>
+      </tbody>
+    </table></div>
+    <p><b>The limit of the scan.</b> I scanned by fixed id and by code. I did not read each pgTAP file for a different dependence on stored rows. Many pgTAP files read the seasons and the scoring configuration of the seed.</p>
+    <p>I made no change to the example rows of RNAT.11, 12 and 14. If you want invented names there too, say so.</p>
+
+    <h3>The push waits for your word again</h3>
+    <p>You gave the word for the push, and then you stopped me. Thus I ask for the word again. The preflight on the tree with D17, D18 and D19 passed at 22:31 UTC (section 06). With the word, I commit the correction: the tests of RNAT.06, RNAT.07 and RNAT.16, and their documents. Then I run the preflight on the commit, and I push when it ends with exit code 0.</p>
 
     <h3>Done since revision 1</h3>
     <ul>
+      <li>You gave the word for the push: <q>push</q>.</li>
+      <li>The preflight of 19:07 UTC passed in the Terminal tab of the desktop app, with each of its 24 gates. The seed of that tree was the seed of 30 Nov.</li>
       <li>You sent <code>promote PEW4fs-2026-2027</code>. It passed, and I checked PROD through the views and functions that the site reads (section 02).</li>
       <li>You signed D14 and D15 with option A: <q>A for both</q>. D15 is in release 1. D14 goes into release 2 with its migration.</li>
       <li>You ran this command of the branch description:</li>
@@ -292,15 +389,22 @@
         <tr><td>F14 (new)</td><td>The parse status has one own line for the source brackets with no fencer of ours, and no reason line for them.</td><td>D13 A</td><td>STG.INTL.07</td></tr>
         <tr><td>F16 (new)</td><td>Each git command of the release record tests gets the option <code>safe.bareRepository=explicit</code>. The test helper names the bare repository with <code>--git-dir</code>.</td><td>D15 A</td><td>RELTRACK.06</td></tr>
         <tr><td>F17 (new)</td><td>The RTM had no row for RELTRACK.01 to 05. It has the row now. This is a change of a document only.</td><td>inside D15 A</td><td>—</td></tr>
+        <tr><td>F19 (new)</td><td>The test RNAT.16 names no fencer and no country of PROD. It checks the form of the administrator block of the seed, with invented rows. I did not commit this change.</td><td>your word of 5 Dec: <q>do as recommended</q></td><td>RNAT.16</td></tr>
+        <tr><td>F20 (new)</td><td>RNAT.06 is out of the file. It held 25 stored fencers with their codes, and it tested no rule.</td><td>D17 A</td><td>—</td></tr>
+        <tr><td>F21 (new)</td><td>RNAT.07 writes its own fencer. An administrator row stays when a result prints another country, and when a refresh runs.</td><td>D18 A</td><td>RNAT.07</td></tr>
+        <tr><td>F22 (new)</td><td>The full export writes each administrator row that it reads, in one whole block.</td><td>D19 A</td><td>RNAT.16</td></tr>
       </tbody>
     </table></div>
 
     <h3>The tests</h3>
     <ul>
-      <li>The release adds 44 test functions in 11 files, and no pgTAP assertion.</li>
+      <li>The release adds 47 test functions in 11 files. It retires one pgTAP assertion (RNAT.06), and the pgTAP total is 2035.</li>
       <li>Each test failed before its code. Five are guards: STG.INTL.02, OPH.EVT.07, FINAL.WPN.14 and two tests of STG.INTL.07.</li>
       <li>The red run of D15: with the option, RELTRACK.02 to 06 failed in my shell with the error of the Terminal tab. With the new helper, the six tests pass.</li>
       <li>The preflight of 5 Dec, 19:07 UTC: pytest has 3448 passed and 8 skipped, Vitest has 1692 passed, and pgTAP has 2036 passed.</li>
+      <li>The preflight on the commit, 5 Dec, 21:17 UTC: 23 gates passed. The pytest gate has 3447 passed, 8 skipped and 1 failed (RNAT.16, D16).</li>
+      <li>The red run of the new RNAT.16: the three new tests failed, because the block check did not exist. With the block check, the 17 tests of the file pass.</li>
+      <li>The preflight on the tree with the new RNAT.16, 5 Dec, 22:06 UTC: exit code 0, and each of the 24 gates passed. The pytest gate has 3450 passed and 8 skipped. Vitest has 1692 passed, and pgTAP has 2036 passed.</li>
       <li><code>ruff</code>, <code>basedpyright</code>, the documentation check, the coherence check and the spec-sync check pass with no finding.</li>
     </ul>
 
@@ -317,7 +421,8 @@
   <section>
     <p class="kicker">04 · Decide</p>
     <h2>The five decisions after the plan, each signed</h2>
-    <p>I found F11, F12 and F14 in the build. You signed option A of D11, D12 and D13 on 5 Dec: <q>so proceed as recomended</q>. I built each one test first, and each one is in release 1. Then you signed option A of D14 and D15: <q>A for both</q>. No decision is open.</p>
+    <p>I found F11, F12 and F14 in the build. You signed option A of D11, D12 and D13 on 5 Dec: <q>so proceed as recomended</q>. I built each one test first, and each one is in release 1. Then you signed option A of D14 and D15: <q>A for both</q>.</p>
+    <p>D16 came with the push, and it is withdrawn (section 00). You signed option A of D17, D18 and D19: <q>A for all three</q>. I built each one (section 00). No decision is open.</p>
 
     <h3>D11 · F11: the column CERT of the diff is always empty</h3>
     <p>The column reads the schema <code>cert_ref</code>. On 5 Dec that schema holds 0 events, 0 tournaments and 0 results on LOCAL, on CERT and on PROD. Thus each row of a correct run is in the bucket <code>new-corrects-cert</code>, and the name says that the run corrected an error of CERT. That is not true.</p>
@@ -392,10 +497,15 @@
     <ul>
       <li><b>Requests to Ophardt.</b> The build made 34 requests to <code>fencingworldwide.com</code>: two runs of 17. The first run stopped before its write. In the afternoon my rehearsal harness put run row 1 into LOCAL with a fixed id, and the new run got the same id. The second run passed. With the 68 requests of the trial, the day had 102 at revision 1.</li>
       <li><b>Requests after revision 1.</b> The rehearsal of promote made 17 requests, and run 3 made 17. The day has 136.</li>
-      <li><b>LOCAL.</b> After your word I ran the mirror two times: before the rehearsal, and before the preflight. LOCAL is the mirror of PROD from before the promote. PROD now holds the event, so the next mirror comes before the commit.</li>
+      <li><b>LOCAL.</b> I ran the mirror three times: before the rehearsal, before the preflight of 19:07 UTC, and before the commit. LOCAL is a mirror of PROD with the event.</li>
+      <li><b>The commit.</b> Release 1 is commit <code>89119eca</code> on the branch, on top of main <code>1a62db38</code>. It holds 55 files, and its author is Fencer4Life. I did not commit the correction: two test files, the RTM, the specification, ADR-106 and two plan pages.</li>
+      <li><b>One file left out (F18).</b> Git tracks one bytecode file of pytest in <code>python/tests/__pycache__/</code>. Each test run writes it again. I did not commit it, and I changed nothing about it.</li>
       <li><b>The LOCAL site.</b> I started the dev server on port 5199 for your check of the ranklist. I stopped it before the preflight.</li>
       <li><b>The preflight.</b> The first run was in the Terminal tab, and it failed on F16. The second run was in my shell, and it passed. The tree was the same.</li>
       <li><b>The preflight after D15.</b> The third run was in the Terminal tab again, with the code of D15. It passed at 19:07 UTC.</li>
+      <li><b>The preflight on the commit.</b> The fourth run was in my shell at 21:17 UTC. It failed on RNAT.16 (D16), and each other gate passed.</li>
+      <li><b>The preflight with the new RNAT.16.</b> The fifth run was in my shell at 22:06 UTC, on the tree with the correction that I did not commit. It passed with each of its 24 gates.</li>
+      <li><b>The preflight with D17, D18 and D19.</b> The sixth run was in my shell at 22:31 UTC, on the tree with the full correction. It passed with each of its 24 gates. The pytest gate has 3451 passed and 8 skipped. Vitest has 1692 passed, and pgTAP has 2035 passed.</li>
       <li><b>CERT and PROD.</b> I read them only.</li>
       <li><b>Not committed.</b> The file <code>supabase/seed_prod_2026-12-05.sql</code> of the mirror stays out of git.</li>
     </ul>
@@ -406,11 +516,11 @@
     <h2>The steps after your answer</h2>
     <ol>
       <li>You give the word for the push.</li>
-      <li>I mirror LOCAL again.</li>
-      <li>I commit release 1.</li>
+      <li>I commit the correction.</li>
       <li>I run <code>scripts/preflight.sh</code> on the commit.</li>
       <li>I push from the integration checkout.</li>
       <li>I watch CI and the Release in the foreground.</li>
+      <li>You approve <code>deploy-prod</code> in GitHub.</li>
       <li>You send <code>ingest PEW4fs-2026-2027</code> again. The new report on Telegram is the live proof.</li>
       <li>Release 2 follows with its migration: F7 (D8 A) and F15 (D14 A).</li>
       <li>I write the plan for F5 (Q4 A of the analysis page).</li>
@@ -418,5 +528,5 @@
     </ol>
   </section>
 
-  <p class="foot">build report · fixes after the Munich trial · release 1 · rev 4 · 5 Dec 2026 · no commit · base 87242788 · main 1a62db38</p>
+  <p class="foot">build report · fixes after the Munich trial · release 1 · rev 8 · 5 Dec 2026 · commit 89119eca and one correction, not pushed · main 1a62db38</p>
 </div>

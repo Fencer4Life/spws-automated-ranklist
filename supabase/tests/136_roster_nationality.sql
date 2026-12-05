@@ -9,14 +9,21 @@
 --   RNAT.03  no roster fencer holds PL or any other non-code
 --   RNAT.04  fn_event_results_for_parity returns a POL fencer's result
 --   RNAT.05  a fencer split from an alias without a nationality is POL
---   RNAT.06  the 25 fencers decided on 22 Nov hold their codes
---   RNAT.07  fencer 140's 2024/25 and 2025/26 nationality is an administrator's POL,
---            and a refresh from results keeps it
+--   RNAT.07  an administrator's season nationality stays when a result prints
+--            another country, and when a refresh from the results runs
 --   (RNAT.08 is test 44.8, amended: a nationality change queues no recompute.)
+--
+-- No test of this file names a fencer of the stored roster. An administrator or
+-- the daily EVF read can change a stored nationality at any time, and the next
+-- seed then holds the new value. Each fencer here is one that the file writes
+-- (the user, 5 Dec 2026: "why is the country of a given fencer in the test";
+-- doc/plans/fixes-after-munich-trial-release-1-build-report-2026-12-05.html,
+-- D17 A and D18 A). RNAT.06 held 25 stored fencers with their codes, and it
+-- tested no rule: it is retired. RNAT.03 keeps the rule of the code.
 -- =============================================================================
 
 BEGIN;
-SELECT plan(9);
+SELECT plan(8);
 
 -- RNAT.01
 SELECT col_default_is('public', 'tbl_fencer', 'txt_nationality', 'POL'::TEXT,
@@ -70,27 +77,33 @@ SELECT is(
   (SELECT txt_nationality FROM tbl_fencer WHERE txt_surname = 'RNATSPLIT'),
   'POL', 'RNAT.05: a fencer split from an alias without a nationality is POL');
 
--- RNAT.06
+-- RNAT.07: an invented fencer of the RNAT-EVF event of RNAT.04. The
+-- administrator row comes first, then a result that prints NED. The trigger of
+-- the result runs the refresh for the season.
+DO $adm$
+DECLARE
+  v_fencer INT;
+BEGIN
+  INSERT INTO tbl_fencer (txt_surname, txt_first_name, int_birth_year, enum_gender, txt_nationality)
+  VALUES ('RNATADM', 'Adam', 1980, 'M', 'POL') RETURNING id_fencer INTO v_fencer;
+  INSERT INTO tbl_fencer_nationality (id_fencer, id_season, txt_country, enum_source)
+  VALUES (v_fencer, (SELECT id_season FROM tbl_event WHERE txt_code = 'RNAT-EVF'), 'POL', 'ADMIN');
+  INSERT INTO tbl_result (id_fencer, id_tournament, int_place, txt_entered_for)
+  VALUES (v_fencer, (SELECT id_tournament FROM tbl_tournament WHERE txt_code = 'RNAT-EVF-V1-M-EPEE'), 4, 'NED');
+END;
+$adm$;
 SELECT set_eq(
-  $$SELECT id_fencer, txt_nationality FROM tbl_fencer WHERE id_fencer IN
-      (5, 8, 34, 60, 80, 81, 133, 137, 138, 143, 162, 167, 186, 201, 236, 241, 272, 273, 284, 304, 311, 320, 349, 354, 356)$$,
-  $$VALUES (5, 'HUN'), (8, 'SWE'), (34, 'ITA'), (60, 'HUN'), (80, 'SVK'), (81, 'ISR'), (133, 'SVK'),
-           (137, 'IRL'), (138, 'POL'), (143, 'POL'), (162, 'IRL'), (167, 'GBR'), (186, 'IRL'), (201, 'IRL'),
-           (236, 'UKR'), (241, 'BEL'), (272, 'CZE'), (273, 'NED'), (284, 'SVK'), (304, 'UKR'), (311, 'NED'),
-           (320, 'USA'), (349, 'GER'), (354, 'POL'), (356, 'POL')$$,
-  'RNAT.06: the 25 fencers decided on 22 Nov hold their codes');
-
--- RNAT.07
-SELECT set_eq(
-  $$SELECT s.txt_code, n.txt_country, n.enum_source::TEXT FROM tbl_fencer_nationality n
-      JOIN tbl_season s USING (id_season)
-     WHERE n.id_fencer = 140 AND s.txt_code IN ('SPWS-2024-2025', 'SPWS-2025-2026')$$,
-  $$VALUES ('SPWS-2024-2025', 'POL', 'ADMIN'), ('SPWS-2025-2026', 'POL', 'ADMIN')$$,
-  'RNAT.07: fencer 140 is an administrator''s POL in 2024/25 and 2025/26');
-SELECT fn_refresh_fencer_season_nationality(140, (SELECT id_season FROM tbl_season WHERE txt_code = 'SPWS-2025-2026'));
+  $$SELECT n.txt_country, n.enum_source::TEXT FROM tbl_fencer_nationality n
+      JOIN tbl_fencer f USING (id_fencer)
+     WHERE f.txt_surname = 'RNATADM'$$,
+  $$VALUES ('POL', 'ADMIN')$$,
+  'RNAT.07: a result that prints NED keeps an administrator''s POL');
+SELECT fn_refresh_fencer_season_nationality(
+  (SELECT id_fencer FROM tbl_fencer WHERE txt_surname = 'RNATADM'),
+  (SELECT id_season FROM tbl_event WHERE txt_code = 'RNAT-EVF'));
 SELECT is(
-  (SELECT txt_country FROM tbl_fencer_nationality n JOIN tbl_season s USING (id_season)
-    WHERE n.id_fencer = 140 AND s.txt_code = 'SPWS-2025-2026'),
+  (SELECT n.txt_country FROM tbl_fencer_nationality n JOIN tbl_fencer f USING (id_fencer)
+    WHERE f.txt_surname = 'RNATADM'),
   'POL', 'RNAT.07: a refresh from the season''s results keeps the administrator''s POL');
 
 SELECT * FROM finish();

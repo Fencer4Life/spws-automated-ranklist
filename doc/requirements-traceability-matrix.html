@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="doc-source" content="requirements-traceability-matrix.md">
-<meta name="doc-source-sha256" content="e9f15e4e07fdc6f1cbaccaf39ba20bc035a24f3aa388b239f48f83dadcd1034c">
+<meta name="doc-source-sha256" content="1eba5e253084d79044a4c48410c54ee3cf0c7126e5388ba03c78f6f1ab3bedeb">
 <title>Requirements Traceability Matrix (RTM) · SPWS</title>
 <link rel="stylesheet" href="adr/assets/adr.css">
 </head>
@@ -6588,17 +6588,17 @@
 </tr>
 <tr>
 <td>RNAT.06</td>
-<td>The 25 fencers decided on 2026-11-22 hold their codes (N1, N4).</td>
+<td><s>The 25 fencers decided on 2026-11-22 hold their codes (N1, N4).</s> <strong>Retired 2026-12-05</strong> (D17 A, signed by the user: &quot;A for all three&quot;. Source: <code>doc/plans/fixes-after-munich-trial-release-1-build-report-2026-12-05.html</code>). The test held 25 stored fencers with their codes, and it tested no rule. It compared the seed of PROD with constants, because in a new database the migration of 2026-11-22 changes nothing. The daily EVF read can change a code on PROD, and then the test failed with no defect in the system. RNAT.03 keeps the rule of the code.</td>
 <td>pgTAP</td>
 <td><code>supabase/tests/136_roster_nationality.sql</code></td>
-<td>Released (2026-11-22, main 7a3429c5)</td>
+<td>Retired</td>
 </tr>
 <tr>
 <td>RNAT.07</td>
-<td>Fencer 140's 2024/25 and 2025/26 nationality is an administrator's POL, and a refresh from the season's results keeps it (N3, N7).</td>
+<td>An administrator's season nationality stays when a result of the season prints another country, and when a refresh from the season's results runs (N3, N7). The test writes its own fencer, an administrator row with POL and a result that prints NED (amended 2026-12-05, D18 A. Source: <code>doc/plans/fixes-after-munich-trial-release-1-build-report-2026-12-05.html</code>). Before, the test read the two stored rows of fencer 140.</td>
 <td>pgTAP</td>
 <td><code>supabase/tests/136_roster_nationality.sql</code></td>
-<td>Released (2026-11-22, main 7a3429c5)</td>
+<td>Released (2026-11-22, main 7a3429c5). The form of 2026-12-05: <strong>Landed</strong> (2026-12-05)</td>
 </tr>
 <tr>
 <td>RNAT.08</td>
@@ -6658,10 +6658,10 @@
 </tr>
 <tr>
 <td>RNAT.16</td>
-<td>The seed export writes an administrator's season nationality (the results rebuild the others), and the current seed carries each decision of 2026-11-22 by its content: fencer, season and country (amended 2026-11-29, I138: the two of #140 and six registration edits of FR-170).</td>
+<td>The seed export writes an administrator's season nationality (the results rebuild the others). The administrator block of the current seed is whole. It has one header and one INSERT, and the header gives the row count. Each row has the source ADMIN and a country code of three letters, and no fencer and season pair occurs two times. The full export, with a reader that gives two invented administrator rows, writes the two rows in one whole block (D19 A). Each test uses invented rows, and no test names a fencer or a country of PROD (amended 2026-12-05 on the user's objection: &quot;why is the country of a given fencer in the test&quot;. Source: section 00 of <code>doc/plans/fixes-after-munich-trial-release-1-build-report-2026-12-05.html</code>). Before, the test held eight decisions by fencer, season and country (I138, 2026-11-29). It failed when an administrator changed one decision on PROD.</td>
 <td>pytest</td>
 <td><code>python/tests/test_roster_nationality.py</code></td>
-<td>Released (2026-11-22, main 7a3429c5)</td>
+<td>Released (2026-11-22, main 7a3429c5). The form of 2026-12-05: <strong>Landed</strong> (2026-12-05)</td>
 </tr>
 </tbody>
 </table></div>
@@ -9176,5 +9176,5 @@
 </section></main>
 </div>
 <nav class="pager" aria-label="Documentation navigation"><a class="registry" href="handbook/index.html">← Current handbook</a><a class="next" href="adr/index.html">ADR registry →</a></nav>
-<footer class="foot">Generated from <code>requirements-traceability-matrix.md</code> · source SHA-256 <code>e9f15e4e07fdc6f1cbaccaf39ba20bc035a24f3aa388b239f48f83dadcd1034c</code></footer>
+<footer class="foot">Generated from <code>requirements-traceability-matrix.md</code> · source SHA-256 <code>1eba5e253084d79044a4c48410c54ee3cf0c7126e5388ba03c78f6f1ab3bedeb</code></footer>
 </div></body></html>

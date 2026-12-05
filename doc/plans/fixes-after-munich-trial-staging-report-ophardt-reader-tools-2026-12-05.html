@@ -136,7 +136,8 @@
   <div class="note good">
     <p class="lede"><span class="tick">✓</span> Status on 5 Dec 2026, after the preflight</p>
     <p>I built release 1 test first and proved it on LOCAL. I committed nothing and I pushed nothing. The build report is <code>doc/plans/fixes-after-munich-trial-release-1-build-report-2026-12-05.html</code>. The user signed D10 to D13 with option A, and D11 to D13 are in release 1. The rehearsal of promote from CERT run 21 passed.</p>
-    <p>The user signed D14 A and D15 A after that. F15 goes into release 2 with F7. The correction of the release record tests (F16) is in release 1. Promote passed on 5 Dec at 20:58 UTC, and PROD holds the event with 5 tournaments and 11 results.</p>
+    <p>The user signed D14 A and D15 A after that. F15 goes into release 2 with F7. The correction of the release record tests (F16) is in release 1. Promote passed on 5 Dec at 20:58 UTC, and PROD holds the event with 5 tournaments and 11 results. Release 1 is commit <code>89119eca</code>, and I did not push it. The preflight on the commit failed on the test RNAT.16 of the PROD seed (D16 of the build report).</p>
+    <p>The user objected to the test RNAT.16: it held the country of a fencer of PROD as a constant. D16 is withdrawn. RNAT.16 now checks the form of the administrator block of the seed, with invented rows (section 00 of the build report).</p>
   </div>
 
   <section>
