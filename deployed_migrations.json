@@ -262,8 +262,8 @@
     "schema_fingerprint": "f6482c0e339dd6fcfaa740f654d5d65b"
   },
   "prod": {
-    "last_updated": "2026-12-04T07:53:49Z",
-    "last_sha": "20bc90f200ea2ce7d8c633645fa38543de76e07b",
+    "last_updated": "2026-12-05T22:42:15Z",
+    "last_sha": "aefdcbdf53eeea0feb9d61adc13ba92e876dec5e",
     "applied": [
       "20250301000001_enums_tables_indexes.sql",
       "20250301000002_rls_policies.sql",
