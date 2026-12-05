@@ -123,9 +123,11 @@
 
   <p class="eyebrow">Results sync · schedule · plan rev 3 · 4 Dec 2026</p>
   <h1>The results sync runs hourly only on a day with an event</h1>
-  <p class="dek">Today the results sync starts 13 cycles a day, from 08 to 20 UTC, on every day of the week. On a day without an event in its window, each cycle stops at its select and does nothing. You asked for hourly cycles only on a weekend with an event, and one cycle on each other day. Rev 2 adds FencingTimeLive: today it has its own four hours. <b>You signed Q1 to Q7 on 4 Dec (<q>All as recommended</q>), and I built steps 2 to 9 of section 07 test first. The push waits for your word, and then you paste the bot.</b></p>
+  <p class="dek">Today the results sync starts 13 cycles a day, from 08 to 20 UTC, on every day of the week. On a day without an event in its window, each cycle stops at its select and does nothing. You asked for hourly cycles only on a weekend with an event, and one cycle on each other day. Rev 2 adds FencingTimeLive: today it has its own four hours.</p>
+  <p class="dek"><b>You signed Q1 to Q7 on 4 Dec (<q>All as recommended</q>), and I built steps 2 to 9 of section 07 test first. The Release put the change on CERT and PROD on 4 Dec (main <code>20bc90f2</code>). The bot runs the new code only after you paste it into Apps Script.</b></p>
   <div class="meta">
     <span class="pill"><span class="dot"></span>Signed 4 Dec · all as recommended</span>
+    <span class="pill">Released 4 Dec · main 20bc90f2</span>
     <span class="pill">7 questions</span>
     <span class="pill">Amends ADR-119 §4, ADR-120 §3, ADR-121</span>
     <span class="pill">1 release + 1 bot paste</span>
@@ -362,6 +364,13 @@
       <li>Paste the new bot file into Apps Script (your step, as the runbook says).</li>
       <li>Check the next day: the run list shows the expected count of cycles.</li>
     </ol>
+    <div class="note good">
+      <p class="lede">Status on 4 Dec 2026</p>
+      <p>Steps 1 to 11 are complete. You said <q>Done, push it</q>, and you approved PROD with <q>Approved</q>.</p>
+      <p>Main <code>20bc90f2</code> holds the change. CI run 47290142620 and Release run 47290495885 are green. CERT and PROD report schema fingerprint <code>f6482c0e</code>.</p>
+      <p>Step 12 is yours: paste <code>scripts/gas_telegram_bot.js</code> into Apps Script. Then send <code>help</code> to the bot. The reply must show <code>3a2207bb</code>.</p>
+      <p>Step 13 waits for 5 Dec.</p>
+    </div>
   </section>
 
   <section>
@@ -395,5 +404,5 @@ Validation: python scripts/check_docs.py --changed-from origin/main</pre>
     </ul>
   </section>
 
-  <p class="foot">plan · results sync hourly only on event days · rev 3 · signed 4 Dec</p>
+  <p class="foot">plan · results sync hourly only on event days · rev 3 · signed and released 4 Dec</p>
 </div>
