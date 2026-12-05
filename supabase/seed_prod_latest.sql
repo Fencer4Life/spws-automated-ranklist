@@ -1,1 +1,1 @@
-seed_prod_2026-11-30.sql
+seed_prod_2026-12-05.sql
