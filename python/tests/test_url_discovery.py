@@ -373,3 +373,99 @@ class TestMultiSlotEventUrls:
         results = ptu.discover_tournament_urls_for_event(event)
         assert results == []
         assert called == []
+
+
+# ── POPURL.OPH.01–03: Ophardt discovery (D3 B of the plan
+# doc/plans/fixes-after-munich-trial-staging-report-ophardt-reader-tools-2026-12-05.html) ──
+
+MUNICH_2025 = "https://www.fencingworldwide.com/en/32812-2025/tournament/"
+
+
+class TestDiscoverOphardt:
+    def _page(self) -> str:
+        return (FIXTURES / "ophardt" / "tournament_32812-2025_munich2025.html").read_text(
+            encoding="utf-8"
+        )
+
+    def test_POPURL_OPH_01_an_ophardt_tournament_page_gives_each_results_url(self):
+        """The tool of the Admin button reads the page with the parser that the
+        route uses (parse_tournament_competitions, since 2 Oct 2026)."""
+        from python.tools.populate_tournament_urls import (
+            discover_ophardt_tournament_urls,
+            discover_tournament_urls_from_html,
+        )
+
+        results = discover_ophardt_tournament_urls(self._page(), MUNICH_2025)
+
+        assert len(results) == 16
+        assert {
+            "weapon": "FOIL",
+            "gender": "M",
+            "category": "V1",
+            "url": "https://www.fencingworldwide.com/en/903539-2025/results/",
+            "source_name": "Foil Men's O40",
+        } in results
+        assert len({(r["weapon"], r["gender"], r["category"]) for r in results}) == 16
+        assert (
+            discover_tournament_urls_from_html(self._page(), "ophardt", tournament_url=MUNICH_2025)
+            == results
+        )
+
+    def test_POPURL_OPH_02_no_url_for_a_team_title_a_foreign_band_or_two_age_bands(self):
+        from python.tools.populate_tournament_urls import discover_ophardt_tournament_urls
+
+        def item(cid: str, kind: str, title: str) -> str:
+            return (
+                f'<li><a href="/en/{cid}/global/" class="dropdown-item"><small>28.11.:</small>'
+                f'<span title="{kind}"><i></i></span> {title} </a></li>'
+            )
+
+        html = (
+            "<ul>"
+            + item("1-2026", "Individual", "Sabre Women&#039;s O60")
+            + item("2-2026", "Team", "Sabre Women&#039;s O60")
+            + item("3-2026", "Individual", "Sabre Women&#039;s U23")
+            # The joint pool round, or the younger DE with one older fencer: the
+            # title names no single category, so no tournament gets its URL.
+            + item("4-2026", "Individual", "Sabre Women&#039;s O60 O70")
+            + "</ul>"
+        )
+
+        results = discover_ophardt_tournament_urls(
+            html, "https://www.fencingworldwide.com/en/9-2026/tournament/"
+        )
+
+        assert [(r["category"], r["url"]) for r in results] == [
+            ("V3", "https://www.fencingworldwide.com/en/1-2026/results/")
+        ]
+
+    def test_POPURL_OPH_03_discover_tournament_urls_reads_an_ophardt_link(self, monkeypatch):
+        """Before D3 B the tool refused each Ophardt link (NotImplementedError)."""
+        import httpx
+
+        from python.tools import populate_tournament_urls as ptu
+
+        asked: list[str] = []
+
+        class _Resp:
+            text = self._page()
+
+            def raise_for_status(self) -> None:
+                return None
+
+        def get(url, **_kwargs):
+            asked.append(url)
+            return _Resp()
+
+        monkeypatch.setattr(httpx, "get", get)
+
+        results = ptu.discover_tournament_urls(MUNICH_2025)
+
+        assert asked == [MUNICH_2025]
+        assert len(results) == 16
+        assert all(r["url"].endswith("/results/") for r in results)
+
+        # A link of one results page names no weapon, gender or category.
+        with pytest.raises(ValueError, match="tournament page"):
+            ptu.discover_tournament_urls("https://www.fencingworldwide.com/en/903539-2025/results/")
+        assert asked == [MUNICH_2025]

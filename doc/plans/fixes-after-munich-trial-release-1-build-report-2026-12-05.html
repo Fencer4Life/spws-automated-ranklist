@@ -1,0 +1,532 @@
+<meta charset="utf-8">
+<title>Fixes after the Munich trial: the build report of release 1</title>
+<style>
+  :root{
+    --bg:#e8ecf3; --surface:#ffffff; --surface-2:#dce2ec;
+    --ink:#0f1319; --muted:#414b59; --faint:#6b7482;
+    --line:#c9d1dc; --line-strong:#b3bdcc;
+    --accent:#12467e; --accent-ink:#0d3763; --accent-soft:#dbe7f5;
+    --danger:#9e2418; --danger-soft:#f7ddd9;
+    --good:#0f5f37; --good-soft:#d8eede;
+    --warn:#7a4d02; --warn-soft:#f4e6c8;
+    --serif:"Iowan Old Style","Charter","Palatino Linotype",Palatino,Georgia,serif;
+    --sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,"Cascadia Code",Consolas,monospace;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --bg:#12151b; --surface:#1b2029; --surface-2:#232935;
+      --ink:#f1f4f8; --muted:#aeb8c6; --faint:#7c8797;
+      --line:#2c333f; --line-strong:#3c4552;
+      --accent:#8cbdec; --accent-ink:#a9d0f5; --accent-soft:#1a2a3c;
+      --danger:#f59a90; --danger-soft:#331d1a;
+      --good:#6cdc98; --good-soft:#15271b;
+      --warn:#e6bd6f; --warn-soft:#282011;
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#12151b; --surface:#1b2029; --surface-2:#232935;
+    --ink:#f1f4f8; --muted:#aeb8c6; --faint:#7c8797;
+    --line:#2c333f; --line-strong:#3c4552;
+    --accent:#8cbdec; --accent-ink:#a9d0f5; --accent-soft:#1a2a3c;
+    --danger:#f59a90; --danger-soft:#331d1a;
+    --good:#6cdc98; --good-soft:#15271b;
+    --warn:#e6bd6f; --warn-soft:#282011;
+  }
+  :root[data-theme="light"]{
+    --bg:#e8ecf3; --surface:#ffffff; --surface-2:#dce2ec;
+    --ink:#0f1319; --muted:#414b59; --faint:#6b7482;
+    --line:#c9d1dc; --line-strong:#b3bdcc;
+    --accent:#12467e; --accent-ink:#0d3763; --accent-soft:#dbe7f5;
+    --danger:#9e2418; --danger-soft:#f7ddd9;
+    --good:#0f5f37; --good-soft:#d8eede;
+    --warn:#7a4d02; --warn-soft:#f4e6c8;
+  }
+
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:20px;line-height:1.62;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:56rem;margin:0 auto;padding:60px 30px 110px}
+  code,.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+  code{background:var(--surface-2);color:var(--ink);padding:.1em .4em;border-radius:5px;font-size:.82em;font-weight:600;border:1px solid var(--line)}
+  a{color:var(--accent)}
+  a:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:2px}
+
+  .eyebrow{font-family:var(--mono);font-size:14px;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);margin:0 0 16px;font-weight:700}
+  h1{font-family:var(--serif);font-weight:700;font-size:clamp(38px,6vw,56px);line-height:1.06;letter-spacing:-.015em;margin:0 0 20px;text-wrap:balance;max-width:19ch;color:var(--ink)}
+  .dek{font-size:23px;line-height:1.5;color:var(--muted);margin:0 0 28px;max-width:56ch}
+  .dek b{color:var(--ink);font-weight:700}
+  .meta{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 8px}
+  .pill{display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);font-size:14px;letter-spacing:.02em;font-weight:600;padding:7px 13px;border-radius:7px;border:1px solid var(--line-strong);background:var(--surface);color:var(--muted)}
+  .pill .dot{width:8px;height:8px;border-radius:50%;background:var(--accent)}
+  .pill.warn .dot{background:var(--warn)}
+  .pill.danger .dot{background:var(--danger)}
+
+  .rule{height:2px;background:var(--line);border:0;margin:48px 0}
+  section{margin-top:52px}
+  .kicker{font-family:var(--mono);font-size:14px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:700;margin:0 0 10px}
+  h2{font-family:var(--serif);font-weight:700;font-size:33px;line-height:1.14;letter-spacing:-.012em;margin:0 0 18px;text-wrap:balance;color:var(--ink)}
+  h3{font-size:20px;font-weight:800;margin:26px 0 10px;letter-spacing:.005em;color:var(--ink)}
+  p{margin:0 0 16px;max-width:64ch}
+  ul,ol{margin:0 0 16px;padding-left:1.4em;max-width:64ch}
+  li{margin:9px 0}
+  li::marker{color:var(--accent)}
+  strong{font-weight:700;color:var(--ink)}
+  em{font-style:italic;color:var(--ink)}
+
+  .note{border:1px solid var(--line);border-left-width:5px;border-radius:10px;background:var(--surface);padding:18px 22px;margin:20px 0;max-width:none}
+  .note>:last-child{margin-bottom:0}
+  .note .lede{font-weight:800;font-size:19px;margin:0 0 8px;display:flex;align-items:center;gap:11px}
+  .note p{max-width:62ch}
+  .note.danger{border-left-color:var(--danger);background:var(--danger-soft)}
+  .note.danger .lede{color:var(--danger)}
+  .note.good{border-left-color:var(--good);background:var(--good-soft)}
+  .note.good .lede{color:var(--good)}
+  .note.warn{border-left-color:var(--warn);background:var(--warn-soft)}
+  .note.warn .lede{color:var(--warn)}
+  .note.accent{border-left-color:var(--accent);background:var(--accent-soft)}
+  .note.accent .lede{color:var(--accent-ink)}
+  .tick{font-family:var(--mono);font-weight:800;font-size:17px}
+
+  .op{margin:22px 0}
+  .op-tag{display:inline-block;font-family:var(--mono);font-size:14px;font-weight:800;letter-spacing:.09em;padding:5px 12px;border-radius:6px;margin-bottom:2px;background:var(--surface-2);border:1px solid var(--line);color:var(--muted)}
+  .op-tag.c{color:var(--good);background:var(--good-soft);border-color:transparent}
+  .op-tag.u{color:var(--accent);background:var(--accent-soft);border-color:transparent}
+  .op-tag.d{color:var(--danger);background:var(--danger-soft);border-color:transparent}
+  .op .set{font-family:var(--mono);font-size:16px;color:var(--faint);margin-left:10px}
+
+  .tablewrap{overflow-x:auto;margin:18px 0;border:1px solid var(--line);border-radius:10px}
+  table{border-collapse:collapse;width:100%;font-size:17px;min-width:560px}
+  th,td{text-align:left;vertical-align:top;padding:13px 16px;border-bottom:1px solid var(--line)}
+  tr:last-child td{border-bottom:0}
+  thead th{background:var(--surface-2);font-family:var(--mono);font-size:13px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:700}
+  tbody tr:hover{background:var(--surface-2)}
+  td code{background:transparent;border:0;padding:0;font-size:.9em;color:var(--muted)}
+  .chip{font-family:var(--mono);font-size:13px;font-weight:800;letter-spacing:.03em;padding:3px 9px;border-radius:6px;white-space:nowrap}
+  .chip.over{color:var(--danger);background:var(--danger-soft)}
+  .chip.fill{color:var(--accent);background:var(--accent-soft)}
+  .chip.never{color:var(--good);background:var(--good-soft)}
+  .chip.warn{color:var(--warn);background:var(--warn-soft)}
+  .chip.plain{color:var(--muted);background:var(--surface-2);border:1px solid var(--line)}
+  .strike{text-decoration:line-through;color:var(--faint)}
+
+  pre.trace{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-left:5px solid var(--warn);border-radius:10px;padding:16px 20px;margin:18px 0;font-family:var(--mono);font-size:15px;line-height:1.7;color:var(--ink)}
+  pre.trace b{color:var(--danger)}
+
+  ol.steps{counter-reset:step;list-style:none;padding-left:0;max-width:64ch}
+  ol.steps>li{position:relative;padding-left:48px;margin:15px 0;min-height:32px}
+  ol.steps>li::before{counter-increment:step;content:counter(step);position:absolute;left:0;top:-2px;width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:16px;font-weight:800;background:var(--accent);color:#fff;border:0}
+  .foot{margin-top:60px;padding-top:24px;border-top:2px solid var(--line);font-size:15px;color:var(--faint);font-family:var(--mono)}
+</style>
+
+<div class="wrap">
+
+  <p class="eyebrow">EVF event · PEW4fs-2026-2027 · release 1 · build report</p>
+  <h1>I built release 1 and proved it on LOCAL</h1>
+  <p class="dek">Each fix of the signed plan has its test, and each test failed before its code. The new report of the event on LOCAL says what case S1 of the plan says, with the same result fingerprint.</p>
+  <p class="dek"><b>Release 1 is commit <code>89119eca</code> on the branch, and one correction of a test. I did not commit the correction, and I pushed nothing.</b> You signed D10 to D15 with option A. Promote passed, and PROD holds the event with 5 tournaments and 11 results, equal to CERT.</p>
+  <p class="dek">You gave the word for the push, but the preflight on the commit failed on the test RNAT.16. You objected to the test, and you were right: it held data of PROD as constants. RNAT.16 names no fencer and no country now. You signed D17, D18 and D19 with option A, and I built the three options. The push waits for your word.</p>
+  <div class="meta">
+    <span class="pill"><span class="dot"></span>Build report · 5 Dec 2026 · rev 8</span>
+    <span class="pill">Branch <code>claude/international-report-ophardt-reader-and-tool-fixes</code> · commit <code>89119eca</code> · main <code>1a62db38</code></span>
+    <span class="pill"><span class="dot"></span>PROD holds the event</span>
+  </div>
+
+  <hr class="rule">
+
+  <section>
+    <p class="kicker">00 · Do this first</p>
+    <h2>No decision is open. The push waits for your word</h2>
+    <h3>What I built for D17, D18 and D19</h3>
+    <p>You answered: <q>A for all three</q>. I built the three options. I committed nothing, and I pushed nothing.</p>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Decision</th><th>The change</th><th>The red run</th></tr></thead>
+      <tbody>
+        <tr><td>D19 A</td><td>A new test of RNAT.16 runs the full export with a reader that gives two invented administrator rows. It expects one whole block with the two rows.</td><td>The export writes the block today, so the test passed at once. Thus I ran it with a mutation: the export gave no line for the block. The test failed. On the code as it is, the test passes.</td></tr>
+        <tr><td>D18 A</td><td>RNAT.07 writes its own fencer <code>RNATADM</code> in the event <code>RNAT-EVF</code> of RNAT.04. The fencer gets an administrator row with POL and then a result that prints NED. The two assertions stay.</td><td>I ran the file on LOCAL with a mutation of the refresh function: no guard for an administrator row. The two assertions of RNAT.07 failed: the row had NED and the source SOURCE. On the real function, the 8 assertions pass. The file ends with ROLLBACK, and LOCAL kept no row of the test.</td></tr>
+        <tr><td>D17 A</td><td>RNAT.06 is out of the file. The plan of the file goes from 9 to 8. The head of the file says why, and it names your rule.</td><td>A removal has no red run.</td></tr>
+      </tbody>
+    </table></div>
+    <p>The documents changed with the tests:</p>
+    <ul>
+      <li>The RTM: RNAT.06 has the status Retired with the reason. RNAT.07 and RNAT.16 have the new form.</li>
+      <li>ADR-106 has an amendment of 5 Dec. It changes tests only, and the decisions of the ADR do not change.</li>
+      <li>The specification: the pgTAP total is 2035, and the pytest count is 3459.</li>
+    </ul>
+    <p>The checks: postgrestools found 0 problems in 186 files. ruff and basedpyright found nothing. The 18 tests of <code>test_roster_nationality.py</code> pass. The coherence check and the spec-sync check pass.</p>
+
+    <h3>What I did on your word of the examination</h3>
+    <p>You said: <q>do as recommended and examine the other two tests</q>. I did the two things. Then I did not change <code>supabase/tests/136_roster_nationality.sql</code>. D17 and D18 changed it later.</p>
+
+    <h3>What I did to RNAT.16</h3>
+    <p>You asked: <q>why is the country of a given fencer in the test</q>. The test was wrong, and the data of PROD was correct. The test held eight decisions of an administrator as constants: fencer, season and country. An administrator changed one decision on PROD on 1 Dec. Then the test failed with no defect in the system.</p>
+    <ul>
+      <li>I took back my change of GER to ISR. That change kept the defect.</li>
+      <li>RNAT.16 now names no fencer and no country of PROD.</li>
+      <li>Each test of RNAT.16 uses invented rows: fencers 900001 and 900002, season <code>SPWS-2098-2099</code>, countries AAA and BBB.</li>
+      <li>The new tests failed first, because the block check did not exist. Then I wrote the block check, and the 17 tests of the file pass.</li>
+    </ul>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Test of RNAT.16</th><th>What it proves</th></tr></thead>
+      <tbody>
+        <tr><td>The export writes the block</td><td>For one invented row, the export writes the header and the INSERT with the source ADMIN. For no row, it writes nothing.</td></tr>
+        <tr><td>The block check accepts a whole block</td><td>The check finds no fault in the block that the export writes for one row and for two rows.</td></tr>
+        <tr><td>The block check finds each fault</td><td>A wrong row count in the header. A source that is not ADMIN. A country that is not a code of three letters. A fencer and season pair two times. Two blocks. A header with no INSERT.</td></tr>
+        <tr><td>The current seed has a whole block</td><td>The committed seed of PROD has no fault of that list. Today its block has 9 rows. The test reads the form only.</td></tr>
+      </tbody>
+    </table></div>
+    <p><b>Two corrections of what I said before.</b> First, I said that the first half of the old test used invented input. That was wrong: it used fencer 140 and POL. It uses an invented row now. Second, this was the second failure of this test from the same cause. On 29 Nov the test expected 2 decisions, and the seed had 8 (I138).</p>
+    <p>The repair of 29 Nov put 8 decisions into the test. My D16 A of today was the same wrong repair.</p>
+
+    <h3>D16 is withdrawn</h3>
+    <p>D16 asked which country is correct for fencer 76. You answered: <q>ISR is correct</q>. PROD has ISR, so the data needs no change. The test needs no country, so D16 has no subject now.</p>
+
+    <h3>The examination of RNAT.06 and RNAT.07</h3>
+    <p>The two tests are in <code>supabase/tests/136_roster_nationality.sql</code>. They have the same defect as RNAT.16: each one holds data of PROD as a constant. They pass today.</p>
+    <p>They read the seed of PROD, not the migration of 22 Nov. The migration <code>20261122000002</code> changes a fencer only when the id exists with the value PL. In a new database the migrations run before the seed, so the migration finds no fencer. ADR-106 says the same: <q>a fresh database changes nothing</q>. Then the seed loads the data of PROD, and the two tests compare that data with their constants.</p>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Fact</th><th>RNAT.06</th><th>RNAT.07</th></tr></thead>
+      <tbody>
+        <tr><td>The constant</td><td>25 fencers by id, each with one country code of the fencer table.</td><td>Fencer 140: two administrator rows with POL, for 2024/25 and 2025/26.</td></tr>
+        <tr><td>The source of the constant</td><td>Decisions N1 and N4 of the plan of 22 Nov. 20 fencers got the country of EVF, four got POL, and one got USA.</td><td>Decisions N3 and N7 of the same plan.</td></tr>
+        <tr><td>A rule in the test</td><td>None. The test compares data only.</td><td>One, in its second assertion: a refresh from the results keeps an administrator row.</td></tr>
+        <tr><td>What changes the data on PROD</td><td>The workflow <code>evf-ranking-sync.yml</code>. It starts each day at 05:41 UTC, and it reads the EVF ranking when a read is due. Then a fencer of the fencer table gets the country of EVF (ADR-106, N5). 20 of the 25 fencers have the country of EVF.</td><td>A write of an administrator to one of the two rows. The two seasons are past seasons, so such a write is not probable.</td></tr>
+        <tr><td>The result of a change</td><td colspan="2">The next seed export has the new value. Then pgTAP fails in the preflight and in CI, on a push that did not change the test.</td></tr>
+        <tr><td>The same rule with invented rows</td><td>RNAT.02 and RNAT.03: the column accepts a code of three capital letters only, and no fencer has a different value. RNAT.11 to 13: the EVF rule.</td><td>NAT.SEASON.05 in <code>96_season_nationality.sql</code>: the trigger of a result keeps an administrator row.</td></tr>
+      </tbody>
+    </table></div>
+    <p>The plan of 22 Nov, which you signed, said: <q>A test pins each of the five</q>. Thus RNAT.06 came from a signed sentence, and it holds 25 fencers, not five. Your rule of today replaces that sentence.</p>
+
+    <h3>D17 · RNAT.06: the 25 fencers with their countries (F20)</h3>
+    <p>RNAT.06 tests no rule, so I cannot write it again with invented rows. With invented rows it is the same test as RNAT.03.</p>
+    <ul>
+      <li><b>A (signed 5 Dec, built).</b> RNAT.06 goes out of the file. This is a removal of one assertion, so I do it only on your word that names it. The plan count of the file goes from 9 to 8. The RTM row gets the status Retired, with the reason.</li>
+      <li><b>B.</b> RNAT.06 stays. When the EVF workflow changes one of the 25 countries on PROD, the test fails. Then someone must edit its constant.</li>
+    </ul>
+    <p>I recommend A, because B keeps the defect that you found in RNAT.16.</p>
+
+    <h3>D18 · RNAT.07: the two rows of fencer 140 (F21)</h3>
+    <ul>
+      <li><b>A (signed 5 Dec, built).</b> RNAT.07 uses an invented fencer. The test writes the fencer, an administrator row with POL, and a result that prints NED. The first assertion: the row still has POL and the source ADMIN. The second assertion: after a direct refresh, the row still has POL. Then the file names no stored fencer.</li>
+      <li><b>B.</b> RNAT.07 goes out of the file, because NAT.SEASON.05 tests the rule through the trigger. This is a removal of two assertions.</li>
+      <li><b>C.</b> RNAT.07 stays as it is.</li>
+    </ul>
+    <p>I recommend A. It keeps the two assertions and the rule. It also keeps the direct call of the refresh function, which no other pgTAP file has.</p>
+
+    <h3>D19 · the limit of the new RNAT.16 (F22)</h3>
+    <p>The old test failed when the seed lost an administrator row. The new test of the current seed accepts a seed with no block, because a database with no administrator row gives no block. Thus no test proves that the full export puts the rows that it reads into the seed.</p>
+    <ul>
+      <li><b>A (signed 5 Dec, built).</b> One more test with invented rows. It runs the full export with a reader that gives two invented administrator rows. It expects a whole block with two rows in the seed text. A test in <code>test_results_finality.py</code> runs the full export in the same way.</li>
+      <li><b>B.</b> No further test.</li>
+    </ul>
+    <p>I recommend A, because it gives back the protection of the old test with no data of PROD.</p>
+
+    <h3>What else I scanned</h3>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Scan</th><th>Result</th></tr></thead>
+      <tbody>
+        <tr><td>pgTAP files that name a stored row by a fixed id</td><td>Only file 136, in RNAT.06 and RNAT.07. 13 other files use fixed ids, and each id is an invented row that the file writes (90801 to 99002).</td></tr>
+        <tr><td>pgTAP files that name an event or a tournament by its code</td><td>Three assertions use one stored tournament of a closed season as the row for a rule (1.12d, 9.05 and 10.25). None holds data of a person. The files invent the other codes, for example <code>PPW97</code>.</td></tr>
+        <tr><td>Python tests that read the committed seed of PROD</td><td>RNAT.16, which now reads the form only. ROUTE.ORG.02 reads the event codes of the seed, and it checks the organizer rule on each code. Two other files name the seed file, and they read no data of it.</td></tr>
+        <tr><td>The other tests of <code>test_roster_nationality.py</code></td><td>RNAT.11, 12 and 14 use example rows as the input of the EVF rule. Four rows follow fencers of the fencer table: the id, the start of the surname and the birth year. These tests read no stored data, so a change on PROD cannot fail them.</td></tr>
+      </tbody>
+    </table></div>
+    <p><b>The limit of the scan.</b> I scanned by fixed id and by code. I did not read each pgTAP file for a different dependence on stored rows. Many pgTAP files read the seasons and the scoring configuration of the seed.</p>
+    <p>I made no change to the example rows of RNAT.11, 12 and 14. If you want invented names there too, say so.</p>
+
+    <h3>The push waits for your word again</h3>
+    <p>You gave the word for the push, and then you stopped me. Thus I ask for the word again. The preflight on the tree with D17, D18 and D19 passed at 22:31 UTC (section 06). With the word, I commit the correction: the tests of RNAT.06, RNAT.07 and RNAT.16, and their documents. Then I run the preflight on the commit, and I push when it ends with exit code 0.</p>
+
+    <h3>Done since revision 1</h3>
+    <ul>
+      <li>You gave the word for the push: <q>push</q>.</li>
+      <li>The preflight of 19:07 UTC passed in the Terminal tab of the desktop app, with each of its 24 gates. The seed of that tree was the seed of 30 Nov.</li>
+      <li>You sent <code>promote PEW4fs-2026-2027</code>. It passed, and I checked PROD through the views and functions that the site reads (section 02).</li>
+      <li>You signed D14 and D15 with option A: <q>A for both</q>. D15 is in release 1. D14 goes into release 2 with its migration.</li>
+      <li>You ran this command of the branch description:</li>
+    </ul>
+    <pre class="trace">git -C /Users/aleks/coding/SPWSranklist-claude-session-20261128-1143-aee08f config branch.claude/international-report-ophardt-reader-and-tool-fixes.description $'Correct the international staging report, the Ophardt reader and tools\n\nThe staging report of an international event now counts the stored results, names the results engine of each link, and joins its diff by tournament and place. The Ophardt reader counts the rows that it drops, and it reads a title with two age bands as the joint pool round. The error of an absent weapon names a person at the event only for FencingTimeLive. The tool of the Admin button reads an Ophardt tournament page, plan_check gives the plan the content of its run, and gate --no-record writes nothing on LOCAL.'</pre>
+
+    <ul>
+      <li>You looked at the ranklist on LOCAL, and you signed D10 to D13 with option A: <q>so proceed as recomended</q>.</li>
+      <li>D10 A had four steps, each on LOCAL only. I ran <code>./scripts/mirror-prod-local.sh</code>. I ran the rehearsal of promote from CERT run 21. I ran the mirror again. I ran <code>scripts/preflight.sh</code>.</li>
+    </ul>
+    <div class="note good">
+      <p class="lede"><span class="tick">✓</span> Your CERT ingest ran</p>
+      <p>CERT run 21 started on 5 Dec at 16:06 UTC and finished. It read 16 source brackets, wrote 5 tournaments with 11 results, and the gate passed. Its result fingerprint is <code>2e0c42744de2</code>, the fingerprint of the LOCAL trial. PROD holds the event as PLANNED with no tournament.</p>
+      <p>Promote does not wait for release 1. The promote workflow uses the code of the CERT run, and the commit of run 21 is on main. The rehearsal passed, so you can send <code>promote PEW4fs-2026-2027</code>.</p>
+    </div>
+  </section>
+
+  <section>
+    <p class="kicker">01 · Terms</p>
+    <h2>The names on this page</h2>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Name</th><th>Definition</th><th>Source</th></tr></thead>
+      <tbody>
+        <tr><td>event</td><td>One entry of the Event database table (<code>tbl_event</code>). An event has an organizer: SPWS, EVF, FIE or PZSz.</td><td>The user, 28 Nov 2026</td></tr>
+        <tr><td>international event</td><td>An event on the international route: an EVF event or an FIE event (PEW, MEW, MSW, PSW).</td><td>ADR-113, handbook glossary</td></tr>
+        <tr><td>tournament</td><td>One entry of the Tournament database table (<code>tbl_tournament</code>): one weapon, one gender, one age category, under one event.</td><td>Database schema</td></tr>
+        <tr><td>source bracket</td><td>One weapon, one gender and one age band on the site of the organiser, with its own results page.</td><td>ADR-105 §1, ADR-113</td></tr>
+        <tr><td>N</td><td>The number of placed fencers of a source bracket. A fencer with no place is not in N.</td><td>ADR-105, the user</td></tr>
+        <tr><td>staging report</td><td>The report of a run (<code>StagingFormatter</code>). A manual CERT run sends it to Telegram, with its diff.</td><td>ADR-075</td></tr>
+        <tr><td>diff</td><td>The second file of the staging report. It compares the source rows, a reference copy of CERT and the rows of the run.</td><td>ADR-075, <code>three_way_diff.py</code></td></tr>
+        <tr><td>results engine</td><td>The software that publishes the results: FencingTimeLive, Engarde, 4fence, Ophardt, d’Artagnan, EVF results.</td><td>Handbook, Organizers and Results Engines</td></tr>
+        <tr><td>source disagreement</td><td>A fact of a source bracket that the reader records and the staging report lists. It stops nothing.</td><td>ADR-119, G42 A</td></tr>
+        <tr><td>gate</td><td>The check of a run before promote (<code>promotion/gate.py</code>).</td><td>ADR-108 §5</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section>
+    <p class="kicker">02 · The proof</p>
+    <h2>The report of the event on LOCAL, before and after</h2>
+    <p>The two runs read the same 16 results pages of Ophardt. The first run used the code of main. The second run used the code of this branch.</p>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Part of the report</th><th>Before (run 1, 15:44 UTC)</th><th>After (run 2, 17:04 UTC)</th></tr></thead>
+      <tbody>
+        <tr><td>Head line of the committed tournaments</td><td><q>5 tournaments, 111 results.</q></td><td><q>5 tournaments, 11 results stored (111 fencers in the source brackets).</q></td></tr>
+        <tr><td>Columns of that table</td><td><code>Results</code>: 15, 33, 12, 27, 24</td><td><code>N (source)</code>: 15, 33, 12, 27, 24. <code>Stored</code>: 2, 2, 1, 5, 1</td></tr>
+        <tr><td>Detected automation gaps</td><td>3 lines: 11 pools-only rounds, 11 source brackets below the minimum count, the notice about the Admin button</td><td><q>No automation gaps detected</q></td></tr>
+        <tr><td>Split by category</td><td><q>—</q> and <q>🚨 no birth year</q> for each of the 11 stored fencers</td><td>V1, V2, V3 or V4, the mark ✅ and the 11 birth years</td></tr>
+        <tr><td>Label of a source link</td><td><q>↗ FTL</q> on 27 links, column head <q>FTL source</q></td><td><q>↗ Ophardt</q> on 27 links, column head <q>Source</q></td></tr>
+        <tr><td>Diff</td><td>10 rows for 11 results, each a <code>three-way-disagreement</code></td><td>11 rows in 5 tournaments, none a <code>three-way-disagreement</code></td></tr>
+        <tr><td>Stored data</td><td>5 tournaments, 11 results, COMPLETED, gate passed</td><td>The same. Promote has nothing to write.</td></tr>
+        <tr><td>Result fingerprint</td><td><code>2e0c42744de2</code></td><td><code>2e0c42744de2</code></td></tr>
+      </tbody>
+    </table></div>
+    <p>The report files are on this computer only, in <code>doc/staging/</code>. Git ignores them, because they name fencers.</p>
+
+    <h3>After D11 to D13 (run 3, 17:58 UTC)</h3>
+    <p>The third run used the code of this branch with D11 to D13. It read the same 16 results pages.</p>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Part of the report</th><th>Run 2 (17:04 UTC)</th><th>Run 3 (17:58 UTC)</th></tr></thead>
+      <tbody>
+        <tr><td>Bracket parse status</td><td><q>skipped / faulted: 11</q> and 11 reason lines</td><td><q>skipped / faulted: 0</q>, <q>no fencer of ours: 11</q>, no reason line</td></tr>
+        <tr><td>Notes of the diff</td><td>One note: the join by tournament and place</td><td>Two notes. The second says that the CERT reference holds no row of this event.</td></tr>
+        <tr><td>Detected automation gaps</td><td><q>No automation gaps detected</q></td><td>The same</td></tr>
+        <tr><td>Result fingerprint</td><td><code>2e0c42744de2</code></td><td><code>2e0c42744de2</code></td></tr>
+      </tbody>
+    </table></div>
+    <p>This event has no skipped entry, so its report cannot show D12. A probe with one skipped team event now gives one line only: <q>1 schedule-level skip(s)</q>.</p>
+
+    <h3>The rehearsal of promote</h3>
+    <p>After the first mirror I ran <code>python -m python.pipeline.promotion.replay --event PEW4fs-2026-2027 --prod-target local</code>. Promote on PROD runs the code of the CERT run, and the work tree of this branch holds the code of release 1. Thus the rehearsal ran in a clean copy of commit <code>87242788</code>.</p>
+    <ul>
+      <li>The gate passed for CERT run 21.</li>
+      <li>The plan took the 16 source brackets, and it has 11 operations.</li>
+      <li>The dry apply ended on the fingerprint <code>2e0c42744de2</code>.</li>
+      <li>The apply made 11 writes. The event has the status COMPLETED and 5 tournaments.</li>
+      <li>The 11 stored rows on LOCAL equal the rows on CERT: tournament code, fencer id, place, N and points.</li>
+      <li>The rehearsal wrote nothing on CERT and nothing on PROD.</li>
+    </ul>
+
+    <h3>Promote on PROD</h3>
+    <p>You sent <code>promote PEW4fs-2026-2027</code>. GitHub run 47568267528 ran on 5 Dec from 20:56 to 20:59 UTC, and each of its jobs passed.</p>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Check</th><th>Result on PROD</th></tr></thead>
+      <tbody>
+        <tr><td>Promote record on CERT run 21</td><td>Outcome <q>applied</q>, 11 writes, status COMPLETED, fingerprint <code>2e0c42744de2</code></td></tr>
+        <tr><td>The event</td><td>COMPLETED, 5 tournaments, 11 results</td></tr>
+        <tr><td>The 11 results against CERT</td><td>Equal: tournament code, fencer id, place, N and points</td></tr>
+        <tr><td>The 5 tournaments against CERT</td><td>Equal: code, weapon, gender, category, N, date and results link. Each tournament holds its Ophardt results link.</td></tr>
+        <tr><td>Calendar of the site (<code>vw_calendar</code>)</td><td>COMPLETED, 5 tournaments</td></tr>
+        <tr><td>Score rows (<code>vw_score</code>)</td><td>11 rows, 336.77 points, each row with a results link</td></tr>
+        <tr><td>Ranking of the site (<code>fn_ranking_full</code>, season 2026/2027, rolling)</td><td>The fencer of each of the 11 results has a ranking row</td></tr>
+        <tr><td>Drilldown of the site (<code>fn_fencer_scores_rolling</code>)</td><td>Each of the 11 results is a row, with its points</td></tr>
+      </tbody>
+    </table></div>
+
+    <h3>The ranking totals, before and after promote</h3>
+    <p>The column Before comes from LOCAL, the mirror of PROD from before the promote. The column After comes from PROD. Each number is the EVF+ total of the fencer in the ranking of the weapon and the category.</p>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Tournament</th><th>Place</th><th>Points</th><th>Before</th><th>After</th><th>Change</th></tr></thead>
+      <tbody>
+        <tr><td>Foil M V1</td><td>3</td><td>57.52</td><td>406.41</td><td>407.86</td><td>up</td></tr>
+        <tr><td>Foil M V1</td><td>6</td><td>27.58</td><td>23.39</td><td>50.97</td><td>up</td></tr>
+        <tr><td>Foil M V2</td><td>11</td><td>36.40</td><td>274.24</td><td>290.46</td><td>up</td></tr>
+        <tr><td>Foil M V2</td><td>24</td><td>15.46</td><td>206.51</td><td>206.51</td><td>no change</td></tr>
+        <tr><td>Foil M V4</td><td>3</td><td>55.20</td><td>177.69</td><td>122.29</td><td>down, see the note</td></tr>
+        <tr><td>Sabre M V2</td><td>5</td><td>46.07</td><td>305.57</td><td>325.09</td><td>up</td></tr>
+        <tr><td>Sabre M V2</td><td>7</td><td>41.07</td><td>133.39</td><td>174.46</td><td>up</td></tr>
+        <tr><td>Sabre M V2</td><td>10</td><td>25.77</td><td>411.99</td><td>411.99</td><td>no change</td></tr>
+        <tr><td>Sabre M V2</td><td>14</td><td>20.76</td><td>115.60</td><td>130.35</td><td>up</td></tr>
+        <tr><td>Sabre M V2</td><td>17</td><td>7.88</td><td>62.57</td><td>69.00</td><td>up</td></tr>
+        <tr><td>Sabre M V3</td><td>21</td><td>3.06</td><td>2.00</td><td>5.06</td><td>up</td></tr>
+      </tbody>
+    </table></div>
+    <div class="note">
+      <p class="lede">One total went down, and this is the rolling score (ADR-018)</p>
+      <p>The event names <code>PEW3fs-2025-2026</code> as its prior event. Before the promote, the total of this fencer held the carried result of that event: 110.60 points. The event of this season now has the status COMPLETED. Thus the carried result left the total, and the new result of 55.20 points came in. 177.69 minus 110.60 plus 55.20 gives 122.29.</p>
+      <p>The EVF+ total takes the best 5 results. Thus a new result does not change a total when the fencer has 5 results with more points.</p>
+    </div>
+    <p>My first check read <code>fn_ranking_kadra</code>, and it gave no row. The site does not call that function (ADR-018, section 5). I repeated the check with <code>fn_ranking_full</code>, which the site calls.</p>
+    <ul>
+      <li>The promote workflow put one commit on main: the seed of PROD, <code>1a62db38</code>.</li>
+    </ul>
+  </section>
+
+  <section>
+    <p class="kicker">03 · The fixes</p>
+    <h2>Each finding, its fix and its tests</h2>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Finding</th><th>Fix now in the code</th><th>Decision</th><th>Tests</th></tr></thead>
+      <tbody>
+        <tr><td>F9 a</td><td>The head line of an international event gives the stored results and N of the source brackets. The table has two columns.</td><td>—</td><td>STG.INTL.01, 02</td></tr>
+        <tr><td>F9 b</td><td>A source bracket with no fencer of ours gives no line in the automation gaps.</td><td>D1 A</td><td>STG.INTL.03</td></tr>
+        <tr><td>F9 c</td><td>The split shows the category of the source bracket, ✅ and the birth year of the fencer table.</td><td>—</td><td>STG.INTL.04</td></tr>
+        <tr><td>F9 d</td><td>Each source link has the name of its results engine.</td><td>—</td><td>STG.INTL.05</td></tr>
+        <tr><td>F9 e</td><td>The diff joins by tournament and place. A source row and the stored row from it are equal.</td><td>D2 A</td><td>STG.DIFF.01 to 03</td></tr>
+        <tr><td>F10</td><td>The tool of the Admin button reads an Ophardt tournament page. The notice of the report goes.</td><td>D3 B</td><td>POPURL.OPH.01 to 03, STG.INTL.06</td></tr>
+        <tr><td>F2</td><td>The Ophardt reader drops the rows as before. It counts each type. The run sends one Telegram error.</td><td>D4 B</td><td>OPH.ROW.01 to 05</td></tr>
+        <tr><td>F3</td><td>A title with two age bands is the joint pool round, or it refuses the event. The reader never files it under one band.</td><td>D5 A</td><td>OPH.EVT.05 to 07</td></tr>
+        <tr><td>F4</td><td>The sentence about a person at the event is in the error only for FencingTimeLive.</td><td>D6 A</td><td>FINAL.WPN.13, 14</td></tr>
+        <tr><td>F6</td><td><code>plan_check live</code> saves the sources and the content of its run. <code>plan_check plan</code> gives them to the plan.</td><td>D7 A</td><td>PLANCHK.01, 02</td></tr>
+        <tr><td>F8</td><td><code>gate --target local --no-record</code> writes no gate record.</td><td>—</td><td>GATE.LOCAL.01</td></tr>
+        <tr><td>F13 (new)</td><td>A skipped entry keeps its own link. Before, each skip got a FencingTimeLive link made from its key.</td><td>inside F9 d</td><td>STG.INTL.05</td></tr>
+        <tr><td>F11 (new)</td><td>When the CERT reference holds no row of the event, the diff says so in one note line.</td><td>D11 A</td><td>STG.DIFF.04</td></tr>
+        <tr><td>F12 (new)</td><td>The line of the pools-only rounds counts a pool round only.</td><td>D12 A</td><td>STG.GAP.01, 02</td></tr>
+        <tr><td>F14 (new)</td><td>The parse status has one own line for the source brackets with no fencer of ours, and no reason line for them.</td><td>D13 A</td><td>STG.INTL.07</td></tr>
+        <tr><td>F16 (new)</td><td>Each git command of the release record tests gets the option <code>safe.bareRepository=explicit</code>. The test helper names the bare repository with <code>--git-dir</code>.</td><td>D15 A</td><td>RELTRACK.06</td></tr>
+        <tr><td>F17 (new)</td><td>The RTM had no row for RELTRACK.01 to 05. It has the row now. This is a change of a document only.</td><td>inside D15 A</td><td>—</td></tr>
+        <tr><td>F19 (new)</td><td>The test RNAT.16 names no fencer and no country of PROD. It checks the form of the administrator block of the seed, with invented rows. I did not commit this change.</td><td>your word of 5 Dec: <q>do as recommended</q></td><td>RNAT.16</td></tr>
+        <tr><td>F20 (new)</td><td>RNAT.06 is out of the file. It held 25 stored fencers with their codes, and it tested no rule.</td><td>D17 A</td><td>—</td></tr>
+        <tr><td>F21 (new)</td><td>RNAT.07 writes its own fencer. An administrator row stays when a result prints another country, and when a refresh runs.</td><td>D18 A</td><td>RNAT.07</td></tr>
+        <tr><td>F22 (new)</td><td>The full export writes each administrator row that it reads, in one whole block.</td><td>D19 A</td><td>RNAT.16</td></tr>
+      </tbody>
+    </table></div>
+
+    <h3>The tests</h3>
+    <ul>
+      <li>The release adds 47 test functions in 11 files. It retires one pgTAP assertion (RNAT.06), and the pgTAP total is 2035.</li>
+      <li>Each test failed before its code. Five are guards: STG.INTL.02, OPH.EVT.07, FINAL.WPN.14 and two tests of STG.INTL.07.</li>
+      <li>The red run of D15: with the option, RELTRACK.02 to 06 failed in my shell with the error of the Terminal tab. With the new helper, the six tests pass.</li>
+      <li>The preflight of 5 Dec, 19:07 UTC: pytest has 3448 passed and 8 skipped, Vitest has 1692 passed, and pgTAP has 2036 passed.</li>
+      <li>The preflight on the commit, 5 Dec, 21:17 UTC: 23 gates passed. The pytest gate has 3447 passed, 8 skipped and 1 failed (RNAT.16, D16).</li>
+      <li>The red run of the new RNAT.16: the three new tests failed, because the block check did not exist. With the block check, the 17 tests of the file pass.</li>
+      <li>The preflight on the tree with the new RNAT.16, 5 Dec, 22:06 UTC: exit code 0, and each of the 24 gates passed. The pytest gate has 3450 passed and 8 skipped. Vitest has 1692 passed, and pgTAP has 2036 passed.</li>
+      <li><code>ruff</code>, <code>basedpyright</code>, the documentation check, the coherence check and the spec-sync check pass with no finding.</li>
+    </ul>
+
+    <h3>What the build added inside the signed decisions</h3>
+    <ul>
+      <li><b>OPH.ROW.05.</b> The ingest of the results sync is quiet. Thus the cycle line of the sync gives the error of the dropped rows too. The plan named the manual CERT ingest only.</li>
+      <li><b>F13.</b> For Ophardt the key of a skipped entry is its results link. The display record of the event (<code>json_ingest_sources</code>) put a FencingTimeLive address before that link. The report showed the wrong link. The first source bracket of this event that waits for the 60-minute rule would have had it.</li>
+      <li><b>A tied place.</b> Two rows of one tournament with the same place stay two rows of the diff. The two losers of the semi-finals have place 3.</li>
+      <li><b>Namesakes.</b> Three rows of the diff agree only when each pair is equal. A source row has a name and no fencer id, and two fencers can have one name.</li>
+      <li><b>The workflow of the Admin button.</b> The test WFDEPS.01 failed in the build: the tool imported a part of the route that needs three packages which its workflow does not install. The link pattern is now in the reader module, and the workflow needs no change.</li>
+    </ul>
+  </section>
+
+  <section>
+    <p class="kicker">04 · Decide</p>
+    <h2>The five decisions after the plan, each signed</h2>
+    <p>I found F11, F12 and F14 in the build. You signed option A of D11, D12 and D13 on 5 Dec: <q>so proceed as recomended</q>. I built each one test first, and each one is in release 1. Then you signed option A of D14 and D15: <q>A for both</q>.</p>
+    <p>D16 came with the push, and it is withdrawn (section 00). You signed option A of D17, D18 and D19: <q>A for all three</q>. I built each one (section 00). No decision is open.</p>
+
+    <h3>D11 · F11: the column CERT of the diff is always empty</h3>
+    <p>The column reads the schema <code>cert_ref</code>. On 5 Dec that schema holds 0 events, 0 tournaments and 0 results on LOCAL, on CERT and on PROD. Thus each row of a correct run is in the bucket <code>new-corrects-cert</code>, and the name says that the run corrected an error of CERT. That is not true.</p>
+    <ul>
+      <li><b>A (signed 5 Dec, built).</b> When the reference holds no row of the event, the diff says so in one note line. The buckets and the column stay.</li>
+      <li><b>B.</b> No change.</li>
+    </ul>
+
+    <h3>D12 · F12: the report counts each skipped entry as a pools-only round</h3>
+    <p>The automation gaps have the line <q>N pools-only round(s) dropped (no DE — qualification phase)</q>. It counted each skipped entry of the source: a team event, a source bracket that is not final, a weapon of a second event. A probe with one skipped team event gave that line and the line <q>1 schedule-level skip(s)</q> for the same entry.</p>
+    <ul>
+      <li><b>A (signed 5 Dec, built).</b> The line counts only an entry with the reason of a pool round. Each other skipped entry stays in the line of the schedule-level skips and in the section of the omitted rounds.</li>
+      <li><b>B.</b> No change.</li>
+    </ul>
+
+    <h3>D13 · F14: the parse status names a source bracket with no fencer of ours <q>skipped / faulted</q></h3>
+    <p>The section <q>Bracket parse status</q> of this event said <q>skipped / faulted: 11</q>, with 11 reason lines <q>dropped ['0&lt;1 participants']</q>. By D1 A such a source bracket needs nothing.</p>
+    <ul>
+      <li><b>A (signed 5 Dec, built).</b> The section gets one own line, <q>no fencer of ours: 11</q>, and no reason line for these source brackets.</li>
+      <li><b>B.</b> No change.</li>
+    </ul>
+    <p>The build added one rule to D13 A. A source bracket with a PENDING row is not one of these source brackets. A PENDING row needs a person, so that source bracket keeps its line of an exception.</p>
+
+    <h3>D14 · F15: a row of the CERT reference has no tournament</h3>
+    <p>The diff joins the rows by tournament and place (D2 A). A row of the CERT reference comes from the database function <code>fn_cert_ref_rows_for_event</code>. That function gives no weapon and no gender. Thus a reference row has no tournament, and the diff does not join it with a source row.</p>
+    <p>A probe with one reference row put that row on its own line, with no tournament. The reference holds no row on LOCAL, on CERT and on PROD. Thus no report shows this defect today.</p>
+    <ul>
+      <li><b>A (signed 5 Dec, release 2).</b> The migration of release 2 makes the function give the weapon and the gender of each row. The report then gives each reference row its tournament. I build it test first, with release 2.</li>
+      <li><b>B.</b> No change while the reference holds no row.</li>
+    </ul>
+    <p>My reason for A has two parts. Release 2 has a migration already (D8 A). A defect with no effect today is a defect on the day that the reference gets rows.</p>
+
+    <h3>D15 · F16: four tests of the release record fail in the Terminal tab of the desktop app</h3>
+    <p>I ran the first preflight in the Terminal tab, so that you could watch it. There the pytest gate failed on four tests: RELTRACK.02 to 05 (<code>python/tests/test_release_tracking_commit.py</code>). Each other gate passed.</p>
+    <p>The Terminal tab gives git the option <code>safe.bareRepository=explicit</code> through <code>GIT_CONFIG_PARAMETERS</code>. With that option, git does not open a bare repository that a command finds by its folder. The four tests read their bare repository <code>origin.git</code> by its folder.</p>
+    <p>My shell and CI have no such option, and there the four tests pass. Your shell profile and your git configuration do not set the option.</p>
+    <ul>
+      <li><b>A (signed 5 Dec, built).</b> The helper of the test file names the bare repository with <code>--git-dir</code>. Then the four tests pass with the option and with no option. It goes into release 1, test first: the red run sets the option.</li>
+      <li><b>B.</b> No change. The preflight runs in a shell with no such option.</li>
+    </ul>
+    <p>My reason for A: the option is a protection that git documents, and a test must not depend on its absence. The change touches one test file and no product code.</p>
+    <p>The build added two things to D15 A. One fixture of the test file gives the option to each git command of its tests, in each shell and in CI. Thus a later test that reads the bare repository by its folder fails at once. The test RELTRACK.06 says that rule.</p>
+  </section>
+
+  <section>
+    <p class="kicker">05 · Documents</p>
+    <h2>What I changed in the documents</h2>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Document</th><th>Change</th></tr></thead>
+      <tbody>
+        <tr><td>ADR-075, ADR-113, ADR-073, ADR-119, ADR-105, ADR-121, ADR-108</td><td>One amendment of 5 Dec 2026 each, with its source, its rule, what stays and its tests. The amendment of ADR-075 holds D11 to D13 and the finding F15. ADR-113 has a second amendment of 5 Dec (Q5 A of the analysis page). It says that Ophardt has a live proof for an event that ended. The rule of 60 minutes has none.</td></tr>
+        <tr><td>Handbook: Ingestion Subsystem</td><td>The Ophardt title with two age bands, the dropped rows, the error text, <code>plan_check</code>.</td></tr>
+        <tr><td>Handbook: Operator Runbooks</td><td>What the staging report of an international event shows. The line of the parse status, the line of the pools-only rounds and the note of the diff. The gate switch. The rehearsal of promote comes after the CERT run. The error of an event with no FencingTimeLive link.</td></tr>
+        <tr><td>Handbook: Organizers and Results Engines</td><td>The engine name of a link. The title of two or more age categories on FencingTimeLive and on Ophardt.</td></tr>
+        <tr><td>Handbook: Event status lifecycle, Codebase Map, GitHub Actions Workflows</td><td>The error text. Three entries of the map. The Admin button workflow reads Ophardt.</td></tr>
+        <tr><td>RTM</td><td>One section with 29 rows, each Landed on 5 Dec 2026. No new FR number. Two rows for RELTRACK.01 to 06 in the section of the workflow tests (F16, F17).</td></tr>
+        <tr><td>Specification</td><td>Appendix C: one sentence in the row of each of the seven records, and the sentence of Q5 A in the row of ADR-113. Appendix D: the pytest count of 5 Dec (3456 tests). The file has 1579 lines, as before.</td></tr>
+      </tbody>
+    </table></div>
+    <p>The documentation check names eight more handbook pages that own a changed file. I read each of them, and none needs a change:</p>
+    <ul>
+      <li>Handbook index, Documentation Map and Documentation Standard</li>
+      <li>Business Overview</li>
+      <li>System Context, Containers and Data, and End-to-End Flows</li>
+      <li>Test and Traceability</li>
+    </ul>
+  </section>
+
+  <section>
+    <p class="kicker">06 · Facts for the record</p>
+    <h2>What the build did outside the code</h2>
+    <ul>
+      <li><b>Requests to Ophardt.</b> The build made 34 requests to <code>fencingworldwide.com</code>: two runs of 17. The first run stopped before its write. In the afternoon my rehearsal harness put run row 1 into LOCAL with a fixed id, and the new run got the same id. The second run passed. With the 68 requests of the trial, the day had 102 at revision 1.</li>
+      <li><b>Requests after revision 1.</b> The rehearsal of promote made 17 requests, and run 3 made 17. The day has 136.</li>
+      <li><b>LOCAL.</b> I ran the mirror three times: before the rehearsal, before the preflight of 19:07 UTC, and before the commit. LOCAL is a mirror of PROD with the event.</li>
+      <li><b>The commit.</b> Release 1 is commit <code>89119eca</code> on the branch, on top of main <code>1a62db38</code>. It holds 55 files, and its author is Fencer4Life. I did not commit the correction: two test files, the RTM, the specification, ADR-106 and two plan pages.</li>
+      <li><b>One file left out (F18).</b> Git tracks one bytecode file of pytest in <code>python/tests/__pycache__/</code>. Each test run writes it again. I did not commit it, and I changed nothing about it.</li>
+      <li><b>The LOCAL site.</b> I started the dev server on port 5199 for your check of the ranklist. I stopped it before the preflight.</li>
+      <li><b>The preflight.</b> The first run was in the Terminal tab, and it failed on F16. The second run was in my shell, and it passed. The tree was the same.</li>
+      <li><b>The preflight after D15.</b> The third run was in the Terminal tab again, with the code of D15. It passed at 19:07 UTC.</li>
+      <li><b>The preflight on the commit.</b> The fourth run was in my shell at 21:17 UTC. It failed on RNAT.16 (D16), and each other gate passed.</li>
+      <li><b>The preflight with the new RNAT.16.</b> The fifth run was in my shell at 22:06 UTC, on the tree with the correction that I did not commit. It passed with each of its 24 gates.</li>
+      <li><b>The preflight with D17, D18 and D19.</b> The sixth run was in my shell at 22:31 UTC, on the tree with the full correction. It passed with each of its 24 gates. The pytest gate has 3451 passed and 8 skipped. Vitest has 1692 passed, and pgTAP has 2035 passed.</li>
+      <li><b>CERT and PROD.</b> I read them only.</li>
+      <li><b>Not committed.</b> The file <code>supabase/seed_prod_2026-12-05.sql</code> of the mirror stays out of git.</li>
+    </ul>
+  </section>
+
+  <section>
+    <p class="kicker">07 · Next</p>
+    <h2>The steps after your answer</h2>
+    <ol>
+      <li>You give the word for the push.</li>
+      <li>I commit the correction.</li>
+      <li>I run <code>scripts/preflight.sh</code> on the commit.</li>
+      <li>I push from the integration checkout.</li>
+      <li>I watch CI and the Release in the foreground.</li>
+      <li>You approve <code>deploy-prod</code> in GitHub.</li>
+      <li>You send <code>ingest PEW4fs-2026-2027</code> again. The new report on Telegram is the live proof.</li>
+      <li>Release 2 follows with its migration: F7 (D8 A) and F15 (D14 A).</li>
+      <li>I write the plan for F5 (Q4 A of the analysis page).</li>
+      <li>When EVF publishes its points for the event, I run <code>compare_evf_points</code>.</li>
+    </ol>
+  </section>
+
+  <p class="foot">build report · fixes after the Munich trial · release 1 · rev 8 · 5 Dec 2026 · commit 89119eca and one correction, not pushed · main 1a62db38</p>
+</div>

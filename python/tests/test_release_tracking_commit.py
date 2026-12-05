@@ -1,4 +1,4 @@
-"""RELTRACK.01–05 — every deploy job applies the commit build fingerprinted, and records it on main.
+"""RELTRACK.01–06 — every deploy job applies the commit build fingerprinted, and records it on main.
 
 ``build`` checks out main and fingerprints it. ``deploy-cert`` checked out the
 triggering commit and ``deploy-prod`` pulled main again after its approval wait, so
@@ -28,8 +28,12 @@ SCRIPTS = ("commit-tracking.sh", "update-tracking.sh", "generate-manifest.sh")
 
 
 def _git(repo: Path, *args: str) -> str:
+    # A bare repository has no `.git` entry. The helper names it with --git-dir:
+    # with safe.bareRepository=explicit, git does not open a bare repository
+    # that it finds by its folder (RELTRACK.06).
+    named = [] if (repo / ".git").exists() else ["--git-dir", str(repo)]
     return subprocess.run(
-        ["git", *args], cwd=repo, check=True, capture_output=True, text=True
+        ["git", *named, *args], cwd=repo, check=True, capture_output=True, text=True
     ).stdout.strip()
 
 
@@ -60,6 +64,20 @@ MANIFEST: dict[str, Any] = {
         "prod": {"at": None, "sha": "p0", "schema_fingerprint": "f0"},
     },
 }
+
+
+@pytest.fixture(autouse=True)
+def git_protects_bare_repositories(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Each git command of these tests gets ``safe.bareRepository=explicit``
+    (RELTRACK.06). With that option git does not open a bare repository that
+    it finds by its folder. The Terminal tab of the Claude desktop app sets the
+    option, and there RELTRACK.02–05 failed on 5 December 2026 (F16, D15 A of
+    doc/plans/fixes-after-munich-trial-release-1-build-report-2026-12-05.html).
+    The option goes after the entries that the environment has."""
+    count = int(os.environ.get("GIT_CONFIG_COUNT") or 0)
+    monkeypatch.setenv(f"GIT_CONFIG_KEY_{count}", "safe.bareRepository")
+    monkeypatch.setenv(f"GIT_CONFIG_VALUE_{count}", "explicit")
+    monkeypatch.setenv("GIT_CONFIG_COUNT", str(count + 1))
 
 
 @pytest.fixture
@@ -203,4 +221,15 @@ def test_RELTRACK_05_it_gives_up_red_after_its_last_attempt(world: dict[str, Any
     result = _record(world["runner"], "prod", world["deployed"], "[]", COMMIT_TRACKING_ATTEMPTS="2")
     assert result.returncode == 1
     assert "after 2 attempts" in result.stderr
+    assert _git(world["origin"], "log", "-1", "--format=%s", "main") == "later"
+
+
+def test_RELTRACK_06_the_tests_read_the_bare_origin_with_the_git_protection_on(
+    world: dict[str, Any],
+) -> None:
+    """D15 A: a test must not depend on the absence of the protection. Each
+    git command of this file has the option, and the helper names the bare
+    origin, so git opens it."""
+    assert _git(world["dev"], "config", "--get", "safe.bareRepository") == "explicit"
+    assert _git(world["origin"], "rev-parse", "--is-bare-repository") == "true"
     assert _git(world["origin"], "log", "-1", "--format=%s", "main") == "later"

@@ -442,7 +442,9 @@ def _said(c: Cycle) -> _Said:
     rev 11, 03.12, Q21 B, the user, 29 Nov 2026: "send a Telegram error. let
     the admin look"). A cycle whose run gave the event a weapon and a new code
     names them before the error (Q22 A, 03.13): the ingest of the sync is
-    quiet. The two lines change no verdict and no pause."""
+    quiet. A cycle whose run dropped rows of the source adds that error too
+    (OPH.ROW.05, D4 B of the plan fixes-after-munich-trial). The lines change no
+    verdict and no pause."""
     said = _said_of_the_run(c)
     if said.line is None:
         return said
@@ -451,7 +453,20 @@ def _said(c: Cycle) -> _Said:
         line = f"{line}\n⚠ {change}"
     if (error := _absent_error(c)) is not None:
         line = f"{line}\n❌ {error}"
+    if (error := _dropped_rows_error(c)) is not None:
+        line = f"{line}\n❌ {error}"
     return _Said(said.verdict, line, said.pause)
+
+
+def _dropped_rows_error(c: Cycle) -> str | None:
+    """The rows that the reader of the cycle's run dropped, as a manual CERT
+    ingest sends them."""
+    from python.pipeline import source_consistency
+
+    cmp, run = c.comparison, c.run
+    if cmp is None or not cmp.changed or run is None or run.get("status") != "FINISHED":
+        return None
+    return source_consistency.dropped_rows_error(c.code, run.get("listings") or {})
 
 
 def _header_change(c: Cycle) -> str | None:
@@ -481,6 +496,7 @@ def _absent_error(c: Cycle) -> str | None:
         dt_end=c.dt_end,
         today=today,
         completed=status.status == lifecycle.COMPLETED,
+        ftl=lifecycle.reads_ftl(listings),
     )
 
 

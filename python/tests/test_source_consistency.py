@@ -584,3 +584,67 @@ def test_SRC_CONS_10_a_disagreement_never_changes_a_listing_s_hash():
         _rec(_bracket([1, 2], source_disagreements=[GENDER_NOTE])), {"status": "committed"}
     )
     assert plain.listings()["rounds"][0]["sha256"] == noted.listings()["rounds"][0]["sha256"]
+
+
+# --------------------------------------------------------------------------
+# OPH.ROW.03-04 — the rows that a reader drops (D4 B of
+# doc/plans/fixes-after-munich-trial-staging-report-ophardt-reader-tools-2026-12-05.html)
+# --------------------------------------------------------------------------
+
+NO_PLACE = {"kind": "dropped rows", "detail": "2 rows with a place text that is not a number"}
+NO_LINK = {"kind": "dropped rows", "detail": "1 row with a place and no athlete link"}
+
+
+def test_OPH_ROW_03_the_bracket_records_the_count_of_each_type_of_dropped_row():
+    from python.pipeline.promotion.run_record import ListingLog
+
+    found = sc.dropped_rows(
+        {
+            "with less than three cells": 0,
+            "with a place text that is not a number": 2,
+            "with a place and no athlete link": 1,
+        }
+    )
+    assert found == [NO_PLACE, NO_LINK]
+    assert sc.DROPPED_ROWS == "dropped rows"
+    assert sc.dropped_rows({"with a place and no athlete link": 0}) == []
+
+    # The checks of the route keep what the reader found, and add their own.
+    parsed = sc.checked(_bracket([1, 3], source_disagreements=found))
+    assert parsed.source_disagreements[:2] == found
+    assert [d["kind"] for d in parsed.source_disagreements] == [
+        sc.DROPPED_ROWS,
+        sc.DROPPED_ROWS,
+        sc.PLACES,
+    ]
+    lines = sc.lines("Foil Men's O50", parsed)
+    assert lines[:2] == [
+        f'  disagree "Foil Men\'s O50": dropped rows: {NO_PLACE["detail"]}',
+        f'  disagree "Foil Men\'s O50": dropped rows: {NO_LINK["detail"]}',
+    ]
+    assert sc.notes([parsed]) == [{"name": "?", "disagreements": parsed.source_disagreements}]
+    log = ListingLog()
+    log.add_round(_rec(parsed), {"status": "committed"})
+    assert log.listings()["rounds"][0]["source_disagreements"] == parsed.source_disagreements
+
+
+def test_OPH_ROW_04_one_error_names_each_source_bracket_and_its_counts():
+    listings = {
+        "rounds": [
+            {"name": "Foil Men's O50", "source_disagreements": [NO_PLACE, NO_LINK]},
+            {"name": "Foil Men's O60", "source_disagreements": [GENDER_NOTE]},
+            {"name": "Sabre Men's O50", "source_disagreements": [GENDER_NOTE, NO_LINK]},
+            {"name": "Sabre Men's O60"},
+        ]
+    }
+    assert sc.dropped_rows_error("PEW4fs-2026-2027", listings) == "\n".join(
+        [
+            "PEW4fs-2026-2027: the reader dropped rows of the source. The run took each other row.",
+            f"Foil Men's O50: {NO_PLACE['detail']}",
+            f"Foil Men's O50: {NO_LINK['detail']}",
+            f"Sabre Men's O50: {NO_LINK['detail']}",
+        ]
+    )
+    other = {"rounds": [{"name": "a", "source_disagreements": [GENDER_NOTE]}, {"name": "b"}]}
+    assert sc.dropped_rows_error("PEW4fs-2026-2027", other) is None
+    assert sc.dropped_rows_error("PEW4fs-2026-2027", {}) is None

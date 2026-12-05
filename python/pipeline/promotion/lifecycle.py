@@ -47,6 +47,13 @@ ABSENT_ERROR = (
     "{code}: the source gives no listing of {weapon}, a weapon of the event. "
     "A person at the event possibly did not mark its tournaments finished."
 )
+# The second sentence of ABSENT_ERROR is true for FencingTimeLive only: its
+# Final Results API gives a listing only with the status Finished. A run that
+# read a different results engine gets one sentence (plan
+# fixes-after-munich-trial-staging-report-ophardt-reader-tools-2026-12-05, D6 A).
+ABSENT_ERROR_OTHER_ENGINE = (
+    "{code}: the source gives no source bracket of {weapon}, a weapon of the event."
+)
 IN_PROGRESS = "IN_PROGRESS"
 COMPLETED = "COMPLETED"
 # S1 A: the daily close looks at a season on the three mornings after its end date.
@@ -108,14 +115,37 @@ def absent_names(listings: Mapping[str, Any], weapons: Iterable[Any] | None) -> 
     return [WEAPON_ABSENT.format(w) for w in absent_weapons(listings, weapons)]
 
 
+def reads_ftl(listings: Mapping[str, Any]) -> bool:
+    """True when the run of these listings read FencingTimeLive. An
+    international run records each result link that it read (`sources`,
+    ADR-113). A domestic run and a PZSz run record none, and they read
+    FencingTimeLive only."""
+    from python.pipeline.international_sources import engine_of
+
+    sources = listings.get("sources")
+    if sources is None:
+        return True
+    return any(engine_of(str(s.get("url") or "")) == "ftl" for s in sources)
+
+
 def weapon_absent_error(
-    code: str, weapons: Iterable[str], *, dt_end: dt.date, today: dt.date, completed: bool
+    code: str,
+    weapons: Iterable[str],
+    *,
+    dt_end: dt.date,
+    today: dt.date,
+    completed: bool,
+    ftl: bool = True,
 ) -> str:
     """The error for the weapons of the event absent from the source (plan
     ftl-results-api-reader rev 9, 03.12): one line for each weapon, then the
     date. While the event waits, the day it waits through (`holds_open`); on the
     morning it completes, that it is COMPLETED without them; after the hold,
-    while another reason keeps it open, the last day it waited (Q20 A)."""
+    while another reason keeps it open, the last day it waited (Q20 A).
+
+    `ftl` says whether the run read FencingTimeLive (`reads_ftl`). The
+    sentence about a person at the event is for FencingTimeLive only (D6 A)."""
+    line = ABSENT_ERROR if ftl else ABSENT_ERROR_OTHER_ENGINE
     absent = list(weapons)
     one = len(absent) == 1
     last = (dt_end + dt.timedelta(days=1)).isoformat()
@@ -125,7 +155,7 @@ def weapon_absent_error(
         tail = f"The event waits for {'it' if one else 'them'} through {last}."
     else:
         tail = f"The event does not wait for {'it' if one else 'them'} after {last}."
-    return "\n".join([*(ABSENT_ERROR.format(code=code, weapon=w) for w in absent), tail])
+    return "\n".join([*(line.format(code=code, weapon=w) for w in absent), tail])
 
 
 def last_day(entries: Iterable[Mapping[str, Any]]) -> str | None:

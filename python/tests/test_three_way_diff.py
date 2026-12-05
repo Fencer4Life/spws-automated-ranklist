@@ -233,3 +233,87 @@ class TestWriteDiff:
         assert path.exists()
         assert path.name == "PEW3-2025-2026.diff.md"
         assert path.read_text() == "# diff content"
+
+
+# ---------------------------------------------------------------------------
+# STG.DIFF.01-02 — the join by tournament and place, and equal rows (F9 e, D2 A of
+# doc/plans/fixes-after-munich-trial-staging-report-ophardt-reader-tools-2026-12-05.html)
+# ---------------------------------------------------------------------------
+
+
+def _source(name: str, place: int, tournament: str | None = None) -> dict:
+    return {"fencer_name": name, "place": place, "tournament": tournament}
+
+
+def _stored(name: str, place: int, id_fencer: int, tournament: str | None = None) -> dict:
+    return {"fencer_name": name, "place": place, "id_fencer": id_fencer, "tournament": tournament}
+
+
+class TestJoinByTournamentAndPlace:
+    def test_STG_DIFF_01_two_tournaments_with_a_row_of_the_same_place_give_two_rows(self):
+        """Before the fix the second row with place 3 replaced the first."""
+        from python.pipeline.three_way_diff import build_diff, render_markdown
+
+        source = [_source("KOWALSKI Jan", 3, "FOIL M V2"), _source("NOWAK Adam", 3, "SABRE M V2")]
+        stored = [
+            _stored("KOWALSKI Jan", 3, 80, "FOIL M V2"),
+            _stored("NOWAK Adam", 3, 208, "SABRE M V2"),
+        ]
+
+        diff = build_diff(source, [], stored)
+
+        assert [(r.tournament, r.place) for r in diff] == [("FOIL M V2", 3), ("SABRE M V2", 3)]
+        assert [r.new_local["id_fencer"] for r in diff if r.new_local] == [80, 208]
+        md = render_markdown("PEW4fs-2026-2027", diff, {})
+        assert "| Tournament | Place | Source | CERT | New LOCAL |" in md
+        assert "| FOIL M V2 | 3 | KOWALSKI Jan | _(missing)_ | KOWALSKI Jan (id=80) |" in md
+        assert "| SABRE M V2 | 3 | NOWAK Adam | _(missing)_ | NOWAK Adam (id=208) |" in md
+
+    def test_STG_DIFF_01_two_rows_of_one_tournament_with_a_tied_place_stay_two_rows(self):
+        """The two losers of the semi-finals have place 3. Each row keeps its pair."""
+        from python.pipeline.three_way_diff import build_diff
+
+        source = [_source("KOWALSKI Jan", 3, "FOIL M V2"), _source("NOWAK Adam", 3, "FOIL M V2")]
+        stored = [
+            _stored("NOWAK Adam", 3, 208, "FOIL M V2"),
+            _stored("KOWALSKI Jan", 3, 80, "FOIL M V2"),
+        ]
+
+        diff = build_diff(source, [], stored)
+
+        assert [(r.source["fencer_name"], r.new_local["id_fencer"]) for r in diff] == [  # type: ignore[index]
+            ("KOWALSKI Jan", 80),
+            ("NOWAK Adam", 208),
+        ]
+        assert {r.bucket for r in diff} == {"new-corrects-cert"}
+
+    def test_STG_DIFF_02_a_source_row_and_the_stored_row_from_it_are_equal(self):
+        """Before the fix a source row had a key by name and a stored row a key
+        by fencer id. The two keys were never equal, so each row was a
+        three-way-disagreement."""
+        from python.pipeline.three_way_diff import build_diff, classify
+
+        source = _source("KOWALSKI Jan", 3)
+        stored = _stored("KOWALSKI Jan", 3, 80)
+        assert classify(source, None, stored) == "new-corrects-cert"
+        assert classify(source, _stored("Kowalski Jan", 3, 80), stored) == "all-three-agree"
+        # Two fencer ids decide before the names do (P3.D5).
+        assert classify(source, _stored("KOWALSKI Jan", 3, 99), stored) == "new-corrects-cert"
+        # A second fencer at the place is a difference.
+        assert classify(source, None, _stored("NOWAK Adam", 3, 208)) == "three-way-disagreement"
+
+        (row,) = build_diff([source], [], [stored])
+        assert (row.tournament, row.bucket) == (None, "new-corrects-cert")
+
+    def test_STG_DIFF_02_three_different_rows_of_one_place_stay_one_row(self):
+        """A place with one row from each side is one row of the diff, equal or not."""
+        from python.pipeline.three_way_diff import build_diff
+
+        (row,) = build_diff(
+            [_source("Person A", 1)], [_stored("Person B", 1, 2)], [_stored("Person C", 1, 3)]
+        )
+        assert row.bucket == "three-way-disagreement"
+        (row,) = build_diff(
+            [_source("Person A", 1)], [_stored("Person B", 1, 2)], [_stored("Person B", 1, 2)]
+        )
+        assert row.bucket == "source-changed-only"

@@ -41,6 +41,13 @@ _ATHLETE_ID_RE = re.compile(r"/athlete/(\d+)/?")
 # by a flag <img>; we read the text after stripping HTML.
 _COUNTRY_RE = re.compile(r"\b([A-Z]{3})\b")
 
+# The three types of table row that the reader drops (OPH.ROW.01-02, D4 B of
+# doc/plans/fixes-after-munich-trial-staging-report-ophardt-reader-tools-
+# 2026-12-05.html). It counts each type on the source bracket.
+SHORT_ROW = "with less than three cells"
+NO_PLACE_NUMBER = "with a place text that is not a number"
+NO_ATHLETE_LINK = "with a place and no athlete link"
+
 
 def parse_results(
     html: str,
@@ -55,7 +62,14 @@ def parse_results(
     not the results page itself. The orchestrator either fetches both
     pages or supplies metadata from admin input. This factory only sees
     the results table.
+
+    A row with less than three cells, with a place text that is not a number,
+    or with a place and no ``/athlete/`` link is not a result: the reader
+    drops it, and N does not count it. It counts each type on the source
+    bracket (``source_disagreements``, OPH.ROW.01-03), so the report lists
+    the counts and the run sends one Telegram error.
     """
+    from python.pipeline import source_consistency
     from python.pipeline.ir import (
         ParsedResult,
         ParsedTournament,
@@ -72,6 +86,7 @@ def parse_results(
             break
 
     parsed: list[ParsedResult] = []
+    dropped = {SHORT_ROW: 0, NO_PLACE_NUMBER: 0, NO_ATHLETE_LINK: 0}
 
     if table is not None:
         tbody = table.find("tbody") or table  # some pages omit <tbody>
@@ -82,12 +97,14 @@ def parse_results(
 
             cells = row.find_all("td", recursive=False)
             if len(cells) < 3:
+                dropped[SHORT_ROW] += 1
                 continue
 
             # Place
             place_text = cells[0].get_text(strip=True)
             place_match = _PLACE_RE.match(place_text)
             if not place_match:
+                dropped[NO_PLACE_NUMBER] += 1
                 continue
             place = int(place_match.group(1))
 
@@ -108,6 +125,7 @@ def parse_results(
                     break
 
             if not athlete_id or not fencer_name:
+                dropped[NO_ATHLETE_LINK] += 1
                 continue
 
             parsed.append(
@@ -127,6 +145,7 @@ def parse_results(
         results=parsed,
         raw_pool_size=len(parsed),
         source_url=source_url,
+        source_disagreements=source_consistency.dropped_rows(dropped),
     )
 
 
@@ -138,6 +157,17 @@ def parse_results(
 # The number after the dash is Ophardt's season, not the year (Chania, 2 May
 # 2026, is 32819-2025); a competition's year comes from its results page.
 # =============================================================================
+
+_TOURNAMENT_URL_RE = re.compile(
+    r"^https?://[^/]*(?:fencingworldwide\.com|ophardt)[^/]*/\w{2}/\d+-\d{4}/tournament/?(?:[?#].*)?$"
+)
+
+
+def is_tournament_url(url: str | None) -> bool:
+    """True iff `url` is an Ophardt tournament page (all its competitions),
+    not the results page of one competition (INTL.EVT.01-02)."""
+    return bool(url) and bool(_TOURNAMENT_URL_RE.match(str(url)))
+
 
 _COMPETITION_HREF_RE = re.compile(r"^/(\w{2})/(\d+-\d{4})/global/?$")
 _DAY_MONTH_RE = re.compile(r"(\d{1,2})\.(\d{1,2})\.")
@@ -167,16 +197,36 @@ _GENDERS = {
 # category and is skipped, never mapped to the nearest one.
 _EVF_BANDS = {"O40": "V1", "O50": "V2", "O60": "V3", "O70": "V4"}
 _BAND_RE = re.compile(r"\b([OU]\d{2})\b")
+# A competition's own direct elimination table: /{lang}/{id}/direct/{n}.
+_DIRECT_HREF_RE = re.compile(r"^/\w{2}/(\d+-\d{4})/direct/\d+/?$")
+
+
+def links_direct_elimination(html: str, competition_id: str) -> bool:
+    """True when a page of the competition links its direct elimination table
+    ("DE Table", ``/{lang}/{id}/direct/{n}``). The results page has the link,
+    so the reader needs no second request (OPH.EVT.05-06)."""
+    for a in BeautifulSoup(html, "html.parser").find_all("a", href=True):
+        m = _DIRECT_HREF_RE.match(str(a["href"]))
+        if m and m.group(1) == competition_id:
+            return True
+    return False
 
 
 def parse_tournament_competitions(html: str, base_url: str) -> tuple[list[dict], list[dict]]:
-    """List a tournament page's competitions as brackets (OPH.EVT.01-03).
+    """List a tournament page's competitions as brackets (OPH.EVT.01-03, 05).
 
     Returns (kept, skipped). A kept competition is individual, of one weapon,
     one gender and one EVF age band: {"id", "weapon", "gender", "category",
     "title", "day_month": (day, month), "url"} with ``url`` its results page.
     A team event, a mixed event or an age band outside EVF's is skipped as
     {"weapon", "name", "url", "reason"}.
+
+    A title with two or more age bands is kept with ``category`` None, and it
+    is never filed under one band. The EVF circuit has no mixed bracket after
+    the pools (the user, 5 Dec 2026; ADR-105, amendment of 4 Nov 2026): such a
+    title is the joint pool round, or the direct elimination of the younger
+    category with one older fencer. Its results page says which
+    (``links_direct_elimination``), and the caller reads that page.
     """
     soup = BeautifulSoup(html, "html.parser")
     kept: list[dict] = []
@@ -197,7 +247,8 @@ def parse_tournament_competitions(html: str, base_url: str) -> tuple[list[dict],
         words = title.lower().split()
         weapon = next((_WEAPONS[w] for w in words if w in _WEAPONS), None)
         gender = next((_GENDERS[w] for w in words if w in _GENDERS), None)
-        band = _BAND_RE.search(title)
+        bands = list(dict.fromkeys(_BAND_RE.findall(title)))
+        evf = [b for b in bands if b in _EVF_BANDS]
         reason = None
         if kind is not None and str(kind["title"]).lower() != "individual":
             reason = "team event"
@@ -205,20 +256,20 @@ def parse_tournament_competitions(html: str, base_url: str) -> tuple[list[dict],
             reason = "no weapon"
         elif gender is None:
             reason = "no single gender"
-        elif band is None or band.group(1) not in _EVF_BANDS:
-            reason = f"no EVF category ({band.group(1) if band else 'none'})"
+        elif not evf:
+            reason = f"no EVF category ({bands[0] if bands else 'none'})"
         if reason is not None or dm is None:
             skipped.append(
                 {"weapon": weapon, "name": title, "url": url, "reason": reason or "no date"}
             )
             continue
-        assert band is not None  # narrowed by the reason chain above
         kept.append(
             {
                 "id": cid,
                 "weapon": weapon,
                 "gender": gender,
-                "category": _EVF_BANDS[band.group(1)],
+                # Two or more age bands: no single category (OPH.EVT.05-06).
+                "category": _EVF_BANDS[evf[0]] if len(bands) == 1 else None,
                 "title": title,
                 "day_month": (int(dm.group(1)), int(dm.group(2))),
                 "url": url,

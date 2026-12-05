@@ -148,6 +148,7 @@ def absent_error(event: dict, plan: Any, today: Any) -> str | None:
         dt_end=lifecycle.as_date(end),
         today=today,
         completed=plan.status == lifecycle.COMPLETED,
+        ftl=lifecycle.reads_ftl(plan.listings),
     )
 
 
@@ -164,6 +165,21 @@ def _send_absent_error(event: dict, plan: Any, notifier: Any) -> None:
     from python.pipeline.promotion import lifecycle
 
     text = absent_error(event, plan, lifecycle.warsaw_today())
+    if text is None:
+        return
+    print(text)
+    if notifier is not None:
+        notifier.error(text)
+
+
+def _send_dropped_rows_error(event_code: str, plan: Any, notifier: Any) -> None:
+    """The one error of the run for the rows that its reader dropped (OPH.ROW.04,
+    D4 B of doc/plans/fixes-after-munich-trial-staging-report-ophardt-reader-
+    tools-2026-12-05.html). It stops nothing: the run took each other row and
+    committed each source bracket."""
+    from python.pipeline import source_consistency
+
+    text = source_consistency.dropped_rows_error(event_code, plan.listings)
     if text is None:
         return
     print(text)
@@ -492,6 +508,8 @@ def ingest_recorded(
     # Q13, Q21 B: a weapon of the event absent from the source is an error, also
     # during the event; the run took each listing that the source gave.
     _send_absent_error(event, plan, notifier)
+    # D4 B: the rows that a reader dropped are one error for the admin.
+    _send_dropped_rows_error(event_code, plan, notifier)
     # S2 A: an event of an ended season was completed although something would
     # have kept it open; the warning names listings and dates, never a fencer.
     for warning in plan.listings.get("lifecycle_warnings") or []:

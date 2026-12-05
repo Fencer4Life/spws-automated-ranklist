@@ -219,3 +219,183 @@ def test_INTL_EVT_02_an_ophardt_results_page_is_still_one_bracket():
     assert (len(parsed), skipped) == (1, [])
     assert parsed[0].source_url == url
     assert parsed[0].results
+
+
+# --------------------------------------------------------------------------
+# OPH.ROW / OPH.EVT.05-07 — the rows that the reader drops, and a title with
+# two age bands (doc/plans/fixes-after-munich-trial-staging-report-ophardt-
+# reader-tools-2026-12-05.html, D4 B and D5 A)
+# --------------------------------------------------------------------------
+
+TWO_BANDS = f"{FWW}/en/9-2026/tournament/"
+O60 = "Sabre Women&#039;s O60"
+O60_O70 = "Sabre Women&#039;s O60 O70"
+
+
+def _results_row(place: str, athlete: int | None, cells: int = 4) -> str:
+    """One row of a results table, as the fixtures print it. `athlete` None
+    gives a name with no /athlete/ link."""
+    name = (
+        f'<a href="/athlete/{athlete}/" target="_blank">SURNAME{athlete} First</a>'
+        if athlete
+        else "SURNAME First"
+    )
+    tds = [
+        f"<td>{place}</td>",
+        '<td class="nation"><img class="flag-small" src="/img/flags/ger.svg"/> GER</td>',
+        f'<td class="name">{name}</td>',
+        '<td width="100"></td>',
+    ]
+    return f"<tr>{''.join(tds[:cells])}</tr>"
+
+
+def _results_page(*rows: str, cid: str = "5-2026", pools: bool = True, direct: bool = True) -> str:
+    """A results page with its buttons: the pool round and the DE table, each
+    only when the competition has it (the pages of Munich 2026 are the pattern)."""
+    buttons = f'<a href="/en/{cid}/global/" class="btn">Overview</a>'
+    if pools:
+        buttons += f'<a href="/en/{cid}/pools/1" class="btn">Pools</a>'
+    if direct:
+        buttons += f'<a href="/en/{cid}/direct/{2 if pools else 1}" class="btn">DE Table</a>'
+    return (
+        f"{buttons}<p>Last transmission: 28.11.2026 16:00</p>"
+        f'<table class="table startlist"><tbody>{"".join(rows)}</tbody></table>'
+    )
+
+
+def _tournament_page(*items: tuple[str, str]) -> str:
+    return (
+        "<ul>"
+        + "".join(
+            f'<li><a href="/en/{cid}/global/" class="dropdown-item"><small>28.11.:</small>'
+            f'<span title="Individual"><i></i></span> {title} </a></li>'
+            for cid, title in items
+        )
+        + "</ul>"
+    )
+
+
+def test_OPH_ROW_01_a_row_with_a_place_and_no_athlete_link_is_dropped_and_counted():
+    from python.pipeline import source_consistency as sc
+    from python.scrapers.ophardt import parse_results
+
+    parsed = parse_results(
+        _results_page(_results_row("1.", 11), _results_row("2.", None), _results_row("3.", 13))
+    )
+
+    assert [r.place for r in parsed.results] == [1, 3]
+    assert parsed.raw_pool_size == 2
+    assert parsed.source_disagreements == [
+        {"kind": sc.DROPPED_ROWS, "detail": "1 row with a place and no athlete link"}
+    ]
+
+
+def test_OPH_ROW_02_a_row_with_no_place_number_or_less_than_three_cells_is_counted():
+    from python.pipeline import source_consistency as sc
+    from python.scrapers.ophardt import parse_results
+
+    parsed = parse_results(
+        _results_page(
+            _results_row("1.", 11),
+            _results_row("T2.", 12),
+            _results_row("T2.", 13),
+            _results_row("DNS", 14),
+            _results_row("", 15),
+            _results_row("4.", 16, cells=2),
+        )
+    )
+
+    # N is the count of the placed rows: a row with no place number is not in it.
+    assert [r.place for r in parsed.results] == [1, 2, 2]
+    assert parsed.raw_pool_size == 3
+    assert parsed.source_disagreements == [
+        {"kind": sc.DROPPED_ROWS, "detail": "1 row with less than three cells"},
+        {"kind": sc.DROPPED_ROWS, "detail": "2 rows with a place text that is not a number"},
+    ]
+
+
+def test_OPH_ROW_02_the_real_pages_have_no_dropped_row():
+    from python.scrapers.ophardt import parse_results
+
+    for name in (
+        "results_903540-2024_munich_foil_men_v2.html",
+        "results_920967-2025_chania_epee_women_v1.html",
+    ):
+        parsed = parse_results(_page(name))
+        assert parsed.results and parsed.source_disagreements == [], name
+
+
+def test_OPH_EVT_05_a_title_with_two_age_bands_and_no_de_table_is_the_joint_pool_round():
+    from python.pipeline.international_sources import POOL_ROUND
+    from python.scrapers.ophardt import parse_tournament_competitions
+
+    page = _tournament_page(("1-2026", O60), ("2-2026", O60_O70))
+    kept, skipped = parse_tournament_competitions(page, TWO_BANDS)
+
+    # A title with two age bands is never a source bracket of one category.
+    assert skipped == []
+    assert [(c["id"], c["category"]) for c in kept] == [("1-2026", "V3"), ("2-2026", None)]
+
+    joint = f"{FWW}/en/2-2026/results/"
+    parsed, skipped = _fetcher(
+        {
+            TWO_BANDS: page,
+            f"{FWW}/en/1-2026/results/": _results_page(_results_row("1.", 11), cid="1-2026"),
+            joint: _results_page(
+                _results_row("1.", 21), _results_row("2.", 22), cid="2-2026", direct=False
+            ),
+        }
+    ).fetch_event_url_with_skips(TWO_BANDS)
+
+    assert [(p.tournament_name, p.category_hint) for p in parsed] == [("Sabre Women's O60", "V3")]
+    assert skipped == [
+        {"weapon": "SABRE", "name": "Sabre Women's O60 O70", "url": joint, "reason": POOL_ROUND}
+    ]
+
+
+def test_OPH_EVT_06_a_title_with_two_age_bands_and_a_de_table_has_no_category():
+    page = _tournament_page(("1-2026", O60), ("2-2026", O60_O70))
+    parsed, skipped = _fetcher(
+        {
+            TWO_BANDS: page,
+            f"{FWW}/en/1-2026/results/": _results_page(_results_row("1.", 11), cid="1-2026"),
+            f"{FWW}/en/2-2026/results/": _results_page(
+                _results_row("1.", 21), _results_row("2.", 22), cid="2-2026", pools=False
+            ),
+        }
+    ).fetch_event_url_with_skips(TWO_BANDS)
+
+    # The route refuses a source bracket with no category (ROUTE.SRC.04, "combined").
+    assert skipped == []
+    assert [(p.tournament_name, p.category_hint) for p in parsed] == [
+        ("Sabre Women's O60", "V3"),
+        ("Sabre Women's O60 O70", None),
+    ]
+
+
+def test_OPH_EVT_07_one_age_band_with_a_de_table_and_no_pool_round_stays_a_bracket():
+    """Women's foil O60 and O70 and women's sabre O60 and O70 of Munich 2026:
+    a DE table, no pool round of their own, and a final ranking each."""
+    page = _tournament_page(("1-2026", O60), ("3-2026", "Sabre Women&#039;s O70"))
+    parsed, skipped = _fetcher(
+        {
+            TWO_BANDS: page,
+            f"{FWW}/en/1-2026/results/": _results_page(
+                _results_row("1.", 11), _results_row("2.", None), cid="1-2026", pools=False
+            ),
+            f"{FWW}/en/3-2026/results/": _results_page(
+                _results_row("1.", 31), cid="3-2026", pools=False
+            ),
+        }
+    ).fetch_event_url_with_skips(TWO_BANDS)
+
+    assert skipped == []
+    assert [(p.tournament_name, p.category_hint, len(p.results)) for p in parsed] == [
+        ("Sabre Women's O60", "V3", 1),
+        ("Sabre Women's O70", "V4", 1),
+    ]
+    # OPH.ROW.03: the source bracket keeps the count of its dropped rows.
+    assert [d["detail"] for d in parsed[0].source_disagreements] == [
+        "1 row with a place and no athlete link"
+    ]
+    assert parsed[1].source_disagreements == []

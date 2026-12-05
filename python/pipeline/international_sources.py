@@ -51,6 +51,7 @@ same in all three.
 from __future__ import annotations
 
 import datetime as dt
+import re
 from collections.abc import Callable, Iterable, Mapping
 from dataclasses import dataclass, replace
 from datetime import date
@@ -168,6 +169,50 @@ def engine_of(url: str) -> str:
     if _is_dartagnan_index(url):
         return "dartagnan"
     return "page"
+
+
+# The host of each results engine. `engine_of` knows the link of an event (a
+# schedule, a tournament page, an index). The link of one source bracket (a
+# results page) has the same host and a different path.
+_ENGINE_HOSTS = (
+    ("fencingtimelive.com", "ftl"),
+    ("engarde-service.com", "engarde"),
+    ("4fence.it", "fourfence"),
+    ("fencingworldwide.com", "ophardt"),
+    ("dartagnan.live", "dartagnan"),
+)
+
+
+def engine_label(url: str | None) -> str:
+    """The name of the results engine of a link, for a report (STG.INTL.05):
+    the label of `ENGINES` for the link of an event or of one source bracket.
+    A link of no engine of the list gets its host. No link gets "source"."""
+    from urllib.parse import urlsplit
+
+    if not url:
+        return "source"
+    engine = engine_of(url)
+    if engine == "page":
+        host = (urlsplit(url).hostname or "").lower()
+        engine = next((e for h, e in _ENGINE_HOSTS if host == h or host.endswith("." + h)), "page")
+        if engine == "page":
+            return host.removeprefix("www.") or "source"
+    return ENGINES[engine].label
+
+
+_FTL_ID = re.compile(r"[0-9A-Fa-f]{32}")
+
+
+def skip_url(skip: Mapping[str, Any]) -> str | None:
+    """The link of a skipped entry, for a report and for the display record
+    of the event (STG.INTL.05, F13): its own link. An entry of FencingTimeLive
+    with no link gets the results link of its id. The key of an entry of a
+    second engine is a link or a name, never an id of FencingTimeLive, so it
+    gets no FencingTimeLive link."""
+    if skip.get("url"):
+        return str(skip["url"])
+    uuid = str(skip.get("uuid") or "")
+    return f"{FTL_RESULTS}{uuid}" if _FTL_ID.fullmatch(uuid) else None
 
 
 class Finality(Protocol):

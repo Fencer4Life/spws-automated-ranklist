@@ -1,0 +1,465 @@
+<meta charset="utf-8">
+<title>Munich 2026 from Ophardt: the new part (PEW4fs-2026-2027)</title>
+<style>
+  :root{
+    --bg:#e8ecf3; --surface:#ffffff; --surface-2:#dce2ec;
+    --ink:#0f1319; --muted:#414b59; --faint:#6b7482;
+    --line:#c9d1dc; --line-strong:#b3bdcc;
+    --accent:#12467e; --accent-ink:#0d3763; --accent-soft:#dbe7f5;
+    --danger:#9e2418; --danger-soft:#f7ddd9;
+    --good:#0f5f37; --good-soft:#d8eede;
+    --warn:#7a4d02; --warn-soft:#f4e6c8;
+    --serif:"Iowan Old Style","Charter","Palatino Linotype",Palatino,Georgia,serif;
+    --sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,"Cascadia Code",Consolas,monospace;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --bg:#12151b; --surface:#1b2029; --surface-2:#232935;
+      --ink:#f1f4f8; --muted:#aeb8c6; --faint:#7c8797;
+      --line:#2c333f; --line-strong:#3c4552;
+      --accent:#8cbdec; --accent-ink:#a9d0f5; --accent-soft:#1a2a3c;
+      --danger:#f59a90; --danger-soft:#331d1a;
+      --good:#6cdc98; --good-soft:#15271b;
+      --warn:#e6bd6f; --warn-soft:#282011;
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#12151b; --surface:#1b2029; --surface-2:#232935;
+    --ink:#f1f4f8; --muted:#aeb8c6; --faint:#7c8797;
+    --line:#2c333f; --line-strong:#3c4552;
+    --accent:#8cbdec; --accent-ink:#a9d0f5; --accent-soft:#1a2a3c;
+    --danger:#f59a90; --danger-soft:#331d1a;
+    --good:#6cdc98; --good-soft:#15271b;
+    --warn:#e6bd6f; --warn-soft:#282011;
+  }
+  :root[data-theme="light"]{
+    --bg:#e8ecf3; --surface:#ffffff; --surface-2:#dce2ec;
+    --ink:#0f1319; --muted:#414b59; --faint:#6b7482;
+    --line:#c9d1dc; --line-strong:#b3bdcc;
+    --accent:#12467e; --accent-ink:#0d3763; --accent-soft:#dbe7f5;
+    --danger:#9e2418; --danger-soft:#f7ddd9;
+    --good:#0f5f37; --good-soft:#d8eede;
+    --warn:#7a4d02; --warn-soft:#f4e6c8;
+  }
+
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:20px;line-height:1.62;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:56rem;margin:0 auto;padding:60px 30px 110px}
+  code,.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+  code{background:var(--surface-2);color:var(--ink);padding:.1em .4em;border-radius:5px;font-size:.82em;font-weight:600;border:1px solid var(--line)}
+  a{color:var(--accent)}
+  a:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:2px}
+
+  .eyebrow{font-family:var(--mono);font-size:14px;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);margin:0 0 16px;font-weight:700}
+  h1{font-family:var(--serif);font-weight:700;font-size:clamp(38px,6vw,56px);line-height:1.06;letter-spacing:-.015em;margin:0 0 20px;text-wrap:balance;max-width:19ch;color:var(--ink)}
+  .dek{font-size:23px;line-height:1.5;color:var(--muted);margin:0 0 28px;max-width:56ch}
+  .dek b{color:var(--ink);font-weight:700}
+  .meta{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 8px}
+  .pill{display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);font-size:14px;letter-spacing:.02em;font-weight:600;padding:7px 13px;border-radius:7px;border:1px solid var(--line-strong);background:var(--surface);color:var(--muted)}
+  .pill .dot{width:8px;height:8px;border-radius:50%;background:var(--accent)}
+  .pill.warn .dot{background:var(--warn)}
+  .pill.danger .dot{background:var(--danger)}
+
+  .rule{height:2px;background:var(--line);border:0;margin:48px 0}
+  section{margin-top:52px}
+  .kicker{font-family:var(--mono);font-size:14px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:700;margin:0 0 10px}
+  h2{font-family:var(--serif);font-weight:700;font-size:33px;line-height:1.14;letter-spacing:-.012em;margin:0 0 18px;text-wrap:balance;color:var(--ink)}
+  h3{font-size:20px;font-weight:800;margin:26px 0 10px;letter-spacing:.005em;color:var(--ink)}
+  p{margin:0 0 16px;max-width:64ch}
+  ul,ol{margin:0 0 16px;padding-left:1.4em;max-width:64ch}
+  li{margin:9px 0}
+  li::marker{color:var(--accent)}
+  strong{font-weight:700;color:var(--ink)}
+  em{font-style:italic;color:var(--ink)}
+
+  .note{border:1px solid var(--line);border-left-width:5px;border-radius:10px;background:var(--surface);padding:18px 22px;margin:20px 0;max-width:none}
+  .note>:last-child{margin-bottom:0}
+  .note .lede{font-weight:800;font-size:19px;margin:0 0 8px;display:flex;align-items:center;gap:11px}
+  .note p{max-width:62ch}
+  .note.danger{border-left-color:var(--danger);background:var(--danger-soft)}
+  .note.danger .lede{color:var(--danger)}
+  .note.good{border-left-color:var(--good);background:var(--good-soft)}
+  .note.good .lede{color:var(--good)}
+  .note.warn{border-left-color:var(--warn);background:var(--warn-soft)}
+  .note.warn .lede{color:var(--warn)}
+  .note.accent{border-left-color:var(--accent);background:var(--accent-soft)}
+  .note.accent .lede{color:var(--accent-ink)}
+  .tick{font-family:var(--mono);font-weight:800;font-size:17px}
+
+  .op{margin:22px 0}
+  .op-tag{display:inline-block;font-family:var(--mono);font-size:14px;font-weight:800;letter-spacing:.09em;padding:5px 12px;border-radius:6px;margin-bottom:2px;background:var(--surface-2);border:1px solid var(--line);color:var(--muted)}
+  .op-tag.c{color:var(--good);background:var(--good-soft);border-color:transparent}
+  .op-tag.u{color:var(--accent);background:var(--accent-soft);border-color:transparent}
+  .op-tag.d{color:var(--danger);background:var(--danger-soft);border-color:transparent}
+  .op .set{font-family:var(--mono);font-size:16px;color:var(--faint);margin-left:10px}
+
+  .tablewrap{overflow-x:auto;margin:18px 0;border:1px solid var(--line);border-radius:10px}
+  table{border-collapse:collapse;width:100%;font-size:17px;min-width:560px}
+  th,td{text-align:left;vertical-align:top;padding:13px 16px;border-bottom:1px solid var(--line)}
+  tr:last-child td{border-bottom:0}
+  thead th{background:var(--surface-2);font-family:var(--mono);font-size:13px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:700}
+  tbody tr:hover{background:var(--surface-2)}
+  td code{background:transparent;border:0;padding:0;font-size:.9em;color:var(--muted)}
+  .chip{font-family:var(--mono);font-size:13px;font-weight:800;letter-spacing:.03em;padding:3px 9px;border-radius:6px;white-space:nowrap}
+  .chip.over{color:var(--danger);background:var(--danger-soft)}
+  .chip.fill{color:var(--accent);background:var(--accent-soft)}
+  .chip.never{color:var(--good);background:var(--good-soft)}
+  .chip.warn{color:var(--warn);background:var(--warn-soft)}
+  .chip.plain{color:var(--muted);background:var(--surface-2);border:1px solid var(--line)}
+  .strike{text-decoration:line-through;color:var(--faint)}
+
+  pre.trace{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-left:5px solid var(--warn);border-radius:10px;padding:16px 20px;margin:18px 0;font-family:var(--mono);font-size:15px;line-height:1.7;color:var(--ink)}
+  pre.trace b{color:var(--danger)}
+
+  ol.steps{counter-reset:step;list-style:none;padding-left:0;max-width:64ch}
+  ol.steps>li{position:relative;padding-left:48px;margin:15px 0;min-height:32px}
+  ol.steps>li::before{counter-increment:step;content:counter(step);position:absolute;left:0;top:-2px;width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:16px;font-weight:800;background:var(--accent);color:#fff;border:0}
+  .foot{margin-top:60px;padding-top:24px;border-top:2px solid var(--line);font-size:15px;color:var(--faint);font-family:var(--mono)}
+</style>
+
+<div class="wrap">
+
+  <p class="eyebrow">EVF event · PEW4fs-2026-2027 · Ophardt · Analysis and brainstorm</p>
+  <h1>Munich 2026 from Ophardt: the new part</h1>
+  <p class="dek">The reader of Ophardt pages is <b>not new</b>. It read three events on 2 Oct 2026. The <b>route around the reader</b> is new for Ophardt: ingest on CERT, then promote on PROD.</p>
+  <p class="dek">This page shows each part and says which part has a live proof. It puts five questions to you, each with a recommendation.</p>
+  <div class="meta">
+    <span class="pill"><span class="dot"></span>Analysis · 5 Dec 2026 · rev 1 · signed 5 Dec</span>
+    <span class="pill warn"><span class="dot"></span>No code change · no write to an environment</span>
+    <span class="pill">Source read: 1 request</span>
+  </div>
+
+  <hr class="rule">
+
+  <section>
+    <p class="kicker">00 · Your question</p>
+    <h2>How I read your question</h2>
+    <p>I read your question as: which part of this ingest is new, compared with the Ophardt reads of the past. If you meant a different thing, tell me.</p>
+    <div class="note accent">
+      <p class="lede"><span class="tick">▸</span> The answer in short</p>
+      <ul>
+        <li><b>Not new:</b> the Ophardt reader, the rule for N and the place (ADR-105), the admission by identity (ADR-106).</li>
+        <li><b>New for Ophardt:</b> the route. ADR-113 says that Ophardt has a proof by fixtures only. This event is the first live run.</li>
+        <li><b>First live use of any engine:</b> the rule that says when a source bracket is final, for an engine with no finished signal. The table of its records on CERT is empty.</li>
+        <li><b>Not proved by this event:</b> the 60-minute rule. The event ended six days ago, thus the rule takes each source bracket at once.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section>
+    <p class="kicker">01 · Terms</p>
+    <h2>The names on this page</h2>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Name</th><th>Definition</th><th>Source</th></tr></thead>
+      <tbody>
+        <tr><td>event</td><td>One entry of the Event database table (<code>tbl_event</code>). An event has an organizer. PEW4fs-2026-2027 is an EVF event.</td><td>The user, 28 Nov 2026</td></tr>
+        <tr><td>tournament</td><td>One entry of the Tournament database table (<code>tbl_tournament</code>): one weapon, one gender, one age category, under one event.</td><td>Database schema</td></tr>
+        <tr><td>source bracket</td><td>One weapon, one gender and one age band on the site of the organiser, with its own results page. One source bracket becomes one tournament.</td><td>ADR-105 §1, ADR-113</td></tr>
+        <tr><td>Ophardt tournament page</td><td>The page <code>/tournament/</code> of fencingworldwide.com. It lists the source brackets of one event.</td><td>Handbook, Operator Runbooks</td></tr>
+        <tr><td>results engine</td><td>The software that publishes the results: FencingTimeLive, Engarde, 4fence, Ophardt, d’Artagnan, EVF results.</td><td>Handbook, Organizers and Results Engines</td></tr>
+        <tr><td>finished signal</td><td>The statement of a results engine that a source bracket is final. FencingTimeLive and Engarde give it. Ophardt does not.</td><td>ADR-119 §1, <code>ENGINES</code></td></tr>
+        <tr><td>60-minute rule</td><td>For an engine with no finished signal: a source bracket is final when its exact content is 60 minutes old, or when the event ended.</td><td>ADR-119 §1, <code>Sightings</code></td></tr>
+        <tr><td>the route</td><td>The command <code>ingest &lt;code&gt;</code> writes CERT. Then the command <code>promote &lt;code&gt;</code> replays that run on PROD. You named it <q>the pipeline</q>.</td><td>ADR-113, ADR-108</td></tr>
+        <tr><td>Phase 5 route</td><td>The older route: stage, review, sign-off, commit, on each environment (<code>phase5-event-runner.yml</code>).</td><td>Handbook, Ingestion Subsystem</td></tr>
+        <tr><td>run record</td><td>One row of <code>tbl_ingest_run</code>. It holds what a CERT run read and wrote.</td><td>ADR-108 §4</td></tr>
+        <tr><td>PENDING row</td><td>A row that the source prints for Poland and that is not an exact identity of a fencer with an SPWS start.</td><td>Handbook glossary, ADR-106</td></tr>
+        <tr><td>override file</td><td>The file <code>doc/overrides/&lt;event code&gt;.yaml</code>. It holds the decision for each PENDING row.</td><td>Handbook, Operator Runbooks</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section>
+    <p class="kicker">02 · The past</p>
+    <h2>Three events came from Ophardt, through the Phase 5 route</h2>
+    <p>PROD holds three events with results from fencingworldwide.com. I read these numbers on PROD today.</p>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Event</th><th>First day</th><th>Tournaments on PROD</th><th>With an Ophardt results URL</th><th>Written</th></tr></thead>
+      <tbody>
+        <tr><td><code>PEW3fs-2024-2025</code></td><td>7 Dec 2024</td><td>7</td><td>7</td><td>2 Oct 2026</td></tr>
+        <tr><td><code>PEW3fs-2025-2026</code></td><td>6 Dec 2025</td><td>5</td><td>5</td><td>2 Oct 2026</td></tr>
+        <tr><td><code>PEW8es-2025-2026</code></td><td>2 May 2026</td><td>2</td><td>2</td><td>2 Oct 2026</td></tr>
+      </tbody>
+    </table></div>
+    <p>These were repairs of closed events. The Phase 5 route did these steps for each event:</p>
+    <ol>
+      <li>The runner staged the event into draft tables.</li>
+      <li>I wrote a review page for the event.</li>
+      <li>You signed the event.</li>
+      <li>The runner committed the draft with <code>fn_replace_event_from_draft</code>.</li>
+    </ol>
+    <p>Each environment did the steps again and read the source again: LOCAL, then CERT, then PROD.</p>
+    <div class="note warn">
+      <p class="lede"><span class="tick">!</span> Not a reference</p>
+      <p>The three events prove the reader code only. The results of an earlier edition are not a reference for Munich 2026 (your rule of 17 Oct 2026).</p>
+    </div>
+  </section>
+
+  <section>
+    <p class="kicker">03 · The picture</p>
+    <h2>One reader, two routes</h2>
+    <svg viewBox="0 0 920 690" role="img" aria-label="The Ophardt reader is the same code. The Phase 5 route is the past. The route of ingest and promote is new for Ophardt." style="width:100%;height:auto;display:block;margin:18px 0">
+      <style>
+        .bx{fill:var(--surface);stroke:var(--line-strong);stroke-width:2}
+        .ok{fill:var(--good-soft);stroke:var(--good);stroke-width:2.5}
+        .nw{fill:var(--warn-soft);stroke:var(--warn);stroke-width:2.5}
+        .t1{font-family:var(--sans);font-size:16px;font-weight:700;fill:var(--ink)}
+        .t2{font-family:var(--sans);font-size:14.5px;fill:var(--muted)}
+        .tm{font-family:var(--mono);font-size:13.5px;fill:var(--muted)}
+        .hd{font-family:var(--mono);font-size:14px;font-weight:800;letter-spacing:.08em;fill:var(--accent)}
+        .ar{stroke:var(--faint);stroke-width:2;fill:none}
+        .ah{fill:var(--faint)}
+      </style>
+      <defs><marker id="ah" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path class="ah" d="M0,0 L10,4 L0,8 z"/></marker></defs>
+
+      <rect class="bx" x="210" y="6" width="500" height="62" rx="10"/>
+      <text class="t1" x="460" y="32" text-anchor="middle">fencingworldwide.com (Ophardt)</text>
+      <text class="t2" x="460" y="54" text-anchor="middle">1 tournament page · 16 results pages</text>
+      <line class="ar" x1="460" y1="68" x2="460" y2="98" marker-end="url(#ah)"/>
+
+      <rect class="ok" x="110" y="100" width="700" height="76" rx="10"/>
+      <text class="t1" x="460" y="129" text-anchor="middle">The Ophardt reader · the same code as on 2 Oct 2026</text>
+      <text class="tm" x="460" y="154" text-anchor="middle">parse_tournament_competitions · parse_results · resolve_day_month</text>
+
+      <line class="ar" x1="300" y1="176" x2="222" y2="222" marker-end="url(#ah)"/>
+      <line class="ar" x1="620" y1="176" x2="698" y2="222" marker-end="url(#ah)"/>
+
+      <text class="hd" x="220" y="248" text-anchor="middle">BEFORE · THE PHASE 5 ROUTE</text>
+      <rect class="ok" x="20" y="262" width="400" height="60" rx="9"/>
+      <text class="t1" x="220" y="298" text-anchor="middle">Stage the event into draft tables</text>
+      <line class="ar" x1="220" y1="322" x2="220" y2="334" marker-end="url(#ah)"/>
+      <rect class="ok" x="20" y="336" width="400" height="60" rx="9"/>
+      <text class="t1" x="220" y="372" text-anchor="middle">Review page for the event</text>
+      <line class="ar" x1="220" y1="396" x2="220" y2="408" marker-end="url(#ah)"/>
+      <rect class="ok" x="20" y="410" width="400" height="60" rx="9"/>
+      <text class="t1" x="220" y="446" text-anchor="middle">Your sign-off for the event</text>
+      <line class="ar" x1="220" y1="470" x2="220" y2="482" marker-end="url(#ah)"/>
+      <rect class="ok" x="20" y="484" width="400" height="60" rx="9"/>
+      <text class="t1" x="220" y="511" text-anchor="middle">Commit of the draft</text>
+      <text class="tm" x="220" y="532" text-anchor="middle">fn_replace_event_from_draft</text>
+      <text class="t2" x="220" y="572" text-anchor="middle">3 runs: LOCAL, CERT, PROD.</text>
+      <text class="t2" x="220" y="592" text-anchor="middle">Each run reads the source.</text>
+
+      <text class="hd" x="700" y="248" text-anchor="middle">NOW · INGEST, THEN PROMOTE</text>
+      <rect class="nw" x="500" y="262" width="400" height="60" rx="9"/>
+      <text class="t1" x="700" y="288" text-anchor="middle">Final or not: no finished signal</text>
+      <text class="t2" x="700" y="309" text-anchor="middle">the event ended → each source bracket is final</text>
+      <line class="ar" x1="700" y1="322" x2="700" y2="334" marker-end="url(#ah)"/>
+      <rect class="ok" x="500" y="336" width="400" height="60" rx="9"/>
+      <text class="t1" x="700" y="362" text-anchor="middle">Admission by identity (ADR-106)</text>
+      <text class="t2" x="700" y="383" text-anchor="middle">a PENDING row stops the run</text>
+      <line class="ar" x1="700" y1="396" x2="700" y2="408" marker-end="url(#ah)"/>
+      <rect class="nw" x="500" y="410" width="400" height="60" rx="9"/>
+      <text class="t1" x="700" y="436" text-anchor="middle">CERT: plan, one apply, run record, gate</text>
+      <text class="tm" x="700" y="457" text-anchor="middle">fn_promote_event_apply</text>
+      <line class="ar" x1="700" y1="470" x2="700" y2="482" marker-end="url(#ah)"/>
+      <rect class="nw" x="500" y="484" width="400" height="60" rx="9"/>
+      <text class="t1" x="700" y="510" text-anchor="middle">PROD: promote reads the source again</text>
+      <text class="t2" x="700" y="531" text-anchor="middle">and takes only the content of the CERT run</text>
+      <line class="ar" x1="700" y1="544" x2="700" y2="556" marker-end="url(#ah)"/>
+      <rect class="nw" x="500" y="558" width="400" height="60" rx="9"/>
+      <text class="t1" x="700" y="584" text-anchor="middle">Status of the event</text>
+      <text class="t2" x="700" y="605" text-anchor="middle">PLANNED → COMPLETED in one run</text>
+
+      <rect class="ok" x="20" y="650" width="22" height="22" rx="4"/>
+      <text class="t2" x="52" y="666">used before with Ophardt</text>
+      <rect class="nw" x="300" y="650" width="22" height="22" rx="4"/>
+      <text class="t2" x="332" y="666">first live use with Ophardt</text>
+    </svg>
+    <p>The two routes call the same reader: <code>Fetcher.fetch_event_url_with_skips</code>, then <code>_fetch_ophardt_tournament</code> (<code>python/pipeline/review_cli.py</code>, line 434). The route calls it from <code>international_sources._other_source</code>.</p>
+  </section>
+
+  <section>
+    <p class="kicker">04 · Part by part</p>
+    <h2>What has a live proof, and what does not</h2>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Part</th><th>Before this event</th><th>With this event</th><th>Verdict</th></tr></thead>
+      <tbody>
+        <tr><td><b>The Ophardt reader.</b> Tournament page → source brackets → rows. O40 to O70 become V1 to V4. The year comes from “Last transmission”.</td><td>It read three events on 2 Oct 2026.</td><td>The same code. Today the page gives 16 source brackets and 0 skips (section 05).</td><td><span class="chip never">same</span></td></tr>
+        <tr><td><b>N and the place.</b> N is the whole source bracket. The place is the place of the fencer in it (ADR-105).</td><td>In force.</td><td>In force.</td><td><span class="chip never">same</span></td></tr>
+        <tr><td><b>Admission by identity</b> (ADR-106). Ophardt prints no birth year. The birth year comes from our fencer table.</td><td>The same rule. You decided each PENDING row on the review page.</td><td>The same rule. A PENDING row fails the run on CERT, and the run writes nothing. The decision goes into the override file, and the file must be in main first. No override file exists for this event today.</td><td><span class="chip warn">new place for the decision</span></td></tr>
+        <tr><td><b>The route</b> (ADR-113).</td><td>The run records of 2026/27 on CERT name 9 events: 8 from FencingTimeLive and 1 from Engarde (<code>PEW2efs-2026-2027</code>). Ophardt: fixtures only.</td><td>The first live run with Ophardt.</td><td><span class="chip warn">first live use</span></td></tr>
+        <tr><td><b>Final or not, with no finished signal</b> (ADR-119 §1, <code>Sightings</code>).</td><td>No live use. <code>tbl_listing_sighting</code> on CERT has 0 rows.</td><td>Today is after the end date (29 Nov). Thus <code>Sightings.settled</code> answers “final” at once and stores no record.</td><td><span class="chip warn">first live use, one branch</span></td></tr>
+        <tr><td><b>The 60-minute rule</b> (the second branch of the same code).</td><td>No live use.</td><td>No live use. It needs an event that the route reads on its days.</td><td><span class="chip over">no live proof</span></td></tr>
+        <tr><td><b>The content check of promote</b> (<code>TakenByRun</code>, <code>promotion/plan.py</code>, line 466).</td><td>No live use. The run records name only FencingTimeLive and Engarde, and each has a finished signal.</td><td>PROD takes a source bracket only when its content hash equals the hash of the CERT run.</td><td><span class="chip warn">first live use</span></td></tr>
+        <tr><td><b>The write on CERT.</b> Plan, one <code>fn_promote_event_apply</code>, run record, gate (ADR-119 §3).</td><td>Live with 9 events.</td><td>The same path. The engine makes no difference here.</td><td><span class="chip never">same</span></td></tr>
+        <tr><td><b>The status of the event</b> (<code>lifecycle.event_status</code>).</td><td>—</td><td>PLANNED → COMPLETED in one run, if one source bracket or more holds a fencer of ours. No IN_PROGRESS day.</td><td><span class="chip fill">expected</span></td></tr>
+        <tr><td><b>The evidence URL.</b> Each tournament keeps the URL of its results page in <code>url_results</code> (ADR-073 N14).</td><td>In force for Ophardt.</td><td>In force. I check it in the trial.</td><td><span class="chip never">same</span></td></tr>
+        <tr><td><b>The label check</b> (ADR-119, G42 A).</td><td>None for Ophardt, by decision: its headings come from one declared setting.</td><td>None. The two general checks run. One checks that the places are 1 to N with ties. One reports a source bracket with no country in its rows.</td><td><span class="chip never">same</span></td></tr>
+        <tr><td><b>The results sync.</b></td><td>It took no cycle of this event: the link arrived after the window.</td><td>The two commands go by hand: <code>ingest PEW4fs-2026-2027</code>, then <code>promote PEW4fs-2026-2027</code>.</td><td><span class="chip plain">by hand</span></td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section>
+    <p class="kicker">05 · The source and the event today</p>
+    <h2>What I read on 5 Dec 2026</h2>
+    <h3>The source</h3>
+    <p>I read the Ophardt tournament page one time, with the reader of the route. I read no results page.</p>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Weapon</th><th>Gender</th><th>O40 → V1</th><th>O50 → V2</th><th>O60 → V3</th><th>O70 → V4</th></tr></thead>
+      <tbody>
+        <tr><td>Foil</td><td>Women</td><td>28 Nov</td><td>29 Nov</td><td>28 Nov</td><td>28 Nov</td></tr>
+        <tr><td>Foil</td><td>Men</td><td>29 Nov</td><td>29 Nov</td><td>28 Nov</td><td>28 Nov</td></tr>
+        <tr><td>Sabre</td><td>Women</td><td>29 Nov</td><td>28 Nov</td><td>29 Nov</td><td>29 Nov</td></tr>
+        <tr><td>Sabre</td><td>Men</td><td>28 Nov</td><td>28 Nov</td><td>29 Nov</td><td>29 Nov</td></tr>
+      </tbody>
+    </table></div>
+    <ul>
+      <li>The reader keeps 16 source brackets and skips none.</li>
+      <li>Each source bracket has one age band.</li>
+      <li>The page has no épée. Thus the code of the event stays <code>PEW4fs-2026-2027</code>.</li>
+      <li>Each day is 28 Nov or 29 Nov, inside the dates of the event.</li>
+      <li><code>engine_of</code> gives <code>ophardt</code>, with no finished signal.</li>
+    </ul>
+    <h3>The event</h3>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Fact</th><th>PROD</th><th>CERT</th></tr></thead>
+      <tbody>
+        <tr><td>Event id</td><td>124</td><td>126</td></tr>
+        <tr><td>Dates</td><td>28–29 Nov 2026</td><td>28–29 Nov 2026</td></tr>
+        <tr><td>Status</td><td>PLANNED</td><td>PLANNED</td></tr>
+        <tr><td>Weapons</td><td>FOIL, SABRE</td><td>FOIL, SABRE</td></tr>
+        <tr><td>Results link (<code>url_event</code>)</td><td>the Ophardt tournament page</td><td>the same</td></tr>
+        <tr><td>The event row changed last</td><td>5 Dec, 15:07 UTC</td><td>5 Dec, 15:11 UTC</td></tr>
+        <tr><td>Tournaments</td><td>0</td><td>0</td></tr>
+        <tr><td>Run records</td><td>—</td><td>0</td></tr>
+        <tr><td>Results sync record</td><td>—</td><td>none</td></tr>
+        <tr><td>EVF event id (<code>id_evf_event</code>)</td><td>not read</td><td>none</td></tr>
+      </tbody>
+    </table></div>
+    <p>The results sync takes an event only when the event has a results link. The event rows changed today, six days after the end date. I conclude that the link arrived today. I did not see who set it.</p>
+  </section>
+
+  <section>
+    <p class="kicker">06 · What can stop a run</p>
+    <h2>Each stop, and the next step</h2>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Where</th><th>What stops the run</th><th>What follows</th></tr></thead>
+      <tbody>
+        <tr><td>Ingest</td><td>A PENDING row.</td><td>You decide the row. I write the override file. The file goes to main. Then the ingest runs again.</td></tr>
+        <tr><td>Ingest</td><td>A row of a fencer of ours whose birth year does not fit the category of the source bracket. It is not an exact identity. It is a PENDING row when the source prints POL.</td><td>The handbook says: correct the birth year, then ingest again. A correction of a birth year needs your word.</td></tr>
+        <tr><td>Ingest</td><td>A place above N in a source bracket (ADR-105).</td><td>The run refuses the source bracket. We look at the results page.</td></tr>
+        <tr><td>Ingest</td><td>A source bracket with a day after 29 Nov.</td><td>The event stays IN_PROGRESS. The message says: correct the dates of the event.</td></tr>
+        <tr><td>Ingest</td><td>No source bracket holds a fencer of ours.</td><td>The run writes no tournament, and the event stays PLANNED.</td></tr>
+        <tr><td>Gate</td><td>An identity, scoring or precondition finding (ADR-108 §5).</td><td>The Telegram message names the finding. Promote waits.</td></tr>
+        <tr><td>Promote</td><td>A results page that changed after the CERT run.</td><td>Promote does not take that source bracket, and its result differs from the CERT run. A new ingest on CERT is necessary. I did not trace the exact text of this refusal.</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section>
+    <p class="kicker">07 · Findings</p>
+    <h2>Five findings from the code and the data</h2>
+    <div class="note warn">
+      <p class="lede"><span class="tick">F1</span> The 60-minute rule has no live proof</p>
+      <p><code>tbl_listing_sighting</code> on CERT has 0 rows. This event does not change that, because it ended. Tests cover the rule with a set clock (<code>python/tests/test_results_finality.py</code>).</p>
+    </div>
+    <div class="note warn">
+      <p class="lede"><span class="tick">F2</span> The reader drops a row with no athlete link, and records nothing</p>
+      <p><code>parse_results</code> in <code>python/scrapers/ophardt.py</code> skips a table row that has a place and no <code>/athlete/</code> link. It also skips a row whose place text is not a number. It counts neither. Your rule of 29 Nov 2026 says: take all the source data and send a Telegram error.</p>
+      <p>The general place check finds a dropped row only when a later row follows it. A dropped last row makes N one too small, with no message.</p>
+    </div>
+    <div class="note warn">
+      <p class="lede"><span class="tick">F3</span> A title with two age bands goes under the first band</p>
+      <p><code>parse_tournament_competitions</code> takes the first age band that it finds in the title. The reader files such a title under the first band.</p>
+      <p>The EVF circuit has no mixed bracket after the pools (your correction of 5 Dec 2026). So such a title is the joint pool round, or it is the direct elimination of the younger category with one older fencer.</p>
+      <p> Test OPH.EVT.03 covers a team title, U23, O80 and a mixed title. It has no title with two bands. The page of this event has no such title.</p>
+    </div>
+    <div class="note">
+      <p class="lede"><span class="tick">F4</span> The error text for an absent weapon names a cause of FencingTimeLive</p>
+      <p><code>lifecycle.ABSENT_ERROR</code> says that a person at the event possibly did not mark the tournaments finished. The text goes out for each engine. For Ophardt that cause is wrong. This event has the two weapons, so the text does not go out.</p>
+    </div>
+    <div class="note">
+      <p class="lede"><span class="tick">F5</span> An event ended with no results link, and no message said so</p>
+      <p>The link of this event arrived six days after the end date. I found no rule in the handbook that sends a Telegram message for an ended event with no results link. I do not know why the link came late.</p>
+    </div>
+  </section>
+
+  <section>
+    <p class="kicker">08 · Decide this first</p>
+    <h2>Five questions</h2>
+
+    <h3>Q1 · The scope of the LOCAL trial</h3>
+    <ul>
+      <li><b>A (recommended).</b> The full rehearsal: the mirror of PROD, the recorded ingest, the gate, and the rehearsal of promote. No Telegram message goes out. It proves the three parts with a first live use before CERT sees them.</li>
+      <li><b>B.</b> The mirror and the ingest only. It proves the reader, the admission and the status. It does not prove the content check of promote.</li>
+      <li><b>C.</b> No trial. You send <code>ingest PEW4fs-2026-2027</code> to CERT now.</li>
+    </ul>
+
+    <h3>Q2 · The 60-minute rule after this event (F1)</h3>
+    <ul>
+      <li><b>A (recommended).</b> Accept that the rule stays with no live proof. The record of this event says so. The next event from Ophardt, 4fence or d’Artagnan that the results sync reads on its days gives the proof.</li>
+      <li><b>B.</b> I build a LOCAL exercise that reads this event with the clock set to 28 Nov. The tests do this already, so B adds little.</li>
+    </ul>
+
+    <h3>Q3 · The two gaps of the reader (F2, F3) and the error text (F4)</h3>
+    <ul>
+      <li><b>A (recommended).</b> The trial measures F2 and F3 on this event. It compares the table rows of each results page with the rows that the reader keeps. It reads each title. Then I write a plan for the three fixes, test first, in this session. If the trial shows that this event has a dropped row, the CERT ingest waits for the fix.</li>
+      <li><b>B.</b> I write the plan for the fixes before the trial. The event waits longer.</li>
+    </ul>
+
+    <h3>Q4 · An ended event with no results link (F5)</h3>
+    <ul>
+      <li><b>A (recommended).</b> The daily close names each event that ended with no results link and no EVF results, in one Telegram line. It is a small change with its own plan, after this event is on PROD.</li>
+      <li><b>B.</b> No message. You set the link when the organiser publishes the results.</li>
+    </ul>
+
+    <h3>Q5 · The record of the proof</h3>
+    <ul>
+      <li><b>A (recommended).</b> After PROD holds the event, I amend the list “not proved live” of ADR-113: Ophardt has a live proof for an event that ended. The push is docs only and waits for your word.</li>
+      <li><b>B.</b> No amendment.</li>
+    </ul>
+  </section>
+
+  <section>
+    <p class="kicker">09 · The trial</p>
+    <h2>The LOCAL trial that I propose (Q1 A)</h2>
+    <p>Each step writes LOCAL only. The trial only reads PROD and CERT. The trial sends 50 requests to fencingworldwide.com. The ingest sends 17, the row count of step 5 sends 16, and the rehearsal of promote sends 17.</p>
+    <ol class="steps">
+      <li>Run <code>./scripts/mirror-prod-local.sh</code>. It resets LOCAL and loads PROD.</li>
+      <li>Check that LOCAL holds <code>PEW4fs-2026-2027</code> with the results link.</li>
+      <li>Run the ingest with the arguments of <code>ingest-event.yml</code> and <code>--record-run local</code>, with no Telegram message.</li>
+      <li>Read the output: the source brackets, N of each, and the rows stored, PENDING and rejected.</li>
+      <li>Count the table rows of each results page against the rows that the reader keeps (F2).</li>
+      <li>Check each stored tournament: the category, the day, N, the places, the points and <code>url_results</code>.</li>
+      <li>Run the gate with <code>--target local</code>.</li>
+      <li>Run the rehearsal of promote with <code>--prod-target local</code>, by the steps of <code>doc/plans/promote-rehearsal-2026-10-03.html</code>.</li>
+      <li>Write the trial report as an <code>.html</code> page, with one row for each source bracket.</li>
+    </ol>
+    <div class="note good">
+      <p class="lede"><span class="tick">✓</span> The trial is complete when</p>
+      <ul>
+        <li>The run record on LOCAL says FINISHED, or each PENDING row has a recommendation for you.</li>
+        <li>The event on LOCAL has the status COMPLETED, and each tournament has its results URL.</li>
+        <li>The rehearsal of promote ends on the fingerprint of the run.</li>
+        <li>The report gives the answer to F2 and F3 for this event.</li>
+      </ul>
+      <p>LOCAL keeps the trial until you say that the check is over.</p>
+    </div>
+    <div class="note good">
+      <p class="lede"><span class="tick">✓</span> Status on 5 Dec 2026</p>
+      <p>You signed the five recommendations with the words <q>all as recommended</q>. The trial ran on LOCAL and passed. Step 8 ran in a different form, because the standard rehearsal reads the run from CERT. The report is <code>doc/plans/pew4fs-munich-2026-local-trial-report-2026-12-05.html</code>.</p>
+    </div>
+    <h3>After the trial</h3>
+    <ol>
+      <li>You send <code>ingest PEW4fs-2026-2027</code>. The workflow refreshes CERT from PROD first.</li>
+      <li>You read the staging report.</li>
+      <li>You send <code>promote PEW4fs-2026-2027</code>.</li>
+      <li>When EVF publishes its results, <code>compare_evf_points</code> compares each stored result with N and the points of EVF.</li>
+    </ol>
+  </section>
+
+  <section>
+    <p class="kicker">10 · Sources</p>
+    <h2>What this page rests on</h2>
+    <ul>
+      <li><b>Documentation, through the search index:</b> ADR-113 (Consequences), ADR-119 §1 and §3 and G42 A, ADR-105 §1, ADR-106, ADR-108 §5 and §6, ADR-073 N14. Handbook: Ingestion Subsystem, Organizers and Results Engines, Operator Runbooks, Workflow Catalog, Codebase Map, Event status lifecycle. Plan <code>evf-circuit-four-events-organiser-sources-plan-2026-10-02.html</code>.</li>
+      <li><b>Code, through the graph:</b> <code>ophardt.py</code> (<code>parse_tournament_competitions</code>, <code>parse_results</code>, <code>transmission_date</code>, <code>resolve_day_month</code>), <code>review_cli.py</code> (<code>Fetcher._fetch_ophardt_tournament</code>), <code>international_sources.py</code> (<code>ENGINES</code>, <code>engine_of</code>, <code>Sightings</code>, <code>TakenByRun</code>, <code>read_brackets</code>, <code>_other_source</code>), <code>ingest_cli.py</code> (<code>_read_international</code>), <code>lifecycle.py</code> (<code>event_status</code>), <code>promotion/plan.py</code>, <code>test_ophardt_dartagnan_event_readers.py</code>.</li>
+      <li><b>Data, read only:</b> PROD and CERT through <code>scripts/cloud-sql.sh</code> (the event rows, the Ophardt events, <code>tbl_ingest_run</code>, <code>tbl_listing_sighting</code>, <code>tbl_results_sync_event</code>). The Ophardt tournament page, one request.</li>
+    </ul>
+  </section>
+
+  <p class="foot">analysis · PEW4fs-2026-2027 · Ophardt through ingest and promote · rev 1 · 5 Dec 2026 · signed 5 Dec, Q1–Q5 all A</p>
+</div>
