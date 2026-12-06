@@ -847,23 +847,128 @@ def test_LOG_PRIV_02_a_pzsz_cycle_logs_no_starter(capsys):
 # ---------------------------------------------------------------------------
 
 
-def test_FINAL_WPN_12_the_ingest_takes_each_listing_and_sends_the_error_during_the_event():
+def test_FINAL_WPN_12_the_ingest_takes_each_listing_and_sends_the_error_after_the_window():
     """The user, 29 Nov 2026: "send a Telegram error. let the admin look. but make
     sure you accept ALL data that comes regardless of what you expect". The event
     of the fixture has no weapons, so it has all three (I105); the source gives
-    épée and sabre. On the end date the run takes both, finishes, and sends one
-    error for FOIL."""
-    from datetime import date
+    épée and sabre. The run takes both and finishes.
+
+    ADR-124, D4 A (plan doc/plans/ftl-results-delay-read-after-the-delay-plan-
+    2026-12-06.html rev 5, signed 6 Dec 2026) replaces the error during the event:
+    FencingTimeLive gives a result up to 14 hours after the final. In the safe
+    delay window the text says that the event waits for FOIL, and no error goes
+    out. A run after the window sends one error for FOIL."""
+    from datetime import datetime
+
+    from python.pipeline.promotion import lifecycle
 
     db = _cert()
     notifier = MagicMock()
-    with patch("python.pipeline.promotion.lifecycle.warsaw_today", return_value=date(2027, 2, 14)):
+    in_window = datetime(2027, 2, 14, 20, 0, tzinfo=lifecycle.WARSAW)
+    with patch.object(lifecycle, "warsaw_now", return_value=in_window):
         _record(db, notifier=notifier)
     assert _run(db)["status"] == "FINISHED"
     held = {db.tournaments[t]["enum_weapon"] for t, rows in db.results.items() if rows}
     assert held == {"EPEE", "SABRE"}
+    notifier.error.assert_not_called()
+    assert [c.args[0] for c in notifier.info.call_args_list] == [
+        f"{CODE}: the source gives no listing of FOIL yet. FencingTimeLive gives a result "
+        "up to 14 hours after the final, so the event waits for it to 2027-02-15 14:00 Warsaw."
+    ]
+
+    db = _cert()
+    notifier = MagicMock()
+    after = datetime(2027, 2, 15, 14, 0, tzinfo=lifecycle.WARSAW)
+    with patch.object(lifecycle, "warsaw_now", return_value=after):
+        _record(db, notifier=notifier)
     assert [c.args[0] for c in notifier.error.call_args_list] == [
         f"{CODE}: the source gives no listing of FOIL, a weapon of the event. "
         "A person at the event possibly did not mark its tournaments finished.\n"
         "The event waits for it through 2027-02-15."
     ]
+    notifier.info.assert_not_called()
+
+
+# ---------------------------------------------------------------------------
+# DELAY.11, DELAY.17 — a recorded run with an empty Tournament Events List of
+# the FTL_API reader (ADR-124, D3 A; plan
+# doc/plans/ftl-results-delay-read-after-the-delay-plan-2026-12-06.html rev 5)
+# ---------------------------------------------------------------------------
+
+DELAY_CAUSE = "FencingTimeLive gives a result up to 14 hours after the final."
+
+
+def test_DELAY_11_a_recorded_run_with_an_empty_list_finishes_and_sends_no_error(monkeypatch):
+    """S2 of the plan: the admin sends ingest on the evening of the event. The
+    API gives no tournament yet. The run finishes, writes nothing, lifts the
+    pause of the event, and sends no error: the text says that the event waits."""
+    from datetime import datetime
+
+    from python.pipeline.promotion import lifecycle
+    from python.scrapers import ftl_api
+    from python.tests.test_ftl_api_reader import SCHEDULE as API_SCHEDULE
+    from python.tests.test_ftl_api_reader import Api, T, _reader
+
+    monkeypatch.delenv("FTL_SOURCE", raising=False)  # the reader in use: the API
+    event = _event8()
+    event["url_event"] = API_SCHEDULE
+    db = CertMemoryDb(_fencers(), [event])
+    before = db.state()
+    notifier = MagicMock()
+    api = Api({f"/v2/tournaments/{T}/events": []})
+    applier = MemoryApplier(db)
+    with (
+        recorded(applier=applier, order=db.order),
+        patch.object(ftl_api, "open_api_reader", return_value=_reader(api)),
+        patch.object(
+            lifecycle,
+            "warsaw_now",
+            return_value=datetime(2027, 2, 14, 20, 0, tzinfo=lifecycle.WARSAW),
+        ),
+        patch("python.pipeline.ingest_cli._fire_staging_report", return_value=None),
+        patch("python.pipeline.ingest_cli._after_event_run"),
+    ):
+        ingest_cli.ingest_event_from_url(
+            event_code=CODE, season_end_year=2027, db=db, record_run="cert", notifier=notifier
+        )
+    assert _run(db)["status"] == "FINISHED"
+    assert applier.calls == [] and db.state() == before
+    assert db.resumed == [CODE]
+    notifier.error.assert_not_called()
+    said = [c.args[0] for c in notifier.info.call_args_list]
+    assert said == [
+        f"nothing is final yet in {CODE}: nothing was written (run 41). {DELAY_CAUSE} "
+        "The results sync reads the event from 2027-02-14 on.",
+        f"{CODE}: the source gives no listing of EPEE, FOIL, SABRE yet. {DELAY_CAUSE[:-1]}, "
+        "so the event waits for them to 2027-02-15 14:00 Warsaw.",
+    ]
+
+
+def test_DELAY_17_the_text_of_nothing_final_names_the_delay_and_the_local_file_of_an_international_event():
+    from datetime import date
+
+    first = date(2027, 2, 13)
+    domestic = cert_apply.nothing_final_text(CODE, 41, {"rounds": []}, first_day=first)
+    assert domestic == (
+        f"nothing is final yet in {CODE}: nothing was written (run 41). {DELAY_CAUSE} "
+        "The results sync reads the event from 2027-02-14 on."
+    )
+    ftl = [
+        {
+            "slot": "url_event",
+            "url": "https://www.fencingtimelive.com/tournaments/eventSchedule/" + "A" * 32,
+        }
+    ]
+    international = cert_apply.nothing_final_text(
+        "PEW3ef-2026-2027", 42, {"rounds": [], "sources": ftl}, first_day=first
+    )
+    assert DELAY_CAUSE in international
+    assert "local file of the listing (ADR-122)" in international
+    assert "local file" not in domestic
+    ophardt = [
+        {"slot": "url_event", "url": "https://fencingworldwide.com/en/12345-2026/tournament/"}
+    ]
+    other = cert_apply.nothing_final_text(
+        "PEW4fs-2026-2027", 43, {"rounds": [], "sources": ophardt}, first_day=first
+    )
+    assert other == "nothing is final yet in PEW4fs-2026-2027: nothing was written (run 43)."

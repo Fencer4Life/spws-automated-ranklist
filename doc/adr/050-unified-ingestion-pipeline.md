@@ -287,3 +287,15 @@ A FencingTime XML file states its weapon twice, `Arme` and the typed `AltName` (
 ## Amendment (2026-11-29, by ADR-121) — FencingTimeLive behind one reader contract
 
 [ADR-121](121-ftl-final-results-api-reader.md) puts each read of FencingTimeLive behind one reader contract (`python/scrapers/ftl_source.py`). The contract has two readers: the old reader of the pages and the FTL_API reader. The routes of this pipeline name no client, and they open the reader of the run. The internal schema of the pipeline (`python/pipeline/ir.py`) does not change. The functions of before keep each rule of a row.
+
+## Amendment (2026-12-06, by ADR-124) — each reader and its source kind in the diagrams of ADR-124
+
+**Source:** `doc/plans/ftl-results-delay-read-after-the-delay-plan-2026-12-06.html` rev 5 (section 08), signed by the user in chat on 6 December 2026 ("I accept it. all decisions as recommended. proceed"). The user signed the text of ADR-124 in chat on 6 December 2026 ("Yes, sign ADR-124").
+
+Each reader gives the internal form of this record. The handbook page of the organizers and the engines has one row for each source kind and one section for each engine. [ADR-124](124-results-delay-of-fencingtimelive.md) has the rule of the delay and its eight diagrams. These are the diagrams of this record:
+
+<p><img src="../assets/diagrams/results-readers.svg" alt="Which reader reads which results link, and where each reader gives its output" style="max-width:100%"></p>
+
+<p><img src="../assets/diagrams/results-ingest-sequence.svg" alt="The ingest of one event from its results links, as a sequence of calls" style="max-width:100%"></p>
+
+<p><img src="../assets/diagrams/results-draft-sequence.svg" alt="The XML ingest, from the files to the draft and to the commit" style="max-width:100%"></p>

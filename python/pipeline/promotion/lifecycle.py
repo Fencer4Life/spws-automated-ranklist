@@ -70,9 +70,105 @@ def not_final_at(engine: str, state: object) -> str:
     return f"{NOT_FINAL_PREFIX} ({engine} shows it {state})"
 
 
+def warsaw_now() -> dt.datetime:
+    """The time now in Warsaw: the one clock of the rules of the safe delay window
+    (ADR-124). A test patches it."""
+    return dt.datetime.now(WARSAW)
+
+
 def warsaw_today(now: dt.datetime | None = None) -> dt.date:
     """Today's date in Warsaw."""
-    return (now or dt.datetime.now(dt.UTC)).astimezone(WARSAW).date()
+    return (now or warsaw_now()).astimezone(WARSAW).date()
+
+
+# --------------------------------------------------------------------------
+# The safe delay window (ADR-124; plan
+# doc/plans/ftl-results-delay-read-after-the-delay-plan-2026-12-06.html rev 5).
+# A results engine with a delay gives a final bracket up to `delay_hours` after
+# the final (`international_sources.Engine`). The window ends that number of
+# hours after the start of the day after the end date, on the clock of Warsaw:
+# 14:00 Warsaw for FencingTimeLive, in winter and in summer.
+# --------------------------------------------------------------------------
+
+
+def delay_window_end(dt_end: dt.date, hours: int) -> dt.datetime:
+    """The end of the safe delay window of an event that ends on `dt_end`."""
+    day_after = dt.datetime.combine(dt_end + dt.timedelta(days=1), dt.time(0), tzinfo=WARSAW)
+    return day_after + dt.timedelta(hours=hours)
+
+
+def in_delay_window(dt_end: dt.date, hours: int, now: dt.datetime) -> bool:
+    """True while an engine with a delay can still give a final bracket of the
+    event. An engine with no delay has no window."""
+    return hours > 0 and now < delay_window_end(dt_end, hours)
+
+
+def _engines_read(listings: Mapping[str, Any]) -> list[Any]:
+    """The engine of each result link that the run of these listings read. A
+    domestic run and a PZSz run record none, and they read FencingTimeLive only."""
+    from python.pipeline.international_sources import ENGINES, engine_of
+
+    sources = listings.get("sources")
+    if sources is None:
+        return [ENGINES["ftl"]]
+    return [ENGINES[engine_of(str(s.get("url") or ""))] for s in sources]
+
+
+def delay_engine_read(listings: Mapping[str, Any]) -> Any | None:
+    """The engine with the longest delay that the run read, or None when no
+    engine that it read has a delay."""
+    engines = [e for e in _engines_read(listings) if e.delay_hours > 0]
+    return max(engines, key=lambda e: e.delay_hours, default=None)
+
+
+def delay_hours_read(listings: Mapping[str, Any]) -> int:
+    """The longest delay of the engines that the run read (0: no delay)."""
+    engine = delay_engine_read(listings)
+    return engine.delay_hours if engine is not None else 0
+
+
+def sync_delay_read(listings: Mapping[str, Any]) -> int:
+    """The delay with which the results sync takes the event of the run: the
+    shortest delay of its links (`results_sync.delay_of`), 0 when one link has
+    no delay."""
+    return min((e.delay_hours for e in _engines_read(listings)), default=0)
+
+
+def delay_cause(listings: Mapping[str, Any]) -> str | None:
+    """Why nothing is final yet, when the run read an engine with a delay; None
+    for an engine with no delay. An international event also gets the one way to
+    a result in the window: a local file of the listing (ADR-122 §2, D10 A)."""
+    engine = delay_engine_read(listings)
+    if engine is None:
+        return None
+    text = f"{engine.label} gives a result up to {engine.delay_hours} hours after the final."
+    if listings.get("sources") is not None:
+        text += " A result before then needs a local file of the listing (ADR-122)."
+    return text
+
+
+def absent_error_due(listings: Mapping[str, Any], *, dt_end: dt.date, now: dt.datetime) -> bool:
+    """D4 A: the error of a weapon absent from the source is due after the safe
+    delay window of the engines that the run read; at once when none has a
+    delay."""
+    return not in_delay_window(dt_end, delay_hours_read(listings), now)
+
+
+def absent_wait_text(
+    code: str, weapons: Iterable[str], *, listings: Mapping[str, Any], dt_end: dt.date
+) -> str:
+    """The text in place of the error of an absent weapon in the safe delay
+    window: the event waits for the weapons to the end of the window."""
+    engine = delay_engine_read(listings)
+    hours = engine.delay_hours if engine is not None else 0
+    label = engine.label if engine is not None else "The source"
+    names = list(weapons)
+    end = delay_window_end(dt_end, hours)
+    return (
+        f"{code}: the source gives no listing of {', '.join(names)} yet. {label} gives a result "
+        f"up to {hours} hours after the final, so the event waits for "
+        f"{'it' if len(names) == 1 else 'them'} to {end:%Y-%m-%d %H:%M} Warsaw."
+    )
 
 
 def past_season_window(today: dt.date) -> tuple[dt.date, dt.date]:

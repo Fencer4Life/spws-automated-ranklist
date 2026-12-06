@@ -1,6 +1,6 @@
 # ADR-120: FencingTimeLive Is Read Under a Daily Cap, With One Reused Session and a Name
 
-**Status:** Accepted (signed by the user in chat on 2026-11-04, "F4 - B, the rest as recommended", on `doc/plans/ftl-daily-read-budget-2026-11-04.html`); implemented test-first on branch `claude/ftl-read-cap-and-reused-login`; released to CERT and PROD 2026-11-04 (main `7f35731a`, CI run 41796842076, Release run 41797115355) **Amended 2026-12-04 (FR-186):** §3's four cycles are gone. An FTL event follows the cycles of every other event. Built test-first and released to CERT and PROD on 2026-12-04 (main `20bc90f2`, CI run 47290142620, Release run 47290495885).
+**Status:** Accepted (signed by the user in chat on 2026-11-04, "F4 - B, the rest as recommended", on `doc/plans/ftl-daily-read-budget-2026-11-04.html`); implemented test-first on branch `claude/ftl-read-cap-and-reused-login`; released to CERT and PROD 2026-11-04 (main `7f35731a`, CI run 41796842076, Release run 41797115355) **Amended 2026-12-04 (FR-186):** §3's four cycles are gone. An FTL event follows the cycles of every other event. Built test-first and released to CERT and PROD on 2026-12-04 (main `20bc90f2`, CI run 47290142620, Release run 47290495885). **Amended 2026-12-06 by [ADR-124](124-results-delay-of-fencingtimelive.md) (accepted, not released):** the delay of FencingTimeLive (see the amendment of that date).
 **Date:** 2026-11-04
 **Amends:** [ADR-068](068-ftl-www-host-and-session-cache.md) (its deferred alternative, the session kept across processes, is now the rule; every request carries a name), [ADR-119](119-partial-ingest-promote-and-organizer-registry.md) (§4: an event read only from FTL is taken at four hours a day and compared by its schedule alone, and a new verdict `budget`; G42 A (2): an FTL event is dry-read only the day before it starts; G45 A: a completed FTL event is no longer re-read automatically, and one event is re-read by hand)
 **Relates to:** [ADR-083](083-server-enforced-authorization.md) (the two new tables are deny-by-default, service role only), [ADR-108](108-promote-replays-verified-cert-ingestion.md) §7 (the close's schedule check, which the sync's FTL compare reuses), [ADR-036](036-prod-export-local-mirror.md) (the PROD seed export names its tables one by one and never these)
@@ -109,3 +109,18 @@ The switch `FTL_READS` stays `off`, so no run reads an FTL page. §2 and §4 app
 - **§3, verification reads: unchanged.** The weekly source re-read, the dry read on the day before an event and the daily close keep their rules.
 - **Tests.** Pytest SYNC.SEL.06–09, rewritten (`python/tests/test_results_sync.py`).
 - **Release.** Built test-first and released to CERT and PROD on 2026-12-04 (main `20bc90f2`, CI run 47290142620, Release run 47290495885).
+
+## Amendment (2026-12-06, by ADR-124) — an FTL event is read from the day after its first day
+
+**Source:** `doc/plans/ftl-results-delay-read-after-the-delay-plan-2026-12-06.html` rev 5 (section 08), signed by the user in chat on 6 December 2026 ("I accept it. all decisions as recommended. proceed"). The user signed the text of ADR-124 in chat on 6 December 2026 ("Yes, sign ADR-124").
+
+- **§3.** An FTL-only event follows the cycles of every other event (FR-186), from the day after its first day. Its engine gives no final bracket on the day of the final. Thus no cycle reads an empty list on that day, and the day's count of §1 does not pay for it.
+- **Unchanged.** §1, §2, §4 and §5, the cap of 1200 requests of the FTL_API reader, and `FTL_READS`.
+
+The rule is in [ADR-124](124-results-delay-of-fencingtimelive.md). Tests: DELAY.01 to DELAY.22 and READERS.01 (pytest), and pgTAP `supabase/tests/151_results_sync_delay.sql`.
+
+<p><img src="../assets/diagrams/results-times.svg" alt="When a final bracket reaches the results sync, before and with ADR-124" style="max-width:100%"></p>
+
+<p><img src="../assets/diagrams/results-delay-sequence-day-1.svg" alt="The results sync on the day of a FencingTimeLive event" style="max-width:100%"></p>
+
+<p><img src="../assets/diagrams/results-delay-sequence-day-2.svg" alt="The results sync on the day after a FencingTimeLive event" style="max-width:100%"></p>

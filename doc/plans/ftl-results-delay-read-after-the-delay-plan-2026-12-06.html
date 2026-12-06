@@ -1,0 +1,1356 @@
+<!DOCTYPE html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Plan: FencingTimeLive results delay, the sync reads after the delay</title>
+<style>
+  :root{
+    --bg:#e8ecf3; --surface:#ffffff; --surface-2:#dce2ec;
+    --ink:#0f1319; --muted:#414b59; --faint:#6b7482;
+    --line:#c9d1dc; --line-strong:#b3bdcc;
+    --accent:#12467e; --accent-ink:#0d3763; --accent-soft:#dbe7f5;
+    --danger:#9e2418; --danger-soft:#f7ddd9;
+    --good:#0f5f37; --good-soft:#d8eede;
+    --warn:#7a4d02; --warn-soft:#f4e6c8;
+    --serif:"Iowan Old Style","Charter","Palatino Linotype",Palatino,Georgia,serif;
+    --sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,"Cascadia Code",Consolas,monospace;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --bg:#12151b; --surface:#1b2029; --surface-2:#232935;
+      --ink:#f1f4f8; --muted:#aeb8c6; --faint:#7c8797;
+      --line:#2c333f; --line-strong:#3c4552;
+      --accent:#8cbdec; --accent-ink:#a9d0f5; --accent-soft:#1a2a3c;
+      --danger:#f59a90; --danger-soft:#331d1a;
+      --good:#6cdc98; --good-soft:#15271b;
+      --warn:#e6bd6f; --warn-soft:#282011;
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#12151b; --surface:#1b2029; --surface-2:#232935;
+    --ink:#f1f4f8; --muted:#aeb8c6; --faint:#7c8797;
+    --line:#2c333f; --line-strong:#3c4552;
+    --accent:#8cbdec; --accent-ink:#a9d0f5; --accent-soft:#1a2a3c;
+    --danger:#f59a90; --danger-soft:#331d1a;
+    --good:#6cdc98; --good-soft:#15271b;
+    --warn:#e6bd6f; --warn-soft:#282011;
+  }
+  :root[data-theme="light"]{
+    --bg:#e8ecf3; --surface:#ffffff; --surface-2:#dce2ec;
+    --ink:#0f1319; --muted:#414b59; --faint:#6b7482;
+    --line:#c9d1dc; --line-strong:#b3bdcc;
+    --accent:#12467e; --accent-ink:#0d3763; --accent-soft:#dbe7f5;
+    --danger:#9e2418; --danger-soft:#f7ddd9;
+    --good:#0f5f37; --good-soft:#d8eede;
+    --warn:#7a4d02; --warn-soft:#f4e6c8;
+  }
+
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:20px;line-height:1.62;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:56rem;margin:0 auto;padding:60px 30px 110px}
+  code,.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+  code{background:var(--surface-2);color:var(--ink);padding:.1em .4em;border-radius:5px;font-size:.82em;font-weight:600;border:1px solid var(--line)}
+  a{color:var(--accent)}
+  a:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:2px}
+
+  .eyebrow{font-family:var(--mono);font-size:14px;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);margin:0 0 16px;font-weight:700}
+  h1{font-family:var(--serif);font-weight:700;font-size:clamp(38px,6vw,56px);line-height:1.06;letter-spacing:-.015em;margin:0 0 20px;text-wrap:balance;max-width:19ch;color:var(--ink)}
+  .dek{font-size:23px;line-height:1.5;color:var(--muted);margin:0 0 28px;max-width:56ch}
+  .dek b{color:var(--ink);font-weight:700}
+  .meta{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 8px}
+  .pill{display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);font-size:14px;letter-spacing:.02em;font-weight:600;padding:7px 13px;border-radius:7px;border:1px solid var(--line-strong);background:var(--surface);color:var(--muted)}
+  .pill .dot{width:8px;height:8px;border-radius:50%;background:var(--accent)}
+  .pill.warn .dot{background:var(--warn)}
+  .pill.danger .dot{background:var(--danger)}
+
+  .rule{height:2px;background:var(--line);border:0;margin:48px 0}
+  section{margin-top:52px}
+  .kicker{font-family:var(--mono);font-size:14px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:700;margin:0 0 10px}
+  h2{font-family:var(--serif);font-weight:700;font-size:33px;line-height:1.14;letter-spacing:-.012em;margin:0 0 18px;text-wrap:balance;color:var(--ink)}
+  h3{font-size:20px;font-weight:800;margin:26px 0 10px;letter-spacing:.005em;color:var(--ink)}
+  p{margin:0 0 16px;max-width:64ch}
+  ul,ol{margin:0 0 16px;padding-left:1.4em;max-width:64ch}
+  li{margin:9px 0}
+  li::marker{color:var(--accent)}
+  strong{font-weight:700;color:var(--ink)}
+  em{font-style:italic;color:var(--ink)}
+
+  .note{border:1px solid var(--line);border-left-width:5px;border-radius:10px;background:var(--surface);padding:18px 22px;margin:20px 0;max-width:none}
+  .note>:last-child{margin-bottom:0}
+  .note .lede{font-weight:800;font-size:19px;margin:0 0 8px;display:flex;align-items:center;gap:11px}
+  .note p{max-width:62ch}
+  .note.danger{border-left-color:var(--danger);background:var(--danger-soft)}
+  .note.danger .lede{color:var(--danger)}
+  .note.good{border-left-color:var(--good);background:var(--good-soft)}
+  .note.good .lede{color:var(--good)}
+  .note.warn{border-left-color:var(--warn);background:var(--warn-soft)}
+  .note.warn .lede{color:var(--warn)}
+  .note.accent{border-left-color:var(--accent);background:var(--accent-soft)}
+  .note.accent .lede{color:var(--accent-ink)}
+  .tick{font-family:var(--mono);font-weight:800;font-size:17px}
+
+  .op{margin:22px 0}
+  .op-tag{display:inline-block;font-family:var(--mono);font-size:14px;font-weight:800;letter-spacing:.09em;padding:5px 12px;border-radius:6px;margin-bottom:2px;background:var(--surface-2);border:1px solid var(--line);color:var(--muted)}
+  .op-tag.c{color:var(--good);background:var(--good-soft);border-color:transparent}
+  .op-tag.u{color:var(--accent);background:var(--accent-soft);border-color:transparent}
+  .op-tag.d{color:var(--danger);background:var(--danger-soft);border-color:transparent}
+  .op .set{font-family:var(--mono);font-size:16px;color:var(--faint);margin-left:10px}
+
+  .tablewrap{overflow-x:auto;margin:18px 0;border:1px solid var(--line);border-radius:10px}
+  table{border-collapse:collapse;width:100%;font-size:17px;min-width:560px}
+  th,td{text-align:left;vertical-align:top;padding:13px 16px;border-bottom:1px solid var(--line)}
+  tr:last-child td{border-bottom:0}
+  thead th{background:var(--surface-2);font-family:var(--mono);font-size:13px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:700}
+  tbody tr:hover{background:var(--surface-2)}
+  td code{background:transparent;border:0;padding:0;font-size:.9em;color:var(--muted)}
+  .chip{font-family:var(--mono);font-size:13px;font-weight:800;letter-spacing:.03em;padding:3px 9px;border-radius:6px;white-space:nowrap}
+  .chip.over{color:var(--danger);background:var(--danger-soft)}
+  .chip.fill{color:var(--accent);background:var(--accent-soft)}
+  .chip.never{color:var(--good);background:var(--good-soft)}
+  .chip.warn{color:var(--warn);background:var(--warn-soft)}
+  .chip.plain{color:var(--muted);background:var(--surface-2);border:1px solid var(--line)}
+  .strike{text-decoration:line-through;color:var(--faint)}
+
+  pre.trace{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-left:5px solid var(--warn);border-radius:10px;padding:16px 20px;margin:18px 0;font-family:var(--mono);font-size:15px;line-height:1.7;color:var(--ink)}
+  pre.trace b{color:var(--danger)}
+
+  ol.steps{counter-reset:step;list-style:none;padding-left:0;max-width:64ch}
+  ol.steps>li{position:relative;padding-left:48px;margin:15px 0;min-height:32px}
+  ol.steps>li::before{counter-increment:step;content:counter(step);position:absolute;left:0;top:-2px;width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:16px;font-weight:800;background:var(--accent);color:#fff;border:0}
+  .foot{margin-top:60px;padding-top:24px;border-top:2px solid var(--line);font-size:15px;color:var(--faint);font-family:var(--mono)}
+</style>
+<div class="wrap">
+  <p class="eyebrow">Plan · FencingTimeLive results delay · the results sync reads after the delay · rev 5 · signed 6 Dec 2026 · build record</p>
+  <h1>FencingTimeLive gives a result about 13 hours after the final: the sync reads after the delay</h1>
+  <p class="dek">The API of FencingTimeLive gives no finish time and no result in the first 12 to 13 hours after a final. <b>The plan adds one fact to the engine contract: the delay of an engine. Three rules use it.</b> An empty list is not a failure. The sync reads an event from the day after its first day. An error for a missing weapon waits for the end of your safe delay window.</p>
+  <p class="dek">You signed this plan in chat on 6 Dec 2026: <q>I accept it. all decisions as recommended. proceed</q>. The code, the 23 tests and the records are built. You signed the text of ADR-124 on the same day: <q>Yes, sign ADR-124</q>. Rev 5 added the diagrams E and F, the table of the commands and decision D11. The page has six diagrams of the solution: the flow, the times and four sequences. Rev 3 corrected one claim about local files (D10).</p>
+  <div class="meta">
+    <span class="pill warn"><span class="dot"></span>Signed (D1 A to D11 A), ADR-124 signed. Built and tested. Preflight exits 0. Not committed. The release waits for your word.</span>
+    <span class="pill"><span class="dot"></span>11 decisions, each with my recommendation.</span>
+    <span class="pill"><span class="dot"></span>6 diagrams of the solution: the flow, the times and four sequences.</span>
+    <span class="pill"><span class="dot"></span>23 tests first. No bot paste. One migration of a comment (D7 A).</span>
+    <span class="pill"><span class="dot"></span>Your mail to FencingTime: sent 6 Dec, 07:47 UTC. No answer yet.</span>
+  </div>
+
+  <hr class="rule">
+
+  <section>
+    <p class="kicker">Your words, 6 Dec</p>
+    <h2>The request</h2>
+    <ul>
+      <li><q>M1 A this is probably 12 hours after the last turnament finish time.. I am OK with a safe delay window of 13 or even 16 hours after the last turnament finish time. The api does not give it so we need to probe taking into account this delay. I see no problem, we just need to adjust. Unless you tell me otherwise. Lets plan. Add this new logic and document it well, so a future session of you knows the rule.</q></li>
+      <li><q>So brainstorm with me the elegant enhancement and lets get going</q></li>
+      <li><q>please add references to the diagrams in all related ADRs.</q></li>
+      <li><q>I mean feel free to draw the diagrams in the adr amendments</q></li>
+      <li><q>please add the rest of the readers into the plan.. for sure dartagnan is missing.. otherwise I like the plan alot.. keep up the improvement</q></li>
+      <li><q>I wrote the email to Dan with the questions. until he replies we should assume a safe delay.. 13 hours? 14? what is your take?</q></li>
+      <li><q>from now on make sure every plan has at least two diagrams depicting the solution we are building. sequence diagram should be one of them</q></li>
+      <li><q>add the flow diagram to the skills as well so I want to have diagrams to each solution flow sequence timeline any other if it makes sense..</q></li>
+      <li><q>put it in the skill that the diagrams should complement each other in depicting the solution architecture from different angles</q></li>
+      <li><q>your diagram is wrong you cannot mix environments with sysytem components and actors in the same type of boxes</q></li>
+      <li><q>I really meant all readers. it makes no sense to leave it out. [...] while planning and brainstorming I expect you to be proactive and creative to the highest level. you are the code owner, take care of it.</q></li>
+    </ul>
+    <p>I read "it" in <q>The api does not give it</q> as the finish time of the last tournament. Tell me if you meant a different thing.</p>
+    <div class="note accent">
+      <p class="lede">"Unless you tell me otherwise": three things</p>
+      <ul>
+        <li><b>The measurement does not fit 12 hours after the last tournament.</b> The list was empty at 05:06 and at 05:36 UTC. That is 12 h 03 min and 12 h 33 min after the last final. The measurement fits 13 hours for each tournament: 05:43 and 06:03 UTC are between the last two checks of the watch.</li>
+        <li><b>A possible cause, which I cannot prove.</b> FencingTime counts 12 hours from the local time of the venue, and it reads that time as UTC. Then the delay is 13 hours in Poland in winter and 14 hours in summer. The answer to your mail of 6 Dec can settle this.</li>
+        <li><b>The result for the site.</b> The results of each FencingTimeLive event reach the site on the morning after, from the cycle of 09:13 Warsaw (10:13 in summer). This is true for a PPW of SPWS too. For an international event, an earlier result needs a local file (ADR-122). An SPWS event and a PZSz event have no such way today (D10).</li>
+      </ul>
+    </div>
+    <p>The design below needs no answer to the first two points. It works for each of them.</p>
+  </section>
+
+  <section>
+    <p class="kicker">00 · Terms</p>
+    <h2>The names in this plan</h2>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Term</th><th>Definition</th><th>Source</th></tr></thead>
+      <tbody>
+        <tr><td>Delay</td><td>The time from the final of a tournament to the moment FencingTimeLive gives its result.</td><td>Your word, 6 Dec 2026. The rule of FencingTime: its mail of 28 Nov 2026 (the mailbox page of 6 Dec).</td></tr>
+        <tr><td>Safe delay window</td><td>The time in which a missing result is no error. You gave 13 or 16 hours after the finish time of the last tournament, and then asked: 13 or 14?</td><td>Your words, 6 Dec 2026.</td></tr>
+        <tr><td>End of the safe delay window</td><td>The API gives no finish time. Thus the window starts at the end of the last day of the event in Warsaw, the latest possible finish. With 14 hours it ends at 14:00 Warsaw on the day after the end date.</td><td>This plan, from your words. Decision D1.</td></tr>
+        <tr><td>Tournament Events List</td><td>The list that FencingTime gives for one event.</td><td>Your name, 28 Nov 2026.</td></tr>
+        <tr><td>Absent from the source</td><td>A weapon of the event of which a run read no listing.</td><td>ADR-121 §5.</td></tr>
+        <tr><td>FTL-only event</td><td>An event with FencingTimeLive links only.</td><td><code>ftl_only</code>, <code>python/pipeline/promotion/results_sync.py</code>, line 135.</td></tr>
+        <tr><td>Cycle</td><td>One run of the results sync, at 13 minutes after an hour from 08 to 20 UTC.</td><td>ADR-119 §4, FR-186.</td></tr>
+        <tr><td>Engine contract</td><td>The list of the results engines, with one fact for each: does the engine say when a bracket is final?</td><td><code>ENGINES</code>, <code>python/pipeline/international_sources.py</code>, line 136. ADR-119 §1.</td></tr>
+      </tbody>
+    </table></div>
+    <p>The analysis page and the mailbox page of last night say "hold" for the delay. This plan and each new record use your word, "delay".</p>
+  </section>
+
+  <section>
+    <p class="kicker">01 · Facts</p>
+    <h2>What we know about the delay</h2>
+    <div class="tablewrap"><table>
+      <thead><tr><th>No.</th><th>Fact</th><th>Source</th></tr></thead>
+      <tbody>
+        <tr><td>F1</td><td>FencingTime gives a result 12 hours after the finish.</td><td>Its mail of 28 Nov 2026, request 2546. The sentence is on the mailbox page, not in this repository.</td></tr>
+        <tr><td>F2</td><td>PPS2f-2026-2027: the finals ended at 16:43 and 17:03 UTC on 5 Dec. The list was empty in 14 checks to 05:36 UTC. At 06:06 UTC the list had the two tournaments.</td><td>The watch log of this session. The finish times are from your picture of the page.</td></tr>
+        <tr><td>F3</td><td>The measured delay is 12 h 53 min to 13 h 03 min, if it is the same for the two tournaments.</td><td>F2: each tournament came between 05:36 and 06:06 UTC.</td></tr>
+        <tr><td>F4</td><td>The delay is for each tournament, not for the whole event. On 5 Dec at 23:20 UTC one event had 3 finished tournaments and 1 entry in its list.</td><td>The analysis page, section 03: Amatorska Liga.</td></tr>
+        <tr><td>F5</td><td>An entry of the list has no finish time. Its fields are the ID, the name, the weapon, the gender, the date, the size, started and finished.</td><td>The API document of 12 May 2026, and the answer of 06:06 UTC.</td></tr>
+        <tr><td>F6</td><td>A tournament in the delay is absent from the list. The list does not show it with finished false.</td><td>F2.</td></tr>
+        <tr><td>F7</td><td>Get Tournament Medals has no delay. It gives the medals of each country for the finished tournaments. The system does not use that request.</td><td>The analysis page, section 03. The API document of 12 May 2026, page 7.</td></tr>
+        <tr><td>F8</td><td>This is one measurement of one event in one time zone.</td><td>F2.</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section>
+    <p class="kicker">02 · The code today</p>
+    <h2>Ten facts, each with its line</h2>
+    <div class="tablewrap"><table>
+      <thead><tr><th>No.</th><th>What the code does</th><th>Where</th></tr></thead>
+      <tbody>
+        <tr><td>T1</td><td>The SPWS route and the PZSz route refuse an empty list: <q>The FTL schedule … lists no events … Check the event's results link</q>. No run opens. In a cycle, the sync pauses the event.</td><td><code>_require_listings</code>, <code>python/pipeline/ingest_cli.py</code>, line 569. Called at lines 925 and 1361.</td></tr>
+        <tr><td>T2</td><td>The international route has no such check. With no listing, its run ends with "nothing is final yet", and it writes nothing.</td><td><code>read_brackets</code>, <code>international_sources.py</code>, line 314. <code>ingest_recorded</code>, <code>python/pipeline/promotion/cert_apply.py</code>, line 425.</td></tr>
+        <tr><td>T3</td><td>A weapon of the event with no listing acts as a listing that is not final. It holds the event open through the day after the end date.</td><td><code>python/pipeline/promotion/lifecycle.py</code>, lines 97 to 115 and 178 to 236.</td></tr>
+        <tr><td>T4</td><td>A weapon absent from the source is an error for the admin, also during the event (your rule Q21 B of 29 Nov). The text says that a person at the event possibly did not mark the tournaments finished.</td><td><code>cert_apply.py</code>, lines 129 and 164. <code>results_sync.py</code>, line 483. <code>python/pipeline/promotion/close.py</code>, line 200.</td></tr>
+        <tr><td>T5</td><td>The sync takes an event from its first day to the day after its end date.</td><td><code>in_window</code>, <code>results_sync.py</code>, line 82.</td></tr>
+        <tr><td>T6</td><td>The morning cycle writes the count of the events that it takes. With a count of 0, the bot starts no hourly cycle on that day.</td><td>FR-186. <code>supabase/migrations/20261204000001_results_sync_event_days.sql</code>.</td></tr>
+        <tr><td>T7</td><td>For an FTL-only event, the compare of a cycle reads the Tournament Events List only. That is 1 request, and none in the 15 minutes after a read.</td><td><code>schedule_only</code>, line 149, and <code>schedule_unchanged</code>, line 305.</td></tr>
+        <tr><td>T8</td><td>The daily close runs at 04:17 UTC. It takes an event that is IN_PROGRESS with its end date in the past.</td><td><code>.github/workflows/event-close.yml</code>, line 13. <code>close.py</code>, lines 1 to 20.</td></tr>
+        <tr><td>T9</td><td>A body of an unknown form gives no entry. Thus an unknown form reads as an empty list. (R2 of the ingest report.)</td><td><code>items</code>, <code>python/scrapers/ftl_api.py</code>, line 259.</td></tr>
+        <tr><td>T10</td><td>The print of a failed read always says that the message is on the run row of CERT and in Telegram. A read failure opens no run. (R4 of the ingest report.)</td><td><code>_frames_only</code>, <code>ingest_cli.py</code>, line 1528.</td></tr>
+      </tbody>
+    </table></div>
+    <div class="note warn">
+      <p class="lede"><span class="tick">!</span> The results of T1 to T8 with the delay</p>
+      <ul>
+        <li>On the day of a one-day event, each of the 13 cycles gets an empty list. With T1 the first cycle fails, and the sync pauses the event.</li>
+        <li>Without T1, the first cycle sends the error of T4 at 09:13 Warsaw, before the first bout. That error is false.</li>
+        <li>The daily close of 04:17 UTC reads a two-day event before the tournaments of its last day are in the list. Its error of T4 is false too.</li>
+        <li>The plan of ADR-121 had the correct idea on 28 Nov (Q3 A). It had one read in the evening, and one on the morning after the end date. FR-186 replaced it on 4 Dec (Q6 A), when nobody knew the delay.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section>
+    <p class="kicker">03 · Decide this first</p>
+    <h2>Eleven decisions</h2>
+    <div class="tablewrap"><table>
+      <thead><tr><th>No.</th><th>Question</th><th>Options</th></tr></thead>
+      <tbody>
+        <tr><td>D1</td><td>How long is the safe delay window, until FencingTime answers?</td><td>
+          <p><b>A</b> <span class="chip never">recommended</span>: 14 hours. The window ends at 14:00 Warsaw on the day after the end date. The measured value is 13 hours, thus 13 has no margin. If the cause is the time zone of the venue, Poland has 14 hours in summer.</p>
+          <p><b>B</b>: 13 hours, the measured value. The window ends at 13:00 Warsaw.</p>
+          <p><b>C</b>: 16 hours, my recommendation of rev 1. The window ends at 16:00 Warsaw.</p>
+          <p>The window starts at the end of the last day, not at the final. A final at 18:00 thus has 6 more hours of margin in each option. The number changes one thing only: the time of the error for a tournament that is really missing. It does not change the days of the reads.</p>
+        </td></tr>
+        <tr><td>D2</td><td>On which days does the sync read an FTL-only event?</td><td>
+          <p><b>A</b> <span class="chip never">recommended</span>: from the day after its first day to the day after its end date. A result can be in the list on the first day only if its final ends before 09:13 Warsaw. Thus A removes the reads of that day, which get nothing.</p>
+          <p><b>B</b>: on each day as today, and the empty list is silent. If FencingTime removes the delay, B needs no change. A needs one number.</p>
+          <p>A manual <code>sync</code> or <code>ingest</code> with a code works at each time in A and in B.</p>
+        </td></tr>
+        <tr><td>D3</td><td>What is an empty Tournament Events List of the API?</td><td>
+          <p><b>A</b> <span class="chip never">recommended</span>: "nothing is final yet". The run finishes, writes nothing, and names the delay. No failure and no pause. After the end of the window, the error of D4 tells you. A link with a wrong ID gets HTTP 404 from the API, and that stays a failure.</p>
+          <p><b>B</b>: A, and the run also sends Get Tournament by ID for an empty list. If the dates of that answer are not the dates of the event, the run refuses the link. This costs 1 more request for each empty list.</p>
+        </td></tr>
+        <tr><td>D4</td><td>When does the error of a weapon absent from the source go out for FencingTimeLive? This changes your rule Q21 B of 29 Nov.</td><td>
+          <p><b>A</b> <span class="chip never">recommended</span>: after the end of the safe delay window. Before it, each message says that the event waits for FencingTimeLive. The first cycle after the end sends the error one time, also when nothing changed. The daily close sends it as today from the second morning after the end date.</p>
+          <p><b>B</b>: as today, also during the event. Then each event of FencingTimeLive sends a false error on the morning after each day.</p>
+          <p>The error for Engarde, 4Fence, Ophardt, d'Artagnan, the results of EVF and a single results page stays as today in A and in B.</p>
+        </td></tr>
+        <tr><td>D5</td><td>Where are the eight diagrams of the two pages?</td><td>
+          <p><b>A</b> <span class="chip never">recommended</span>: eight SVG files in <code>doc/assets/diagrams/</code>. They are the flow of the readers, the times and six sequences. The sequences are the URL path, the draft path, two of the delay rules, the ingest run and promote. Each amendment of a related ADR shows them, and the handbook shows them. One source: a later change of a reader changes one file.</p>
+          <p><b>B</b>: a copy of the SVG text in each ADR amendment, as ADR-080 has one. Each copy follows the colours of the page. A later change must find each copy.</p>
+          <p>Section 08 lists the ADRs. Remove a row or add one.</p>
+        </td></tr>
+        <tr><td>D6</td><td>Which record holds the rule?</td><td>
+          <p><b>A</b> <span class="chip never">recommended</span>: a new ADR with the rule in its title, and a short amendment in ADR-119, ADR-120 and ADR-121. A search for "delay" finds one record. Section 08 has the draft.</p>
+          <p><b>B</b>: amendments only, in ADR-119 §1 and §4 and in ADR-121 §2 and §5.</p>
+        </td></tr>
+        <tr><td>D7</td><td>My proposal. With D2 A, the sync reads a one-day event at 09:13 Warsaw on the day after. Then the bot starts 12 more cycles on that day, and each takes no event (FR-186 writes the count one time).</td><td>
+          <p><b>A</b> <span class="chip never">recommended</span>: each scheduled cycle writes the count of the events that it takes. With 0, the bot starts no more cycle on that day. The function of FR-186 exists: <code>fn_results_sync_morning_count</code> writes a count on the row of the day. One small migration changes its comment, and no logic.</p>
+          <p><b>B</b>: as today. You signed that design on 4 Dec.</p>
+          <p>The cost of A: you set a link in Admin after the count is 0. Then the next cycle is the cycle of the next morning. <code>sync</code> with the code reads the event at once.</p>
+        </td></tr>
+        <tr><td>D8</td><td>My proposal. An event with a link and no result leaves the sync after the day after its end date. It stays PLANNED. The public calendar shows it as "Awaiting results". No message tells you, and the daily close takes an IN_PROGRESS event only.</td><td>
+          <p><b>A</b> <span class="chip never">recommended</span>: the morning line names such an event for 7 days after its end date, with the date. It reads nothing and writes nothing.</p>
+          <p><b>B</b>: no change. The one error of D4 is the last message about the event.</p>
+        </td></tr>
+        <tr><td>D9</td><td>My proposal. The delay has one measurement. A cycle of the sync cannot measure it, because the first cycle comes after the result.</td><td>
+          <p><b>A</b> <span class="chip never">recommended</span>: one more measurement, at the next FencingTimeLive event. On the day of the event, a watch sends Get Tournament Medals each 15 minutes. The total of the gold medals rises by 1 when a tournament finishes (F7). On the morning after, the watch reads the Tournament Events List each 15 minutes. That is a maximum of 80 requests in the two days. The cap is 1200 for one day. I ask for your word on that day. The result goes into the table of the ADR.</p>
+          <p><b>B</b>: no second measurement. The answer of FencingTime is the only source.</p>
+        </td></tr>
+        <tr><td>D10</td><td>My proposal. A local file of a listing gives a result in the delay, but only in the international route (ADR-122 §2). Your word of 29 Nov was <q>Budapest for now</q>. An SPWS event and a PZSz event have no way to a result on the same day.</td><td>
+          <p><b>A</b> <span class="chip never">recommended</span>: no change of the routes. Each message names the local file for an international event only. You accept the result on the morning after, and a local file is a step by hand on your computer.</p>
+          <p><b>B</b>: the SPWS route and the PZSz route read a local file too. The SPWS route needs the keep-rule of the categories for a file. The PZSz route needs the start list for a file. This is a second release with its own tests.</p>
+        </td></tr>
+        <tr><td>D11</td><td>My proposal. Promote reads the results engine a second time, and it refuses if the source is different from the CERT run (diagram F, steps 7 to 11). In a cycle of the sync, that refusal pauses the event. In the safe delay window, FencingTimeLive gives the tournaments one after the other. Thus a tournament can come between the two reads. I did not see this case in a run: the ledger of CERT has 0 refused promotes today.</td><td>
+          <p><b>A</b> <span class="chip never">recommended</span>: the refusal "the source changed since the CERT run" does not pause the event. The line of the cycle gives the cause, and the next cycle reads the event again. A second refusal of that kind in the next cycle pauses the event as today. The rule is the same for each engine.</p>
+          <p><b>B</b>: no change. The refusal pauses the event. You lift the pause with <code>ingest</code> or <code>sync</code> and the event code.</p>
+        </td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section>
+    <p class="kicker">04 · Design</p>
+    <h2>One fact, three rules</h2>
+    <p>The engine contract has one fact for each engine today: does the engine say when a bracket is final? The plan adds a second fact: how late does the engine give a final bracket? FencingTimeLive gets 14 hours (D1). Each of the six other engines gets 0. No rule names FencingTimeLive: each rule reads the fact.</p>
+    <p>Four diagrams show the solution from three angles. Diagram A shows the structure. Diagram B shows the time. Diagrams C and D show the behaviour.</p>
+    <h3>Diagram A: the flow, and where the delay is</h3>
+    <p>The diagram shows each reader and where its output goes. The delay is a fact of one results engine: FencingTimeLive, the blue box. The plan adds that fact to the engine contract. The plan changes no reader, and each arrow of the flow stays as it is.</p>
+<svg viewBox="0 0 1050 856" role="img" aria-label="Diagram 1: which reader reads which results link, and where each reader gives its output" style="width:100%;height:auto;color:var(--ink,#0f1319)">
+  <defs>
+    <marker id="d1-arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="var(--accent,#12467e)"/></marker>
+  </defs>
+  <g font-family="ui-monospace,Menlo,Consolas,monospace" font-size="12" font-weight="700" fill="var(--accent,#12467e)" letter-spacing="1.5">
+    <text x="20" y="24">EVENT</text><text x="210" y="24">ROUTE</text><text x="440" y="24">RESULTS ENGINE</text><text x="680" y="24">READER (CODE)</text>
+    <text x="232" y="568">THE URL PATH: INGEST, RESULTS SYNC, PROMOTE</text>
+    <text x="232" y="656">THE DRAFT PATH: XML INGEST, INTERACTIVE REVIEW</text>
+    <text x="232" y="738">READERS OF FILES: NO LINK, NO SYNC CYCLE</text>
+  </g>
+  <g fill="var(--surface,#fff)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.5">
+    <rect x="20" y="230" width="172" height="124" rx="9"/>
+    <rect x="210" y="60" width="180" height="70" rx="9"/><rect x="210" y="250" width="180" height="70" rx="9"/><rect x="210" y="440" width="180" height="70" rx="9"/>
+    <rect x="440" y="150" width="190" height="46" rx="9"/><rect x="440" y="215" width="190" height="46" rx="9"/><rect x="440" y="280" width="190" height="46" rx="9"/><rect x="440" y="345" width="190" height="46" rx="9"/><rect x="440" y="410" width="190" height="46" rx="9"/><rect x="440" y="475" width="190" height="46" rx="9"/>
+    <rect x="680" y="150" width="340" height="46" rx="9"/><rect x="680" y="215" width="340" height="46" rx="9"/><rect x="680" y="280" width="340" height="46" rx="9"/><rect x="680" y="345" width="340" height="46" rx="9"/><rect x="680" y="410" width="340" height="46" rx="9"/><rect x="680" y="475" width="340" height="46" rx="9"/>
+    <rect x="232" y="578" width="208" height="52" rx="9"/><rect x="462" y="578" width="150" height="52" rx="9"/><rect x="634" y="578" width="130" height="52" rx="9"/><rect x="786" y="578" width="100" height="52" rx="9"/><rect x="908" y="578" width="112" height="52" rx="9"/>
+    <rect x="232" y="666" width="228" height="52" rx="9"/><rect x="482" y="666" width="228" height="52" rx="9"/><rect x="732" y="666" width="288" height="52" rx="9"/>
+    <rect x="20" y="772" width="238" height="66" rx="9"/><rect x="276" y="772" width="238" height="66" rx="9"/><rect x="532" y="772" width="238" height="66" rx="9"/><rect x="788" y="772" width="232" height="66" rx="9"/>
+  </g>
+  <g fill="var(--surface,#fff)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.5" stroke-dasharray="5 4">
+    <rect x="210" y="348" width="180" height="64" rx="9"/>
+  </g>
+  <g fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="2">
+    <rect x="20" y="578" width="190" height="140" rx="9"/>
+  </g>
+  <g fill="var(--accent-soft,#dbe7f5)" stroke="var(--accent,#12467e)" stroke-width="2">
+    <rect x="440" y="52" width="190" height="80" rx="9"/><rect x="680" y="40" width="340" height="100" rx="9"/>
+  </g>
+  <g fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6">
+    <path d="M1020 90 L1034 90"/><path d="M1020 173 L1034 173"/><path d="M1020 238 L1034 238"/><path d="M1020 303 L1034 303"/><path d="M1020 368 L1034 368"/><path d="M1020 433 L1034 433"/><path d="M1020 498 L1034 498"/>
+    <path d="M139 772 L139 748"/><path d="M395 772 L395 748"/><path d="M651 772 L651 748"/><path d="M904 772 L904 748"/>
+  </g>
+  <g fill="var(--accent,#12467e)">
+    <circle cx="1034" cy="173" r="3"/><circle cx="1034" cy="238" r="3"/><circle cx="1034" cy="303" r="3"/><circle cx="1034" cy="368" r="3"/><circle cx="1034" cy="433" r="3"/><circle cx="1034" cy="498" r="3"/>
+    <circle cx="139" cy="748" r="3"/><circle cx="395" cy="748" r="3"/><circle cx="651" cy="748" r="3"/>
+  </g>
+  <g fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#d1-arrow)">
+    <path d="M192 262 L210 106"/><path d="M192 290 L210 286"/><path d="M192 318 L210 468"/>
+    <path d="M390 95 L440 88"/><path d="M390 280 L440 108"/>
+    <path d="M390 462 L440 122"/><path d="M390 466 L440 173"/><path d="M390 470 L440 238"/><path d="M390 474 L440 303"/><path d="M390 478 L440 368"/><path d="M390 482 L440 433"/><path d="M390 486 L440 498"/>
+    <path d="M630 92 L680 92"/><path d="M630 173 L680 173"/><path d="M630 238 L680 238"/><path d="M630 303 L680 303"/><path d="M630 368 L680 368"/><path d="M630 433 L680 433"/><path d="M630 498 L680 498"/>
+    <path d="M300 348 L300 322"/>
+    <path d="M1034 90 L1034 546 L115 546 L115 576"/>
+    <path d="M904 748 L115 748 L115 720"/>
+    <path d="M210 604 L232 604"/><path d="M440 604 L462 604"/><path d="M612 604 L634 604"/><path d="M764 604 L786 604"/><path d="M886 604 L908 604"/>
+    <path d="M210 692 L232 692"/><path d="M460 692 L482 692"/><path d="M710 692 L732 692"/>
+  </g>
+  <g font-family="system-ui,sans-serif" fill="currentColor" font-size="13.5" font-weight="700">
+    <text x="32" y="254">tbl_event</text>
+    <text x="222" y="84">Domestic · SPWS</text><text x="222" y="274">Roster · PZSz</text><text x="222" y="464">International</text>
+    <text x="222" y="370">PZSz start lists</text>
+    <text x="452" y="76">FencingTimeLive</text><text x="452" y="170">Engarde</text><text x="452" y="235">4Fence</text><text x="452" y="300">Ophardt</text><text x="452" y="365">d'Artagnan</text><text x="452" y="430">EVF results</text><text x="452" y="495">A single results page</text>
+    <text x="692" y="62">ftl_source.open_reader()</text>
+    <text x="692" y="170">Fetcher._fetch_engarde_tournament</text><text x="692" y="235">Fetcher._fetch_fourfence_event</text><text x="692" y="300">Fetcher._fetch_ophardt_tournament</text><text x="692" y="365">Fetcher._fetch_dartagnan_event</text><text x="692" y="430">evf_results.scrape_event_results</text><text x="692" y="495">Fetcher.fetch_url</text>
+    <text x="32" y="602">ParsedTournament</text>
+    <text x="244" y="600">Is the bracket final?</text><text x="474" y="600">Plan</text><text x="646" y="600">Apply on CERT</text><text x="798" y="600">Gate</text><text x="920" y="600">Promote</text>
+    <text x="244" y="688">run_pipeline</text><text x="494" y="688">Draft</text><text x="744" y="688">--commit-draft</text>
+    <text x="32" y="794">Local file of a listing</text><text x="288" y="794">FencingTime XML file</text><text x="544" y="794">CSV, XLSX or JSON file</text><text x="800" y="794">CERT reference rows</text>
+  </g>
+  <g font-family="system-ui,sans-serif" fill="var(--muted,#414b59)" font-size="12">
+    <text x="32" y="276">url_event … url_event_5</text><text x="32" y="294">id_evf_event</text><text x="32" y="312">id_pzsz_event</text><text x="32" y="330">txt_code: the organizer</text><text x="32" y="346">gives the route</text>
+    <text x="222" y="102">PPW, MPW</text><text x="222" y="119">_read_domestic</text>
+    <text x="222" y="292">PPS, MPS</text><text x="222" y="309">_read_pzsz + start lists</text>
+    <text x="222" y="387">stored input, ADR-112</text><text x="222" y="403">gives the birth years</text>
+    <text x="222" y="482">EVF, FIE: PEW, MEW, MSW</text><text x="222" y="499">read_brackets: each link</text>
+    <text x="452" y="94">says "final": yes</text><text x="452" y="111">result: about 13 hours</text><text x="452" y="126">after the final (rule: 12)</text>
+    <text x="452" y="187">says "final": state completed</text><text x="452" y="252">the 60-minute rule</text><text x="452" y="317">the 60-minute rule</text><text x="452" y="382">the 60-minute rule</text><text x="452" y="447">the 60-minute rule</text><text x="452" y="512">the 60-minute rule</text>
+    <text x="692" y="81">FtlApiReader (ftl_api.py): IN USE, ADR-121</text><text x="692" y="98">Final Results API: key, day's count, kept list</text><text x="692" y="117">FtlPageReader (ftl_source.py): OFF</text><text x="692" y="132">the pages of FencingTimeLive, FTL_READS=off</text>
+    <text x="692" y="187">engarde.py: list of brackets + 1 page for each final</text><text x="692" y="252">fourfence.py: 30 brackets, 2 pages for each</text><text x="692" y="317">ophardt.py: tournament page + 1 page for each bracket</text><text x="692" y="382">dartagnan.py: 1 index + 1 page for each bracket</text><text x="692" y="447">evf_results.py: for an event with no link</text><text x="692" y="512">the parser of the host of the link</text>
+    <text x="32" y="622">python/pipeline/ir.py</text><text x="32" y="648">the internal form that</text><text x="32" y="664">each reader gives:</text><text x="32" y="680">7 readers of links,</text><text x="32" y="696">4 readers of files</text>
+    <text x="244" y="618">signal, 60 minutes or end date</text><text x="474" y="618">each write, none made</text><text x="646" y="618">one transaction</text><text x="798" y="618">CERT = run</text><text x="920" y="618">replay on PROD</text>
+    <text x="244" y="706">stages S1 to S7</text><text x="494" y="706">DraftStore: rows with a run ID</text><text x="744" y="706">one transaction writes the live tables</text>
+    <text x="32" y="811">local_listings.py, ADR-122</text><text x="32" y="827">international route: URL path</text>
+    <text x="288" y="811">fencingtime_xml.py, ADR-067</text><text x="288" y="827">draft path, or --flow: no draft</text>
+    <text x="544" y="811">file_import.py</text><text x="544" y="827">interactive review: draft path</text>
+    <text x="800" y="811">cert_ref.py, ADR-050</text><text x="800" y="827">interactive review: draft path</text>
+  </g>
+</svg>
+    <h3>Diagram B: the times</h3>
+    <p>The diagram uses the times of PPS2f-2026-2027. The last rows show the cycles of the sync before the plan and with the plan.</p>
+<svg viewBox="0 0 1040 500" role="img" aria-label="Diagram 2: when a final bracket reaches the results sync" style="width:100%;height:auto;color:var(--ink,#0f1319)">
+  <g font-family="ui-monospace,Menlo,Consolas,monospace" font-size="12" font-weight="700" fill="var(--accent,#12467e)" letter-spacing="1.5">
+    <text x="379" y="22" text-anchor="middle">EVENT DAY (5 DEC)</text><text x="799" y="22" text-anchor="middle">DAY AFTER (6 DEC)</text>
+  </g>
+  <line x1="568" y1="30" x2="568" y2="470" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.5" stroke-dasharray="5 5"/>
+  <line x1="190" y1="56" x2="1030" y2="56" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.5"/>
+  <g stroke="var(--line-strong,#b3bdcc)" stroke-width="1.5">
+    <line x1="232" y1="50" x2="232" y2="62"/><line x1="316" y1="50" x2="316" y2="62"/><line x1="400" y1="50" x2="400" y2="62"/><line x1="484" y1="50" x2="484" y2="62"/><line x1="568" y1="50" x2="568" y2="62"/><line x1="652" y1="50" x2="652" y2="62"/><line x1="736" y1="50" x2="736" y2="62"/><line x1="820" y1="50" x2="820" y2="62"/><line x1="904" y1="50" x2="904" y2="62"/><line x1="988" y1="50" x2="988" y2="62"/>
+  </g>
+  <g font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)" text-anchor="middle">
+    <text x="232" y="46">08</text><text x="316" y="46">12</text><text x="400" y="46">16</text><text x="484" y="46">20</text><text x="568" y="46">00</text><text x="652" y="46">04</text><text x="736" y="46">08</text><text x="820" y="46">12</text><text x="904" y="46">16</text><text x="988" y="46">20</text>
+    <text x="110" y="46">UTC (Warsaw is +1 h)</text>
+  </g>
+
+  <!-- row A: fencing -->
+  <rect x="232" y="78" width="190" height="24" rx="5" fill="var(--surface-2,#dce2ec)" stroke="var(--line-strong,#b3bdcc)"/>
+  <g stroke="var(--ink,#0f1319)" stroke-width="2"><line x1="415" y1="74" x2="415" y2="106"/><line x1="422" y1="74" x2="422" y2="106"/></g>
+
+  <!-- row B: FTL API -->
+  <rect x="415" y="128" width="277" height="26" rx="5" fill="var(--warn-soft,#f4e6c8)" stroke="var(--warn,#7a4d02)"/>
+  <rect x="692" y="128" width="338" height="26" rx="5" fill="var(--good-soft,#d8eede)" stroke="var(--good,#0f5f37)"/>
+  <line x1="841" y1="118" x2="841" y2="164" stroke="var(--danger,#9e2418)" stroke-width="2.5"/>
+
+  <!-- row C: Engarde -->
+  <rect x="419" y="196" width="611" height="24" rx="5" fill="var(--good-soft,#d8eede)" stroke="var(--good,#0f5f37)"/>
+
+  <!-- row D: 60-minute engines -->
+  <rect x="419" y="246" width="21" height="24" rx="4" fill="var(--warn-soft,#f4e6c8)" stroke="var(--warn,#7a4d02)"/>
+  <rect x="440" y="246" width="590" height="24" rx="5" fill="var(--good-soft,#d8eede)" stroke="var(--good,#0f5f37)"/>
+
+  <!-- row E: cycles before the plan -->
+  <g stroke="var(--danger,#9e2418)" stroke-width="3">
+    <line x1="237" y1="304" x2="237" y2="324"/><line x1="258" y1="304" x2="258" y2="324"/><line x1="279" y1="304" x2="279" y2="324"/><line x1="300" y1="304" x2="300" y2="324"/><line x1="321" y1="304" x2="321" y2="324"/><line x1="342" y1="304" x2="342" y2="324"/><line x1="363" y1="304" x2="363" y2="324"/><line x1="384" y1="304" x2="384" y2="324"/><line x1="405" y1="304" x2="405" y2="324"/><line x1="426" y1="304" x2="426" y2="324"/><line x1="447" y1="304" x2="447" y2="324"/><line x1="468" y1="304" x2="468" y2="324"/><line x1="489" y1="304" x2="489" y2="324"/>
+  </g>
+  <g stroke="var(--faint,#6b7482)" stroke-width="3">
+    <line x1="741" y1="304" x2="741" y2="324"/><line x1="762" y1="304" x2="762" y2="324"/><line x1="783" y1="304" x2="783" y2="324"/><line x1="804" y1="304" x2="804" y2="324"/><line x1="825" y1="304" x2="825" y2="324"/><line x1="846" y1="304" x2="846" y2="324"/><line x1="867" y1="304" x2="867" y2="324"/><line x1="888" y1="304" x2="888" y2="324"/><line x1="909" y1="304" x2="909" y2="324"/><line x1="930" y1="304" x2="930" y2="324"/><line x1="951" y1="304" x2="951" y2="324"/><line x1="972" y1="304" x2="972" y2="324"/><line x1="993" y1="304" x2="993" y2="324"/>
+  </g>
+
+  <!-- row F: cycles with the plan -->
+  <line x1="741" y1="372" x2="741" y2="392" stroke="var(--good,#0f5f37)" stroke-width="4"/>
+  <g stroke="var(--accent,#12467e)" stroke-width="3">
+    <line x1="762" y1="372" x2="762" y2="392"/><line x1="783" y1="372" x2="783" y2="392"/><line x1="804" y1="372" x2="804" y2="392"/><line x1="825" y1="372" x2="825" y2="392"/>
+  </g>
+  <line x1="846" y1="368" x2="846" y2="396" stroke="var(--danger,#9e2418)" stroke-width="4"/>
+
+  <!-- row G: daily close -->
+  <line x1="658" y1="432" x2="658" y2="452" stroke="var(--ink,#0f1319)" stroke-width="3"/>
+
+  <g font-family="system-ui,sans-serif" font-size="12.5" font-weight="700" fill="currentColor">
+    <text x="10" y="94">Fencing at the event</text>
+    <text x="10" y="145">FencingTimeLive (API)</text>
+    <text x="10" y="212">Engarde</text>
+    <text x="10" y="256">Ophardt, 4Fence,</text><text x="10" y="272">d'Artagnan, EVF</text>
+    <text x="10" y="312">Sync cycles before</text><text x="10" y="328">the plan</text>
+    <text x="10" y="380">Sync cycles with</text><text x="10" y="396">the plan (FTL only)</text>
+    <text x="10" y="446">Daily close</text>
+  </g>
+  <g font-family="system-ui,sans-serif" font-size="12" fill="var(--muted,#414b59)">
+    <text x="244" y="95">09:00 to 18:03 Warsaw</text>
+    <text x="432" y="72">finals: 16:43 and 17:03</text>
+    <text x="428" y="146">absent from the list: about 13 hours</text>
+    <text x="852" y="146">in the list from about 06:00</text>
+    <text x="1030" y="112" text-anchor="end">end of the safe delay window: 14:00 Warsaw</text>
+    <text x="432" y="213">final at the moment that Engarde shows the state "completed"</text>
+    <text x="452" y="263">final after 60 minutes with no change of the page, or after the end date</text>
+    <text x="232" y="344">13 cycles: the list is empty, the run fails, the sync pauses the event</text>
+    <text x="741" y="344">the event is paused: no cycle takes it</text>
+    <text x="232" y="386">no cycle takes the event: FencingTimeLive has nothing yet</text>
+    <text x="741" y="364">08:13 reads each tournament</text>
+    <text x="1030" y="414" text-anchor="end">first cycle after the window: one error if a weapon is absent</text>
+    <text x="668" y="446">04:17: before the last tournaments are in the list</text>
+  </g>
+</svg>
+    <h3>Diagram C: the sequence of the calls on the day of the event</h3>
+    <p>The two sequence diagrams show the solution as calls: who asks whom. In diagram C, step 2 is rule 2 and step 9 is rule 1. The Telegram bot starts each cycle from its hourly timer (<code>dispatchScheduledSync</code> in <code>scripts/gas_telegram_bot.js</code>). In step 5 the bot calls <code>fn_results_sync_hourly_due</code> on CERT. The command <code>sync</code> of step 6 is a command of the bot since 1 Nov 2026. Your command <code>ingest</code> gives the same answer on that day: diagram E, steps 8 and 9.</p>
+<svg viewBox="0 0 1050 976" role="img" aria-label="Sequence diagram: the results sync on the day of a FencingTimeLive event, with the plan" style="width:100%;height:auto;color:var(--ink,#0f1319)">
+  <defs>
+    <marker id="pd1-call" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="10" refX="10" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--accent,#12467e)"/></marker>
+    <marker id="pd1-open" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M1,1 L10,6 L1,11" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6"/></marker>
+    <marker id="pd1-call-r" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="10" refX="10" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--danger,#9e2418)"/></marker>
+    <marker id="pd1-open-r" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M1,1 L10,6 L1,11" fill="none" stroke="var(--danger,#9e2418)" stroke-width="1.6"/></marker>
+  </defs>
+  <rect x="4" y="4" width="1042" height="968" rx="6" fill="none" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4"/>
+  <path d="M4 4 h625 v15 l-8 8 H4 z" fill="var(--accent-soft,#dbe7f5)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4"/>
+  <text x="14" y="21" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="11.5" font-weight="700" fill="var(--accent,#12467e)">sd The day of a one-day event with a FencingTimeLive link only (each decision A)</text>
+  <rect x="131" y="36" width="168" height="844" rx="10" fill="var(--accent-soft,#dbe7f5)" fill-opacity="0.45" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.2" stroke-dasharray="3 4"/>
+  <text x="215" y="52" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="10.5" font-weight="700" letter-spacing="1" fill="var(--accent,#12467e)">GOOGLE APPS SCRIPT</text>
+  <rect x="316" y="36" width="168" height="844" rx="10" fill="var(--accent-soft,#dbe7f5)" fill-opacity="0.45" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.2" stroke-dasharray="3 4"/>
+  <text x="400" y="52" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="10.5" font-weight="700" letter-spacing="1" fill="var(--accent,#12467e)">GITHUB ACTIONS</text>
+  <rect x="536" y="36" width="168" height="844" rx="10" fill="var(--accent-soft,#dbe7f5)" fill-opacity="0.45" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.2" stroke-dasharray="3 4"/>
+  <text x="620" y="52" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="10.5" font-weight="700" letter-spacing="1" fill="var(--accent,#12467e)">CERT</text>
+  <rect x="706" y="36" width="168" height="844" rx="10" fill="var(--accent-soft,#dbe7f5)" fill-opacity="0.45" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.2" stroke-dasharray="3 4"/>
+  <text x="790" y="52" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="10.5" font-weight="700" letter-spacing="1" fill="var(--accent,#12467e)">PROD</text>
+  <path d="M62 138 L62 874" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <path d="M215 118 L215 874" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <path d="M400 118 L400 874" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <path d="M620 138 L620 874" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <path d="M790 138 L790 874" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <path d="M962 118 L962 874" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="62" cy="70" r="6.5" fill="var(--surface,#fff)"/><path d="M62 76.5 V90 M51 81 H73 M62 90 L53 102 M62 90 L71 102"/></g>
+  <text x="62" y="119" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">Admin</text>
+  <text x="62" y="134" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">reads Telegram</text>
+  <rect x="139" y="68" width="152" height="50" rx="8" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.6"/>
+  <text x="215" y="89" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">Telegram bot</text>
+  <text x="215" y="106" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">gas_telegram_bot.js</text>
+  <rect x="324" y="68" width="152" height="50" rx="8" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.6"/>
+  <text x="400" y="89" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">Results sync</text>
+  <text x="400" y="106" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">results_sync.py</text>
+  <g fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.6"><path d="M594 71 v24 a26 7 0 0 0 52 0 v-24"/><ellipse cx="620" cy="71" rx="26" ry="7"/></g>
+  <text x="620" y="119" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">Database</text>
+  <text x="620" y="134" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">day's count, run record</text>
+  <g fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.6"><path d="M764 71 v24 a26 7 0 0 0 52 0 v-24"/><ellipse cx="790" cy="71" rx="26" ry="7"/></g>
+  <text x="790" y="119" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">Database</text>
+  <text x="790" y="134" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">public results</text>
+  <rect x="886" y="68" width="152" height="50" rx="2" fill="var(--bg,#fff)" stroke="var(--muted,#414b59)" stroke-width="1.5" stroke-dasharray="6 3"/>
+  <text x="962" y="81" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10" font-style="italic" fill="var(--muted,#414b59)">«external system»</text>
+  <text x="962" y="96" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">FencingTimeLive</text>
+  <text x="962" y="111" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11" fill="var(--muted,#414b59)">Final Results API</text>
+  <rect x="210" y="180" width="10" height="56" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <rect x="395" y="228" width="10" height="142" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <rect x="210" y="428" width="10" height="112" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <rect x="615" y="462" width="10" height="34" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <rect x="210" y="618" width="10" height="56" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <rect x="395" y="666" width="10" height="176" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <rect x="957" y="700" width="10" height="34" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <rect x="127" y="376" width="581" height="172" rx="3" fill="none" stroke="var(--muted,#414b59)" stroke-width="1.2"/>
+  <path d="M127 376 h52 v12 l-7 7 H127 z" fill="var(--accent-soft,#dbe7f5)" stroke="var(--muted,#414b59)" stroke-width="1.2"/>
+  <text x="135" y="390" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="11" font-weight="700" fill="var(--accent,#12467e)">loop</text>
+  <rect x="182" y="377" width="194" height="18" rx="3" fill="var(--surface,#fff)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1"/>
+  <text x="187" y="390" font-family="system-ui,sans-serif" font-size="11.5" font-style="italic" fill="currentColor">[each hour from 09 to 20 UTC]</text>
+  <rect x="10" y="566" width="1030" height="284" rx="3" fill="none" stroke="var(--muted,#414b59)" stroke-width="1.2"/>
+  <path d="M10 566 h44 v12 l-7 7 H10 z" fill="var(--accent-soft,#dbe7f5)" stroke="var(--muted,#414b59)" stroke-width="1.2"/>
+  <text x="18" y="580" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="11" font-weight="700" fill="var(--accent,#12467e)">opt</text>
+  <rect x="57" y="567" width="350" height="18" rx="3" fill="var(--surface,#fff)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1"/>
+  <text x="62" y="580" font-family="system-ui,sans-serif" font-size="11.5" font-style="italic" fill="currentColor">[the admin sends sync with the event code on that day]</text>
+  <circle cx="138" cy="180" r="5" fill="var(--accent,#12467e)"/>
+  <path d="M144 180 L210 180" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#pd1-open)"/>
+  <text x="203" y="174" text-anchor="end" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">08 UTC: timer</text>
+  <path d="M220 228 L395 228" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#pd1-open)"/>
+  <text x="308" y="208" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">1 · start the</text>
+  <text x="308" y="222" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">morning cycle</text>
+  <path d="M405 248 h30 v32 h-30" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#pd1-call)"/>
+  <text x="445" y="260" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">2 · select takes no</text>
+  <text x="445" y="274" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">event: rule 2, the delay</text>
+  <path d="M405 314 L620 314" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#pd1-call)"/>
+  <text x="510" y="308" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">3 · write the day's count: 0</text>
+  <path d="M395 362 L62 362" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#pd1-open)"/>
+  <text x="308" y="342" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">4 · morning line: the</text>
+  <text x="308" y="356" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">event waits, the delay</text>
+  <circle cx="138" cy="428" r="5" fill="var(--accent,#12467e)"/>
+  <path d="M144 428 L210 428" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#pd1-open)"/>
+  <text x="203" y="422" text-anchor="end" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">hourly timer</text>
+  <path d="M220 462 L615 462" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#pd1-call)"/>
+  <text x="308" y="456" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">5 · is a cycle due?</text>
+  <path d="M615 496 L220 496" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#pd1-open)"/>
+  <text x="510" y="490" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">no: the count is 0</text>
+  <path d="M231 512 h110 l10 10 v16 h-120 z" fill="var(--warn-soft,#f4e6c8)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.1"/>
+  <text x="241" y="528" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">no cycle starts</text>
+  <path d="M62 618 L210 618" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#pd1-open)"/>
+  <text x="138" y="612" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">6 · sync &lt;code&gt;</text>
+  <path d="M220 666 L395 666" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#pd1-open)"/>
+  <text x="308" y="646" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">7 · start a cycle</text>
+  <text x="308" y="660" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">for that event</text>
+  <path d="M405 700 L957 700" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#pd1-call)"/>
+  <text x="510" y="694" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">8 · Get Tournament Events</text>
+  <path d="M957 734 L405 734" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#pd1-open)"/>
+  <text x="876" y="728" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">an empty list</text>
+  <path d="M405 754 h30 v32 h-30" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#pd1-call)"/>
+  <text x="445" y="766" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">9 · "nothing is final</text>
+  <text x="445" y="780" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">yet" (rule 1): no pause</text>
+  <path d="M395 834 L62 834" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#pd1-open)"/>
+  <text x="308" y="814" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">10 · the line names</text>
+  <text x="308" y="828" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">the delay, no error</text>
+  <path d="M12 884 H1038" stroke="var(--line-strong,#b3bdcc)" stroke-width="1" fill="none"/>
+  <path d="M20 904 H52" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#pd1-call)"/>
+  <text x="60" y="908" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">call: the sender waits</text>
+  <path d="M220 904 H252" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#pd1-open)"/>
+  <text x="260" y="908" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">message: the sender does not wait</text>
+  <path d="M489 904 H521" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#pd1-open)"/>
+  <text x="529" y="908" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">answer</text>
+  <circle cx="593" cy="904" r="4.5" fill="var(--accent,#12467e)"/><path d="M598 904 H620" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#pd1-open)"/>
+  <text x="628" y="908" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">trigger from outside the diagram</text>
+  <rect x="32" y="920" width="9" height="16" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <text x="60" y="932" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">a participant at work</text>
+  <g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="230" cy="922" r="3.2"/><path d="M230 925.2 V931 M225 927.5 H235 M230 931 L226 936 M230 931 L234 936"/></g>
+  <text x="254" y="932" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">person</text>
+  <rect x="315" y="921" width="28" height="14" rx="3" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.4"/>
+  <text x="353" y="932" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">part of our system</text>
+  <g fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"><path d="M494 923 v9 a10 3 0 0 0 20 0 v-9"/><ellipse cx="504" cy="923" rx="10" ry="3"/></g>
+  <text x="528" y="932" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">data store</text>
+  <rect x="615" y="921" width="28" height="14" rx="1" fill="var(--bg,#fff)" stroke="var(--muted,#414b59)" stroke-width="1.3" stroke-dasharray="5 3"/>
+  <text x="653" y="932" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">system of a different party</text>
+  <rect x="22" y="945" width="28" height="14" rx="4" fill="var(--accent-soft,#dbe7f5)" fill-opacity="0.6" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.2" stroke-dasharray="3 4"/>
+  <text x="60" y="956" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">environment or platform</text>
+</svg>
+    <h3>Diagram D: the sequence of the calls on the day after</h3>
+    <p>Steps 4 to 8 read the event, write its results on CERT and promote it. Diagrams E and F show these steps in full. The red arrow of step 11 is the one error of rule 3. Steps 12 to 16 are D7: one more cycle writes the count 0, and then the bot starts no more cycle.</p>
+<svg viewBox="0 0 1050 1426" role="img" aria-label="Sequence diagram: the results sync on the day after a FencingTimeLive event, with the plan" style="width:100%;height:auto;color:var(--ink,#0f1319)">
+  <defs>
+    <marker id="pd2-call" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="10" refX="10" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--accent,#12467e)"/></marker>
+    <marker id="pd2-open" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M1,1 L10,6 L1,11" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6"/></marker>
+    <marker id="pd2-call-r" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="10" refX="10" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--danger,#9e2418)"/></marker>
+    <marker id="pd2-open-r" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M1,1 L10,6 L1,11" fill="none" stroke="var(--danger,#9e2418)" stroke-width="1.6"/></marker>
+  </defs>
+  <rect x="4" y="4" width="1042" height="1418" rx="6" fill="none" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4"/>
+  <path d="M4 4 h549 v15 l-8 8 H4 z" fill="var(--accent-soft,#dbe7f5)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4"/>
+  <text x="14" y="21" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="11.5" font-weight="700" fill="var(--accent,#12467e)">sd The day after the event: the sync reads the event (each decision A)</text>
+  <rect x="131" y="36" width="168" height="1294" rx="10" fill="var(--accent-soft,#dbe7f5)" fill-opacity="0.45" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.2" stroke-dasharray="3 4"/>
+  <text x="215" y="52" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="10.5" font-weight="700" letter-spacing="1" fill="var(--accent,#12467e)">GOOGLE APPS SCRIPT</text>
+  <rect x="316" y="36" width="168" height="1294" rx="10" fill="var(--accent-soft,#dbe7f5)" fill-opacity="0.45" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.2" stroke-dasharray="3 4"/>
+  <text x="400" y="52" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="10.5" font-weight="700" letter-spacing="1" fill="var(--accent,#12467e)">GITHUB ACTIONS</text>
+  <rect x="536" y="36" width="168" height="1294" rx="10" fill="var(--accent-soft,#dbe7f5)" fill-opacity="0.45" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.2" stroke-dasharray="3 4"/>
+  <text x="620" y="52" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="10.5" font-weight="700" letter-spacing="1" fill="var(--accent,#12467e)">CERT</text>
+  <rect x="706" y="36" width="168" height="1294" rx="10" fill="var(--accent-soft,#dbe7f5)" fill-opacity="0.45" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.2" stroke-dasharray="3 4"/>
+  <text x="790" y="52" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="10.5" font-weight="700" letter-spacing="1" fill="var(--accent,#12467e)">PROD</text>
+  <path d="M62 138 L62 1324" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <path d="M215 118 L215 1324" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <path d="M400 118 L400 1324" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <path d="M620 138 L620 1324" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <path d="M790 138 L790 1324" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <path d="M962 118 L962 1324" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="62" cy="70" r="6.5" fill="var(--surface,#fff)"/><path d="M62 76.5 V90 M51 81 H73 M62 90 L53 102 M62 90 L71 102"/></g>
+  <text x="62" y="119" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">Admin</text>
+  <text x="62" y="134" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">reads Telegram</text>
+  <rect x="139" y="68" width="152" height="50" rx="8" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.6"/>
+  <text x="215" y="89" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">Telegram bot</text>
+  <text x="215" y="106" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">gas_telegram_bot.js</text>
+  <rect x="324" y="68" width="152" height="50" rx="8" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.6"/>
+  <text x="400" y="89" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">Results sync</text>
+  <text x="400" y="106" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">results_sync.py</text>
+  <g fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.6"><path d="M594 71 v24 a26 7 0 0 0 52 0 v-24"/><ellipse cx="620" cy="71" rx="26" ry="7"/></g>
+  <text x="620" y="119" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">Database</text>
+  <text x="620" y="134" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">day's count, run record</text>
+  <g fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.6"><path d="M764 71 v24 a26 7 0 0 0 52 0 v-24"/><ellipse cx="790" cy="71" rx="26" ry="7"/></g>
+  <text x="790" y="119" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">Database</text>
+  <text x="790" y="134" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">public results</text>
+  <rect x="886" y="68" width="152" height="50" rx="2" fill="var(--bg,#fff)" stroke="var(--muted,#414b59)" stroke-width="1.5" stroke-dasharray="6 3"/>
+  <text x="962" y="81" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10" font-style="italic" fill="var(--muted,#414b59)">«external system»</text>
+  <text x="962" y="96" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">FencingTimeLive</text>
+  <text x="962" y="111" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11" fill="var(--muted,#414b59)">Final Results API</text>
+  <rect x="210" y="180" width="10" height="56" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <rect x="395" y="228" width="10" height="670" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <rect x="957" y="348" width="10" height="34" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <rect x="957" y="462" width="10" height="34" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <rect x="210" y="964" width="10" height="110" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <rect x="615" y="998" width="10" height="34" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <rect x="395" y="1066" width="10" height="94" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <rect x="210" y="1186" width="10" height="126" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <rect x="615" y="1220" width="10" height="34" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <rect x="312" y="396" width="728" height="116" rx="3" fill="none" stroke="var(--muted,#414b59)" stroke-width="1.2"/>
+  <path d="M312 396 h52 v12 l-7 7 H312 z" fill="var(--accent-soft,#dbe7f5)" stroke="var(--muted,#414b59)" stroke-width="1.2"/>
+  <text x="320" y="410" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="11" font-weight="700" fill="var(--accent,#12467e)">loop</text>
+  <rect x="367" y="397" width="175" height="18" rx="3" fill="var(--surface,#fff)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1"/>
+  <text x="372" y="410" font-family="system-ui,sans-serif" font-size="11.5" font-style="italic" fill="currentColor">[each finished tournament]</text>
+  <rect x="10" y="726" width="478" height="160" rx="3" fill="none" stroke="var(--muted,#414b59)" stroke-width="1.2"/>
+  <path d="M10 726 h44 v12 l-7 7 H10 z" fill="var(--accent-soft,#dbe7f5)" stroke="var(--muted,#414b59)" stroke-width="1.2"/>
+  <text x="18" y="740" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="11" font-weight="700" fill="var(--accent,#12467e)">alt</text>
+  <rect x="57" y="727" width="394" height="18" rx="3" fill="var(--surface,#fff)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1"/>
+  <text x="62" y="740" font-family="system-ui,sans-serif" font-size="11.5" font-style="italic" fill="currentColor">[a tournament is absent, and the time is before 14:00 Warsaw]</text>
+  <path d="M10 808 H488" stroke="var(--muted,#414b59)" stroke-width="1.2" stroke-dasharray="7 4" fill="none"/>
+  <rect x="15" y="811" width="401" height="18" rx="3" fill="var(--surface,#fff)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1"/>
+  <text x="20" y="824" font-family="system-ui,sans-serif" font-size="11.5" font-style="italic" fill="currentColor">[a tournament is absent in the first cycle after 14:00 Warsaw]</text>
+  <circle cx="138" cy="180" r="5" fill="var(--accent,#12467e)"/>
+  <path d="M144 180 L210 180" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#pd2-open)"/>
+  <text x="203" y="174" text-anchor="end" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">08 UTC: timer</text>
+  <path d="M220 228 L395 228" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#pd2-open)"/>
+  <text x="308" y="208" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">1 · start the</text>
+  <text x="308" y="222" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">morning cycle</text>
+  <path d="M405 248 h30 v32 h-30" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#pd2-call)"/>
+  <text x="445" y="260" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">2 · select takes</text>
+  <text x="445" y="274" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">the event</text>
+  <path d="M405 314 L620 314" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#pd2-call)"/>
+  <text x="510" y="308" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">3 · write the day's count: 1</text>
+  <path d="M405 348 L957 348" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#pd2-call)"/>
+  <text x="510" y="342" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">4 · Get Tournament Events</text>
+  <path d="M957 382 L405 382" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#pd2-open)"/>
+  <text x="876" y="376" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">finished tournaments</text>
+  <path d="M405 462 L957 462" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#pd2-call)"/>
+  <text x="510" y="442" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">5 · Get Event Fencers,</text>
+  <text x="510" y="456" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">Get Event Results</text>
+  <path d="M957 496 L405 496" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#pd2-open)"/>
+  <text x="876" y="490" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">the rows</text>
+  <path d="M405 536 h30 v32 h-30" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#pd2-call)"/>
+  <text x="445" y="548" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">6 · make the plan:</text>
+  <text x="445" y="562" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">no write made</text>
+  <path d="M405 616 L620 616" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#pd2-call)"/>
+  <text x="510" y="596" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">7 · write the results</text>
+  <text x="510" y="610" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">on CERT, then the gate</text>
+  <path d="M405 664 L790 664" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#pd2-call)"/>
+  <text x="510" y="644" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">8 · promote: write the</text>
+  <text x="510" y="658" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">results on PROD</text>
+  <path d="M395 712 L62 712" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#pd2-open)"/>
+  <text x="308" y="692" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">9 · the result line</text>
+  <text x="308" y="706" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">of the event</text>
+  <path d="M395 792 L62 792" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#pd2-open)"/>
+  <text x="308" y="772" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">10 · the event waits:</text>
+  <text x="308" y="786" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">no error in the window</text>
+  <path d="M395 870 L62 870" fill="none" stroke="var(--danger,#9e2418)" stroke-width="2.2" marker-end="url(#pd2-open-r)"/>
+  <text x="308" y="850" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" font-weight="700" fill="var(--danger,#9e2418)">11 · the error of the</text>
+  <text x="308" y="864" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" font-weight="700" fill="var(--danger,#9e2418)">absent weapon (rule 3)</text>
+  <path d="M12 916 H1038 M12 920 H1038" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.2" fill="none"/>
+  <rect x="396" y="907" width="258" height="22" rx="4" fill="var(--surface,#fff)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.2"/>
+  <text x="525" y="922" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="12" font-weight="700" letter-spacing="1.5" fill="var(--accent,#12467e)">THE NEXT HOURS OF THAT DAY</text>
+  <circle cx="138" cy="964" r="5" fill="var(--accent,#12467e)"/>
+  <path d="M144 964 L210 964" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#pd2-open)"/>
+  <text x="203" y="958" text-anchor="end" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">09 UTC: timer</text>
+  <path d="M220 998 L615 998" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#pd2-call)"/>
+  <text x="308" y="992" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">12 · is a cycle due?</text>
+  <path d="M615 1032 L220 1032" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#pd2-open)"/>
+  <text x="510" y="1026" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">yes: the count is 1</text>
+  <path d="M220 1066 L395 1066" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#pd2-open)"/>
+  <text x="308" y="1060" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">13 · start a cycle</text>
+  <path d="M405 1086 h30 v32 h-30" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#pd2-call)"/>
+  <text x="445" y="1098" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">14 · select takes</text>
+  <text x="445" y="1112" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">no event</text>
+  <path d="M405 1152 L620 1152" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#pd2-call)"/>
+  <text x="510" y="1146" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">15 · write the day's count: 0</text>
+  <circle cx="138" cy="1186" r="5" fill="var(--accent,#12467e)"/>
+  <path d="M144 1186 L210 1186" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#pd2-open)"/>
+  <text x="203" y="1180" text-anchor="end" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">10 UTC: timer</text>
+  <path d="M220 1220 L615 1220" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#pd2-call)"/>
+  <text x="308" y="1214" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">16 · is a cycle due?</text>
+  <path d="M615 1254 L220 1254" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#pd2-open)"/>
+  <text x="510" y="1248" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">no: the count is 0</text>
+  <path d="M231 1270 h117 l10 10 v30 h-127 z" fill="var(--warn-soft,#f4e6c8)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.1"/>
+  <text x="241" y="1286" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">no more cycle on</text>
+  <text x="241" y="1300" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">that day (D7)</text>
+  <path d="M12 1334 H1038" stroke="var(--line-strong,#b3bdcc)" stroke-width="1" fill="none"/>
+  <path d="M20 1354 H52" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#pd2-call)"/>
+  <text x="60" y="1358" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">call: the sender waits</text>
+  <path d="M220 1354 H252" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#pd2-open)"/>
+  <text x="260" y="1358" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">message: the sender does not wait</text>
+  <path d="M489 1354 H521" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#pd2-open)"/>
+  <text x="529" y="1358" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">answer</text>
+  <circle cx="593" cy="1354" r="4.5" fill="var(--accent,#12467e)"/><path d="M598 1354 H620" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#pd2-open)"/>
+  <text x="628" y="1358" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">trigger from outside the diagram</text>
+  <rect x="32" y="1370" width="9" height="16" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <text x="60" y="1382" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">a participant at work</text>
+  <g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="230" cy="1372" r="3.2"/><path d="M230 1375.2 V1381 M225 1377.5 H235 M230 1381 L226 1386 M230 1381 L234 1386"/></g>
+  <text x="254" y="1382" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">person</text>
+  <rect x="315" y="1371" width="28" height="14" rx="3" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.4"/>
+  <text x="353" y="1382" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">part of our system</text>
+  <g fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"><path d="M494 1373 v9 a10 3 0 0 0 20 0 v-9"/><ellipse cx="504" cy="1373" rx="10" ry="3"/></g>
+  <text x="528" y="1382" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">data store</text>
+  <rect x="615" y="1371" width="28" height="14" rx="1" fill="var(--bg,#fff)" stroke="var(--muted,#414b59)" stroke-width="1.3" stroke-dasharray="5 3"/>
+  <text x="653" y="1382" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">system of a different party</text>
+  <rect x="22" y="1395" width="28" height="14" rx="4" fill="var(--accent-soft,#dbe7f5)" fill-opacity="0.6" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.2" stroke-dasharray="3 4"/>
+  <text x="60" y="1406" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">environment or platform</text>
+</svg>
+    <p>The first form of this sequence diagram was wrong (issue I17). The two diagrams above come from the generator of the new skill <code>sequence-diagram</code>.</p>
+    <h3>Diagram E: the ingest, one recorded run that writes CERT</h3>
+    <p>You wrote: <q>we are missing the ingest promote logic</q>. Diagrams E and F show that logic as it is today. One sequence diagram has one start event. Thus the ingest has one diagram, and promote has one diagram.</p>
+    <p>The plan changes two points of diagram E. An empty list of FencingTimeLive goes to the frame <code>break</code> (rule 1). The error of an absent weapon waits for the end of the safe delay window (rule 3).</p>
+<svg viewBox="0 0 1050 1302" role="img" aria-label="Sequence diagram: the command ingest. The refresh from PROD, the read of the results engine, the run record, the plan, one write on CERT, and the gate" style="width:100%;height:auto;color:var(--ink,#0f1319)">
+  <defs>
+    <marker id="ig-call" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="10" refX="10" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--accent,#12467e)"/></marker>
+    <marker id="ig-open" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M1,1 L10,6 L1,11" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6"/></marker>
+    <marker id="ig-call-r" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="10" refX="10" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--danger,#9e2418)"/></marker>
+    <marker id="ig-open-r" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M1,1 L10,6 L1,11" fill="none" stroke="var(--danger,#9e2418)" stroke-width="1.6"/></marker>
+  </defs>
+  <rect x="4" y="4" width="1042" height="1294" rx="6" fill="none" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4"/>
+  <path d="M4 4 h474 v15 l-8 8 H4 z" fill="var(--accent-soft,#dbe7f5)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4"/>
+  <text x="14" y="21" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="11.5" font-weight="700" fill="var(--accent,#12467e)">sd Ingest: one recorded run writes CERT (the command ingest)</text>
+  <rect x="131" y="36" width="168" height="1194" rx="10" fill="var(--accent-soft,#dbe7f5)" fill-opacity="0.45" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.2" stroke-dasharray="3 4"/>
+  <text x="215" y="52" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="10.5" font-weight="700" letter-spacing="1" fill="var(--accent,#12467e)">GOOGLE APPS SCRIPT</text>
+  <rect x="316" y="36" width="168" height="1194" rx="10" fill="var(--accent-soft,#dbe7f5)" fill-opacity="0.45" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.2" stroke-dasharray="3 4"/>
+  <text x="400" y="52" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="10.5" font-weight="700" letter-spacing="1" fill="var(--accent,#12467e)">GITHUB ACTIONS</text>
+  <rect x="536" y="36" width="168" height="1194" rx="10" fill="var(--accent-soft,#dbe7f5)" fill-opacity="0.45" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.2" stroke-dasharray="3 4"/>
+  <text x="620" y="52" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="10.5" font-weight="700" letter-spacing="1" fill="var(--accent,#12467e)">CERT</text>
+  <rect x="706" y="36" width="168" height="1194" rx="10" fill="var(--accent-soft,#dbe7f5)" fill-opacity="0.45" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.2" stroke-dasharray="3 4"/>
+  <text x="790" y="52" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="10.5" font-weight="700" letter-spacing="1" fill="var(--accent,#12467e)">PROD</text>
+  <path d="M62 138 L62 1224" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <path d="M215 118 L215 1224" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <path d="M400 118 L400 1224" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <path d="M620 138 L620 1224" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <path d="M790 138 L790 1224" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <path d="M962 118 L962 1224" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="62" cy="70" r="6.5" fill="var(--surface,#fff)"/><path d="M62 76.5 V90 M51 81 H73 M62 90 L53 102 M62 90 L71 102"/></g>
+  <text x="62" y="119" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">Admin</text>
+  <text x="62" y="134" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">sends ingest</text>
+  <rect x="139" y="68" width="152" height="50" rx="8" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.6"/>
+  <text x="215" y="89" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">Telegram bot</text>
+  <text x="215" y="106" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">gas_telegram_bot.js</text>
+  <rect x="324" y="68" width="152" height="50" rx="8" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.6"/>
+  <text x="400" y="89" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">Ingest run</text>
+  <text x="400" y="106" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">ingest-event.yml</text>
+  <g fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.6"><path d="M594 71 v24 a26 7 0 0 0 52 0 v-24"/><ellipse cx="620" cy="71" rx="26" ry="7"/></g>
+  <text x="620" y="119" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">Database</text>
+  <text x="620" y="134" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">run record, results</text>
+  <g fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.6"><path d="M764 71 v24 a26 7 0 0 0 52 0 v-24"/><ellipse cx="790" cy="71" rx="26" ry="7"/></g>
+  <text x="790" y="119" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">Database</text>
+  <text x="790" y="134" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">public results</text>
+  <rect x="886" y="68" width="152" height="50" rx="2" fill="var(--bg,#fff)" stroke="var(--muted,#414b59)" stroke-width="1.5" stroke-dasharray="6 3"/>
+  <text x="962" y="81" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10" font-style="italic" fill="var(--muted,#414b59)">«external system»</text>
+  <text x="962" y="96" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">Results engine</text>
+  <text x="962" y="111" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11" fill="var(--muted,#414b59)">website or API</text>
+  <rect x="210" y="180" width="10" height="56" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <rect x="395" y="228" width="10" height="984" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <rect x="957" y="372" width="10" height="34" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <rect x="615" y="702" width="10" height="34" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <rect x="10" y="520" width="698" height="130" rx="3" fill="none" stroke="var(--muted,#414b59)" stroke-width="1.2"/>
+  <path d="M10 520 h59 v12 l-7 7 H10 z" fill="var(--accent-soft,#dbe7f5)" stroke="var(--muted,#414b59)" stroke-width="1.2"/>
+  <text x="18" y="534" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="11" font-weight="700" fill="var(--accent,#12467e)">break</text>
+  <rect x="72" y="521" width="144" height="18" rx="3" fill="var(--surface,#fff)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1"/>
+  <text x="77" y="534" font-family="system-ui,sans-serif" font-size="11.5" font-style="italic" fill="currentColor">[no bracket is final]</text>
+  <rect x="10" y="1040" width="478" height="160" rx="3" fill="none" stroke="var(--muted,#414b59)" stroke-width="1.2"/>
+  <path d="M10 1040 h44 v12 l-7 7 H10 z" fill="var(--accent-soft,#dbe7f5)" stroke="var(--muted,#414b59)" stroke-width="1.2"/>
+  <text x="18" y="1054" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="11" font-weight="700" fill="var(--accent,#12467e)">alt</text>
+  <rect x="57" y="1041" width="119" height="18" rx="3" fill="var(--surface,#fff)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1"/>
+  <text x="62" y="1054" font-family="system-ui,sans-serif" font-size="11.5" font-style="italic" fill="currentColor">[the gate passed]</text>
+  <path d="M10 1122 H488" stroke="var(--muted,#414b59)" stroke-width="1.2" stroke-dasharray="7 4" fill="none"/>
+  <rect x="15" y="1125" width="119" height="18" rx="3" fill="var(--surface,#fff)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1"/>
+  <text x="20" y="1138" font-family="system-ui,sans-serif" font-size="11.5" font-style="italic" fill="currentColor">[the gate blocks]</text>
+  <path d="M62 180 L210 180" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#ig-open)"/>
+  <text x="138" y="174" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">1 · ingest &lt;code&gt;</text>
+  <path d="M220 228 L395 228" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#ig-open)"/>
+  <text x="308" y="208" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">2 · start</text>
+  <text x="308" y="222" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">ingest-event.yml</text>
+  <path d="M405 276 L790 276" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#ig-call)"/>
+  <text x="510" y="256" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">3 · refresh: read the</text>
+  <text x="510" y="270" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">fencers of PROD</text>
+  <path d="M405 324 L620 324" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#ig-call)"/>
+  <text x="510" y="304" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">4 · refresh: CERT</text>
+  <text x="510" y="318" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">takes the fencers</text>
+  <path d="M405 372 L957 372" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#ig-call)"/>
+  <text x="510" y="352" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">5 · read each</text>
+  <text x="510" y="366" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">final bracket</text>
+  <path d="M957 406 L405 406" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#ig-open)"/>
+  <text x="876" y="400" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">pages or JSON</text>
+  <path d="M405 454 L620 454" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#ig-call)"/>
+  <text x="510" y="434" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">6 · open the run: the commit,</text>
+  <text x="510" y="448" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">the inputs, the prior</text>
+  <path d="M405 474 h30 v32 h-30" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#ig-call)"/>
+  <text x="445" y="486" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">7 · make the plan:</text>
+  <text x="445" y="500" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">no write made</text>
+  <path d="M405 586 L620 586" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#ig-call)"/>
+  <text x="510" y="566" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">8 · close the run:</text>
+  <text x="510" y="580" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">nothing written</text>
+  <path d="M395 634 L62 634" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#ig-open)"/>
+  <text x="308" y="614" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">9 · nothing is</text>
+  <text x="308" y="628" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">final yet</text>
+  <path d="M405 702 L615 702" fill="none" stroke="var(--accent,#12467e)" stroke-width="2.2" marker-end="url(#ig-call)"/>
+  <text x="510" y="682" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" font-weight="700" fill="var(--accent,#12467e)">10 · WRITE on CERT: the</text>
+  <text x="510" y="696" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" font-weight="700" fill="var(--accent,#12467e)">tournaments, the results</text>
+  <path d="M615 736 L405 736" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#ig-open)"/>
+  <text x="510" y="730" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">the result fingerprint</text>
+  <path d="M636 752 h90 l10 10 v30 h-100 z" fill="var(--warn-soft,#f4e6c8)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.1"/>
+  <text x="646" y="768" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">CERT has the</text>
+  <text x="646" y="782" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">results now</text>
+  <path d="M405 834 L620 834" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#ig-call)"/>
+  <text x="510" y="814" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">11 · close the run FINISHED:</text>
+  <text x="510" y="828" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">hashes, fingerprint</text>
+  <path d="M405 882 L620 882" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#ig-call)"/>
+  <text x="510" y="862" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">12 · drain the</text>
+  <text x="510" y="876" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">recompute queue</text>
+  <path d="M405 930 L620 930" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#ig-call)"/>
+  <text x="510" y="910" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">13 · gate: the checks</text>
+  <text x="510" y="924" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">of the state of CERT</text>
+  <path d="M405 978 L790 978" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#ig-call)"/>
+  <text x="510" y="958" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">14 · gate: the inputs</text>
+  <text x="510" y="972" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">of PROD (read only)</text>
+  <path d="M405 1026 L620 1026" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#ig-call)"/>
+  <text x="510" y="1006" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">15 · the verdict of the</text>
+  <text x="510" y="1020" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">gate on the run row</text>
+  <path d="M395 1106 L62 1106" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#ig-open)"/>
+  <text x="308" y="1086" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">16 · the staging report:</text>
+  <text x="308" y="1100" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">send promote</text>
+  <path d="M395 1184 L62 1184" fill="none" stroke="var(--danger,#9e2418)" stroke-width="2.2" marker-end="url(#ig-open-r)"/>
+  <text x="308" y="1164" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" font-weight="700" fill="var(--danger,#9e2418)">17 · the findings:</text>
+  <text x="308" y="1178" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" font-weight="700" fill="var(--danger,#9e2418)">promote would refuse</text>
+  <path d="M12 1234 H1038" stroke="var(--line-strong,#b3bdcc)" stroke-width="1" fill="none"/>
+  <path d="M20 1254 H52" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#ig-call)"/>
+  <text x="60" y="1258" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">call: the sender waits</text>
+  <path d="M220 1254 H252" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#ig-open)"/>
+  <text x="260" y="1258" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">message: the sender does not wait</text>
+  <path d="M489 1254 H521" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#ig-open)"/>
+  <text x="529" y="1258" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">answer</text>
+  <rect x="600" y="1246" width="9" height="16" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <text x="628" y="1258" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">a participant at work</text>
+  <g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="798" cy="1248" r="3.2"/><path d="M798 1251.2 V1257 M793 1253.5 H803 M798 1257 L794 1262 M798 1257 L802 1262"/></g>
+  <text x="822" y="1258" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">person</text>
+  <rect x="22" y="1271" width="28" height="14" rx="3" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.4"/>
+  <text x="60" y="1282" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">part of our system</text>
+  <g fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"><path d="M201 1273 v9 a10 3 0 0 0 20 0 v-9"/><ellipse cx="211" cy="1273" rx="10" ry="3"/></g>
+  <text x="235" y="1282" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">data store</text>
+  <rect x="321" y="1271" width="28" height="14" rx="1" fill="var(--bg,#fff)" stroke="var(--muted,#414b59)" stroke-width="1.3" stroke-dasharray="5 3"/>
+  <text x="359" y="1282" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">system of a different party</text>
+  <rect x="553" y="1271" width="28" height="14" rx="4" fill="var(--accent-soft,#dbe7f5)" fill-opacity="0.6" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.2" stroke-dasharray="3 4"/>
+  <text x="591" y="1282" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">environment or platform</text>
+</svg>
+    <ul>
+      <li>Steps 3 and 4 are the refresh (<code>python/pipeline/promotion/refresh.py</code>). CERT takes the fencers of PROD. Thus a fencer has the same ID on CERT and on PROD (ADR-108 §3, ADR-113).</li>
+      <li>Step 5 is <code>read_event</code>. A read that fails opens no run and writes nothing.</li>
+      <li>Step 6 is <code>fn_ingest_run_open</code>. The prior is the result fingerprint of the event before the run.</li>
+      <li>Step 7 is <code>plan_event</code>. Its connector records each write and makes none.</li>
+      <li>Step 10 writes the results to the database of CERT. It is one call of <code>fn_promote_event_apply</code>. The call writes the new fencers, the tournaments, the results and the status of the event in one transaction. A refusal writes nothing.</li>
+      <li>Steps 13 to 15 are the gate (<code>python/pipeline/promotion/gate.py</code>, ADR-108 §5). It answers one question: can promote write this run on PROD? Three kinds of finding block: identity, scoring and joined bracket.</li>
+      <li>CERT has the results after step 10, also when the gate blocks. The gate blocks only the write on PROD.</li>
+    </ul>
+    <h3>Diagram F: promote, a second run that writes PROD</h3>
+    <p>Promote copies no row from CERT. It runs the same ingest a second time against PROD, and it compares each step with the run record of CERT (ADR-108 §6). Step 13 writes the results to the database of PROD.</p>
+<svg viewBox="0 0 1050 1434" role="img" aria-label="Sequence diagram: the command promote. The run record of CERT, the gate again, the second read of the results engine, the comparison, the test write, one write on PROD, and the checks after it" style="width:100%;height:auto;color:var(--ink,#0f1319)">
+  <defs>
+    <marker id="pm-call" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="10" refX="10" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--accent,#12467e)"/></marker>
+    <marker id="pm-open" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M1,1 L10,6 L1,11" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6"/></marker>
+    <marker id="pm-call-r" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="10" refX="10" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--danger,#9e2418)"/></marker>
+    <marker id="pm-open-r" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M1,1 L10,6 L1,11" fill="none" stroke="var(--danger,#9e2418)" stroke-width="1.6"/></marker>
+  </defs>
+  <rect x="4" y="4" width="1042" height="1426" rx="6" fill="none" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4"/>
+  <path d="M4 4 h610 v15 l-8 8 H4 z" fill="var(--accent-soft,#dbe7f5)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4"/>
+  <text x="14" y="21" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="11.5" font-weight="700" fill="var(--accent,#12467e)">sd Promote: a second run writes the same results on PROD (the command promote)</text>
+  <rect x="131" y="36" width="168" height="1326" rx="10" fill="var(--accent-soft,#dbe7f5)" fill-opacity="0.45" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.2" stroke-dasharray="3 4"/>
+  <text x="215" y="52" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="10.5" font-weight="700" letter-spacing="1" fill="var(--accent,#12467e)">GOOGLE APPS SCRIPT</text>
+  <rect x="316" y="36" width="168" height="1326" rx="10" fill="var(--accent-soft,#dbe7f5)" fill-opacity="0.45" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.2" stroke-dasharray="3 4"/>
+  <text x="400" y="52" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="10.5" font-weight="700" letter-spacing="1" fill="var(--accent,#12467e)">GITHUB ACTIONS</text>
+  <rect x="536" y="36" width="168" height="1326" rx="10" fill="var(--accent-soft,#dbe7f5)" fill-opacity="0.45" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.2" stroke-dasharray="3 4"/>
+  <text x="620" y="52" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="10.5" font-weight="700" letter-spacing="1" fill="var(--accent,#12467e)">CERT</text>
+  <rect x="706" y="36" width="168" height="1326" rx="10" fill="var(--accent-soft,#dbe7f5)" fill-opacity="0.45" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.2" stroke-dasharray="3 4"/>
+  <text x="790" y="52" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="10.5" font-weight="700" letter-spacing="1" fill="var(--accent,#12467e)">PROD</text>
+  <path d="M62 138 L62 1356" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <path d="M215 118 L215 1356" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <path d="M400 118 L400 1356" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <path d="M620 138 L620 1356" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <path d="M790 138 L790 1356" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <path d="M962 118 L962 1356" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="62" cy="70" r="6.5" fill="var(--surface,#fff)"/><path d="M62 76.5 V90 M51 81 H73 M62 90 L53 102 M62 90 L71 102"/></g>
+  <text x="62" y="119" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">Admin</text>
+  <text x="62" y="134" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">sends promote</text>
+  <rect x="139" y="68" width="152" height="50" rx="8" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.6"/>
+  <text x="215" y="89" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">Telegram bot</text>
+  <text x="215" y="106" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">gas_telegram_bot.js</text>
+  <rect x="324" y="68" width="152" height="50" rx="8" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.6"/>
+  <text x="400" y="89" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">Promote run</text>
+  <text x="400" y="106" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">promote.yml, replay.py</text>
+  <g fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.6"><path d="M594 71 v24 a26 7 0 0 0 52 0 v-24"/><ellipse cx="620" cy="71" rx="26" ry="7"/></g>
+  <text x="620" y="119" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">Database</text>
+  <text x="620" y="134" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">run record, results</text>
+  <g fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.6"><path d="M764 71 v24 a26 7 0 0 0 52 0 v-24"/><ellipse cx="790" cy="71" rx="26" ry="7"/></g>
+  <text x="790" y="119" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">Database</text>
+  <text x="790" y="134" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">public results</text>
+  <rect x="886" y="68" width="152" height="50" rx="2" fill="var(--bg,#fff)" stroke="var(--muted,#414b59)" stroke-width="1.5" stroke-dasharray="6 3"/>
+  <text x="962" y="81" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10" font-style="italic" fill="var(--muted,#414b59)">«external system»</text>
+  <text x="962" y="96" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">Results engine</text>
+  <text x="962" y="111" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11" fill="var(--muted,#414b59)">website or API</text>
+  <rect x="210" y="180" width="10" height="56" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <rect x="395" y="228" width="10" height="1116" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <rect x="615" y="276" width="10" height="48" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <rect x="785" y="472" width="10" height="48" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <rect x="957" y="568" width="10" height="34" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <rect x="785" y="964" width="10" height="34" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <rect x="10" y="734" width="698" height="130" rx="3" fill="none" stroke="var(--muted,#414b59)" stroke-width="1.2"/>
+  <path d="M10 734 h59 v12 l-7 7 H10 z" fill="var(--accent-soft,#dbe7f5)" stroke="var(--muted,#414b59)" stroke-width="1.2"/>
+  <text x="18" y="748" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="11" font-weight="700" fill="var(--accent,#12467e)">break</text>
+  <rect x="72" y="735" width="313" height="18" rx="3" fill="var(--surface,#fff)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1"/>
+  <text x="77" y="748" font-family="system-ui,sans-serif" font-size="11.5" font-style="italic" fill="currentColor">[a difference, or PROD holds a result of no run]</text>
+  <path d="M62 180 L210 180" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#pm-open)"/>
+  <text x="138" y="174" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">1 · promote &lt;code&gt;</text>
+  <path d="M220 228 L395 228" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#pm-open)"/>
+  <text x="308" y="208" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">2 · start</text>
+  <text x="308" y="222" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">promote.yml</text>
+  <path d="M405 276 L615 276" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#pm-call)"/>
+  <text x="510" y="256" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">3 · the latest run</text>
+  <text x="510" y="270" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">of the event</text>
+  <path d="M615 324 L405 324" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#pm-open)"/>
+  <text x="510" y="304" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">the run record: commit,</text>
+  <text x="510" y="318" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">hashes, fingerprint</text>
+  <path d="M405 344 h30 v32 h-30" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#pm-call)"/>
+  <text x="445" y="356" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">4 · check out the</text>
+  <text x="445" y="370" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">commit of the run</text>
+  <path d="M405 424 L620 424" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#pm-call)"/>
+  <text x="510" y="404" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">5 · the gate again:</text>
+  <text x="510" y="418" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">the state of CERT</text>
+  <path d="M405 472 L785 472" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#pm-call)"/>
+  <text x="510" y="452" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">6 · the gate, and what</text>
+  <text x="510" y="466" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">PROD holds now</text>
+  <path d="M785 520 L405 520" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#pm-open)"/>
+  <text x="705" y="500" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">the fingerprint</text>
+  <text x="705" y="514" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">of PROD</text>
+  <path d="M405 568 L957 568" fill="none" stroke="var(--accent,#12467e)" stroke-width="2.2" marker-end="url(#pm-call)"/>
+  <text x="510" y="548" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" font-weight="700" fill="var(--accent,#12467e)">7 · read the same</text>
+  <text x="510" y="562" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" font-weight="700" fill="var(--accent,#12467e)">brackets AGAIN</text>
+  <path d="M957 602 L405 602" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#pm-open)"/>
+  <text x="876" y="596" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">pages or JSON</text>
+  <path d="M405 622 h30 v32 h-30" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#pm-call)"/>
+  <text x="445" y="634" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">8 · plan against PROD:</text>
+  <text x="445" y="648" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">no write made</text>
+  <path d="M405 674 h30 v46 h-30" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#pm-call)"/>
+  <text x="445" y="686" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">9 · compare with the</text>
+  <text x="445" y="700" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">run: each hash,</text>
+  <text x="445" y="714" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">each new fencer</text>
+  <path d="M405 800 L620 800" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#pm-call)"/>
+  <text x="510" y="780" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">10 · the ledger of</text>
+  <text x="510" y="794" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">the run: refused</text>
+  <path d="M395 848 L62 848" fill="none" stroke="var(--danger,#9e2418)" stroke-width="2.2" marker-end="url(#pm-open-r)"/>
+  <text x="308" y="828" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" font-weight="700" fill="var(--danger,#9e2418)">11 · refused:</text>
+  <text x="308" y="842" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" font-weight="700" fill="var(--danger,#9e2418)">no write on PROD</text>
+  <path d="M405 916 L790 916" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#pm-call)"/>
+  <text x="510" y="896" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">12 · test write, rolled back:</text>
+  <text x="510" y="910" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">same fingerprint as the run?</text>
+  <path d="M405 964 L785 964" fill="none" stroke="var(--accent,#12467e)" stroke-width="2.2" marker-end="url(#pm-call)"/>
+  <text x="510" y="944" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" font-weight="700" fill="var(--accent,#12467e)">13 · WRITE on PROD: the</text>
+  <text x="510" y="958" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" font-weight="700" fill="var(--accent,#12467e)">tournaments, the results</text>
+  <path d="M785 998 L405 998" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#pm-open)"/>
+  <text x="705" y="992" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">written, or no change</text>
+  <path d="M806 1014 h90 l10 10 v30 h-100 z" fill="var(--warn-soft,#f4e6c8)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.1"/>
+  <text x="816" y="1030" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">PROD has the</text>
+  <text x="816" y="1044" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">results now</text>
+  <path d="M395 1096 L62 1096" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#pm-open)"/>
+  <text x="308" y="1076" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">14 · the staging report:</text>
+  <text x="308" y="1090" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">promoted to PROD</text>
+  <path d="M405 1144 L790 1144" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#pm-call)"/>
+  <text x="510" y="1124" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">15 · drain the recompute</text>
+  <text x="510" y="1138" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">queue of PROD</text>
+  <path d="M405 1192 L620 1192" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#pm-call)"/>
+  <text x="510" y="1172" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">16 · the fingerprints</text>
+  <text x="510" y="1186" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">of CERT</text>
+  <path d="M405 1240 L790 1240" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#pm-call)"/>
+  <text x="510" y="1220" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">17 · the fingerprints</text>
+  <text x="510" y="1234" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">of PROD: equal?</text>
+  <path d="M405 1288 L620 1288" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#pm-call)"/>
+  <text x="510" y="1268" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">18 · the ledger of</text>
+  <text x="510" y="1282" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">the run: written</text>
+  <path d="M405 1336 L790 1336" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#pm-call)"/>
+  <text x="510" y="1316" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">19 · job seed: export</text>
+  <text x="510" y="1330" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">the seed of PROD</text>
+  <path d="M12 1366 H1038" stroke="var(--line-strong,#b3bdcc)" stroke-width="1" fill="none"/>
+  <path d="M20 1386 H52" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#pm-call)"/>
+  <text x="60" y="1390" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">call: the sender waits</text>
+  <path d="M220 1386 H252" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#pm-open)"/>
+  <text x="260" y="1390" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">message: the sender does not wait</text>
+  <path d="M489 1386 H521" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#pm-open)"/>
+  <text x="529" y="1390" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">answer</text>
+  <rect x="600" y="1378" width="9" height="16" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <text x="628" y="1390" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">a participant at work</text>
+  <g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="798" cy="1380" r="3.2"/><path d="M798 1383.2 V1389 M793 1385.5 H803 M798 1389 L794 1394 M798 1389 L802 1394"/></g>
+  <text x="822" y="1390" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">person</text>
+  <rect x="22" y="1403" width="28" height="14" rx="3" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.4"/>
+  <text x="60" y="1414" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">part of our system</text>
+  <g fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"><path d="M201 1405 v9 a10 3 0 0 0 20 0 v-9"/><ellipse cx="211" cy="1405" rx="10" ry="3"/></g>
+  <text x="235" y="1414" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">data store</text>
+  <rect x="321" y="1403" width="28" height="14" rx="1" fill="var(--bg,#fff)" stroke="var(--muted,#414b59)" stroke-width="1.3" stroke-dasharray="5 3"/>
+  <text x="359" y="1414" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">system of a different party</text>
+  <rect x="553" y="1403" width="28" height="14" rx="4" fill="var(--accent-soft,#dbe7f5)" fill-opacity="0.6" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.2" stroke-dasharray="3 4"/>
+  <text x="591" y="1414" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">environment or platform</text>
+</svg>
+    <ul>
+      <li>Step 4: the job checks out the commit of the CERT run. Thus the same code runs for PROD.</li>
+      <li>Step 6: PROD must hold nothing, the result of an earlier finished run, the prior of this run, or the result of this run. With the last one, step 13 writes no result.</li>
+      <li>Step 7: promote reads the results engine again. For a PZSz event, it takes the start lists from CERT by their hashes, and it does not read pzszerm.pl (ADR-112 §4).</li>
+      <li>Step 9: the comparison has the hash of the schedule and the hash of each listing. It also has each new fencer and each change of a birth year, ID for ID.</li>
+      <li>Steps 10 and 11: a refusal writes nothing on PROD. The ledger keeps the refusal on the row of the CERT run. D11 is about this frame.</li>
+      <li>Step 12: the test write makes each write of step 13, computes the fingerprint, and rolls each write back. The fingerprint must be the fingerprint of the CERT run. The code names it a dry run of <code>fn_promote_event_apply</code>.</li>
+      <li>Step 13: the same function writes the new fencers, the tournaments, the results and the status of the event in one transaction. A difference from CERT writes nothing.</li>
+      <li>Steps 16 and 17: the database cannot roll back a difference that comes after step 13. Promote sends it to Telegram, and the run ends red.</li>
+      <li>Step 19: the job <code>seed</code> exports the seed of PROD and pushes it to main.</li>
+    </ul>
+    <h3>Who starts an ingest and a promote</h3>
+    <p>You asked if the bot has a command <code>sync</code>, because you did not use it. The command exists. The proof:</p>
+    <ul>
+      <li><code>scripts/gas_telegram_bot.js</code>, line 152, has <code>case 'sync':</code>. Lines 365 and 366 are its text in <code>help</code>. The file is equal to the file of main.</li>
+      <li>Commit <code>77f7b627</code> of 1 Nov 2026 added the command (release 3b of ADR-119).</li>
+      <li>The handbook lists the command: Operator Runbooks, section "Telegram commands".</li>
+      <li>I did not see the command sent from Telegram. Three runs of <code>results-sync.yml</code> have an event code in their title. The title does not say who started them.</li>
+    </ul>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Start</th><th>What runs</th><th>The write on PROD</th><th>What you get</th></tr></thead>
+      <tbody>
+        <tr><td><code>ingest &lt;code&gt;</code> in Telegram</td><td><code>ingest-event.yml</code>: the refresh, then the ingest on CERT (diagram E)</td><td>No write. You send <code>promote</code>.</td><td>The staging report</td></tr>
+        <tr><td><code>promote &lt;exact code&gt;</code> in Telegram</td><td><code>promote.yml</code>: the second run (diagram F)</td><td>One write, in one transaction</td><td>The staging report "promoted to PROD"</td></tr>
+        <tr><td><code>sync &lt;exact code&gt;</code> in Telegram</td><td><code>results-sync.yml</code> for that event, in its window or not. The run lifts the pause of the event first. Then it runs one cycle (the steps below).</td><td>One write, if the gate passed</td><td>One line</td></tr>
+        <tr><td><code>sync</code> in Telegram</td><td><code>results-sync.yml</code> for each event in its window</td><td>The same</td><td>One line for each event with a change</td></tr>
+        <tr><td>The hourly timer of the bot</td><td>The same as <code>sync</code> with no code, as a scheduled cycle (diagrams C and D)</td><td>The same</td><td>The same, and the morning line</td></tr>
+      </tbody>
+    </table></div>
+    <p>One cycle of the results sync for one event has these steps (<code>.github/workflows/ingest-event.yml</code>, mode <code>sync</code>):</p>
+    <ol class="steps">
+      <li>The cycle reads the results engine and compares the read with the latest finished run of CERT. This step writes no result.</li>
+      <li>If nothing changed, the cycle ends with no line.</li>
+      <li>If something changed, the cycle runs the refresh and the ingest of diagram E. The ingest sends no report.</li>
+      <li>If the run finished and the gate passed, the cycle runs promote of diagram F. It also runs promote if PROD is behind the latest run.</li>
+      <li>The job <code>outcome</code> records the cycle and sends one line.</li>
+      <li>If the cycle failed, the job <code>outcome</code> pauses the event.</li>
+    </ol>
+    <p>Thus a change costs three reads of the results engine in one cycle: the compare, the ingest and promote. Diagram D shows the cycle in short form: its steps 4 to 8.</p>
+    <h3>The units of the change</h3>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Unit</th><th>Change</th><th>File</th></tr></thead>
+      <tbody>
+        <tr><td>The fact</td><td><code>Engine</code> gets the field <code>delay_hours</code>, with 0 as the default. The entry of FencingTimeLive gets 14. A comment gives the rule, the measurement and the ADR.</td><td><code>python/pipeline/international_sources.py</code></td></tr>
+        <tr><td>The window</td><td>Two pure functions: the end of the safe delay window of an event, and "is this moment in the window?". The inputs are the end date, the hours and the moment.</td><td><code>python/pipeline/promotion/lifecycle.py</code></td></tr>
+        <tr><td>Rule 1: the read</td><td>The reader contract says if a reader gives final listings only. The FTL_API reader says yes, and the old reader says no. <code>_require_listings</code> refuses an empty list of the old reader only. An empty list of the API goes to the path "nothing is final yet", which exists.</td><td><code>python/scrapers/ftl_source.py</code>, <code>python/scrapers/ftl_api.py</code>, <code>python/pipeline/ingest_cli.py</code></td></tr>
+        <tr><td>Rule 2: the days</td><td><code>in_window</code> starts one day later for an event whose links are all of an engine with a delay. <code>select</code> does not take that event on its first day, and it gives the cause. The morning line names the event with the cause. The count of FR-186 does not include it.</td><td><code>python/pipeline/promotion/results_sync.py</code></td></tr>
+        <tr><td>Rule 3: the error</td><td>One function decides if the error of an absent weapon is due. A run that read an engine with a delay waits for the end of the window. The three callers ask that function: the CERT ingest, the line of a cycle and the daily close.</td><td><code>lifecycle.py</code>, <code>cert_apply.py</code>, <code>results_sync.py</code>, <code>close.py</code></td></tr>
+        <tr><td>The one error</td><td>The first cycle after the end of the window sends the error one time for an event with an absent weapon. It sends the error also with an unchanged compare. The time of the last cycle of the event decides "first".</td><td><code>results_sync.py</code></td></tr>
+        <tr><td>The messages</td><td>The text "nothing is final yet" and the line of a cycle name the cause: FencingTimeLive gives a result about 13 hours after the final. For an international event, the text also names the way to a result on the same day: a local file of the listing (ADR-122).</td><td><code>cert_apply.py</code>, <code>results_sync.py</code></td></tr>
+        <tr><td>D7: the count</td><td>Each scheduled cycle that starts writes its count with the function of FR-186, not only the morning cycle.</td><td><code>results_sync.py</code></td></tr>
+        <tr><td>D8: the event with no result</td><td><code>select</code> lists each event of the active season with a link, the status PLANNED and an end date 2 to 7 days in the past. The morning line names them.</td><td><code>results_sync.py</code></td></tr>
+        <tr><td>D11: the refusal with a kind</td><td><code>PromoteRefused</code> gets a kind. The refusal for a changed source has the kind <code>source_changed</code>, and the ledger keeps the kind. The line of a cycle reads the kind. The first refusal of that kind gives no pause. A second refusal in the next cycle gives the pause of today.</td><td><code>python/pipeline/promotion/replay.py</code>, <code>results_sync.py</code></td></tr>
+        <tr><td>R2</td><td>Get Tournament Events with a body that is not a list of entries stops the run with an error that names the request. The body <code>[]</code> gives no entry.</td><td><code>python/scrapers/ftl_api.py</code></td></tr>
+        <tr><td>R4</td><td>The print of a failed read says where the message is for that run. A run with no run record and no Telegram token says that the message is in no record.</td><td><code>python/pipeline/ingest_cli.py</code></td></tr>
+      </tbody>
+    </table></div>
+    <p>The plan has no new workflow, no new secret and no change of the Telegram bot. The bot asks CERT for the count as today, and the count is correct with rule 2. D7 A has one migration, which changes a comment only.</p>
+    <h3>The delay of each reader</h3>
+    <p>The readers page describes each reader. This table gives the number that each one gets, and what we know.</p>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Reader</th><th>Delay in the code</th><th>What we know</th></tr></thead>
+      <tbody>
+        <tr><td>FencingTimeLive, the FTL_API reader</td><td>14 hours (D1)</td><td>The rule of FencingTime is 12 hours. One measurement gives about 13 hours.</td></tr>
+        <tr><td>FencingTimeLive, the old reader of pages</td><td>Not applicable: the reader is off</td><td>A page shows a tournament from the start of the day, with its status. It has no such delay.</td></tr>
+        <tr><td>Engarde</td><td>0</td><td>Engarde gives the state of each bracket. Not measured.</td></tr>
+        <tr><td>4Fence</td><td>0</td><td>Not measured.</td></tr>
+        <tr><td>Ophardt</td><td>0</td><td>Not measured. A results page gives the time of its last transmission.</td></tr>
+        <tr><td>d'Artagnan</td><td>0</td><td>Not measured. A bracket that is not finished has an empty table.</td></tr>
+        <tr><td>EVF results</td><td>0</td><td>Not measured.</td></tr>
+        <tr><td>A single results page</td><td>0</td><td>The delay of its host.</td></tr>
+        <tr><td>A local file of a listing</td><td>Not an engine</td><td>For an international event, the way to a result of FencingTimeLive in the delay (ADR-122 §2). The SPWS route and the PZSz route read no local file (D10).</td></tr>
+        <tr><td>A FencingTime XML file, a CSV, XLSX or JSON file, CERT reference rows</td><td>Not an engine</td><td>A file has no link, and no cycle of the sync reads it.</td></tr>
+        <tr><td>The PZSz start lists</td><td>Not an engine</td><td>A stored input. The capture stops on the morning of the last day of the event.</td></tr>
+      </tbody>
+    </table></div>
+    <p>CERT has no stored evidence for the five engines with "not measured": its table of sightings has 0 rows. The sync writes a sighting for an engine with no signal on the days of an event. Thus the first event of each such engine gives the time to 1 hour, and I add it to the handbook table then.</p>
+    <h3>Why this is the small solution</h3>
+    <ul>
+      <li>The lifecycle rule already knows "absent from the source". An empty list is that state for each weapon. The plan removes the second, wrong reading of the same state (T1).</li>
+      <li>The API gives no finish time. Thus the code uses no finish time. It uses the two times that it has: the days of the event and the moment of the read.</li>
+      <li>If FencingTime changes its rule, one number changes. With 0 the code acts as today.</li>
+    </ul>
+    <h3>Ideas that I do not recommend</h3>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Idea</th><th>Why not</th></tr></thead>
+      <tbody>
+        <tr><td>Get Tournament Medals as a clock: a cycle sees a new medal, and the read follows 13 hours later.</td><td>More requests and a stored time for each tournament. The cycles of the morning after give the same result with no new state. D9 uses the medals one time, for the measurement only.</td></tr>
+        <tr><td>One fixed read at 20:13 UTC and one at 08:13 UTC (Q3 A of 28 Nov).</td><td>The evening read gets nothing with a delay of 12 hours or more. You chose one rule for all events on 4 Dec (Q6 A).</td></tr>
+        <tr><td>A rule of hours for an event of two or more days. A cycle takes the event only in the safe delay window of one of its days.</td><td>It removes a maximum of 8 requests for the list on one day. The cap is 1200. It costs a second time rule, and rule 2 is one sentence.</td></tr>
+        <tr><td>The old reader of pages on the day of an event.</td><td><code>FTL_READS</code> is off (ADR-120). This plan does not touch it.</td></tr>
+        <tr><td>A wait in the reader until the result comes.</td><td>The reader never waits (Q2 B of ADR-121).</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section>
+    <p class="kicker">05 · Scenario walk-throughs</p>
+    <h2>Thirteen cases, before and with the plan</h2>
+    <div class="tablewrap"><table>
+      <thead><tr><th>No.</th><th>Case</th><th>Before</th><th>With the plan (each A)</th></tr></thead>
+      <tbody>
+        <tr><td>S1</td><td>A one-day PZSz event on FencingTimeLive, finals at 17:43 and 18:03 Warsaw (PPS2f).</td><td>The first cycle of the day fails, and the sync pauses the event. You lift the pause by hand on the day after.</td><td>No cycle takes the event on its day. The morning line names it with the cause: the delay. The cycle of 09:13 Warsaw on the day after reads the two tournaments and promotes them. The cycle of 10:13 takes no event and writes the count 0. Then the bot starts no more cycle on that day (D7).</td></tr>
+        <tr><td>S2</td><td>You send <code>ingest</code> for that event at 23:50 Warsaw on its day.</td><td>ValueError, with a text about a wrong link.</td><td>The run finishes with "nothing is final yet". It names the delay and the first cycle of the next day. No pause.</td></tr>
+        <tr><td>S3</td><td>A two-day EVF event on FencingTimeLive, Saturday and Sunday.</td><td>Saturday: failure or false errors. Sunday morning: the tournaments of Saturday, and an error for the weapons of Sunday.</td><td>Saturday: no cycle. Sunday 09:13: the tournaments of Saturday, and the event is IN_PROGRESS with no error. Monday 09:13: the tournaments of Sunday, and the event is COMPLETED.</td></tr>
+        <tr><td>S4</td><td>The daily close of Monday 04:17 UTC for the event of S3.</td><td>An error for each weapon of Sunday. The tournaments come 2 hours later.</td><td>The close says that the event waits for FencingTimeLive to 14:00. No error.</td></tr>
+        <tr><td>S5</td><td>Nobody at the event marks the sabre tournament finished.</td><td>An error at each changed cycle from the first day.</td><td>The cycle of 14:13 Warsaw on the day after the end date sends the error one time. The event waits through that day, as today. Then the close completes it without the weapon and names the weapon.</td></tr>
+        <tr><td>S6</td><td>The link has an ID that FencingTime does not know.</td><td>The API refuses the request, the run fails, and the sync pauses the event.</td><td>The same. I did not test the status of that answer: the API document gives 404. Step 3 tests it with 1 request.</td></tr>
+        <tr><td>S7</td><td>An international event with a FencingTimeLive link and an Engarde link.</td><td>Each cycle of each day reads the two links.</td><td>The same days, because one link has no delay. The error of an absent weapon waits for the end of the window, because the run read FencingTimeLive.</td></tr>
+        <tr><td>S8</td><td>An event of one different engine only: Engarde, 4Fence, Ophardt, d'Artagnan, the results of EVF or a single results page.</td><td>The signal of Engarde, or the 60-minute rule.</td><td>No change of the reads and of the error. D7 and D8 apply to each event.</td></tr>
+        <tr><td>S9</td><td>A run on LOCAL on the day of an event.</td><td>ValueError, with frames only.</td><td>"Nothing is final yet", with the cause, as on CERT. LOCAL has the same code and the same number.</td></tr>
+        <tr><td>S10</td><td>FencingTime removes the delay.</td><td>Not applicable.</td><td>One number changes to 0 in a release. Then the sync reads on the first day again.</td></tr>
+      </tbody>
+    </table></div>
+    <div class="tablewrap"><table>
+      <thead><tr><th>No.</th><th>Case</th><th>Before</th><th>With the plan (each A)</th></tr></thead>
+      <tbody>
+        <tr><td>S11</td><td>An event with a link gets no result at all, for example PPS2f with no tournament marked finished.</td><td>The event stays PLANNED. The public calendar shows "Awaiting results". No message.</td><td>One error at 14:13 Warsaw on the day after. Then the morning line names the event for 7 days (D8).</td></tr>
+        <tr><td>S12</td><td>You need a result on the day of the event.</td><td>An international event: a local file of the listing (ADR-122). An SPWS event or a PZSz event: no way.</td><td>The same. The text "nothing is final yet" names the local file for an international event only (D10 A).</td></tr>
+        <tr><td>S13</td><td>In one cycle, a tournament comes to the list between the read of the ingest and the read of promote.</td><td>Promote refuses, and the sync pauses the event. You lift the pause by hand. I did not see this case in a run.</td><td>The line says that the source changed. The next cycle reads the event again and promotes it (D11 A).</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section>
+    <p class="kicker">06 · Tests first</p>
+    <h2>RED before GREEN</h2>
+    <p>Each test uses invented entries and invented fencers. No test holds a row of PROD. A fake transport gives the answers of the API.</p>
+    <div class="tablewrap"><table>
+      <thead><tr><th>ID</th><th>The test proves</th><th>File</th></tr></thead>
+      <tbody>
+        <tr><td>DELAY.01</td><td>FencingTimeLive has a delay of 14 hours in <code>ENGINES</code>. Each of the six other engines has 0.</td><td><code>python/tests/test_results_finality.py</code></td></tr>
+        <tr><td>DELAY.02</td><td>The engine table of the handbook gives the delay of each engine as the code has it.</td><td><code>python/tests/test_results_finality.py</code></td></tr>
+        <tr><td>DELAY.03</td><td>The safe delay window of an end date ends at 14:00 Warsaw on the day after, in winter and in summer.</td><td><code>python/tests/test_results_finality.py</code></td></tr>
+        <tr><td>DELAY.04</td><td>The sync does not take an FTL-only event on its first day. It takes the event on each later day to the day after the end date.</td><td><code>python/tests/test_results_sync.py</code></td></tr>
+        <tr><td>DELAY.05</td><td>An event with a link of a second engine keeps the days of today. An event of each of the six other engines keeps them too.</td><td><code>python/tests/test_results_sync.py</code></td></tr>
+        <tr><td>DELAY.06</td><td>The select of a first day does not take the FTL-only event, and it gives the cause. A manual code takes it.</td><td><code>python/tests/test_results_sync.py</code></td></tr>
+        <tr><td>DELAY.07</td><td>The morning line names the event that the select did not take, and the cause. The count of FR-186 does not include it.</td><td><code>python/tests/test_results_sync.py</code></td></tr>
+        <tr><td>DELAY.08</td><td>The SPWS route with the FTL_API reader and an empty list gives a read with no listing and no error.</td><td><code>python/tests/test_ingest_run.py</code></td></tr>
+        <tr><td>DELAY.09</td><td>The PZSz route gives the same.</td><td><code>python/tests/test_pzsz_routing.py</code></td></tr>
+        <tr><td>DELAY.10</td><td>The old reader with an empty page refuses, with the text of today.</td><td><code>python/tests/test_ingest_run.py</code></td></tr>
+        <tr><td>DELAY.11</td><td>A recorded run with an empty list finishes, writes nothing, lifts a pause, and sends no error in the window.</td><td><code>python/tests/test_cert_apply.py</code></td></tr>
+        <tr><td>DELAY.12</td><td>In the window, the three callers give no error for an absent weapon, and the text says that the event waits. After the window, they give the error of today.</td><td><code>python/tests/test_results_finality.py</code>, <code>python/tests/test_results_sync.py</code></td></tr>
+        <tr><td>DELAY.13</td><td>The first cycle after the end of the window sends the error one time with an unchanged compare. The next cycle sends none.</td><td><code>python/tests/test_results_sync.py</code></td></tr>
+        <tr><td>DELAY.14</td><td>A run that read no engine with a delay gives the error at the time of today.</td><td><code>python/tests/test_results_finality.py</code></td></tr>
+        <tr><td>DELAY.15</td><td>Get Tournament Events with a body of an unknown form stops with an error that names the request. The body <code>[]</code> gives no entry.</td><td><code>python/tests/test_ftl_api_reader.py</code></td></tr>
+        <tr><td>DELAY.16</td><td>The print of a failed read with no run record and no Telegram token says that the message is in no record.</td><td><code>python/tests/test_ingest_run.py</code></td></tr>
+        <tr><td>DELAY.17</td><td>The text "nothing is final yet" and the line of a cycle name the delay for a run that read FencingTimeLive. The text names the local file for an international event only.</td><td><code>python/tests/test_cert_apply.py</code>, <code>python/tests/test_results_sync.py</code></td></tr>
+      </tbody>
+    </table></div>
+    <div class="tablewrap"><table>
+      <thead><tr><th>ID</th><th>The test proves</th><th>File</th></tr></thead>
+      <tbody>
+        <tr><td>DELAY.18</td><td>A scheduled hourly cycle that takes no event writes the count 0 for its day. A cycle that takes an event writes that count (D7).</td><td><code>python/tests/test_results_sync.py</code></td></tr>
+        <tr><td>DELAY.19</td><td>The select lists an event with a link, the status PLANNED and an end date 2 to 7 days in the past. It does not list an event with a result, and it does not list an event of day 8 (D8).</td><td><code>python/tests/test_results_sync.py</code></td></tr>
+        <tr><td>DELAY.20</td><td>The morning line names each event of DELAY.19 with its end date. The sync sends the line also on a day with no event in window (D8).</td><td><code>python/tests/test_results_sync.py</code></td></tr>
+        <tr><td>DELAY.21</td><td>The refusal of promote for a changed source has the kind <code>source_changed</code>, and the ledger entry has that kind. A refusal with a different cause has a different kind (D11).</td><td><code>python/tests/test_promotion_replay.py</code></td></tr>
+        <tr><td>DELAY.22</td><td>A cycle with a refused promote of the kind <code>source_changed</code> gives a line with the cause and no pause. The same refusal in the next cycle pauses the event (D11).</td><td><code>python/tests/test_results_sync.py</code></td></tr>
+        <tr><td>READERS.01</td><td>The handbook page of the organizers and the engines names each engine of <code>ENGINES</code> and each source kind of <code>SourceKind</code>. A new reader with no row fails the test.</td><td><code>python/tests/test_results_finality.py</code></td></tr>
+      </tbody>
+    </table></div>
+    <p>Three tests of today pin the refusal of T1 with the text "lists no events". Step 4 writes them again as DELAY.08 to DELAY.10.</p>
+  </section>
+
+  <section>
+    <p class="kicker">07 · Steps</p>
+    <h2>The work, in order</h2>
+    <ol class="steps">
+      <li>You sign this plan in chat, with your answers to D1 to D11.</li>
+      <li>I name the branch <code>claude/ftl-results-delay-read-after-the-delay</code> and write its description.</li>
+      <li>I send 1 request with an invented ID, to see the status for S6.</li>
+      <li>I write the 23 tests, and I write the three tests of T1 again.</li>
+      <li>I run the tests and show you that each new test fails.</li>
+      <li>I write the code of section 04.</li>
+      <li>I run the tests and show you that each test passes.</li>
+      <li>I write the records of section 08, with the eight diagrams.</li>
+      <li>You sign the text of the ADR.</li>
+      <li>I run <code>postgrestools check</code> on the migration of D7 A.</li>
+      <li>I run <code>scripts/refresh-graph.sh</code> and <code>python3 tools/docs-search/ingest.py</code>.</li>
+      <li>I run <code>scripts/preflight.sh</code> to exit code 0.</li>
+      <li>I show you the result and wait for your word to release.</li>
+      <li>I release, and I check CERT and PROD.</li>
+      <li>On the next day of a FencingTimeLive event, I show you the lines of the sync as the live proof.</li>
+    </ol>
+    <p>The definition of done is <code>scripts/preflight.sh</code> with exit code 0, green workflows, and the live proof of step 15.</p>
+  </section>
+
+  <section>
+    <p class="kicker">08 · Documentation</p>
+    <h2>Where a future session finds the rule</h2>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Place</th><th>What it holds</th></tr></thead>
+      <tbody>
+        <tr><td>The code</td><td>The number at the entry of FencingTimeLive in <code>ENGINES</code>, with a comment: the rule, the measurement, the ADR.</td></tr>
+        <tr><td>The new ADR (D6 A)</td><td>The rule, the measurement, the alternatives and the eight diagrams. Its title has the words "FencingTimeLive" and "delay". ADR-124 is the next free number on main today.</td></tr>
+        <tr><td>The handbook: the rule</td><td>The engine table gets the column "Gives a final bracket". A new section "When a final bracket is at the source" has the times and the two sequences of the delay rules. The page of the ingestion has the flow of the readers and four sequences: the URL path, the draft path, the ingest run and promote.</td></tr>
+        <tr><td>The handbook: each reader</td><td>The text of the readers page goes into the page of the organizers and the engines. That page gets one section for each of the seven engines, and the table of the six other readers. The checklist "Adding a results engine" gets one more step: measure the delay, and set the number.</td></tr>
+        <tr><td>The requirements</td><td>One new requirement: the sync reads an engine with a delay after the delay. FR-187 is the next free number on main today. The 21 test rows.</td></tr>
+        <tr><td>The operator runbook</td><td>What you see on the day of a FencingTimeLive event, and on the morning after.</td></tr>
+        <tr><td>The memory</td><td>The file of this thread gets your decisions and the place of the number. The index line says "delay" and the number of D1.</td></tr>
+        <tr><td>The planning procedure</td><td><code>doc/claude/planning.md</code> gets your rule of 6 Dec: plan as the code owner, and cover the whole set. It also gets your rule of the diagrams. Each plan has a flow diagram, a sequence diagram and a timeline diagram, and they complement each other. A sequence diagram follows the skill <code>sequence-diagram</code>. The memory and two skills have the two rules since today.</td></tr>
+      </tbody>
+    </table></div>
+    <h3>The diagrams in the related ADRs (D5)</h3>
+    <div class="tablewrap"><table>
+      <thead><tr><th>ADR</th><th>Why it is related</th><th>The readers: flow and sequence</th><th>The delay: times and sequence</th><th>The ingest run and promote</th></tr></thead>
+      <tbody>
+        <tr><td>The new ADR</td><td>The rule of the delay</td><td>yes</td><td>yes</td><td>yes</td></tr>
+        <tr><td>ADR-121</td><td>The FTL_API reader, a final listing, a weapon absent from the source</td><td>yes</td><td>yes</td><td>no</td></tr>
+        <tr><td>ADR-119</td><td>The engine contract (§1), the recorded run (§3) and the results sync (§4)</td><td>yes</td><td>yes</td><td>yes</td></tr>
+        <tr><td>ADR-120</td><td>The day's count of FencingTimeLive, and the hours of an FTL event (§3)</td><td>no</td><td>yes</td><td>no</td></tr>
+        <tr><td>ADR-108</td><td>The run record (§4), the gate (§5), promote (§6), the lifecycle of an event and the daily close (§7)</td><td>no</td><td>yes</td><td>yes</td></tr>
+        <tr><td>ADR-113</td><td>The international route reads each link. The ingest runs the refresh from PROD first</td><td>yes</td><td>no</td><td>yes</td></tr>
+        <tr><td>ADR-105</td><td>The brackets of the international route</td><td>yes</td><td>no</td><td>no</td></tr>
+        <tr><td>ADR-111 and ADR-112</td><td>The PZSz route: the places from FencingTimeLive, the birth years from the start lists. Promote takes the stored start lists from CERT</td><td>yes</td><td>no</td><td>yes</td></tr>
+        <tr><td>ADR-122</td><td>A listing from a local file, beside the API</td><td>yes</td><td>no</td><td>no</td></tr>
+        <tr><td>ADR-050</td><td>The internal form of each reader, the file import and the CERT reference rows</td><td>yes</td><td>no</td><td>no</td></tr>
+        <tr><td>ADR-028</td><td>The reader of the results of EVF</td><td>yes</td><td>no</td><td>no</td></tr>
+        <tr><td>ADR-067</td><td>The XML ingest of a FencingTime XML file</td><td>yes</td><td>no</td><td>no</td></tr>
+        <tr><td>ADR-025</td><td>The commands <code>ingest</code>, <code>promote</code> and <code>sync</code> of the Telegram bot</td><td>no</td><td>no</td><td>yes</td></tr>
+      </tbody>
+    </table></div>
+    <p>Each of these ADRs gets one amendment of 6 Dec 2026 with a sentence and its diagrams. The amendment of ADR-119, ADR-120 and ADR-121 also names the rule that the new ADR changes. The readers page and this page have the eight diagrams for your review now.</p>
+    <h3>The draft of the new ADR (D6 A). Status: Proposed</h3>
+    <div class="note">
+      <p class="lede">A results engine can give a final bracket late: the delay of FencingTimeLive</p>
+      <p><b>Context.</b> FencingTime gives a result 12 hours after the finish. The first read on the day of an event, on 5 Dec 2026, measured about 13 hours. The API gives no finish time. The code read the empty list as a wrong link, and the sync paused the event.</p>
+      <p><b>Decision 1.</b> The engine contract of ADR-119 §1 gets a second fact for each engine: its delay in hours. FencingTimeLive has 14. Each of the six other engines has 0.</p>
+      <p><b>Decision 2.</b> The safe delay window of an event ends that number of hours after the end of its last day in Warsaw.</p>
+      <p><b>Decision 3.</b> An empty Tournament Events List of the FTL_API reader is "nothing is final yet". The old reader keeps its refusal.</p>
+      <p><b>Decision 4.</b> The results sync takes an event whose links are all of an engine with a delay from the day after its first day. The sync takes a manual code at each time.</p>
+      <p><b>Decision 5.</b> For a run that read an engine with a delay, the error of ADR-121 §5 waits for the end of the safe delay window. The first cycle after the end sends it one time. This replaces Q21 B for FencingTimeLive.</p>
+      <p><b>Decision 6.</b> Each message of a wait names the cause. For an international event, it also names the local file as the way to a result on the same day.</p>
+      <p><b>Decision 7.</b> Each scheduled cycle of the results sync writes the count of the events that it takes. This amends FR-186.</p>
+      <p><b>Decision 8.</b> The morning line names an event with a link and no result for 7 days after its end date.</p>
+      <p><b>Decision 9.</b> In a cycle of the results sync, a refusal of promote for a changed source does not pause the event the first time. The next cycle reads the event again. A second refusal of that kind in the next cycle pauses the event. This amends ADR-119 §4.</p>
+      <p><b>Alternatives.</b> The cycles of the first day with a silent empty list. The medals request as a clock. Two fixed reads (Q3 A of 28 Nov). The old reader of pages. A wait for the answer of FencingTime: you wrote on 6 Dec, and the number of decision 1 is safe until the answer comes.</p>
+      <p><b>Consequences.</b> The results of a FencingTimeLive event reach the site on the morning after. A missing tournament gives one error at 14:13 Warsaw on the day after the end date. One number changes if FencingTime changes its rule.</p>
+    </div>
+    <h3>The coherence gate</h3>
+    <pre class="trace">☐ Documentation coherence gate complete
+Impact: architecture, operations, reference
+Canonical docs affected:
+  doc/adr/124-results-delay-of-fencingtimelive.md               (new, D6 A; 124 is free on main today)
+  doc/adr/121-ftl-final-results-api-reader.md                   (amendment of §2 and §5; diagrams 1 and 2)
+  doc/adr/119-partial-ingest-promote-and-organizer-registry.md  (amendment of §1 and §4; diagrams 1 and 2)
+  doc/adr/120-ftl-read-cap-and-reused-session.md                (amendment of §3; diagram 2)
+  doc/adr/025, 108, 113, 105, 111, 112, 122, 050, 028, 067      (amendment: the diagrams of section 08)
+  doc/assets/diagrams/results-readers.svg                       (new, D5 A)
+  doc/assets/diagrams/results-times.svg                         (new, D5 A)
+  doc/assets/diagrams/results-ingest-sequence.svg               (new, D5 A)
+  doc/assets/diagrams/results-draft-sequence.svg                (new, D5 A)
+  doc/assets/diagrams/results-delay-sequence-day-1.svg          (new, D5 A)
+  doc/assets/diagrams/results-delay-sequence-day-2.svg          (new, D5 A)
+  doc/assets/diagrams/results-ingest-run-sequence.svg           (new, D5 A)
+  doc/assets/diagrams/results-promote-sequence.svg              (new, D5 A)
+  doc/handbook/reference/organizers-and-engines.html            (the column, the new section, each reader, diagram 2)
+  doc/handbook/subsystems/ingestion.html                        (the results sync, diagram 1)
+  doc/handbook/reference/codebase-map.html                      (the new field and the two functions)
+  doc/handbook/operations/operator-runbooks.html                (the day of a FencingTimeLive event)
+  doc/requirements-traceability-matrix.md                       (one new FR, FR-186 amended, 23 test rows)
+  doc/claude/planning.md                                        (the rules of 6 Dec: the code owner, the diagrams)
+  supabase/migrations/&lt;date&gt;_results_sync_count_each_cycle.sql  (D7 A: the comment of fn_results_sync_morning_count)
+  doc/Project Specification. SPWS Automated Ranklist System.md  (Appendix C row of the new ADR)
+ADR impact: one new ADR; amend ADR-119, ADR-120, ADR-121; diagram amendments in ten more
+Operational impact: none. No bot paste, no secret, no workflow. One migration of a comment (D7 A).
+Validation: python scripts/check_docs.py --changed-from origin/main</pre>
+  </section>
+
+  <section>
+    <p class="kicker">09 · Environments</p>
+    <h2>LOCAL, CERT and PROD</h2>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Environment</th><th>Today</th><th>With the plan</th></tr></thead>
+      <tbody>
+        <tr><td>LOCAL</td><td>A run with an empty list stops with a ValueError.</td><td>The run finishes with "nothing is final yet". The number is in the code, thus LOCAL has it with no setting.</td></tr>
+        <tr><td>CERT</td><td>The sync runs here. The day's count and the kept lists are here.</td><td>The select, the morning line and the error use the new rules. No new table and no new column.</td></tr>
+        <tr><td>PROD</td><td>Promote replays a CERT run.</td><td>No change. Promote reads no clock of the delay.</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section>
+    <p class="kicker">10 · Boundaries</p>
+    <h2>What this plan does not touch</h2>
+    <ul>
+      <li>The plan of the other session for the results link of PROD (F23). It changes <code>_read_for</code> and <code>public_error</code> in <code>results_sync.py</code>. The second release takes the code of the first.</li>
+      <li>The 15 minutes of the kept list, the cap of 1200 requests, and <code>FTL_READS</code>.</li>
+      <li>The mailbox. You wrote to FencingTime on 6 Dec (07:47 UTC, the thread of request 2546). This plan sends no mail. When the answer comes, the number of D1 changes in one release.</li>
+      <li>PPS2f-2026-2027 on CERT and PROD. The API gives the two tournaments now. <code>ingest PPS2f-2026-2027</code> in Telegram is your step.</li>
+      <li>The rows of the LOCAL trial of this morning. They stay until you say that the check is over.</li>
+    </ul>
+  </section>
+
+  <section>
+    <p class="kicker">11 · Issues</p>
+    <h2>Each issue of this plan</h2>
+    <div class="tablewrap"><table>
+      <thead><tr><th>No.</th><th>Issue</th><th>State</th></tr></thead>
+      <tbody>
+        <tr><td>I1</td><td>The delay of FencingTimeLive is in no ADR, no requirement and no handbook page.</td><td>Section 08.</td></tr>
+        <tr><td>I2</td><td>An empty list fails the run and pauses the event (T1).</td><td>D3, DELAY.08 to DELAY.11.</td></tr>
+        <tr><td>I3</td><td>An event with a link and no result is PLANNED after its last day in the sync. I did not find what tells you about it.</td><td>Checked: the event stays PLANNED, the public calendar shows "Awaiting results", and no message goes out. D8, DELAY.19 and DELAY.20.</td></tr>
+        <tr><td>I4</td><td>The error of an absent weapon is false during the delay. It comes from a cycle, from a CERT ingest, and from the daily close of 04:17 UTC (T4, T8).</td><td>D4, DELAY.12 to DELAY.14.</td></tr>
+        <tr><td>I5</td><td>A body of an unknown form reads as an empty list (T9). With D3 A it is silent for ever.</td><td>DELAY.15.</td></tr>
+        <tr><td>I6</td><td>The print of a failed read names a run row and a Telegram message that do not exist (T10).</td><td>DELAY.16.</td></tr>
+        <tr><td>I7</td><td>The status of the API for an unknown ID has no test.</td><td><span class="chip never">closed</span> Step 3: one request with an invented ID gave HTTP 404 with an HTML body. The reader names the request and the status only.</td></tr>
+        <tr><td>I8</td><td>The delay has one measurement. The cause of 13 hours and not 12 is open.</td><td>D9 gives the second measurement, and your mail of 6 Dec asks FencingTime. The design needs no answer.</td></tr>
+        <tr><td>I9</td><td>On a day with an event, the bot starts each hourly cycle to 20 UTC, also after the last event is COMPLETED. FR-186 writes the count one time in the morning.</td><td>D7, DELAY.18.</td></tr>
+        <tr><td>I10</td><td>My tool wrote the two diagram files as <code>.html</code> in my work folder, and the app opened each in its Browser pane. You do not use that pane.</td><td>Closed for the next files: I write them with a different extension.</td></tr>
+        <tr><td>I11</td><td>Rev 1 of the readers page described 4 readers of 13, and it said "You did not ask for them". You meant each reader.</td><td><span class="chip never">closed</span> Rev 2 of the two pages has each reader. Your rule is in the memory and in the skills <code>brainstorming</code> and <code>present-plan</code>.</td></tr>
+        <tr><td>I12</td><td>Rev 1 recommended 16 hours. I did not count the margin that the window has from the end of the day.</td><td><span class="chip never">closed</span> D1 A is 14 hours.</td></tr>
+        <tr><td>I13</td><td>The system has no measurement of the delay of Engarde, 4Fence, Ophardt, d'Artagnan and the results of EVF. The table of sightings of CERT has 0 rows.</td><td>Open. The handbook says "not measured". The first event of each engine gives the time, and I add it.</td></tr>
+        <tr><td>I14</td><td>Rev 2 said that a local file gives a result on the same day for each FencingTimeLive event. The code reads a local file in the international route only (ADR-122 §2).</td><td><span class="chip never">closed</span> Rev 3 names the route in each place. D10 asks about the two other routes.</td></tr>
+        <tr><td>I15</td><td>Diagram 1 of the readers page had one arrow to <code>ParsedTournament</code>. Each reader gives it. You asked where the other outputs go.</td><td><span class="chip never">closed</span> Rev 3 of the readers page draws each output, and it has a sequence diagram with the same content.</td></tr>
+        <tr><td>I16</td><td>Rev 2 of this plan had one diagram. Your rule of 6 Dec: each plan has a flow diagram, a sequence diagram and a timeline diagram, and they complement each other.</td><td><span class="chip never">closed</span> Section 04 has the flow, the times and the sequence. The rule is in the memory and in the skills <code>present-plan</code> and <code>brainstorming</code>, with an example of each kind.</td></tr>
+        <tr><td>I17</td><td>The first sequence diagrams had an environment (CERT), a person (Admin) and the programs in the same boxes. One lifeline had two programs.</td><td><span class="chip never">closed</span> Rev 4 has four correct sequence diagrams. The new skill <code>sequence-diagram</code> has the rules, with their sources, and a generator that refuses these errors.</td></tr>
+        <tr><td>I18</td><td>Promote reads the results engine a second time. A tournament that comes between the two reads makes promote refuse, and the sync pauses the event. I found this case in the code when I drew diagram F. I did not see it in a run.</td><td>Open: D11. The tests DELAY.21 and DELAY.22 are for D11 A.</td></tr>
+        <tr><td>I19</td><td>Rev 4 had no diagram of the ingest and promote logic. You wrote: <q>we are missing the ingest promote logic</q>.</td><td><span class="chip never">closed</span> Diagrams E and F, and the table of each start of an ingest and a promote.</td></tr>
+        <tr><td>I20</td><td>Diagram C names the command <code>sync</code>. You did not use it, and you asked if I made it up.</td><td><span class="chip never">closed</span> The command exists. Section 04 has the proof: the line of the bot file, the commit and the handbook page.</td></tr>
+        <tr><td>I21</td><td>The diagrams said "apply" for the step that writes the results. You asked why the ingest diagram does not show the write to the database of CERT.</td><td><span class="chip never">closed</span> Each sequence diagram says "write the results" now, on CERT and on PROD. A note at the database gives the state after the write.</td></tr>
+        <tr><td>I22</td><td>The plan said "one migration of a comment" (D7 A). D11 A needs more: the ledger must keep the kind of a refusal (<code>fn_ingest_run_promote</code>), and the CHECK of the verdicts must take <code>source_changed</code>.</td><td>In the build. One migration, <code>20261206000001_results_sync_delay.sql</code>, has the three parts. pgTAP 151 tests them (7 of 7 pass), and postgrestools gives 0 findings. You signed the ADR text, which names it.</td></tr>
+        <tr><td>I23</td><td>The test <code>test_prod_mirror</code> fails on LOCAL: LOCAL has 1 tournament and 1 result more than PROD. They are the rows of <code>PPS2f-2026-2027</code> from the LOCAL trial of 5 Dec. PROD has no tournament of that event (PLANNED). Thus <code>scripts/preflight.sh</code> fails on these two tests.</td><td><span class="chip never">closed</span> You wrote on 6 Dec: <q>Yes, reset LOCAL</q>. <code>./scripts/reset-dev.sh</code> gave LOCAL the data of PROD, and <code>scripts/preflight.sh</code> exits 0: 24 of 24 gates pass.</td></tr>
+        <tr><td>I24</td><td>The plan text names the cause as "about 13 hours after the final". The messages of the code say "up to 14 hours after the final": the number of D1, from <code>Engine.delay_hours</code>.</td><td>In the build. My recommendation: keep "up to 14 hours". A message then always agrees with the safe delay window, and a change of the number changes each message.</td></tr>
+        <tr><td>I25</td><td>You wrote during the build: <q>make sure the handbook pages get the beautiful diagrams you just produced</q>.</td><td><span class="chip never">closed</span> The eight diagrams are files in <code>doc/assets/diagrams/</code>. The handbook pages of the organizers and the engines, the ingestion and the runbooks show 10 figures. A click on a figure opens the diagram at full size. The 14 ADR pages show 61 figures. A browser check loaded each of them.</td></tr>
+        <tr><td>I26</td><td>The older text of <code>doc/claude/planning.md</code> and of the three handbook pages does not follow the STE rules. The checker gives 28, 35, 158 and 167 errors. The text that this build added gives 0 errors.</td><td>Open. My recommendation: one separate pass over the handbook with the skill <code>asd-ste100</code>, not in this release.</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <p class="foot">plan · FencingTimeLive results delay · the results sync reads after the delay · rev 5 · signed 6 Dec 2026 · build record</p>
+</div>
+</html>

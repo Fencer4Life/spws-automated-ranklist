@@ -26,8 +26,14 @@ class TelegramNotifier:
         self._token = bot_token
         self._chat_id = chat_id
 
+    @property
+    def enabled(self) -> bool:
+        """True when the notifier has a token and a chat: then it sends. A run
+        with neither sends nothing (R4 of the ingest report of 5 Dec 2026)."""
+        return bool(self._token and self._chat_id)
+
     def _send(self, message: str) -> None:
-        if self._token and self._chat_id:
+        if self._token and self._chat_id:  # `enabled`, written out for the type checker
             send_telegram_alert(
                 bot_token=self._token,
                 chat_id=self._chat_id,

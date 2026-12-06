@@ -1079,3 +1079,34 @@ class TestPromoteCli:
         """G30 A: the outcome job reads the count from the called promote."""
         _, _, values = self._main(monkeypatch, tmp_path, "--quiet")
         assert (values["applied"], values["writes"]) == ("true", "41")
+
+
+# --------------------------------------------------------------------------
+# DELAY.21 — the kind of a refusal (ADR-124, D11 A; plan
+# doc/plans/ftl-results-delay-read-after-the-delay-plan-2026-12-06.html rev 5)
+# --------------------------------------------------------------------------
+
+
+class TestTheKindOfARefusal:
+    """Promote reads the results engine a second time. A source that changed
+    after the CERT run is no error of the data: the results sync reads the event
+    again in its next cycle. Thus the refusal and the ledger entry name the kind."""
+
+    def test_DELAY_21_a_changed_source_is_the_kind_source_changed(self):
+        ledger = FakeLedger()
+        e, parts = _refused(
+            plan_fn=_plan_fn(_plan(listings=_listings(A="h1", B="new"))), ledger=ledger
+        )
+        assert e.kind == "source_changed"
+        assert parts["applier"].calls == []
+        ((_, entry),) = ledger.entries
+        assert entry["kind"] == "source_changed" and entry["outcome"] == "refused"
+
+    def test_DELAY_21_a_different_refusal_has_its_own_kind(self):
+        ledger = FakeLedger()
+        e, _ = _refused(gate_fn=_gate(False), ledger=ledger)
+        assert e.kind == "gate"
+        ((_, entry),) = ledger.entries
+        assert entry["kind"] == "gate"
+        # A refusal raised with no kind has the kind "refused".
+        assert replay.PromoteRefused("x").kind == "refused"

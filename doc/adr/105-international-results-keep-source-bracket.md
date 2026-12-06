@@ -209,3 +209,13 @@ The route had this rule for FencingTimeLive (amendments of 2026-11-04 and 2026-1
 - **No second request.** The results page has the link to the pool round and the link to the direct elimination table. The reader reads that page for the results.
 - **Unchanged.** A title with one age band is a source bracket of its category, with or without a pool round of its own. Four source brackets of `PEW4fs-2026-2027` have a direct elimination table and no pool round: women's foil O60 and O70, and women's sabre O60 and O70. Each has its own final ranking.
 - Tests: OPH.EVT.05–07 (`python/tests/test_ophardt_dartagnan_event_readers.py`), OPH.EVT.06 (`python/tests/test_route_international.py`).
+
+## Amendment (2026-12-06, by ADR-124) — the readers of the source brackets in the diagrams of ADR-124
+
+**Source:** `doc/plans/ftl-results-delay-read-after-the-delay-plan-2026-12-06.html` rev 5 (section 08), signed by the user in chat on 6 December 2026 ("I accept it. all decisions as recommended. proceed"). The user signed the text of ADR-124 in chat on 6 December 2026 ("Yes, sign ADR-124").
+
+Each reader of the international route gives the source brackets. No rule of this record changes. [ADR-124](124-results-delay-of-fencingtimelive.md) has the rule of the delay and its eight diagrams. These are the diagrams of this record:
+
+<p><img src="../assets/diagrams/results-readers.svg" alt="Which reader reads which results link, and where each reader gives its output" style="max-width:100%"></p>
+
+<p><img src="../assets/diagrams/results-ingest-sequence.svg" alt="The ingest of one event from its results links, as a sequence of calls" style="max-width:100%"></p>

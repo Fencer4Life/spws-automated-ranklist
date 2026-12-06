@@ -55,6 +55,12 @@ class SourceNotAllowed(RuntimeError):
 class Reader(Protocol):
     """The reader contract."""
 
+    # True: the Tournament Events List of the reader gives final listings only,
+    # so an empty list means that nothing is final yet (ADR-124, D3 A). False:
+    # the list gives each listing, also before it finishes, so an empty list is
+    # a wrong link.
+    final_only: bool
+
     def __enter__(self) -> Reader: ...
 
     def __exit__(self, *exc: object) -> Any: ...
@@ -103,6 +109,9 @@ class FtlPageReader:
 
     Each operation sends the request it sent before this class, through the one
     FencingTimeLive client (python/scrapers/ftl_auth.py, ADR-120)."""
+
+    # The schedule page lists each tournament, also before it finishes.
+    final_only = False
 
     def __init__(self, client: Any = None, *, timeout: float | None = None):
         self._client: Any = client

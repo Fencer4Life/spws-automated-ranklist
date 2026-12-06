@@ -131,12 +131,18 @@ class Engine:
     label: str
     # True: the engine says itself when a bracket is final.
     signal: bool
+    # The hours after the final within which the engine possibly gives no final
+    # bracket yet (ADR-124, D1 A). The Final Results API of FencingTimeLive gives
+    # a tournament about 13 hours after its final (measured 6 Dec 2026); the safe
+    # delay window is 14 hours. An engine has no delay until a measurement gives
+    # it one.
+    delay_hours: int = 0
 
 
 ENGINES: dict[str, Engine] = {
     e.name: e
     for e in (
-        Engine("ftl", "FencingTimeLive", True),
+        Engine("ftl", "FencingTimeLive", True, delay_hours=14),
         Engine("engarde", "Engarde", True),
         Engine("fourfence", "4fence", False),
         Engine("ophardt", "Ophardt", False),

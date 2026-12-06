@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- ADR-124 (D5 A): from the signed page doc/plans/ftl-results-delay-read-after-the-delay-plan-2026-12-06.html. Do not edit by hand: change the page, then write the file again. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1050 976" role="img" aria-label="Sequence diagram: the results sync on the day of a FencingTimeLive event, with the plan" style="max-width:100%;height:auto;color:var(--ink,#0f1319)">
+  <defs>
+    <marker id="pd1-call" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="10" refX="10" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--accent,#12467e)"/></marker>
+    <marker id="pd1-open" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M1,1 L10,6 L1,11" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6"/></marker>
+    <marker id="pd1-call-r" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="10" refX="10" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--danger,#9e2418)"/></marker>
+    <marker id="pd1-open-r" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M1,1 L10,6 L1,11" fill="none" stroke="var(--danger,#9e2418)" stroke-width="1.6"/></marker>
+  </defs>
+  <rect x="4" y="4" width="1042" height="968" rx="6" fill="none" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4"/>
+  <path d="M4 4 h625 v15 l-8 8 H4 z" fill="var(--accent-soft,#dbe7f5)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4"/>
+  <text x="14" y="21" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="11.5" font-weight="700" fill="var(--accent,#12467e)">sd The day of a one-day event with a FencingTimeLive link only (each decision A)</text>
+  <rect x="131" y="36" width="168" height="844" rx="10" fill="var(--accent-soft,#dbe7f5)" fill-opacity="0.45" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.2" stroke-dasharray="3 4"/>
+  <text x="215" y="52" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="10.5" font-weight="700" letter-spacing="1" fill="var(--accent,#12467e)">GOOGLE APPS SCRIPT</text>
+  <rect x="316" y="36" width="168" height="844" rx="10" fill="var(--accent-soft,#dbe7f5)" fill-opacity="0.45" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.2" stroke-dasharray="3 4"/>
+  <text x="400" y="52" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="10.5" font-weight="700" letter-spacing="1" fill="var(--accent,#12467e)">GITHUB ACTIONS</text>
+  <rect x="536" y="36" width="168" height="844" rx="10" fill="var(--accent-soft,#dbe7f5)" fill-opacity="0.45" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.2" stroke-dasharray="3 4"/>
+  <text x="620" y="52" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="10.5" font-weight="700" letter-spacing="1" fill="var(--accent,#12467e)">CERT</text>
+  <rect x="706" y="36" width="168" height="844" rx="10" fill="var(--accent-soft,#dbe7f5)" fill-opacity="0.45" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.2" stroke-dasharray="3 4"/>
+  <text x="790" y="52" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="10.5" font-weight="700" letter-spacing="1" fill="var(--accent,#12467e)">PROD</text>
+  <path d="M62 138 L62 874" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <path d="M215 118 L215 874" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <path d="M400 118 L400 874" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <path d="M620 138 L620 874" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <path d="M790 138 L790 874" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <path d="M962 118 L962 874" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="62" cy="70" r="6.5" fill="var(--surface,#fff)"/><path d="M62 76.5 V90 M51 81 H73 M62 90 L53 102 M62 90 L71 102"/></g>
+  <text x="62" y="119" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">Admin</text>
+  <text x="62" y="134" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">reads Telegram</text>
+  <rect x="139" y="68" width="152" height="50" rx="8" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.6"/>
+  <text x="215" y="89" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">Telegram bot</text>
+  <text x="215" y="106" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">gas_telegram_bot.js</text>
+  <rect x="324" y="68" width="152" height="50" rx="8" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.6"/>
+  <text x="400" y="89" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">Results sync</text>
+  <text x="400" y="106" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">results_sync.py</text>
+  <g fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.6"><path d="M594 71 v24 a26 7 0 0 0 52 0 v-24"/><ellipse cx="620" cy="71" rx="26" ry="7"/></g>
+  <text x="620" y="119" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">Database</text>
+  <text x="620" y="134" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">day's count, run record</text>
+  <g fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.6"><path d="M764 71 v24 a26 7 0 0 0 52 0 v-24"/><ellipse cx="790" cy="71" rx="26" ry="7"/></g>
+  <text x="790" y="119" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">Database</text>
+  <text x="790" y="134" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">public results</text>
+  <rect x="886" y="68" width="152" height="50" rx="2" fill="var(--bg,#fff)" stroke="var(--muted,#414b59)" stroke-width="1.5" stroke-dasharray="6 3"/>
+  <text x="962" y="81" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10" font-style="italic" fill="var(--muted,#414b59)">«external system»</text>
+  <text x="962" y="96" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">FencingTimeLive</text>
+  <text x="962" y="111" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11" fill="var(--muted,#414b59)">Final Results API</text>
+  <rect x="210" y="180" width="10" height="56" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <rect x="395" y="228" width="10" height="142" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <rect x="210" y="428" width="10" height="112" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <rect x="615" y="462" width="10" height="34" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <rect x="210" y="618" width="10" height="56" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <rect x="395" y="666" width="10" height="176" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <rect x="957" y="700" width="10" height="34" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <rect x="127" y="376" width="581" height="172" rx="3" fill="none" stroke="var(--muted,#414b59)" stroke-width="1.2"/>
+  <path d="M127 376 h52 v12 l-7 7 H127 z" fill="var(--accent-soft,#dbe7f5)" stroke="var(--muted,#414b59)" stroke-width="1.2"/>
+  <text x="135" y="390" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="11" font-weight="700" fill="var(--accent,#12467e)">loop</text>
+  <rect x="182" y="377" width="194" height="18" rx="3" fill="var(--surface,#fff)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1"/>
+  <text x="187" y="390" font-family="system-ui,sans-serif" font-size="11.5" font-style="italic" fill="currentColor">[each hour from 09 to 20 UTC]</text>
+  <rect x="10" y="566" width="1030" height="284" rx="3" fill="none" stroke="var(--muted,#414b59)" stroke-width="1.2"/>
+  <path d="M10 566 h44 v12 l-7 7 H10 z" fill="var(--accent-soft,#dbe7f5)" stroke="var(--muted,#414b59)" stroke-width="1.2"/>
+  <text x="18" y="580" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="11" font-weight="700" fill="var(--accent,#12467e)">opt</text>
+  <rect x="57" y="567" width="350" height="18" rx="3" fill="var(--surface,#fff)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1"/>
+  <text x="62" y="580" font-family="system-ui,sans-serif" font-size="11.5" font-style="italic" fill="currentColor">[the admin sends sync with the event code on that day]</text>
+  <circle cx="138" cy="180" r="5" fill="var(--accent,#12467e)"/>
+  <path d="M144 180 L210 180" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#pd1-open)"/>
+  <text x="203" y="174" text-anchor="end" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">08 UTC: timer</text>
+  <path d="M220 228 L395 228" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#pd1-open)"/>
+  <text x="308" y="208" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">1 · start the</text>
+  <text x="308" y="222" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">morning cycle</text>
+  <path d="M405 248 h30 v32 h-30" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#pd1-call)"/>
+  <text x="445" y="260" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">2 · select takes no</text>
+  <text x="445" y="274" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">event: rule 2, the delay</text>
+  <path d="M405 314 L620 314" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#pd1-call)"/>
+  <text x="510" y="308" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">3 · write the day's count: 0</text>
+  <path d="M395 362 L62 362" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#pd1-open)"/>
+  <text x="308" y="342" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">4 · morning line: the</text>
+  <text x="308" y="356" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">event waits, the delay</text>
+  <circle cx="138" cy="428" r="5" fill="var(--accent,#12467e)"/>
+  <path d="M144 428 L210 428" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#pd1-open)"/>
+  <text x="203" y="422" text-anchor="end" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">hourly timer</text>
+  <path d="M220 462 L615 462" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#pd1-call)"/>
+  <text x="308" y="456" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">5 · is a cycle due?</text>
+  <path d="M615 496 L220 496" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#pd1-open)"/>
+  <text x="510" y="490" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">no: the count is 0</text>
+  <path d="M231 512 h110 l10 10 v16 h-120 z" fill="var(--warn-soft,#f4e6c8)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.1"/>
+  <text x="241" y="528" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">no cycle starts</text>
+  <path d="M62 618 L210 618" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#pd1-open)"/>
+  <text x="138" y="612" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">6 · sync &lt;code&gt;</text>
+  <path d="M220 666 L395 666" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#pd1-open)"/>
+  <text x="308" y="646" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">7 · start a cycle</text>
+  <text x="308" y="660" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">for that event</text>
+  <path d="M405 700 L957 700" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#pd1-call)"/>
+  <text x="510" y="694" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">8 · Get Tournament Events</text>
+  <path d="M957 734 L405 734" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#pd1-open)"/>
+  <text x="876" y="728" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">an empty list</text>
+  <path d="M405 754 h30 v32 h-30" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#pd1-call)"/>
+  <text x="445" y="766" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">9 · "nothing is final</text>
+  <text x="445" y="780" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">yet" (rule 1): no pause</text>
+  <path d="M395 834 L62 834" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#pd1-open)"/>
+  <text x="308" y="814" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">10 · the line names</text>
+  <text x="308" y="828" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">the delay, no error</text>
+  <path d="M12 884 H1038" stroke="var(--line-strong,#b3bdcc)" stroke-width="1" fill="none"/>
+  <path d="M20 904 H52" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#pd1-call)"/>
+  <text x="60" y="908" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">call: the sender waits</text>
+  <path d="M220 904 H252" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#pd1-open)"/>
+  <text x="260" y="908" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">message: the sender does not wait</text>
+  <path d="M489 904 H521" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#pd1-open)"/>
+  <text x="529" y="908" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">answer</text>
+  <circle cx="593" cy="904" r="4.5" fill="var(--accent,#12467e)"/><path d="M598 904 H620" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#pd1-open)"/>
+  <text x="628" y="908" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">trigger from outside the diagram</text>
+  <rect x="32" y="920" width="9" height="16" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <text x="60" y="932" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">a participant at work</text>
+  <g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="230" cy="922" r="3.2"/><path d="M230 925.2 V931 M225 927.5 H235 M230 931 L226 936 M230 931 L234 936"/></g>
+  <text x="254" y="932" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">person</text>
+  <rect x="315" y="921" width="28" height="14" rx="3" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.4"/>
+  <text x="353" y="932" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">part of our system</text>
+  <g fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"><path d="M494 923 v9 a10 3 0 0 0 20 0 v-9"/><ellipse cx="504" cy="923" rx="10" ry="3"/></g>
+  <text x="528" y="932" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">data store</text>
+  <rect x="615" y="921" width="28" height="14" rx="1" fill="var(--bg,#fff)" stroke="var(--muted,#414b59)" stroke-width="1.3" stroke-dasharray="5 3"/>
+  <text x="653" y="932" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">system of a different party</text>
+  <rect x="22" y="945" width="28" height="14" rx="4" fill="var(--accent-soft,#dbe7f5)" fill-opacity="0.6" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.2" stroke-dasharray="3 4"/>
+  <text x="60" y="956" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">environment or platform</text>
+</svg>

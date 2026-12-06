@@ -1,0 +1,1142 @@
+<!DOCTYPE html>
+<html lang="en">
+<meta charset="utf-8">
+<title>The results readers, and how they work now</title>
+<style>
+  :root{
+    --bg:#e8ecf3; --surface:#ffffff; --surface-2:#dce2ec;
+    --ink:#0f1319; --muted:#414b59; --faint:#6b7482;
+    --line:#c9d1dc; --line-strong:#b3bdcc;
+    --accent:#12467e; --accent-ink:#0d3763; --accent-soft:#dbe7f5;
+    --danger:#9e2418; --danger-soft:#f7ddd9;
+    --good:#0f5f37; --good-soft:#d8eede;
+    --warn:#7a4d02; --warn-soft:#f4e6c8;
+    --serif:"Iowan Old Style","Charter","Palatino Linotype",Palatino,Georgia,serif;
+    --sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,"Cascadia Code",Consolas,monospace;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --bg:#12151b; --surface:#1b2029; --surface-2:#232935;
+      --ink:#f1f4f8; --muted:#aeb8c6; --faint:#7c8797;
+      --line:#2c333f; --line-strong:#3c4552;
+      --accent:#8cbdec; --accent-ink:#a9d0f5; --accent-soft:#1a2a3c;
+      --danger:#f59a90; --danger-soft:#331d1a;
+      --good:#6cdc98; --good-soft:#15271b;
+      --warn:#e6bd6f; --warn-soft:#282011;
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#12151b; --surface:#1b2029; --surface-2:#232935;
+    --ink:#f1f4f8; --muted:#aeb8c6; --faint:#7c8797;
+    --line:#2c333f; --line-strong:#3c4552;
+    --accent:#8cbdec; --accent-ink:#a9d0f5; --accent-soft:#1a2a3c;
+    --danger:#f59a90; --danger-soft:#331d1a;
+    --good:#6cdc98; --good-soft:#15271b;
+    --warn:#e6bd6f; --warn-soft:#282011;
+  }
+  :root[data-theme="light"]{
+    --bg:#e8ecf3; --surface:#ffffff; --surface-2:#dce2ec;
+    --ink:#0f1319; --muted:#414b59; --faint:#6b7482;
+    --line:#c9d1dc; --line-strong:#b3bdcc;
+    --accent:#12467e; --accent-ink:#0d3763; --accent-soft:#dbe7f5;
+    --danger:#9e2418; --danger-soft:#f7ddd9;
+    --good:#0f5f37; --good-soft:#d8eede;
+    --warn:#7a4d02; --warn-soft:#f4e6c8;
+  }
+
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:20px;line-height:1.62;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:56rem;margin:0 auto;padding:60px 30px 110px}
+  code,.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+  code{background:var(--surface-2);color:var(--ink);padding:.1em .4em;border-radius:5px;font-size:.82em;font-weight:600;border:1px solid var(--line)}
+  a{color:var(--accent)}
+  a:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:2px}
+
+  .eyebrow{font-family:var(--mono);font-size:14px;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);margin:0 0 16px;font-weight:700}
+  h1{font-family:var(--serif);font-weight:700;font-size:clamp(38px,6vw,56px);line-height:1.06;letter-spacing:-.015em;margin:0 0 20px;text-wrap:balance;max-width:19ch;color:var(--ink)}
+  .dek{font-size:23px;line-height:1.5;color:var(--muted);margin:0 0 28px;max-width:56ch}
+  .dek b{color:var(--ink);font-weight:700}
+  .meta{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 8px}
+  .pill{display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);font-size:14px;letter-spacing:.02em;font-weight:600;padding:7px 13px;border-radius:7px;border:1px solid var(--line-strong);background:var(--surface);color:var(--muted)}
+  .pill .dot{width:8px;height:8px;border-radius:50%;background:var(--accent)}
+  .pill.warn .dot{background:var(--warn)}
+  .pill.danger .dot{background:var(--danger)}
+
+  .rule{height:2px;background:var(--line);border:0;margin:48px 0}
+  section{margin-top:52px}
+  .kicker{font-family:var(--mono);font-size:14px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:700;margin:0 0 10px}
+  h2{font-family:var(--serif);font-weight:700;font-size:33px;line-height:1.14;letter-spacing:-.012em;margin:0 0 18px;text-wrap:balance;color:var(--ink)}
+  h3{font-size:20px;font-weight:800;margin:26px 0 10px;letter-spacing:.005em;color:var(--ink)}
+  p{margin:0 0 16px;max-width:64ch}
+  ul,ol{margin:0 0 16px;padding-left:1.4em;max-width:64ch}
+  li{margin:9px 0}
+  li::marker{color:var(--accent)}
+  strong{font-weight:700;color:var(--ink)}
+  em{font-style:italic;color:var(--ink)}
+
+  .note{border:1px solid var(--line);border-left-width:5px;border-radius:10px;background:var(--surface);padding:18px 22px;margin:20px 0;max-width:none}
+  .note>:last-child{margin-bottom:0}
+  .note .lede{font-weight:800;font-size:19px;margin:0 0 8px;display:flex;align-items:center;gap:11px}
+  .note p{max-width:62ch}
+  .note.danger{border-left-color:var(--danger);background:var(--danger-soft)}
+  .note.danger .lede{color:var(--danger)}
+  .note.good{border-left-color:var(--good);background:var(--good-soft)}
+  .note.good .lede{color:var(--good)}
+  .note.warn{border-left-color:var(--warn);background:var(--warn-soft)}
+  .note.warn .lede{color:var(--warn)}
+  .note.accent{border-left-color:var(--accent);background:var(--accent-soft)}
+  .note.accent .lede{color:var(--accent-ink)}
+  .tick{font-family:var(--mono);font-weight:800;font-size:17px}
+
+  .op{margin:22px 0}
+  .op-tag{display:inline-block;font-family:var(--mono);font-size:14px;font-weight:800;letter-spacing:.09em;padding:5px 12px;border-radius:6px;margin-bottom:2px;background:var(--surface-2);border:1px solid var(--line);color:var(--muted)}
+  .op-tag.c{color:var(--good);background:var(--good-soft);border-color:transparent}
+  .op-tag.u{color:var(--accent);background:var(--accent-soft);border-color:transparent}
+  .op-tag.d{color:var(--danger);background:var(--danger-soft);border-color:transparent}
+  .op .set{font-family:var(--mono);font-size:16px;color:var(--faint);margin-left:10px}
+
+  .tablewrap{overflow-x:auto;margin:18px 0;border:1px solid var(--line);border-radius:10px}
+  table{border-collapse:collapse;width:100%;font-size:17px;min-width:560px}
+  th,td{text-align:left;vertical-align:top;padding:13px 16px;border-bottom:1px solid var(--line)}
+  tr:last-child td{border-bottom:0}
+  thead th{background:var(--surface-2);font-family:var(--mono);font-size:13px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:700}
+  tbody tr:hover{background:var(--surface-2)}
+  td code{background:transparent;border:0;padding:0;font-size:.9em;color:var(--muted)}
+  .chip{font-family:var(--mono);font-size:13px;font-weight:800;letter-spacing:.03em;padding:3px 9px;border-radius:6px;white-space:nowrap}
+  .chip.over{color:var(--danger);background:var(--danger-soft)}
+  .chip.fill{color:var(--accent);background:var(--accent-soft)}
+  .chip.never{color:var(--good);background:var(--good-soft)}
+  .chip.warn{color:var(--warn);background:var(--warn-soft)}
+  .chip.plain{color:var(--muted);background:var(--surface-2);border:1px solid var(--line)}
+  .strike{text-decoration:line-through;color:var(--faint)}
+
+  pre.trace{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-left:5px solid var(--warn);border-radius:10px;padding:16px 20px;margin:18px 0;font-family:var(--mono);font-size:15px;line-height:1.7;color:var(--ink)}
+  pre.trace b{color:var(--danger)}
+
+  ol.steps{counter-reset:step;list-style:none;padding-left:0;max-width:64ch}
+  ol.steps>li{position:relative;padding-left:48px;margin:15px 0;min-height:32px}
+  ol.steps>li::before{counter-increment:step;content:counter(step);position:absolute;left:0;top:-2px;width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:16px;font-weight:800;background:var(--accent);color:#fff;border:0}
+  .foot{margin-top:60px;padding-top:24px;border-top:2px solid var(--line);font-size:15px;color:var(--faint);font-family:var(--mono)}
+</style>
+<div class="wrap">
+  <p class="eyebrow">Results readers · each reader of the system · how they work now · rev 5 · 6 Dec 2026</p>
+  <h1>The results readers, and how they work now</h1>
+  <p class="dek">An event has one or more results links. The organizer of the event gives the route, and the link gives the results engine. Each results engine has one reader. <b>Each reader gives the same internal form, and one question decides what a run takes: is the bracket final?</b> FencingTimeLive is the only engine that gives a result late: about 13 hours after the final.</p>
+  <p class="dek">Rev 5 adds two sequence diagrams: the ingest that writes CERT (diagram 5) and promote that writes PROD (diagram 6). Rev 4 corrected the sequence diagrams. A person, a part of the system, a data store and an external system each have their own symbol. An environment is a group around a lifeline, not a lifeline.</p>
+  <div class="meta">
+    <span class="pill"><span class="dot"></span>Code: main <code>6d937a95</code>, read through the code graph.</span>
+    <span class="pill"><span class="dot"></span>6 diagrams: a flow, four sequences, a timeline.</span>
+    <span class="pill"><span class="dot"></span>Rev 4: the sequence diagrams follow the rules of UML.</span>
+    <span class="pill warn"><span class="dot"></span>FencingTimeLive: the old reader of pages is off.</span>
+    <span class="pill">This page changes no code.</span>
+  </div>
+
+  <hr class="rule">
+
+  <section>
+    <p class="kicker">Your words, 6 Dec</p>
+    <h2>The request</h2>
+    <ul>
+      <li><q>also I need you to describe and depict the FTL-api, Ophardt, Engade and 4Fence readers, and how they work now after the latest changes. draw me 2 diagrams, based on the code graph.</q></li>
+      <li><q>please add the rest of the readers into the plan.. for sure dartagnan is missing..</q></li>
+      <li><q>please add references to the diagrams in all related ADRs.</q></li>
+      <li><q>I mean feel free to draw the diagrams in the adr amendments</q></li>
+      <li><q>why is there only one arrow pointing to the ParsedTournament box? Shouldn't all readers point to it as well? if no, where do they write their output? depict it..</q></li>
+      <li><q>also add a sequence diagram with the same content. so I have that aswell.</q></li>
+      <li><q>your diagram is wrong you cannot mix environments with sysytem components and actors in the same type of boxes</q></li>
+    </ul>
+    <p>This page is the description. The plan page has the step that draws the two diagrams in the amendments of the related ADRs (its decision D5).</p>
+  </section>
+
+  <section>
+    <p class="kicker">00 · Terms</p>
+    <h2>Each term has a source</h2>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Term</th><th>Definition</th><th>Source</th></tr></thead>
+      <tbody>
+        <tr><td>Results engine</td><td>The software that publishes the results of an event: FencingTimeLive, Engarde, 4Fence, Ophardt, d'Artagnan, EVF results, a single results page.</td><td><code>ENGINES</code> in <code>python/pipeline/international_sources.py</code>, line 136. The handbook page of the organizers and the engines.</td></tr>
+        <tr><td>Reader</td><td>The code that reads one results engine.</td><td>The handbook: <q>Its reader, dispatched by Fetcher.fetch_event_url_with_skips</q>.</td></tr>
+        <tr><td>Route</td><td>The way of an organizer through the ingest: domestic (SPWS), roster (PZSz) or international (EVF, FIE).</td><td><code>python/pipeline/organizers.py</code>, ADR-119 §2.</td></tr>
+        <tr><td>Bracket</td><td>The results of one weapon, one gender and one age category at the source.</td><td>ADR-119 §1.</td></tr>
+        <tr><td>Listing</td><td>A bracket of FencingTimeLive: one entry of the Tournament Events List.</td><td>ADR-121 §2. Your name for the list, 28 Nov 2026.</td></tr>
+        <tr><td>Final</td><td>A bracket that a run can take, because its content does not change.</td><td>ADR-119 §1.</td></tr>
+        <tr><td>Signal</td><td>The engine itself says when a bracket is final.</td><td>The field <code>signal</code> of <code>Engine</code>, line 129.</td></tr>
+        <tr><td>The 60-minute rule</td><td>The rule for an engine with no signal. A bracket is final when its content is 60 minutes old. It is final too when the end date of the event is in the past.</td><td><code>Sightings</code>, line 233. <code>SETTLE_MINUTES = 60</code>.</td></tr>
+        <tr><td>Delay</td><td>The time from the final of a tournament to the moment FencingTimeLive gives its result.</td><td>Your word, 6 Dec 2026. FencingTime's rule: its mail of 28 Nov 2026.</td></tr>
+        <tr><td>Internal form</td><td><code>ParsedTournament</code> with a list of <code>ParsedResult</code>: the place, the name, the country and the row ID of the source.</td><td><code>python/pipeline/ir.py</code>, lines 64 and 85.</td></tr>
+        <tr><td>URL path</td><td>The ingest of an event from its results links (<code>ingest_event_from_url</code>).</td><td>The handbook page of the ingestion: <q>the flag only selects the URL path</q>.</td></tr>
+        <tr><td>Draft</td><td><q>Reviewable tournament/result state associated with a run id before transactional commit to live tables.</q></td><td>The handbook glossary.</td></tr>
+        <tr><td>Draft path</td><td>The ingest that makes a draft: the XML ingest and the interactive review.</td><td>The codebase map of the handbook: <q>Interactive draft review CLI</q>. <code>ingest_xml_unified</code>.</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section>
+    <p class="kicker">01 · Diagram 1</p>
+    <h2>Which reader reads which results link</h2>
+    <p>The diagram follows the calls in the code graph. The event row gives the links. The organizer in the event code gives the route (<code>organizers.require_route</code>). The form of each link gives the engine (<code>engine_of</code>). Each engine has one reader, and each reader gives the internal form.</p>
+<svg viewBox="0 0 1050 856" role="img" aria-label="Diagram 1: which reader reads which results link, and where each reader gives its output" style="width:100%;height:auto;color:var(--ink,#0f1319)">
+  <defs>
+    <marker id="d1-arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="var(--accent,#12467e)"/></marker>
+  </defs>
+  <g font-family="ui-monospace,Menlo,Consolas,monospace" font-size="12" font-weight="700" fill="var(--accent,#12467e)" letter-spacing="1.5">
+    <text x="20" y="24">EVENT</text><text x="210" y="24">ROUTE</text><text x="440" y="24">RESULTS ENGINE</text><text x="680" y="24">READER (CODE)</text>
+    <text x="232" y="568">THE URL PATH: INGEST, RESULTS SYNC, PROMOTE</text>
+    <text x="232" y="656">THE DRAFT PATH: XML INGEST, INTERACTIVE REVIEW</text>
+    <text x="232" y="738">READERS OF FILES: NO LINK, NO SYNC CYCLE</text>
+  </g>
+  <g fill="var(--surface,#fff)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.5">
+    <rect x="20" y="230" width="172" height="124" rx="9"/>
+    <rect x="210" y="60" width="180" height="70" rx="9"/><rect x="210" y="250" width="180" height="70" rx="9"/><rect x="210" y="440" width="180" height="70" rx="9"/>
+    <rect x="440" y="150" width="190" height="46" rx="9"/><rect x="440" y="215" width="190" height="46" rx="9"/><rect x="440" y="280" width="190" height="46" rx="9"/><rect x="440" y="345" width="190" height="46" rx="9"/><rect x="440" y="410" width="190" height="46" rx="9"/><rect x="440" y="475" width="190" height="46" rx="9"/>
+    <rect x="680" y="150" width="340" height="46" rx="9"/><rect x="680" y="215" width="340" height="46" rx="9"/><rect x="680" y="280" width="340" height="46" rx="9"/><rect x="680" y="345" width="340" height="46" rx="9"/><rect x="680" y="410" width="340" height="46" rx="9"/><rect x="680" y="475" width="340" height="46" rx="9"/>
+    <rect x="232" y="578" width="208" height="52" rx="9"/><rect x="462" y="578" width="150" height="52" rx="9"/><rect x="634" y="578" width="130" height="52" rx="9"/><rect x="786" y="578" width="100" height="52" rx="9"/><rect x="908" y="578" width="112" height="52" rx="9"/>
+    <rect x="232" y="666" width="228" height="52" rx="9"/><rect x="482" y="666" width="228" height="52" rx="9"/><rect x="732" y="666" width="288" height="52" rx="9"/>
+    <rect x="20" y="772" width="238" height="66" rx="9"/><rect x="276" y="772" width="238" height="66" rx="9"/><rect x="532" y="772" width="238" height="66" rx="9"/><rect x="788" y="772" width="232" height="66" rx="9"/>
+  </g>
+  <g fill="var(--surface,#fff)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.5" stroke-dasharray="5 4">
+    <rect x="210" y="348" width="180" height="64" rx="9"/>
+  </g>
+  <g fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="2">
+    <rect x="20" y="578" width="190" height="140" rx="9"/>
+  </g>
+  <g fill="var(--accent-soft,#dbe7f5)" stroke="var(--accent,#12467e)" stroke-width="2">
+    <rect x="440" y="52" width="190" height="80" rx="9"/><rect x="680" y="40" width="340" height="100" rx="9"/>
+  </g>
+  <g fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6">
+    <path d="M1020 90 L1034 90"/><path d="M1020 173 L1034 173"/><path d="M1020 238 L1034 238"/><path d="M1020 303 L1034 303"/><path d="M1020 368 L1034 368"/><path d="M1020 433 L1034 433"/><path d="M1020 498 L1034 498"/>
+    <path d="M139 772 L139 748"/><path d="M395 772 L395 748"/><path d="M651 772 L651 748"/><path d="M904 772 L904 748"/>
+  </g>
+  <g fill="var(--accent,#12467e)">
+    <circle cx="1034" cy="173" r="3"/><circle cx="1034" cy="238" r="3"/><circle cx="1034" cy="303" r="3"/><circle cx="1034" cy="368" r="3"/><circle cx="1034" cy="433" r="3"/><circle cx="1034" cy="498" r="3"/>
+    <circle cx="139" cy="748" r="3"/><circle cx="395" cy="748" r="3"/><circle cx="651" cy="748" r="3"/>
+  </g>
+  <g fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#d1-arrow)">
+    <path d="M192 262 L210 106"/><path d="M192 290 L210 286"/><path d="M192 318 L210 468"/>
+    <path d="M390 95 L440 88"/><path d="M390 280 L440 108"/>
+    <path d="M390 462 L440 122"/><path d="M390 466 L440 173"/><path d="M390 470 L440 238"/><path d="M390 474 L440 303"/><path d="M390 478 L440 368"/><path d="M390 482 L440 433"/><path d="M390 486 L440 498"/>
+    <path d="M630 92 L680 92"/><path d="M630 173 L680 173"/><path d="M630 238 L680 238"/><path d="M630 303 L680 303"/><path d="M630 368 L680 368"/><path d="M630 433 L680 433"/><path d="M630 498 L680 498"/>
+    <path d="M300 348 L300 322"/>
+    <path d="M1034 90 L1034 546 L115 546 L115 576"/>
+    <path d="M904 748 L115 748 L115 720"/>
+    <path d="M210 604 L232 604"/><path d="M440 604 L462 604"/><path d="M612 604 L634 604"/><path d="M764 604 L786 604"/><path d="M886 604 L908 604"/>
+    <path d="M210 692 L232 692"/><path d="M460 692 L482 692"/><path d="M710 692 L732 692"/>
+  </g>
+  <g font-family="system-ui,sans-serif" fill="currentColor" font-size="13.5" font-weight="700">
+    <text x="32" y="254">tbl_event</text>
+    <text x="222" y="84">Domestic · SPWS</text><text x="222" y="274">Roster · PZSz</text><text x="222" y="464">International</text>
+    <text x="222" y="370">PZSz start lists</text>
+    <text x="452" y="76">FencingTimeLive</text><text x="452" y="170">Engarde</text><text x="452" y="235">4Fence</text><text x="452" y="300">Ophardt</text><text x="452" y="365">d'Artagnan</text><text x="452" y="430">EVF results</text><text x="452" y="495">A single results page</text>
+    <text x="692" y="62">ftl_source.open_reader()</text>
+    <text x="692" y="170">Fetcher._fetch_engarde_tournament</text><text x="692" y="235">Fetcher._fetch_fourfence_event</text><text x="692" y="300">Fetcher._fetch_ophardt_tournament</text><text x="692" y="365">Fetcher._fetch_dartagnan_event</text><text x="692" y="430">evf_results.scrape_event_results</text><text x="692" y="495">Fetcher.fetch_url</text>
+    <text x="32" y="602">ParsedTournament</text>
+    <text x="244" y="600">Is the bracket final?</text><text x="474" y="600">Plan</text><text x="646" y="600">Apply on CERT</text><text x="798" y="600">Gate</text><text x="920" y="600">Promote</text>
+    <text x="244" y="688">run_pipeline</text><text x="494" y="688">Draft</text><text x="744" y="688">--commit-draft</text>
+    <text x="32" y="794">Local file of a listing</text><text x="288" y="794">FencingTime XML file</text><text x="544" y="794">CSV, XLSX or JSON file</text><text x="800" y="794">CERT reference rows</text>
+  </g>
+  <g font-family="system-ui,sans-serif" fill="var(--muted,#414b59)" font-size="12">
+    <text x="32" y="276">url_event … url_event_5</text><text x="32" y="294">id_evf_event</text><text x="32" y="312">id_pzsz_event</text><text x="32" y="330">txt_code: the organizer</text><text x="32" y="346">gives the route</text>
+    <text x="222" y="102">PPW, MPW</text><text x="222" y="119">_read_domestic</text>
+    <text x="222" y="292">PPS, MPS</text><text x="222" y="309">_read_pzsz + start lists</text>
+    <text x="222" y="387">stored input, ADR-112</text><text x="222" y="403">gives the birth years</text>
+    <text x="222" y="482">EVF, FIE: PEW, MEW, MSW</text><text x="222" y="499">read_brackets: each link</text>
+    <text x="452" y="94">says "final": yes</text><text x="452" y="111">result: about 13 hours</text><text x="452" y="126">after the final (rule: 12)</text>
+    <text x="452" y="187">says "final": state completed</text><text x="452" y="252">the 60-minute rule</text><text x="452" y="317">the 60-minute rule</text><text x="452" y="382">the 60-minute rule</text><text x="452" y="447">the 60-minute rule</text><text x="452" y="512">the 60-minute rule</text>
+    <text x="692" y="81">FtlApiReader (ftl_api.py): IN USE, ADR-121</text><text x="692" y="98">Final Results API: key, day's count, kept list</text><text x="692" y="117">FtlPageReader (ftl_source.py): OFF</text><text x="692" y="132">the pages of FencingTimeLive, FTL_READS=off</text>
+    <text x="692" y="187">engarde.py: list of brackets + 1 page for each final</text><text x="692" y="252">fourfence.py: 30 brackets, 2 pages for each</text><text x="692" y="317">ophardt.py: tournament page + 1 page for each bracket</text><text x="692" y="382">dartagnan.py: 1 index + 1 page for each bracket</text><text x="692" y="447">evf_results.py: for an event with no link</text><text x="692" y="512">the parser of the host of the link</text>
+    <text x="32" y="622">python/pipeline/ir.py</text><text x="32" y="648">the internal form that</text><text x="32" y="664">each reader gives:</text><text x="32" y="680">7 readers of links,</text><text x="32" y="696">4 readers of files</text>
+    <text x="244" y="618">signal, 60 minutes or end date</text><text x="474" y="618">each write, none made</text><text x="646" y="618">one transaction</text><text x="798" y="618">CERT = run</text><text x="920" y="618">replay on PROD</text>
+    <text x="244" y="706">stages S1 to S7</text><text x="494" y="706">DraftStore: rows with a run ID</text><text x="744" y="706">one transaction writes the live tables</text>
+    <text x="32" y="811">local_listings.py, ADR-122</text><text x="32" y="827">international route: URL path</text>
+    <text x="288" y="811">fencingtime_xml.py, ADR-067</text><text x="288" y="827">draft path, or --flow: no draft</text>
+    <text x="544" y="811">file_import.py</text><text x="544" y="827">interactive review: draft path</text>
+    <text x="800" y="811">cert_ref.py, ADR-050</text><text x="800" y="827">interactive review: draft path</text>
+  </g>
+</svg>
+    <ul>
+      <li>A domestic event and a PZSz event read FencingTimeLive only. <code>read_event</code> refuses a different link (<code>python/pipeline/ingest_cli.py</code>, line 878).</li>
+      <li>An international event reads each of its links, in the sequence of the columns <code>url_event</code> to <code>url_event_5</code>. With no link, it reads the results of EVF.</li>
+      <li>A PZSz event takes the places from FencingTimeLive and the birth years from the stored PZSz start lists (ADR-111, ADR-112).</li>
+      <li>The ingest on CERT, the plan of promote on PROD and the daily close read through the same functions. Thus the three hash a source in the same form.</li>
+      <li>A local file of a listing joins the listings of FencingTimeLive in the international route only (<code>_ftl_schedule</code>, ADR-122 §2). The SPWS route and the PZSz route read no local file.</li>
+      <li>The readers of files have no link, and no cycle of the sync reads them.</li>
+    </ul>
+    <div class="note accent">
+      <p class="lede">Your question: where does each reader give its output?</p>
+      <ul>
+        <li>You are correct. Each reader gives <code>ParsedTournament</code>. Rev 2 of the diagram had one arrow, from the last reader only. That was my error.</li>
+        <li>The line at the right of the reader column collects the output of the seven readers of links. It ends at <code>ParsedTournament</code>.</li>
+        <li>The line above the readers of files collects the output of the four readers of files. It ends at <code>ParsedTournament</code> too.</li>
+        <li>The PZSz start lists give no <code>ParsedTournament</code>. They give the birth years to the PZSz route (<code>_read_pzsz</code>).</li>
+        <li>After <code>ParsedTournament</code> the code has two paths. The URL path makes a plan and writes it to the database in one transaction. The draft path makes a draft, and a command commits it.</li>
+      </ul>
+    </div>
+    <h3>Diagram 3: the URL path as a sequence of calls</h3>
+    <p>The diagram shows the ingest of one event in the sequence of time. Steps 4 to 7 occur one time for each results link. Step 7, in bold, is the output of each reader: one <code>ParsedTournament</code> for each bracket. Each kind of participant has its own symbol, and the legend names each symbol.</p>
+<svg viewBox="0 0 1050 1018" role="img" aria-label="Diagram 3: sequence of the ingest of one event from its results links, and where each reader gives its output" style="width:100%;height:auto;color:var(--ink,#0f1319)">
+  <defs>
+    <marker id="ru-call" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="10" refX="10" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--accent,#12467e)"/></marker>
+    <marker id="ru-open" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M1,1 L10,6 L1,11" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6"/></marker>
+    <marker id="ru-call-r" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="10" refX="10" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--danger,#9e2418)"/></marker>
+    <marker id="ru-open-r" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M1,1 L10,6 L1,11" fill="none" stroke="var(--danger,#9e2418)" stroke-width="1.6"/></marker>
+  </defs>
+  <rect x="4" y="4" width="1042" height="1010" rx="6" fill="none" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4"/>
+  <path d="M4 4 h557 v15 l-8 8 H4 z" fill="var(--accent-soft,#dbe7f5)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4"/>
+  <text x="14" y="21" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="11.5" font-weight="700" fill="var(--accent,#12467e)">sd The URL path: the ingest of one event, and the output of each reader</text>
+  <rect x="874" y="36" width="168" height="910" rx="10" fill="var(--accent-soft,#dbe7f5)" fill-opacity="0.45" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.2" stroke-dasharray="3 4"/>
+  <text x="958" y="52" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="10.5" font-weight="700" letter-spacing="1" fill="var(--accent,#12467e)">CERT (OR LOCAL)</text>
+  <path d="M60 138 L60 940" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <path d="M215 118 L215 940" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <path d="M410 118 L410 940" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <path d="M610 118 L610 940" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <path d="M790 118 L790 940" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <path d="M958 138 L958 940" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="60" cy="70" r="6.5" fill="var(--surface,#fff)"/><path d="M60 76.5 V90 M49 81 H71 M60 90 L51 102 M60 90 L69 102"/></g>
+  <text x="60" y="119" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">Admin</text>
+  <text x="60" y="134" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">sends ingest</text>
+  <rect x="139" y="68" width="152" height="50" rx="8" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.6"/>
+  <text x="215" y="89" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">Ingest run</text>
+  <text x="215" y="106" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">ingest-event.yml</text>
+  <rect x="334" y="68" width="152" height="50" rx="8" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.6"/>
+  <text x="410" y="89" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">Route reader</text>
+  <text x="410" y="106" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">read_event</text>
+  <rect x="534" y="68" width="152" height="50" rx="8" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.6"/>
+  <text x="610" y="89" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">Reader</text>
+  <text x="610" y="106" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">of one results engine</text>
+  <rect x="714" y="68" width="152" height="50" rx="2" fill="var(--bg,#fff)" stroke="var(--muted,#414b59)" stroke-width="1.5" stroke-dasharray="6 3"/>
+  <text x="790" y="81" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10" font-style="italic" fill="var(--muted,#414b59)">«external system»</text>
+  <text x="790" y="96" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">Results engine</text>
+  <text x="790" y="111" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11" fill="var(--muted,#414b59)">website or API</text>
+  <g fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.6"><path d="M932 71 v24 a26 7 0 0 0 52 0 v-24"/><ellipse cx="958" cy="71" rx="26" ry="7"/></g>
+  <text x="958" y="119" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">Database</text>
+  <text x="958" y="134" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">of the run</text>
+  <rect x="210" y="180" width="10" height="696" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <rect x="405" y="214" width="10" height="486" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <rect x="605" y="384" width="10" height="130" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <rect x="785" y="432" width="10" height="34" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <rect x="322" y="280" width="556" height="250" rx="3" fill="none" stroke="var(--muted,#414b59)" stroke-width="1.2"/>
+  <path d="M322 280 h52 v12 l-7 7 H322 z" fill="var(--accent-soft,#dbe7f5)" stroke="var(--muted,#414b59)" stroke-width="1.2"/>
+  <text x="330" y="294" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="11" font-weight="700" fill="var(--accent,#12467e)">loop</text>
+  <rect x="377" y="281" width="213" height="18" rx="3" fill="var(--surface,#fff)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1"/>
+  <text x="382" y="294" font-family="system-ui,sans-serif" font-size="11.5" font-style="italic" fill="currentColor">[each results link of the event]</text>
+  <rect x="127" y="882" width="913" height="34" rx="3" fill="none" stroke="var(--muted,#414b59)" stroke-width="1.2"/>
+  <path d="M127 882 h44 v12 l-7 7 H127 z" fill="var(--accent-soft,#dbe7f5)" stroke="var(--muted,#414b59)" stroke-width="1.2"/>
+  <text x="135" y="896" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="11" font-weight="700" fill="var(--accent,#12467e)">ref</text>
+  <rect x="174" y="883" width="376" height="18" rx="3" fill="var(--surface,#fff)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1"/>
+  <text x="179" y="896" font-family="system-ui,sans-serif" font-size="11.5" font-style="italic" fill="currentColor">Promote: a second run replays this run on PROD (diagram 6)</text>
+  <path d="M60 180 L210 180" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#ru-open)"/>
+  <text x="138" y="174" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">1 · ingest &lt;code&gt;</text>
+  <path d="M220 214 L405 214" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#ru-call)"/>
+  <text x="312" y="208" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">2 · read_event(code)</text>
+  <path d="M415 234 h30 v32 h-30" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#ru-call)"/>
+  <text x="455" y="246" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">3 · route: by the</text>
+  <text x="455" y="260" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">organizer in the code</text>
+  <path d="M415 318 h30 v32 h-30" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#ru-call)"/>
+  <text x="455" y="330" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">4 · engine_of(link):</text>
+  <text x="455" y="344" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">the results engine</text>
+  <path d="M415 384 L605 384" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#ru-call)"/>
+  <text x="510" y="378" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">5 · read the link</text>
+  <path d="M615 432 L785 432" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#ru-call)"/>
+  <text x="700" y="412" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">6 · get the list,</text>
+  <text x="700" y="426" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">then each bracket</text>
+  <path d="M785 466 L615 466" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#ru-open)"/>
+  <text x="700" y="460" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">pages or JSON</text>
+  <path d="M605 514 L415 514" fill="none" stroke="var(--accent,#12467e)" stroke-width="2.2" stroke-dasharray="6 4" marker-end="url(#ru-open)"/>
+  <text x="510" y="494" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" font-weight="700" fill="var(--accent,#12467e)">7 · one ParsedTournament</text>
+  <text x="510" y="508" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" font-weight="700" fill="var(--accent,#12467e)">for each bracket</text>
+  <path d="M415 554 h30 v46 h-30" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#ru-call)"/>
+  <text x="455" y="566" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">8 · more inputs join:</text>
+  <text x="455" y="580" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">PZSz start lists,</text>
+  <text x="455" y="594" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">local files</text>
+  <path d="M415 620 h30 v32 h-30" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#ru-call)"/>
+  <text x="455" y="632" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">9 · is each bracket</text>
+  <text x="455" y="646" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">final?</text>
+  <path d="M405 700 L220 700" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#ru-open)"/>
+  <text x="312" y="680" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">10 · EventRead:</text>
+  <text x="312" y="694" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">the listings</text>
+  <path d="M220 720 h30 v32 h-30" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#ru-call)"/>
+  <text x="260" y="732" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">11 · make the plan:</text>
+  <text x="260" y="746" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">no write made</text>
+  <path d="M220 786 L958 786" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#ru-call)"/>
+  <text x="312" y="780" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">12 · write the results</text>
+  <path d="M220 820 L958 820" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#ru-call)"/>
+  <text x="312" y="814" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">13 · the gate of promote</text>
+  <path d="M210 868 L60 868" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#ru-open)"/>
+  <text x="138" y="848" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">14 · the staging</text>
+  <text x="138" y="862" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">report</text>
+  <path d="M12 950 H1038" stroke="var(--line-strong,#b3bdcc)" stroke-width="1" fill="none"/>
+  <path d="M20 970 H52" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#ru-call)"/>
+  <text x="60" y="974" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">call: the sender waits</text>
+  <path d="M220 970 H252" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#ru-open)"/>
+  <text x="260" y="974" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">message: the sender does not wait</text>
+  <path d="M489 970 H521" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#ru-open)"/>
+  <text x="529" y="974" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">answer</text>
+  <rect x="600" y="962" width="9" height="16" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <text x="628" y="974" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">a participant at work</text>
+  <g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="798" cy="964" r="3.2"/><path d="M798 967.2 V973 M793 969.5 H803 M798 973 L794 978 M798 973 L802 978"/></g>
+  <text x="822" y="974" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">person</text>
+  <rect x="22" y="987" width="28" height="14" rx="3" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.4"/>
+  <text x="60" y="998" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">part of our system</text>
+  <g fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"><path d="M201 989 v9 a10 3 0 0 0 20 0 v-9"/><ellipse cx="211" cy="989" rx="10" ry="3"/></g>
+  <text x="235" y="998" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">data store</text>
+  <rect x="321" y="987" width="28" height="14" rx="1" fill="var(--bg,#fff)" stroke="var(--muted,#414b59)" stroke-width="1.3" stroke-dasharray="5 3"/>
+  <text x="359" y="998" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">system of a different party</text>
+  <rect x="553" y="987" width="28" height="14" rx="4" fill="var(--accent-soft,#dbe7f5)" fill-opacity="0.6" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.2" stroke-dasharray="3 4"/>
+  <text x="591" y="998" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">environment or platform</text>
+</svg>
+    <ul>
+      <li>Step 1: the admin sends <code>ingest</code> with the event code in Telegram. The bot starts the workflow. The diagram does not show that transport.</li>
+      <li>Steps 2 to 10 are <code>read_event</code> (<code>python/pipeline/ingest_cli.py</code>, line 841). No step writes a result.</li>
+      <li>Steps 11 to 13 are the recorded run (<code>cert_apply.ingest_recorded</code>): the plan, one write of the results and the gate. Diagram 5 shows these steps in full.</li>
+      <li>The frame <code>ref</code> is promote (<code>python/pipeline/promotion/replay.py</code>). It is a second run. It reads the sources again and compares them with the first run. Diagram 6 shows it.</li>
+    </ul>
+    <h3>Diagram 4: the draft path as a sequence of calls</h3>
+    <p>The diagram shows the XML ingest of FencingTime XML files (<code>ingest_xml_unified</code>). Step 3, in bold, is the output of the reader of the file. The interactive review (<code>python/pipeline/review_cli.py</code>) has the same steps 4 to 7, with its own reader.</p>
+<svg viewBox="0 0 1160 964" role="img" aria-label="Diagram 4: sequence of the XML ingest, from the files to the draft and to the commit" style="width:100%;height:auto;color:var(--ink,#0f1319)">
+  <defs>
+    <marker id="rd-call" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="10" refX="10" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--accent,#12467e)"/></marker>
+    <marker id="rd-open" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M1,1 L10,6 L1,11" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6"/></marker>
+    <marker id="rd-call-r" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="10" refX="10" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--danger,#9e2418)"/></marker>
+    <marker id="rd-open-r" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M1,1 L10,6 L1,11" fill="none" stroke="var(--danger,#9e2418)" stroke-width="1.6"/></marker>
+  </defs>
+  <rect x="4" y="4" width="1152" height="956" rx="6" fill="none" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4"/>
+  <path d="M4 4 h459 v15 l-8 8 H4 z" fill="var(--accent-soft,#dbe7f5)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4"/>
+  <text x="14" y="21" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="11.5" font-weight="700" fill="var(--accent,#12467e)">sd The draft path: the XML ingest of FencingTime XML files</text>
+  <rect x="982" y="36" width="168" height="856" rx="10" fill="var(--accent-soft,#dbe7f5)" fill-opacity="0.45" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.2" stroke-dasharray="3 4"/>
+  <text x="1066" y="52" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="10.5" font-weight="700" letter-spacing="1" fill="var(--accent,#12467e)">CERT (OR LOCAL)</text>
+  <path d="M60 138 L60 886" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <path d="M222 118 L222 886" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <path d="M392 118 L392 886" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <path d="M562 118 L562 886" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <path d="M732 118 L732 886" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <path d="M896 118 L896 886" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <path d="M1066 138 L1066 886" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="60" cy="70" r="6.5" fill="var(--surface,#fff)"/><path d="M60 76.5 V90 M49 81 H71 M60 90 L51 102 M60 90 L69 102"/></g>
+  <text x="60" y="119" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">Operator</text>
+  <text x="60" y="134" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">at a terminal</text>
+  <rect x="146" y="68" width="152" height="50" rx="8" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.6"/>
+  <text x="222" y="89" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">XML ingest</text>
+  <text x="222" y="106" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">ingest_xml_unified</text>
+  <rect x="316" y="68" width="152" height="50" rx="8" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.6"/>
+  <text x="392" y="89" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">XML parser</text>
+  <text x="392" y="106" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">fencingtime_xml.py</text>
+  <rect x="486" y="68" width="152" height="50" rx="8" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.6"/>
+  <text x="562" y="89" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">ReviewSession</text>
+  <text x="562" y="106" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">run_iteration</text>
+  <rect x="656" y="68" width="152" height="50" rx="8" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.6"/>
+  <text x="732" y="89" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">Pipeline</text>
+  <text x="732" y="106" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">run_pipeline</text>
+  <rect x="820" y="68" width="152" height="50" rx="8" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.6"/>
+  <text x="896" y="89" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">DraftStore</text>
+  <text x="896" y="106" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">draft_store.py</text>
+  <g fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.6"><path d="M1040 71 v24 a26 7 0 0 0 52 0 v-24"/><ellipse cx="1066" cy="71" rx="26" ry="7"/></g>
+  <text x="1066" y="119" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">Database</text>
+  <text x="1066" y="134" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">of the run</text>
+  <rect x="217" y="194" width="10" height="434" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <rect x="387" y="260" width="10" height="48" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <rect x="557" y="342" width="10" height="232" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <rect x="727" y="390" width="10" height="34" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <rect x="891" y="472" width="10" height="68" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <rect x="217" y="716" width="10" height="150" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <rect x="891" y="750" width="10" height="82" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <rect x="134" y="208" width="1016" height="382" rx="3" fill="none" stroke="var(--muted,#414b59)" stroke-width="1.2"/>
+  <path d="M134 208 h52 v12 l-7 7 H134 z" fill="var(--accent-soft,#dbe7f5)" stroke="var(--muted,#414b59)" stroke-width="1.2"/>
+  <text x="142" y="222" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="11" font-weight="700" fill="var(--accent,#12467e)">loop</text>
+  <rect x="189" y="209" width="106" height="18" rx="3" fill="var(--surface,#fff)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1"/>
+  <text x="194" y="222" font-family="system-ui,sans-serif" font-size="11.5" font-style="italic" fill="currentColor">[each XML file]</text>
+  <path d="M60 194 L217 194" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#rd-call)"/>
+  <text x="141" y="174" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">1 · ingest_cli: an</text>
+  <text x="141" y="188" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">event code and files</text>
+  <path d="M227 260 L387 260" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#rd-call)"/>
+  <text x="307" y="254" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">2 · parse(file)</text>
+  <path d="M387 308 L227 308" fill="none" stroke="var(--accent,#12467e)" stroke-width="2.2" stroke-dasharray="6 4" marker-end="url(#rd-open)"/>
+  <text x="307" y="288" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" font-weight="700" fill="var(--accent,#12467e)">3 · one</text>
+  <text x="307" y="302" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" font-weight="700" fill="var(--accent,#12467e)">ParsedTournament</text>
+  <path d="M227 342 L557 342" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#rd-call)"/>
+  <text x="307" y="336" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">4 · run_iteration</text>
+  <path d="M567 390 L727 390" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#rd-call)"/>
+  <text x="647" y="370" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">5 · run_pipeline:</text>
+  <text x="647" y="384" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">stages S1 to S7</text>
+  <path d="M727 424 L567 424" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#rd-open)"/>
+  <text x="647" y="418" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">the matches</text>
+  <path d="M567 472 L891 472" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#rd-call)"/>
+  <text x="647" y="452" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">6 · write the</text>
+  <text x="647" y="466" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">draft rows</text>
+  <path d="M901 506 L1066 506" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#rd-call)"/>
+  <text x="981" y="500" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">7 · draft rows</text>
+  <path d="M891 540 L567 540" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#rd-open)"/>
+  <text x="814" y="534" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">the IDs</text>
+  <path d="M557 574 L227 574" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#rd-open)"/>
+  <text x="477" y="568" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">done</text>
+  <path d="M217 628 L60 628" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#rd-open)"/>
+  <text x="141" y="622" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">8 · the run ID</text>
+  <path d="M12 654 H1148 M12 658 H1148" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.2" fill="none"/>
+  <rect x="368" y="645" width="425" height="22" rx="4" fill="var(--surface,#fff)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.2"/>
+  <text x="580" y="660" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="12" font-weight="700" letter-spacing="1.5" fill="var(--accent,#12467e)">THE OPERATOR READS THE DRAFT, THEN COMMITS IT</text>
+  <path d="M60 716 L217 716" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#rd-call)"/>
+  <text x="141" y="696" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">9 · --commit-draft</text>
+  <text x="141" y="710" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">with the run ID</text>
+  <path d="M227 750 L891 750" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#rd-call)"/>
+  <text x="307" y="744" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">10 · commit(run ID)</text>
+  <path d="M901 798 L1066 798" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#rd-call)"/>
+  <text x="981" y="778" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">11 · one</text>
+  <text x="981" y="792" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">transaction</text>
+  <path d="M891 832 L227 832" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#rd-open)"/>
+  <text x="814" y="826" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">the counts</text>
+  <path d="M217 866 L60 866" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#rd-open)"/>
+  <text x="141" y="860" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">12 · committed</text>
+  <path d="M12 896 H1148" stroke="var(--line-strong,#b3bdcc)" stroke-width="1" fill="none"/>
+  <path d="M20 916 H52" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#rd-call)"/>
+  <text x="60" y="920" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">call: the sender waits</text>
+  <path d="M220 916 H252" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#rd-open)"/>
+  <text x="260" y="920" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">message: the sender does not wait</text>
+  <path d="M489 916 H521" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#rd-open)"/>
+  <text x="529" y="920" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">answer</text>
+  <g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="604" cy="910" r="3.2"/><path d="M604 913.2 V919 M599 915.5 H609 M604 919 L600 924 M604 919 L608 924"/></g>
+  <text x="628" y="920" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">person</text>
+  <rect x="690" y="909" width="28" height="14" rx="3" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.4"/>
+  <text x="728" y="920" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">part of our system</text>
+  <g fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"><path d="M869 911 v9 a10 3 0 0 0 20 0 v-9"/><ellipse cx="879" cy="911" rx="10" ry="3"/></g>
+  <text x="903" y="920" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">data store</text>
+  <rect x="22" y="933" width="28" height="14" rx="4" fill="var(--accent-soft,#dbe7f5)" fill-opacity="0.6" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.2" stroke-dasharray="3 4"/>
+  <text x="60" y="944" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">environment or platform</text>
+</svg>
+    <p>The first form of the sequence diagram was wrong. You wrote: <q>your diagram is wrong you cannot mix environments with sysytem components and actors in the same type of boxes</q>. It had CERT, an environment, as a lifeline. It had a person and the programs in the same boxes. It had one lifeline for two programs. The two diagrams above come from the generator of the new skill <code>sequence-diagram</code>, which refuses these errors.</p>
+    <h3>Diagram 5: the ingest, one recorded run that writes CERT</h3>
+    <p>You wrote: <q>we are missing the ingest promote logic</q>. Diagrams 5 and 6 show that logic as it is today. One sequence diagram has one start event. Thus the ingest has one diagram, and promote has one diagram.</p>
+    <p>The plan of the delay changes two points of diagram 5: rule 1 and rule 3 of the plan page.</p>
+<svg viewBox="0 0 1050 1302" role="img" aria-label="Sequence diagram: the command ingest. The refresh from PROD, the read of the results engine, the run record, the plan, one write on CERT, and the gate" style="width:100%;height:auto;color:var(--ink,#0f1319)">
+  <defs>
+    <marker id="ig-call" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="10" refX="10" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--accent,#12467e)"/></marker>
+    <marker id="ig-open" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M1,1 L10,6 L1,11" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6"/></marker>
+    <marker id="ig-call-r" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="10" refX="10" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--danger,#9e2418)"/></marker>
+    <marker id="ig-open-r" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M1,1 L10,6 L1,11" fill="none" stroke="var(--danger,#9e2418)" stroke-width="1.6"/></marker>
+  </defs>
+  <rect x="4" y="4" width="1042" height="1294" rx="6" fill="none" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4"/>
+  <path d="M4 4 h474 v15 l-8 8 H4 z" fill="var(--accent-soft,#dbe7f5)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4"/>
+  <text x="14" y="21" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="11.5" font-weight="700" fill="var(--accent,#12467e)">sd Ingest: one recorded run writes CERT (the command ingest)</text>
+  <rect x="131" y="36" width="168" height="1194" rx="10" fill="var(--accent-soft,#dbe7f5)" fill-opacity="0.45" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.2" stroke-dasharray="3 4"/>
+  <text x="215" y="52" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="10.5" font-weight="700" letter-spacing="1" fill="var(--accent,#12467e)">GOOGLE APPS SCRIPT</text>
+  <rect x="316" y="36" width="168" height="1194" rx="10" fill="var(--accent-soft,#dbe7f5)" fill-opacity="0.45" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.2" stroke-dasharray="3 4"/>
+  <text x="400" y="52" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="10.5" font-weight="700" letter-spacing="1" fill="var(--accent,#12467e)">GITHUB ACTIONS</text>
+  <rect x="536" y="36" width="168" height="1194" rx="10" fill="var(--accent-soft,#dbe7f5)" fill-opacity="0.45" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.2" stroke-dasharray="3 4"/>
+  <text x="620" y="52" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="10.5" font-weight="700" letter-spacing="1" fill="var(--accent,#12467e)">CERT</text>
+  <rect x="706" y="36" width="168" height="1194" rx="10" fill="var(--accent-soft,#dbe7f5)" fill-opacity="0.45" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.2" stroke-dasharray="3 4"/>
+  <text x="790" y="52" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="10.5" font-weight="700" letter-spacing="1" fill="var(--accent,#12467e)">PROD</text>
+  <path d="M62 138 L62 1224" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <path d="M215 118 L215 1224" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <path d="M400 118 L400 1224" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <path d="M620 138 L620 1224" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <path d="M790 138 L790 1224" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <path d="M962 118 L962 1224" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="62" cy="70" r="6.5" fill="var(--surface,#fff)"/><path d="M62 76.5 V90 M51 81 H73 M62 90 L53 102 M62 90 L71 102"/></g>
+  <text x="62" y="119" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">Admin</text>
+  <text x="62" y="134" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">sends ingest</text>
+  <rect x="139" y="68" width="152" height="50" rx="8" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.6"/>
+  <text x="215" y="89" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">Telegram bot</text>
+  <text x="215" y="106" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">gas_telegram_bot.js</text>
+  <rect x="324" y="68" width="152" height="50" rx="8" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.6"/>
+  <text x="400" y="89" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">Ingest run</text>
+  <text x="400" y="106" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">ingest-event.yml</text>
+  <g fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.6"><path d="M594 71 v24 a26 7 0 0 0 52 0 v-24"/><ellipse cx="620" cy="71" rx="26" ry="7"/></g>
+  <text x="620" y="119" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">Database</text>
+  <text x="620" y="134" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">run record, results</text>
+  <g fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.6"><path d="M764 71 v24 a26 7 0 0 0 52 0 v-24"/><ellipse cx="790" cy="71" rx="26" ry="7"/></g>
+  <text x="790" y="119" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">Database</text>
+  <text x="790" y="134" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">public results</text>
+  <rect x="886" y="68" width="152" height="50" rx="2" fill="var(--bg,#fff)" stroke="var(--muted,#414b59)" stroke-width="1.5" stroke-dasharray="6 3"/>
+  <text x="962" y="81" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10" font-style="italic" fill="var(--muted,#414b59)">«external system»</text>
+  <text x="962" y="96" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">Results engine</text>
+  <text x="962" y="111" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11" fill="var(--muted,#414b59)">website or API</text>
+  <rect x="210" y="180" width="10" height="56" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <rect x="395" y="228" width="10" height="984" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <rect x="957" y="372" width="10" height="34" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <rect x="615" y="702" width="10" height="34" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <rect x="10" y="520" width="698" height="130" rx="3" fill="none" stroke="var(--muted,#414b59)" stroke-width="1.2"/>
+  <path d="M10 520 h59 v12 l-7 7 H10 z" fill="var(--accent-soft,#dbe7f5)" stroke="var(--muted,#414b59)" stroke-width="1.2"/>
+  <text x="18" y="534" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="11" font-weight="700" fill="var(--accent,#12467e)">break</text>
+  <rect x="72" y="521" width="144" height="18" rx="3" fill="var(--surface,#fff)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1"/>
+  <text x="77" y="534" font-family="system-ui,sans-serif" font-size="11.5" font-style="italic" fill="currentColor">[no bracket is final]</text>
+  <rect x="10" y="1040" width="478" height="160" rx="3" fill="none" stroke="var(--muted,#414b59)" stroke-width="1.2"/>
+  <path d="M10 1040 h44 v12 l-7 7 H10 z" fill="var(--accent-soft,#dbe7f5)" stroke="var(--muted,#414b59)" stroke-width="1.2"/>
+  <text x="18" y="1054" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="11" font-weight="700" fill="var(--accent,#12467e)">alt</text>
+  <rect x="57" y="1041" width="119" height="18" rx="3" fill="var(--surface,#fff)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1"/>
+  <text x="62" y="1054" font-family="system-ui,sans-serif" font-size="11.5" font-style="italic" fill="currentColor">[the gate passed]</text>
+  <path d="M10 1122 H488" stroke="var(--muted,#414b59)" stroke-width="1.2" stroke-dasharray="7 4" fill="none"/>
+  <rect x="15" y="1125" width="119" height="18" rx="3" fill="var(--surface,#fff)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1"/>
+  <text x="20" y="1138" font-family="system-ui,sans-serif" font-size="11.5" font-style="italic" fill="currentColor">[the gate blocks]</text>
+  <path d="M62 180 L210 180" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#ig-open)"/>
+  <text x="138" y="174" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">1 · ingest &lt;code&gt;</text>
+  <path d="M220 228 L395 228" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#ig-open)"/>
+  <text x="308" y="208" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">2 · start</text>
+  <text x="308" y="222" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">ingest-event.yml</text>
+  <path d="M405 276 L790 276" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#ig-call)"/>
+  <text x="510" y="256" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">3 · refresh: read the</text>
+  <text x="510" y="270" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">fencers of PROD</text>
+  <path d="M405 324 L620 324" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#ig-call)"/>
+  <text x="510" y="304" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">4 · refresh: CERT</text>
+  <text x="510" y="318" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">takes the fencers</text>
+  <path d="M405 372 L957 372" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#ig-call)"/>
+  <text x="510" y="352" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">5 · read each</text>
+  <text x="510" y="366" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">final bracket</text>
+  <path d="M957 406 L405 406" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#ig-open)"/>
+  <text x="876" y="400" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">pages or JSON</text>
+  <path d="M405 454 L620 454" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#ig-call)"/>
+  <text x="510" y="434" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">6 · open the run: the commit,</text>
+  <text x="510" y="448" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">the inputs, the prior</text>
+  <path d="M405 474 h30 v32 h-30" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#ig-call)"/>
+  <text x="445" y="486" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">7 · make the plan:</text>
+  <text x="445" y="500" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">no write made</text>
+  <path d="M405 586 L620 586" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#ig-call)"/>
+  <text x="510" y="566" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">8 · close the run:</text>
+  <text x="510" y="580" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">nothing written</text>
+  <path d="M395 634 L62 634" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#ig-open)"/>
+  <text x="308" y="614" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">9 · nothing is</text>
+  <text x="308" y="628" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">final yet</text>
+  <path d="M405 702 L615 702" fill="none" stroke="var(--accent,#12467e)" stroke-width="2.2" marker-end="url(#ig-call)"/>
+  <text x="510" y="682" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" font-weight="700" fill="var(--accent,#12467e)">10 · WRITE on CERT: the</text>
+  <text x="510" y="696" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" font-weight="700" fill="var(--accent,#12467e)">tournaments, the results</text>
+  <path d="M615 736 L405 736" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#ig-open)"/>
+  <text x="510" y="730" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">the result fingerprint</text>
+  <path d="M636 752 h90 l10 10 v30 h-100 z" fill="var(--warn-soft,#f4e6c8)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.1"/>
+  <text x="646" y="768" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">CERT has the</text>
+  <text x="646" y="782" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">results now</text>
+  <path d="M405 834 L620 834" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#ig-call)"/>
+  <text x="510" y="814" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">11 · close the run FINISHED:</text>
+  <text x="510" y="828" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">hashes, fingerprint</text>
+  <path d="M405 882 L620 882" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#ig-call)"/>
+  <text x="510" y="862" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">12 · drain the</text>
+  <text x="510" y="876" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">recompute queue</text>
+  <path d="M405 930 L620 930" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#ig-call)"/>
+  <text x="510" y="910" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">13 · gate: the checks</text>
+  <text x="510" y="924" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">of the state of CERT</text>
+  <path d="M405 978 L790 978" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#ig-call)"/>
+  <text x="510" y="958" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">14 · gate: the inputs</text>
+  <text x="510" y="972" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">of PROD (read only)</text>
+  <path d="M405 1026 L620 1026" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#ig-call)"/>
+  <text x="510" y="1006" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">15 · the verdict of the</text>
+  <text x="510" y="1020" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">gate on the run row</text>
+  <path d="M395 1106 L62 1106" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#ig-open)"/>
+  <text x="308" y="1086" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">16 · the staging report:</text>
+  <text x="308" y="1100" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">send promote</text>
+  <path d="M395 1184 L62 1184" fill="none" stroke="var(--danger,#9e2418)" stroke-width="2.2" marker-end="url(#ig-open-r)"/>
+  <text x="308" y="1164" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" font-weight="700" fill="var(--danger,#9e2418)">17 · the findings:</text>
+  <text x="308" y="1178" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" font-weight="700" fill="var(--danger,#9e2418)">promote would refuse</text>
+  <path d="M12 1234 H1038" stroke="var(--line-strong,#b3bdcc)" stroke-width="1" fill="none"/>
+  <path d="M20 1254 H52" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#ig-call)"/>
+  <text x="60" y="1258" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">call: the sender waits</text>
+  <path d="M220 1254 H252" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#ig-open)"/>
+  <text x="260" y="1258" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">message: the sender does not wait</text>
+  <path d="M489 1254 H521" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#ig-open)"/>
+  <text x="529" y="1258" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">answer</text>
+  <rect x="600" y="1246" width="9" height="16" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <text x="628" y="1258" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">a participant at work</text>
+  <g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="798" cy="1248" r="3.2"/><path d="M798 1251.2 V1257 M793 1253.5 H803 M798 1257 L794 1262 M798 1257 L802 1262"/></g>
+  <text x="822" y="1258" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">person</text>
+  <rect x="22" y="1271" width="28" height="14" rx="3" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.4"/>
+  <text x="60" y="1282" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">part of our system</text>
+  <g fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"><path d="M201 1273 v9 a10 3 0 0 0 20 0 v-9"/><ellipse cx="211" cy="1273" rx="10" ry="3"/></g>
+  <text x="235" y="1282" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">data store</text>
+  <rect x="321" y="1271" width="28" height="14" rx="1" fill="var(--bg,#fff)" stroke="var(--muted,#414b59)" stroke-width="1.3" stroke-dasharray="5 3"/>
+  <text x="359" y="1282" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">system of a different party</text>
+  <rect x="553" y="1271" width="28" height="14" rx="4" fill="var(--accent-soft,#dbe7f5)" fill-opacity="0.6" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.2" stroke-dasharray="3 4"/>
+  <text x="591" y="1282" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">environment or platform</text>
+</svg>
+    <ul>
+      <li>Steps 3 and 4 are the refresh (<code>python/pipeline/promotion/refresh.py</code>). CERT takes the fencers of PROD. Thus a fencer has the same ID on CERT and on PROD (ADR-108 §3, ADR-113).</li>
+      <li>Step 5 is <code>read_event</code>. A read that fails opens no run and writes nothing.</li>
+      <li>Step 6 is <code>fn_ingest_run_open</code>. The prior is the result fingerprint of the event before the run.</li>
+      <li>Step 7 is <code>plan_event</code>. Its connector records each write and makes none.</li>
+      <li>Step 10 writes the results to the database of CERT. It is one call of <code>fn_promote_event_apply</code>. The call writes the new fencers, the tournaments, the results and the status of the event in one transaction. A refusal writes nothing.</li>
+      <li>Steps 13 to 15 are the gate (<code>python/pipeline/promotion/gate.py</code>, ADR-108 §5). It answers one question: can promote write this run on PROD? Three kinds of finding block: identity, scoring and joined bracket.</li>
+      <li>CERT has the results after step 10, also when the gate blocks. The gate blocks only the write on PROD.</li>
+    </ul>
+    <h3>Diagram 6: promote, a second run that writes PROD</h3>
+    <p>Promote copies no row from CERT. It runs the same ingest a second time against PROD, and it compares each step with the run record of CERT (ADR-108 §6). Step 13 writes the results to the database of PROD.</p>
+<svg viewBox="0 0 1050 1434" role="img" aria-label="Sequence diagram: the command promote. The run record of CERT, the gate again, the second read of the results engine, the comparison, the test write, one write on PROD, and the checks after it" style="width:100%;height:auto;color:var(--ink,#0f1319)">
+  <defs>
+    <marker id="pm-call" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="10" refX="10" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--accent,#12467e)"/></marker>
+    <marker id="pm-open" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M1,1 L10,6 L1,11" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6"/></marker>
+    <marker id="pm-call-r" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="10" refX="10" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--danger,#9e2418)"/></marker>
+    <marker id="pm-open-r" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M1,1 L10,6 L1,11" fill="none" stroke="var(--danger,#9e2418)" stroke-width="1.6"/></marker>
+  </defs>
+  <rect x="4" y="4" width="1042" height="1426" rx="6" fill="none" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4"/>
+  <path d="M4 4 h610 v15 l-8 8 H4 z" fill="var(--accent-soft,#dbe7f5)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4"/>
+  <text x="14" y="21" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="11.5" font-weight="700" fill="var(--accent,#12467e)">sd Promote: a second run writes the same results on PROD (the command promote)</text>
+  <rect x="131" y="36" width="168" height="1326" rx="10" fill="var(--accent-soft,#dbe7f5)" fill-opacity="0.45" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.2" stroke-dasharray="3 4"/>
+  <text x="215" y="52" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="10.5" font-weight="700" letter-spacing="1" fill="var(--accent,#12467e)">GOOGLE APPS SCRIPT</text>
+  <rect x="316" y="36" width="168" height="1326" rx="10" fill="var(--accent-soft,#dbe7f5)" fill-opacity="0.45" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.2" stroke-dasharray="3 4"/>
+  <text x="400" y="52" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="10.5" font-weight="700" letter-spacing="1" fill="var(--accent,#12467e)">GITHUB ACTIONS</text>
+  <rect x="536" y="36" width="168" height="1326" rx="10" fill="var(--accent-soft,#dbe7f5)" fill-opacity="0.45" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.2" stroke-dasharray="3 4"/>
+  <text x="620" y="52" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="10.5" font-weight="700" letter-spacing="1" fill="var(--accent,#12467e)">CERT</text>
+  <rect x="706" y="36" width="168" height="1326" rx="10" fill="var(--accent-soft,#dbe7f5)" fill-opacity="0.45" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.2" stroke-dasharray="3 4"/>
+  <text x="790" y="52" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="10.5" font-weight="700" letter-spacing="1" fill="var(--accent,#12467e)">PROD</text>
+  <path d="M62 138 L62 1356" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <path d="M215 118 L215 1356" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <path d="M400 118 L400 1356" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <path d="M620 138 L620 1356" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <path d="M790 138 L790 1356" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <path d="M962 118 L962 1356" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="62" cy="70" r="6.5" fill="var(--surface,#fff)"/><path d="M62 76.5 V90 M51 81 H73 M62 90 L53 102 M62 90 L71 102"/></g>
+  <text x="62" y="119" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">Admin</text>
+  <text x="62" y="134" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">sends promote</text>
+  <rect x="139" y="68" width="152" height="50" rx="8" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.6"/>
+  <text x="215" y="89" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">Telegram bot</text>
+  <text x="215" y="106" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">gas_telegram_bot.js</text>
+  <rect x="324" y="68" width="152" height="50" rx="8" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.6"/>
+  <text x="400" y="89" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">Promote run</text>
+  <text x="400" y="106" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">promote.yml, replay.py</text>
+  <g fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.6"><path d="M594 71 v24 a26 7 0 0 0 52 0 v-24"/><ellipse cx="620" cy="71" rx="26" ry="7"/></g>
+  <text x="620" y="119" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">Database</text>
+  <text x="620" y="134" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">run record, results</text>
+  <g fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.6"><path d="M764 71 v24 a26 7 0 0 0 52 0 v-24"/><ellipse cx="790" cy="71" rx="26" ry="7"/></g>
+  <text x="790" y="119" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">Database</text>
+  <text x="790" y="134" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">public results</text>
+  <rect x="886" y="68" width="152" height="50" rx="2" fill="var(--bg,#fff)" stroke="var(--muted,#414b59)" stroke-width="1.5" stroke-dasharray="6 3"/>
+  <text x="962" y="81" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10" font-style="italic" fill="var(--muted,#414b59)">«external system»</text>
+  <text x="962" y="96" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">Results engine</text>
+  <text x="962" y="111" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11" fill="var(--muted,#414b59)">website or API</text>
+  <rect x="210" y="180" width="10" height="56" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <rect x="395" y="228" width="10" height="1116" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <rect x="615" y="276" width="10" height="48" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <rect x="785" y="472" width="10" height="48" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <rect x="957" y="568" width="10" height="34" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <rect x="785" y="964" width="10" height="34" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <rect x="10" y="734" width="698" height="130" rx="3" fill="none" stroke="var(--muted,#414b59)" stroke-width="1.2"/>
+  <path d="M10 734 h59 v12 l-7 7 H10 z" fill="var(--accent-soft,#dbe7f5)" stroke="var(--muted,#414b59)" stroke-width="1.2"/>
+  <text x="18" y="748" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="11" font-weight="700" fill="var(--accent,#12467e)">break</text>
+  <rect x="72" y="735" width="313" height="18" rx="3" fill="var(--surface,#fff)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1"/>
+  <text x="77" y="748" font-family="system-ui,sans-serif" font-size="11.5" font-style="italic" fill="currentColor">[a difference, or PROD holds a result of no run]</text>
+  <path d="M62 180 L210 180" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#pm-open)"/>
+  <text x="138" y="174" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">1 · promote &lt;code&gt;</text>
+  <path d="M220 228 L395 228" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#pm-open)"/>
+  <text x="308" y="208" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">2 · start</text>
+  <text x="308" y="222" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">promote.yml</text>
+  <path d="M405 276 L615 276" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#pm-call)"/>
+  <text x="510" y="256" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">3 · the latest run</text>
+  <text x="510" y="270" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">of the event</text>
+  <path d="M615 324 L405 324" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#pm-open)"/>
+  <text x="510" y="304" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">the run record: commit,</text>
+  <text x="510" y="318" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">hashes, fingerprint</text>
+  <path d="M405 344 h30 v32 h-30" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#pm-call)"/>
+  <text x="445" y="356" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">4 · check out the</text>
+  <text x="445" y="370" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">commit of the run</text>
+  <path d="M405 424 L620 424" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#pm-call)"/>
+  <text x="510" y="404" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">5 · the gate again:</text>
+  <text x="510" y="418" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">the state of CERT</text>
+  <path d="M405 472 L785 472" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#pm-call)"/>
+  <text x="510" y="452" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">6 · the gate, and what</text>
+  <text x="510" y="466" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">PROD holds now</text>
+  <path d="M785 520 L405 520" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#pm-open)"/>
+  <text x="705" y="500" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">the fingerprint</text>
+  <text x="705" y="514" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">of PROD</text>
+  <path d="M405 568 L957 568" fill="none" stroke="var(--accent,#12467e)" stroke-width="2.2" marker-end="url(#pm-call)"/>
+  <text x="510" y="548" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" font-weight="700" fill="var(--accent,#12467e)">7 · read the same</text>
+  <text x="510" y="562" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" font-weight="700" fill="var(--accent,#12467e)">brackets AGAIN</text>
+  <path d="M957 602 L405 602" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#pm-open)"/>
+  <text x="876" y="596" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">pages or JSON</text>
+  <path d="M405 622 h30 v32 h-30" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#pm-call)"/>
+  <text x="445" y="634" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">8 · plan against PROD:</text>
+  <text x="445" y="648" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">no write made</text>
+  <path d="M405 674 h30 v46 h-30" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#pm-call)"/>
+  <text x="445" y="686" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">9 · compare with the</text>
+  <text x="445" y="700" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">run: each hash,</text>
+  <text x="445" y="714" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">each new fencer</text>
+  <path d="M405 800 L620 800" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#pm-call)"/>
+  <text x="510" y="780" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">10 · the ledger of</text>
+  <text x="510" y="794" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">the run: refused</text>
+  <path d="M395 848 L62 848" fill="none" stroke="var(--danger,#9e2418)" stroke-width="2.2" marker-end="url(#pm-open-r)"/>
+  <text x="308" y="828" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" font-weight="700" fill="var(--danger,#9e2418)">11 · refused:</text>
+  <text x="308" y="842" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" font-weight="700" fill="var(--danger,#9e2418)">no write on PROD</text>
+  <path d="M405 916 L790 916" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#pm-call)"/>
+  <text x="510" y="896" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">12 · test write, rolled back:</text>
+  <text x="510" y="910" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">same fingerprint as the run?</text>
+  <path d="M405 964 L785 964" fill="none" stroke="var(--accent,#12467e)" stroke-width="2.2" marker-end="url(#pm-call)"/>
+  <text x="510" y="944" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" font-weight="700" fill="var(--accent,#12467e)">13 · WRITE on PROD: the</text>
+  <text x="510" y="958" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" font-weight="700" fill="var(--accent,#12467e)">tournaments, the results</text>
+  <path d="M785 998 L405 998" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#pm-open)"/>
+  <text x="705" y="992" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">written, or no change</text>
+  <path d="M806 1014 h90 l10 10 v30 h-100 z" fill="var(--warn-soft,#f4e6c8)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.1"/>
+  <text x="816" y="1030" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">PROD has the</text>
+  <text x="816" y="1044" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">results now</text>
+  <path d="M395 1096 L62 1096" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#pm-open)"/>
+  <text x="308" y="1076" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">14 · the staging report:</text>
+  <text x="308" y="1090" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">promoted to PROD</text>
+  <path d="M405 1144 L790 1144" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#pm-call)"/>
+  <text x="510" y="1124" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">15 · drain the recompute</text>
+  <text x="510" y="1138" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">queue of PROD</text>
+  <path d="M405 1192 L620 1192" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#pm-call)"/>
+  <text x="510" y="1172" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">16 · the fingerprints</text>
+  <text x="510" y="1186" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">of CERT</text>
+  <path d="M405 1240 L790 1240" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#pm-call)"/>
+  <text x="510" y="1220" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">17 · the fingerprints</text>
+  <text x="510" y="1234" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">of PROD: equal?</text>
+  <path d="M405 1288 L620 1288" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#pm-call)"/>
+  <text x="510" y="1268" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">18 · the ledger of</text>
+  <text x="510" y="1282" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">the run: written</text>
+  <path d="M405 1336 L790 1336" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#pm-call)"/>
+  <text x="510" y="1316" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">19 · job seed: export</text>
+  <text x="510" y="1330" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">the seed of PROD</text>
+  <path d="M12 1366 H1038" stroke="var(--line-strong,#b3bdcc)" stroke-width="1" fill="none"/>
+  <path d="M20 1386 H52" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#pm-call)"/>
+  <text x="60" y="1390" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">call: the sender waits</text>
+  <path d="M220 1386 H252" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#pm-open)"/>
+  <text x="260" y="1390" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">message: the sender does not wait</text>
+  <path d="M489 1386 H521" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#pm-open)"/>
+  <text x="529" y="1390" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">answer</text>
+  <rect x="600" y="1378" width="9" height="16" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <text x="628" y="1390" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">a participant at work</text>
+  <g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="798" cy="1380" r="3.2"/><path d="M798 1383.2 V1389 M793 1385.5 H803 M798 1389 L794 1394 M798 1389 L802 1394"/></g>
+  <text x="822" y="1390" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">person</text>
+  <rect x="22" y="1403" width="28" height="14" rx="3" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.4"/>
+  <text x="60" y="1414" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">part of our system</text>
+  <g fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"><path d="M201 1405 v9 a10 3 0 0 0 20 0 v-9"/><ellipse cx="211" cy="1405" rx="10" ry="3"/></g>
+  <text x="235" y="1414" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">data store</text>
+  <rect x="321" y="1403" width="28" height="14" rx="1" fill="var(--bg,#fff)" stroke="var(--muted,#414b59)" stroke-width="1.3" stroke-dasharray="5 3"/>
+  <text x="359" y="1414" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">system of a different party</text>
+  <rect x="553" y="1403" width="28" height="14" rx="4" fill="var(--accent-soft,#dbe7f5)" fill-opacity="0.6" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.2" stroke-dasharray="3 4"/>
+  <text x="591" y="1414" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">environment or platform</text>
+</svg>
+    <ul>
+      <li>Step 4: the job checks out the commit of the CERT run. Thus the same code runs for PROD.</li>
+      <li>Step 6: PROD must hold nothing, the result of an earlier finished run, the prior of this run, or the result of this run. With the last one, step 13 writes no result.</li>
+      <li>Step 7: promote reads the results engine again. For a PZSz event, it takes the start lists from CERT by their hashes, and it does not read pzszerm.pl (ADR-112 §4).</li>
+      <li>Step 9: the comparison has the hash of the schedule and the hash of each listing. It also has each new fencer and each change of a birth year, ID for ID.</li>
+      <li>Steps 10 and 11: a refusal writes nothing on PROD. The ledger keeps the refusal on the row of the CERT run. Decision D11 of the plan page is about this frame.</li>
+      <li>Step 12: the test write makes each write of step 13, computes the fingerprint, and rolls each write back. The fingerprint must be the fingerprint of the CERT run. The code names it a dry run of <code>fn_promote_event_apply</code>.</li>
+      <li>Step 13: the same function writes the new fencers, the tournaments, the results and the status of the event in one transaction. A difference from CERT writes nothing.</li>
+      <li>Steps 16 and 17: the database cannot roll back a difference that comes after step 13. Promote sends it to Telegram, and the run ends red.</li>
+      <li>Step 19: the job <code>seed</code> exports the seed of PROD and pushes it to main.</li>
+    </ul>
+    <h3>Who starts an ingest and a promote</h3>
+    <p>You asked if the bot has a command <code>sync</code>, because you did not use it. The command exists. The proof:</p>
+    <ul>
+      <li><code>scripts/gas_telegram_bot.js</code>, line 152, has <code>case 'sync':</code>. Lines 365 and 366 are its text in <code>help</code>. The file is equal to the file of main.</li>
+      <li>Commit <code>77f7b627</code> of 1 Nov 2026 added the command (release 3b of ADR-119).</li>
+      <li>The handbook lists the command: Operator Runbooks, section "Telegram commands".</li>
+      <li>I did not see the command sent from Telegram. Three runs of <code>results-sync.yml</code> have an event code in their title. The title does not say who started them.</li>
+    </ul>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Start</th><th>What runs</th><th>The write on PROD</th><th>What you get</th></tr></thead>
+      <tbody>
+        <tr><td><code>ingest &lt;code&gt;</code> in Telegram</td><td><code>ingest-event.yml</code>: the refresh, then the ingest on CERT (diagram 5)</td><td>No write. You send <code>promote</code>.</td><td>The staging report</td></tr>
+        <tr><td><code>promote &lt;exact code&gt;</code> in Telegram</td><td><code>promote.yml</code>: the second run (diagram 6)</td><td>One write, in one transaction</td><td>The staging report "promoted to PROD"</td></tr>
+        <tr><td><code>sync &lt;exact code&gt;</code> in Telegram</td><td><code>results-sync.yml</code> for that event, in its window or not. The run lifts the pause of the event first. Then it runs one cycle (the steps below).</td><td>One write, if the gate passed</td><td>One line</td></tr>
+        <tr><td><code>sync</code> in Telegram</td><td><code>results-sync.yml</code> for each event in its window</td><td>The same</td><td>One line for each event with a change</td></tr>
+        <tr><td>The hourly timer of the bot</td><td>The same as <code>sync</code> with no code, as a scheduled cycle (diagrams C and D of the plan page)</td><td>The same</td><td>The same, and the morning line</td></tr>
+      </tbody>
+    </table></div>
+    <p>One cycle of the results sync for one event has these steps (<code>.github/workflows/ingest-event.yml</code>, mode <code>sync</code>):</p>
+    <ol class="steps">
+      <li>The cycle reads the results engine and compares the read with the latest finished run of CERT. This step writes no result.</li>
+      <li>If nothing changed, the cycle ends with no line.</li>
+      <li>If something changed, the cycle runs the refresh and the ingest of diagram 5. The ingest sends no report.</li>
+      <li>If the run finished and the gate passed, the cycle runs promote of diagram 6. It also runs promote if PROD is behind the latest run.</li>
+      <li>The job <code>outcome</code> records the cycle and sends one line.</li>
+      <li>If the cycle failed, the job <code>outcome</code> pauses the event.</li>
+    </ol>
+    <p>Thus a change costs three reads of the results engine in one cycle: the compare, the ingest and promote. Diagram D of the plan page shows the cycle in short form.</p>
+  </section>
+
+  <section>
+    <p class="kicker">02 · Side by side</p>
+    <h2>The four readers in one table</h2>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Fact</th><th>FencingTimeLive API</th><th>Ophardt</th><th>Engarde</th><th>4Fence</th></tr></thead>
+      <tbody>
+        <tr><td>Code</td><td><code>python/scrapers/ftl_api.py</code>, opened by <code>ftl_source.open_reader</code></td><td><code>python/scrapers/ophardt.py</code>, <code>Fetcher._fetch_ophardt_tournament</code></td><td><code>python/scrapers/engarde.py</code>, <code>Fetcher._fetch_engarde_tournament</code></td><td><code>python/scrapers/fourfence.py</code>, <code>Fetcher._fetch_fourfence_event</code></td></tr>
+        <tr><td>The link of an event</td><td>A schedule link: <code>/tournaments/eventSchedule/</code> with an ID of 32 characters</td><td>A tournament page of fencingworldwide.com</td><td>A link <code>/tournament/</code> of engarde-service.com</td><td>The results folder of an event of 4fence.it</td></tr>
+        <tr><td>Source format</td><td>JSON of a paid API, with a key</td><td>HTML pages</td><td>XML for the list, HTML for a ranking</td><td>HTML pages</td></tr>
+        <tr><td>Requests for one event</td><td>1 for the Tournament Events List, then 2 for each listing</td><td>1 for the tournament page, then 1 for each bracket</td><td>1 for the list of the brackets, then 1 for each final</td><td>2 for each of 30 possible brackets: 60</td></tr>
+        <tr><td>Limits</td><td>1200 requests in one day, 200 in one run, 1 second between two requests</td><td>None in the code</td><td>None in the code</td><td>None in the code</td></tr>
+        <tr><td>Says when a bracket is final</td><td>Yes. The list has a listing only with the status Finished.</td><td>No. The 60-minute rule.</td><td>Yes. The state of the bracket is "completed".</td><td>No. The 60-minute rule.</td></tr>
+        <tr><td>When a final result is at the source</td><td><b>About 13 hours after the final</b> (measured on 6 Dec). The rule of FencingTime is 12 hours.</td><td>At once, as far as the code knows</td><td>At once, as far as the code knows</td><td>At once, as far as the code knows</td></tr>
+        <tr><td>The row ID of a fencer</td><td>The competitor ID of the API</td><td>The athlete ID of Ophardt, stable in all tournaments</td><td>A made ID</td><td>A made ID</td></tr>
+        <tr><td>Country</td><td>The field <code>country</code> of the fencer</td><td>Three letters in the nation cell</td><td>The nationality column, found by its heading</td><td>The club code: "EE" and the three letters of the federation</td></tr>
+        <tr><td>Birth year</td><td>None</td><td>None</td><td>None</td><td>None</td></tr>
+        <tr><td>A pool round</td><td>SPWS: the field <code>gender</code> is Mixed. EVF: a title of two or more age categories with no two fencers at place 3.</td><td>A title of two or more age bands with no link to a direct elimination table</td><td>A title with the word for pools</td><td>Not applicable: the reader asks for the final ranking only</td></tr>
+        <tr><td>Last change</td><td>29 Nov 2026, <code>414dcc15</code>: the reader in use (ADR-121)</td><td>5 Dec 2026, <code>89119eca</code>: the fixes after the Munich trial</td><td>1 Nov 2026, <code>3021e9fe</code>: source disagreements</td><td>2 Nov 2026, <code>6d6e9908</code> and <code>2d410ddd</code>: the second bronze by surname</td></tr>
+      </tbody>
+    </table></div>
+    <h3>The three other results engines</h3>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Fact</th><th>d'Artagnan</th><th>EVF results</th><th>A single results page</th></tr></thead>
+      <tbody>
+        <tr><td>Code</td><td><code>python/scrapers/dartagnan.py</code>, <code>Fetcher._fetch_dartagnan_event</code></td><td><code>python/scrapers/evf_results.py</code>, <code>_evf_brackets</code> in <code>international_sources.py</code></td><td><code>Fetcher.fetch_url</code> in <code>python/pipeline/review_cli.py</code></td></tr>
+        <tr><td>The link of an event</td><td>An index of dartagnan.live: the address ends with <code>/index.html</code></td><td>No link. The event has an EVF event ID, and the source is <code>evf:</code> with that ID.</td><td>The link of one bracket, on a host that the code knows</td></tr>
+        <tr><td>Source format</td><td>HTML pages</td><td>JSON of the results system of EVF</td><td>The format of the host</td></tr>
+        <tr><td>Requests for one event</td><td>1 for the index, then 1 for each bracket</td><td>2 to start the session, 1 for the list of the brackets, then 1 for each bracket</td><td>1</td></tr>
+        <tr><td>Limits</td><td>None in the code</td><td>0.5 seconds between two requests</td><td>None in the code</td></tr>
+        <tr><td>Says when a bracket is final</td><td>No. The 60-minute rule.</td><td>No. The 60-minute rule.</td><td>No. The 60-minute rule.</td></tr>
+        <tr><td>When a final result is at the source</td><td>At once, as far as the code knows</td><td>At once, as far as the code knows</td><td>At once, as far as the code knows</td></tr>
+        <tr><td>The row ID of a fencer</td><td>A made ID</td><td>The key of the bracket and the number of the row</td><td>The ID of the parser of the host</td></tr>
+        <tr><td>Country</td><td>The flag picture of the row</td><td>The field <code>country_abbr</code></td><td>The parser of the host</td></tr>
+        <tr><td>Birth year</td><td>None</td><td>A date of birth. The route does not use it.</td><td>None</td></tr>
+        <tr><td>A pool round</td><td>A title with no single age category, for example "V1/V2 Runde"</td><td>Not applicable: EVF gives the final ranking of each category</td><td>Not applicable</td></tr>
+        <tr><td>Last change</td><td>1 Nov 2026, <code>3021e9fe</code>: source disagreements</td><td>21 Nov 2026, <code>1d93a463</code>, and 1 Nov 2026, <code>c60a85dd</code>: the weapon of each row</td><td>Not applicable</td></tr>
+      </tbody>
+    </table></div>
+    <p>No reader of a link gives a birth year to a route. An SPWS event and an international event use the fencer table. A PZSz event uses the stored PZSz start lists. The XML ingest is different: a FencingTime XML file has a birth date, and that ingest uses it (section 10).</p>
+  </section>
+
+  <section>
+    <p class="kicker">03 · FencingTimeLive</p>
+    <h2>The FTL_API reader, step by step</h2>
+    <p>The reader is a black box behind the reader contract of <code>python/scrapers/ftl_source.py</code>. A caller sees no name of the API. The reader in use is a constant of the code (<code>IN_USE = FINAL_RESULTS_API</code>), thus a change of the reader is a release.</p>
+    <ol class="steps">
+      <li>The run opens the reader. The reader takes the key and the base URL from <code>.env</code> on LOCAL, or from the secrets of GitHub Actions. With no key, the reader sends nothing.</li>
+      <li>The reader takes the ID of the event from the link. A link with no ID stops the run.</li>
+      <li>The reader draws 10 requests from the day's count on CERT (<code>tbl_ftl_read_ledger</code>). At 1200 requests the run stops, and the sync does not pause the event.</li>
+      <li>The reader sends Get Tournament Events one time. CERT keeps the answer for 15 minutes (<code>tbl_ftl_events_list</code>), and a second run in that time gets the kept answer.</li>
+      <li>The skip rules of the page parser divide the entries into kept and skipped (<code>classify_schedule</code>).</li>
+      <li>For each kept listing, the reader says if it has a direct elimination. It reads the field <code>gender</code> of the entry, with no request.</li>
+      <li>For each listing to read, the reader sends Get Event Fencers and Get Event Results. It joins the two by the competitor ID.</li>
+      <li>The parser of before (<code>ftl.parse_json</code>) makes the rows. It keeps each rule of a row, for example a shared place and an excluded fencer.</li>
+      <li>When the reader closes, it gives the requests that it did not use back to the day's count.</li>
+    </ol>
+    <div class="note warn">
+      <p class="lede"><span class="tick">!</span> What the API does not give</p>
+      <ul>
+        <li>A tournament that is not finished. It is absent from the list.</li>
+        <li>A finished tournament in the first 12 to 13 hours after its final. It is absent from the list too.</li>
+        <li>The time of a final.</li>
+        <li>A page: the check of a results page, the date on a results page, the pages of team matches.</li>
+      </ul>
+    </div>
+    <p>The route knows the first case since 29 Nov. A weapon of the event with no listing in the run is "absent from the source" (ADR-121 §5). The route did not know the second case. The plan page gives the rule for it.</p>
+  </section>
+
+  <section>
+    <p class="kicker">04 · Ophardt</p>
+    <h2>The Ophardt reader, step by step</h2>
+    <ol class="steps">
+      <li>The reader gets the tournament page. The page lists each bracket with a day and a month.</li>
+      <li>The reader keeps a bracket that is individual, with one weapon, one gender and one age band of EVF. O40 is V1, O50 is V2, O60 is V3 and O70 is V4.</li>
+      <li>The reader skips each different bracket with a reason, for example a team event or no single gender.</li>
+      <li>For each kept bracket, the reader gets its results page.</li>
+      <li>A title of two or more age bands has no category. If its results page links no direct elimination table, the reader skips it as the joint pool round.</li>
+      <li>If that page links a direct elimination table, the bracket goes on with no category. Then the route refuses the event with the reason <code>combined</code>.</li>
+      <li>For each row, the reader takes the place, the country, the name and the athlete ID.</li>
+      <li>The reader drops a row of three types, and it counts each type. The types are: less than three cells, a place that is not a number, no athlete link.</li>
+      <li>The year of the bracket comes from the line "Last transmission" of the results page.</li>
+    </ol>
+    <p>The counts of the dropped rows go into the report of the run, and the run sends one Telegram error for them (plan of 5 Dec, D4 B). Ophardt gives no signal, thus the 60-minute rule decides when a bracket is final.</p>
+  </section>
+
+  <section>
+    <p class="kicker">05 · Engarde</p>
+    <h2>The Engarde reader, step by step</h2>
+    <ol class="steps">
+      <li>The reader gets the list of the brackets of the tournament, as XML.</li>
+      <li>The reader keeps a bracket that is individual, completed, not a pool round, and of exactly one age category.</li>
+      <li>The title of the bracket gives the gender and the category. If the title names a weapon, the title wins over the weapon that Engarde declares.</li>
+      <li>The reader skips a bracket that is not completed, with its state. That skip keeps the event IN_PROGRESS.</li>
+      <li>The reader skips a bracket with the state "empty": nobody fenced it.</li>
+      <li>For each final, the reader gets its ranking page.</li>
+      <li>The reader finds the nationality column by its heading. Some organizers print a club in that column.</li>
+    </ol>
+    <p>Engarde is the second engine with a signal. A run takes a bracket at the moment that Engarde shows it completed.</p>
+  </section>
+
+  <section>
+    <p class="kicker">06 · 4Fence</p>
+    <h2>The 4Fence reader, step by step</h2>
+    <ol class="steps">
+      <li>The reader makes the links of the 30 possible brackets: 3 weapons, 2 genders and 5 age categories.</li>
+      <li>For each bracket, the reader gets the final ranking.</li>
+      <li>For each bracket, the reader gets the table of the last four fencers.</li>
+      <li>The reader keeps a bracket whose final ranking lists fencers.</li>
+      <li>The place is the column CLASS, never the pool ranking.</li>
+      <li>The page prints one fencer at place 3. The table of the last four fencers names the two losers of the semi-finals. The loser with no place is the second bronze.</li>
+      <li>A different fencer with no place is not in N. The places below that fencer close up.</li>
+      <li>The country comes from the club code.</li>
+    </ol>
+    <p>4Fence gives no signal, thus the 60-minute rule decides when a bracket is final.</p>
+  </section>
+
+  <section>
+    <p class="kicker">07 · d'Artagnan</p>
+    <h2>The d'Artagnan reader, step by step</h2>
+    <ol class="steps">
+      <li>The reader gets the index page of the event.</li>
+      <li>The index has one block for each bracket, with a title and a line under the title.</li>
+      <li>The reader keeps a bracket with one weapon, one gender and one age category from V0 to V4.</li>
+      <li>If the title names a weapon, the title wins over the weapon of the line under it.</li>
+      <li>The reader skips a title with no single age category, for example "V1/V2 Runde". Each skip has a reason.</li>
+      <li>For each kept bracket, the reader gets its rankings page.</li>
+      <li>For each row, the reader takes the place, the surname, the first name and the country of the flag picture.</li>
+      <li>A rankings page with no row gives a skip with the reason "no results".</li>
+    </ol>
+    <p>The reader reports a title and a line that give a different gender. The engine gives no signal, thus the 60-minute rule decides when a bracket is final. The code comment says that a bracket that is not finished has an empty table.</p>
+  </section>
+
+  <section>
+    <p class="kicker">08 · EVF results</p>
+    <h2>The reader of the results of EVF, step by step</h2>
+    <p>An international event reads the results of the organizer first. With no results link, and with an EVF event ID, it reads the results of EVF (ADR-105 §1.5, ADR-113 §2).</p>
+    <ol class="steps">
+      <li>The reader gets the results page of veteransfencing.eu and takes the value <code>nonce</code> from it.</li>
+      <li>The reader sends one request that starts the session.</li>
+      <li>The reader asks for the brackets of the event.</li>
+      <li>For each bracket, the reader asks for its results.</li>
+      <li>For each row, the reader takes the place, the name, the country, the weapon letter and the gender letter.</li>
+      <li>The route puts the rows into one bracket for each weapon, gender and age category.</li>
+      <li>If the letters of a row name a different weapon than its bracket, the letters win. The run counts that row.</li>
+    </ol>
+    <p>The host of EVF sometimes answers with a page that checks for a robot. The reader refuses that page and stops. It does not try to pass the check. EVF gives the age categories V1 to V4. EVF gives no signal, thus the 60-minute rule decides when a bracket is final.</p>
+  </section>
+
+  <section>
+    <p class="kicker">09 · A single results page</p>
+    <h2>The reader of one link of one bracket</h2>
+    <ol class="steps">
+      <li>The link is the link of one bracket, not of an event.</li>
+      <li>The host of the link gives the parser (<code>_detect_source_kind_from_url</code>).</li>
+      <li>A FencingTimeLive link with the ID of a listing goes to the reader of the run. The FTL_API reader then sends its two requests for that listing.</li>
+      <li>A link of Engarde, 4Fence, Ophardt or d'Artagnan gets the page parser of that engine.</li>
+      <li>A link that ends with <code>.xml</code> gets the parser of a FencingTime XML file.</li>
+    </ol>
+    <p>The engine contract names such a link "a single results page". It has no signal, thus the 60-minute rule applies.</p>
+  </section>
+
+  <section>
+    <p class="kicker">10 · The other readers and the stored inputs</p>
+    <h2>Six more, with no cycle of the sync</h2>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Reader</th><th>Code</th><th>What it reads</th><th>When the system uses it</th></tr></thead>
+      <tbody>
+        <tr><td>The old reader of FencingTimeLive</td><td><code>FtlPageReader</code> in <code>python/scrapers/ftl_source.py</code>, with <code>ftl.py</code> and <code>ftl_auth.py</code></td><td>The pages of FencingTimeLive, with a sign-in</td><td>Off: <code>FTL_READS=off</code> (ADR-120). One run on LOCAL can name it with <code>FTL_SOURCE=web_scrape</code>. GitHub Actions refuses that variable.</td></tr>
+        <tr><td>A local file of a listing</td><td><code>python/pipeline/local_listings.py</code></td><td>A JSON file that the operator writes from a picture of a final ranking: the title, the link and the rows</td><td>For a listing that the API does not give, in the international route only (ADR-122 §2, <code>_ftl_schedule</code>). The folder is <code>local-inputs/ftl/</code> with the ID of the Tournament Events List, and git ignores it. If the API gives the listing, the run does not read the file.</td></tr>
+        <tr><td>A FencingTime XML file</td><td><code>python/scrapers/fencingtime_xml.py</code>, <code>ingest_xml_unified</code> in <code>ingest_cli.py</code></td><td>A file that the Fencing Time software exports: the place, the name, and often a birth date</td><td>The XML ingest: <code>ingest_cli</code> with the paths of the files and an event code (ADR-067). It makes a draft, and <code>--commit-draft</code> writes the draft (<code>ingest_xml_unified</code>). With <code>--flow</code>, each file goes through the flow of the SPWS route, and the commit writes at once (<code>ingest_via_flow</code>).</td></tr>
+        <tr><td>A CSV, XLSX or JSON file</td><td><code>python/scrapers/file_import.py</code></td><td>Rows with a name, a place and a country</td><td>The interactive review (<code>Fetcher.fetch_path</code>), and the rows of a local file of a listing.</td></tr>
+        <tr><td>CERT reference rows</td><td><code>python/scrapers/cert_ref.py</code></td><td>Rows of the schema <code>cert_ref</code></td><td>The interactive review, for an event with no link (ADR-050).</td></tr>
+        <tr><td>The PZSz start lists</td><td><code>python/scrapers/pzsz_start_list.py</code>, <code>pzsz_start_list_store.py</code></td><td>The page of each PZSz tournament: each starter with a birth date</td><td>Not a results reader: a stored input of the PZSz route (ADR-112). A scheduled capture stores each list on CERT, from 4 days before the event to the morning of its last day.</td></tr>
+      </tbody>
+    </table></div>
+    <p>For an international event, a local file of a listing is the way to a result of FencingTimeLive before the API gives it. An SPWS event and a PZSz event have no such way: their routes read no local file. The plan page has a decision for this (D10).</p>
+  </section>
+
+  <section>
+    <p class="kicker">11 · Diagram 2</p>
+    <h2>When a final bracket reaches the results sync</h2>
+    <p>The diagram uses the times of PPS2f-2026-2027 (5 Dec). The results sync runs a cycle at 13 minutes after each hour from 08 to 20 UTC. The last rows show the cycles of the sync before the plan and with the plan. With the plan, a cycle after 08:13 reads the event again only while a tournament is absent.</p>
+<svg viewBox="0 0 1040 500" role="img" aria-label="Diagram 2: when a final bracket reaches the results sync" style="width:100%;height:auto;color:var(--ink,#0f1319)">
+  <g font-family="ui-monospace,Menlo,Consolas,monospace" font-size="12" font-weight="700" fill="var(--accent,#12467e)" letter-spacing="1.5">
+    <text x="379" y="22" text-anchor="middle">EVENT DAY (5 DEC)</text><text x="799" y="22" text-anchor="middle">DAY AFTER (6 DEC)</text>
+  </g>
+  <line x1="568" y1="30" x2="568" y2="470" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.5" stroke-dasharray="5 5"/>
+  <line x1="190" y1="56" x2="1030" y2="56" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.5"/>
+  <g stroke="var(--line-strong,#b3bdcc)" stroke-width="1.5">
+    <line x1="232" y1="50" x2="232" y2="62"/><line x1="316" y1="50" x2="316" y2="62"/><line x1="400" y1="50" x2="400" y2="62"/><line x1="484" y1="50" x2="484" y2="62"/><line x1="568" y1="50" x2="568" y2="62"/><line x1="652" y1="50" x2="652" y2="62"/><line x1="736" y1="50" x2="736" y2="62"/><line x1="820" y1="50" x2="820" y2="62"/><line x1="904" y1="50" x2="904" y2="62"/><line x1="988" y1="50" x2="988" y2="62"/>
+  </g>
+  <g font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)" text-anchor="middle">
+    <text x="232" y="46">08</text><text x="316" y="46">12</text><text x="400" y="46">16</text><text x="484" y="46">20</text><text x="568" y="46">00</text><text x="652" y="46">04</text><text x="736" y="46">08</text><text x="820" y="46">12</text><text x="904" y="46">16</text><text x="988" y="46">20</text>
+    <text x="110" y="46">UTC (Warsaw is +1 h)</text>
+  </g>
+
+  <!-- row A: fencing -->
+  <rect x="232" y="78" width="190" height="24" rx="5" fill="var(--surface-2,#dce2ec)" stroke="var(--line-strong,#b3bdcc)"/>
+  <g stroke="var(--ink,#0f1319)" stroke-width="2"><line x1="415" y1="74" x2="415" y2="106"/><line x1="422" y1="74" x2="422" y2="106"/></g>
+
+  <!-- row B: FTL API -->
+  <rect x="415" y="128" width="277" height="26" rx="5" fill="var(--warn-soft,#f4e6c8)" stroke="var(--warn,#7a4d02)"/>
+  <rect x="692" y="128" width="338" height="26" rx="5" fill="var(--good-soft,#d8eede)" stroke="var(--good,#0f5f37)"/>
+  <line x1="841" y1="118" x2="841" y2="164" stroke="var(--danger,#9e2418)" stroke-width="2.5"/>
+
+  <!-- row C: Engarde -->
+  <rect x="419" y="196" width="611" height="24" rx="5" fill="var(--good-soft,#d8eede)" stroke="var(--good,#0f5f37)"/>
+
+  <!-- row D: 60-minute engines -->
+  <rect x="419" y="246" width="21" height="24" rx="4" fill="var(--warn-soft,#f4e6c8)" stroke="var(--warn,#7a4d02)"/>
+  <rect x="440" y="246" width="590" height="24" rx="5" fill="var(--good-soft,#d8eede)" stroke="var(--good,#0f5f37)"/>
+
+  <!-- row E: cycles before the plan -->
+  <g stroke="var(--danger,#9e2418)" stroke-width="3">
+    <line x1="237" y1="304" x2="237" y2="324"/><line x1="258" y1="304" x2="258" y2="324"/><line x1="279" y1="304" x2="279" y2="324"/><line x1="300" y1="304" x2="300" y2="324"/><line x1="321" y1="304" x2="321" y2="324"/><line x1="342" y1="304" x2="342" y2="324"/><line x1="363" y1="304" x2="363" y2="324"/><line x1="384" y1="304" x2="384" y2="324"/><line x1="405" y1="304" x2="405" y2="324"/><line x1="426" y1="304" x2="426" y2="324"/><line x1="447" y1="304" x2="447" y2="324"/><line x1="468" y1="304" x2="468" y2="324"/><line x1="489" y1="304" x2="489" y2="324"/>
+  </g>
+  <g stroke="var(--faint,#6b7482)" stroke-width="3">
+    <line x1="741" y1="304" x2="741" y2="324"/><line x1="762" y1="304" x2="762" y2="324"/><line x1="783" y1="304" x2="783" y2="324"/><line x1="804" y1="304" x2="804" y2="324"/><line x1="825" y1="304" x2="825" y2="324"/><line x1="846" y1="304" x2="846" y2="324"/><line x1="867" y1="304" x2="867" y2="324"/><line x1="888" y1="304" x2="888" y2="324"/><line x1="909" y1="304" x2="909" y2="324"/><line x1="930" y1="304" x2="930" y2="324"/><line x1="951" y1="304" x2="951" y2="324"/><line x1="972" y1="304" x2="972" y2="324"/><line x1="993" y1="304" x2="993" y2="324"/>
+  </g>
+
+  <!-- row F: cycles with the plan -->
+  <line x1="741" y1="372" x2="741" y2="392" stroke="var(--good,#0f5f37)" stroke-width="4"/>
+  <g stroke="var(--accent,#12467e)" stroke-width="3">
+    <line x1="762" y1="372" x2="762" y2="392"/><line x1="783" y1="372" x2="783" y2="392"/><line x1="804" y1="372" x2="804" y2="392"/><line x1="825" y1="372" x2="825" y2="392"/>
+  </g>
+  <line x1="846" y1="368" x2="846" y2="396" stroke="var(--danger,#9e2418)" stroke-width="4"/>
+
+  <!-- row G: daily close -->
+  <line x1="658" y1="432" x2="658" y2="452" stroke="var(--ink,#0f1319)" stroke-width="3"/>
+
+  <g font-family="system-ui,sans-serif" font-size="12.5" font-weight="700" fill="currentColor">
+    <text x="10" y="94">Fencing at the event</text>
+    <text x="10" y="145">FencingTimeLive (API)</text>
+    <text x="10" y="212">Engarde</text>
+    <text x="10" y="256">Ophardt, 4Fence,</text><text x="10" y="272">d'Artagnan, EVF</text>
+    <text x="10" y="312">Sync cycles before</text><text x="10" y="328">the plan</text>
+    <text x="10" y="380">Sync cycles with</text><text x="10" y="396">the plan (FTL only)</text>
+    <text x="10" y="446">Daily close</text>
+  </g>
+  <g font-family="system-ui,sans-serif" font-size="12" fill="var(--muted,#414b59)">
+    <text x="244" y="95">09:00 to 18:03 Warsaw</text>
+    <text x="432" y="72">finals: 16:43 and 17:03</text>
+    <text x="428" y="146">absent from the list: about 13 hours</text>
+    <text x="852" y="146">in the list from about 06:00</text>
+    <text x="1030" y="112" text-anchor="end">end of the safe delay window: 14:00 Warsaw</text>
+    <text x="432" y="213">final at the moment that Engarde shows the state "completed"</text>
+    <text x="452" y="263">final after 60 minutes with no change of the page, or after the end date</text>
+    <text x="232" y="344">13 cycles: the list is empty, the run fails, the sync pauses the event</text>
+    <text x="741" y="344">the event is paused: no cycle takes it</text>
+    <text x="232" y="386">no cycle takes the event: FencingTimeLive has nothing yet</text>
+    <text x="741" y="364">08:13 reads each tournament</text>
+    <text x="1030" y="414" text-anchor="end">first cycle after the window: one error if a weapon is absent</text>
+    <text x="668" y="446">04:17: before the last tournaments are in the list</text>
+  </g>
+</svg>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Time rule</th><th>Value</th><th>Source in the code</th></tr></thead>
+      <tbody>
+        <tr><td>The cycles of the results sync</td><td>08:13 to 20:13 UTC, on a day with an event</td><td><code>MORNING</code> and <code>HOURLY</code> in <code>python/pipeline/promotion/results_sync.py</code>, lines 51 and 52. FR-186.</td></tr>
+        <tr><td>The days that the sync takes an event</td><td>From its first day to the day after its end date</td><td><code>in_window</code>, line 82</td></tr>
+        <tr><td>The Tournament Events List on CERT</td><td>Kept for 15 minutes</td><td><code>KEPT_SECONDS</code> in <code>python/scrapers/ftl_api.py</code>, line 64</td></tr>
+        <tr><td>An engine with no signal</td><td>60 minutes with no change</td><td><code>SETTLE_MINUTES</code>, line 73 of <code>international_sources.py</code></td></tr>
+        <tr><td>A listing that is not final</td><td>Holds the event open through the day after the end date</td><td><code>holds_open</code> in <code>python/pipeline/promotion/lifecycle.py</code>, line 178</td></tr>
+        <tr><td>The daily close</td><td>04:17 UTC</td><td><code>.github/workflows/event-close.yml</code>, line 13</td></tr>
+        <tr><td>The delay of FencingTimeLive</td><td>Not in the code</td><td>The plan page adds it.</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section>
+    <p class="kicker">12 · After the read</p>
+    <h2>The same steps for each reader</h2>
+    <ol class="steps">
+      <li>The route gives each bracket its weapon, its gender and its age category.</li>
+      <li>The run asks if each bracket is final. It skips a bracket that is not final, with a reason that starts with "not final".</li>
+      <li>The run makes the plan: each write, with no write made (ADR-119 §3).</li>
+      <li>If no bracket is final, the run ends with "nothing is final yet", and it writes nothing.</li>
+      <li>One call applies the plan on CERT in one transaction.</li>
+      <li>The gate compares CERT with the run.</li>
+      <li>Promote replays the run on PROD (ADR-108).</li>
+    </ol>
+    <p>An SPWS event and a PZSz event do not reach step 4 with an empty list of FencingTimeLive. <code>_require_listings</code> (<code>ingest_cli.py</code>, line 569) stops the run before it. The plan page changes that.</p>
+    <p>These seven steps are the URL path. The draft path has different steps (diagram 4). <code>run_pipeline</code> runs the stages S1 to S7. <code>DraftStore</code> keeps the rows with a run ID. <code>--commit-draft</code> writes the live tables in one transaction.</p>
+  </section>
+
+  <section>
+    <p class="kicker">13 · What I did not check</p>
+    <h2>Limits of this page</h2>
+    <ul>
+      <li>I read the code of each reader. I sent no request to Ophardt, Engarde, 4Fence, d'Artagnan or EVF for this page.</li>
+      <li>I do not know when these five put a final result on their pages. The code assumes no delay.</li>
+      <li>The delay of FencingTimeLive has one measurement: PPS2f-2026-2027 on 6 Dec.</li>
+      <li>The row of CERT reference rows and the row of the file import come from the code and from ADR-050. I did not run those two readers.</li>
+      <li>I read the code of the draft path. I did not run it. The XML ingest has two older commands in the code (<code>--from-storage</code>, and a path with no event code). I did not run them.</li>
+    </ul>
+  </section>
+
+  <p class="foot">description · the results readers: each reader of the system · rev 5 · 6 Dec 2026</p>
+</div>
+</html>

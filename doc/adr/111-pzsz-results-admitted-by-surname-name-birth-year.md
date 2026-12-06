@@ -193,3 +193,17 @@ The head of the report, *Detected automation gaps*, gets one item. The item give
 - PZSZ.ADM.14: the rule skips another year, an entry that another FTL row prints, a name twice on the start list and two names on it.
 - PZSZ.ADM.15: each skipped row names its candidates, and the column "Ours" shows them.
 - PZSZ.ADM.16: the head of the report gives the rows to check. The staging step counts them, and the caption gives the number.
+
+## Amendment (2026-12-06, by ADR-124) — the PZSz route in the diagrams of ADR-124
+
+**Source:** `doc/plans/ftl-results-delay-read-after-the-delay-plan-2026-12-06.html` rev 5 (section 08), signed by the user in chat on 6 December 2026 ("I accept it. all decisions as recommended. proceed"). The user signed the text of ADR-124 in chat on 6 December 2026 ("Yes, sign ADR-124").
+
+The PZSz route reads the places from FencingTimeLive and the birth years from the stored start lists. An empty Tournament Events List of the FTL_API reader is "nothing is final yet" on this route too. [ADR-124](124-results-delay-of-fencingtimelive.md) has the rule of the delay and its eight diagrams. These are the diagrams of this record:
+
+<p><img src="../assets/diagrams/results-readers.svg" alt="Which reader reads which results link, and where each reader gives its output" style="max-width:100%"></p>
+
+<p><img src="../assets/diagrams/results-ingest-sequence.svg" alt="The ingest of one event from its results links, as a sequence of calls" style="max-width:100%"></p>
+
+<p><img src="../assets/diagrams/results-ingest-run-sequence.svg" alt="The command ingest: one recorded run that writes CERT" style="max-width:100%"></p>
+
+<p><img src="../assets/diagrams/results-promote-sequence.svg" alt="The command promote: a second run that writes PROD" style="max-width:100%"></p>

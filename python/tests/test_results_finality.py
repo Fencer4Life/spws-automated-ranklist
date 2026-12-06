@@ -779,9 +779,11 @@ def test_FINAL_WPN_05_the_rule_of_a_run_reads_the_weapons_of_the_event():
         assert f"not final yet: {EPEE_ABSENT}" in v.reasons, stored
 
 
-def _weapon_close(today, *, read=("FOIL", "SABRE"), write=True, fingerprint="f" * 64):
+def _weapon_close(today, *, read=("FOIL", "SABRE"), write=True, fingerprint="f" * 64, now=None):
     """The daily close of WPN_CODE, whose run read the listings of `read`. A
-    `fingerprint` other than the run's keeps the event open for that reason."""
+    `fingerprint` other than the run's keeps the event open for that reason.
+    With no `now`, the close works at the start of `today` in Warsaw: it runs in
+    the morning (ADR-124)."""
     from python.pipeline.promotion import close
 
     kept = _weapon_kept(*read)
@@ -808,6 +810,7 @@ def _weapon_close(today, *, read=("FOIL", "SABRE"), write=True, fingerprint="f" 
         notifier=notifier,
         today=today,
         write=write,
+        now=now,
     )
     return outcome, notifier
 
@@ -867,9 +870,17 @@ def test_FINAL_WPN_08_the_error_names_the_weapon_then_the_date():
 
 
 def test_FINAL_WPN_09_the_close_sends_the_error_on_the_morning_it_holds_the_event():
+    """ADR-124 (decision 5, plan ftl-results-delay-read-after-the-delay rev 5, D4 A)
+    replaces this rule for an engine with a delay: the run of WPN_CODE read
+    FencingTimeLive, so on the morning after the end date the close says that
+    the event waits, and sends no error (DELAY.12). After the safe delay window
+    the close sends the error of today."""
     held, notifier = _weapon_close(END + dt.timedelta(days=1))
     assert not held.closed
     notifier.warning.assert_called_once()
+    notifier.error.assert_not_called()
+    after = dt.datetime(2026, 11, 2, 14, 0, tzinfo=dt.UTC)
+    held, notifier = _weapon_close(END + dt.timedelta(days=1), now=after)
     (error,) = notifier.error.call_args.args
     day_after = (END + dt.timedelta(days=1)).isoformat()
     assert error == f"{ABSENT_HEAD}\nThe event waits for it through {day_after}."
@@ -982,3 +993,166 @@ def test_FINAL_WPN_14_an_event_with_an_ftl_link_keeps_the_text():
     )
     assert cert_apply.absent_error(event, plan, day_after) == expected
     assert Absent(("EPEE",), END).message(WPN_CODE, today=day_after, completed=False) == expected
+
+
+# --------------------------------------------------------------------------
+# DELAY.01-03, DELAY.12 (lifecycle, CERT ingest, close), DELAY.14, READERS.01 —
+# a results engine can give a final bracket late (ADR-124; plan
+# doc/plans/ftl-results-delay-read-after-the-delay-plan-2026-12-06.html rev 5,
+# signed by the user in chat on 6 Dec 2026: "I accept it. all decisions as
+# recommended"). The Final Results API of FencingTimeLive gives a tournament
+# about 13 hours after its final (measured 6 Dec 2026), and it gives no finish
+# time. D1 A: the safe delay window is 14 hours.
+# --------------------------------------------------------------------------
+
+CET = dt.timezone(dt.timedelta(hours=1))  # Warsaw in winter
+DAY_AFTER_1359 = dt.datetime(2026, 11, 2, 13, 59, tzinfo=CET)
+DAY_AFTER_1400 = dt.datetime(2026, 11, 2, 14, 0, tzinfo=CET)
+WAIT_TEXT = (
+    f"{WPN_CODE}: the source gives no listing of EPEE yet. FencingTimeLive gives a result "
+    "up to 14 hours after the final, so the event waits for it to 2026-11-02 14:00 Warsaw."
+)
+
+
+def test_DELAY_01_fencingtimelive_has_a_delay_of_14_hours_and_each_other_engine_0():
+    from python.pipeline import international_sources as src
+
+    assert src.ENGINES["ftl"].delay_hours == 14
+    others = {name: e.delay_hours for name, e in src.ENGINES.items() if name != "ftl"}
+    assert others == dict.fromkeys(
+        ("engarde", "fourfence", "ophardt", "dartagnan", "evf", "page"), 0
+    )
+    # A new engine has no delay until a measurement gives it one.
+    assert src.Engine("new", "A new engine", False).delay_hours == 0
+
+
+def test_DELAY_02_the_handbook_engine_table_gives_the_delay_of_each_engine():
+    from python.pipeline import international_sources as src
+
+    page = (ROOT / "doc/handbook/reference/organizers-and-engines.html").read_text(encoding="utf-8")
+    table = re.search(r'<table id="engines">(.*?)</table>', page, re.S)
+    assert table, "the handbook page has no engine table"
+    for name, engine in src.ENGINES.items():
+        row = re.search(rf'<tr data-engine="{name}"[^>]*data-delay="([0-9]+)"', table.group(1))
+        assert row, f"the row of {name} gives no delay"
+        assert int(row.group(1)) == engine.delay_hours, name
+
+
+def test_DELAY_03_the_safe_delay_window_ends_at_14_00_warsaw_on_the_day_after():
+    from python.pipeline.promotion import lifecycle
+
+    winter = lifecycle.delay_window_end(dt.date(2026, 12, 5), 14)
+    assert winter == dt.datetime(2026, 12, 6, 14, 0, tzinfo=lifecycle.WARSAW)
+    assert winter.astimezone(dt.UTC) == dt.datetime(2026, 12, 6, 13, 0, tzinfo=dt.UTC)
+    summer = lifecycle.delay_window_end(dt.date(2027, 6, 12), 14)
+    assert summer.astimezone(dt.UTC) == dt.datetime(2027, 6, 13, 12, 0, tzinfo=dt.UTC)
+    # 28 Mar 2027: the clock of Warsaw moves at 02:00 of the day after.
+    spring = lifecycle.delay_window_end(dt.date(2027, 3, 27), 14)
+    assert spring.astimezone(dt.UTC) == dt.datetime(2027, 3, 28, 12, 0, tzinfo=dt.UTC)
+
+    end = dt.date(2026, 12, 5)
+    assert lifecycle.in_delay_window(end, 14, dt.datetime(2026, 12, 6, 12, 59, tzinfo=dt.UTC))
+    assert not lifecycle.in_delay_window(end, 14, dt.datetime(2026, 12, 6, 13, 0, tzinfo=dt.UTC))
+    # An engine with no delay has no window: the rules of today.
+    assert not lifecycle.in_delay_window(end, 0, dt.datetime(2026, 12, 5, 9, 0, tzinfo=dt.UTC))
+
+
+def _ftl_plan(*read):
+    """A CERT run of WPN_CODE that read FencingTimeLive (a domestic run records no
+    sources) and the listings of `read`."""
+    from types import SimpleNamespace
+
+    rounds = [
+        {"name": f"Vet-50 Men's {w.title()}", "weapon": w, "status": "committed"} for w in read
+    ]
+    return SimpleNamespace(
+        ops=[], event_code=WPN_CODE, status="IN_PROGRESS", listings={"rounds": rounds}
+    )
+
+
+def test_DELAY_12_in_the_window_no_error_for_an_absent_weapon_the_text_says_the_event_waits():
+    """D4 A: the error of a weapon absent from the source waits for the end of the
+    safe delay window of a run that read FencingTimeLive. One function decides
+    (`lifecycle.absent_error_due`); the CERT ingest and the daily close ask it.
+    The cycle of the results sync is DELAY.12 in test_results_sync.py."""
+    from python.pipeline.promotion import cert_apply, lifecycle
+
+    listings = _weapon_run("FOIL", "SABRE")
+    assert not lifecycle.absent_error_due(listings, dt_end=END, now=DAY_AFTER_1359)
+    assert lifecycle.absent_error_due(listings, dt_end=END, now=DAY_AFTER_1400)
+    text = lifecycle.absent_wait_text(WPN_CODE, ["EPEE"], listings=listings, dt_end=END)
+    assert text == WAIT_TEXT
+
+    # The CERT ingest: in the window a text that the event waits, after it the error.
+    event = {"txt_code": WPN_CODE, "arr_weapons": ["EPEE", "FOIL"], "dt_end": END.isoformat()}
+    plan = _ftl_plan("FOIL")
+    notifier = MagicMock()
+    with patch.object(lifecycle, "warsaw_now", return_value=DAY_AFTER_1359):
+        cert_apply._send_absent_error(event, plan, notifier)
+    notifier.error.assert_not_called()
+    assert notifier.info.call_args.args[0] == WAIT_TEXT
+    notifier = MagicMock()
+    with patch.object(lifecycle, "warsaw_now", return_value=DAY_AFTER_1400):
+        cert_apply._send_absent_error(event, plan, notifier)
+    (error,) = notifier.error.call_args.args
+    assert error == f"{ABSENT_HEAD}\nThe event waits for it through 2026-11-02."
+
+    # The daily close of the morning after the end date: the text, no error.
+    held, notifier = _weapon_close(END + dt.timedelta(days=1))
+    assert not held.closed
+    notifier.error.assert_not_called()
+    assert notifier.info.call_args.args[0] == WAIT_TEXT
+    # On the next morning the close completes the event and sends the error.
+    done, notifier = _weapon_close(END + dt.timedelta(days=2))
+    assert done.closed
+    assert notifier.error.call_args.args[0].endswith("The event is COMPLETED without the weapon.")
+
+
+def test_DELAY_14_a_run_that_read_no_engine_with_a_delay_gives_the_error_at_the_time_of_today():
+    from types import SimpleNamespace
+
+    from python.pipeline.promotion import cert_apply, lifecycle
+    from python.pipeline.promotion.close import Absent
+
+    listings = {"sources": OPHARDT_SOURCES, "rounds": []}
+    assert lifecycle.delay_hours_read(listings) == 0
+    assert lifecycle.absent_error_due(listings, dt_end=END, now=DAY_AFTER_1359)
+    assert lifecycle.delay_hours_read({"sources": FTL_SOURCES}) == 14
+    assert lifecycle.delay_hours_read({"sources": [*OPHARDT_SOURCES, *FTL_SOURCES]}) == 14
+    assert lifecycle.delay_hours_read({}) == 14  # a domestic or PZSz run reads FencingTimeLive
+
+    event = {"txt_code": MUNICH, "arr_weapons": ["FOIL", "SABRE"], "dt_end": END.isoformat()}
+    plan = SimpleNamespace(
+        ops=[],
+        event_code=MUNICH,
+        status="IN_PROGRESS",
+        listings={
+            "sources": OPHARDT_SOURCES,
+            "rounds": [{"name": "Foil Men's O50", "weapon": "FOIL", "status": "committed"}],
+        },
+    )
+    notifier = MagicMock()
+    with patch.object(lifecycle, "warsaw_now", return_value=DAY_AFTER_1359):
+        cert_apply._send_absent_error(event, plan, notifier)
+    assert notifier.error.call_args.args[0].splitlines()[0] == ONE_SENTENCE
+    notifier.info.assert_not_called()
+
+    # The close keeps no window for it.
+    assert Absent(("SABRE",), END, ftl=False).due(DAY_AFTER_1359)
+    assert not Absent(("EPEE",), END, hours=14).due(DAY_AFTER_1359)
+    assert Absent(("EPEE",), END, hours=14).due(DAY_AFTER_1400)
+
+
+def test_READERS_01_the_handbook_names_each_engine_and_each_source_kind():
+    """Plan rev 5, section 08: the handbook page of the organizers and the engines
+    has one section for each engine of ENGINES and one row of its table of readers
+    for each source kind of SourceKind. A new reader with no row fails here."""
+    from python.pipeline import international_sources as src
+
+    page = (ROOT / "doc/handbook/reference/organizers-and-engines.html").read_text(encoding="utf-8")
+    sections = set(re.findall(r'<section id="reader-([a-z]+)"', page))
+    assert sections == set(src.ENGINES)
+    table = re.search(r'<table id="readers">(.*?)</table>', page, re.S)
+    assert table, "the handbook page has no table of readers"
+    kinds = set(re.findall(r'<tr data-source-kind="([A-Z_]+)"', table.group(1)))
+    assert kinds == {k.value for k in SourceKind}

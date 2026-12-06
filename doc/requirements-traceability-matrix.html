@@ -4,17 +4,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="doc-source" content="requirements-traceability-matrix.md">
-<meta name="doc-source-sha256" content="1eba5e253084d79044a4c48410c54ee3cf0c7126e5388ba03c78f6f1ab3bedeb">
+<meta name="doc-source-sha256" content="a24d6c4a80498bbe6614c369936fc985a9fcf9a0164dc9eaa0971d9a1257f1ab">
 <title>Requirements Traceability Matrix (RTM) · SPWS</title>
 <link rel="stylesheet" href="adr/assets/adr.css">
 </head>
 <body><div class="page">
 <header class="mast">
   <div><p class="eyebrow">SPWS · Project Documentation</p><h1>Requirements Traceability Matrix (RTM)</h1><p class="dek">Project documentation for the SPWS Automated Ranklist System — generated from the retained Markdown source.</p></div>
-  <aside class="facts" aria-label="Document metadata"><dl><div><dt>Source</dt><dd><code>requirements-traceability-matrix.md</code></dd></div><div><dt>Length</dt><dd>1648 lines</dd></div><div><dt>Kind</dt><dd>Project documentation</dd></div></dl></aside>
+  <aside class="facts" aria-label="Document metadata"><dl><div><dt>Source</dt><dd><code>requirements-traceability-matrix.md</code></dd></div><div><dt>Length</dt><dd>1679 lines</dd></div><div><dt>Kind</dt><dd>Project documentation</dd></div></dl></aside>
 </header>
 <div class="layout">
-  <nav class="toc" aria-label="Contents"><p class="kicker">On this page</p><ol><li class="depth-2"><a href="#functional-requirements">Functional Requirements</a></li><li class="depth-2"><a href="#non-functional-requirements">Non-Functional Requirements</a></li><li class="depth-2"><a href="#coverage-summary">Coverage Summary</a></li><li class="depth-2"><a href="#rebuild-infrastructure-phase-2b-adr-050-adr-055">Rebuild Infrastructure (Phase 2b — ADR-050 / ADR-055)</a></li><li class="depth-2"><a href="#versioned-season-scoring-and-pzsz-ranking-ss26">Versioned season scoring and PZSz ranking (SS26.*)</a></li><li class="depth-3"><a href="#migration-preflight-over-existing-constants-and-data">Migration preflight over existing constants and data</a></li><li class="depth-2"><a href="#2026-2027-scoring-engine-se27">2026/2027 scoring engine (SE27.*)</a></li><li class="depth-2"><a href="#admin-ranking-buckets-and-the-season-edit-card-adm27">Admin ranking buckets and the season edit card (ADM27.*)</a></li><li class="depth-2"><a href="#international-field-size-and-recompute-provenance-intl-recomp-prov">International field size and recompute provenance (INTL.*, RECOMP.PROV.*)</a></li><li class="depth-2"><a href="#international-admission-and-nationality-per-season-adm-id-nat">International admission and nationality per season (ADM.ID.*, NAT.*)</a></li><li class="depth-2"><a href="#wordpress-site-navigation-and-the-environment-split-wp-ce-demo">WordPress site navigation and the environment split (WP.*, CE.DEMO.*)</a></li><li class="depth-2"><a href="#calendar-drum-step-buttons-and-translation-completeness-cm-cb-tr-title">Calendar drum, step buttons and translation completeness (CM.*, CB.*, TR.*, TITLE.*)</a></li><li class="depth-2"><a href="#active-season-computed-on-read-as">Active season computed on read (AS.*)</a></li><li class="depth-2"><a href="#pzsz-results-by-surname-first-name-and-birth-year-pzsz-adm-pzsz-sl-pzsz-route-pzsz-js-pzsz-cal-pzsz-date-pzsz-cap-pzsz-store-pzsz-let-pzsz-prov-pzsz-mirror">PZSz results by surname, first name and birth year (PZSZ.ADM.*, PZSZ.SL.*, PZSZ.ROUTE.*, PZSZ.JS.*, PZSZ.CAL.*, PZSZ.DATE.*, PZSZ.CAP.*, PZSZ.STORE.*, PZSZ.LET.*, PZSZ.PROV.*, PZSZ.MIRROR.*)</a></li><li class="depth-2"><a href="#ingest-and-promote-for-every-organizer-route">Ingest and promote for every organizer (ROUTE.*)</a></li><li class="depth-2"><a href="#ranklist-points-display-rt-round">Ranklist points display (RT.ROUND.*)</a></li><li class="depth-2"><a href="#equal-totals-share-a-place-rank-tie">Equal totals share a place (RANK.TIE.*)</a></li><li class="depth-2"><a href="#github-actions-workflows-and-the-repository-wf-repo-fetool">GitHub Actions workflows and the repository (WF*, REPO.*, FETOOL.*)</a></li><li class="depth-2"><a href="#results-links-set-in-admin-only-calurl">Results links set in Admin only (CALURL.*)</a></li><li class="depth-2"><a href="#first-names-in-capitals-and-local-s-start-lists-namecase-localsl">First names in capitals and LOCAL&#x27;s start lists (NAMECASE.*, LOCALSL.*)</a></li><li class="depth-2"><a href="#event-details-from-cert-to-prod-one-contract-for-every-calendar-scraper-calsync">Event details from CERT to PROD, one contract for every calendar scraper (CALSYNC.*)</a></li><li class="depth-2"><a href="#branch-merge-and-release-names-naming">Branch, merge and release names (NAMING.*)</a></li><li class="depth-2"><a href="#release-notes-on-every-release-run-relnotes">Release notes on every Release run (RELNOTES.*)</a></li><li class="depth-2"><a href="#ci-test-summaries-cisum">CI test summaries (CISUM.*)</a></li><li class="depth-2"><a href="#final-brackets-the-organizer-registry-and-run-names-final-engine-route-org-runname">Final brackets, the organizer registry and run names (FINAL.*, ENGINE.*, ROUTE.ORG.*, RUNNAME.*)</a></li><li class="depth-2"><a href="#one-apply-on-both-sides-and-the-promote-ledger-certapply-apply-replace-apply-reserve-ledger-run-prior">One apply on both sides and the promote ledger (CERTAPPLY.*, APPLY.REPLACE.*, APPLY.RESERVE.*, LEDGER.*, RUN.PRIOR.*)</a></li><li class="depth-2"><a href="#the-hourly-results-sync-sync">The hourly results sync (SYNC.*)</a></li><li class="depth-2"><a href="#stuck-competitions-and-repeated-name-cells-stuck-name-cells">Stuck competitions and repeated name cells (STUCK.*, NAME.CELLS.*)</a></li><li class="depth-2"><a href="#override-drift-linked-rows-and-an-event-s-weapons-ovr-drift-excluded-weapon-event">Override drift, linked rows and an event&#x27;s weapons (OVR.DRIFT.*, EXCLUDED.*, WEAPON.EVENT.*)</a></li><li class="depth-2"><a href="#source-consistency-and-the-source-re-read-src-cons-src-regr">Source consistency and the source re-read (SRC.CONS.*, SRC.REGR.*)</a></li><li class="depth-2"><a href="#each-fencer-once-and-refusals-that-say-what-they-mean-identity-once-refusal-say">Each fencer once, and refusals that say what they mean (IDENTITY.ONCE.*, REFUSAL.SAY.*)</a></li><li class="depth-2"><a href="#a-run-that-writes-nothing-says-so-plan-line">A run that writes nothing says so (PLAN.LINE.*)</a></li><li class="depth-2"><a href="#a-past-season-s-open-event-4fence-s-second-bronze-every-known-combined-bracket-a-refused-ftl-sign-in-promo-life-18-fourfence-bronze-03-07-src-regr-05-ftl-refused-01-04">A past season&#x27;s open event, 4fence&#x27;s second bronze, every known combined bracket, a refused FTL sign-in (PROMO.LIFE.18, FOURFENCE.BRONZE.03–07, SRC.REGR.05, FTL.REFUSED.01–04)</a></li><li class="depth-2"><a href="#fencingtimelive-read-under-a-daily-cap-with-one-reused-session-and-a-name-ftl-sync-ftl-01-sync-sel-06-09-sync-cycle-10-16-src-regr-10-13">FencingTimeLive read under a daily cap, with one reused session and a name (FTL.*, SYNC.FTL.01, SYNC.SEL.06–09, SYNC.CYCLE.10–16, SRC.REGR.10–13)</a></li><li class="depth-2"><a href="#the-closing-plan-of-4-november-2026-past-season-events-closed-pool-rounds-known-by-content-the-second-ftl-block-close-past-01-05-event-past-ftl-de-01-05-intl-sched-03-04-and-06-07-ftl-off-01-02-ftl-403-01-ftl-budget-10-ftl-wf-02-src-regr-14">The closing plan of 4 November 2026: past-season events closed, pool rounds known by content, the second FTL block (CLOSE.PAST.01–05, EVENT.PAST, FTL.DE.01–05, INTL.SCHED.03–04 and 06–07, FTL.OFF.01–02, FTL.403.01, FTL.BUDGET.10, FTL.WF.02, SRC.REGR.14)</a></li><li class="depth-2"><a href="#when-the-daily-close-looks-at-past-seasons-4-november-2026-close-win-01-02-close-seed-01-02-life-season-01-07">When the daily close looks at past seasons, 4 November 2026 (CLOSE.WIN.01–02, CLOSE.SEED.01–02, LIFE.SEASON.01–07)</a></li><li class="depth-2"><a href="#the-entry-list-s-tiles-show-the-selection-fold-elsel">The entry list&#x27;s tiles show the selection (FOLD.*, ELSEL.*)</a></li><li class="depth-2"><a href="#an-administrator-removes-an-entry-regdel-elrem">An administrator removes an entry (REGDEL.*, ELREM.*)</a></li><li class="depth-2"><a href="#registration-names-one-form-titles-apart-reversed-fields-caught-rfname">Registration names: one form, titles apart, reversed fields caught (RFNAME.*)</a></li><li class="depth-2"><a href="#registration-birth-year-a-decade-grid-inside-the-season-s-range-rfyear">Registration birth year: a decade grid inside the season&#x27;s range (RFYEAR.*)</a></li><li class="depth-2"><a href="#registration-country-a-pick-list-a-flag-and-a-filter-rfctry">Registration country: a pick-list, a flag and a filter (RFCTRY.*)</a></li><li class="depth-2"><a href="#the-evf-ranking-s-countries-fill-entries-without-one-evfctry">The EVF ranking&#x27;s countries fill entries without one (EVFCTRY.*)</a></li><li class="depth-2"><a href="#the-roster-s-nationality-one-spelling-kept-to-the-evf-ranking-rnat">The roster&#x27;s nationality: one spelling, kept to the EVF ranking (RNAT.*)</a></li><li class="depth-2"><a href="#an-administrator-edits-an-entry-rfadm">An administrator edits an entry (RFADM.*)</a></li><li class="depth-2"><a href="#the-name-list-under-surname-rfac-01-30-rfac-34-35">The name list under SURNAME (RFAC.01–30, RFAC.34–35)</a></li><li class="depth-2"><a href="#name-folding-repaired-every-accented-letter-folds-to-its-base-i27-rfac-31-33">Name folding repaired: every accented letter folds to its base (I27, RFAC.31–33)</a></li><li class="depth-2"><a href="#seeding-by-the-organiser-s-ranking-evfseed">Seeding by the organiser&#x27;s ranking (EVFSEED.*)</a></li><li class="depth-2"><a href="#the-entry-list-shows-the-ranking-place-elrank">The entry list shows the ranking place (ELRANK.*)</a></li><li class="depth-2"><a href="#event-revenue-forecast-revfc">Event revenue forecast (REVFC.*)</a></li><li class="depth-2"><a href="#preflight-s-whitespace-gate-sees-uncommitted-and-new-files-wsgate">Preflight&#x27;s whitespace gate sees uncommitted and new files (WSGATE.*)</a></li><li class="depth-2"><a href="#the-api-test-of-fencing-time-s-final-results-api-ftlchk">The API test of Fencing Time&#x27;s Final Results API (FTLCHK.*)</a></li><li class="depth-2"><a href="#fencingtimelive-read-through-the-final-results-api-and-a-weapon-in-the-results-joins-the-event-adr-121">FencingTimeLive read through the Final Results API, and a weapon in the results joins the event (ADR-121)</a></li><li class="depth-2"><a href="#a-listing-that-the-final-results-api-does-not-give-from-a-local-file-adr-122">A listing that the Final Results API does not give, from a local file (ADR-122)</a></li><li class="depth-2"><a href="#a-renamed-event-the-gate-the-apply-the-dry-run-of-the-mirror-and-its-report-adr-121-adr-108-adr-081-amendments-of-2026-11-29">A renamed event: the gate, the apply, the dry run of the mirror and its report (ADR-121, ADR-108, ADR-081 amendments of 2026-11-29)</a></li><li class="depth-2"><a href="#planned-completed-in-one-write-i139-adr-077-and-adr-108-amendments-of-2026-11-29">PLANNED → COMPLETED in one write (I139, ADR-077 and ADR-108 amendments of 2026-11-29)</a></li><li class="depth-2"><a href="#evf-seed-files-for-an-evf-event-evffile-evfpick-evffill-evfmirror">EVF seed files for an EVF event (EVFFILE.*, EVFPICK.*, EVFFILL.*, EVFMIRROR.*)</a></li><li class="depth-2"><a href="#pools-mixed-only-for-ppw-and-mpw-events-mixorg-ftlsum">POOLS-MIXED only for PPW and MPW events (MIXORG.*, FTLSUM.*)</a></li><li class="depth-2"><a href="#the-age-category-of-each-de-file-ftage">The age category of each DE file (FTAGE.*)</a></li><li class="depth-2"><a href="#a-fencer-s-birth-year-range-and-the-recompute-move-report-byrange-rord">A fencer&#x27;s birth year range and the recompute move report (BYRANGE.*, RORD.*)</a></li><li class="depth-2"><a href="#hourly-results-sync-cycles-only-on-a-day-with-an-event-sync-day-fr-186">Hourly results-sync cycles only on a day with an event (SYNC.DAY.*, FR-186)</a></li><li class="depth-2"><a href="#reports-the-ophardt-reader-and-the-tools-of-the-international-route-stg-popurl-oph-oph-row-oph-evt-05-07-final-wpn-13-14-gate-local-01-planchk">Reports, the Ophardt reader and the tools of the international route (STG.*, POPURL.OPH.*, OPH.ROW.*, OPH.EVT.05–07, FINAL.WPN.13–14, GATE.LOCAL.01, PLANCHK.*)</a></li><li class="depth-2"><a href="#cross-references">Cross-references</a></li></ol></nav>
+  <nav class="toc" aria-label="Contents"><p class="kicker">On this page</p><ol><li class="depth-2"><a href="#functional-requirements">Functional Requirements</a></li><li class="depth-2"><a href="#non-functional-requirements">Non-Functional Requirements</a></li><li class="depth-2"><a href="#coverage-summary">Coverage Summary</a></li><li class="depth-2"><a href="#rebuild-infrastructure-phase-2b-adr-050-adr-055">Rebuild Infrastructure (Phase 2b — ADR-050 / ADR-055)</a></li><li class="depth-2"><a href="#versioned-season-scoring-and-pzsz-ranking-ss26">Versioned season scoring and PZSz ranking (SS26.*)</a></li><li class="depth-3"><a href="#migration-preflight-over-existing-constants-and-data">Migration preflight over existing constants and data</a></li><li class="depth-2"><a href="#2026-2027-scoring-engine-se27">2026/2027 scoring engine (SE27.*)</a></li><li class="depth-2"><a href="#admin-ranking-buckets-and-the-season-edit-card-adm27">Admin ranking buckets and the season edit card (ADM27.*)</a></li><li class="depth-2"><a href="#international-field-size-and-recompute-provenance-intl-recomp-prov">International field size and recompute provenance (INTL.*, RECOMP.PROV.*)</a></li><li class="depth-2"><a href="#international-admission-and-nationality-per-season-adm-id-nat">International admission and nationality per season (ADM.ID.*, NAT.*)</a></li><li class="depth-2"><a href="#wordpress-site-navigation-and-the-environment-split-wp-ce-demo">WordPress site navigation and the environment split (WP.*, CE.DEMO.*)</a></li><li class="depth-2"><a href="#calendar-drum-step-buttons-and-translation-completeness-cm-cb-tr-title">Calendar drum, step buttons and translation completeness (CM.*, CB.*, TR.*, TITLE.*)</a></li><li class="depth-2"><a href="#active-season-computed-on-read-as">Active season computed on read (AS.*)</a></li><li class="depth-2"><a href="#pzsz-results-by-surname-first-name-and-birth-year-pzsz-adm-pzsz-sl-pzsz-route-pzsz-js-pzsz-cal-pzsz-date-pzsz-cap-pzsz-store-pzsz-let-pzsz-prov-pzsz-mirror">PZSz results by surname, first name and birth year (PZSZ.ADM.*, PZSZ.SL.*, PZSZ.ROUTE.*, PZSZ.JS.*, PZSZ.CAL.*, PZSZ.DATE.*, PZSZ.CAP.*, PZSZ.STORE.*, PZSZ.LET.*, PZSZ.PROV.*, PZSZ.MIRROR.*)</a></li><li class="depth-2"><a href="#ingest-and-promote-for-every-organizer-route">Ingest and promote for every organizer (ROUTE.*)</a></li><li class="depth-2"><a href="#ranklist-points-display-rt-round">Ranklist points display (RT.ROUND.*)</a></li><li class="depth-2"><a href="#equal-totals-share-a-place-rank-tie">Equal totals share a place (RANK.TIE.*)</a></li><li class="depth-2"><a href="#github-actions-workflows-and-the-repository-wf-repo-fetool">GitHub Actions workflows and the repository (WF*, REPO.*, FETOOL.*)</a></li><li class="depth-2"><a href="#results-links-set-in-admin-only-calurl">Results links set in Admin only (CALURL.*)</a></li><li class="depth-2"><a href="#first-names-in-capitals-and-local-s-start-lists-namecase-localsl">First names in capitals and LOCAL&#x27;s start lists (NAMECASE.*, LOCALSL.*)</a></li><li class="depth-2"><a href="#event-details-from-cert-to-prod-one-contract-for-every-calendar-scraper-calsync">Event details from CERT to PROD, one contract for every calendar scraper (CALSYNC.*)</a></li><li class="depth-2"><a href="#branch-merge-and-release-names-naming">Branch, merge and release names (NAMING.*)</a></li><li class="depth-2"><a href="#release-notes-on-every-release-run-relnotes">Release notes on every Release run (RELNOTES.*)</a></li><li class="depth-2"><a href="#ci-test-summaries-cisum">CI test summaries (CISUM.*)</a></li><li class="depth-2"><a href="#final-brackets-the-organizer-registry-and-run-names-final-engine-route-org-runname">Final brackets, the organizer registry and run names (FINAL.*, ENGINE.*, ROUTE.ORG.*, RUNNAME.*)</a></li><li class="depth-2"><a href="#one-apply-on-both-sides-and-the-promote-ledger-certapply-apply-replace-apply-reserve-ledger-run-prior">One apply on both sides and the promote ledger (CERTAPPLY.*, APPLY.REPLACE.*, APPLY.RESERVE.*, LEDGER.*, RUN.PRIOR.*)</a></li><li class="depth-2"><a href="#the-hourly-results-sync-sync">The hourly results sync (SYNC.*)</a></li><li class="depth-2"><a href="#stuck-competitions-and-repeated-name-cells-stuck-name-cells">Stuck competitions and repeated name cells (STUCK.*, NAME.CELLS.*)</a></li><li class="depth-2"><a href="#override-drift-linked-rows-and-an-event-s-weapons-ovr-drift-excluded-weapon-event">Override drift, linked rows and an event&#x27;s weapons (OVR.DRIFT.*, EXCLUDED.*, WEAPON.EVENT.*)</a></li><li class="depth-2"><a href="#source-consistency-and-the-source-re-read-src-cons-src-regr">Source consistency and the source re-read (SRC.CONS.*, SRC.REGR.*)</a></li><li class="depth-2"><a href="#each-fencer-once-and-refusals-that-say-what-they-mean-identity-once-refusal-say">Each fencer once, and refusals that say what they mean (IDENTITY.ONCE.*, REFUSAL.SAY.*)</a></li><li class="depth-2"><a href="#a-run-that-writes-nothing-says-so-plan-line">A run that writes nothing says so (PLAN.LINE.*)</a></li><li class="depth-2"><a href="#a-past-season-s-open-event-4fence-s-second-bronze-every-known-combined-bracket-a-refused-ftl-sign-in-promo-life-18-fourfence-bronze-03-07-src-regr-05-ftl-refused-01-04">A past season&#x27;s open event, 4fence&#x27;s second bronze, every known combined bracket, a refused FTL sign-in (PROMO.LIFE.18, FOURFENCE.BRONZE.03–07, SRC.REGR.05, FTL.REFUSED.01–04)</a></li><li class="depth-2"><a href="#fencingtimelive-read-under-a-daily-cap-with-one-reused-session-and-a-name-ftl-sync-ftl-01-sync-sel-06-09-sync-cycle-10-16-src-regr-10-13">FencingTimeLive read under a daily cap, with one reused session and a name (FTL.*, SYNC.FTL.01, SYNC.SEL.06–09, SYNC.CYCLE.10–16, SRC.REGR.10–13)</a></li><li class="depth-2"><a href="#the-closing-plan-of-4-november-2026-past-season-events-closed-pool-rounds-known-by-content-the-second-ftl-block-close-past-01-05-event-past-ftl-de-01-05-intl-sched-03-04-and-06-07-ftl-off-01-02-ftl-403-01-ftl-budget-10-ftl-wf-02-src-regr-14">The closing plan of 4 November 2026: past-season events closed, pool rounds known by content, the second FTL block (CLOSE.PAST.01–05, EVENT.PAST, FTL.DE.01–05, INTL.SCHED.03–04 and 06–07, FTL.OFF.01–02, FTL.403.01, FTL.BUDGET.10, FTL.WF.02, SRC.REGR.14)</a></li><li class="depth-2"><a href="#when-the-daily-close-looks-at-past-seasons-4-november-2026-close-win-01-02-close-seed-01-02-life-season-01-07">When the daily close looks at past seasons, 4 November 2026 (CLOSE.WIN.01–02, CLOSE.SEED.01–02, LIFE.SEASON.01–07)</a></li><li class="depth-2"><a href="#the-entry-list-s-tiles-show-the-selection-fold-elsel">The entry list&#x27;s tiles show the selection (FOLD.*, ELSEL.*)</a></li><li class="depth-2"><a href="#an-administrator-removes-an-entry-regdel-elrem">An administrator removes an entry (REGDEL.*, ELREM.*)</a></li><li class="depth-2"><a href="#registration-names-one-form-titles-apart-reversed-fields-caught-rfname">Registration names: one form, titles apart, reversed fields caught (RFNAME.*)</a></li><li class="depth-2"><a href="#registration-birth-year-a-decade-grid-inside-the-season-s-range-rfyear">Registration birth year: a decade grid inside the season&#x27;s range (RFYEAR.*)</a></li><li class="depth-2"><a href="#registration-country-a-pick-list-a-flag-and-a-filter-rfctry">Registration country: a pick-list, a flag and a filter (RFCTRY.*)</a></li><li class="depth-2"><a href="#the-evf-ranking-s-countries-fill-entries-without-one-evfctry">The EVF ranking&#x27;s countries fill entries without one (EVFCTRY.*)</a></li><li class="depth-2"><a href="#the-roster-s-nationality-one-spelling-kept-to-the-evf-ranking-rnat">The roster&#x27;s nationality: one spelling, kept to the EVF ranking (RNAT.*)</a></li><li class="depth-2"><a href="#an-administrator-edits-an-entry-rfadm">An administrator edits an entry (RFADM.*)</a></li><li class="depth-2"><a href="#the-name-list-under-surname-rfac-01-30-rfac-34-35">The name list under SURNAME (RFAC.01–30, RFAC.34–35)</a></li><li class="depth-2"><a href="#name-folding-repaired-every-accented-letter-folds-to-its-base-i27-rfac-31-33">Name folding repaired: every accented letter folds to its base (I27, RFAC.31–33)</a></li><li class="depth-2"><a href="#seeding-by-the-organiser-s-ranking-evfseed">Seeding by the organiser&#x27;s ranking (EVFSEED.*)</a></li><li class="depth-2"><a href="#the-entry-list-shows-the-ranking-place-elrank">The entry list shows the ranking place (ELRANK.*)</a></li><li class="depth-2"><a href="#event-revenue-forecast-revfc">Event revenue forecast (REVFC.*)</a></li><li class="depth-2"><a href="#preflight-s-whitespace-gate-sees-uncommitted-and-new-files-wsgate">Preflight&#x27;s whitespace gate sees uncommitted and new files (WSGATE.*)</a></li><li class="depth-2"><a href="#the-api-test-of-fencing-time-s-final-results-api-ftlchk">The API test of Fencing Time&#x27;s Final Results API (FTLCHK.*)</a></li><li class="depth-2"><a href="#fencingtimelive-read-through-the-final-results-api-and-a-weapon-in-the-results-joins-the-event-adr-121">FencingTimeLive read through the Final Results API, and a weapon in the results joins the event (ADR-121)</a></li><li class="depth-2"><a href="#a-listing-that-the-final-results-api-does-not-give-from-a-local-file-adr-122">A listing that the Final Results API does not give, from a local file (ADR-122)</a></li><li class="depth-2"><a href="#a-renamed-event-the-gate-the-apply-the-dry-run-of-the-mirror-and-its-report-adr-121-adr-108-adr-081-amendments-of-2026-11-29">A renamed event: the gate, the apply, the dry run of the mirror and its report (ADR-121, ADR-108, ADR-081 amendments of 2026-11-29)</a></li><li class="depth-2"><a href="#planned-completed-in-one-write-i139-adr-077-and-adr-108-amendments-of-2026-11-29">PLANNED → COMPLETED in one write (I139, ADR-077 and ADR-108 amendments of 2026-11-29)</a></li><li class="depth-2"><a href="#evf-seed-files-for-an-evf-event-evffile-evfpick-evffill-evfmirror">EVF seed files for an EVF event (EVFFILE.*, EVFPICK.*, EVFFILL.*, EVFMIRROR.*)</a></li><li class="depth-2"><a href="#pools-mixed-only-for-ppw-and-mpw-events-mixorg-ftlsum">POOLS-MIXED only for PPW and MPW events (MIXORG.*, FTLSUM.*)</a></li><li class="depth-2"><a href="#the-age-category-of-each-de-file-ftage">The age category of each DE file (FTAGE.*)</a></li><li class="depth-2"><a href="#a-fencer-s-birth-year-range-and-the-recompute-move-report-byrange-rord">A fencer&#x27;s birth year range and the recompute move report (BYRANGE.*, RORD.*)</a></li><li class="depth-2"><a href="#hourly-results-sync-cycles-only-on-a-day-with-an-event-sync-day-fr-186">Hourly results-sync cycles only on a day with an event (SYNC.DAY.*, FR-186)</a></li><li class="depth-2"><a href="#the-results-sync-reads-an-engine-with-a-delay-after-the-delay-delay-readers-01-fr-187">The results sync reads an engine with a delay after the delay (DELAY.*, READERS.01, FR-187)</a></li><li class="depth-2"><a href="#reports-the-ophardt-reader-and-the-tools-of-the-international-route-stg-popurl-oph-oph-row-oph-evt-05-07-final-wpn-13-14-gate-local-01-planchk">Reports, the Ophardt reader and the tools of the international route (STG.*, POPURL.OPH.*, OPH.ROW.*, OPH.EVT.05–07, FINAL.WPN.13–14, GATE.LOCAL.01, PLANCHK.*)</a></li><li class="depth-2"><a href="#cross-references">Cross-references</a></li></ol></nav>
   <main><section class="section-card detail"><p><em>Externalized from Project Specification Appendix C in Phase 0.5 (2026-05-01). The spec retains Appendix C as the Architecture Decision registry only.</em></p>
 <p>Every functional and non-functional requirement is listed below with its source section and verifying test(s). Test IDs reference the development plan test numbering; test files are in <code>supabase/tests/</code>, <code>python/tests/</code>, and <code>frontend/tests/</code>.</p>
 <p>For ADR-to-FR cross-references, see Project Specification Appendix C — Architecture Decisions.</p>
@@ -1249,10 +1249,17 @@
 </tr>
 <tr>
 <td>FR-186</td>
-<td><strong>The results sync runs hourly only on a day with an event, and an FTL event follows the same cycles.</strong> The Telegram bot always starts the morning cycle in the 08 UTC hour. That cycle writes on CERT the count of the events it takes: in their window, with a results link, not COMPLETED, not CANCELLED and not paused (<code>fn_results_sync_morning_count</code>, <code>tbl_results_sync_cycle.int_events_in_window</code>). In the hours 09 to 20 UTC the bot first asks CERT (<code>fn_results_sync_hourly_due</code>, by the Warsaw date) and starts no cycle on a day with a count of 0. A missing record or count starts the cycle, and a failed question starts it and is told in the chat. <code>results-sync.yml</code> keeps one cron line, the morning line <code>13 8 * * *</code>, as a backstop. An event read only from FencingTimeLive is taken by each cycle of its window, as every other event; its compare stays the schedule alone, and the daily cap of 1200 requests stays. Cause: the bot started 13 cycles on each day of the week, most of them with no event, and the late hourly cron line added runs at night. Plan <code>doc/plans/results-sync-hourly-only-on-event-days-2026-12-02.html</code> (rev 3, Q1 to Q7 A, signed 2026-12-04). FR-184 and FR-185 are held by release 2 of ADR-123.</td>
+<td><strong>The results sync runs hourly only on a day with an event, and an FTL event follows the same cycles.</strong> The Telegram bot always starts the morning cycle in the 08 UTC hour. That cycle writes on CERT the count of the events it takes: in their window, with a results link, not COMPLETED, not CANCELLED and not paused (<code>fn_results_sync_morning_count</code>, <code>tbl_results_sync_cycle.int_events_in_window</code>). In the hours 09 to 20 UTC the bot first asks CERT (<code>fn_results_sync_hourly_due</code>, by the Warsaw date) and starts no cycle on a day with a count of 0. A missing record or count starts the cycle, and a failed question starts it and is told in the chat. <code>results-sync.yml</code> keeps one cron line, the morning line <code>13 8 * * *</code>, as a backstop. An event read only from FencingTimeLive is taken by each cycle of its window, as every other event; its compare stays the schedule alone, and the daily cap of 1200 requests stays. Cause: the bot started 13 cycles on each day of the week, most of them with no event, and the late hourly cron line added runs at night. Plan <code>doc/plans/results-sync-hourly-only-on-event-days-2026-12-02.html</code> (rev 3, Q1 to Q7 A, signed 2026-12-04). FR-184 and FR-185 are held by release 2 of ADR-123. <strong>Amended 2026-12-06 by FR-187 (ADR-124, D2 A and D7 A):</strong> an event whose links all have a delay (FencingTimeLive) is taken from the day after its first day, and each scheduled cycle that starts writes its count, not only the first morning cycle.</td>
 <td>FR-115, ADR-119, ADR-120, ADR-121</td>
-<td>SYNC.DAY.01–03, GAS.SYNC.05–06, SYNC.CRON.01, SYNC.SEL.06–09</td>
-<td><strong>Released</strong> (2026-12-04, main 20bc90f2, CERT + PROD)</td>
+<td>SYNC.DAY.01–03, GAS.SYNC.05–06, SYNC.CRON.01, SYNC.SEL.06–09, DELAY.18, SYNC.BOT.01, SYNC.DEDUP.02</td>
+<td><strong>Released</strong> (2026-12-04, main 20bc90f2, CERT + PROD); amended <strong>Built</strong> (2026-12-06, branch <code>claude/ftl-results-delay-read-after-the-delay</code>, not released)</td>
+</tr>
+<tr>
+<td>FR-187</td>
+<td><strong>The results sync reads an engine with a delay after the delay.</strong> Each engine of the engine contract has <code>delay_hours</code>: FencingTimeLive 14, each other engine 0. An empty Tournament Events List of the FTL_API reader is &quot;nothing is final yet&quot;, not a wrong link; the old reader keeps its refusal, and an answer of an unknown form is an error. The results sync takes an event whose links all have a delay from the day after its first day; the morning line names it with the cause, and the count omits it. The error of a weapon absent from the source waits for the end of the safe delay window (14:00 Warsaw on the day after the end date); in the window the CERT ingest, the cycle line and the daily close say that the event waits, and the first cycle after the window sends the error one time. Each message of a wait names the cause, and for an international event the local file of the listing. Each scheduled cycle writes its count. The morning line names a PLANNED event with a link and no result 2 to 7 days after its end date. A promote refused for a changed source pauses nothing the first time (verdict <code>source_changed</code>; the ledger keeps the kind of each refusal). The print of a failed recorded run says where its message is. Cause: the Final Results API gives a tournament about 13 hours after its final (measured 2026-12-06), and the sync paused the event. Plan <code>doc/plans/ftl-results-delay-read-after-the-delay-plan-2026-12-06.html</code> (rev 5, D1 A to D11 A, signed 2026-12-06).</td>
+<td>FR-186, ADR-124, ADR-119, ADR-120, ADR-121</td>
+<td>DELAY.01–22, READERS.01</td>
+<td><strong>Built</strong> (2026-12-06, branch <code>claude/ftl-results-delay-read-after-the-delay</code>, not released)</td>
 </tr>
 <tr>
 <td>NFR-15</td>
@@ -8918,7 +8925,7 @@
 </tr>
 <tr>
 <td>SYNC.DAY.03</td>
-<td>The day's first morning cycle writes the count of the events it takes (a paused event and an event without a link are not counted). An hourly cycle, a manual run, a manual code, a dry run and a morning cycle that ends at once write no count.</td>
+<td>The day's first morning cycle writes the count of the events it takes (a paused event and an event without a link are not counted). Since ADR-124 (D7 A) each scheduled cycle that starts writes it (DELAY.18). A manual run, a manual code, a dry run and a morning cycle that ends at once write no count.</td>
 <td>pytest</td>
 <td><code>python/tests/test_results_sync.py</code></td>
 <td><strong>Released</strong> (2026-12-04, main 20bc90f2, CERT + PROD)</td>
@@ -8943,6 +8950,183 @@
 <td>pytest</td>
 <td><code>python/tests/test_results_sync.py</code>, <code>python/tests/test_workflow_lanes.py</code></td>
 <td><strong>Released</strong> (2026-12-04, main 20bc90f2, CERT + PROD)</td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section class="section-card detail"><h2 id="the-results-sync-reads-an-engine-with-a-delay-after-the-delay-delay-readers-01-fr-187">The results sync reads an engine with a delay after the delay (DELAY.*, READERS.01, FR-187)</h2>
+<p>Acceptance IDs of plan <code>doc/plans/ftl-results-delay-read-after-the-delay-plan-2026-12-06.html</code> (rev 5, signed 2026-12-06: &quot;I accept it. all decisions as recommended. proceed&quot;). The rules of ADR-124 replace the rules of FINAL.WPN.09, FINAL.WPN.12, SYNC.CYCLE.05, SYNC.CYCLE.20, SYNC.SEL.05, SYNC.DAY.03, SYNC.BOT.01 and SYNC.DEDUP.02, and these tests test the new rules now. Each test uses invented events, days and fencers.</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>Acceptance IDs</th>
+<th>Contract</th>
+<th>Layer</th>
+<th>File</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>DELAY.01</td>
+<td>FencingTimeLive has <code>delay_hours</code> 14, each other engine of <code>ENGINES</code> 0, and a new <code>Engine</code> has 0.</td>
+<td>pytest</td>
+<td><code>python/tests/test_results_finality.py</code></td>
+<td><strong>Built</strong> (2026-12-06, branch <code>claude/ftl-results-delay-read-after-the-delay</code>, not released)</td>
+</tr>
+<tr>
+<td>DELAY.02</td>
+<td>The handbook engine table gives the delay of each engine (<code>data-delay</code>), equal to the code.</td>
+<td>pytest</td>
+<td><code>python/tests/test_results_finality.py</code></td>
+<td><strong>Built</strong> (2026-12-06, branch <code>claude/ftl-results-delay-read-after-the-delay</code>, not released)</td>
+</tr>
+<tr>
+<td>DELAY.03</td>
+<td>The safe delay window ends <code>delay_hours</code> after the start of the day after the end date in Warsaw: 13:00 UTC in winter, 12:00 UTC in summer and on the day of the clock change. An engine with no delay has no window.</td>
+<td>pytest</td>
+<td><code>python/tests/test_results_finality.py</code></td>
+<td><strong>Built</strong> (2026-12-06, branch <code>claude/ftl-results-delay-read-after-the-delay</code>, not released)</td>
+</tr>
+<tr>
+<td>DELAY.04</td>
+<td>The sync takes an FTL-only event from the day after its first day, to the day after its end (<code>delay_of</code>, <code>in_window</code>).</td>
+<td>pytest</td>
+<td><code>python/tests/test_results_sync.py</code></td>
+<td><strong>Built</strong> (2026-12-06, branch <code>claude/ftl-results-delay-read-after-the-delay</code>, not released)</td>
+</tr>
+<tr>
+<td>DELAY.05</td>
+<td>An event with one link of an engine with no delay, or with no link, keeps the days of before.</td>
+<td>pytest</td>
+<td><code>python/tests/test_results_sync.py</code></td>
+<td><strong>Built</strong> (2026-12-06, branch <code>claude/ftl-results-delay-read-after-the-delay</code>, not released)</td>
+</tr>
+<tr>
+<td>DELAY.06</td>
+<td>The select puts an FTL-only event in <code>delayed</code> on its first day, takes it the day after, and always takes a manual code.</td>
+<td>pytest</td>
+<td><code>python/tests/test_results_sync.py</code></td>
+<td><strong>Built</strong> (2026-12-06, branch <code>claude/ftl-results-delay-read-after-the-delay</code>, not released)</td>
+</tr>
+<tr>
+<td>DELAY.07</td>
+<td>The morning line names the delayed event with the cause, and the count omits it.</td>
+<td>pytest</td>
+<td><code>python/tests/test_results_sync.py</code></td>
+<td><strong>Built</strong> (2026-12-06, branch <code>claude/ftl-results-delay-read-after-the-delay</code>, not released)</td>
+</tr>
+<tr>
+<td>DELAY.08</td>
+<td>The SPWS route with the FTL_API reader and an empty list reads no listing and raises no error.</td>
+<td>pytest</td>
+<td><code>python/tests/test_ingest_run.py</code></td>
+<td><strong>Built</strong> (2026-12-06, branch <code>claude/ftl-results-delay-read-after-the-delay</code>, not released)</td>
+</tr>
+<tr>
+<td>DELAY.09</td>
+<td>The PZSz route with the FTL_API reader and an empty list reads no listing and raises no error.</td>
+<td>pytest</td>
+<td><code>python/tests/test_pzsz_routing.py</code></td>
+<td><strong>Built</strong> (2026-12-06, branch <code>claude/ftl-results-delay-read-after-the-delay</code>, not released)</td>
+</tr>
+<tr>
+<td>DELAY.10</td>
+<td>The old reader with an empty page still refuses it as a wrong link (<code>final_only</code> false).</td>
+<td>pytest</td>
+<td><code>python/tests/test_ingest_run.py</code></td>
+<td><strong>Built</strong> (2026-12-06, branch <code>claude/ftl-results-delay-read-after-the-delay</code>, not released)</td>
+</tr>
+<tr>
+<td>DELAY.11</td>
+<td>A recorded run with an empty list finishes, writes nothing, lifts the pause, sends no error, and sends the text of nothing final with the cause and the text that the event waits.</td>
+<td>pytest</td>
+<td><code>python/tests/test_cert_apply.py</code></td>
+<td><strong>Built</strong> (2026-12-06, branch <code>claude/ftl-results-delay-read-after-the-delay</code>, not released)</td>
+</tr>
+<tr>
+<td>DELAY.12</td>
+<td>In the window, the CERT ingest, the cycle line and the daily close say that the event waits and send no error. After the window each sends the error.</td>
+<td>pytest</td>
+<td><code>python/tests/test_results_finality.py</code>, <code>python/tests/test_results_sync.py</code></td>
+<td><strong>Built</strong> (2026-12-06, branch <code>claude/ftl-results-delay-read-after-the-delay</code>, not released)</td>
+</tr>
+<tr>
+<td>DELAY.13</td>
+<td>The first cycle after the window sends the error one time, also with an unchanged compare. A later cycle and a cycle in the window send nothing.</td>
+<td>pytest</td>
+<td><code>python/tests/test_results_sync.py</code></td>
+<td><strong>Built</strong> (2026-12-06, branch <code>claude/ftl-results-delay-read-after-the-delay</code>, not released)</td>
+</tr>
+<tr>
+<td>DELAY.14</td>
+<td>A run that read no engine with a delay sends the error at once, and the close keeps no window for it.</td>
+<td>pytest</td>
+<td><code>python/tests/test_results_finality.py</code></td>
+<td><strong>Built</strong> (2026-12-06, branch <code>claude/ftl-results-delay-read-after-the-delay</code>, not released)</td>
+</tr>
+<tr>
+<td>DELAY.15</td>
+<td>An answer of an unknown form is an error that names the request only. An empty list, and an object with a list, are entries.</td>
+<td>pytest</td>
+<td><code>python/tests/test_ftl_api_reader.py</code></td>
+<td><strong>Built</strong> (2026-12-06, branch <code>claude/ftl-results-delay-read-after-the-delay</code>, not released)</td>
+</tr>
+<tr>
+<td>DELAY.16</td>
+<td>The print of a failed recorded run says where the message is: in no record, in Telegram, on the run's row, or both.</td>
+<td>pytest</td>
+<td><code>python/tests/test_ingest_run.py</code></td>
+<td><strong>Built</strong> (2026-12-06, branch <code>claude/ftl-results-delay-read-after-the-delay</code>, not released)</td>
+</tr>
+<tr>
+<td>DELAY.17</td>
+<td>The text of nothing final names the delay and the first day of the sync. An international run that read FencingTimeLive also names the local file. A run of an engine with no delay names no cause.</td>
+<td>pytest</td>
+<td><code>python/tests/test_cert_apply.py</code>, <code>python/tests/test_results_sync.py</code></td>
+<td><strong>Built</strong> (2026-12-06, branch <code>claude/ftl-results-delay-read-after-the-delay</code>, not released)</td>
+</tr>
+<tr>
+<td>DELAY.18</td>
+<td>Each scheduled cycle that starts writes its count (cron and bot, morning and hourly). A manual run, a manual code and a dry run write none. The comment of <code>fn_results_sync_morning_count</code> says it.</td>
+<td>pytest, pgTAP</td>
+<td><code>python/tests/test_results_sync.py</code>, <code>supabase/tests/151_results_sync_delay.sql</code></td>
+<td><strong>Built</strong> (2026-12-06, branch <code>claude/ftl-results-delay-read-after-the-delay</code>, not released)</td>
+</tr>
+<tr>
+<td>DELAY.19</td>
+<td>The select lists each PLANNED event with a link and an end date 2 to 7 days before the day (<code>no_result</code>).</td>
+<td>pytest</td>
+<td><code>python/tests/test_results_sync.py</code></td>
+<td><strong>Built</strong> (2026-12-06, branch <code>claude/ftl-results-delay-read-after-the-delay</code>, not released)</td>
+</tr>
+<tr>
+<td>DELAY.20</td>
+<td>The morning line names each event with no result and its end date, also with nothing in window.</td>
+<td>pytest</td>
+<td><code>python/tests/test_results_sync.py</code></td>
+<td><strong>Built</strong> (2026-12-06, branch <code>claude/ftl-results-delay-read-after-the-delay</code>, not released)</td>
+</tr>
+<tr>
+<td>DELAY.21</td>
+<td>A refusal of promote for a changed source has the kind <code>source_changed</code>; each other refusal has its own kind. The ledger keeps the kind, only for a refusal, lower-case letters and underscores.</td>
+<td>pytest, pgTAP</td>
+<td><code>python/tests/test_promotion_replay.py</code>, <code>supabase/tests/151_results_sync_delay.sql</code></td>
+<td><strong>Built</strong> (2026-12-06, branch <code>claude/ftl-results-delay-read-after-the-delay</code>, not released)</td>
+</tr>
+<tr>
+<td>DELAY.22</td>
+<td>The first refusal of the kind <code>source_changed</code> in a cycle records the verdict <code>source_changed</code> and pauses nothing. A second one in the next cycle pauses the event. The CHECK takes the new verdict and still refuses an unknown one.</td>
+<td>pytest, pgTAP</td>
+<td><code>python/tests/test_results_sync.py</code>, <code>supabase/tests/151_results_sync_delay.sql</code></td>
+<td><strong>Built</strong> (2026-12-06, branch <code>claude/ftl-results-delay-read-after-the-delay</code>, not released)</td>
+</tr>
+<tr>
+<td>READERS.01</td>
+<td>The handbook page of the organizers and the engines has one section for each engine of <code>ENGINES</code> and one row of its table of readers for each value of <code>SourceKind</code>.</td>
+<td>pytest</td>
+<td><code>python/tests/test_results_finality.py</code></td>
+<td><strong>Built</strong> (2026-12-06, branch <code>claude/ftl-results-delay-read-after-the-delay</code>, not released)</td>
 </tr>
 </tbody>
 </table></div>
@@ -9176,5 +9360,5 @@
 </section></main>
 </div>
 <nav class="pager" aria-label="Documentation navigation"><a class="registry" href="handbook/index.html">← Current handbook</a><a class="next" href="adr/index.html">ADR registry →</a></nav>
-<footer class="foot">Generated from <code>requirements-traceability-matrix.md</code> · source SHA-256 <code>1eba5e253084d79044a4c48410c54ee3cf0c7126e5388ba03c78f6f1ab3bedeb</code></footer>
+<footer class="foot">Generated from <code>requirements-traceability-matrix.md</code> · source SHA-256 <code>a24d6c4a80498bbe6614c369936fc985a9fcf9a0164dc9eaa0971d9a1257f1ab</code></footer>
 </div></body></html>

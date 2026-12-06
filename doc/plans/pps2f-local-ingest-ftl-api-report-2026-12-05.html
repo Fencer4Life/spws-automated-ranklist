@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="en">
+<meta charset="utf-8">
+<title>PPS2f-2026-2027 on LOCAL through the FTL_API reader</title>
+<style>
+  :root{
+    --bg:#e8ecf3; --surface:#ffffff; --surface-2:#dce2ec;
+    --ink:#0f1319; --muted:#414b59; --faint:#6b7482;
+    --line:#c9d1dc; --line-strong:#b3bdcc;
+    --accent:#12467e; --accent-ink:#0d3763; --accent-soft:#dbe7f5;
+    --danger:#9e2418; --danger-soft:#f7ddd9;
+    --good:#0f5f37; --good-soft:#d8eede;
+    --warn:#7a4d02; --warn-soft:#f4e6c8;
+    --serif:"Iowan Old Style","Charter","Palatino Linotype",Palatino,Georgia,serif;
+    --sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,"Cascadia Code",Consolas,monospace;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --bg:#12151b; --surface:#1b2029; --surface-2:#232935;
+      --ink:#f1f4f8; --muted:#aeb8c6; --faint:#7c8797;
+      --line:#2c333f; --line-strong:#3c4552;
+      --accent:#8cbdec; --accent-ink:#a9d0f5; --accent-soft:#1a2a3c;
+      --danger:#f59a90; --danger-soft:#331d1a;
+      --good:#6cdc98; --good-soft:#15271b;
+      --warn:#e6bd6f; --warn-soft:#282011;
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#12151b; --surface:#1b2029; --surface-2:#232935;
+    --ink:#f1f4f8; --muted:#aeb8c6; --faint:#7c8797;
+    --line:#2c333f; --line-strong:#3c4552;
+    --accent:#8cbdec; --accent-ink:#a9d0f5; --accent-soft:#1a2a3c;
+    --danger:#f59a90; --danger-soft:#331d1a;
+    --good:#6cdc98; --good-soft:#15271b;
+    --warn:#e6bd6f; --warn-soft:#282011;
+  }
+  :root[data-theme="light"]{
+    --bg:#e8ecf3; --surface:#ffffff; --surface-2:#dce2ec;
+    --ink:#0f1319; --muted:#414b59; --faint:#6b7482;
+    --line:#c9d1dc; --line-strong:#b3bdcc;
+    --accent:#12467e; --accent-ink:#0d3763; --accent-soft:#dbe7f5;
+    --danger:#9e2418; --danger-soft:#f7ddd9;
+    --good:#0f5f37; --good-soft:#d8eede;
+    --warn:#7a4d02; --warn-soft:#f4e6c8;
+  }
+
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:20px;line-height:1.62;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:56rem;margin:0 auto;padding:60px 30px 110px}
+  code,.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+  code{background:var(--surface-2);color:var(--ink);padding:.1em .4em;border-radius:5px;font-size:.82em;font-weight:600;border:1px solid var(--line)}
+  a{color:var(--accent)}
+  a:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:2px}
+
+  .eyebrow{font-family:var(--mono);font-size:14px;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);margin:0 0 16px;font-weight:700}
+  h1{font-family:var(--serif);font-weight:700;font-size:clamp(38px,6vw,56px);line-height:1.06;letter-spacing:-.015em;margin:0 0 20px;text-wrap:balance;max-width:19ch;color:var(--ink)}
+  .dek{font-size:23px;line-height:1.5;color:var(--muted);margin:0 0 28px;max-width:56ch}
+  .dek b{color:var(--ink);font-weight:700}
+  .meta{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 8px}
+  .pill{display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);font-size:14px;letter-spacing:.02em;font-weight:600;padding:7px 13px;border-radius:7px;border:1px solid var(--line-strong);background:var(--surface);color:var(--muted)}
+  .pill .dot{width:8px;height:8px;border-radius:50%;background:var(--accent)}
+  .pill.warn .dot{background:var(--warn)}
+  .pill.danger .dot{background:var(--danger)}
+
+  .rule{height:2px;background:var(--line);border:0;margin:48px 0}
+  section{margin-top:52px}
+  .kicker{font-family:var(--mono);font-size:14px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:700;margin:0 0 10px}
+  h2{font-family:var(--serif);font-weight:700;font-size:33px;line-height:1.14;letter-spacing:-.012em;margin:0 0 18px;text-wrap:balance;color:var(--ink)}
+  h3{font-size:20px;font-weight:800;margin:26px 0 10px;letter-spacing:.005em;color:var(--ink)}
+  p{margin:0 0 16px;max-width:64ch}
+  ul,ol{margin:0 0 16px;padding-left:1.4em;max-width:64ch}
+  li{margin:9px 0}
+  li::marker{color:var(--accent)}
+  strong{font-weight:700;color:var(--ink)}
+  em{font-style:italic;color:var(--ink)}
+
+  .note{border:1px solid var(--line);border-left-width:5px;border-radius:10px;background:var(--surface);padding:18px 22px;margin:20px 0;max-width:none}
+  .note>:last-child{margin-bottom:0}
+  .note .lede{font-weight:800;font-size:19px;margin:0 0 8px;display:flex;align-items:center;gap:11px}
+  .note p{max-width:62ch}
+  .note.danger{border-left-color:var(--danger);background:var(--danger-soft)}
+  .note.danger .lede{color:var(--danger)}
+  .note.good{border-left-color:var(--good);background:var(--good-soft)}
+  .note.good .lede{color:var(--good)}
+  .note.warn{border-left-color:var(--warn);background:var(--warn-soft)}
+  .note.warn .lede{color:var(--warn)}
+  .note.accent{border-left-color:var(--accent);background:var(--accent-soft)}
+  .note.accent .lede{color:var(--accent-ink)}
+  .tick{font-family:var(--mono);font-weight:800;font-size:17px}
+
+  .op{margin:22px 0}
+  .op-tag{display:inline-block;font-family:var(--mono);font-size:14px;font-weight:800;letter-spacing:.09em;padding:5px 12px;border-radius:6px;margin-bottom:2px;background:var(--surface-2);border:1px solid var(--line);color:var(--muted)}
+  .op-tag.c{color:var(--good);background:var(--good-soft);border-color:transparent}
+  .op-tag.u{color:var(--accent);background:var(--accent-soft);border-color:transparent}
+  .op-tag.d{color:var(--danger);background:var(--danger-soft);border-color:transparent}
+  .op .set{font-family:var(--mono);font-size:16px;color:var(--faint);margin-left:10px}
+
+  .tablewrap{overflow-x:auto;margin:18px 0;border:1px solid var(--line);border-radius:10px}
+  table{border-collapse:collapse;width:100%;font-size:17px;min-width:560px}
+  th,td{text-align:left;vertical-align:top;padding:13px 16px;border-bottom:1px solid var(--line)}
+  tr:last-child td{border-bottom:0}
+  thead th{background:var(--surface-2);font-family:var(--mono);font-size:13px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:700}
+  tbody tr:hover{background:var(--surface-2)}
+  td code{background:transparent;border:0;padding:0;font-size:.9em;color:var(--muted)}
+  .chip{font-family:var(--mono);font-size:13px;font-weight:800;letter-spacing:.03em;padding:3px 9px;border-radius:6px;white-space:nowrap}
+  .chip.over{color:var(--danger);background:var(--danger-soft)}
+  .chip.fill{color:var(--accent);background:var(--accent-soft)}
+  .chip.never{color:var(--good);background:var(--good-soft)}
+  .chip.warn{color:var(--warn);background:var(--warn-soft)}
+  .chip.plain{color:var(--muted);background:var(--surface-2);border:1px solid var(--line)}
+  .strike{text-decoration:line-through;color:var(--faint)}
+
+  pre.trace{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-left:5px solid var(--warn);border-radius:10px;padding:16px 20px;margin:18px 0;font-family:var(--mono);font-size:15px;line-height:1.7;color:var(--ink)}
+  pre.trace b{color:var(--danger)}
+
+  ol.steps{counter-reset:step;list-style:none;padding-left:0;max-width:64ch}
+  ol.steps>li{position:relative;padding-left:48px;margin:15px 0;min-height:32px}
+  ol.steps>li::before{counter-increment:step;content:counter(step);position:absolute;left:0;top:-2px;width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:16px;font-weight:800;background:var(--accent);color:#fff;border:0}
+  .foot{margin-top:60px;padding-top:24px;border-top:2px solid var(--line);font-size:15px;color:var(--faint);font-family:var(--mono)}
+</style>
+<div class="wrap">
+  <p class="eyebrow">PZSz event · PPS2f-2026-2027 · LOCAL ingest through the FTL_API reader · rev 4 · 6 Dec 2026</p>
+  <h1>PPS2f-2026-2027 on LOCAL through the FTL_API reader</h1>
+  <p class="dek"><b>The second run finished on 6 Dec at 06:07 UTC.</b> The API gave the two foil tournaments, and the run wrote 1 tournament and 1 result on LOCAL. The gate passed. The first run, on 5 Dec at 22:50 UTC, stopped before any write, because the API gave an empty Tournament Events List. The cause is the 12-hour rule of FencingTime (the analysis page). CERT has no result of PPS2f yet, and the results sync holds its pause.</p>
+  <div class="meta">
+    <span class="pill"><span class="dot"></span>Run 2 (6 Dec 06:07 UTC): finished, gate passed.</span>
+    <span class="pill"><span class="dot"></span>LOCAL: 1 tournament, 1 result, event COMPLETED.</span>
+    <span class="pill danger"><span class="dot"></span>Run 1 (5 Dec 22:50 UTC): stopped, nothing written.</span>
+    <span class="pill warn"><span class="dot"></span>CERT: PPS2f PLANNED, no tournament, sync paused since 5 Dec 17:11 UTC.</span>
+    <span class="pill">API requests of run 2: 4.</span>
+  </div>
+
+  <hr class="rule">
+
+  <section>
+    <p class="kicker">Your words, 5 Dec</p>
+    <h2>The request and the decisions</h2>
+    <ul>
+      <li><q>do a test ingest of PZSz PS2f-2026-2027 on local write a full report on how did the ingestion through FTL API go</q></li>
+      <li><q>take the event url from cert</q></li>
+      <li><q>Q1 A use the URL and populate CERT with it</q></li>
+      <li><q>both are finished you liar</q>, with a picture of the FencingTimeLive page of the event.</li>
+    </ul>
+    <p>I read <code>PS2f-2026-2027</code> as <code>PPS2f-2026-2027</code>. It is the one PZSz event of 2026-2027 with the letters S2 and f.</p>
+  </section>
+
+  <section>
+    <p class="kicker">The second run · 6 Dec 2026, 06:07 UTC</p>
+    <h2>The ingest finished: 1 tournament and 1 result on LOCAL</h2>
+    <p>The watch got the two entries of the Tournament Events List at 06:06:29 UTC. I then ran the same command on LOCAL (section 06). LOCAL had no tournament of PPS2f before the run. The code was <code>6d937a95</code>, equal to <code>main</code>.</p>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Step</th><th>What happened</th><th>Result</th></tr></thead>
+      <tbody>
+        <tr><td>The start lists</td><td>pzszerm.pl answered with its JavaScript check again. The run used the stored start lists: men's foil 76 starters, women's foil 40 starters.</td><td><span class="chip never">as designed</span> (ADR-112)</td></tr>
+        <tr><td>The Tournament Events List</td><td>The run started 61 seconds after the watch's request. It used the list that CERT kept, and it sent no Get Tournament Events request. The list has 2 entries: Senior Mens Foil (size 82) and Senior Womens Foil (size 48). Each entry has <code>finished</code> true.</td><td><span class="chip never">2 entries</span></td></tr>
+        <tr><td>The requests</td><td>4 requests: Get Event Fencers and Get Event Results for each tournament. The count of CERT for 6 Dec went from 36 to 40.</td><td><span class="chip never">4 requests</span></td></tr>
+        <tr><td>The rows</td><td>Men's foil: 82 rows, places 1 to 82. Women's foil: 48 rows, places 1 to 48. Each count is equal to the size in the list, and to the count on the FencingTimeLive page in your picture.</td><td><span class="chip never">82 and 48</span></td></tr>
+        <tr><td>The admission (ADR-111)</td><td>The run stored 1 fencer of ours in the men's foil. It stored no fencer in the women's foil. The table below gives each count.</td><td><span class="chip never">1 stored</span></td></tr>
+        <tr><td>The plan</td><td>Men's foil: 1 bracket, SENIOR, 1 result, no fault. Women's foil: 0 brackets, no fault.</td><td><span class="chip never">no fault</span></td></tr>
+        <tr><td>The run record</td><td>Run record 57 on LOCAL, status FINISHED. Master data: 0 created, 0 deleted, 0 aliases, 0 birth years moved. Identity: 0 pending, 0 conflicts.</td><td><span class="chip never">finished</span></td></tr>
+        <tr><td>Writes on LOCAL</td><td>The run reports 3 writes. LOCAL now holds the tournament <code>PPS2f-SENIOR-M-FOIL-2026-2027</code>, 1 result, and the event status COMPLETED.</td><td><span class="chip never">written</span></td></tr>
+        <tr><td>The gate</td><td>Passed, with no finding. Result fingerprint <code>9c824b852bdf</code>.</td><td><span class="chip never">passed</span></td></tr>
+        <tr><td>The time</td><td>8 seconds: 06:07:30 to 06:07:38 UTC. Exit code 0.</td><td><span class="chip plain">8 s</span></td></tr>
+      </tbody>
+    </table></div>
+
+    <h3>What LOCAL holds</h3>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Row</th><th>Values</th></tr></thead>
+      <tbody>
+        <tr><td>Event 85</td><td>Status COMPLETED (PLANNED before the run).</td></tr>
+        <tr><td>Tournament 2085</td><td><code>PPS2f-SENIOR-M-FOIL-2026-2027</code>, type PPS, multiplier 1.1, 5 Dec 2026, 82 participants, import status SCORED. The row holds the results URL (79 characters, the address of the men's foil results on FencingTimeLive).</td></tr>
+        <tr><td>Result 5075</td><td>Fencer #367 (the name and the birth year are in the fencer table; removed from this page for the public repository on 6 Dec 2026). Place 24 of 82. Match: AUTO_MATCH, confidence 100. Source category V1.</td></tr>
+        <tr><td>The points</td><td>Place points 14.66, DE bonus 20.00, podium bonus 0. With the multiplier 1.1 the final score is 38.13. Score method EVF_CLASSIC, scoring revision 8.</td></tr>
+        <tr><td>Women's foil</td><td>No tournament row, because the run stored no fencer of ours in it.</td></tr>
+      </tbody>
+    </table></div>
+    <p>The result has the form of the other PZSz results of the season on LOCAL: PPS1e (5 results), PPS1f (2) and PPS2e (9). Each has the score method EVF_CLASSIC, a source category, and no fencer category.</p>
+
+    <h3>The admission, row by row</h3>
+    <p>I computed these counts again from run record 57, the stored start lists and the fencer table of LOCAL (373 fencers). The script reads LOCAL only.</p>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Count</th><th>Men's foil</th><th>Women's foil</th></tr></thead>
+      <tbody>
+        <tr><td>Rows from the API</td><td>82</td><td>48</td></tr>
+        <tr><td>Different places (the others are ties)</td><td>76</td><td>46</td></tr>
+        <tr><td>Starters on the stored start list</td><td>76</td><td>40</td></tr>
+        <tr><td>API names on the stored start list</td><td>71</td><td>37</td></tr>
+        <tr><td>API names not on the stored start list</td><td>11</td><td>11</td></tr>
+        <tr><td>Start-list names with no API row</td><td>5</td><td>3</td></tr>
+        <tr><td>Stored: surname, first name and birth year equal</td><td>1</td><td>0</td></tr>
+        <tr><td>Skipped: not in the fencer table</td><td>69</td><td>37</td></tr>
+        <tr><td>Skipped: not on the start list</td><td>11</td><td>11</td></tr>
+        <tr><td>Skipped: namesake with another birth year</td><td>1</td><td>0</td></tr>
+      </tbody>
+    </table></div>
+    <ul>
+      <li><b>The namesake.</b> The row at place 51 of the men's foil has the name of our fencer #212. The start list gives a birth year 36 years after the year of our fencer. The admission skipped the row (ADR-111, rule 5).</li>
+      <li><b>The names that are not on the start list.</b> None of the 22 names is the name of a fencer of ours, and none is a confirmed alias. None has the surname of a start-list name with no API row. Thus the difference is not a difference of spelling.</li>
+    </ul>
+
+    <h3>What this run does not prove</h3>
+    <ul>
+      <li>The run is on LOCAL. CERT and PROD have no result of PPS2f.</li>
+      <li>CERT reads the same API and the same stored start lists (section 05). I expect the same plan on CERT: 1 tournament and 1 result. The run on CERT is the proof.</li>
+      <li>The results sync of CERT holds its pause of PPS2f (section 09). A manual ingest that finishes lifts the pause.</li>
+    </ul>
+  </section>
+
+  <section>
+    <p class="kicker">00 · My error</p>
+    <h2>A sentence that I withdraw</h2>
+    <div class="note danger">
+      <p class="lede"><span class="tick">×</span> I wrote an inference as a fact</p>
+      <p>In chat I wrote: "The empty list means that no listing has the status Finished yet." I had no evidence for this sentence. I took it from ADR-121 §2, which says that the API gives a listing only with the status Finished.</p>
+      <p>Your picture shows the opposite. The page gives "Senior Men's Foil: Finished at 5:43 PM (82 competitors)" and "Senior Women's Foil: Finished at 6:03 PM (48 competitors)". Thus the cause of the empty list is open. Section 02 gives the facts and the possible causes.</p>
+    </div>
+  </section>
+
+  <section>
+    <p class="kicker">01 · The answer</p>
+    <h2>How the first run went (5 Dec, 22:50 UTC)</h2>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Step</th><th>What happened</th><th>Result</th></tr></thead>
+      <tbody>
+        <tr><td>The reader</td><td>The run opened the FTL_API reader, the reader in use. The key came from <code>.env</code>. The run drew requests from the day's ledger on CERT, and gave back the requests that it did not use.</td><td><span class="chip never">as designed</span></td></tr>
+        <tr><td>The start lists</td><td>pzszerm.pl answered with its JavaScript check. The run used the stored start lists: men's foil 76 starters, women's foil 40 starters.</td><td><span class="chip never">as designed</span> (ADR-112)</td></tr>
+        <tr><td>Get Tournament Events</td><td>1 request at 22:50:20 UTC. The answer had no error status, and the reader found 0 entries in it. The run did not record the body. CERT kept the empty list for 15 minutes.</td><td><span class="chip over">0 entries</span></td></tr>
+        <tr><td>The check of the list</td><td><code>_require_listings</code> stopped the run, because the list had no kept entry and no skipped entry.</td><td><span class="chip over">ValueError</span></td></tr>
+        <tr><td>Writes on LOCAL</td><td>None. No run record, no tournament, no result. A read failure opens no run (<code>cert_apply.ingest_recorded</code>, step 1).</td><td><span class="chip plain">0 rows</span></td></tr>
+        <tr><td>The message</td><td>The output gave the frames of the error only, and the text "the message is on the CERT run's row and in Telegram". This LOCAL run has no run row and no Telegram token. I found the message in the code: <q>The FTL schedule … lists no events: nothing was read, wiped or written. Check the event's results link (URL wyników).</q></td><td><span class="chip over">message not shown</span></td></tr>
+        <tr><td>The gate, the staging report</td><td>Not reached.</td><td><span class="chip plain">no run</span></td></tr>
+      </tbody>
+    </table></div>
+    <p>Thus the reader and the start lists worked. The run has no result to compare with CERT or PROD, because the API gave no entry of the event.</p>
+  </section>
+
+  <section>
+    <p class="kicker">02 · The empty list</p>
+    <h2>Why does the API give no entry for two finished tournaments?</h2>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Fact</th><th>Source</th></tr></thead>
+      <tbody>
+        <tr><td>Get Tournament Events for <code>24A2A77AB1664E5C872B023AED3D04A6</code>, 22:50:20 UTC: no error status, 0 entries found by the reader.</td><td>The LOCAL run, the ledger of CERT, <code>tbl_ftl_events_list</code> of CERT</td></tr>
+        <tr><td>Get Tournament by ID for the same ID, 22:53 UTC: HTTP 200. Name "II PGE Puchar Polski Seniorów we florecie kobiet i mężczyzn", city Oborniki Śląskie, POL, 2026-12-05. Thus the API knows this ID.</td><td>My identity check (section 07)</td></tr>
+        <tr><td>The page of the event shows the two foil tournaments Finished, at 5:43 PM and at 6:03 PM.</td><td>Your picture</td></tr>
+        <tr><td>Each earlier list that CERT kept has entries, each with <code>finished</code> = true. CERT read each of them 3 or more days after its event.</td><td><code>tbl_ftl_events_list</code> of CERT: 5 lists, 29 Nov to 2 Dec</td></tr>
+        <tr><td>The reader keeps no raw answer. <code>items(body)</code> gives 0 entries for an empty list, for an object with no list of entries, and for a body that is not JSON.</td><td><code>python/scrapers/ftl_api.py</code></td></tr>
+        <tr><td>Get Tournament Events again, 23:05:33 UTC, after the 15 minutes: HTTP 200, <code>application/json</code>, 2 bytes. The body is <code>[]</code>.</td><td>My request through the client of the reader, with the ledger of CERT</td></tr>
+        <tr><td>Get Tournament by ID again, 23:06:01 UTC: 5 fields, <code>name</code>, <code>city</code>, <code>country</code>, <code>start</code> and <code>end</code>. The answer has no status field.</td><td>My request through the client of the reader, with the ledger of CERT</td></tr>
+      </tbody>
+    </table></div>
+    <p>The possible causes at 23:06 UTC:</p>
+    <ul>
+      <li><b>C1.</b> The API gives a finished tournament some time after the page shows it Finished. No document in the repository gives that time.</li>
+      <li><b>C2.</b> The answer has a form that the reader does not read. <span class="chip never">excluded</span> The body of 23:05:33 UTC is the empty JSON list.</li>
+      <li><b>C3.</b> A different cause on the side of FencingTime.</li>
+    </ul>
+    <p>The tests of 23:16 to 23:22 UTC support C1 in one form. On the day of an event, the list request of the API is behind the finished state that the same API holds. The medals of the API count our 2 tournaments as finished. The analysis page has each test: <code>doc/plans/pps2f-ftl-api-empty-events-list-analysis-2026-12-05.html</code>.</p>
+    <div class="note accent">
+      <p class="lede">The 15 minutes</p>
+      <p>FencingTime's API document asks for a minimum of 15 minutes between two requests for the Tournament Events List of one event. Your decision Q17 A of 29 Nov 2026 ("A, keep it") put no wait in the code. Instead, CERT keeps the last answer for 15 minutes and gives it again at once. Tonight the kept answer was the empty list. Thus each run before 23:05:20 UTC got the empty list again, with no request.</p>
+      <p>A change of this rule is a code change. It goes against the minimum of FencingTime's document, and it needs its own plan.</p>
+    </div>
+  </section>
+
+  <section>
+    <p class="kicker">03 · Terms</p>
+    <h2>Each term has a source</h2>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Term</th><th>Definition</th><th>Source</th></tr></thead>
+      <tbody>
+        <tr><td>PZSz event</td><td>An event that PZSz organizes. Its code starts with PPS or MPS.</td><td>The organizer registry, <code>python/pipeline/organizers.py</code></td></tr>
+        <tr><td>Results URL</td><td>The column <code>tbl_event.url_event</code>, "URL wyników". A person sets it in the Admin of each environment.</td><td>ADR-117</td></tr>
+        <tr><td>Tournament Events List</td><td>The list that FencingTimeLive gives for one event. The name of its page address is eventSchedule. The API request is Get Tournament Events.</td><td>Your words, 28 Nov 2026. ADR-121 §1.</td></tr>
+        <tr><td>FTL_API reader</td><td>The reader of FencingTimeLive through the Final Results API. It is the reader in use.</td><td>ADR-121 §1</td></tr>
+        <tr><td>Status Finished</td><td>The status that the operator sets for a listing in the Fencing Time software. The API field is <code>finished</code>.</td><td>Plan <code>ftl-results-api-reader-2026-11-27</code></td></tr>
+        <tr><td>Start list</td><td>The starters of one PZSz tournament, with the birth year of each starter. CERT stores it in <code>tbl_pzsz_start_list</code>.</td><td>ADR-112</td></tr>
+        <tr><td>Run record</td><td>One entry of <code>tbl_ingest_run</code>: the record of one ingest.</td><td>ADR-108 §4</td></tr>
+        <tr><td>Results sync</td><td>The workflow that ingests an event on CERT and promotes it to PROD, each hour of a day with an event.</td><td>ADR-119 §4, FR-186</td></tr>
+        <tr><td>Pause</td><td>The state of an event in the results sync after a failed cycle. Later cycles skip it. <code>sync &lt;code&gt;</code> in Telegram lifts it.</td><td>The operator runbook, "Run, pause and resume the results sync"</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section>
+    <p class="kicker">04 · The event</p>
+    <h2>The event row on the three environments</h2>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Field</th><th>LOCAL</th><th>CERT</th><th>PROD</th></tr></thead>
+      <tbody>
+        <tr><td><code>id_event</code></td><td>85</td><td>152</td><td>150</td></tr>
+        <tr><td>Status</td><td>PLANNED</td><td>PLANNED</td><td>PLANNED</td></tr>
+        <tr><td>Date, weapon, place</td><td colspan="3">5 Dec 2026, FOIL, Wrocław. PZSz ID 4585.</td></tr>
+        <tr><td><code>url_event</code></td><td colspan="3"><code>https://www.fencingtimelive.com/tournaments/eventSchedule/24A2A77AB1664E5C872B023AED3D04A6#today</code>. 96 characters, md5 <code>8051c7f4…</code> on each environment.</td></tr>
+        <tr><td>Origin of the URL</td><td>The copy of PROD</td><td>My write, 22:53:36 UTC (section 08). Then an Admin save by a person, 22:59:10 UTC, with the same text.</td><td>Your entry, 15:09 UTC</td></tr>
+        <tr><td><code>url_event_2</code> to <code>url_event_5</code></td><td>empty</td><td>empty</td><td>empty</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section>
+    <p class="kicker">05 · The inputs on LOCAL</p>
+    <h2>LOCAL held the inputs of PROD and CERT</h2>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Input</th><th>LOCAL</th><th>Compared with</th><th>Equal</th></tr></thead>
+      <tbody>
+        <tr><td>Code</td><td>main <code>6d937a95</code>, the code of <code>aefdcbdf</code></td><td>CERT and PROD run <code>aefdcbdf</code> since 22:42 UTC</td><td><span class="chip never">yes</span></td></tr>
+        <tr><td>Schema fingerprint</td><td><code>f6482c0e339dd6fcfaa740f654d5d65b</code></td><td>The release manifest</td><td><span class="chip never">yes</span></td></tr>
+        <tr><td>Fencer table</td><td>373 fencers, hash <code>10d23f3f…</code></td><td>PROD: 373 fencers, the same hash</td><td><span class="chip never">yes</span></td></tr>
+        <tr><td>Start list, men's foil</td><td>8 versions. The newest has 76 starters, hash <code>6641fcd4…</code>.</td><td>CERT: the same newest hash, captured 4 Dec 17:56 UTC</td><td><span class="chip never">yes</span></td></tr>
+        <tr><td>Start list, women's foil</td><td>7 versions. The newest has 40 starters, hash <code>4ce57186…</code>.</td><td>CERT: the same newest hash, captured 4 Dec 17:56 UTC</td><td><span class="chip never">yes</span></td></tr>
+      </tbody>
+    </table></div>
+    <p>The page gives 82 men and 48 women. The stored start lists hold 76 and 40 starters. A fencer of ours who is not on the stored start list gets no birth year, and the PZSz rule skips the row (ADR-111). Issue R8 records this.</p>
+  </section>
+
+  <section>
+    <p class="kicker">06 · The LOCAL run</p>
+    <h2>The command and its output</h2>
+    <p>The run wrote LOCAL only. It had <code>SUPABASE_URL</code> = <code>http://127.0.0.1:54321</code>, and no Telegram token.</p>
+    <pre class="trace">FTL_READS=off python -m python.pipeline.ingest_cli --flow ingest_domestic \
+  --event-code PPS2f-2026-2027 --season-end-year 2027 --from-url --record-run local
+
+start: 2026-12-05T22:50:17Z
+Traceback (frames only; the message is on the CERT run's row and in Telegram):
+  ingest_cli.py 1792 main
+  ingest_cli.py 780 ingest_event_from_url
+  cert_apply.py 371 ingest_recorded
+  ingest_cli.py 885 read_event
+  ingest_cli.py 1361 _read_pzsz
+  ingest_cli.py 573 _require_listings
+<b>ValueError</b>
+PZSz start lists of event 4585: not read from pzszerm.pl now (pzszerm.pl answered
+with its JavaScript check instead of the page; nothing was read. Run it again later.)
+  FOIL/F: 40 starters, stored 2026-12-05T21:13:06Z from pzszerm.pl
+  FOIL/M: 76 starters, stored 2026-12-05T21:13:06Z from pzszerm.pl
+end: 2026-12-05T22:50:20Z exit=1</pre>
+    <p>The time "stored 21:13 UTC" is the time of the copy to LOCAL. The mirror stores each list again through the function of LOCAL (ADR-036, amendment of 25 Oct). CERT captured the same versions on 4 Dec 17:56 UTC.</p>
+  </section>
+
+  <section>
+    <p class="kicker">07 · The check of the URL</p>
+    <h2>The URL is the URL of this event</h2>
+    <p>Your rule: each write of a URL gets a check against the data of the event. I sent Get Tournament by ID one time, before the write to CERT.</p>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Field</th><th>FencingTime</th><th>Our event row</th><th>Equal</th></tr></thead>
+      <tbody>
+        <tr><td>Name</td><td>II PGE Puchar Polski Seniorów we florecie kobiet i mężczyzn</td><td>II PGE Puchar Polski seniorów we florecie kobiet i mężczyzn - Wrocław 2026/2027</td><td><span class="chip never">yes</span></td></tr>
+        <tr><td>Day</td><td>2026-12-05</td><td>2026-12-05</td><td><span class="chip never">yes</span></td></tr>
+        <tr><td>Weapon</td><td>"florecie" (foil) in the name. The API gave no entry with a weapon.</td><td>FOIL</td><td><span class="chip never">yes</span></td></tr>
+        <tr><td>City</td><td>Oborniki Śląskie, POL</td><td>Wrocław</td><td><span class="chip warn">no</span></td></tr>
+      </tbody>
+    </table></div>
+    <p>I do not know which city is correct. Issue R7 records the difference. I changed no field of the event.</p>
+  </section>
+
+  <section>
+    <p class="kicker">08 · The write to CERT</p>
+    <h2>CERT holds the URL of PROD</h2>
+    <ol class="steps">
+      <li>I read the CERT row. Each of the five URL columns was empty.</li>
+      <li>I wrote the text of PROD into <code>url_event</code>, with <code>ts_updated</code> = now, as the Admin save does. The statement writes only a row with five empty URL columns.</li>
+      <li>CERT gave back 1 row: <code>id_event</code> 152, 96 characters, 22:53:36 UTC.</li>
+      <li>I compared the md5 of the text on LOCAL, CERT and PROD: <code>8051c7f4ce1aaf4c75587b66f74e047a</code> on each.</li>
+      <li>I read the URL through <code>vw_calendar</code> of CERT: the same md5.</li>
+    </ol>
+    <p>The audit log of the CERT row (<code>tbl_audit_log</code>, <code>id_row</code> 152) gives each change of <code>url_event</code>:</p>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Time (UTC)</th><th>Who</th><th><code>url_event</code> before</th><th><code>url_event</code> after</th></tr></thead>
+      <tbody>
+        <tr><td>25 Oct 2026, 12:03:53</td><td>Automation, no person (the clean-up of ADR-117)</td><td>the pzszerm.pl page of event 4585</td><td>empty</td></tr>
+        <tr><td>5 Dec 2026, 22:53:36</td><td>My write</td><td>empty</td><td>the URL of PROD</td></tr>
+        <tr><td>5 Dec 2026, 22:59:10</td><td>A person, Admin save</td><td>the URL of PROD</td><td>the same text. Only <code>ts_updated</code> changed.</td></tr>
+      </tbody>
+    </table></div>
+    <p>Thus CERT had no results URL for PPS2f from 25 Oct until 22:53:36 UTC on 5 Dec.</p>
+    <p><code>url_event</code> is not one of the nine details of ADR-118. Thus this write does not change what the calendar promote sends to PROD. The calendar promote carries no results URL (ADR-081, amendment of ADR-117).</p>
+  </section>
+
+  <section>
+    <p class="kicker">09 · The results sync on CERT</p>
+    <h2>The sync paused PPS2f at 17:11 UTC</h2>
+    <p>The scheduled cycle of 17:09 UTC (GitHub Actions run 47546191554) took PPS2f, because PROD had a results URL. The compare step read the CERT row. CERT had no URL, and <code>read_event</code> refused the empty URL with a <code>ValueError</code>. The cycle sent no request to the API: the ledger of CERT has no request before 22:50 UTC today.</p>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Field of <code>tbl_results_sync_event</code> (CERT)</th><th>Value</th></tr></thead>
+      <tbody>
+        <tr><td>Last cycle</td><td>2026-12-05 17:11:09 UTC</td></tr>
+        <tr><td>Last verdict</td><td>failed</td></tr>
+        <tr><td>Paused at</td><td>2026-12-05 17:11:10 UTC</td></tr>
+        <tr><td>Pause reason</td><td>read failed: ValueError</td></tr>
+      </tbody>
+    </table></div>
+    <p>CERT now holds the URL. Thus this cause is gone for PPS2f. The pause stays until you send <code>sync PPS2f-2026-2027</code> in Telegram, or until a manual ingest finishes. I did not lift the pause. If the API still gives an empty list, the next cycle fails at <code>_require_listings</code>, and the sync pauses PPS2f again.</p>
+    <p><b>6 Dec, 06:12 UTC.</b> CERT has the same state: PPS2f is PLANNED, with no tournament, and the pause of 5 Dec 17:11 UTC is in place. The API now gives the two entries. Thus <code>ingest PPS2f-2026-2027</code> in Telegram can read them.</p>
+  </section>
+
+  <section>
+    <p class="kicker">10 · Decide next</p>
+    <h2>Two questions, each with my recommendation</h2>
+    <p>The analysis page replaces Q2 with its Q4 and Q5, and Q3 with its Q6.</p>
+    <div class="tablewrap"><table>
+      <thead><tr><th>No.</th><th>Question</th><th>Options</th></tr></thead>
+      <tbody>
+        <tr><td>Q2</td><td>What is the next step for PPS2f?</td><td>
+          <p><b>A</b> <span class="chip never">recommended</span>: I write the text of a mail to FencingTime with the facts of section 02. You approve the text in chat, and you send it. On 6 Dec I send Get Tournament Events one time each time that you ask. When the API gives the two entries, I run the LOCAL ingest again. Then you send <code>ingest PPS2f-2026-2027</code> in Telegram.</p>
+          <p><b>C</b>: The way of ADR-122. You write a local file of the final ranking of each foil tournament, and the run reads it beside the API.</p>
+          <p><b>B</b>: You send <code>sync PPS2f-2026-2027</code> now. The cycle reads the API on CERT. If the list is still empty, the cycle fails and the sync pauses PPS2f again.</p>
+        </td></tr>
+        <tr><td>Q3</td><td>When do I fix R2 to R4? (R5 and R6 are in the plan of the other session, F23.)</td><td>
+          <p><b>A</b> <span class="chip never">recommended</span>: I write one fix plan in this session. Each fix gets a test first. You sign the plan before any code.</p>
+          <p><b>B</b>: After PPS2f is on PROD.</p>
+        </td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section>
+    <p class="kicker">11 · Issues</p>
+    <h2>Each issue of this report</h2>
+    <div class="tablewrap"><table>
+      <thead><tr><th>No.</th><th>Issue</th><th>State</th></tr></thead>
+      <tbody>
+        <tr><td>R1</td><td>CERT had no results URL for PPS2f, and PROD had one since 15:09 UTC.</td><td><span class="chip never">closed</span> Q1 A, written 22:53 UTC</td></tr>
+        <tr><td>R2</td><td>The reader keeps no form of the raw answer. With 0 entries, nobody can tell an empty list from an answer of another form. CERT then keeps an empty list for 15 minutes.</td><td>Q3</td></tr>
+        <tr><td>R3</td><td>The text of <code>_require_listings</code> says "Check the event's results link". Here the link is correct: Get Tournament by ID answers for it. The text names a wrong cause.</td><td>Q3</td></tr>
+        <tr><td>R4</td><td><code>_frames_only</code> always says "the message is on the CERT run's row and in Telegram". A read failure opens no run, a LOCAL run has no CERT row, and a run with no Telegram token sends nothing. The message appears nowhere.</td><td>Q3</td></tr>
+        <tr><td>R5</td><td>The results sync takes an event with a URL on CERT or on PROD (<code>select.linked</code>). Its compare step reads the URL of CERT only (<code>_read_for</code>), before the refresh copies the URL of PROD. An event with a URL on PROD only fails its first cycle, and the sync pauses it.</td><td>The plan of the other session: <code>results-sync-compare-reads-the-results-link-of-prod-2026-12-05.html</code>, F23 a</td></tr>
+        <tr><td>R6</td><td>The pause reason and the cycle line say only "read failed: ValueError" (<code>public_error</code>). You cannot see the cause.</td><td>The same plan, F23 b</td></tr>
+        <tr><td>R7</td><td>FencingTime gives the city Oborniki Śląskie. The event row has Wrocław.</td><td>Yours to check</td></tr>
+        <tr><td>R8</td><td>The stored start lists hold 76 men and 40 women. The page gives 82 and 48 competitors. Thus up to 6 men and 8 women have no stored birth year.</td><td>Measured in the second run. 11 API names of each tournament are not on the stored start list. 5 and 3 start-list names have no API row. None of the 22 names is a name of ours. Thus this event lost no result of ours. The cause of the difference is open.</td></tr>
+        <tr><td>R9</td><td>My sentence about the status Finished (section 00).</td><td><span class="chip never">closed</span> withdrawn</td></tr>
+        <tr><td>R10</td><td>The API gave 0 entries at 22:50:20 UTC and the body <code>[]</code> at 23:05:33 UTC, for an event with two tournaments Finished on the page.</td><td><span class="chip never">closed</span> The 12-hour rule of FencingTime (the analysis page). The API gave the two entries on 6 Dec between 05:36 and 06:06 UTC.</td></tr>
+        <tr><td>R11</td><td>The first run could not finish on the day of the event. The API gives the results of a tournament 12 to 13 hours after its finish.</td><td>Q6 of the analysis page: the fix plan.</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <p class="foot">report · PPS2f-2026-2027 · LOCAL ingest through the FTL_API reader · rev 4</p>
+</div>
+</html>

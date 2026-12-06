@@ -71,11 +71,18 @@ LOCAL_HOSTS = ("127.0.0.1", "localhost")
 
 
 class PromoteRefused(Exception):
-    """Promote stops; nothing has been written. `lines` lists the details."""
+    """Promote stops; nothing has been written. `lines` lists the details.
+    `kind` names the check that refused (ADR-124, D11 A): the ledger keeps it,
+    and the results sync reads `source_changed`, a source that changed after the
+    CERT run, as no error of the data the first time."""
 
-    def __init__(self, message: str, lines: Sequence[str] = ()):
+    def __init__(self, message: str, lines: Sequence[str] = (), *, kind: str = "refused"):
         super().__init__(message)
         self.lines = list(lines)
+        self.kind = kind
+
+
+SOURCE_CHANGED = "source_changed"
 
 
 class ApplyError(Exception):
@@ -358,9 +365,8 @@ def replay(
         )
     except PromoteRefused as e:
         if write:
-            _record(
-                ledger, run_id, {"outcome": "refused", "fingerprint": None, "reason": str(e)}, log
-            )
+            entry = {"outcome": "refused", "fingerprint": None, "reason": str(e), "kind": e.kind}
+            _record(ledger, run_id, entry, log)
         raise
     if write and outcome.applied:
         # `skipped` means that PROD already held the run's result (ADR-108 §6);
@@ -444,20 +450,22 @@ def _replay_run(
     if run.get("txt_git_commit") != commit:
         raise PromoteRefused(
             f"The CERT run {run_id} used commit {run.get('txt_git_commit')}, but {commit} is checked "
-            "out. Promote runs the code the CERT run ran: promote.yml checks that commit out."
+            "out. Promote runs the code the CERT run ran: promote.yml checks that commit out.",
+            kind="commit",
         )
     gate = gate_call(
         code, cert.transport, prod.transport, main_commit=commit, environment="cert", **other
     )
     if not gate.passed:
         raise PromoteRefused(
-            f"The gate blocks promote of {code} (CERT run {run_id}).", gate.lines()
+            f"The gate blocks promote of {code} (CERT run {run_id}).", gate.lines(), kind="gate"
         )
     log(f"gate: passed for CERT run {run_id}")
     fingerprint = run.get("txt_result_fingerprint")
     if not fingerprint:
         raise PromoteRefused(
-            f"The CERT run {run_id} recorded no result fingerprint; re-ingest CERT."
+            f"The CERT run {run_id} recorded no result fingerprint; re-ingest CERT.",
+            kind="fingerprint",
         )
     prior = prior_fingerprint(
         code,
@@ -486,12 +494,13 @@ def _replay_run(
             **extra,
         )
     except PlanRefused as e:
-        raise PromoteRefused(f"[{e.kind}] {e}") from e
+        raise PromoteRefused(f"[{e.kind}] {e}", kind="plan") from e
     diffs = source_differences(run.get("jsonb_listings") or {}, plan.listings)
     if diffs:
         raise PromoteRefused(
             f"The source of {code} changed since the CERT run: re-ingest CERT and promote again.",
             diffs,
+            kind=SOURCE_CHANGED,
         )
     created = {int(c["id_fencer"]) for c in plan.created}
     moved = sorted(
@@ -504,9 +513,15 @@ def _replay_run(
     before = prod_db.fetch_fencer_basics_batch(moved) if moved else {}
     diffs = master_differences(master, plan, before)
     if diffs:
-        raise PromoteRefused(f"The plan of {code} differs from the CERT run's master data.", diffs)
+        raise PromoteRefused(
+            f"The plan of {code} differs from the CERT run's master data.",
+            diffs,
+            kind="master_data",
+        )
     if plan.status is None:
-        raise PromoteRefused(f"The plan of {code} commits nothing; there is nothing to promote.")
+        raise PromoteRefused(
+            f"The plan of {code} commits nothing; there is nothing to promote.", kind="nothing"
+        )
     log(f"plan: {len(plan.ops)} operation(s), status {plan.status}, prior {prior or 'none'}")
 
     params = {
@@ -526,10 +541,12 @@ def _replay_run(
             raise PromoteRefused(
                 f"The dry run of {code} did not end on the CERT run's fingerprint: {message}",
                 [e.detail] if e.detail else [],
+                kind="dry_run",
             ) from e
     else:
         raise PromoteRefused(
-            f"The dry run of {code} returned instead of raising {DRY_RUN_OK.strip()}."
+            f"The dry run of {code} returned instead of raising {DRY_RUN_OK.strip()}.",
+            kind="dry_run",
         )
     log(f"dry run: {fingerprint[:12]}")
     outcome = Outcome(code, run_id, fingerprint, plan.status)
@@ -549,7 +566,8 @@ def _replay_run(
                 raise PromoteRefused(
                     f"The apply of {code} ended without an answer ({e}). PROD's event now holds "
                     f"{str(held)[:12]}, not the CERT run's {fingerprint[:12]}. Run promote again: "
-                    "it skips what PROD already holds and refuses anything else."
+                    "it skips what PROD already holds and refuses anything else.",
+                    kind="apply",
                 ) from e
             log(f"the apply's call ended without an answer ({e}); PROD holds the CERT run's result")
             result = {"skipped": False, "writes": 0}
@@ -565,7 +583,7 @@ def _replay_run(
                 else []
             )
             raise PromoteRefused(
-                f"The apply of {code} refused, and nothing was written: {e}", lines
+                f"The apply of {code} refused, and nothing was written: {e}", lines, kind="apply"
             ) from e
     outcome.applied = True
     outcome.skipped = bool(result.get("skipped"))

@@ -515,3 +515,82 @@ class TestWhatTheGateReads:
         with pytest.raises(ListingRefused) as pending:
             Commit._refuse_domestic_pending(ctx, None, {"V1": [held]}, {"V1"}, "SABRE", "M")
         assert pending.value.kind == "identity"
+
+
+# ---------------------------------------------------------------------------
+# DELAY.08, DELAY.10, DELAY.16 — an empty Tournament Events List of the FTL_API
+# reader is "nothing is final yet" (ADR-124, D3 A); the print of a failed read
+# says where its message is (R4). Plan
+# doc/plans/ftl-results-delay-read-after-the-delay-plan-2026-12-06.html rev 5.
+# DELAY.10 is CALURL.17 above: the old reader keeps its refusal.
+# ---------------------------------------------------------------------------
+
+
+class TestAnEmptyListOfTheApi:
+    def test_DELAY_08_the_spws_route_reads_no_listing_and_raises_no_error(self, monkeypatch):
+        """The API gives a listing only about 13 hours after its final, so an
+        empty list on the day of the event is no wrong link."""
+        from python.pipeline import ingest_cli
+        from python.scrapers import ftl_api
+        from python.tests.test_ftl_api_reader import SCHEDULE as API_SCHEDULE
+        from python.tests.test_ftl_api_reader import Api, T, _reader
+
+        monkeypatch.delenv("FTL_SOURCE", raising=False)  # the reader in use: the API
+        api = Api({f"/v2/tournaments/{T}/events": []})
+        with patch.object(ftl_api, "open_api_reader", return_value=_reader(api)):
+            read = ingest_cli._read_domestic(
+                {"dt_start": "2026-12-05"}, "PPW9-2026-2027", 2027, API_SCHEDULE
+            )
+        assert (read.kept, read.skipped, read.listings, read.unparseable) == ([], [], [], [])
+        assert api.paths == [f"/v2/tournaments/{T}/events"]
+
+    def test_DELAY_10_the_old_reader_with_an_empty_page_still_refuses(self):
+        """The old reader reads the page of the schedule, which lists each
+        tournament also before it finishes: an empty page is a wrong link."""
+        from python.pipeline import ingest_cli
+
+        with pytest.raises(ValueError, match="lists no events"):
+            ingest_cli._require_listings([], [], SCHEDULE_URL, final_only=False)
+        ingest_cli._require_listings([], [], SCHEDULE_URL, final_only=True)  # no error
+
+
+class TestWhereTheMessageIs:
+    """R4 of doc/plans/pps2f-local-ingest-ftl-api-report-2026-12-05.html: the print
+    of a failed read said "the message is on the CERT run's row and in Telegram".
+    A failed read opens no run, and a run with no Telegram token sends nothing."""
+
+    def _main(self, monkeypatch, capsys, notifier, error, *extra):
+        from python.pipeline import ingest_cli
+
+        argv = ["ingest_cli", "--flow", "ingest_domestic", "--event-code", EVENT]
+        argv += ["--season-end-year", "2027", "--from-url", "--record-run", "cert", *extra]
+        monkeypatch.setattr("sys.argv", argv)
+        monkeypatch.delenv("GITHUB_OUTPUT", raising=False)
+        with (
+            patch("python.pipeline.ingest_cli.TelegramNotifier", return_value=notifier),
+            patch("python.pipeline.ingest_cli.ingest_event_from_url", side_effect=error),
+            pytest.raises(SystemExit),
+        ):
+            ingest_cli.main()
+        return capsys.readouterr().err
+
+    def test_DELAY_16_a_failed_read_with_no_record_and_no_token_says_the_message_is_in_no_record(
+        self, monkeypatch, capsys
+    ):
+        from python.pipeline.notifications import TelegramNotifier
+
+        err = self._main(monkeypatch, capsys, TelegramNotifier(None, None), RuntimeError("x"))
+        assert "the message is in no record" in err
+        assert "run's row" not in err and "Telegram" not in err
+
+        told = MagicMock(enabled=True)
+        err = self._main(monkeypatch, capsys, told, RuntimeError("x"))
+        assert "the message is in Telegram" in err and "run's row" not in err
+
+        quiet = self._main(monkeypatch, capsys, told, RuntimeError("x"), "--quiet")
+        assert "the message is in no record" in quiet
+
+        opened = RuntimeError("x")
+        opened.run_id = 41  # type: ignore[attr-defined]
+        err = self._main(monkeypatch, capsys, told, opened)
+        assert "the message is on the CERT run's row and in Telegram" in err

@@ -383,6 +383,10 @@ class FakeNotifier:
     def error(self, message: str) -> None:
         self.messages.append(("error", message))
 
+    def info(self, message: str) -> None:
+        """ADR-124: the close says that an event waits in the safe delay window."""
+        self.messages.append(("info", message))
+
 
 KEPT = [
     {"uuid": "K0", "name": "SZPADA WETERANI mężczyźni 2", "finished": True, "day": "2026-09-27"},
