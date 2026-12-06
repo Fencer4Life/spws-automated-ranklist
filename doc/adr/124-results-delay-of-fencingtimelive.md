@@ -1,6 +1,6 @@
 # ADR-124: A Results Engine Can Give a Final Bracket Late — the Delay of FencingTimeLive
 
-**Status:** Accepted (proposed 2026-12-06). The user signed the plan in chat on 2026-12-06: "I accept it. all decisions as recommended. proceed" (decisions D1 A to D11 A of plan rev 5). The user signed this text in chat on 2026-12-06: "Yes, sign ADR-124". Built test-first on branch `claude/ftl-results-delay-read-after-the-delay`. Not released.
+**Status:** Accepted (proposed 2026-12-06). The user signed the plan in chat on 2026-12-06: "I accept it. all decisions as recommended. proceed" (decisions D1 A to D11 A of plan rev 5). The user signed this text in chat on 2026-12-06: "Yes, sign ADR-124". Built test-first on branch `claude/ftl-results-delay-read-after-the-delay`. Released to CERT and PROD on 2026-12-06 (main `0a2e6ab3`, CI run 47644992898, Release run 47645173939). The live proof waits for the next day of a FencingTimeLive event.
 
 **Date:** 2026-12-06
 
