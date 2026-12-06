@@ -733,7 +733,8 @@ class TestCycleLine:
         )
         assert rs.cycle_line(cycle) == (
             f"⏳ {PPW} · cycle 14:13 · CERT run 15 · nothing final yet, nothing written"
-            " · 3 listings not final: A, A, A"
+            " · 3 listings not final: A, A, A\n"
+            "   FencingTimeLive gives a result up to 14 hours after the final."
         )
         assert (rs.verdict(cycle), rs.pause_for(cycle)) == ("nothing_final", None)
 
@@ -822,8 +823,10 @@ class _Sql:
         ftl=None,
         weapons=None,
         ends=None,
+        last_cycles=None,
     ):
         self._events = [dict(e) for e in events]
+        self._last_cycles = dict(last_cycles or {})
         self._weapons = dict(weapons or {})
         self._ends = dict(ends or {})
         self._pauses = dict(pauses or {})
@@ -843,6 +846,9 @@ class _Sql:
 
     def event_end(self, code):
         return self._ends.get(code)
+
+    def last_cycle(self, code):
+        return self._last_cycles.get(code)
 
     def begin(self, trigger, morning, day):
         self.writes.append(("begin", trigger, morning, day))
@@ -929,8 +935,9 @@ class TestSelectCli:
         assert dt.datetime.fromisoformat(out["moment"]).astimezone(UTC) == dt.datetime(
             2026, 11, 14, 13, 13, tzinfo=UTC
         )
-        # G47 A: a scheduled select records that its cycle began, and nothing else.
-        assert cert.writes == [("begin", "cron", False, DAY)]
+        # G47 A: a scheduled select records that its cycle began. D7 A (ADR-124):
+        # it also writes the count of the events that it takes.
+        assert cert.writes == [("begin", "cron", False, DAY), ("morning_count", DAY, 1)]
 
     def test_SYNC_PAUSE_05_the_select_sends_the_morning_line_on_the_morning_cycle(self):
         """G29 A: the select sees every event in window, so it sends the ☀
@@ -1000,7 +1007,8 @@ class TestBotCycle:
         code, sent, out = _cli_select(cert, now=BOT_HOURLY, cron=None, by_bot=True)
         assert (code, sent, out["count"]) == (0, [], "1")
         assert dt.datetime.fromisoformat(out["moment"]) == BOT_HOURLY
-        assert cert.writes == [("begin", "bot", False, DAY)]
+        # ADR-124, D7 A: each scheduled cycle that began writes its count.
+        assert cert.writes == [("begin", "bot", False, DAY), ("morning_count", DAY, 1)]
 
     def test_SYNC_BOT_02_the_bot_morning_cycle_sends_the_morning_line(self):
         cert = _Sql([_event(code=PEW, url_event="https://e/1")])
@@ -1057,8 +1065,9 @@ class TestOneCycleAtATime:
         late = dt.datetime(2026, 11, 14, 11, 19, tzinfo=UTC)
         code, sent, out = _cli_select(cert, now=late, cron=rs.MORNING)
         assert (code, sent, out["count"]) == (0, [], "1")
-        # Not the day's first morning cycle: it writes no count (FR-186).
-        assert cert.writes == [("begin", "cron", True, DAY)]
+        # Not the day's first morning cycle: FR-186 wrote no count for it. ADR-124
+        # (D7 A) replaces that rule: each scheduled cycle that began writes it.
+        assert cert.writes == [("begin", "cron", True, DAY), ("morning_count", DAY, 1)]
 
     def test_SYNC_DEDUP_03_a_manual_run_or_a_dry_run_records_no_start(self):
         cert = _Sql([_event(code=PEW, url_event="https://e/1")])
@@ -1314,10 +1323,15 @@ class TestFtlOnly:
 class TestFtlEveryCycle:
     """FR-186, Q6 A (4 Dec 2026): an FTL event follows the cycles of every
     other event. The four FTL hours of ADR-120 §3 are gone; the compare of one
-    request (TestScheduleOnlyCompare) and the daily cap stay."""
+    request (TestScheduleOnlyCompare) and the daily cap stay. ADR-124 (D2 A):
+    the window of an FTL-only event starts on the day after its first day
+    (DELAY.04), so the FTL event of these tests started on 13 Nov."""
 
     def _rows(self):
-        return [_event(code=PPW, url_event=FTL_SCHEDULE), _event(code=PEW, url_event=ENGARDE)]
+        return [
+            _event(code=PPW, start="2026-11-13", url_event=FTL_SCHEDULE),
+            _event(code=PEW, url_event=ENGARDE),
+        ]
 
     def test_SYNC_SEL_06_an_ftl_event_is_taken_by_each_cycle_of_its_window(self):
         assert not hasattr(rs, "FTL_HOURS")
@@ -1353,17 +1367,18 @@ class TestEventDays:
         cert = _Sql(
             [
                 _event(code=PEW, url_event="https://e/1"),
-                _event(code=PPW, url_event=FTL_SCHEDULE),
+                # Its second day: ADR-124 (D2 A) takes an FTL-only event from the
+                # day after its first day; DELAY.07 counts the first day.
+                _event(code=PPW, start="2026-11-13", url_event=FTL_SCHEDULE),
                 _event(code=PPS),  # no link: not counted
             ]
         )
         _cli_select(cert, now=LATE_MORNING, cron=rs.MORNING)
         assert cert.writes == [("begin", "cron", True, DAY), ("morning_count", DAY, 2)]
-        # No other cycle writes a count: an hourly cron or bot cycle, a manual
-        # run, a manual code, a dry run, or a morning cycle that ends at once.
+        # D7 A (ADR-124): each scheduled cycle writes its count (DELAY.18). No
+        # other cycle writes one: a manual run, a manual code, a dry run, or a
+        # morning cycle that ends at once.
         cert.writes.clear()
-        _cli_select(cert)
-        _cli_select(cert, now=BOT_HOURLY, cron=None, by_bot=True)
         _cli_select(cert, cron=None)
         _cli_select(cert, cron=None, code=PEW)
         _cli_select(cert, now=LATE_MORNING, cron=rs.MORNING, dry_run=True)
@@ -1614,20 +1629,23 @@ class TestFtlOutcome:
 
     def test_SYNC_CYCLE_20_a_cycle_that_ingested_sends_the_error_also_during_the_event(self):
         """Plan ftl-results-api-reader rev 11, 03.12 (Q21 B, the user, 29 Nov 2026:
-        "send a Telegram error. let the admin look"). The cycle runs on 14 Nov,
-        before the end date; its message carries the error after its own text."""
+        "send a Telegram error. let the admin look"). ADR-124 (decision 5, D4 A)
+        replaces Q21 B for an engine with a delay: the cycle runs on 14 Nov, in the
+        safe delay window of the FencingTimeLive run, so its message says that the
+        event waits, after its own text. An engine with no delay keeps Q21 B
+        (FINAL_WPN_13 below); the error after the window is DELAY.12."""
         sent, writes = self._run(
             run=self._two_weapons_read(),
             weapons={PPW: ["EPEE", "FOIL", "SABRE"]},
             ends={PPW: "2026-11-15"},
         )
         assert writes == [("cycle", PPW, "promoted")]
-        head, error = sent[0].split("\n❌ ", 1)
+        assert "❌" not in sent[0]
+        head, wait = sent[0].split("\n⏳ ", 1)
         assert head.startswith(f"✅ {PPW}")
-        assert error == (
-            f"{PPW}: the source gives no listing of SABRE, a weapon of the event. "
-            "A person at the event possibly did not mark its tournaments finished.\n"
-            "The event waits for it through 2026-11-16."
+        assert wait == (
+            f"{PPW}: the source gives no listing of SABRE yet. FencingTimeLive gives a result "
+            "up to 14 hours after the final, so the event waits for it to 2026-11-16 14:00 Warsaw."
         )
 
     def test_FINAL_WPN_13_a_cycle_of_an_event_with_no_ftl_link_sends_one_sentence(self):
@@ -1741,3 +1759,295 @@ class TestFtlOutcome:
         calm = {"used_requests": 119, "used_sign_ins": 2, "used_api_requests": 950}
         quiet = self._run(run=self._promoted(), ftl=calm)[0]
         assert "FTL" not in quiet[0].split("·")[-1]
+
+
+# --------------------------------------------------------------------------
+# DELAY.04-07, DELAY.12-13, DELAY.17-20, DELAY.22 — the results sync reads an
+# engine with a delay after the delay (ADR-124; plan
+# doc/plans/ftl-results-delay-read-after-the-delay-plan-2026-12-06.html rev 5,
+# signed by the user in chat on 6 Dec 2026, D1 A to D11 A). FencingTimeLive
+# gives a final bracket about 13 hours after its final; the safe delay window
+# is 14 hours (D1 A).
+# --------------------------------------------------------------------------
+
+FOURFENCE = "https://www.4fence.it/FIS/Risultati/2026-11-14-07_Napoli/index.php"
+OPHARDT = "https://fencingworldwide.com/en/12345-2026/tournament/"
+DARTAGNAN = "https://dartagnan.live/2026/salzburg/en/index.html"
+ENGARDE_EVENT = "https://engarde-service.com/tournament/evf/madrid2026"
+ONE_PAGE = "https://example.org/results/one-bracket.html"
+DELAY_CAUSE = "FencingTimeLive gives a result up to 14 hours after the final."
+LOCAL_FILE = "local file of the listing (ADR-122)"
+
+
+def _days_taken(code, row):
+    return [
+        d for d in range(12, 19) if rs.in_window(row, dt.date(2026, 11, d), rs.delay_of(code, row))
+    ]
+
+
+class TestDelayDays:
+    def test_DELAY_04_the_sync_takes_an_ftl_only_event_from_the_day_after_its_first_day(self):
+        one_day = _event(code=PPW, start="2026-11-14", end="2026-11-14", url_event=FTL_SCHEDULE)
+        two_days = _event(code=PPS, start="2026-11-14", end="2026-11-15", url_event=FTL_SCHEDULE)
+        evf = _event(code=PEW, url_event=FTL_SCHEDULE, url_event_2=FTL_SCHEDULE + "B")
+        assert rs.delay_of(PPW, one_day) == 14
+        assert _days_taken(PPW, one_day) == [15]
+        assert _days_taken(PPS, two_days) == [15, 16]
+        assert _days_taken(PEW, evf) == [15, 16]
+
+    def test_DELAY_05_a_second_engine_or_any_other_engine_keeps_the_days_of_today(self):
+        mixed = _event(code=PEW, url_event=FTL_SCHEDULE, url_event_2=ENGARDE)
+        assert rs.delay_of(PEW, mixed) == 0
+        assert _days_taken(PEW, mixed) == [14, 15, 16]
+        for links in (
+            {"url_event": ENGARDE_EVENT},
+            {"url_event": FOURFENCE},
+            {"url_event": OPHARDT},
+            {"url_event": DARTAGNAN},
+            {"id_evf_event": 85},
+            {"url_event": ONE_PAGE},
+        ):
+            row = {**_event(code=PEW), **links}
+            assert rs.delay_of(PEW, row) == 0, links
+            assert _days_taken(PEW, row) == [14, 15, 16], links
+        # An event with no link has no delay: the select names it "no results link".
+        assert rs.delay_of(PPW, _event(code=PPW)) == 0
+
+    def test_DELAY_06_the_select_of_a_first_day_waits_for_the_delay_and_a_manual_code_takes_it(
+        self,
+    ):
+        rows = [_event(code=PPW, url_event=FTL_SCHEDULE), _event(code=PEW, url_event=ENGARDE)]
+        got = _select(rows)
+        assert got.events == [PEW]
+        assert got.delayed == [{"code": PPW, "engine": "FencingTimeLive", "hours": 14}]
+        assert _select(rows, day=DAY + dt.timedelta(days=1)).events == [PEW, PPW]
+        manual = _select(rows, code=PPW, scheduled=False)
+        assert (manual.events, manual.refused) == ([PPW], None)
+
+    def test_DELAY_07_the_morning_line_names_the_event_and_the_cause_and_the_count_omits_it(
+        self,
+    ):
+        cert = _Sql([_event(code=PPW, url_event=FTL_SCHEDULE), _event(code=PEW, url_event=ENGARDE)])
+        code, sent, out = _cli_select(cert, now=LATE_MORNING, cron=rs.MORNING)
+        assert (code, out["count"]) == (0, "1")
+        assert sent == [
+            f"☀ 09:13 · in window: {PEW} (syncing) · {PPW} (from tomorrow: {DELAY_CAUSE})"
+        ]
+        assert ("morning_count", DAY, 1) in cert.writes
+
+
+class TestDelayCount:
+    def test_DELAY_18_each_scheduled_cycle_writes_the_count_of_the_events_it_takes(self):
+        """D7 A: FR-186 wrote the count of the morning cycle only, so the bot started
+        each hourly cycle to 20 UTC on a day with an event, also after the last
+        event was COMPLETED (I9)."""
+        done = _Sql([_event(code=PPW, status="COMPLETED", url_event=FTL_SCHEDULE)])
+        _cli_select(done)  # an hourly cron cycle
+        _cli_select(done, now=BOT_HOURLY, cron=None, by_bot=True)
+        assert [w for w in done.writes if w[0] == "morning_count"] == [
+            ("morning_count", DAY, 0),
+            ("morning_count", DAY, 0),
+        ]
+        busy = _Sql([_event(code=PEW, url_event="https://e/1")])
+        _cli_select(busy, now=BOT_HOURLY, cron=None, by_bot=True)
+        assert busy.writes == [("begin", "bot", False, DAY), ("morning_count", DAY, 1)]
+        # A manual run, a manual code and a dry run write no count.
+        manual = _Sql([_event(code=PEW, url_event="https://e/1")])
+        _cli_select(manual, cron=None)
+        _cli_select(manual, cron=None, code=PEW)
+        _cli_select(manual, dry_run=True)
+        assert [w for w in manual.writes if w[0] == "morning_count"] == []
+
+
+def _no_result_rows():
+    """PLANNED events with a link: their end dates 1, 2, 7 and 8 days before DAY."""
+    return [
+        _event(
+            code="PPW5-2026-2027", start="2026-11-13", end="2026-11-13", url_event="https://f/5"
+        ),
+        _event(
+            code="PPW6-2026-2027", start="2026-11-12", end="2026-11-12", url_event="https://f/6"
+        ),
+        _event(
+            code="PPW7-2026-2027", start="2026-11-07", end="2026-11-07", url_event="https://f/7"
+        ),
+        _event(
+            code="PPW8-2026-2027", start="2026-11-06", end="2026-11-06", url_event="https://f/8"
+        ),
+        _event(
+            code="PPW9-2026-2027",
+            start="2026-11-10",
+            end="2026-11-10",
+            status="IN_PROGRESS",
+            url_event="https://f/9",
+        ),
+        _event(code="PPW10-2026-2027", start="2026-11-10", end="2026-11-10"),  # no link
+    ]
+
+
+class TestNoResult:
+    def test_DELAY_19_the_select_lists_an_event_with_a_link_and_no_result_for_7_days(self):
+        """D8 A (I3): an event with a link, the status PLANNED and an end date 2 to
+        7 days before the day. An event with a result is IN_PROGRESS or COMPLETED."""
+        got = _select(_no_result_rows())
+        assert got.no_result == [
+            {"code": "PPW6-2026-2027", "dt_end": "2026-11-12"},
+            {"code": "PPW7-2026-2027", "dt_end": "2026-11-07"},
+        ]
+        assert got.events == ["PPW5-2026-2027"]  # the day after its end: in window
+
+    def test_DELAY_20_the_morning_line_names_each_event_with_its_end_date_on_each_day(self):
+        cert = _Sql([r for r in _no_result_rows() if r["txt_code"] != "PPW5-2026-2027"])
+        code, sent, _ = _cli_select(cert, now=LATE_MORNING, cron=rs.MORNING)
+        assert code == 0
+        assert sent == [
+            "☀ 09:13 · nothing in window · no result after the end date: "
+            "PPW6-2026-2027 (ended 2026-11-12) · PPW7-2026-2027 (ended 2026-11-07)"
+        ]
+
+
+DAY_AFTER = "2026-11-15"  # the end date of the events of these cycles is 15 Nov
+IN_WINDOW = dt.datetime(2026, 11, 16, 12, 13, tzinfo=UTC)  # 13:13 Warsaw, the day after
+AFTER_WINDOW = dt.datetime(2026, 11, 16, 13, 13, tzinfo=UTC)  # 14:13 Warsaw
+LATER = dt.datetime(2026, 11, 16, 14, 13, tzinfo=UTC)  # 15:13 Warsaw
+SABRE_ERROR = (
+    f"{PPW}: the source gives no listing of SABRE, a weapon of the event. "
+    "A person at the event possibly did not mark its tournaments finished.\n"
+    "The event waits for it through 2026-11-16."
+)
+SABRE_WAIT = (
+    f"{PPW}: the source gives no listing of SABRE yet. FencingTimeLive gives a result "
+    "up to 14 hours after the final, so the event waits for it to 2026-11-16 14:00 Warsaw."
+)
+
+
+def _two_weapons_run(**kw):
+    return _new_run(
+        rounds=[
+            {
+                "name": "Men's Epee V2",
+                "uuid": "u2",
+                "sha256": "h2",
+                "count": 3,
+                "weapon": "EPEE",
+                "status": "committed",
+            },
+            {
+                "name": "Women's Foil V1",
+                "uuid": "u5",
+                "sha256": "h5",
+                "count": 5,
+                "weapon": "FOIL",
+                "status": "committed",
+            },
+        ],
+        gate={"passed": True, "findings": []},
+        promote={"outcome": "applied", "fingerprint": "f" * 64},
+        **kw,
+    )
+
+
+def _outcome(*, moment, run=None, comparison=CHANGED, last_cycle=None, previous=None):
+    """One outcome of PPW, an event with the weapons EPEE, FOIL and SABRE that ends
+    on 15 Nov, read from FencingTimeLive."""
+    sent: list[str] = []
+    runs = {14: previous or {"id": 14, "status": "FINISHED", "result_fingerprint": "a" * 64}}
+    if run:
+        runs[run["id"]] = run
+    cert = _Sql(
+        runs=runs,
+        weapons={PPW: ["EPEE", "FOIL", "SABRE"]},
+        ends={PPW: DAY_AFTER},
+        last_cycles={PPW: last_cycle} if last_cycle else None,
+    )
+    rs.run_outcome(
+        PPW,
+        cert=cert,
+        prod=_Sql(fingerprints={PPW: "a" * 64}),
+        moment=moment,
+        comparison=comparison,
+        run_id=run["id"] if run else None,
+        error=None,
+        refresh=None,
+        promote={"result": "success", "writes": "12"} if run else None,
+        run_url=RUN_URL_77,
+        send=sent.append,
+    )
+    return sent, cert.writes
+
+
+class TestDelayCycle:
+    def test_DELAY_12_a_cycle_in_the_window_says_that_the_event_waits_and_sends_no_error(self):
+        sent, writes = _outcome(moment=IN_WINDOW, run=_two_weapons_run())
+        assert writes == [("cycle", PPW, "promoted")]
+        assert "❌" not in sent[0]
+        assert sent[0].endswith(f"\n⏳ {SABRE_WAIT}")
+        sent, _ = _outcome(moment=AFTER_WINDOW, run=_two_weapons_run())
+        assert sent[0].endswith(f"\n❌ {SABRE_ERROR}")
+
+    def test_DELAY_13_the_first_cycle_after_the_window_sends_the_error_one_time(self):
+        """The compare is unchanged: the run of the morning holds EPEE and FOIL.
+        The time of the last cycle of the event decides "first"."""
+        unchanged = rs.Comparison(False, False, 14, [])
+        previous = {**_two_weapons_run(run_id=14), "result_fingerprint": "a" * 64}
+        before = {"at": "2026-11-16T12:20:00+00:00", "verdict": "unchanged"}
+        sent, writes = _outcome(
+            moment=AFTER_WINDOW, comparison=unchanged, last_cycle=before, previous=previous
+        )
+        assert writes == [("cycle", PPW, "unchanged")]
+        assert len(sent) == 1 and sent[0].endswith(f"\n{SABRE_ERROR}")
+        assert sent[0].startswith(f"❌ {PPW} · cycle 14:13 · CERT run 14, unchanged")
+        after = {"at": "2026-11-16T13:20:00+00:00", "verdict": "unchanged"}
+        sent, _ = _outcome(moment=LATER, comparison=unchanged, last_cycle=after, previous=previous)
+        assert sent == []
+        # In the window an unchanged cycle says nothing, as today.
+        sent, _ = _outcome(moment=IN_WINDOW, comparison=unchanged, previous=previous)
+        assert sent == []
+
+    def test_DELAY_17_a_cycle_with_nothing_final_names_the_delay(self):
+        nothing = _new_run(listings={"rounds": []})
+        sent, writes = _outcome(moment=IN_WINDOW, run=nothing)
+        assert writes == [("cycle", PPW, "nothing_final")]
+        assert f"\n   {DELAY_CAUSE}" in sent[0]
+        assert LOCAL_FILE not in sent[0]
+        # An international run that read FencingTimeLive: the local file too.
+        line = rs.cycle_line(
+            _cycle(
+                code=PEW,
+                comparison=CHANGED,
+                run=_new_run(listings={"rounds": [], "sources": [{"url": FTL_SCHEDULE}]}),
+            )
+        )
+        assert line is not None and DELAY_CAUSE in line and LOCAL_FILE in line
+        # A run of an engine with no delay: no cause.
+        other = rs.cycle_line(
+            _cycle(
+                code=PEW,
+                comparison=CHANGED,
+                run=_new_run(listings={"rounds": [], "sources": [{"url": OPHARDT}]}),
+            )
+        )
+        assert other is not None and "hours after the final" not in other
+
+    def test_DELAY_22_the_first_refusal_for_a_changed_source_does_not_pause(self):
+        """D11 A: promote reads the source a second time. A tournament that came
+        between the two reads makes it refuse; the next cycle reads the event again."""
+        refused = _new_run(
+            gate={"passed": True, "findings": []},
+            promote={
+                "outcome": "refused",
+                "kind": "source_changed",
+                "reason": f"The source of {PPW} changed since the CERT run: re-ingest CERT "
+                "and promote again.",
+            },
+        )
+        sent, writes = _outcome(moment=IN_WINDOW, run=refused)
+        assert writes == [("cycle", PPW, "source_changed")]
+        assert "PAUSED" not in sent[0]
+        assert "the next cycle reads the event again" in sent[0]
+        # The same refusal in the next cycle pauses the event.
+        last = {"at": "2026-11-16T11:20:00+00:00", "verdict": "source_changed"}
+        sent, writes = _outcome(moment=IN_WINDOW, run=refused, last_cycle=last)
+        assert ("cycle", PPW, "refused") in writes
+        assert ("pause", PPW, "promote refused", RUN_URL_77) in writes
+        assert f"PAUSED. Fix it, then send: sync {PPW}" in sent[0]

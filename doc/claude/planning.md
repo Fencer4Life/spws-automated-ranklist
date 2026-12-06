@@ -41,6 +41,34 @@ When the plan describes how an existing system works:
   concurrent operator action).
 - This catches gaps the abstract design hides.
 
+## 3a. Plan as the code owner — cover the whole set
+
+The user, 6 Dec 2026: plan and brainstorm proactively and creatively, as the
+owner of the code. A list in a request is an example of the whole set. The
+user named 4 readers of 13, and the plan must cover all 13.
+
+- Find the whole set in the code graph and the RAG. Name each member.
+- Bring your own improvements as decisions, each with a recommendation.
+- Close each open point with research before you present the plan.
+- Never write "you did not ask for it" about a member of the set.
+
+## 3b. Three diagrams of one architecture
+
+Each plan shows its solution in three diagrams: a flow diagram, a sequence
+diagram and a timeline diagram (6 Dec 2026). They show one architecture from
+three angles (structure, behaviour, time), with the same names in each. Add
+more diagrams when they help.
+
+- Draw each diagram from the code graph. Each output has its arrow.
+- A sequence diagram follows the UML rules of the skill `sequence-diagram`, and
+  its generator makes the SVG. An environment (CERT, PROD, a platform) is a
+  group behind lifelines, never a lifeline. A step that writes data says
+  "write" and names the data.
+- Render each diagram and look at it before you present the plan.
+- When a release does the work of a plan, its diagrams go into
+  `doc/assets/diagrams/`, the new ADR and the handbook pages of the subject.
+  ADR-124 is the first example.
+
 ## 4. LOCAL parity is sacred
 
 When proposing new infrastructure (Storage, workflows, edge functions):

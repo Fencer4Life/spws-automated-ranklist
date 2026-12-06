@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- ADR-124 (D5 A): from the signed page doc/plans/results-readers-ftl-api-ophardt-engarde-4fence-2026-12-06.html. Do not edit by hand: change the page, then write the file again. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1050 856" role="img" aria-label="Diagram 1: which reader reads which results link, and where each reader gives its output" style="max-width:100%;height:auto;color:var(--ink,#0f1319)">
+  <defs>
+    <marker id="d1-arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="var(--accent,#12467e)"/></marker>
+  </defs>
+  <g font-family="ui-monospace,Menlo,Consolas,monospace" font-size="12" font-weight="700" fill="var(--accent,#12467e)" letter-spacing="1.5">
+    <text x="20" y="24">EVENT</text><text x="210" y="24">ROUTE</text><text x="440" y="24">RESULTS ENGINE</text><text x="680" y="24">READER (CODE)</text>
+    <text x="232" y="568">THE URL PATH: INGEST, RESULTS SYNC, PROMOTE</text>
+    <text x="232" y="656">THE DRAFT PATH: XML INGEST, INTERACTIVE REVIEW</text>
+    <text x="232" y="738">READERS OF FILES: NO LINK, NO SYNC CYCLE</text>
+  </g>
+  <g fill="var(--surface,#fff)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.5">
+    <rect x="20" y="230" width="172" height="124" rx="9"/>
+    <rect x="210" y="60" width="180" height="70" rx="9"/><rect x="210" y="250" width="180" height="70" rx="9"/><rect x="210" y="440" width="180" height="70" rx="9"/>
+    <rect x="440" y="150" width="190" height="46" rx="9"/><rect x="440" y="215" width="190" height="46" rx="9"/><rect x="440" y="280" width="190" height="46" rx="9"/><rect x="440" y="345" width="190" height="46" rx="9"/><rect x="440" y="410" width="190" height="46" rx="9"/><rect x="440" y="475" width="190" height="46" rx="9"/>
+    <rect x="680" y="150" width="340" height="46" rx="9"/><rect x="680" y="215" width="340" height="46" rx="9"/><rect x="680" y="280" width="340" height="46" rx="9"/><rect x="680" y="345" width="340" height="46" rx="9"/><rect x="680" y="410" width="340" height="46" rx="9"/><rect x="680" y="475" width="340" height="46" rx="9"/>
+    <rect x="232" y="578" width="208" height="52" rx="9"/><rect x="462" y="578" width="150" height="52" rx="9"/><rect x="634" y="578" width="130" height="52" rx="9"/><rect x="786" y="578" width="100" height="52" rx="9"/><rect x="908" y="578" width="112" height="52" rx="9"/>
+    <rect x="232" y="666" width="228" height="52" rx="9"/><rect x="482" y="666" width="228" height="52" rx="9"/><rect x="732" y="666" width="288" height="52" rx="9"/>
+    <rect x="20" y="772" width="238" height="66" rx="9"/><rect x="276" y="772" width="238" height="66" rx="9"/><rect x="532" y="772" width="238" height="66" rx="9"/><rect x="788" y="772" width="232" height="66" rx="9"/>
+  </g>
+  <g fill="var(--surface,#fff)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.5" stroke-dasharray="5 4">
+    <rect x="210" y="348" width="180" height="64" rx="9"/>
+  </g>
+  <g fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="2">
+    <rect x="20" y="578" width="190" height="140" rx="9"/>
+  </g>
+  <g fill="var(--accent-soft,#dbe7f5)" stroke="var(--accent,#12467e)" stroke-width="2">
+    <rect x="440" y="52" width="190" height="80" rx="9"/><rect x="680" y="40" width="340" height="100" rx="9"/>
+  </g>
+  <g fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6">
+    <path d="M1020 90 L1034 90"/><path d="M1020 173 L1034 173"/><path d="M1020 238 L1034 238"/><path d="M1020 303 L1034 303"/><path d="M1020 368 L1034 368"/><path d="M1020 433 L1034 433"/><path d="M1020 498 L1034 498"/>
+    <path d="M139 772 L139 748"/><path d="M395 772 L395 748"/><path d="M651 772 L651 748"/><path d="M904 772 L904 748"/>
+  </g>
+  <g fill="var(--accent,#12467e)">
+    <circle cx="1034" cy="173" r="3"/><circle cx="1034" cy="238" r="3"/><circle cx="1034" cy="303" r="3"/><circle cx="1034" cy="368" r="3"/><circle cx="1034" cy="433" r="3"/><circle cx="1034" cy="498" r="3"/>
+    <circle cx="139" cy="748" r="3"/><circle cx="395" cy="748" r="3"/><circle cx="651" cy="748" r="3"/>
+  </g>
+  <g fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#d1-arrow)">
+    <path d="M192 262 L210 106"/><path d="M192 290 L210 286"/><path d="M192 318 L210 468"/>
+    <path d="M390 95 L440 88"/><path d="M390 280 L440 108"/>
+    <path d="M390 462 L440 122"/><path d="M390 466 L440 173"/><path d="M390 470 L440 238"/><path d="M390 474 L440 303"/><path d="M390 478 L440 368"/><path d="M390 482 L440 433"/><path d="M390 486 L440 498"/>
+    <path d="M630 92 L680 92"/><path d="M630 173 L680 173"/><path d="M630 238 L680 238"/><path d="M630 303 L680 303"/><path d="M630 368 L680 368"/><path d="M630 433 L680 433"/><path d="M630 498 L680 498"/>
+    <path d="M300 348 L300 322"/>
+    <path d="M1034 90 L1034 546 L115 546 L115 576"/>
+    <path d="M904 748 L115 748 L115 720"/>
+    <path d="M210 604 L232 604"/><path d="M440 604 L462 604"/><path d="M612 604 L634 604"/><path d="M764 604 L786 604"/><path d="M886 604 L908 604"/>
+    <path d="M210 692 L232 692"/><path d="M460 692 L482 692"/><path d="M710 692 L732 692"/>
+  </g>
+  <g font-family="system-ui,sans-serif" fill="currentColor" font-size="13.5" font-weight="700">
+    <text x="32" y="254">tbl_event</text>
+    <text x="222" y="84">Domestic · SPWS</text><text x="222" y="274">Roster · PZSz</text><text x="222" y="464">International</text>
+    <text x="222" y="370">PZSz start lists</text>
+    <text x="452" y="76">FencingTimeLive</text><text x="452" y="170">Engarde</text><text x="452" y="235">4Fence</text><text x="452" y="300">Ophardt</text><text x="452" y="365">d'Artagnan</text><text x="452" y="430">EVF results</text><text x="452" y="495">A single results page</text>
+    <text x="692" y="62">ftl_source.open_reader()</text>
+    <text x="692" y="170">Fetcher._fetch_engarde_tournament</text><text x="692" y="235">Fetcher._fetch_fourfence_event</text><text x="692" y="300">Fetcher._fetch_ophardt_tournament</text><text x="692" y="365">Fetcher._fetch_dartagnan_event</text><text x="692" y="430">evf_results.scrape_event_results</text><text x="692" y="495">Fetcher.fetch_url</text>
+    <text x="32" y="602">ParsedTournament</text>
+    <text x="244" y="600">Is the bracket final?</text><text x="474" y="600">Plan</text><text x="646" y="600">Apply on CERT</text><text x="798" y="600">Gate</text><text x="920" y="600">Promote</text>
+    <text x="244" y="688">run_pipeline</text><text x="494" y="688">Draft</text><text x="744" y="688">--commit-draft</text>
+    <text x="32" y="794">Local file of a listing</text><text x="288" y="794">FencingTime XML file</text><text x="544" y="794">CSV, XLSX or JSON file</text><text x="800" y="794">CERT reference rows</text>
+  </g>
+  <g font-family="system-ui,sans-serif" fill="var(--muted,#414b59)" font-size="12">
+    <text x="32" y="276">url_event … url_event_5</text><text x="32" y="294">id_evf_event</text><text x="32" y="312">id_pzsz_event</text><text x="32" y="330">txt_code: the organizer</text><text x="32" y="346">gives the route</text>
+    <text x="222" y="102">PPW, MPW</text><text x="222" y="119">_read_domestic</text>
+    <text x="222" y="292">PPS, MPS</text><text x="222" y="309">_read_pzsz + start lists</text>
+    <text x="222" y="387">stored input, ADR-112</text><text x="222" y="403">gives the birth years</text>
+    <text x="222" y="482">EVF, FIE: PEW, MEW, MSW</text><text x="222" y="499">read_brackets: each link</text>
+    <text x="452" y="94">says "final": yes</text><text x="452" y="111">result: about 13 hours</text><text x="452" y="126">after the final (rule: 12)</text>
+    <text x="452" y="187">says "final": state completed</text><text x="452" y="252">the 60-minute rule</text><text x="452" y="317">the 60-minute rule</text><text x="452" y="382">the 60-minute rule</text><text x="452" y="447">the 60-minute rule</text><text x="452" y="512">the 60-minute rule</text>
+    <text x="692" y="81">FtlApiReader (ftl_api.py): IN USE, ADR-121</text><text x="692" y="98">Final Results API: key, day's count, kept list</text><text x="692" y="117">FtlPageReader (ftl_source.py): OFF</text><text x="692" y="132">the pages of FencingTimeLive, FTL_READS=off</text>
+    <text x="692" y="187">engarde.py: list of brackets + 1 page for each final</text><text x="692" y="252">fourfence.py: 30 brackets, 2 pages for each</text><text x="692" y="317">ophardt.py: tournament page + 1 page for each bracket</text><text x="692" y="382">dartagnan.py: 1 index + 1 page for each bracket</text><text x="692" y="447">evf_results.py: for an event with no link</text><text x="692" y="512">the parser of the host of the link</text>
+    <text x="32" y="622">python/pipeline/ir.py</text><text x="32" y="648">the internal form that</text><text x="32" y="664">each reader gives:</text><text x="32" y="680">7 readers of links,</text><text x="32" y="696">4 readers of files</text>
+    <text x="244" y="618">signal, 60 minutes or end date</text><text x="474" y="618">each write, none made</text><text x="646" y="618">one transaction</text><text x="798" y="618">CERT = run</text><text x="920" y="618">replay on PROD</text>
+    <text x="244" y="706">stages S1 to S7</text><text x="494" y="706">DraftStore: rows with a run ID</text><text x="744" y="706">one transaction writes the live tables</text>
+    <text x="32" y="811">local_listings.py, ADR-122</text><text x="32" y="827">international route: URL path</text>
+    <text x="288" y="811">fencingtime_xml.py, ADR-067</text><text x="288" y="827">draft path, or --flow: no draft</text>
+    <text x="544" y="811">file_import.py</text><text x="544" y="827">interactive review: draft path</text>
+    <text x="800" y="811">cert_ref.py, ADR-050</text><text x="800" y="827">interactive review: draft path</text>
+  </g>
+</svg>

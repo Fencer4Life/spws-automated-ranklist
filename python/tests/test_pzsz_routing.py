@@ -422,3 +422,24 @@ class TestPromoteRoutesPzsz:
             o for o in plan.ops if o["op"] in ("find_or_create_tournament", "ingest_results")
         ]
         assert plan.status == "COMPLETED"
+
+
+def test_DELAY_09_the_pzsz_route_with_the_api_and_an_empty_list_reads_no_listing(monkeypatch):
+    """ADR-124 (D3 A): an empty Tournament Events List of the FTL_API reader is
+    "nothing is final yet", on the PZSz route as on the SPWS route (DELAY.08).
+    The stored start lists are given, so nothing reads pzszerm.pl."""
+    from unittest.mock import MagicMock
+
+    from python.scrapers import ftl_api
+    from python.tests.test_ftl_api_reader import SCHEDULE as API_SCHEDULE
+    from python.tests.test_ftl_api_reader import Api, T, _reader
+
+    monkeypatch.delenv("FTL_SOURCE", raising=False)  # the reader in use: the API
+    api = Api({f"/v2/tournaments/{T}/events": []})
+    event = {"txt_code": CODE, "dt_start": "2026-12-05", "id_pzsz_event": 4588}
+    with patch.object(ftl_api, "open_api_reader", return_value=_reader(api)):
+        read = ingest_cli._read_pzsz(
+            event, CODE, 2027, API_SCHEDULE, db=MagicMock(), pzsz_start_lists={}
+        )
+    assert (read.kept, read.skipped, read.listings, read.unparseable) == ([], [], [], [])
+    assert api.paths == [f"/v2/tournaments/{T}/events"]

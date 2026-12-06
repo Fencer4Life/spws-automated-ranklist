@@ -110,3 +110,13 @@ The runbook commands load `.env` in a subshell for the Telegram token, and set `
 **Rejected.** The user copies the two service-role keys into `.env` (B): then the keys stay on the disk of the computer. A run on GitHub Actions with the files (C): the files name fencers, and the repository and its logs are public.
 
 **Tests.** CLOUDRUN.01–05 in `python/tests/test_cloud_run_script.py` run the script with a stub `curl` and a stub command on a PATH that holds nothing else, as `python/tests/test_schema_fingerprint.py` does. On 2026-11-29 one real read of CERT through the script gave a key with the role claim `service_role`, and no key in the output.
+
+## Amendment (2026-12-06, by ADR-124) — a local file is the way to a result in the delay of FencingTimeLive
+
+**Source:** `doc/plans/ftl-results-delay-read-after-the-delay-plan-2026-12-06.html` rev 5 (section 08), signed by the user in chat on 6 December 2026 ("I accept it. all decisions as recommended. proceed"). The user signed the text of ADR-124 in chat on 6 December 2026 ("Yes, sign ADR-124").
+
+In the international route, a local file of a listing gives a result in the safe delay window of FencingTimeLive. The SPWS route and the PZSz route read no local file. Each message of a wait names the local file for an international event only. [ADR-124](124-results-delay-of-fencingtimelive.md) has the rule of the delay and its eight diagrams. These are the diagrams of this record:
+
+<p><img src="../assets/diagrams/results-readers.svg" alt="Which reader reads which results link, and where each reader gives its output" style="max-width:100%"></p>
+
+<p><img src="../assets/diagrams/results-ingest-sequence.svg" alt="The ingest of one event from its results links, as a sequence of calls" style="max-width:100%"></p>

@@ -145,3 +145,13 @@ Implemented 2026-10-03: `complete` in build step 11; `promote`, `ingest-event.ym
 
 - `ingest <EVENT-CODE>` sends the event code alone. The URL is the event's own `url_event`, set in the admin UI; the bot never sends one, and a URL typed after the code is refused. `ingest-event.yml` reads the stored URL when its `url_event` input is blank. Before this, `ingest PPS1s-2026-2027` was refused with a usage text about the event code although the event carried its URL. GAS.SRC.04 pins it.
 - The bot's source is renamed `scripts/gas_telegram_bot.js`. The old name described the e-mail intake retired on 2026-10-03; the content is what the live `Code.gs` runs. The dated text above keeps the name it had then.
+
+## Amendment (2026-12-06, by ADR-124) — the commands ingest, promote and sync in the diagrams of ADR-124
+
+**Source:** `doc/plans/ftl-results-delay-read-after-the-delay-plan-2026-12-06.html` rev 5 (section 08), signed by the user in chat on 6 December 2026 ("I accept it. all decisions as recommended. proceed"). The user signed the text of ADR-124 in chat on 6 December 2026 ("Yes, sign ADR-124").
+
+The commands `ingest`, `promote` and `sync` of the Telegram bot start the two runs that the sequences show. A manual ingest with nothing final now sends an `info` text with the delay of FencingTimeLive. [ADR-124](124-results-delay-of-fencingtimelive.md) has the rule of the delay and its eight diagrams. These are the diagrams of this record:
+
+<p><img src="../assets/diagrams/results-ingest-run-sequence.svg" alt="The command ingest: one recorded run that writes CERT" style="max-width:100%"></p>
+
+<p><img src="../assets/diagrams/results-promote-sequence.svg" alt="The command promote: a second run that writes PROD" style="max-width:100%"></p>

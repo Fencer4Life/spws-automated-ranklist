@@ -60,7 +60,23 @@ BLOCKED = "blocked"
 REFUSED = "refused"
 STOPPED = "stopped"
 BUDGET = "budget"  # ADR-120: FTL's daily cap reached; nothing read, nothing paused
-VERDICTS = (UNCHANGED, PROMOTED, NOTHING_FINAL, FAILED, BLOCKED, REFUSED, STOPPED, BUDGET)
+# ADR-124, D11 A: promote refused because the source changed after the CERT run.
+# The first such refusal pauses nothing; the next cycle reads the event again.
+SOURCE_CHANGED = "source_changed"
+VERDICTS = (
+    UNCHANGED,
+    PROMOTED,
+    NOTHING_FINAL,
+    FAILED,
+    BLOCKED,
+    REFUSED,
+    STOPPED,
+    BUDGET,
+    SOURCE_CHANGED,
+)
+# D8 A: the morning line names a PLANNED event with a link for this many days
+# after its end date, from the second day on (the first is in window).
+NO_RESULT_DAYS = range(2, 8)
 
 # An event read only from FencingTimeLive follows the cycles of every other
 # event (FR-186, Q6 A of 4 Dec 2026; the four FTL hours of ADR-120 §3 are gone).
@@ -79,10 +95,48 @@ def _days(row: Mapping[str, Any]) -> tuple[dt.date, dt.date]:
     return first, lifecycle.as_date(end) if end not in (None, "") else first
 
 
-def in_window(row: Mapping[str, Any], day: dt.date) -> bool:
-    """The sync reads an event from its first day to the day after its end."""
+def in_window(row: Mapping[str, Any], day: dt.date, delay_hours: int = 0) -> bool:
+    """The sync reads an event from its first day to the day after its end. An
+    event whose links all have a delay (`delay_of`) starts one day later: its
+    engine gives no final bracket on the day of the final (ADR-124, D2 A)."""
     first, last = _days(row)
+    if delay_hours > 0:
+        first += dt.timedelta(days=1)
     return first <= day <= last + dt.timedelta(days=1)
+
+
+def _link_urls(code: str, row: Mapping[str, Any]) -> list[str]:
+    """The results links that the route of the event reads (`has_link`)."""
+    if route_of(code) == INTERNATIONAL:
+        from python.pipeline.international_sources import event_sources
+
+        return [s["url"] for s in event_sources(row)]
+    url = (row.get("url_event") or "").strip()
+    return [url] if url else []
+
+
+def delay_engine(code: str, row: Mapping[str, Any]) -> Any | None:
+    """The engine whose delay the sync waits for, when each link of the event is
+    of an engine with a delay; None when one link has none, or the event has no
+    link (ADR-124, D2 A)."""
+    from python.pipeline.international_sources import ENGINES, engine_of
+
+    engines = [ENGINES[engine_of(u)] for u in _link_urls(code, row)]
+    if not engines or any(e.delay_hours == 0 for e in engines):
+        return None
+    return min(engines, key=lambda e: e.delay_hours)
+
+
+def delay_of(code: str, row: Mapping[str, Any]) -> int:
+    """The shortest delay of the links of the event, in hours: 0 when one link
+    has no delay (ADR-124, D2 A)."""
+    engine = delay_engine(code, row)
+    return engine.delay_hours if engine is not None else 0
+
+
+def delay_cause_text(engine: Any) -> str:
+    """The cause of a delay, as the morning line and the cycle line give it."""
+    return f"{engine.label} gives a result up to {engine.delay_hours} hours after the final."
 
 
 def is_morning(cron: str | None) -> bool:
@@ -162,6 +216,12 @@ class Selection:
     resume: list[str] = field(default_factory=list)
     refused: str | None = None
     off: bool = False
+    # ADR-124, D2 A: in window, but its engine gives no final bracket today
+    # ({"code", "engine", "hours"}); the count of FR-186 omits it.
+    delayed: list[dict] = field(default_factory=list)
+    # D8 A: a PLANNED event with a link, 2 to 7 days after its end date
+    # ({"code", "dt_end"}).
+    no_result: list[dict] = field(default_factory=list)
 
     @property
     def count(self) -> int:
@@ -197,7 +257,10 @@ def select(
     the route, `prod_rows` PROD's link columns by code, `pauses` the pause rows
     by code. A manual code is taken in or out of its window, and its pause is
     lifted first (`resume`); the switch `RESULTS_SYNC=off` ends a scheduled
-    select only. An FTL-only event is taken as every other event (FR-186)."""
+    select only. An FTL-only event is taken as every other event (FR-186), from
+    the day after its first day: its engine has a delay (ADR-124, D2 A). The
+    select also lists a PLANNED event with a link that has no result 2 to 7
+    days after its end date (D8 A)."""
     rows = {str(r["txt_code"]): r for r in cert_rows}
 
     def linked(c: str) -> bool:
@@ -222,6 +285,13 @@ def select(
         row = rows[c]
         if row.get("enum_status") in CLOSED or row.get("dt_start") in (None, ""):
             continue
+        last = _days(row)[1]
+        if (
+            row.get("enum_status") == "PLANNED"
+            and (day - last).days in NO_RESULT_DAYS
+            and linked(c)
+        ):
+            out.no_result.append({"code": c, "dt_end": last.isoformat()})
         if not in_window(row, day):
             continue
         if not linked(c):
@@ -229,7 +299,12 @@ def select(
         elif paused(c):
             out.paused.append({"code": c, **pauses[c]})
         else:
-            out.events.append(c)
+            links = row if has_link(c, row) else prod_rows.get(c) or {}
+            engine = delay_engine(c, links)
+            if engine is not None and not in_window(row, day, engine.delay_hours):
+                out.delayed.append({"code": c, "engine": engine.label, "hours": engine.delay_hours})
+            else:
+                out.events.append(c)
     return out
 
 
@@ -366,6 +441,14 @@ class Cycle:
     # The end date of the event, for the date of the error of a weapon absent
     # from the source (plan ftl-results-api-reader rev 9, 03.12).
     dt_end: dt.date | None = None
+    # The last cycle of the event before this one ({"at", "verdict"}, read
+    # before this cycle is recorded): it tells the first cycle after the safe
+    # delay window (DELAY.13) and a second refusal of the kind source_changed
+    # (D11 A). ADR-124.
+    last_cycle: Mapping[str, Any] | None = None
+    # The run of the compare's previous_run: an unchanged cycle reads its
+    # weapons for the one error after the window (DELAY.13).
+    previous: Mapping[str, Any] | None = None
 
 
 @dataclass(frozen=True)
@@ -444,15 +527,20 @@ def _said(c: Cycle) -> _Said:
     names them before the error (Q22 A, 03.13): the ingest of the sync is
     quiet. A cycle whose run dropped rows of the source adds that error too
     (OPH.ROW.05, D4 B of the plan fixes-after-munich-trial). The lines change no
-    verdict and no pause."""
+    verdict and no pause.
+
+    ADR-124, D4 A: in the safe delay window of the engines that the run read,
+    the error of an absent weapon waits, and the line says that the event waits
+    for it (⏳)."""
     said = _said_of_the_run(c)
     if said.line is None:
         return said
     line = said.line
     if (change := _header_change(c)) is not None:
         line = f"{line}\n⚠ {change}"
-    if (error := _absent_error(c)) is not None:
-        line = f"{line}\n❌ {error}"
+    if (absent := _absent_error(c)) is not None:
+        due, text = absent
+        line = f"{line}\n{'❌' if due else '⏳'} {text}"
     if (error := _dropped_rows_error(c)) is not None:
         line = f"{line}\n❌ {error}"
     return _Said(said.verdict, line, said.pause)
@@ -480,7 +568,10 @@ def _header_change(c: Cycle) -> str | None:
     return change_text("CERT", change) if change else None
 
 
-def _absent_error(c: Cycle) -> str | None:
+def _absent_error(c: Cycle) -> tuple[bool, str] | None:
+    """(due, text): the error of the weapons absent from the source of the
+    cycle's run, or, in the safe delay window, the text that the event waits for
+    them (due False); None when the run read each weapon."""
     cmp, run = c.comparison, c.run
     if cmp is None or not cmp.changed or run is None or run.get("status") != "FINISHED":
         return None
@@ -488,6 +579,14 @@ def _absent_error(c: Cycle) -> str | None:
     absent = lifecycle.absent_weapons(listings, c.weapons)
     if not absent or c.dt_end is None:
         return None
+    if not lifecycle.absent_error_due(listings, dt_end=c.dt_end, now=c.moment):
+        return False, lifecycle.absent_wait_text(c.code, absent, listings=listings, dt_end=c.dt_end)
+    return True, _weapon_error(c, listings, absent)
+
+
+def _weapon_error(c: Cycle, listings: Mapping[str, Any], absent: list[str]) -> str:
+    """The error of the weapons absent from the source, on the day of the cycle."""
+    assert c.dt_end is not None
     today = c.moment.astimezone(lifecycle.WARSAW).date()
     status = lifecycle.event_status(listings, dt_end=c.dt_end, today=today, weapons=c.weapons)
     return lifecycle.weapon_absent_error(
@@ -498,6 +597,28 @@ def _absent_error(c: Cycle) -> str | None:
         completed=status.status == lifecycle.COMPLETED,
         ftl=lifecycle.reads_ftl(listings),
     )
+
+
+def _error_after_window(c: Cycle) -> str | None:
+    """DELAY.13: the error of the weapons absent from the run that CERT holds,
+    once, in the first cycle after the safe delay window, when the compare is
+    unchanged. The last cycle of the event before the end of the window, and
+    this one after it, make this cycle the first. An engine with no delay sent
+    the error with its changed cycle. Documented limit: an outcome job that is
+    recorded late can miss it; the daily close of the next morning sends it."""
+    run = c.previous
+    if run is None or c.dt_end is None:
+        return None
+    listings = run.get("listings") or {}
+    hours = lifecycle.delay_hours_read(listings)
+    absent = lifecycle.absent_weapons(listings, c.weapons)
+    if hours == 0 or not absent:
+        return None
+    end = lifecycle.delay_window_end(c.dt_end, hours)
+    at = (c.last_cycle or {}).get("at")
+    if c.moment < end or (at is not None and _ts(at) >= end):
+        return None
+    return _weapon_error(c, listings, absent)
 
 
 def _said_of_the_run(c: Cycle) -> _Said:
@@ -556,7 +677,10 @@ def _said_of_the_run(c: Cycle) -> _Said:
         )
     cmp = c.comparison
     if cmp is not None and not cmp.changed and not cmp.promote_only:
-        return _Said(UNCHANGED)
+        error = _error_after_window(c)
+        if error is None:
+            return _Said(UNCHANGED)
+        return _Said(UNCHANGED, f"❌ {head} · CERT run {cmp.previous_run}, unchanged\n{error}")
     run = c.run
     if cmp is None or run is None:
         return _Said(
@@ -603,10 +727,12 @@ def _said_of_the_run(c: Cycle) -> _Said:
         and not cmp.promote_only
         and not any(r.get("status") == "committed" for r in rounds)
     ):
+        cause = lifecycle.delay_cause(run.get("listings") or {})  # ADR-124, DELAY.17
         return _Said(
             NOTHING_FINAL,
             f"⏳ {run_head} · nothing final yet, nothing written · "
-            f"{_not_final_part(run, c.weapons) or '0 listings not final'}",
+            f"{_not_final_part(run, c.weapons) or '0 listings not final'}"
+            + (f"\n   {cause}" if cause else ""),
         )
     # A promote-only cycle replays the run whatever its stored gate said;
     # promote's own gate decides, and its refusal is on the ledger (S3).
@@ -628,6 +754,24 @@ def _said_of_the_run(c: Cycle) -> _Said:
     current = not ledger.get("ts") or _ts(ledger["ts"]) >= c.moment
     job = (c.promote or {}).get("result")
     if current and ledger.get("outcome") == "refused":
+        # ADR-124, D11 A: a source that changed between the CERT run and
+        # promote's read is no error of the data. The first time, the next
+        # cycle reads the event again; a second time in a row, it pauses.
+        if (
+            ledger.get("kind") == SOURCE_CHANGED
+            and (c.last_cycle or {}).get("verdict") != SOURCE_CHANGED
+        ):
+            return _Said(
+                SOURCE_CHANGED,
+                "\n".join(
+                    [
+                        f"⏳ {run_head} · promote to PROD refused, PROD unchanged",
+                        f"   {ledger.get('reason')}",
+                        "   The source changed after the CERT run: "
+                        "the next cycle reads the event again.",
+                    ]
+                ),
+            )
         return _Said(
             REFUSED,
             "\n".join(
@@ -709,7 +853,11 @@ def _since(paused_at: Any, moment: dt.datetime) -> str:
 
 
 def morning_line(moment: dt.datetime, selection: Selection) -> str:
-    """The ☀ line: every event in window, syncing, paused or without a link."""
+    """The ☀ line: every event in window, syncing, paused, without a link, or
+    taken from tomorrow for the delay of its engine (ADR-124, D2 A); then each
+    PLANNED event with a link and no result after its end date (D8 A)."""
+    from python.pipeline.international_sources import Engine
+
     head = f"☀ {moment.astimezone(lifecycle.WARSAW):%H:%M}"
     parts = [f"{c} (syncing)" for c in selection.events]
     parts += [
@@ -717,9 +865,17 @@ def morning_line(moment: dt.datetime, selection: Selection) -> str:
         for p in selection.paused
     ]
     parts += [f"{c} (no results link)" for c in selection.no_link]
-    if not parts:
-        return f"{head} · nothing in window"
-    return f"{head} · in window: " + " · ".join(parts)
+    parts += [
+        f"{d['code']} (from tomorrow: "
+        f"{delay_cause_text(Engine('', d['engine'], False, d['hours']))})"
+        for d in selection.delayed
+    ]
+    line = f"{head} · in window: " + " · ".join(parts) if parts else f"{head} · nothing in window"
+    if selection.no_result:
+        line += " · no result after the end date: " + " · ".join(
+            f"{n['code']} (ended {n['dt_end']})" for n in selection.no_result
+        )
+    return line
 
 
 # ---------------------------------------------------------------- the command line
@@ -827,9 +983,18 @@ class SyncSql:
             or {}
         )
 
+    def last_cycle(self, code: str) -> dict | None:
+        """The last cycle of the event: {"at", "verdict"}, or None (ADR-124)."""
+        return self._call(
+            "SELECT jsonb_build_object('at', ts_last_cycle_at, 'verdict', txt_last_verdict) AS j "
+            "FROM tbl_results_sync_event, {p} WHERE txt_event_code = p->>'code' "
+            "AND ts_last_cycle_at IS NOT NULL",
+            code=code,
+        )
+
     def morning_count(self, day: dt.date, count: int) -> None:
-        """FR-186: the day's first morning cycle writes the count of the events
-        it takes; the bot reads it before each hourly dispatch."""
+        """FR-186, ADR-124 D7 A: each scheduled cycle that began writes the count
+        of the events it takes; the bot reads it before each hourly dispatch."""
         self._call(
             "SELECT to_jsonb(fn_results_sync_morning_count((p->>'day')::date, "
             "(p->>'count')::int)) AS j FROM {p}",
@@ -948,9 +1113,10 @@ def run_select(
             )
             return 0
         morning = morning and bool(begun.get("morning_line"))
-        if morning:
-            # FR-186: the bot reads this count before each hourly dispatch.
-            cert.morning_count(moment.date(), selection.count)
+        # FR-186: the bot reads this count before each hourly dispatch. ADR-124
+        # D7 A: each scheduled cycle writes it, so the hourly cycles stop once no
+        # event is left to take (an event COMPLETED during the day).
+        cert.morning_count(moment.date(), selection.count)
     output(events=selection.matrix(), count=selection.count, moment=moment.isoformat())
     if selection.off:
         print("RESULTS_SYNC=off: no scheduled cycle runs")
@@ -1076,6 +1242,8 @@ def run_outcome(
     from python.pipeline.source_identity import event_weapons
 
     weapons = event_weapons({"txt_code": code, "arr_weapons": cert.event_weapons(code)})
+    # ADR-124: the last cycle before this one, read before this one is recorded.
+    last_cycle = cert.last_cycle(code)
     cycle = Cycle(
         code,
         moment,
@@ -1092,6 +1260,8 @@ def run_outcome(
         dt_end=_end_of(cert, code),
         prod_holds_previous=previous is not None
         and prod.result_fingerprint(code) == previous.get("result_fingerprint"),
+        last_cycle=last_cycle,
+        previous=previous,
     )
     said = _said(cycle)
     told = f"{code}: {said.verdict}" + (f", paused: {said.pause}" if said.pause else "")

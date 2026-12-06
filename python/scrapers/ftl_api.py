@@ -256,8 +256,24 @@ def kept_entries(body: Any) -> list[dict[str, Any]]:
     return [{k: e[k] for k in KEPT_FIELDS if k in e} for e in items(body)]
 
 
+def entries(kind: str, body: Any) -> list[dict[str, Any]]:
+    """The entries of an answer of the reader: a list, or an object with a list
+    (an empty list too). An answer of any other form is an error that names the
+    request only, never the body (R2 of the ingest report of 5 Dec 2026). An
+    empty list is "nothing is final yet" (ADR-124, D3 A), so the reader must not
+    read an unknown form as one."""
+    if isinstance(body, list):
+        return [x for x in body if isinstance(x, dict)]
+    if isinstance(body, dict):
+        for value in body.values():
+            if isinstance(value, list) and all(isinstance(x, dict) for x in value):
+                return value
+    raise FtlApiError(f"{kind}: the answer has an unknown form; nothing was read")
+
+
 def items(body: Any) -> list[dict[str, Any]]:
-    """The entries of a response: the list itself, or the first list in an object."""
+    """The entries of a response: the list itself, or the first list in an object.
+    The check tool reads each answer with it; the reader uses `entries`."""
     if isinstance(body, list):
         return [x for x in body if isinstance(x, dict)]
     if isinstance(body, dict):
@@ -304,6 +320,11 @@ def _day(value: Any) -> str | None:
 class FtlApiReader:
     """The operations of the reader contract, from the Final Results API."""
 
+    # The API gives a tournament only once it is final, about 13 hours after
+    # its final (measured 6 Dec 2026; ADR-124): an empty list is "nothing is
+    # final yet", not a wrong link.
+    final_only = True
+
     def __init__(self, client: ApiClient):
         self._client = client
         self._entries: dict[str, dict[str, Any]] = {}
@@ -335,7 +356,7 @@ class FtlApiReader:
         return reply
 
     def _get(self, kind: str, path: str) -> list[dict[str, Any]]:
-        return items(self._reply(kind, path).body)
+        return entries(kind, self._reply(kind, path).body)
 
     @staticmethod
     def _tournament_id(url: str) -> str:

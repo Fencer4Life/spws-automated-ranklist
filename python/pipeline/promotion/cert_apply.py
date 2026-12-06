@@ -34,6 +34,7 @@ are module functions, so the tests replace them (python/tests/cert_apply_fakes.p
 
 from __future__ import annotations
 
+import datetime as dt
 import json
 from collections import Counter
 from dataclasses import dataclass, field
@@ -162,14 +163,63 @@ def _code_after(plan: Any, event_code: str) -> str:
 
 
 def _send_absent_error(event: dict, plan: Any, notifier: Any) -> None:
+    """The error of the weapons absent from the source. In the safe delay window
+    of an engine with a delay, a text that the event waits for them takes its
+    place (ADR-124, D4 A): the engine possibly gives them later."""
     from python.pipeline.promotion import lifecycle
 
-    text = absent_error(event, plan, lifecycle.warsaw_today())
+    now = lifecycle.warsaw_now()
+    end = event.get("dt_end") or event.get("dt_start")
+    if end and not lifecycle.absent_error_due(
+        plan.listings, dt_end=lifecycle.as_date(end), now=now
+    ):
+        text = absent_wait(event, plan)
+        if text is not None:
+            print(text)
+            if notifier is not None:
+                notifier.info(text)
+        return
+    text = absent_error(event, plan, lifecycle.warsaw_today(now))
     if text is None:
         return
     print(text)
     if notifier is not None:
         notifier.error(text)
+
+
+def absent_wait(event: dict, plan: Any) -> str | None:
+    """The text that the event waits for its weapons absent from the source, or
+    None when the run read each weapon (ADR-124, D4 A)."""
+    from python.pipeline.promotion import lifecycle
+    from python.pipeline.source_identity import event_weapons
+
+    op = next((o for o in plan.ops if o.get("op") == "set_event_weapons"), None)
+    weapons = op["weapons"] if op else event_weapons(dict(event))
+    absent = lifecycle.absent_weapons(plan.listings, weapons)
+    end = event.get("dt_end") or event.get("dt_start")
+    if not absent or not end:
+        return None
+    code = op["new_code"] if op else str(event.get("txt_code") or plan.event_code)
+    return lifecycle.absent_wait_text(
+        code, absent, listings=plan.listings, dt_end=lifecycle.as_date(end)
+    )
+
+
+def nothing_final_text(event_code: str, run_id: int, listings: Any, *, first_day: Any) -> str:
+    """The text of a run with nothing final. A run that read an engine with a
+    delay names the delay, and the day from which the results sync takes the
+    event (ADR-124, DELAY.17)."""
+    from python.pipeline.promotion import lifecycle
+
+    text = f"nothing is final yet in {event_code}: nothing was written (run {run_id})."
+    cause = lifecycle.delay_cause(listings)
+    if cause is None:
+        return text
+    text = f"{text} {cause}"
+    if lifecycle.sync_delay_read(listings) > 0:
+        day = lifecycle.as_date(first_day) + dt.timedelta(days=1)
+        text += f" The results sync reads the event from {day.isoformat()} on."
+    return text
 
 
 def _send_dropped_rows_error(event_code: str, plan: Any, notifier: Any) -> None:
@@ -418,6 +468,8 @@ def ingest_recorded(
         if isinstance(e, ListingRefused):
             e.listing = run.current  # the CLI's log names the listing, never the fencer (D12)
         run.fail(f"{type(e).__name__}: {e}", kind=kind, message=str(e), public=public)
+        # R4: the message is on this run's row; the CLI's log says so.
+        e.run_id = run.run_id  # pyright: ignore[reportAttributeAccessIssue]
         ingest_cli._github_output(finished="false", gate="")
         raise
 
@@ -434,8 +486,18 @@ def ingest_recorded(
         run.finish()
         ingest_cli._github_output(finished="true", gate="")
         _lift_pause(db, event_code)
-        print(f"nothing is final yet in {event_code}: nothing was written (run {run.run_id})")
-        _send_absent_error(event, plan, notifier)  # Q21 B
+        # ADR-124, DELAY.11 and DELAY.17: the text names the delay of the engine,
+        # and a manual ingest gets it in Telegram.
+        text = nothing_final_text(
+            event_code,
+            run.run_id,
+            plan.listings,
+            first_day=event.get("dt_start") or event.get("dt_end"),
+        )
+        print(text)
+        if notifier is not None:
+            notifier.info(text)
+        _send_absent_error(event, plan, notifier)  # Q21 B; ADR-124 D4 A in the window
         return Recorded(run.run_id, None, state.get("fingerprint"), contexts=plan.contexts)
 
     # 6) One apply.

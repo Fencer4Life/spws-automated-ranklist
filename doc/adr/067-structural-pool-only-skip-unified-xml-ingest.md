@@ -59,3 +59,13 @@ Three coordinated changes:
 `ingest_cli --dry-run` promised "Parse without writing", and `ingest_xml_unified`'s dry run skipped the drafts, but it ran `run_pipeline` against the real connector. Stage 0 (`stages.s0_reconcile_roster`, [ADR-056](056-vcat-from-birthyear.md)) therefore created every new participant and moved matched fencers' birth years, a confirmed one included, before any later stage could halt: on 31 Oct 2026 a run halted at S2 had already written three fencers to LOCAL.
 
 The dry run now runs `run_pipeline` against plan mode's recording connector (`promotion/plan.py` `RecordingConnector`, [ADR-108](108-promote-replays-verified-cert-ingestion.md) §6) with `reserve=False`: reads go to the database, Stage 0's two writes (`insert_fencer`, `update_fencer_birth_year`) are recorded and answered back to the later stages and to the next file, and a new fencer takes a placeholder id below zero, so not even the fencer sequence moves. One recorder serves every file of the run, as one database serves a live run. After each file the dry run prints what a live run would write: `[dry-run] would create <name> (born <year>, estimated)` and `[dry-run] would set the birth year of fencer #<id> to <year> (estimated)`. Signed A by the user on 2026-11-01. Tests DRYRUN.01 (`test_ingest_cli_unified.py`) and DRYRUN.02 (`test_pipeline_integration.py`, against LOCAL through S7: the fencer table and its sequence unchanged).
+
+## Amendment (2026-12-06, by ADR-124) — the XML ingest in the diagrams of ADR-124
+
+**Source:** `doc/plans/ftl-results-delay-read-after-the-delay-plan-2026-12-06.html` rev 5 (section 08), signed by the user in chat on 6 December 2026 ("I accept it. all decisions as recommended. proceed"). The user signed the text of ADR-124 in chat on 6 December 2026 ("Yes, sign ADR-124").
+
+The XML ingest makes a draft from the files of the Fencing Time software, then the commit writes it. No rule of this record changes. [ADR-124](124-results-delay-of-fencingtimelive.md) has the rule of the delay and its eight diagrams. These are the diagrams of this record:
+
+<p><img src="../assets/diagrams/results-readers.svg" alt="Which reader reads which results link, and where each reader gives its output" style="max-width:100%"></p>
+
+<p><img src="../assets/diagrams/results-draft-sequence.svg" alt="The XML ingest, from the files to the draft and to the commit" style="max-width:100%"></p>

@@ -160,7 +160,10 @@ if [ -f "$RTM" ]; then
   # 183 since 2026-12-04: +FR-186 (the results sync runs hourly only on a day
   #   with an event; plan results-sync-hourly-only-on-event-days, rev 3).
   #   FR-184 and FR-185 are held by release 2 of ADR-123 and land later.
-  EXPECTED=183
+  # 184 since 2026-12-06: +FR-187 (the results sync reads an engine with a
+  #   delay after the delay; ADR-124, plan ftl-results-delay-read-after-the-
+  #   delay, rev 5).
+  EXPECTED=184
   if [ "$RTM_FR_COUNT" -eq "$EXPECTED" ]; then
     echo "  PASS: $RTM_FR_COUNT FR rows in RTM (matches expected $EXPECTED)"
   else

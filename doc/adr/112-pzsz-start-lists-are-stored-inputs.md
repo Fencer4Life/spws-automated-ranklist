@@ -163,3 +163,15 @@ The user asked on 22 October 2026 for the capture to run to the morning of the e
 What it does not do: a fencer who entered at the venue is on no start list at any time. PPS1e's POPOVIĆ and SOBCZAK were on none of the stored versions and are not on the page on the last day either, so this change does not admit them; that question is K3 in the plan.
 
 Tests: pytest PZSZ.SL.05, .07, .09–.11 rewritten, PZSZ.SL.13 added (`python/tests/test_pzsz_start_list_window.py`, `test_pzsz_start_list_capture.py`), WFCRON.02 rewritten (`test_workflow_schedules.py`).
+
+## Amendment (2026-12-06, by ADR-124) — the stored start lists in the diagrams of ADR-124
+
+**Source:** `doc/plans/ftl-results-delay-read-after-the-delay-plan-2026-12-06.html` rev 5 (section 08), signed by the user in chat on 6 December 2026 ("I accept it. all decisions as recommended. proceed"). The user signed the text of ADR-124 in chat on 6 December 2026 ("Yes, sign ADR-124").
+
+Promote takes the stored start lists from CERT, as the sequence of promote shows. No rule of this record changes. [ADR-124](124-results-delay-of-fencingtimelive.md) has the rule of the delay and its eight diagrams. These are the diagrams of this record:
+
+<p><img src="../assets/diagrams/results-readers.svg" alt="Which reader reads which results link, and where each reader gives its output" style="max-width:100%"></p>
+
+<p><img src="../assets/diagrams/results-ingest-run-sequence.svg" alt="The command ingest: one recorded run that writes CERT" style="max-width:100%"></p>
+
+<p><img src="../assets/diagrams/results-promote-sequence.svg" alt="The command promote: a second run that writes PROD" style="max-width:100%"></p>

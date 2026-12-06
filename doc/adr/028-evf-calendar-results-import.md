@@ -264,3 +264,13 @@ and [`56_evf_predecessor_event_fragment_repair.sql`](../../supabase/tests/56_evf
 The Refresh Semantics invariant and the Consequences line "the refresh RPC is the only auto-write path that touches existing events, and it never overwrites a populated column" stopped being true with [ADR-086](086-evf-weapon-evidence-ladder-strict-skip.md), whose code plan overwrote the name, dates, weapons, letter and address. The 2026-08-09 carve-out's "identity or schedule fields … remain strictly source-owned and are re-synced by `fn_sync_evf_event_fields`" no longer holds either.
 
 The nine event details (name, dates, city, country, weapons, address, letter, the organizer's registration link, the fee with its currency) are now written only through `fn_calendar_apply_fields` ([ADR-118](118-event-details-cert-to-prod-scraper-contract.md) §2–3). A value the EVF sync wrote follows EVF when EVF changes it; a value a person set on CERT is kept, and EVF's different value is reported once on Telegram; a blank from EVF clears nothing. `fn_ingest_evf_calendar`, `fn_ingest_evf_calendar_identity_v1`, `fn_sync_evf_event_fields` and `fn_refresh_evf_event_urls` no longer write them; the refresh still fills a blank deadline and weapons. EVF's weapons stay written with its code ([ADR-089](089-event-weapons-and-card-header.md)). The keys (`txt_code`, `id_evf_event`, `txt_evf_slug`) stay source-owned.
+
+## Amendment (2026-12-06, by ADR-124) — the reader of the results of EVF in the diagrams of ADR-124
+
+**Source:** `doc/plans/ftl-results-delay-read-after-the-delay-plan-2026-12-06.html` rev 5 (section 08), signed by the user in chat on 6 December 2026 ("I accept it. all decisions as recommended. proceed"). The user signed the text of ADR-124 in chat on 6 December 2026 ("Yes, sign ADR-124").
+
+The reader of the results of EVF has no delay. No rule of this record changes. [ADR-124](124-results-delay-of-fencingtimelive.md) has the rule of the delay and its eight diagrams. These are the diagrams of this record:
+
+<p><img src="../assets/diagrams/results-readers.svg" alt="Which reader reads which results link, and where each reader gives its output" style="max-width:100%"></p>
+
+<p><img src="../assets/diagrams/results-ingest-sequence.svg" alt="The ingest of one event from its results links, as a sequence of calls" style="max-width:100%"></p>

@@ -89,6 +89,8 @@ class Notifier(Protocol):
 
     def error(self, message: str) -> None: ...
 
+    def info(self, message: str) -> None: ...
+
 
 @dataclass
 class Outcome:
@@ -181,7 +183,15 @@ def check(
     if prod.result_fingerprint(code) != fingerprint:
         reasons.append(_promote_reason(run.get("promote")))
     if absent:
-        reasons.append(Absent(absent, end, ftl=lifecycle.reads_ftl(listings)))
+        reasons.append(
+            Absent(
+                absent,
+                end,
+                ftl=lifecycle.reads_ftl(listings),
+                hours=lifecycle.delay_hours_read(listings),
+                listings=listings,
+            )
+        )
     return reasons
 
 
@@ -209,18 +219,43 @@ class Absent(str):
     # Whether the CERT run read FencingTimeLive (`lifecycle.reads_ftl`): the
     # sentence about a person at the event is for FencingTimeLive only (D6 A).
     ftl: bool
+    # The longest delay of the engines that the run read (ADR-124, D4 A): in the
+    # safe delay window the error waits, and the close says that the event waits.
+    hours: int
+    listings: Mapping[str, Any]
 
-    def __new__(cls, weapons: Iterable[str], end: dt.date, *, ftl: bool = True) -> Absent:
+    def __new__(
+        cls,
+        weapons: Iterable[str],
+        end: dt.date,
+        *,
+        ftl: bool = True,
+        hours: int = 0,
+        listings: Mapping[str, Any] | None = None,
+    ) -> Absent:
         names = tuple(weapons)
         absent = super().__new__(cls, "absent from the source: " + ", ".join(names))
         absent.weapons = names
         absent.end = end
         absent.ftl = ftl
+        absent.hours = hours
+        absent.listings = listings or {}
         return absent
+
+    def due(self, now: dt.datetime) -> bool:
+        """The error is due: the safe delay window of the run's engines is over,
+        or they have none (ADR-124, D4 A)."""
+        return not lifecycle.in_delay_window(self.end, self.hours, now)
 
     def message(self, code: str, *, today: dt.date, completed: bool) -> str:
         return lifecycle.weapon_absent_error(
             code, self.weapons, dt_end=self.end, today=today, completed=completed, ftl=self.ftl
+        )
+
+    def wait_text(self, code: str) -> str:
+        """The text in place of the error in the safe delay window."""
+        return lifecycle.absent_wait_text(
+            code, self.weapons, listings=self.listings, dt_end=self.end
         )
 
 
@@ -258,8 +293,13 @@ def close_events(
     today: dt.date,
     write: bool = True,
     read_sources: Callable[..., Schedule] | None = None,  # (urls, *, event)
+    now: dt.datetime | None = None,
 ) -> list[Outcome]:
-    """Close every event that can be closed; report the others."""
+    """Close every event that can be closed; report the others. `now` is the
+    time of the close, for the safe delay window (ADR-124); with none, the close
+    works at the start of `today` in Warsaw, as a morning close."""
+    if now is None:
+        now = dt.datetime.combine(today, dt.time(0), tzinfo=lifecycle.WARSAW)
     codes = sorted({*cert.events_to_close(today), *prod.events_to_close(today)})
     outcomes: list[Outcome] = []
     failures: list[str] = []
@@ -279,7 +319,7 @@ def close_events(
             print(head + "\n".join(f"• {getattr(r, 'public', r)}" for r in reasons))
             if notifier is not None and write:
                 notifier.warning(message)
-            _absent_error(absent, code, today, notifier, write, completed=False)
+            _absent_error(absent, code, today, notifier, write, completed=False, now=now)
             continue
         outcome = Outcome(code, True)
         where = cert.name
@@ -300,7 +340,7 @@ def close_events(
         print(message if write else f"(dry run) {message}")
         if notifier is not None and write:
             notifier.success(message)
-        _absent_error(absent, code, today, notifier, write, completed=True)
+        _absent_error(absent, code, today, notifier, write, completed=True, now=now)
     if failures:
         message = "Daily close failed:\n" + "\n".join(f"• {f}" for f in failures)
         print(message, file=sys.stderr)
@@ -318,10 +358,19 @@ def _absent_error(
     write: bool,
     *,
     completed: bool,
+    now: dt.datetime,
 ) -> None:
     """The error of the weapons absent from the source, if any (rev 9, 03.12).
-    It names the event and its weapons only, so the public log gets it too."""
+    It names the event and its weapons only, so the public log gets it too. In
+    the safe delay window of the run's engines, a text that the event waits
+    takes its place (ADR-124, D4 A)."""
     if absent is None:
+        return
+    if not completed and not absent.due(now):
+        wait = absent.wait_text(code)
+        print(wait if write else f"(dry run) {wait}")
+        if notifier is not None and write:
+            notifier.info(wait)
         return
     text = absent.message(code, today=today, completed=completed)
     print(text if write else f"(dry run) {text}")
@@ -519,7 +568,10 @@ def main(argv: Iterable[str] | None = None) -> int:
     notifier = TelegramNotifier(
         os.environ.get("TELEGRAM_BOT_TOKEN"), os.environ.get("TELEGRAM_CHAT_ID")
     )
-    today = dt.date.fromisoformat(args.today) if args.today else lifecycle.warsaw_today()
+    # ADR-124: the close of today works at the time of now (the safe delay window);
+    # a close of a given day works at the start of that day.
+    now = None if args.today else lifecycle.warsaw_now()
+    today = dt.date.fromisoformat(args.today) if args.today else lifecycle.warsaw_today(now)
     failed = False
     try:
         past = close_past_season_events(
@@ -539,6 +591,7 @@ def main(argv: Iterable[str] | None = None) -> int:
             notifier=notifier,
             today=today,
             write=not args.dry_run,
+            now=now,
         )
     except CloseFailed:
         return 1

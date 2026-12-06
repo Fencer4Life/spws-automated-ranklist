@@ -7,15 +7,15 @@
 <meta name="doc-status" content="current">
 <meta name="doc-type" content="reference">
 <meta name="doc-owner" content="Pipeline">
-<meta name="last-verified" content="2026-12-05">
-<meta name="source-globs" content="python/pipeline/organizers.py; python/pipeline/international_sources.py; python/pipeline/promotion/lifecycle.py; supabase/migrations/*listing_sighting*">
-<meta name="review-triggers" content="An organizer, code family, tournament type or results engine added or changed; a finality rule or the settle time changed; any new code that reads an event-code prefix">
+<meta name="last-verified" content="2026-12-06">
+<meta name="source-globs" content="python/pipeline/organizers.py; python/pipeline/international_sources.py; python/pipeline/promotion/lifecycle.py; python/pipeline/promotion/results_sync.py; python/scrapers/ftl_api.py; python/scrapers/ftl_source.py; supabase/migrations/*listing_sighting*">
+<meta name="review-triggers" content="An organizer, code family, tournament type or results engine added or changed; a finality rule, the settle time or the delay of an engine changed; any new code that reads an event-code prefix">
 <title>Organizers and Results Engines · SPWS Handbook</title>
 <link rel="stylesheet" href="../../adr/assets/adr.css"><link rel="stylesheet" href="../assets/handbook.css">
 </head>
 <body><div class="page">
-<header class="handbook-header mast"><div class="mast-main"><nav class="breadcrumb"><a href="../index.html">Handbook</a><span>Reference</span></nav><p class="eyebrow">Reference · Results route · Registries</p><h1>Organizers and results engines</h1><p class="dek">Who organizes an event, what its code stands for, how its results are ingested, and when one of its brackets counts as final.</p><div class="doc-meta"><span>Two registries, one page</span><span>Checked by ROUTE.ORG.13 and ENGINE.03</span></div></div><aside class="facts" data-frame="handbook" aria-label="Page metadata"><dl><div><dt>Status</dt><dd class="current">Current</dd></div><div><dt>Owner</dt><dd class="">Pipeline</dd></div><div><dt>Type</dt><dd class="">Reference</dd></div><div><dt>Last verified</dt><dd class="">5 December 2026</dd></div><div><dt>Page id</dt><dd class="">HB-REF-ORGANIZERS</dd></div></dl></aside></header>
-<div class="layout" data-frame="handbook"><nav class="toc" aria-label="Contents"><p class="kicker">On this page</p><ol><li class="depth-2"><a href="#purpose">Purpose</a></li><li class="depth-2"><a href="#routes">Route classes</a></li><li class="depth-2"><a href="#organizers">The organizers</a></li><li class="depth-2"><a href="#families">The code families</a></li><li class="depth-2"><a href="#engines">The results engines</a></li><li class="depth-2"><a href="#finality">When a bracket is final</a></li><li class="depth-2"><a href="#adding-an-organizer">Adding an organizer</a></li><li class="depth-2"><a href="#adding-an-engine">Adding a results engine</a></li><li class="depth-2"><a href="#look-alikes">Sets that look like the registry and are not</a></li><li class="depth-2"><a href="#tests">Tests</a></li><li class="depth-2"><a href="#decisions">Related decisions</a></li><li class="depth-2"><a href="#change-triggers">Change triggers</a></li></ol></nav><main>
+<header class="handbook-header mast"><div class="mast-main"><nav class="breadcrumb"><a href="../index.html">Handbook</a><span>Reference</span></nav><p class="eyebrow">Reference · Results route · Registries</p><h1>Organizers and results engines</h1><p class="dek">Who organizes an event, what its code stands for, how its results are ingested, and when one of its brackets counts as final.</p><div class="doc-meta"><span>Two registries, one page</span><span>Checked by ROUTE.ORG.13 and ENGINE.03</span></div></div><aside class="facts" data-frame="handbook" aria-label="Page metadata"><dl><div><dt>Status</dt><dd class="current">Current</dd></div><div><dt>Owner</dt><dd class="">Pipeline</dd></div><div><dt>Type</dt><dd class="">Reference</dd></div><div><dt>Last verified</dt><dd class="">6 December 2026</dd></div><div><dt>Page id</dt><dd class="">HB-REF-ORGANIZERS</dd></div></dl></aside></header>
+<div class="layout" data-frame="handbook"><nav class="toc" aria-label="Contents"><p class="kicker">On this page</p><ol><li class="depth-2"><a href="#purpose">Purpose</a></li><li class="depth-2"><a href="#routes">Route classes</a></li><li class="depth-2"><a href="#organizers">The organizers</a></li><li class="depth-2"><a href="#families">The code families</a></li><li class="depth-2"><a href="#engines">The results engines</a></li><li class="depth-2"><a href="#readers">The readers</a></li><li class="depth-2"><a href="#reader-ftl">The FTL_API reader</a></li><li class="depth-2"><a href="#reader-engarde">The Engarde reader</a></li><li class="depth-2"><a href="#reader-fourfence">The 4fence reader</a></li><li class="depth-2"><a href="#reader-ophardt">The Ophardt reader</a></li><li class="depth-2"><a href="#reader-dartagnan">The d'Artagnan reader</a></li><li class="depth-2"><a href="#reader-evf">The reader of the results of EVF</a></li><li class="depth-2"><a href="#reader-page">The reader of one link of one bracket</a></li><li class="depth-2"><a href="#finality">When a bracket is final</a></li><li class="depth-2"><a href="#delay">When a final bracket is at the source</a></li><li class="depth-2"><a href="#adding-an-organizer">Adding an organizer</a></li><li class="depth-2"><a href="#adding-an-engine">Adding a results engine</a></li><li class="depth-2"><a href="#look-alikes">Sets that look like the registry and are not</a></li><li class="depth-2"><a href="#tests">Tests</a></li><li class="depth-2"><a href="#decisions">Related decisions</a></li><li class="depth-2"><a href="#change-triggers">Change triggers</a></li></ol></nav><main>
 
 <section id="purpose">
 <p class="kicker">Why this page exists</p>
@@ -84,19 +84,97 @@
 <h2>The results engines</h2>
 <p>A domestic or PZSz event is read from its FTL schedule only. An international event is read from every result link it holds (<code>url_event</code> to <code>url_event_5</code>), or from EVF's own results when it holds none. Each link is read by the engine that published it.</p>
 <div class="tablewrap"><table id="engines">
-<thead><tr><th>Engine</th><th>Recognised by</th><th>Says when a bracket is final</th><th>A bracket that is not final yet</th></tr></thead>
+<thead><tr><th>Engine</th><th>Recognised by</th><th>Says when a bracket is final</th><th>A bracket that is not final yet</th><th>Gives a final bracket</th></tr></thead>
 <tbody>
-<tr data-engine="ftl" data-signal="yes"><td>FencingTimeLive</td><td>a tournament schedule link (<code>/tournaments/eventSchedule/</code>)</td><td>yes: with the FTL_API reader, each listing of the response is final, because the API gives a listing only with the status Finished. With the old reader, its schedule row says Finished (<a href="../../adr/121-ftl-final-results-api-reader.html">ADR-121</a> &sect;2).</td><td>not in the response of the API. A weapon of the event of which the run read no listing is &ldquo;absent from the source&rdquo;. It holds the event as a listing that is not final (ADR-121 &sect;5). With the old reader: skipped as “not final (its schedule row does not say Finished)”</td></tr>
-<tr data-engine="engarde" data-signal="yes"><td>Engarde</td><td>a competition link (<code>/tournament/</code>)</td><td>yes: the competition's state is completed</td><td>skipped as “not final (Engarde shows it …)”, with the state Engarde shows</td></tr>
-<tr data-engine="fourfence" data-signal="no"><td>4fence</td><td>a 4fence event link</td><td>no</td><td>the 60-minute rule</td></tr>
-<tr data-engine="ophardt" data-signal="no"><td>Ophardt</td><td>an Ophardt tournament link</td><td>no</td><td>the 60-minute rule</td></tr>
-<tr data-engine="dartagnan" data-signal="no"><td>d'Artagnan</td><td>a d'Artagnan index link</td><td>no</td><td>the 60-minute rule</td></tr>
-<tr data-engine="evf" data-signal="no"><td>EVF results</td><td><code>evf:&lt;EVF event id&gt;</code>, for an event with no result link</td><td>no</td><td>the 60-minute rule</td></tr>
-<tr data-engine="page" data-signal="no"><td>a single results page</td><td>any other link</td><td>no</td><td>the 60-minute rule</td></tr>
+<tr data-engine="ftl" data-signal="yes" data-delay="14"><td>FencingTimeLive</td><td>a tournament schedule link (<code>/tournaments/eventSchedule/</code>)</td><td>yes: with the FTL_API reader, each listing of the response is final, because the API gives a listing only with the status Finished. With the old reader, its schedule row says Finished (<a href="../../adr/121-ftl-final-results-api-reader.html">ADR-121</a> &sect;2).</td><td>not in the response of the API. A weapon of the event of which the run read no listing is &ldquo;absent from the source&rdquo;. It holds the event as a listing that is not final (ADR-121 &sect;5). With the old reader: skipped as “not final (its schedule row does not say Finished)”</td><td>up to 14 hours after the final: the safe delay window (<a href="../../adr/124-results-delay-of-fencingtimelive.html">ADR-124</a>). Measured on 6 Dec 2026: about 13 hours. The rule of FencingTime: 12 hours.</td></tr>
+<tr data-engine="engarde" data-signal="yes" data-delay="0"><td>Engarde</td><td>a competition link (<code>/tournament/</code>)</td><td>yes: the competition's state is completed</td><td>skipped as “not final (Engarde shows it …)”, with the state Engarde shows</td><td>at once, as far as the code knows (0 hours)</td></tr>
+<tr data-engine="fourfence" data-signal="no" data-delay="0"><td>4fence</td><td>a 4fence event link</td><td>no</td><td>the 60-minute rule</td><td>at once, as far as the code knows (0 hours)</td></tr>
+<tr data-engine="ophardt" data-signal="no" data-delay="0"><td>Ophardt</td><td>an Ophardt tournament link</td><td>no</td><td>the 60-minute rule</td><td>at once, as far as the code knows (0 hours)</td></tr>
+<tr data-engine="dartagnan" data-signal="no" data-delay="0"><td>d'Artagnan</td><td>a d'Artagnan index link</td><td>no</td><td>the 60-minute rule</td><td>at once, as far as the code knows (0 hours)</td></tr>
+<tr data-engine="evf" data-signal="no" data-delay="0"><td>EVF results</td><td><code>evf:&lt;EVF event id&gt;</code>, for an event with no result link</td><td>no</td><td>the 60-minute rule</td><td>at once, as far as the code knows (0 hours)</td></tr>
+<tr data-engine="page" data-signal="no" data-delay="0"><td>a single results page</td><td>any other link</td><td>no</td><td>the 60-minute rule</td><td>at once, as far as the code knows (0 hours)</td></tr>
 </tbody></table></div>
+<p><code>Engine.delay_hours</code> holds the last column (DELAY.01, DELAY.02). An engine has no delay until a measurement gives it one. With a delay, three rules apply (<a href="../../adr/124-results-delay-of-fencingtimelive.html">ADR-124</a>):</p>
+<ul>
+<li>An empty Tournament Events List of a reader that gives final listings only is &ldquo;nothing is final yet&rdquo;, not a wrong link (<code>Reader.final_only</code>).</li>
+<li>The results sync takes an event whose links all have a delay from the day after its first day (<code>results_sync.delay_of</code>). The morning line names it with the cause, and the count of FR-186 omits it.</li>
+<li>The error of a weapon absent from the source waits for the end of the safe delay window (<code>lifecycle.absent_error_due</code>). The window ends at 14:00 Warsaw on the day after the end date. In the window, the CERT ingest, the cycle line and the daily close say that the event waits. The first cycle after the window sends the error one time.</li>
+</ul>
 <p><code>engine_of</code> recognises a link in the order of the table and dispatches it exactly as the reader does (ENGINE.01).</p>
 <p><code>engine_label</code> gives the name of the results engine of a link for the staging report. It knows the link of an event, and it knows the link of one bracket by its host (STG.INTL.05).</p>
 <p>An international organizer joins the pools of two or more age categories, and each category has its own direct elimination. Thus a title of two or more age categories is no bracket of one category. On FencingTimeLive and on Ophardt the route skips it as the joint pool round. If its results hold a direct elimination, the route refuses the event with the reason <code>combined</code> (<a href="../../adr/105-international-results-keep-source-bracket.html">ADR-105</a>, amended 2026-12-05).</p>
+</section>
+
+<section id="readers">
+<p class="kicker">Registry · readers</p>
+<h2>The readers</h2>
+<p>A reader reads one kind of source and gives parsed tournaments to a route. The enum <code>SourceKind</code> in <code>python/pipeline/ir.py</code> names each kind, and the table has one row for each value (READERS.01). The sections after the table describe the reader of each results engine of <code>ENGINES</code>. No reader of a link gives a birth year to a route. An SPWS event and an international event use the fencer table. A PZSz event uses the stored PZSz start lists.</p>
+<figure class="diagram"><a href="../../assets/diagrams/results-readers.svg" title="Open the diagram at full size"><img src="../../assets/diagrams/results-readers.svg" alt="Which reader reads which results link, and where each reader gives its output"></a><figcaption>The flow: each results link, its reader, and the output of each reader. The delay of FencingTimeLive is marked.</figcaption></figure>
+<div class="tablewrap"><table id="readers">
+<thead><tr><th>Source kind</th><th>Code</th><th>What it reads</th><th>Who uses it</th></tr></thead>
+<tbody>
+<tr data-source-kind="FTL"><td><code>FTL</code></td><td><code>python/scrapers/ftl_api.py</code>, opened by <code>ftl_source.open_reader</code></td><td>The JSON of the Final Results API of FencingTimeLive</td><td>The SPWS route, the PZSz route and the international route (<a href="#reader-ftl">FencingTimeLive</a>)</td></tr>
+<tr data-source-kind="ENGARDE"><td><code>ENGARDE</code></td><td><code>python/scrapers/engarde.py</code></td><td>The XML list of the brackets, then the HTML ranking of each final</td><td>The international route (<a href="#reader-engarde">Engarde</a>)</td></tr>
+<tr data-source-kind="FOURFENCE"><td><code>FOURFENCE</code></td><td><code>python/scrapers/fourfence.py</code></td><td>The HTML final ranking of each of the 30 possible brackets</td><td>The international route (<a href="#reader-fourfence">4fence</a>)</td></tr>
+<tr data-source-kind="OPHARDT_HTML"><td><code>OPHARDT_HTML</code></td><td><code>python/scrapers/ophardt.py</code></td><td>The HTML tournament page, then the results page of each bracket</td><td>The international route (<a href="#reader-ophardt">Ophardt</a>)</td></tr>
+<tr data-source-kind="DARTAGNAN"><td><code>DARTAGNAN</code></td><td><code>python/scrapers/dartagnan.py</code></td><td>The HTML index of the event, then the rankings page of each bracket</td><td>The international route (<a href="#reader-dartagnan">d'Artagnan</a>)</td></tr>
+<tr data-source-kind="EVF_API"><td><code>EVF_API</code></td><td><code>python/scrapers/evf_results.py</code></td><td>The JSON of the results system of EVF</td><td>The international route, for an event with an EVF event ID and no results link (<a href="#reader-evf">EVF results</a>)</td></tr>
+<tr data-source-kind="FENCINGTIME_XML"><td><code>FENCINGTIME_XML</code></td><td><code>python/scrapers/fencingtime_xml.py</code></td><td>A file that the Fencing Time software exports: the place, the name, and often a birth date</td><td>The XML ingest (<a href="../../adr/067-structural-pool-only-skip-unified-xml-ingest.html">ADR-067</a>), and a link of one bracket that ends with <code>.xml</code> (<a href="#reader-page">a single results page</a>)</td></tr>
+<tr data-source-kind="FILE_IMPORT"><td><code>FILE_IMPORT</code></td><td><code>python/scrapers/file_import.py</code></td><td>A CSV, XLSX or JSON file of rows with a name, a place and a country</td><td>The interactive review, and the rows of a local file of a listing. A local file of a listing is the way to a result of FencingTimeLive in the safe delay window, in the international route only (<a href="../../adr/122-listings-from-local-files.html">ADR-122</a> &sect;2).</td></tr>
+<tr data-source-kind="CERT_REF"><td><code>CERT_REF</code></td><td><code>python/scrapers/cert_ref.py</code></td><td>Rows of the schema <code>cert_ref</code></td><td>The interactive review, for an event with no link (<a href="../../adr/050-unified-ingestion-pipeline.html">ADR-050</a>)</td></tr>
+</tbody></table></div>
+</section>
+
+<section id="reader-ftl">
+<p class="kicker">Reader · FencingTimeLive</p>
+<h2>The FTL_API reader</h2>
+<p>The reader in use is a constant of the code (<code>IN_USE = FINAL_RESULTS_API</code> in <code>python/scrapers/ftl_source.py</code>), thus a change of the reader is a release. A caller sees the reader contract only.</p>
+<ol>
+<li>The run opens the reader. The reader takes the key and the base URL from <code>.env</code> on LOCAL, or from the secrets of GitHub Actions. With no key, the reader sends nothing.</li>
+<li>The reader takes the ID of the event from the link. A link with no ID stops the run.</li>
+<li>The reader draws each request from the day's count on CERT (<code>tbl_ftl_read_ledger</code>). The limits are 1200 requests in one day, 200 in one run, and 1 second between two requests. At the cap, the run stops, and the sync does not pause the event.</li>
+<li>The reader sends Get Tournament Events one time. The list has a tournament only once it is final, up to 14 hours after its final. An empty list is &ldquo;nothing is final yet&rdquo;. An answer of an unknown form is an error that names the request only (DELAY.15).</li>
+<li>For each listing to read, the reader sends Get Event Fencers and Get Event Results. It joins the two answers by the competitor ID.</li>
+<li>When the reader closes, it gives the requests that it did not use back to the day's count.</li>
+</ol>
+<p>The old reader (<code>FtlPageReader</code>) reads the pages of FencingTimeLive. It is off (<code>FTL_READS=off</code>, <a href="../../adr/120-ftl-read-cap-and-reused-session.html">ADR-120</a>): only one run on LOCAL can name it with <code>FTL_SOURCE=web_scrape</code>. Its schedule page lists each tournament, also before it finishes, so an empty page is a wrong link.</p>
+</section>
+
+<section id="reader-engarde">
+<p class="kicker">Reader · Engarde</p>
+<h2>The Engarde reader</h2>
+<p>The reader gets the list of the brackets of the tournament as XML. It keeps a bracket that is individual, completed, not a pool round and of exactly one age category. It skips a bracket that is not completed, with its state: that skip keeps the event <code>IN_PROGRESS</code>. For each final, it gets the ranking page and finds the nationality column by its heading. Engarde says when a bracket is final, and the code knows no delay.</p>
+</section>
+
+<section id="reader-fourfence">
+<p class="kicker">Reader · 4fence</p>
+<h2>The 4fence reader</h2>
+<p>The reader makes the links of the 30 possible brackets (3 weapons, 2 genders, 5 age categories). For each one, it gets the final ranking and the table of the last four fencers. The place is the column CLASS. The table of the last four fencers names the second bronze. The country comes from the club code. 4fence gives no signal, thus the 60-minute rule decides when a bracket is final.</p>
+</section>
+
+<section id="reader-ophardt">
+<p class="kicker">Reader · Ophardt</p>
+<h2>The Ophardt reader</h2>
+<p>The reader gets the tournament page. It keeps each individual bracket with one weapon, one gender and one age band of EVF (O40 is V1, O50 V2, O60 V3, O70 V4). A title of two or more age bands with no link to a direct elimination table is the joint pool round. The reader skips it.</p>
+<p>For each row, it takes the place, the country, the name and the athlete ID. It counts each row that it drops, and the run sends one error for them. Ophardt gives no signal, thus the 60-minute rule decides when a bracket is final.</p>
+</section>
+
+<section id="reader-dartagnan">
+<p class="kicker">Reader · d'Artagnan</p>
+<h2>The d'Artagnan reader</h2>
+<p>The reader gets the index of the event. It keeps each bracket with one weapon, one gender and one age category from V0 to V4. It skips a title with no single age category. For each kept bracket, it gets the rankings page: the place, the names and the country of the flag picture. A rankings page with no row is a skip with the reason &ldquo;no results&rdquo;. The engine gives no signal, thus the 60-minute rule decides when a bracket is final.</p>
+</section>
+
+<section id="reader-evf">
+<p class="kicker">Reader · EVF results</p>
+<h2>The reader of the results of EVF</h2>
+<p>An international event with no results link and with an EVF event ID reads the results of EVF (source <code>evf:&lt;EVF event id&gt;</code>). The reader starts a session, asks for the brackets of the event, then for the results of each bracket, with 0.5 seconds between two requests. The route puts the rows into one bracket for each weapon, gender and age category. The reader refuses a page that checks for a robot, and stops. EVF gives no signal, thus the 60-minute rule decides when a bracket is final.</p>
+</section>
+
+<section id="reader-page">
+<p class="kicker">Reader · one results page</p>
+<h2>The reader of one link of one bracket</h2>
+<p>The host of the link gives the parser (<code>_detect_source_kind_from_url</code>). A FencingTimeLive link with the ID of a listing goes to the reader of the run. A link of Engarde, 4fence, Ophardt or d'Artagnan gets the page parser of that engine. A link that ends with <code>.xml</code> gets the parser of a FencingTime XML file. The page has no signal, thus the 60-minute rule applies.</p>
 </section>
 
 <section id="finality">
@@ -113,6 +191,23 @@
 </tbody></table></div>
 <p>Each sighting is a row of <code>tbl_listing_sighting</code>: the event code, the bracket's key, its content hash, when it was first seen and when it was last seen. A new content hash is a new row, so a bracket that changes starts its hour again. The table has row-level security on and no grant to <code>anon</code> or <code>authenticated</code>. Only <code>service_role</code> writes it, through <code>fn_listing_sighting_record</code>, which keeps the first sighting and returns its time. Nothing deletes a sighting. Only the live ingest writes it, so its rows are CERT's (and LOCAL's), and the PROD seed export never carries it (FINAL.08).</p>
 <p>Ingest, promote's plan and the daily close read an event's sources in the same order and classify them source by source, so its schedule hashes the same in all three (FINAL.06, FINAL.07).</p>
+</section>
+
+<section id="delay">
+<p class="kicker">One question per engine</p>
+<h2>When a final bracket is at the source</h2>
+<p>An engine with a delay gives a final bracket some hours after the final, not at the final. The Final Results API of FencingTimeLive gives a tournament up to 14 hours after its final, and it gives no finish time (<a href="../../adr/124-results-delay-of-fencingtimelive.html">ADR-124</a>). A tournament in the delay is absent from the Tournament Events List.</p>
+<ul>
+<li><b>The safe delay window</b> of an event ends <code>delay_hours</code> after the start of the day after its end date, on the clock of Warsaw (<code>lifecycle.delay_window_end</code>). For FencingTimeLive it ends at 14:00 Warsaw, in winter and in summer.</li>
+<li><b>The results sync</b> takes an event whose links all have a delay from the day after its first day. On the first day, the morning line names it with the cause. The count of FR-186 omits it, and each scheduled cycle writes its count.</li>
+<li><b>A manual ingest</b> in the window finishes with &ldquo;nothing is final yet&rdquo;. Its Telegram text names the delay and the day from which the sync reads the event. For an international event, the text also names a local file of the listing (<a href="../../adr/122-listings-from-local-files.html">ADR-122</a>), the one way to a result in the window.</li>
+<li><b>A weapon absent from the source</b> is no error in the window. The CERT ingest, the cycle line and the daily close say that the event waits for it. The first cycle after the window sends the error one time.</li>
+<li><b>An event with no result.</b> The morning line names each PLANNED event with a link and no result 2 to 7 days after its end date.</li>
+</ul>
+<figure class="diagram"><a href="../../assets/diagrams/results-times.svg" title="Open the diagram at full size"><img src="../../assets/diagrams/results-times.svg" alt="When a final bracket reaches the results sync, before and with ADR-124"></a><figcaption>The times of a FencingTimeLive event of 5 December 2026, and of the other engines.</figcaption></figure>
+<figure class="diagram"><a href="../../assets/diagrams/results-delay-sequence-day-1.svg" title="Open the diagram at full size"><img src="../../assets/diagrams/results-delay-sequence-day-1.svg" alt="Sequence diagram: the results sync on the day of a FencingTimeLive event"></a><figcaption>The day of the event: no cycle takes it.</figcaption></figure>
+<figure class="diagram"><a href="../../assets/diagrams/results-delay-sequence-day-2.svg" title="Open the diagram at full size"><img src="../../assets/diagrams/results-delay-sequence-day-2.svg" alt="Sequence diagram: the results sync on the day after a FencingTimeLive event"></a><figcaption>The day after. The cycle of 09:13 Warsaw reads each tournament. The first cycle after the window sends the error of an absent weapon one time.</figcaption></figure>
+<p>The system has no measurement of the delay of Engarde, 4fence, Ophardt, d'Artagnan and the results of EVF: CERT holds no sighting of them yet. The first event of each engine gives its time.</p>
 </section>
 
 <section id="adding-an-organizer">
@@ -138,6 +233,8 @@
 <li>Its reader, dispatched by <code>Fetcher.fetch_event_url_with_skips</code>, with a fixture.</li>
 <li>Its <code>Engine</code> entry in <code>ENGINES</code> and its branch in <code>engine_of</code>.</li>
 <li>Its answer to the finality question. An engine that says when a bracket is final marks an unfinished bracket skipped with <code>finished</code> false and its state; the route records it as “not final (&lt;engine&gt; shows it &lt;state&gt;)”. An engine that says nothing gets <code>signal</code> false, and the 60-minute rule applies with no further code.</li>
+<li>Its delay: <code>delay_hours</code> 0 until a measurement gives it a delay, and the value in the column &ldquo;Gives a final bracket&rdquo; (DELAY.02).</li>
+<li>Its section in &ldquo;The readers&rdquo; and, for a new source kind, its row in the table of readers (READERS.01).</li>
 <li>Its row in the engine table above (ENGINE.03) and its pin in ENGINE.01.</li>
 </ol>
 </section>
@@ -158,7 +255,9 @@
 <h2>Tests</h2>
 <ul>
 <li><code>python/tests/test_organizer_registry.py</code>: ROUTE.ORG.01–13, the registry, its agreement with the PROD seed, the refusal by name, a fifth organizer with no change outside the registry, and these tables.</li>
-<li><code>python/tests/test_results_finality.py</code>: FINAL.01–08, the finality rules, the schedule hash and the seed's exclusion of the sightings; ENGINE.01–03, the engine contract and the engine table.</li>
+<li><code>python/tests/test_results_finality.py</code>: FINAL.01–08, the finality rules, the schedule hash and the seed's exclusion of the sightings; ENGINE.01–03, the engine contract and the engine table; DELAY.01–03, DELAY.12 and DELAY.14, the delay of each engine, its window and the error of an absent weapon; READERS.01, the readers of this page.</li>
+<li><code>python/tests/test_results_sync.py</code>: DELAY.04–07, DELAY.12–13, DELAY.17–20 and DELAY.22, the results sync with the delay.</li>
+<li><code>supabase/tests/151_results_sync_delay.sql</code>: the count of each scheduled cycle, the kind of a refused promote and the verdict <code>source_changed</code>.</li>
 <li><code>supabase/tests/119_listing_sighting.sql</code>: the sighting table's grants, its first-sighting rule and its hash check.</li>
 </ul>
 </section>
@@ -169,6 +268,7 @@
 <ul>
 <li><a href="../../adr/119-partial-ingest-promote-and-organizer-registry.html">ADR-119</a>: final brackets only, the organizer registry and the engine contract.</li>
 <li><a href="../../adr/113-ingest-and-promote-carry-every-organizer.html">ADR-113</a>: ingest and promote carry every organizer's event.</li>
+<li><a href="../../adr/124-results-delay-of-fencingtimelive.html">ADR-124</a>: a results engine can give a final bracket late; the delay of FencingTimeLive.</li>
 <li><a href="../../adr/108-promote-replays-verified-cert-ingestion.html">ADR-108</a> §7: FTL's Finished flag and the schedule hash.</li><li><a href="../../adr/121-ftl-final-results-api-reader.html">ADR-121</a>: FencingTimeLive through the Final Results API, a final listing of the API, one form of the hash, and a weapon absent from the source.</li>
 <li><a href="../../adr/105-international-results-keep-source-bracket.html">ADR-105</a> and <a href="../../adr/106-international-intake-by-identity-nationality-per-season.html">ADR-106</a>: the international route's brackets and admission.</li>
 <li><a href="../../adr/111-pzsz-results-admitted-by-surname-name-birth-year.html">ADR-111</a> and <a href="../../adr/112-pzsz-start-lists-are-stored-inputs.html">ADR-112</a>: the roster route.</li>

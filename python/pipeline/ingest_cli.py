@@ -566,9 +566,14 @@ def is_ftl_schedule(url: str | None) -> bool:
     return bool(url) and _FTL_SCHEDULE.match(url or "") is not None
 
 
-def _require_listings(kept: list, skipped: list, url_event: str) -> None:
+def _require_listings(kept: list, skipped: list, url_event: str, *, final_only: bool) -> None:
     """A schedule that lists nothing at all is the wrong page, not an empty
-    event: refuse it before anything is wiped or written."""
+    event: refuse it before anything is wiped or written. A reader whose list
+    gives final listings only (`final_only`, the FTL_API reader) gives an empty
+    list until a tournament is final, about 13 hours after its final: that is
+    "nothing is final yet", and the run goes on (ADR-124, D3 A)."""
+    if final_only:
+        return
     if not kept and not skipped:
         raise ValueError(
             f"The FTL schedule {url_event!r} lists no events: nothing was read, wiped or written. "
@@ -922,7 +927,9 @@ def _read_domestic(event, event_code, season_end_year, url_event) -> EventRead:
 
     with ftl_source.open_reader() as reader:
         kept, skipped = reader.tournament_events_list(url_event)
-        _require_listings(kept, skipped, url_event)
+        _require_listings(
+            kept, skipped, url_event, final_only=bool(getattr(reader, "final_only", False))
+        )
         # ADR-108 §7: a listing whose schedule row does not say Finished is
         # skipped and listed; it keeps the event IN_PROGRESS.
         kept, not_final = split_final(kept)
@@ -1358,7 +1365,9 @@ def _read_pzsz(
     # ftl-results-api-reader-2026-11-27 rev 8, step 7, PZSZ.API.*).
     with ftl_source.open_reader() as reader:
         kept, skipped = reader.tournament_events_list(url_event)
-        _require_listings(kept, skipped, url_event)
+        _require_listings(
+            kept, skipped, url_event, final_only=bool(getattr(reader, "final_only", False))
+        )
         kept, not_final = split_final(kept)
         skipped = [*skipped, *not_final]
         print(f"discovered {len(kept)} round(s), {len(skipped)} schedule-skipped")
@@ -1525,20 +1534,28 @@ def exception_lines(name: str, parsed: Any) -> list[str]:
     ]
 
 
-def _frames_only(e: BaseException) -> str:
+def _frames_only(e: BaseException, where: str) -> str:
     """An error as a public log shows it (G38 A): its type and the frames it
-    was raised through (file, line, function), never its message. The message
-    is on the run row, where the run opened, and in Telegram."""
+    was raised through (file, line, function), never its message. `where` says
+    where the message is for this run (`message_place`)."""
     import traceback
 
     frames = "\n".join(
         f'  File "{f.filename}", line {f.lineno}, in {f.name}'
         for f in traceback.extract_tb(e.__traceback__)
     )
-    return (
-        f"Traceback (frames only; the message is on the CERT run's row and in Telegram):\n"
-        f"{frames}\n{type(e).__name__}"
-    )
+    return f"Traceback (frames only; the message is {where}):\n{frames}\n{type(e).__name__}"
+
+
+def message_place(e: BaseException, environment: str, *, telegram: bool) -> str:
+    """Where the message of a failed recorded run is (R4 of
+    doc/plans/pps2f-local-ingest-ftl-api-report-2026-12-05.html). A failure in
+    the plan step is on the row of the run that it opened (`run_id`); a failed
+    read opens no run. Telegram has it only when the notifier sends."""
+    row = f"on the {environment.upper()} run's row"
+    if getattr(e, "run_id", None) is not None:
+        return f"{row} and in Telegram" if telegram else row
+    return "in Telegram" if telegram else "in no record"
 
 
 def _github_output(**values: str) -> None:
@@ -1833,7 +1850,9 @@ def main() -> None:
             # G38 A: any other error of a recorded run logs where it was
             # raised, never its message, which can name a fencer.
             if args.record_run:
-                print(_frames_only(e), file=sys.stderr)
+                telegram = not args.quiet and bool(getattr(notifier, "enabled", False))
+                where = message_place(e, args.record_run, telegram=telegram)
+                print(_frames_only(e, where), file=sys.stderr)
                 sys.exit(1)
             raise
         return

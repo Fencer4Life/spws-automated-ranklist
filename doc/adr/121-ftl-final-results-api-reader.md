@@ -1,6 +1,6 @@
 # ADR-121: FencingTimeLive Is Read Through Its Final Results API, and a Weapon in the Results Joins the Event
 
-**Status:** Accepted (the user signed plan rev 8 on 2026-11-28 and rev 9 on 2026-11-29, and decided Q21 B, I105, I106 and Q22 A on 2026-11-29). The words of each sign-off are in section 06 of the plan. Implemented test-first on branch `claude/ftl-results-api-reader`. Released on 2026-11-29 (main `4e612d7e`; CERT and PROD at that commit). Amended on 2026-11-29 (§7: a renamed event passes the gate and the apply; I129, I132), implemented test-first and released on 2026-11-29 (main `c1964271`; CERT and PROD at that commit). **Amended 2026-12-04 (FR-186):** the hours of an FTL event in the results sync (finding N1). Built test-first and released to CERT and PROD on 2026-12-04 (main `20bc90f2`, CI run 47290142620, Release run 47290495885).
+**Status:** Accepted (the user signed plan rev 8 on 2026-11-28 and rev 9 on 2026-11-29, and decided Q21 B, I105, I106 and Q22 A on 2026-11-29). The words of each sign-off are in section 06 of the plan. Implemented test-first on branch `claude/ftl-results-api-reader`. Released on 2026-11-29 (main `4e612d7e`; CERT and PROD at that commit). Amended on 2026-11-29 (§7: a renamed event passes the gate and the apply; I129, I132), implemented test-first and released on 2026-11-29 (main `c1964271`; CERT and PROD at that commit). **Amended 2026-12-04 (FR-186):** the hours of an FTL event in the results sync (finding N1). Built test-first and released to CERT and PROD on 2026-12-04 (main `20bc90f2`, CI run 47290142620, Release run 47290495885). **Amended 2026-12-06 by [ADR-124](124-results-delay-of-fencingtimelive.md) (accepted, not released):** the delay of FencingTimeLive (see the amendment of that date).
 
 **Date:** 2026-11-29
 
@@ -164,3 +164,24 @@ The error of §5 has two sentences. The second is "A person at the event possibl
 - **The three callers.** The CERT ingest (`cert_apply.absent_error`), the daily close (`close.Absent`) and the cycle line of the results sync.
 - **Unchanged.** The time of the error, the status rule, and the rule that the error stops nothing.
 - Tests: FINAL.WPN.13–14 (`python/tests/test_results_finality.py`, `python/tests/test_results_sync.py`).
+
+## Amendment (2026-12-06, by ADR-124) — the delay of FencingTimeLive, an empty list, and the time of the error of §5
+
+**Source:** `doc/plans/ftl-results-delay-read-after-the-delay-plan-2026-12-06.html` rev 5 (section 08), signed by the user in chat on 6 December 2026 ("I accept it. all decisions as recommended. proceed"). The user signed the text of ADR-124 in chat on 6 December 2026 ("Yes, sign ADR-124").
+
+The Final Results API gives a tournament about 13 hours after its final (measured on 6 December 2026). The rule of FencingTime is 12 hours. A tournament in the delay is absent from the list, and the list gives no finish time.
+- **§2, a final listing.** The reader contract gets the property `final_only`. The FTL_API reader gives final listings only, so an empty Tournament Events List is "nothing is final yet", not a wrong link. The old reader keeps its refusal of an empty page.
+- **§5, the error of a weapon absent from the source.** For a run that read an engine with a delay, the error waits for the end of the safe delay window. The window ends at 14:00 Warsaw on the day after the end date. In the window, the CERT ingest, the cycle line and the daily close say that the event waits. The first cycle after the window sends the error one time. This replaces Q21 B for FencingTimeLive. A run of an engine with no delay sends the error as before.
+- **Unchanged.** The status rule, the rule that the error stops nothing, the cap of 1200 requests and the 15 minutes of the kept list.
+
+The rule is in [ADR-124](124-results-delay-of-fencingtimelive.md). Tests: DELAY.01 to DELAY.22 and READERS.01 (pytest), and pgTAP `supabase/tests/151_results_sync_delay.sql`.
+
+<p><img src="../assets/diagrams/results-readers.svg" alt="Which reader reads which results link, and where each reader gives its output" style="max-width:100%"></p>
+
+<p><img src="../assets/diagrams/results-ingest-sequence.svg" alt="The ingest of one event from its results links, as a sequence of calls" style="max-width:100%"></p>
+
+<p><img src="../assets/diagrams/results-times.svg" alt="When a final bracket reaches the results sync, before and with ADR-124" style="max-width:100%"></p>
+
+<p><img src="../assets/diagrams/results-delay-sequence-day-1.svg" alt="The results sync on the day of a FencingTimeLive event" style="max-width:100%"></p>
+
+<p><img src="../assets/diagrams/results-delay-sequence-day-2.svg" alt="The results sync on the day after a FencingTimeLive event" style="max-width:100%"></p>

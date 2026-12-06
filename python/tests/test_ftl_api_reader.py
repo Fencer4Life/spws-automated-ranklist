@@ -1069,3 +1069,30 @@ def test_FTLSRC_08_the_old_reader_sends_the_page_requests_of_today():
     assert pages.got == [SCHEDULE, RESULTS + "E1"]
     assert status == 200 and "tableaus" in text
     meta.assert_called_once_with(RESULTS + "E1", pages)
+
+
+# ---------------------------------------------------------------------------
+# DELAY.15 — an answer of an unknown form is an error; an empty list is not
+# (R2 of doc/plans/pps2f-local-ingest-ftl-api-report-2026-12-05.html; ADR-124,
+# plan doc/plans/ftl-results-delay-read-after-the-delay-plan-2026-12-06.html rev 5)
+# ---------------------------------------------------------------------------
+
+
+def test_DELAY_15_an_answer_of_an_unknown_form_is_an_error_and_an_empty_list_is_not():
+    """An empty Tournament Events List is "nothing is final yet" (D3 A). Thus the
+    reader must not read an answer of a different form as an empty list: an
+    object with no list, a text or nothing is an error that names the request
+    only, never the body."""
+    from python.scrapers import ftl_api
+
+    events = f"/v2/tournaments/{T}/events"
+    for body in ({"message": "x"}, "text", None, 7):
+        api = Api({events: body})
+        with pytest.raises(ftl_api.FtlApiError, match="^Get Tournament Events: .*unknown form"):
+            _reader(api).tournament_events_list(SCHEDULE)
+    assert _reader(Api({events: []})).tournament_events_list(SCHEDULE) == ([], [])
+    assert _reader(Api({events: {"events": []}})).tournament_events_list(SCHEDULE) == ([], [])
+    wrapped = _reader(Api({events: {"events": ENTRIES}})).tournament_events_list(SCHEDULE)
+    assert wrapped == _reader(Api()).tournament_events_list(SCHEDULE)
+    # The check tool reads each answer as before.
+    assert ftl_api.items({"message": "x"}) == []

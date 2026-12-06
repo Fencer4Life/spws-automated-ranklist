@@ -96,3 +96,10 @@ figure.shot figcaption b { color: inherit; }
 .system-map a { display: block; }
 .system-map img { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: 16px; }
 .system-map figcaption { margin-top: 10px; font-size: 14px; line-height: 1.5; color: var(--muted); }
+
+/* A diagram of the results route (ADR-124): one SVG file in doc/assets/diagrams/,
+   shown on each page that carries it. A click opens the file at full size. */
+figure.diagram { margin: 24px 0 30px; }
+figure.diagram a { display: block; }
+figure.diagram img { display: block; width: 100%; height: auto; border: 1px solid var(--line, #d7dce4); border-radius: 12px; background: #fff; }
+figure.diagram figcaption { margin-top: 8px; font-size: 14px; line-height: 1.5; color: var(--muted, #5a6472); }

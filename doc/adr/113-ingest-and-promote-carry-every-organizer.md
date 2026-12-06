@@ -168,3 +168,17 @@ Tests: ROUTE.ORG.01–13, FINAL.01–08, ENGINE.01–03.
 - **Not proved.** The results link came into the event six days after its end date. Thus the rule of 60 minutes for an engine with no finished signal ([ADR-119](119-partial-ingest-promote-and-organizer-registry.md) §1) had no live use. `tbl_listing_sighting` of CERT holds no row on 5 December 2026.
 - **Not in this amendment.** Engarde, 4fence, d'Artagnan and the EVF fallback. This amendment says nothing about their proof.
 - **Unchanged.** The route and its code.
+
+## Amendment (2026-12-06, by ADR-124) — each reader of the international route in the diagrams of ADR-124
+
+**Source:** `doc/plans/ftl-results-delay-read-after-the-delay-plan-2026-12-06.html` rev 5 (section 08), signed by the user in chat on 6 December 2026 ("I accept it. all decisions as recommended. proceed"). The user signed the text of ADR-124 in chat on 6 December 2026 ("Yes, sign ADR-124").
+
+The international route reads each results link with the reader of its engine. A run that read FencingTimeLive names a local file of the listing as the way to a result in the safe delay window. [ADR-124](124-results-delay-of-fencingtimelive.md) has the rule of the delay and its eight diagrams. These are the diagrams of this record:
+
+<p><img src="../assets/diagrams/results-readers.svg" alt="Which reader reads which results link, and where each reader gives its output" style="max-width:100%"></p>
+
+<p><img src="../assets/diagrams/results-ingest-sequence.svg" alt="The ingest of one event from its results links, as a sequence of calls" style="max-width:100%"></p>
+
+<p><img src="../assets/diagrams/results-ingest-run-sequence.svg" alt="The command ingest: one recorded run that writes CERT" style="max-width:100%"></p>
+
+<p><img src="../assets/diagrams/results-promote-sequence.svg" alt="The command promote: a second run that writes PROD" style="max-width:100%"></p>

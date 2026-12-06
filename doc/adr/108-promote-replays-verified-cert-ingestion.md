@@ -405,3 +405,19 @@ Tests: pgTAP STATUS.PC.01–04 (`147_planned_to_completed.sql`). Pytest: PROMO.L
 - **The gate switch (F8).** `gate --target local --no-record` made a LOCAL transport that writes. Thus the read-only call wrote the gate record of the run. The switch now makes the LOCAL transport read-only, as it makes the CERT transport. Test: GATE.LOCAL.01 (`python/tests/test_promotion_gate.py`).
 - **The rehearsal of promote.** `replay --prod-target local` reads the run from CERT (§6). Thus the LOCAL rehearsal of promote comes after the CERT run. The Operator Runbooks page of the handbook says so.
 - **Unchanged.** `replay`, the apply and the checks of the gate.
+
+## Amendment (2026-12-06, by ADR-124) — the run record, the gate, promote and the daily close in the diagrams of ADR-124
+
+**Source:** `doc/plans/ftl-results-delay-read-after-the-delay-plan-2026-12-06.html` rev 5 (section 08), signed by the user in chat on 6 December 2026 ("I accept it. all decisions as recommended. proceed"). The user signed the text of ADR-124 in chat on 6 December 2026 ("Yes, sign ADR-124").
+
+The daily close works at the time of its run. In the safe delay window of FencingTimeLive it says that the event waits. It sends the error of a weapon absent from the source on the next morning. A refusal of promote has a kind, and the ledger keeps it. [ADR-124](124-results-delay-of-fencingtimelive.md) has the rule of the delay and its eight diagrams. These are the diagrams of this record:
+
+<p><img src="../assets/diagrams/results-times.svg" alt="When a final bracket reaches the results sync, before and with ADR-124" style="max-width:100%"></p>
+
+<p><img src="../assets/diagrams/results-delay-sequence-day-1.svg" alt="The results sync on the day of a FencingTimeLive event" style="max-width:100%"></p>
+
+<p><img src="../assets/diagrams/results-delay-sequence-day-2.svg" alt="The results sync on the day after a FencingTimeLive event" style="max-width:100%"></p>
+
+<p><img src="../assets/diagrams/results-ingest-run-sequence.svg" alt="The command ingest: one recorded run that writes CERT" style="max-width:100%"></p>
+
+<p><img src="../assets/diagrams/results-promote-sequence.svg" alt="The command promote: a second run that writes PROD" style="max-width:100%"></p>

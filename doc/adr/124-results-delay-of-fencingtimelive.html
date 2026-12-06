@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="adr-source" content="124-results-delay-of-fencingtimelive.md">
+<meta name="adr-source-sha256" content="b082ab49207e48a9db631fd2ecbb17f6ea25e6f3cb209edf1635dc1ac991ca29">
+<title>ADR-124 · A Results Engine Can Give a Final Bracket Late — the Delay of FencingTimeLive</title>
+<link rel="stylesheet" href="assets/adr.css">
+</head>
+<body><div class="page">
+<header class="mast">
+  <div><p class="eyebrow">Architecture Decision Record · 124</p><h1>A Results Engine Can Give a Final Bracket Late — the Delay of FencingTimeLive</h1><p class="dek">Official architecture decision record for the SPWS Automated Ranklist System.</p></div>
+  <aside class="facts" aria-label="Decision metadata"><dl><div><dt>Status</dt><dd class="accepted">Accepted (proposed 2026-12-06). The user signed the plan in chat on 2026-12-06: &quot;I accept it. all decisions as recommended. proceed&quot; (decisions D1 A to D11 A of plan rev 5). The user signed this text in chat on 2026-12-06: &quot;Yes, sign ADR-124&quot;. Built test-first on branch <code>claude/ftl-results-delay-read-after-the-delay</code>. Not released.</dd></div><div><dt>Date</dt><dd class="">2026-12-06</dd></div><div><dt>Source</dt><dd class=""><code>124-results-delay-of-fencingtimelive.md</code></dd></div><div><dt>Length</dt><dd class="">133 lines</dd></div></dl></aside>
+  <div class="source-note"><p><strong>Status:</strong> Accepted (proposed 2026-12-06). The user signed the plan in chat on 2026-12-06: &quot;I accept it. all decisions as recommended. proceed&quot; (decisions D1 A to D11 A of plan rev 5). The user signed this text in chat on 2026-12-06: &quot;Yes, sign ADR-124&quot;. Built test-first on branch <code>claude/ftl-results-delay-read-after-the-delay</code>. Not released.</p>
+<p><strong>Date:</strong> 2026-12-06</p>
+<p><strong>Amends:</strong> <a href="119-partial-ingest-promote-and-organizer-registry.html">ADR-119</a> (§1 the engine contract, §4 the results sync, FR-186), <a href="120-ftl-read-cap-and-reused-session.html">ADR-120</a> (§3 the hours of an FTL event), <a href="121-ftl-final-results-api-reader.html">ADR-121</a> (§2 a final listing, §5 the error of a weapon absent from the source: Q21 B for an engine with a delay). Each amended record has its own amendment section. Ten more records get an amendment with the diagrams of this record: <a href="025-event-centric-ingestion-telegram.html">ADR-025</a>, <a href="108-promote-replays-verified-cert-ingestion.html">ADR-108</a>, <a href="113-ingest-and-promote-carry-every-organizer.html">ADR-113</a>, <a href="105-international-results-keep-source-bracket.html">ADR-105</a>, <a href="111-pzsz-results-admitted-by-surname-name-birth-year.html">ADR-111</a>, <a href="112-pzsz-start-lists-are-stored-inputs.html">ADR-112</a>, <a href="122-listings-from-local-files.html">ADR-122</a>, <a href="050-unified-ingestion-pipeline.html">ADR-050</a>, <a href="028-evf-calendar-results-import.html">ADR-028</a>, <a href="067-structural-pool-only-skip-unified-xml-ingest.html">ADR-067</a>.</p>
+<p><strong>Relates to:</strong> <a href="108-promote-replays-verified-cert-ingestion.html">ADR-108</a> (§7 the lifecycle of an event and the daily close), <a href="036-prod-export-local-mirror.html">ADR-036</a> (no new table), <a href="083-server-enforced-authorization.html">ADR-083</a> (each function stays <code>service_role</code> only).</p>
+<p><strong>Source:</strong> <code>doc/plans/ftl-results-delay-read-after-the-delay-plan-2026-12-06.html</code> (rev 5), <code>doc/plans/results-readers-ftl-api-ophardt-engarde-4fence-2026-12-06.html</code> (rev 5), <code>python/pipeline/international_sources.py</code>, <code>python/pipeline/promotion/lifecycle.py</code>, <code>python/pipeline/promotion/results_sync.py</code>, <code>python/pipeline/promotion/cert_apply.py</code>, <code>python/pipeline/promotion/close.py</code>, <code>python/pipeline/promotion/replay.py</code>, <code>python/pipeline/ingest_cli.py</code>, <code>python/scrapers/ftl_api.py</code>, <code>python/scrapers/ftl_source.py</code>, <code>supabase/migrations/20261206000001_results_sync_delay.sql</code></p>
+</div>
+</header>
+<div class="layout">
+  <nav class="toc" aria-label="Contents"><p class="kicker">On this record</p><ol><li class="depth-2"><a href="#context">Context</a></li><li class="depth-2"><a href="#decision">Decision</a></li><li class="depth-3"><a href="#1-the-delay-is-a-fact-of-the-engine-contract">1 · The delay is a fact of the engine contract</a></li><li class="depth-3"><a href="#2-the-safe-delay-window">2 · The safe delay window</a></li><li class="depth-3"><a href="#3-an-empty-list-is-nothing-is-final-yet-d3-a">3 · An empty list is &quot;nothing is final yet&quot; (D3 A)</a></li><li class="depth-3"><a href="#4-the-results-sync-takes-the-event-from-the-day-after-its-first-day-d2-a">4 · The results sync takes the event from the day after its first day (D2 A)</a></li><li class="depth-3"><a href="#5-the-error-of-an-absent-weapon-waits-for-the-end-of-the-window-d4-a">5 · The error of an absent weapon waits for the end of the window (D4 A)</a></li><li class="depth-3"><a href="#6-each-message-of-a-wait-names-the-cause-d10-a">6 · Each message of a wait names the cause (D10 A)</a></li><li class="depth-3"><a href="#7-each-scheduled-cycle-writes-its-count-d7-a">7 · Each scheduled cycle writes its count (D7 A)</a></li><li class="depth-3"><a href="#8-the-morning-line-names-an-event-with-no-result-d8-a">8 · The morning line names an event with no result (D8 A)</a></li><li class="depth-3"><a href="#9-a-promote-refused-for-a-changed-source-does-not-pause-the-event-the-first-time-d11-a">9 · A promote refused for a changed source does not pause the event the first time (D11 A)</a></li><li class="depth-3"><a href="#10-two-corrections-of-the-ingest-report-of-5-dec-2026">10 · Two corrections of the ingest report of 5 Dec 2026</a></li><li class="depth-2"><a href="#alternatives-considered">Alternatives considered</a></li><li class="depth-2"><a href="#consequences">Consequences</a></li><li class="depth-2"><a href="#open-items">Open items</a></li></ol></nav>
+  <main><section class="section-card adr-section context"><p class="kicker">context</p><h2 id="context">Context</h2>
+<p>The Final Results API of FencingTimeLive gives a tournament only once it is final (<a href="121-ftl-final-results-api-reader.html">ADR-121</a> §2). It does not give it at the final. The facts:</p>
+<ul>
+<li><strong>The rule of FencingTime.</strong> A result comes 12 hours after the finish (its mail of 28 Nov 2026, request 2546). The mail is on the mailbox page, not in this repository.</li>
+<li><strong>The measurement.</strong> PPS2f-2026-2027: the finals ended at 16:43 and 17:03 UTC on 5 Dec 2026. The Tournament Events List was empty in 14 checks to 05:36 UTC. At 06:06 UTC it had the two tournaments: a delay of about 13 hours.</li>
+<li><strong>For each tournament.</strong> On 5 Dec at 23:20 UTC one event had 3 finished tournaments and 1 entry in its list.</li>
+<li><strong>No clock.</strong> An entry of the list has no finish time. A tournament in the delay is absent from the list. The list does not show it with <code>finished</code> false.</li>
+<li><strong>One measurement.</strong> It is of one event in one time zone.</li>
+</ul>
+<p>The code before this record did three wrong things with the delay:</p>
+<ol>
+<li>The SPWS route and the PZSz route refused an empty list as a wrong link (<code>_require_listings</code>, <code>python/pipeline/ingest_cli.py</code>). In a cycle of the results sync, the run failed, and the sync paused the event.</li>
+<li>The results sync took the event from its first day (<code>in_window</code>, <code>python/pipeline/promotion/results_sync.py</code>). Each of the 13 cycles of that day read an empty list.</li>
+<li>The error of a weapon absent from the source went out during the event (ADR-121 §5, Q21 B). A CERT ingest, a cycle and the daily close of 04:17 UTC sent it. The last tournaments were not in the list yet, so the error was false.</li>
+</ol>
+<p>The plan of ADR-121 had a correct idea on 28 Nov 2026 (Q3 A: one read in the evening, one on the morning after the end date). FR-186 replaced it on 4 Dec 2026 (Q6 A), before anybody knew the delay.</p>
+</section>
+<section class="section-card adr-section decision"><p class="kicker">decision</p><h2 id="decision">Decision</h2>
+<p>The diagrams of this section are the eight diagrams of the plan (D5 A). Each is a file in <code>doc/assets/diagrams/</code>, written from the signed pages. They show one architecture: the flow, the times and the sequences.</p>
+<p><img src="../assets/diagrams/results-readers.svg" alt="Diagram 1: which reader reads which results link, and where each reader gives its output" style="max-width:100%"></p>
+<p><img src="../assets/diagrams/results-times.svg" alt="Diagram 2: when a final bracket reaches the results sync, before and with this record" style="max-width:100%"></p>
+<h3 id="1-the-delay-is-a-fact-of-the-engine-contract">1 · The delay is a fact of the engine contract</h3>
+<p><code>Engine</code> (<code>python/pipeline/international_sources.py</code>, line 139) gets a second fact: <code>delay_hours</code>, the hours after the final within which the engine possibly gives no final bracket yet. FencingTimeLive has 14 (D1 A: the measured 13 hours and one hour of margin). Each of the six other engines has 0. An engine has no delay until a measurement gives it one. The handbook engine table has the same number (DELAY.01, DELAY.02).</p>
+<h3 id="2-the-safe-delay-window">2 · The safe delay window</h3>
+<p>The safe delay window of an event ends <code>delay_hours</code> after the start of the day after its end date, on the clock of Warsaw (DELAY.03). For FencingTimeLive it ends at 14:00 Warsaw, in winter and in summer (<code>lifecycle.delay_window_end</code>, <code>lifecycle.in_delay_window</code>). The window starts at the end of the last day, not at the final. A final at 18:00 thus has 6 more hours of margin.</p>
+<h3 id="3-an-empty-list-is-nothing-is-final-yet-d3-a">3 · An empty list is &quot;nothing is final yet&quot; (D3 A)</h3>
+<p>The reader contract (<code>python/scrapers/ftl_source.py</code>) gets the property <code>final_only</code>. The FTL_API reader has <code>final_only = True</code>: its list gives final listings only, and an empty list means that nothing is final yet. The run of the SPWS route and of the PZSz route goes on, and it finishes with &quot;nothing is final yet&quot; (DELAY.08, DELAY.09, DELAY.11). The old reader has <code>final_only = False</code>: its schedule page lists each tournament also before it finishes, so an empty page is still a wrong link (DELAY.10). An answer of an unknown form is an error that names the request only (<code>ftl_api.entries</code>, DELAY.15). Thus no unknown form reads as an empty list.</p>
+<h3 id="4-the-results-sync-takes-the-event-from-the-day-after-its-first-day-d2-a">4 · The results sync takes the event from the day after its first day (D2 A)</h3>
+<p><code>in_window(row, day, delay_hours)</code> starts one day later when each link of the event is of an engine with a delay (<code>delay_of</code>: the shortest delay of the links). A link with no delay gives 0. The select puts such an event in <code>Selection.delayed</code> on its first day. The morning line names it with the cause: &quot;PPW2-2026-2027 (from tomorrow: FencingTimeLive gives a result up to 14 hours after the final.)&quot;. The count of FR-186 omits it. The sync always takes a manual code (DELAY.04 to DELAY.07).</p>
+<p><img src="../assets/diagrams/results-delay-sequence-day-1.svg" alt="Sequence diagram: the results sync on the day of a FencingTimeLive event" style="max-width:100%"></p>
+<p><img src="../assets/diagrams/results-delay-sequence-day-2.svg" alt="Sequence diagram: the results sync on the day after a FencingTimeLive event" style="max-width:100%"></p>
+<h3 id="5-the-error-of-an-absent-weapon-waits-for-the-end-of-the-window-d4-a">5 · The error of an absent weapon waits for the end of the window (D4 A)</h3>
+<p>This replaces Q21 B of ADR-121 §5 for a run that read an engine with a delay. One function decides: <code>lifecycle.absent_error_due(listings, dt_end, now)</code>. It uses the longest delay of the engines that the run read (<code>delay_hours_read</code>). A run with no sources is a run of the SPWS or PZSz route, which reads FencingTimeLive. The three callers ask it:</p>
+<ul>
+<li><strong>The CERT ingest</strong> (<code>cert_apply._send_absent_error</code>). In the window it sends an <code>info</code> text: &quot;{code}: the source gives no listing of {weapons} yet. FencingTimeLive gives a result up to 14 hours after the final, so the event waits for it to {date} 14:00 Warsaw.&quot; After the window it sends the error of before (DELAY.12).</li>
+<li><strong>The cycle line</strong> of the results sync. In the window the line ends with &quot;⏳&quot; and the same text. The first cycle after the window sends the error one time, also when the compare is unchanged (DELAY.12, DELAY.13). A cycle is the first when the last cycle of the event came before the end of the window (<code>_error_after_window</code>, <code>SyncSql.last_cycle</code>).</li>
+<li><strong>The daily close</strong> (<code>close.Absent.due</code>). It works at the time of the run (<code>close_events(now=…)</code>). The close of 04:17 UTC on the day after the end date says that the event waits, and sends no error. The close of the next morning completes the event and sends the error (DELAY.12, FINAL.WPN.09).</li>
+</ul>
+<p>A run that read only engines with no delay sends the error at once, as before (DELAY.14). The error still stops nothing, and the status rule does not change.</p>
+<h3 id="6-each-message-of-a-wait-names-the-cause-d10-a">6 · Each message of a wait names the cause (D10 A)</h3>
+<p>A run with nothing final names the delay and the day from which the sync reads the event (<code>cert_apply.nothing_final_text</code>):</p>
+<blockquote>
+<p>&quot;nothing is final yet in {code}: nothing was written (run {n}). FencingTimeLive gives a result up to 14 hours after the final. The results sync reads the event from {day} on.&quot;</p>
+</blockquote>
+<p>A manual ingest sends it to Telegram as <code>info</code>. For an international event, the text also names the one way to a result in the window:</p>
+<blockquote>
+<p>&quot;A result before then needs a local file of the listing (ADR-122).&quot;</p>
+</blockquote>
+<p>The SPWS route and the PZSz route read no local file (<a href="122-listings-from-local-files.html">ADR-122</a> §2). Thus their texts do not name it (DELAY.17).</p>
+<h3 id="7-each-scheduled-cycle-writes-its-count-d7-a">7 · Each scheduled cycle writes its count (D7 A)</h3>
+<p>FR-186 wrote the count of the events that a cycle takes for the morning cycle only. Thus on a day with an event the bot started each hourly cycle to 20 UTC, also after the last event was COMPLETED. Now each scheduled cycle that starts writes the count with <code>fn_results_sync_morning_count</code>. A manual run, a manual code, a dry run and a cycle that ends at once write none (DELAY.18). The migration changes the comment of the function only.</p>
+<h3 id="8-the-morning-line-names-an-event-with-no-result-d8-a">8 · The morning line names an event with no result (D8 A)</h3>
+<p>The select lists each PLANNED event of the active season with a link and an end date 2 to 7 days before the day (<code>Selection.no_result</code>). The morning line ends with &quot;no result after the end date: {code} (ended {date})&quot;. It reads nothing and writes nothing (DELAY.19, DELAY.20).</p>
+<h3 id="9-a-promote-refused-for-a-changed-source-does-not-pause-the-event-the-first-time-d11-a">9 · A promote refused for a changed source does not pause the event the first time (D11 A)</h3>
+<p>Promote reads the results engine a second time (<a href="108-promote-replays-verified-cert-ingestion.html">ADR-108</a>), and a tournament can come between the two reads. <code>PromoteRefused</code> gets a <code>kind</code>. The refusal for a changed source has the kind <code>source_changed</code>. Each other refusal has the kind of its check. The ledger entry keeps the kind (<code>fn_ingest_run_promote</code>).</p>
+<p>In a cycle, the first refusal of the kind <code>source_changed</code> records the new verdict <code>source_changed</code>. It pauses nothing, and the line says &quot;the next cycle reads the event again&quot;. A second refusal of that kind in the next cycle pauses the event as before (DELAY.21, DELAY.22). This amends ADR-119 §4.</p>
+<p><img src="../assets/diagrams/results-ingest-run-sequence.svg" alt="Sequence diagram: the command ingest, one recorded run that writes CERT" style="max-width:100%"></p>
+<p><img src="../assets/diagrams/results-promote-sequence.svg" alt="Sequence diagram: the command promote, a second run that writes PROD" style="max-width:100%"></p>
+<h3 id="10-two-corrections-of-the-ingest-report-of-5-dec-2026">10 · Two corrections of the ingest report of 5 Dec 2026</h3>
+<ul>
+<li><strong>R2:</strong> <code>ftl_api.entries</code> (§3).</li>
+<li><strong>R4:</strong> the print of a failed recorded run says where the message is: on the run's row, in Telegram, both, or in no record (<code>ingest_cli.message_place</code>, DELAY.16). A failed read opens no run, and a run with no Telegram token sends nothing.</li>
+</ul>
+<p>The handbook and the amendments of the related records also have the two other sequences of the readers: the URL path and the draft path.</p>
+<p><img src="../assets/diagrams/results-ingest-sequence.svg" alt="Sequence diagram: the ingest of one event from its results links" style="max-width:100%"></p>
+<p><img src="../assets/diagrams/results-draft-sequence.svg" alt="Sequence diagram: the XML ingest, from the files to the draft and to the commit" style="max-width:100%"></p>
+</section>
+<section class="section-card adr-section alternatives"><p class="kicker">alternatives</p><h2 id="alternatives-considered">Alternatives considered</h2>
+<ol>
+<li><strong>The cycles of the first day with a silent empty list.</strong> Rejected. 13 reads of an empty list on each day of an event use the day's count of ADR-120 for nothing. The error of an absent weapon still needs a time.</li>
+<li><strong>Get Tournament Medals as a clock.</strong> It has no delay, but it gives the medals of each country, not the tournaments. Rejected as a rule. D9 A keeps it for one more measurement of the delay.</li>
+<li><strong>Two fixed reads (Q3 A of 28 Nov 2026).</strong> Rejected. FR-186 has one rule of cycles for each event (Q6 A). The window gives the same result with those cycles.</li>
+<li><strong>The old reader of pages.</strong> Rejected: <code>FTL_READS</code> is <code>off</code> (<a href="120-ftl-read-cap-and-reused-session.html">ADR-120</a>).</li>
+<li><strong>13 hours or 16 hours (D1 B, D1 C).</strong> 13 has no margin. 16 moves the error two hours later for no measured cause.</li>
+<li><strong>Wait for the answer of FencingTime.</strong> The user wrote to FencingTime on 6 Dec 2026. The number of §1 is safe until the answer comes, and an answer changes one number in one release.</li>
+</ol>
+</section>
+<section class="section-card adr-section consequences"><p class="kicker">consequences</p><h2 id="consequences">Consequences</h2>
+<ul>
+<li>The results of a FencingTimeLive event reach the site on the morning after, from the cycle of 09:13 Warsaw (10:13 in summer). That is true for an SPWS event too. For an international event, a local file of the listing gives an earlier result.</li>
+<li>A missing tournament gives one error at the first cycle after 14:00 Warsaw on the day after the end date.</li>
+<li><strong>New:</strong> the verdict <code>source_changed</code> in <code>ck_results_sync_last_verdict</code>, the field <code>kind</code> of <code>tbl_ingest_run.jsonb_promote</code>, and the eight diagram files in <code>doc/assets/diagrams/</code>.</li>
+<li><strong>Changed tests:</strong> FINAL.WPN.09, FINAL.WPN.12, SYNC.CYCLE.05, SYNC.CYCLE.20, SYNC.SEL.05, SYNC.DAY.03, SYNC.BOT.01 and SYNC.DEDUP.02 test the rules of this record now. Each docstring names this record.</li>
+<li><strong>New tests:</strong> DELAY.01 to DELAY.22 and READERS.01 (pytest), and pgTAP <code>supabase/tests/151_results_sync_delay.sql</code>.</li>
+<li><strong>Limit:</strong> a late outcome job can miss the one error after the window. The daily close of the next morning sends it.</li>
+<li><strong>No change:</strong> the 15 minutes of the kept list, the cap of 1200 requests, <code>FTL_READS</code>, the Telegram bot and each workflow.</li>
+</ul>
+</section>
+<section class="section-card adr-section detail"><p class="kicker">Decision record</p><h2 id="open-items">Open items</h2>
+<ul>
+<li><strong>D9 A: one more measurement of the delay.</strong> At the next FencingTimeLive event, with Get Tournament Medals as the clock, 80 requests at most, on the user's word.</li>
+<li><strong>I13: the delay of the five engines with no measurement.</strong> CERT has no sighting of Engarde, 4fence, Ophardt, d'Artagnan or the results of EVF. The first event of each engine gives the time.</li>
+<li><strong>The answer of FencingTime.</strong> When it comes, the number of §1 changes in one release.</li>
+</ul>
+</section></main>
+</div>
+<nav class="pager" aria-label="ADR navigation"><a class="previous" href="123-results-keep-source-place.html">← ADR-123: A Result Keeps Its Source Place, and the Fencers Table Refuses an Impossible Birth Year</a><a class="registry" href="index.html">ADR registry</a><span class="next"></span></nav>
+<footer class="foot">Generated from <code>124-results-delay-of-fencingtimelive.md</code> · source SHA-256 <code>b082ab49207e48a9db631fd2ecbb17f6ea25e6f3cb209edf1635dc1ac991ca29</code></footer>
+</div></body></html>

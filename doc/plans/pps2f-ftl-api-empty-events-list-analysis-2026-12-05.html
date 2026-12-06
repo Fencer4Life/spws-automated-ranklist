@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Why the API gives no tournament for PPS2f-2026-2027</title>
+<style>
+  :root{
+    --bg:#e8ecf3; --surface:#ffffff; --surface-2:#dce2ec;
+    --ink:#0f1319; --muted:#414b59; --faint:#6b7482;
+    --line:#c9d1dc; --line-strong:#b3bdcc;
+    --accent:#12467e; --accent-ink:#0d3763; --accent-soft:#dbe7f5;
+    --danger:#9e2418; --danger-soft:#f7ddd9;
+    --good:#0f5f37; --good-soft:#d8eede;
+    --warn:#7a4d02; --warn-soft:#f4e6c8;
+    --serif:"Iowan Old Style","Charter","Palatino Linotype",Palatino,Georgia,serif;
+    --sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,"Cascadia Code",Consolas,monospace;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --bg:#12151b; --surface:#1b2029; --surface-2:#232935;
+      --ink:#f1f4f8; --muted:#aeb8c6; --faint:#7c8797;
+      --line:#2c333f; --line-strong:#3c4552;
+      --accent:#8cbdec; --accent-ink:#a9d0f5; --accent-soft:#1a2a3c;
+      --danger:#f59a90; --danger-soft:#331d1a;
+      --good:#6cdc98; --good-soft:#15271b;
+      --warn:#e6bd6f; --warn-soft:#282011;
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#12151b; --surface:#1b2029; --surface-2:#232935;
+    --ink:#f1f4f8; --muted:#aeb8c6; --faint:#7c8797;
+    --line:#2c333f; --line-strong:#3c4552;
+    --accent:#8cbdec; --accent-ink:#a9d0f5; --accent-soft:#1a2a3c;
+    --danger:#f59a90; --danger-soft:#331d1a;
+    --good:#6cdc98; --good-soft:#15271b;
+    --warn:#e6bd6f; --warn-soft:#282011;
+  }
+  :root[data-theme="light"]{
+    --bg:#e8ecf3; --surface:#ffffff; --surface-2:#dce2ec;
+    --ink:#0f1319; --muted:#414b59; --faint:#6b7482;
+    --line:#c9d1dc; --line-strong:#b3bdcc;
+    --accent:#12467e; --accent-ink:#0d3763; --accent-soft:#dbe7f5;
+    --danger:#9e2418; --danger-soft:#f7ddd9;
+    --good:#0f5f37; --good-soft:#d8eede;
+    --warn:#7a4d02; --warn-soft:#f4e6c8;
+  }
+
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:20px;line-height:1.62;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:56rem;margin:0 auto;padding:60px 30px 110px}
+  code,.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+  code{background:var(--surface-2);color:var(--ink);padding:.1em .4em;border-radius:5px;font-size:.82em;font-weight:600;border:1px solid var(--line)}
+  a{color:var(--accent)}
+  a:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:2px}
+
+  .eyebrow{font-family:var(--mono);font-size:14px;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);margin:0 0 16px;font-weight:700}
+  h1{font-family:var(--serif);font-weight:700;font-size:clamp(38px,6vw,56px);line-height:1.06;letter-spacing:-.015em;margin:0 0 20px;text-wrap:balance;max-width:19ch;color:var(--ink)}
+  .dek{font-size:23px;line-height:1.5;color:var(--muted);margin:0 0 28px;max-width:56ch}
+  .dek b{color:var(--ink);font-weight:700}
+  .meta{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 8px}
+  .pill{display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);font-size:14px;letter-spacing:.02em;font-weight:600;padding:7px 13px;border-radius:7px;border:1px solid var(--line-strong);background:var(--surface);color:var(--muted)}
+  .pill .dot{width:8px;height:8px;border-radius:50%;background:var(--accent)}
+  .pill.warn .dot{background:var(--warn)}
+  .pill.danger .dot{background:var(--danger)}
+
+  .rule{height:2px;background:var(--line);border:0;margin:48px 0}
+  section{margin-top:52px}
+  .kicker{font-family:var(--mono);font-size:14px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:700;margin:0 0 10px}
+  h2{font-family:var(--serif);font-weight:700;font-size:33px;line-height:1.14;letter-spacing:-.012em;margin:0 0 18px;text-wrap:balance;color:var(--ink)}
+  h3{font-size:20px;font-weight:800;margin:26px 0 10px;letter-spacing:.005em;color:var(--ink)}
+  p{margin:0 0 16px;max-width:64ch}
+  ul,ol{margin:0 0 16px;padding-left:1.4em;max-width:64ch}
+  li{margin:9px 0}
+  li::marker{color:var(--accent)}
+  strong{font-weight:700;color:var(--ink)}
+  em{font-style:italic;color:var(--ink)}
+
+  .note{border:1px solid var(--line);border-left-width:5px;border-radius:10px;background:var(--surface);padding:18px 22px;margin:20px 0;max-width:none}
+  .note>:last-child{margin-bottom:0}
+  .note .lede{font-weight:800;font-size:19px;margin:0 0 8px;display:flex;align-items:center;gap:11px}
+  .note p{max-width:62ch}
+  .note.danger{border-left-color:var(--danger);background:var(--danger-soft)}
+  .note.danger .lede{color:var(--danger)}
+  .note.good{border-left-color:var(--good);background:var(--good-soft)}
+  .note.good .lede{color:var(--good)}
+  .note.warn{border-left-color:var(--warn);background:var(--warn-soft)}
+  .note.warn .lede{color:var(--warn)}
+  .note.accent{border-left-color:var(--accent);background:var(--accent-soft)}
+  .note.accent .lede{color:var(--accent-ink)}
+  .tick{font-family:var(--mono);font-weight:800;font-size:17px}
+
+  .op{margin:22px 0}
+  .op-tag{display:inline-block;font-family:var(--mono);font-size:14px;font-weight:800;letter-spacing:.09em;padding:5px 12px;border-radius:6px;margin-bottom:2px;background:var(--surface-2);border:1px solid var(--line);color:var(--muted)}
+  .op-tag.c{color:var(--good);background:var(--good-soft);border-color:transparent}
+  .op-tag.u{color:var(--accent);background:var(--accent-soft);border-color:transparent}
+  .op-tag.d{color:var(--danger);background:var(--danger-soft);border-color:transparent}
+  .op .set{font-family:var(--mono);font-size:16px;color:var(--faint);margin-left:10px}
+
+  .tablewrap{overflow-x:auto;margin:18px 0;border:1px solid var(--line);border-radius:10px}
+  table{border-collapse:collapse;width:100%;font-size:17px;min-width:560px}
+  th,td{text-align:left;vertical-align:top;padding:13px 16px;border-bottom:1px solid var(--line)}
+  tr:last-child td{border-bottom:0}
+  thead th{background:var(--surface-2);font-family:var(--mono);font-size:13px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:700}
+  tbody tr:hover{background:var(--surface-2)}
+  td code{background:transparent;border:0;padding:0;font-size:.9em;color:var(--muted)}
+  .chip{font-family:var(--mono);font-size:13px;font-weight:800;letter-spacing:.03em;padding:3px 9px;border-radius:6px;white-space:nowrap}
+  .chip.over{color:var(--danger);background:var(--danger-soft)}
+  .chip.fill{color:var(--accent);background:var(--accent-soft)}
+  .chip.never{color:var(--good);background:var(--good-soft)}
+  .chip.warn{color:var(--warn);background:var(--warn-soft)}
+  .chip.plain{color:var(--muted);background:var(--surface-2);border:1px solid var(--line)}
+  .strike{text-decoration:line-through;color:var(--faint)}
+
+  pre.trace{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-left:5px solid var(--warn);border-radius:10px;padding:16px 20px;margin:18px 0;font-family:var(--mono);font-size:15px;line-height:1.7;color:var(--ink)}
+  pre.trace b{color:var(--danger)}
+
+  ol.steps{counter-reset:step;list-style:none;padding-left:0;max-width:64ch}
+  ol.steps>li{position:relative;padding-left:48px;margin:15px 0;min-height:32px}
+  ol.steps>li::before{counter-increment:step;content:counter(step);position:absolute;left:0;top:-2px;width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:16px;font-weight:800;background:var(--accent);color:#fff;border:0}
+  .foot{margin-top:60px;padding-top:24px;border-top:2px solid var(--line);font-size:15px;color:var(--faint);font-family:var(--mono)}
+</style>
+<div class="wrap">
+  <p class="eyebrow">PZSz event · PPS2f-2026-2027 · FTL_API reader · analysis · rev 3 · 6 Dec 2026</p>
+  <h1>Why the API gives no tournament for PPS2f-2026-2027</h1>
+  <p class="dek">The request is correct, and your key is correct. <b>FencingTime holds the results for 12 hours after the finish.</b> FencingTime gave this rule in its mail of 28 Nov, the mail with your API key. Our records did not have the rule.</p>
+  <p class="dek"><b>The watch measured the time: the two entries came on 6 Dec between 05:36 and 06:06 UTC.</b> That is 12 h 33 min to 13 h 03 min after the last final. The second LOCAL run then finished (the ingest report, rev 4).</p>
+  <div class="meta">
+    <span class="pill"><span class="dot"></span>URL, key and reader: correct.</span>
+    <span class="pill"><span class="dot"></span>6 Dec 06:06 UTC: the list has the 2 entries.</span>
+    <span class="pill warn"><span class="dot"></span>Measured hold: 12 h 33 min to 13 h 03 min after the last final.</span>
+    <span class="pill warn"><span class="dot"></span>The rule: 12 hours after the finish (FencingTime, 28 Nov).</span>
+    <span class="pill">API requests: 2 on 5 Dec, 40 on 6 Dec (the day of Warsaw).</span>
+  </div>
+
+  <hr class="rule">
+
+  <section>
+    <p class="kicker">The watch · 5 Dec 23:36 to 6 Dec 06:06 UTC</p>
+    <h2>The two entries came between 05:36 and 06:06 UTC</h2>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Time (UTC)</th><th>Get Tournament Events for PPS2f</th></tr></thead>
+      <tbody>
+        <tr><td>5 Dec 23:36:33 to 6 Dec 05:36:29</td><td>13 checks, one each 30 minutes. Each answer was HTTP 200 with 0 entries.</td></tr>
+        <tr><td>6 Dec 05:06:31</td><td>0 entries. This check is 12 h 03 min after the women's final.</td></tr>
+        <tr><td>6 Dec 05:36:29</td><td>0 entries. The last empty answer.</td></tr>
+        <tr><td>6 Dec 06:06:29</td><td>2 entries: Senior Mens Foil (size 82) and Senior Womens Foil (size 48). Each has <code>started</code> true and <code>finished</code> true. The watch stopped.</td></tr>
+      </tbody>
+    </table></div>
+    <p>Your picture of the FencingTimeLive page gives the finish times 5:43 PM (men's foil) and 6:03 PM (women's foil). I read them as the local time of the event: 16:43 and 17:03 UTC.</p>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Tournament</th><th>Finish (UTC)</th><th>Absent until</th><th>In the list at</th><th>Measured hold</th></tr></thead>
+      <tbody>
+        <tr><td>Men's foil</td><td>5 Dec 16:43</td><td>6 Dec 05:36</td><td>6 Dec 06:06</td><td>12 h 53 min to 13 h 23 min</td></tr>
+        <tr><td>Women's foil</td><td>5 Dec 17:03</td><td>6 Dec 05:36</td><td>6 Dec 06:06</td><td>12 h 33 min to 13 h 03 min</td></tr>
+      </tbody>
+    </table></div>
+    <div class="note warn">
+      <p class="lede"><span class="tick">!</span> What the measurement shows, and what it does not show</p>
+      <ul>
+        <li>The two entries came in the same half hour. Their finals were 20 minutes apart.</li>
+        <li>The men's entry was absent 12 h 53 min after its final. Thus the hold is not 12 hours from the finish time on the page of each tournament.</li>
+        <li>The measurement does not show where the 12 hours start. I have no evidence for a cause. Three are possible:</li>
+        <li>Cause 1: the 12 hours start at the finish of the whole event.</li>
+        <li>Cause 2: the Fencing Time software has a different finish time.</li>
+        <li>Cause 3: a job gives the results at fixed times.</li>
+        <li>This is one measurement of one event.</li>
+      </ul>
+    </div>
+    <p>After the watch, the second LOCAL run got Get Event Fencers and Get Event Results for each tournament (06:07 UTC, 4 requests). The run finished. The ingest report, rev 4, has the result.</p>
+  </section>
+
+  <section>
+    <p class="kicker">Your words, 5 Dec</p>
+    <h2>The question</h2>
+    <ul>
+      <li><q>analyze why the FTL api call does not return the turnaments from the event URL call?</q></li>
+      <li><q>the url is correct. the turnaments are finished</q> and <q>long ago</q></li>
+      <li><q>are you using my login and my token?</q></li>
+    </ul>
+    <p>You are correct on each point. The URL is correct. The two tournaments finished at 5:43 PM and 6:03 PM on the clock of the page. My first request was at 22:50 UTC.</p>
+  </section>
+
+  <section>
+    <p class="kicker">00 · The answer</p>
+    <h2>Five facts</h2>
+    <ol>
+      <li><b>The request is correct.</b> The ID of your URL is the ID that the reader sent. The API knows this ID, and it lists the event among the events of 5 Dec.</li>
+      <li><b>The key is yours, and it works.</b> The run used <code>FTL_API_KEY</code> of your <code>.env</code> file. The API reader uses no login. The same key gets the 2 entries of PPS2e-2026-2027 tonight.</li>
+      <li><b>The API counts the two foil tournaments as finished.</b> Get Tournament Medals gives 2 gold, 2 silver and 4 bronze for the event. FencingTime's document says that medals count finished tournaments only.</li>
+      <li><b>The list request does not show them.</b> Get Tournament Events gave <code>[]</code> at 22:50, 23:05 and 23:20 UTC. That is more than 6 hours after the last final.</li>
+      <li><b>It is not only our event.</b> Your key sees 4 events of 5 Dec. The medals count 10 finished tournaments in them. The lists show 1 entry.</li>
+    </ol>
+    <div class="note danger">
+      <p class="lede"><span class="tick">!</span> The cause</p>
+      <p>FencingTime holds the results for 12 hours after the finish. This is FencingTime's own rule. It is in the mail of 28 Nov 2026 (request 2546), in the paragraph after the API key. I found the mail at 23:35 UTC, after rev 1 of this page. Rev 1 said that the rule was not known.</p>
+      <p>The mailbox page has the sentence and the thread: <code>/Users/aleks/coding/SPWS-mailbox/2026-12-06-fencing-time-12-hour-rule.html</code>. With this rule, the two foil entries come between 04:43 and 05:03 UTC on 6 Dec. One point stays open: the 12 hours start at the finish of each tournament, or of the whole event.</p>
+    </div>
+    <div class="note warn">
+      <p class="lede"><span class="tick">~</span> Our part</p>
+      <p>We never read the API on the day of an event before tonight. Each earlier read was 7 or more days after the event. The test of an event in progress, which you asked for on 28 Nov, did not run. And our code reads an empty list as a wrong results URL: the run stops, and the results sync pauses the event (section 06). The rule of 28 Nov is in no ADR, no plan and no memory.</p>
+    </div>
+  </section>
+
+  <section>
+    <p class="kicker">01 · Terms</p>
+    <h2>Each term has a source</h2>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Term</th><th>Definition</th><th>Source</th></tr></thead>
+      <tbody>
+        <tr><td>Event</td><td>One entry of the Event database table (<code>tbl_event</code>). FencingTime's document names it a tournament.</td><td>Your words, 28 Nov 2026</td></tr>
+        <tr><td>Tournament</td><td>One entry of <code>tbl_tournament</code>: one weapon, one gender and one age category of an event. FencingTime's document names it an event.</td><td>The database schema</td></tr>
+        <tr><td>Tournament Events List</td><td>The list that FencingTime gives for one event. Each entry is one tournament.</td><td>Your words, 28 Nov 2026</td></tr>
+        <tr><td>Get Tournament Events</td><td>The API request for the Tournament Events List: <code>/tournaments/{id}/events</code>.</td><td>FencingTime's document, page 5</td></tr>
+        <tr><td>Get Tournament Medals</td><td>The API request for the medal count of one event. The document: <q>Medals are only included in the totals for events that are finished.</q></td><td>FencingTime's document, page 7</td></tr>
+        <tr><td>Get Tournaments</td><td>The API request for the events with a start date in a range of days.</td><td>FencingTime's document, page 3</td></tr>
+        <tr><td>FencingTime's document</td><td>"Fencing Time Live Final Results API", updated May 12, 2026, 11 pages.</td><td>The file in <code>SPWS-mailbox/2026-11-27-fencing-time-api-offer/</code></td></tr>
+        <tr><td>Results sync</td><td>The workflow that ingests an event on CERT and promotes it to PROD, each hour of a day with an event.</td><td>ADR-119 §4, FR-186</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section>
+    <p class="kicker">02 · The possible causes</p>
+    <h2>Eight causes, each with its test</h2>
+    <div class="tablewrap"><table>
+      <thead><tr><th>No.</th><th>Possible cause</th><th>Test</th><th>Result</th></tr></thead>
+      <tbody>
+        <tr><td>H1</td><td>The URL or the ID is wrong.</td><td>Get Tournament by ID for the ID of the URL. Get Tournaments for 4 to 6 Dec. Your picture of the page.</td><td><span class="chip never">excluded</span> The API gives the name of the event, 2026-12-05, and it lists the ID.</td></tr>
+        <tr><td>H2</td><td>The key or the login is wrong.</td><td>The status of each answer. The control request for PPS2e-2026-2027.</td><td><span class="chip never">excluded</span> Each answer is HTTP 200. The key gets the 2 entries of PPS2e.</td></tr>
+        <tr><td>H3</td><td>The reader reads the answer wrongly.</td><td>The raw answer of 23:05:33 UTC.</td><td><span class="chip never">excluded</span> The body is <code>[]</code>, 2 bytes of JSON.</td></tr>
+        <tr><td>H4</td><td>CERT gave an old kept list.</td><td>Three real requests, each 15 minutes or more after the last.</td><td><span class="chip never">excluded</span> Each real request got <code>[]</code>.</td></tr>
+        <tr><td>H5</td><td>The tournaments are not finished.</td><td>Your picture. Get Tournament Medals.</td><td><span class="chip never">excluded</span> The page says Finished. The API counts 2 gold medals.</td></tr>
+        <tr><td>H6</td><td>Your subscription hides senior tournaments of PZSz (the document, page 5).</td><td>The control request for PPS2e-2026-2027: senior, PZSz, 21 to 22 Nov.</td><td><span class="chip never">excluded</span> The 2 senior entries are in the list tonight.</td></tr>
+        <tr><td>H7</td><td>The problem is only at our event, for example an error of its operator.</td><td>The medals and the list of the 3 other events of 5 Dec.</td><td><span class="chip never">excluded</span> Each of them has the same gap (section 03).</td></tr>
+        <tr><td>H8</td><td>On the day of an event, the list is behind the finished state.</td><td>The same 4 events.</td><td><span class="chip over">the cause</span> 10 finished tournaments by the medals, 1 entry in the lists. FencingTime's mail of 28 Nov gives the rule: 12 hours.</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section>
+    <p class="kicker">03 · The evidence of tonight</p>
+    <h2>The medals count 10 finished tournaments, and the lists show 1</h2>
+    <p>Get Tournaments for 4 to 6 Dec gave 4 events. Each is in Poland, and each started on 5 Dec. I sent Get Tournament Events and Get Tournament Medals for each, between 23:20 and 23:22 UTC.</p>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Event of 5 Dec</th><th>Medals: gold, silver, bronze</th><th>Finished tournaments by the medals</th><th>Entries in the list</th></tr></thead>
+      <tbody>
+        <tr><td><b>II PGE Puchar Polski Seniorów we florecie</b> (ours, PPS2f)</td><td>2, 2, 4</td><td>2</td><td><span class="chip over">0</span></td></tr>
+        <tr><td>II Puchar Polski juniorów młodszych w szabli, Warszawa</td><td>2, 2, 4</td><td>2</td><td><span class="chip over">0</span></td></tr>
+        <tr><td>Gwiazdka ze szpadą, Gliwice, 5 to 6 Dec</td><td>3, 3, 6</td><td>3</td><td><span class="chip over">0</span></td></tr>
+        <tr><td>Turniej Finałowy Amatorskiej Ligi Szermierczej, Warszawa</td><td>3, 3, 3</td><td>3</td><td><span class="chip warn">1</span></td></tr>
+      </tbody>
+    </table></div>
+    <p>One gold medal is one finished tournament. The one entry in a list is "Mixed Epee" of the Amatorska Liga: start 11:00, 23 fencers, <code>finished</code> = true. Thus the API can show a tournament on its own day. It shows it late.</p>
+    <p>The control: Get Tournament Events for PPS2e-2026-2027 (21 to 22 Nov) gave 2 entries at 23:21 UTC, "Senior Womens Epee" and "Senior Mens Epee". Each has <code>finished</code> = true.</p>
+    <p>The second control, on your word (<q>try requesting results for FTL event we already have results like PPS1f</q>), 23:39 UTC: PPS1f-2026-2027 (24 Oct) has 8 entries in its list. Get Event Results gave HTTP 200 for each. Men's foil has places 1 to 92, and women's foil has places 1 to 52. Thus the API is complete for an event older than 12 hours.</p>
+    <h3>The times for our event</h3>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Time (UTC)</th><th>Fact</th><th>Source</th></tr></thead>
+      <tbody>
+        <tr><td>16:43</td><td>Senior Men's Foil finished (5:43 PM on the page).</td><td>Your picture. I read the clock of the page as the time of Poland.</td></tr>
+        <tr><td>17:03</td><td>Senior Women's Foil finished (6:03 PM on the page).</td><td>The same</td></tr>
+        <tr><td>22:50:20</td><td>Get Tournament Events: 0 entries.</td><td>The LOCAL run</td></tr>
+        <tr><td>23:05:33</td><td>Get Tournament Events: <code>[]</code>.</td><td>My request</td></tr>
+        <tr><td>23:20:54</td><td>Get Tournament Events: <code>[]</code>. Get Tournament Medals: 2 gold, 2 silver, 4 bronze.</td><td>My requests</td></tr>
+      </tbody>
+    </table></div>
+    <p>At 23:20:54 UTC, the women's final was 6 hours and 17 minutes old.</p>
+  </section>
+
+  <section>
+    <p class="kicker">04 · The evidence of the earlier reads</p>
+    <h2>Each earlier read was 7 or more days after the event</h2>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Event</th><th>End date</th><th>Read through the API</th><th>Days after the end</th><th>Entries</th></tr></thead>
+      <tbody>
+        <tr><td>PEW3efs-2026-2027 (Budapest)</td><td>15 Nov</td><td>28 and 29 Nov</td><td>13 and 14</td><td>20</td></tr>
+        <tr><td>PPS1e-2026-2027</td><td>25 Oct</td><td>29 Nov</td><td>35</td><td>2</td></tr>
+        <tr><td>PPS2e-2026-2027</td><td>22 Nov</td><td>29 Nov</td><td>7</td><td>2</td></tr>
+        <tr><td>PPS2s-2026-2027</td><td>22 Nov</td><td>30 Nov</td><td>8</td><td>2</td></tr>
+        <tr><td>MPW-2024-2025</td><td>8 Jun 2025</td><td>2 Dec</td><td>542</td><td>19</td></tr>
+        <tr><td><b>PPS2f-2026-2027</b></td><td>5 Dec</td><td>5 Dec</td><td><b>0</b></td><td><b>0</b></td></tr>
+      </tbody>
+    </table></div>
+    <p>The sources are the run records and the kept lists of CERT. Thus no run and no test showed what the API gives on the day of an event.</p>
+    <p>The API test report of 28 Nov planned that test (A16), with your words: <q>test it with any in progress event</q>. The report planned a maximum of 6 requests for it. That part did not run.</p>
+  </section>
+
+  <section>
+    <p class="kicker">05 · What FencingTime's document says</p>
+    <h2>The document does not describe a delay, and the mail of 28 Nov does</h2>
+    <p>The document of 12 May 2026 has no sentence about a time between the finish and the results. FencingTime's mail of 28 Nov gives it: 12 hours.</p>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Page</th><th>The document</th><th>What the API did tonight</th></tr></thead>
+      <tbody>
+        <tr><td>2</td><td>The client sends Get Tournament Events a maximum of one time in 15 minutes, <q>to check if any events have finished</q>.</td><td>The list was empty three times in 30 minutes, with 2 finished tournaments.</td></tr>
+        <tr><td>5</td><td>Each entry has the fields <code>started</code> and <code>finished</code>. Thus the document expects a tournament in the list before it is finished.</td><td>No entry before the finish, and no entry 6 hours after it. Budapest showed the first part on 28 Nov.</td></tr>
+        <tr><td>5</td><td><q>You may not be able to see all events (such as team or parafencing events) based on your subscription policy.</q></td><td>Not the cause here: the key sees the senior entries of PPS2e (H6).</td></tr>
+        <tr><td>7</td><td><q>Medals are only included in the totals for events that are finished.</q></td><td>The medals count our 2 tournaments.</td></tr>
+        <tr><td>11</td><td>Get Event Results is <q>not available until the event is marked as finished</q>.</td><td>Not tested for PPS2f. The reader gets the ID of a tournament only from the list.</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section>
+    <p class="kicker">06 · Our part</p>
+    <h2>Two defects on our side</h2>
+    <div class="note warn">
+      <p class="lede"><span class="tick">1</span> A rule from late reads</p>
+      <p>ADR-121 §2 says: <q>A listing of the response is final, because the API gives a listing only with the status Finished.</q> That sentence is correct. But the design also assumed that a finished tournament is in the list at once. No read supported this second part. The hourly results sync on the day of an event (FR-186) depends on it.</p>
+    </div>
+    <div class="note danger">
+      <p class="lede"><span class="tick">2</span> An empty list stops the run and pauses the event</p>
+      <p><code>ingest_cli._require_listings</code> refuses a list with no entry: <q>The FTL schedule … lists no events … Check the event's results link</q>. The SPWS route and the PZSz route each call it (<code>ingest_cli.py</code> lines 925 and 1361). The rule comes from the old page reader. A page of FencingTimeLive shows each tournament from the start of the day, thus an empty page was a wrong URL.</p>
+      <p>With the FTL_API reader, an empty list is the usual state on the day of an event. The code has a correct path for this state: "nothing is final yet", with no write and no pause (<code>cert_apply.ingest_recorded</code>). The refusal comes before that path. Thus each cycle of the results sync that gets an empty list fails, and the sync pauses the event.</p>
+    </div>
+    <p>The pause of PPS2f at 17:11 UTC had a different cause: CERT had no URL then. With the URL on CERT, the same cycle gets an empty list from the API, and the sync pauses the event for this second cause.</p>
+  </section>
+
+  <section>
+    <p class="kicker">07 · What I do not know</p>
+    <h2>Three open points</h2>
+    <div class="tablewrap"><table>
+      <thead><tr><th>No.</th><th>Open point</th><th>How to close it</th></tr></thead>
+      <tbody>
+        <tr><td>U1</td><td>The rule is 12 hours (FencingTime's mail of 28 Nov). Open: the 12 hours start at the finish of each tournament, or of the whole event.</td><td>The watch measured 12 h 33 min to 13 h 03 min after the last final, with the two entries in the same half hour. The start of the 12 hours stays open. Question 1 of the mail asks FencingTime (the mailbox page, M1).</td></tr>
+        <tr><td>U2</td><td>Does Get Event Results answer now for the two tournaments? The medals say that the API has their final state.</td><td><span class="chip never">closed</span> Yes. The second LOCAL run got the results of each tournament at 06:07 UTC: 82 rows and 48 rows.</td></tr>
+        <tr><td>U3</td><td>Does the list show a tournament before its finish on a different day? Tonight no list showed one.</td><td>Open. I sent no request for that event on 6 Dec.</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section>
+    <p class="kicker">08 · Decide next</p>
+    <h2>Three questions, each with my recommendation</h2>
+    <div class="tablewrap"><table>
+      <thead><tr><th>No.</th><th>Question</th><th>Options</th></tr></thead>
+      <tbody>
+        <tr><td>Q4</td><td>Do I watch the list of PPS2f?</td><td>
+          <p><b>A</b> <span class="chip never">signed</span> Your word: <q>start the watch</q>. The watch runs since 23:36 UTC. One Get Tournament Events request each 30 minutes, in the background. The watch stops when the list has the 2 entries, or at 12:00 UTC. That is a maximum of 25 requests of the 1200 of a day. I tell you the time of the first entry, which measures the delay. Then you send <code>ingest PPS2f-2026-2027</code> in Telegram.</p>
+          <p><b>Result:</b> the watch stopped on 6 Dec at 06:06:29 UTC with the 2 entries. It sent 14 requests.</p>
+          <p><b>B</b>: No watch. You tell me when to send one request.</p>
+        </td></tr>
+        <tr><td>Q5</td><td>Do we ask FencingTime?</td><td>
+          <p>Your word: <q>write an email to Fencing TIme</q>. Then I found the rule in the mail of 28 Nov. Thus my recommendation in rev 2 was: no mail. The watch changed it.</p>
+          <p>The measured hold is longer than 12 hours from each finish time on the page. The mail of 28 Nov does not say where the 12 hours start. My recommendation is now M1 B: the short mail with two questions. The mailbox page, rev 2, has the text for your approval.</p>
+        </td></tr>
+        <tr><td>Q6</td><td>When do I plan the fix of our code?</td><td>
+          <p><b>A</b> <span class="chip never">recommended</span>: Now, as one plan for you to sign. An empty list of the FTL_API reader gives "nothing is final yet": no failure, no pause. The plan also has R2 to R4 of the ingest report. The other session has the plan for the results URL of PROD (F23).</p>
+          <p><b>B</b>: After the watch, with the measured delay in the plan. The watch is over, thus A and B are now the same step.</p>
+          <p>The plan must not use a fixed time of 12 hours. The results sync takes an event on each day of the event and on the day after (<code>results_sync.in_window</code>). The measured hold is inside that window.</p>
+        </td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section>
+    <p class="kicker">09 · The requests</p>
+    <h2>42 requests to the API: 2 on 5 Dec and 40 on 6 Dec (the day of Warsaw)</h2>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Time (UTC)</th><th>Request</th><th>For</th><th>Count</th></tr></thead>
+      <tbody>
+        <tr><td>22:50</td><td>Get Tournament Events</td><td>PPS2f, the LOCAL run</td><td>1</td></tr>
+        <tr><td>22:53</td><td>Get Tournament by ID</td><td>PPS2f, the check of the URL</td><td>1</td></tr>
+        <tr><td>23:05 to 23:06</td><td>Get Tournament Events, Get Tournament by ID</td><td>PPS2f, the raw answers</td><td>2</td></tr>
+        <tr><td>23:16</td><td>Get Tournaments</td><td>4 to 6 Dec</td><td>1</td></tr>
+        <tr><td>23:20</td><td>Get Tournament Events</td><td>The 3 other events of 5 Dec, and PPS2f</td><td>4</td></tr>
+        <tr><td>23:20</td><td>Get Tournament Medals, Get Tournament Referees</td><td>PPS2f. Of the referees I read only the count: 11.</td><td>2</td></tr>
+        <tr><td>23:21</td><td>Get Tournament Events</td><td>PPS2e, the control</td><td>1</td></tr>
+        <tr><td>23:21</td><td>Get Tournament Medals</td><td>The 3 other events of 5 Dec</td><td>3</td></tr>
+        <tr><td>23:36</td><td>Get Tournament Events</td><td>PPS2f, the first check of the watch. Then 1 request each 30 minutes.</td><td>1</td></tr>
+        <tr><td>23:39</td><td>Get Tournament Events, Get Event Results</td><td>PPS1f, the control. The list has 8 entries, and the script asked the results of each. I planned 3 requests. 6 of the 8 are tournaments of children, which are not ours.</td><td>9</td></tr>
+        <tr><td>6 Dec 00:06 to 06:06</td><td>Get Tournament Events</td><td>PPS2f, 13 more checks of the watch</td><td>13</td></tr>
+        <tr><td>6 Dec 06:07</td><td>Get Event Fencers, Get Event Results</td><td>PPS2f, the second LOCAL run: 2 requests for each tournament. The run used the kept list and sent no Get Tournament Events request.</td><td>4</td></tr>
+      </tbody>
+    </table></div>
+    <p>Each request went through the client of the FTL_API reader, with the count of CERT. The day of the count is the day of Warsaw: 2 requests are on 5 Dec, and the others are on 6 Dec. The count of CERT agrees: 2 for 5 Dec and 40 for 6 Dec.</p>
+    <p>Until the second LOCAL run, no request read the name of a fencer. The results of PPS1f hold a competitor ID and a place only. The second LOCAL run read the names of the two foil tournaments, as each ingest does. I opened no page of FencingTimeLive.</p>
+  </section>
+
+  <section>
+    <p class="kicker">10 · Issues</p>
+    <h2>Each issue of this analysis</h2>
+    <div class="tablewrap"><table>
+      <thead><tr><th>No.</th><th>Issue</th><th>State</th></tr></thead>
+      <tbody>
+        <tr><td>A1</td><td>FencingTime holds the results for 12 hours after the finish. It is a rule of FencingTime, not a defect. Get Tournament Medals has no hold.</td><td>Measured: the entries came 12 h 33 min to 13 h 03 min after the last final.</td></tr>
+        <tr><td>A2</td><td>We read the API only 7 or more days after an event. The test of an event in progress (A16) did not run.</td><td>Closed by the tests of tonight for the list. U2 is closed. U3 stays open.</td></tr>
+        <tr><td>A3</td><td><code>_require_listings</code> refuses an empty list of the FTL_API reader. Thus a run on the day of an event fails, and the results sync pauses the event.</td><td>Q6</td></tr>
+        <tr><td>A4</td><td>The text of that refusal names the results URL as the cause. The URL is correct. (R3 of the ingest report.)</td><td>Q6</td></tr>
+        <tr><td>A5</td><td>The hourly results sync (FR-186) assumes a finished tournament in the list at once. With the 12 hours, each cycle on the day of a one-day event finds an empty list. The first read that can succeed is 12 hours after a final.</td><td>Q6</td></tr>
+        <tr><td>A6</td><td>The ingest report rev 2 left the cause open between C1 and C3. This analysis supports C1 in one form: the list is behind.</td><td><span class="chip never">closed</span> The ingest report rev 3 names this page.</td></tr>
+        <tr><td>A7</td><td>The 12-hour rule of FencingTime's mail of 28 Nov reached no record of ours. ADR-121 and FR-186 do not have it.</td><td>Q6: the fix plan has the amendment of the two records.</td></tr>
+        <tr><td>A8</td><td>Rev 1 of this page said that only FencingTime can give the rule. I did not read the mailbox again before I wrote that. The rule was there.</td><td><span class="chip never">closed</span> rev 2</td></tr>
+        <tr><td>A9</td><td>The measured hold is longer than 12 hours from the finish time on the page. Rev 2 of this page gave the times 04:43 and 05:03 UTC for the entries. The entries came after 05:36 UTC.</td><td>U1 and M1. The fix plan (Q6) uses no fixed time.</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <p class="foot">analysis · PPS2f-2026-2027 · the empty Tournament Events List of the FTL API · rev 3</p>
+</div>
+</html>
