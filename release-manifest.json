@@ -1,16 +1,18 @@
 {
   "version": "0.1.0",
-  "sha": "aefdcbdf53eeea0feb9d61adc13ba92e876dec5e",
-  "created": "2026-12-05T22:41:21Z",
-  "schema_fingerprint": "f6482c0e339dd6fcfaa740f654d5d65b",
+  "sha": "0a2e6ab35f2ac743bf68af8c15bbf3485127b74c",
+  "created": "2026-12-06T11:44:35Z",
+  "schema_fingerprint": "463e572a3ac1486eb63715de4e59cbf3",
   "migrations": {
-    "total": 255,
-    "new_since_last": []
+    "total": 256,
+    "new_since_last": [
+      "20261206000001_results_sync_delay.sql"
+    ]
   },
   "tests": {
     "pgtap": {
-      "files": 151,
-      "assertions": 2035
+      "files": 152,
+      "assertions": 2042
     },
     "pytest": {
       "files": 199
@@ -21,9 +23,9 @@
   },
   "deployed": {
     "cert": {
-      "at": "2026-12-05T22:41:23Z",
-      "sha": "aefdcbdf53eeea0feb9d61adc13ba92e876dec5e",
-      "schema_fingerprint": "f6482c0e339dd6fcfaa740f654d5d65b"
+      "at": "2026-12-06T11:44:37Z",
+      "sha": "0a2e6ab35f2ac743bf68af8c15bbf3485127b74c",
+      "schema_fingerprint": "463e572a3ac1486eb63715de4e59cbf3"
     },
     "prod": {
       "at": "2026-12-05T22:42:15Z",
