@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="doc-source" content="requirements-traceability-matrix.md">
-<meta name="doc-source-sha256" content="a24d6c4a80498bbe6614c369936fc985a9fcf9a0164dc9eaa0971d9a1257f1ab">
+<meta name="doc-source-sha256" content="0ec69d93f27b68d44c9b2649375fcd150effefdf40e4471651b08a61cbdc1328">
 <title>Requirements Traceability Matrix (RTM) · SPWS</title>
 <link rel="stylesheet" href="adr/assets/adr.css">
 </head>
@@ -1252,14 +1252,14 @@
 <td><strong>The results sync runs hourly only on a day with an event, and an FTL event follows the same cycles.</strong> The Telegram bot always starts the morning cycle in the 08 UTC hour. That cycle writes on CERT the count of the events it takes: in their window, with a results link, not COMPLETED, not CANCELLED and not paused (<code>fn_results_sync_morning_count</code>, <code>tbl_results_sync_cycle.int_events_in_window</code>). In the hours 09 to 20 UTC the bot first asks CERT (<code>fn_results_sync_hourly_due</code>, by the Warsaw date) and starts no cycle on a day with a count of 0. A missing record or count starts the cycle, and a failed question starts it and is told in the chat. <code>results-sync.yml</code> keeps one cron line, the morning line <code>13 8 * * *</code>, as a backstop. An event read only from FencingTimeLive is taken by each cycle of its window, as every other event; its compare stays the schedule alone, and the daily cap of 1200 requests stays. Cause: the bot started 13 cycles on each day of the week, most of them with no event, and the late hourly cron line added runs at night. Plan <code>doc/plans/results-sync-hourly-only-on-event-days-2026-12-02.html</code> (rev 3, Q1 to Q7 A, signed 2026-12-04). FR-184 and FR-185 are held by release 2 of ADR-123. <strong>Amended 2026-12-06 by FR-187 (ADR-124, D2 A and D7 A):</strong> an event whose links all have a delay (FencingTimeLive) is taken from the day after its first day, and each scheduled cycle that starts writes its count, not only the first morning cycle.</td>
 <td>FR-115, ADR-119, ADR-120, ADR-121</td>
 <td>SYNC.DAY.01–03, GAS.SYNC.05–06, SYNC.CRON.01, SYNC.SEL.06–09, DELAY.18, SYNC.BOT.01, SYNC.DEDUP.02</td>
-<td><strong>Released</strong> (2026-12-04, main 20bc90f2, CERT + PROD); amended <strong>Built</strong> (2026-12-06, branch <code>claude/ftl-results-delay-read-after-the-delay</code>, not released)</td>
+<td><strong>Released</strong> (2026-12-04, main 20bc90f2, CERT + PROD); amended <strong>Released</strong> (2026-12-06, main 0a2e6ab3, CERT + PROD)</td>
 </tr>
 <tr>
 <td>FR-187</td>
 <td><strong>The results sync reads an engine with a delay after the delay.</strong> Each engine of the engine contract has <code>delay_hours</code>: FencingTimeLive 14, each other engine 0. An empty Tournament Events List of the FTL_API reader is &quot;nothing is final yet&quot;, not a wrong link; the old reader keeps its refusal, and an answer of an unknown form is an error. The results sync takes an event whose links all have a delay from the day after its first day; the morning line names it with the cause, and the count omits it. The error of a weapon absent from the source waits for the end of the safe delay window (14:00 Warsaw on the day after the end date); in the window the CERT ingest, the cycle line and the daily close say that the event waits, and the first cycle after the window sends the error one time. Each message of a wait names the cause, and for an international event the local file of the listing. Each scheduled cycle writes its count. The morning line names a PLANNED event with a link and no result 2 to 7 days after its end date. A promote refused for a changed source pauses nothing the first time (verdict <code>source_changed</code>; the ledger keeps the kind of each refusal). The print of a failed recorded run says where its message is. Cause: the Final Results API gives a tournament about 13 hours after its final (measured 2026-12-06), and the sync paused the event. Plan <code>doc/plans/ftl-results-delay-read-after-the-delay-plan-2026-12-06.html</code> (rev 5, D1 A to D11 A, signed 2026-12-06).</td>
 <td>FR-186, ADR-124, ADR-119, ADR-120, ADR-121</td>
 <td>DELAY.01–22, READERS.01</td>
-<td><strong>Built</strong> (2026-12-06, branch <code>claude/ftl-results-delay-read-after-the-delay</code>, not released)</td>
+<td><strong>Released</strong> (2026-12-06, main 0a2e6ab3, CERT + PROD)</td>
 </tr>
 <tr>
 <td>NFR-15</td>
@@ -8972,161 +8972,161 @@
 <td>FencingTimeLive has <code>delay_hours</code> 14, each other engine of <code>ENGINES</code> 0, and a new <code>Engine</code> has 0.</td>
 <td>pytest</td>
 <td><code>python/tests/test_results_finality.py</code></td>
-<td><strong>Built</strong> (2026-12-06, branch <code>claude/ftl-results-delay-read-after-the-delay</code>, not released)</td>
+<td><strong>Released</strong> (2026-12-06, main 0a2e6ab3, CERT + PROD)</td>
 </tr>
 <tr>
 <td>DELAY.02</td>
 <td>The handbook engine table gives the delay of each engine (<code>data-delay</code>), equal to the code.</td>
 <td>pytest</td>
 <td><code>python/tests/test_results_finality.py</code></td>
-<td><strong>Built</strong> (2026-12-06, branch <code>claude/ftl-results-delay-read-after-the-delay</code>, not released)</td>
+<td><strong>Released</strong> (2026-12-06, main 0a2e6ab3, CERT + PROD)</td>
 </tr>
 <tr>
 <td>DELAY.03</td>
 <td>The safe delay window ends <code>delay_hours</code> after the start of the day after the end date in Warsaw: 13:00 UTC in winter, 12:00 UTC in summer and on the day of the clock change. An engine with no delay has no window.</td>
 <td>pytest</td>
 <td><code>python/tests/test_results_finality.py</code></td>
-<td><strong>Built</strong> (2026-12-06, branch <code>claude/ftl-results-delay-read-after-the-delay</code>, not released)</td>
+<td><strong>Released</strong> (2026-12-06, main 0a2e6ab3, CERT + PROD)</td>
 </tr>
 <tr>
 <td>DELAY.04</td>
 <td>The sync takes an FTL-only event from the day after its first day, to the day after its end (<code>delay_of</code>, <code>in_window</code>).</td>
 <td>pytest</td>
 <td><code>python/tests/test_results_sync.py</code></td>
-<td><strong>Built</strong> (2026-12-06, branch <code>claude/ftl-results-delay-read-after-the-delay</code>, not released)</td>
+<td><strong>Released</strong> (2026-12-06, main 0a2e6ab3, CERT + PROD)</td>
 </tr>
 <tr>
 <td>DELAY.05</td>
 <td>An event with one link of an engine with no delay, or with no link, keeps the days of before.</td>
 <td>pytest</td>
 <td><code>python/tests/test_results_sync.py</code></td>
-<td><strong>Built</strong> (2026-12-06, branch <code>claude/ftl-results-delay-read-after-the-delay</code>, not released)</td>
+<td><strong>Released</strong> (2026-12-06, main 0a2e6ab3, CERT + PROD)</td>
 </tr>
 <tr>
 <td>DELAY.06</td>
 <td>The select puts an FTL-only event in <code>delayed</code> on its first day, takes it the day after, and always takes a manual code.</td>
 <td>pytest</td>
 <td><code>python/tests/test_results_sync.py</code></td>
-<td><strong>Built</strong> (2026-12-06, branch <code>claude/ftl-results-delay-read-after-the-delay</code>, not released)</td>
+<td><strong>Released</strong> (2026-12-06, main 0a2e6ab3, CERT + PROD)</td>
 </tr>
 <tr>
 <td>DELAY.07</td>
 <td>The morning line names the delayed event with the cause, and the count omits it.</td>
 <td>pytest</td>
 <td><code>python/tests/test_results_sync.py</code></td>
-<td><strong>Built</strong> (2026-12-06, branch <code>claude/ftl-results-delay-read-after-the-delay</code>, not released)</td>
+<td><strong>Released</strong> (2026-12-06, main 0a2e6ab3, CERT + PROD)</td>
 </tr>
 <tr>
 <td>DELAY.08</td>
 <td>The SPWS route with the FTL_API reader and an empty list reads no listing and raises no error.</td>
 <td>pytest</td>
 <td><code>python/tests/test_ingest_run.py</code></td>
-<td><strong>Built</strong> (2026-12-06, branch <code>claude/ftl-results-delay-read-after-the-delay</code>, not released)</td>
+<td><strong>Released</strong> (2026-12-06, main 0a2e6ab3, CERT + PROD)</td>
 </tr>
 <tr>
 <td>DELAY.09</td>
 <td>The PZSz route with the FTL_API reader and an empty list reads no listing and raises no error.</td>
 <td>pytest</td>
 <td><code>python/tests/test_pzsz_routing.py</code></td>
-<td><strong>Built</strong> (2026-12-06, branch <code>claude/ftl-results-delay-read-after-the-delay</code>, not released)</td>
+<td><strong>Released</strong> (2026-12-06, main 0a2e6ab3, CERT + PROD)</td>
 </tr>
 <tr>
 <td>DELAY.10</td>
 <td>The old reader with an empty page still refuses it as a wrong link (<code>final_only</code> false).</td>
 <td>pytest</td>
 <td><code>python/tests/test_ingest_run.py</code></td>
-<td><strong>Built</strong> (2026-12-06, branch <code>claude/ftl-results-delay-read-after-the-delay</code>, not released)</td>
+<td><strong>Released</strong> (2026-12-06, main 0a2e6ab3, CERT + PROD)</td>
 </tr>
 <tr>
 <td>DELAY.11</td>
 <td>A recorded run with an empty list finishes, writes nothing, lifts the pause, sends no error, and sends the text of nothing final with the cause and the text that the event waits.</td>
 <td>pytest</td>
 <td><code>python/tests/test_cert_apply.py</code></td>
-<td><strong>Built</strong> (2026-12-06, branch <code>claude/ftl-results-delay-read-after-the-delay</code>, not released)</td>
+<td><strong>Released</strong> (2026-12-06, main 0a2e6ab3, CERT + PROD)</td>
 </tr>
 <tr>
 <td>DELAY.12</td>
 <td>In the window, the CERT ingest, the cycle line and the daily close say that the event waits and send no error. After the window each sends the error.</td>
 <td>pytest</td>
 <td><code>python/tests/test_results_finality.py</code>, <code>python/tests/test_results_sync.py</code></td>
-<td><strong>Built</strong> (2026-12-06, branch <code>claude/ftl-results-delay-read-after-the-delay</code>, not released)</td>
+<td><strong>Released</strong> (2026-12-06, main 0a2e6ab3, CERT + PROD)</td>
 </tr>
 <tr>
 <td>DELAY.13</td>
 <td>The first cycle after the window sends the error one time, also with an unchanged compare. A later cycle and a cycle in the window send nothing.</td>
 <td>pytest</td>
 <td><code>python/tests/test_results_sync.py</code></td>
-<td><strong>Built</strong> (2026-12-06, branch <code>claude/ftl-results-delay-read-after-the-delay</code>, not released)</td>
+<td><strong>Released</strong> (2026-12-06, main 0a2e6ab3, CERT + PROD)</td>
 </tr>
 <tr>
 <td>DELAY.14</td>
 <td>A run that read no engine with a delay sends the error at once, and the close keeps no window for it.</td>
 <td>pytest</td>
 <td><code>python/tests/test_results_finality.py</code></td>
-<td><strong>Built</strong> (2026-12-06, branch <code>claude/ftl-results-delay-read-after-the-delay</code>, not released)</td>
+<td><strong>Released</strong> (2026-12-06, main 0a2e6ab3, CERT + PROD)</td>
 </tr>
 <tr>
 <td>DELAY.15</td>
 <td>An answer of an unknown form is an error that names the request only. An empty list, and an object with a list, are entries.</td>
 <td>pytest</td>
 <td><code>python/tests/test_ftl_api_reader.py</code></td>
-<td><strong>Built</strong> (2026-12-06, branch <code>claude/ftl-results-delay-read-after-the-delay</code>, not released)</td>
+<td><strong>Released</strong> (2026-12-06, main 0a2e6ab3, CERT + PROD)</td>
 </tr>
 <tr>
 <td>DELAY.16</td>
 <td>The print of a failed recorded run says where the message is: in no record, in Telegram, on the run's row, or both.</td>
 <td>pytest</td>
 <td><code>python/tests/test_ingest_run.py</code></td>
-<td><strong>Built</strong> (2026-12-06, branch <code>claude/ftl-results-delay-read-after-the-delay</code>, not released)</td>
+<td><strong>Released</strong> (2026-12-06, main 0a2e6ab3, CERT + PROD)</td>
 </tr>
 <tr>
 <td>DELAY.17</td>
 <td>The text of nothing final names the delay and the first day of the sync. An international run that read FencingTimeLive also names the local file. A run of an engine with no delay names no cause.</td>
 <td>pytest</td>
 <td><code>python/tests/test_cert_apply.py</code>, <code>python/tests/test_results_sync.py</code></td>
-<td><strong>Built</strong> (2026-12-06, branch <code>claude/ftl-results-delay-read-after-the-delay</code>, not released)</td>
+<td><strong>Released</strong> (2026-12-06, main 0a2e6ab3, CERT + PROD)</td>
 </tr>
 <tr>
 <td>DELAY.18</td>
 <td>Each scheduled cycle that starts writes its count (cron and bot, morning and hourly). A manual run, a manual code and a dry run write none. The comment of <code>fn_results_sync_morning_count</code> says it.</td>
 <td>pytest, pgTAP</td>
 <td><code>python/tests/test_results_sync.py</code>, <code>supabase/tests/151_results_sync_delay.sql</code></td>
-<td><strong>Built</strong> (2026-12-06, branch <code>claude/ftl-results-delay-read-after-the-delay</code>, not released)</td>
+<td><strong>Released</strong> (2026-12-06, main 0a2e6ab3, CERT + PROD)</td>
 </tr>
 <tr>
 <td>DELAY.19</td>
 <td>The select lists each PLANNED event with a link and an end date 2 to 7 days before the day (<code>no_result</code>).</td>
 <td>pytest</td>
 <td><code>python/tests/test_results_sync.py</code></td>
-<td><strong>Built</strong> (2026-12-06, branch <code>claude/ftl-results-delay-read-after-the-delay</code>, not released)</td>
+<td><strong>Released</strong> (2026-12-06, main 0a2e6ab3, CERT + PROD)</td>
 </tr>
 <tr>
 <td>DELAY.20</td>
 <td>The morning line names each event with no result and its end date, also with nothing in window.</td>
 <td>pytest</td>
 <td><code>python/tests/test_results_sync.py</code></td>
-<td><strong>Built</strong> (2026-12-06, branch <code>claude/ftl-results-delay-read-after-the-delay</code>, not released)</td>
+<td><strong>Released</strong> (2026-12-06, main 0a2e6ab3, CERT + PROD)</td>
 </tr>
 <tr>
 <td>DELAY.21</td>
 <td>A refusal of promote for a changed source has the kind <code>source_changed</code>; each other refusal has its own kind. The ledger keeps the kind, only for a refusal, lower-case letters and underscores.</td>
 <td>pytest, pgTAP</td>
 <td><code>python/tests/test_promotion_replay.py</code>, <code>supabase/tests/151_results_sync_delay.sql</code></td>
-<td><strong>Built</strong> (2026-12-06, branch <code>claude/ftl-results-delay-read-after-the-delay</code>, not released)</td>
+<td><strong>Released</strong> (2026-12-06, main 0a2e6ab3, CERT + PROD)</td>
 </tr>
 <tr>
 <td>DELAY.22</td>
 <td>The first refusal of the kind <code>source_changed</code> in a cycle records the verdict <code>source_changed</code> and pauses nothing. A second one in the next cycle pauses the event. The CHECK takes the new verdict and still refuses an unknown one.</td>
 <td>pytest, pgTAP</td>
 <td><code>python/tests/test_results_sync.py</code>, <code>supabase/tests/151_results_sync_delay.sql</code></td>
-<td><strong>Built</strong> (2026-12-06, branch <code>claude/ftl-results-delay-read-after-the-delay</code>, not released)</td>
+<td><strong>Released</strong> (2026-12-06, main 0a2e6ab3, CERT + PROD)</td>
 </tr>
 <tr>
 <td>READERS.01</td>
 <td>The handbook page of the organizers and the engines has one section for each engine of <code>ENGINES</code> and one row of its table of readers for each value of <code>SourceKind</code>.</td>
 <td>pytest</td>
 <td><code>python/tests/test_results_finality.py</code></td>
-<td><strong>Built</strong> (2026-12-06, branch <code>claude/ftl-results-delay-read-after-the-delay</code>, not released)</td>
+<td><strong>Released</strong> (2026-12-06, main 0a2e6ab3, CERT + PROD)</td>
 </tr>
 </tbody>
 </table></div>
@@ -9360,5 +9360,5 @@
 </section></main>
 </div>
 <nav class="pager" aria-label="Documentation navigation"><a class="registry" href="handbook/index.html">← Current handbook</a><a class="next" href="adr/index.html">ADR registry →</a></nav>
-<footer class="foot">Generated from <code>requirements-traceability-matrix.md</code> · source SHA-256 <code>a24d6c4a80498bbe6614c369936fc985a9fcf9a0164dc9eaa0971d9a1257f1ab</code></footer>
+<footer class="foot">Generated from <code>requirements-traceability-matrix.md</code> · source SHA-256 <code>0ec69d93f27b68d44c9b2649375fcd150effefdf40e4471651b08a61cbdc1328</code></footer>
 </div></body></html>
