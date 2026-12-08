@@ -144,6 +144,11 @@ if [[ $CI_ONLY -eq 0 ]]; then
   # runs before the commit, so it checks the commits AND the staged, unstaged and
   # new files the commit will carry (I24).
   gate "git diff --check (integrate)" bash -c 'git fetch origin main -q 2>/dev/null; scripts/check-diff-whitespace.sh origin/main'
+  # The user's rule of 8 Dec 2026: "make RAG updates part of the preflight along
+  # with the graph update!! ALWAYS". Seeds the worker (graph, shared links),
+  # refreshes the graph and rebuilds the shared RAG; fails when either one cannot
+  # be done, behind origin/main included (KNOW.01-05). Also with --fast.
+  gate "graph + RAG refreshed (AGENTS)" python3 scripts/refresh_knowledge.py
   # The branch's name and description become main's merge title and explanation,
   # and GitHub titles the CI and Release runs with it; scripts/integrate-agent-
   # branch.sh refuses a branch this check fails. The check prints those titles.
@@ -169,4 +174,3 @@ if [[ $FAILED -eq 1 ]]; then
 fi
 
 echo "All gates passed."
-echo "Still owed before a push: scripts/refresh-graph.sh (per-change, not global)."

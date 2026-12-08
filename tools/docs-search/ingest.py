@@ -60,6 +60,10 @@ READ_PAGE = 1000
 SOURCES: list[tuple[str, str, str]] = [
     ("handbook", "doc/handbook", "**/*.html"),
     ("governance", "doc/governance", "**/*.html"),
+    # The top-level documents of doc/ (ADR-082): the Project Specification and the
+    # RTM, the normative requirements. Not recursive, so doc/archive stays out.
+    # Before 8 Dec 2026 no source covered them (DOCRAG.01).
+    ("governance", "doc", "*.md"),
     ("adr", "doc/adr", "**/*.md"),
     ("plan", "doc/plans", "**/*.html"),
     ("evidence", "doc/evidence", "**/*.html"),

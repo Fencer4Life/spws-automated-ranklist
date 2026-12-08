@@ -53,7 +53,18 @@ owning page, not a substitute for reading it.
 
 Any change under `doc/` — a new plan, an amended ADR, an updated handbook page —
 leaves the index stale, and a stale index reads as "that decision does not
-exist". After the documentation coherence gate and **before committing**:
+exist". The user's rule of 8 Dec 2026: "ALWAYS. EVERYTIME you prepare to commit
+a document change you update the RAG". Three places now do it (NFR-19):
+
+- **Each `git commit`:** the `PreToolUse` hook in `.claude/settings.json` runs
+  `scripts/refresh_knowledge.py --hook`. When a file under `doc/` changed, it
+  rebuilds the RAG before the commit, and a failure blocks the commit.
+- **Each preflight:** the gate "graph + RAG refreshed" runs
+  `scripts/refresh_knowledge.py`, also with `--fast`.
+- **Each session start:** step 5 of `scripts/session_start.py`.
+
+All three rebuild only from a checkout that is not behind `origin/main`. A
+checkout behind it must take `origin/main` first. To rebuild by hand:
 
 ```bash
 python3 tools/docs-search/ingest.py
@@ -79,11 +90,15 @@ document(s) another worktree still holds" (`paths_in_other_worktrees`,
 `python/tests/test_docs_search_prune.py`). Before 25 October 2026 a rebuild in
 one worktree deleted another session's new plan pages from search.
 
-Pair it with the graph refresh — the two go together at the same checkpoint:
+The graph refresh and the RAG rebuild go together at the same checkpoint:
 
 ```bash
-./scripts/refresh-graph.sh && python3 tools/docs-search/ingest.py
+python3 scripts/refresh_knowledge.py   # seeds the worker, then the graph and the RAG
 ```
+
+The index also holds the top-level documents of `doc/` (the Project
+Specification and the RTM). Before 8 Dec 2026 no source covered them, so no
+requirement was findable (DOCRAG.01).
 
 ## Operating the stack
 

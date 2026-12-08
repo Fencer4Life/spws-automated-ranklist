@@ -131,3 +131,13 @@ def test_paths_held_by_other_worktrees(ingest, tmp_path: Path) -> None:
         ["doc/plans/theirs.html", "doc/plans/gone.html"], [here, there], here=here
     )
     assert held == {"doc/plans/theirs.html"}
+
+
+def test_the_specification_and_the_rtm_are_indexed(ingest) -> None:
+    """DOCRAG.01 — the top-level documents of doc/ (the Project Specification and the
+    RTM, ADR-082) are in the index. Before 8 Dec 2026 no source covered them, so no
+    requirement (FR-*) was findable through the RAG."""
+    paths = {chunk.path for chunk in ingest.collect()}
+    assert "doc/requirements-traceability-matrix.md" in paths
+    assert "doc/Project Specification. SPWS Automated Ranklist System.md" in paths
+    assert not any(p.startswith("doc/archive/") for p in paths)

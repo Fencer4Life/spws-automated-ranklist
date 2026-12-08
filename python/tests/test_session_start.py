@@ -82,6 +82,11 @@ class Setup:
 
 @pytest.fixture
 def setup(tmp_path: Path) -> Setup:
+    return build_setup(tmp_path)
+
+
+def build_setup(tmp_path: Path) -> Setup:
+    """The Git setup of each test; test_refresh_knowledge.py builds the same one."""
     origin = tmp_path / "origin.git"
     git("init", "-q", "--bare", "-b", "main", str(origin), cwd=tmp_path)
 
@@ -599,3 +604,24 @@ def test_the_integration_checkouts_own_files_are_kept(setup: Setup):
     assert not (setup.integration / ".venv").is_symlink()
     assert (setup.integration / "frontend" / "node_modules").readlink() == gone
     assert "Integration checkout:" not in context(out)
+
+
+def test_a_worker_made_outside_the_protocol_gets_the_graph_and_the_links(setup: Setup):
+    """SS.26 — a worktree that the session start did not create (EnterWorktree, or a
+    worktree made by hand) gets the primary's graph and shared links at its first
+    session start, as a worker that the protocol creates. On 8 Dec 2026 such a worktree
+    had no graph, no .venv and no tools/docs-search/.env, so the RAG was not rebuilt and
+    nobody saw it."""
+    (setup.primary / ".env").write_text("PLACEHOLDER=1\n")
+    (setup.primary / "tools" / "docs-search").mkdir(parents=True)
+    (setup.primary / "tools" / "docs-search" / ".env").write_text("PLACEHOLDER=2\n")
+    (setup.primary / "graphify-out").mkdir()
+    (setup.primary / "graphify-out" / "graph.json").write_text('{"nodes": []}')
+    worker = setup.worker("outside")
+    (worker / "tools" / "docs-search").mkdir(parents=True)
+    run(setup, worker, source="resume")
+    for rel in (".env", "tools/docs-search/.env"):
+        assert (worker / rel).is_symlink(), rel
+        assert (worker / rel).resolve() == (setup.primary / rel).resolve()
+    assert (worker / "graphify-out" / "graph.json").is_file()
+    assert git("status", "--porcelain", cwd=worker) == ""

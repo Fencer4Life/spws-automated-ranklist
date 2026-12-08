@@ -558,6 +558,13 @@ def start(payload: dict) -> dict:
     work = new or root
     if real(work) not in shared:  # in use again: an earlier end record no longer applies
         (marks_dir(primary) / "ended" / mark_key(work)).unlink(missing_ok=True)
+        # A worker that this protocol did not create (EnterWorktree, or made by hand)
+        # gets the graph and the shared links too. On 8 Dec 2026 one had neither, so
+        # its RAG step could not run (SS.26). Nothing that exists is replaced.
+        try:
+            seed_worktree(work, [primary] + ([integration] if integration else []), primary, notes)
+        except OSError as exc:
+            notes.append(f"Worker: graph and shared links NOT seeded ({exc}).")
     if integration is not None and real(integration) != real(primary):
         # Preflight runs there before every push; without the primary's .env its token
         # readers fell back to a stale token in the environment (1 Nov 2026, I1).
