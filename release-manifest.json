@@ -1,18 +1,18 @@
 {
   "version": "0.1.0",
-  "sha": "041fe7ee15b5bf03b2435402ee2ecf3c95c06e3c",
-  "created": "2026-12-08T12:30:17Z",
-  "schema_fingerprint": "dcbac7d62b42d3e4b54dc2a28eaecc5e",
+  "sha": "96e52ed22b667669cc67a9bf8e79301312e48dd8",
+  "created": "2026-12-08T12:52:50Z",
+  "schema_fingerprint": "491b81420c66e2bf668d3e9e37586f8b",
   "migrations": {
-    "total": 258,
+    "total": 259,
     "new_since_last": [
-      "20261209000001_audit_log_archive.sql"
+      "20261209000002_audit_log_archive_id_ranges.sql"
     ]
   },
   "tests": {
     "pgtap": {
       "files": 154,
-      "assertions": 2085
+      "assertions": 2087
     },
     "pytest": {
       "files": 200
@@ -23,9 +23,9 @@
   },
   "deployed": {
     "cert": {
-      "at": "2026-12-08T12:30:18Z",
-      "sha": "041fe7ee15b5bf03b2435402ee2ecf3c95c06e3c",
-      "schema_fingerprint": "dcbac7d62b42d3e4b54dc2a28eaecc5e"
+      "at": "2026-12-08T12:52:51Z",
+      "sha": "96e52ed22b667669cc67a9bf8e79301312e48dd8",
+      "schema_fingerprint": "491b81420c66e2bf668d3e9e37586f8b"
     },
     "prod": {
       "at": "2026-12-08T12:32:21Z",
