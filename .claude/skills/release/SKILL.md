@@ -89,6 +89,7 @@ tests (`scripts/run_local_integration.py`, which fails on a skip),
 `check-spec-sync.sh`, the anon allowlist, `svelte-check`, the published scoring pages matching `scoring.ts`,
 the graph's `.svelte` premise under graphify's own interpreter
 (`scripts/graphify-python.sh scripts/graphify_svelte_extract.py --check-premise`),
+the graph refresh and the RAG rebuild (`scripts/refresh_knowledge.py`, NFR-19),
 and the two checks `integrate-agent-branch.sh` enforces: `git diff --check` and
 "branch, merge and release named" (above). The whitespace check
 (`scripts/check-diff-whitespace.sh`) covers the commits and the staged, unstaged
@@ -100,12 +101,37 @@ Still owed separately, because they are per-change rather than global:
 - `postgrestools check <path>` for every touched `.sql` the hard gate does not
   cover (it checks every migration after the config's `migrations.after` and
   every pgTAP file; seeds and other SQL are not in it).
-- `scripts/refresh-graph.sh` before committing.
+- `python3 scripts/refresh_knowledge.py` before EACH commit, not only before the
+  push: the graph, and the RAG when a document changed. The commit hook does it in
+  a new session; in an older session, run it by hand.
 - Playwright (`npm run test:e2e`) when browser behavior changed.
 
 Never report a command as passing unless it completed successfully in this run.
 `scripts/preflight.sh` exiting 0 is the only evidence that counts for "gates
 pass"; quote its summary rather than asserting it.
+
+### The graph and the RAG: ALWAYS, before each commit and each push (NFR-19)
+
+The user's rule of 8 Dec 2026: "make RAG updates part of the preflight along with
+the graph update!! ALWAYS. EVERYTIME you prepare to commit a document change you
+update the RAG". One command does both, and three places run it:
+
+```bash
+python3 scripts/refresh_knowledge.py   # seeds the worker, refreshes the graph, rebuilds the RAG
+```
+
+- **Preflight** has the gate "graph + RAG refreshed" (also with `--fast`). A
+  preflight that passes has refreshed both.
+- **Each `git commit`:** a `PreToolUse` hook (`.claude/settings.json`) runs it
+  with `--hook`. The graph always, the RAG when a file under `doc/` changed. A
+  failure blocks the commit.
+- **Each session start** (`scripts/session_start.py`, step 5).
+
+Claude Code loads hooks when a session starts. In a session that began before
+the hook existed, run the command by hand before each commit of a document.
+After a rebuild, prove it: one `mcp__spws-docs__search` for a phrase of the new
+document. A checkout behind `origin/main` must take `origin/main` first: the
+gate fails there, because a rebuild from a stale tree removes newer documents.
 
 ## Prepare the release change
 

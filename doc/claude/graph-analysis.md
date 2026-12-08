@@ -36,7 +36,10 @@ don't silently fall back to grep.
 ## Rule 2 — Refresh the graph before every commit
 
 After finishing new work, updating the owning current handbook pages, and **always before committing**,
-run the refresh command and act on its exit code:
+the graph is refreshed. Since 8 Dec 2026 this is automatic (NFR-19): the `PreToolUse` hook on
+`git commit` and the preflight gate "graph + RAG refreshed" both run `scripts/refresh_knowledge.py`,
+which seeds a worker without a graph from the primary's graph and then refreshes it. A failure
+blocks the commit. To run the refresh alone, use the command below and act on its exit code:
 
 ```bash
 scripts/refresh-graph.sh            # add --skip-whitespace for pure-format commits

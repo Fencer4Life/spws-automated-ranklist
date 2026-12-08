@@ -1,6 +1,6 @@
 ---
 name: docs-search
-description: "MANDATORY gate for this repo (SPWS Automated Ranklist System) before ANY documentation search, and MANDATORY after ANY change under doc/. Enforces querying the local Meilisearch index through the `spws-docs` MCP server instead of grepping doc/ or guessing filenames, and re-indexing with `python3 tools/docs-search/ingest.py` once documentation changes. Triggers on: what did we decide about X, which ADR covers Y, where is this documented, find the handover, read the handbook page about Z, what does governance say, search the docs, grep doc/, looking for a plan by date — and on: wrote or edited an ADR, plan, handbook or governance page, rendered HTML twins, finished a documentation coherence gate, preparing to commit after touching doc/."
+description: "MANDATORY gate for this repo (SPWS Automated Ranklist System) before ANY documentation search, and MANDATORY after ANY change under doc/. Enforces querying the local Meilisearch index through the `spws-docs` MCP server instead of grepping doc/ or guessing filenames, and re-indexing once documentation changes: `python3 scripts/refresh_knowledge.py` (graph + RAG) before EVERY commit of a document; preflight and a git-commit hook run it too (NFR-19). Triggers on: what did we decide about X, which ADR covers Y, where is this documented, find the handover, read the handbook page about Z, what does governance say, search the docs, grep doc/, looking for a plan by date — and on: wrote or edited an ADR, plan, handbook or governance page, rendered HTML twins, finished a documentation coherence gate, preparing to commit after touching doc/."
 ---
 
 # Documentation search gate
@@ -75,11 +75,28 @@ report a document count; if the count did not move after you added a page,
 something is wrong — check that the file is under an indexed directory and is
 not inside `doc/archive/`.
 
-At the pre-push checkpoint, the index and the graph refresh together:
+### The graph and the RAG: ALWAYS, before each commit and each push (NFR-19)
+
+The user's rule of 8 Dec 2026: "make RAG updates part of the preflight along with
+the graph update!! ALWAYS. EVERYTIME you prepare to commit a document change you
+update the RAG". One command does both, and three places run it:
 
 ```bash
-./scripts/refresh-graph.sh && python3 tools/docs-search/ingest.py
+python3 scripts/refresh_knowledge.py   # seeds the worker, refreshes the graph, rebuilds the RAG
 ```
+
+- **Preflight** has the gate "graph + RAG refreshed" (also with `--fast`). A
+  preflight that passes has refreshed both.
+- **Each `git commit`:** a `PreToolUse` hook (`.claude/settings.json`) runs it
+  with `--hook`. The graph always, the RAG when a file under `doc/` changed. A
+  failure blocks the commit.
+- **Each session start** (`scripts/session_start.py`, step 5).
+
+Claude Code loads hooks when a session starts. In a session that began before
+the hook existed, run the command by hand before each commit of a document.
+After a rebuild, prove it: one `mcp__spws-docs__search` for a phrase of the new
+document. A checkout behind `origin/main` must take `origin/main` first: the
+gate fails there, because a rebuild from a stale tree removes newer documents.
 
 ## If the MCP server is not answering
 

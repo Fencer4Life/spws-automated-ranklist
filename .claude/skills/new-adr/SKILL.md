@@ -1,6 +1,6 @@
 ---
 name: new-adr
-description: "MANDATORY when authoring, amending or superseding an Architecture Decision Record in this repo (SPWS Automated Ranklist System). Authors the ADR as Markdown per ADR-082, generates its HTML twin with scripts/render_adrs.py, and runs the supersede/amend audit over the existing corpus first so the new decision does not silently contradict a prior one. Triggers on: write an ADR, new ADR, draft an ADR, record this decision, amend ADR-NNN, supersede ADR-NNN, next ADR number, register in Appendix C, 'this is an architectural decision'."
+description: "MANDATORY when authoring, amending or superseding an Architecture Decision Record in this repo (SPWS Automated Ranklist System). Authors the ADR as Markdown per ADR-082, generates its HTML twin with scripts/render_adrs.py, and runs the supersede/amend audit over the existing corpus first so the new decision does not silently contradict a prior one. Every ADR carries all applicable diagrams of its approved plan and, for a UI decision, pictures of the approved mock (section 'The design in pictures'; ADR-126 is the example). Triggers on: write an ADR, new ADR, draft an ADR, record this decision, amend ADR-NNN, supersede ADR-NNN, next ADR number, register in Appendix C, 'this is an architectural decision'."
 ---
 
 # New ADR — audit the corpus, author Markdown, generate the twin
@@ -24,6 +24,13 @@ decision that still reads as live. This is exactly what nearly happened with
 ADR-018 and tests R.23–R.25 during the calendar barrel work — see
 `doc/plans/kalendarz-barrel-adr-alignment-2026-08-09.html` for that audit as a
 worked example.
+
+## Every ADR carries its diagrams
+
+Before Step 3, list each diagram and each approved mock of the plan that led to
+the decision. Each one goes into the ADR under `## The design in pictures`
+(Step 3 gives the rules). An ADR without the pictures of its approved plan is
+not complete.
 
 ## `doc/adr/ADR_TEMPLATE.html` is not an authoring template
 
@@ -95,9 +102,59 @@ is the *body* (rendered with a generated table of contents).
 ## Context
 ## Decision
 ### 1 · First sub-decision
+## The design in pictures
+### Flow: which part gives its output to which part
+### Sequence: <the scenario>
+### The approved mock            (only for a UI decision)
 ## Alternatives considered
 ## Consequences
 ```
+
+### The design in pictures — required (the user's rule of 8 Dec 2026)
+
+The user gave this rule on ADR-126:
+
+> again add all the diagrams and the mock UI we created during brainstorming and planning to the ADR
+
+> update the ADR template with the content of ADR 126 so the next ADR would direct you to adding the all aplicable diagrams to the ADR
+
+**[ADR-126](../../../doc/adr/126-telemetry-anonymous-counts-form-registry-health-dashboard.md)
+is the worked example.**
+
+- **Every diagram that the approved plan carries goes into the ADR.** These are
+  the flow diagram and each sequence diagram. A timeline goes in only when the
+  plan has one. Any other kind that the plan drew goes in too (states, tables, a
+  before/after screen). The ADR is
+  the durable record. A plan page is not. Add only the diagrams that make
+  sense. The test is the test of the `present-plan` skill.
+- **A UI decision also carries the approved mock**: one picture of each view
+  that the user approved (desktop, and one phone width). Add a link to the
+  interactive mock in `doc/plans/`. State that the numbers of the mock are
+  invented, if they are.
+- **Diagrams are shared SVG files** in `doc/assets/diagrams/` (`<topic>-<view>.svg`),
+  so the handbook shows the same file. Write each from the plan's SVG with
+  `xmlns`. A sequence diagram comes from the `sequence-diagram` generator with
+  `--standalone`. Link them from the ADR as `![alt](../assets/diagrams/<file>.svg)`.
+- **Screenshots are PNG files** in `doc/adr/assets/adr-NNN-<view>.png`, taken from
+  the approved mock with a Playwright element screenshot of the dashboard or
+  form, never hand-drawn. The ADR stylesheet has no figure rule, so write each
+  screenshot as inline HTML with a width limit, or it overflows the column:
+
+  ```html
+  <p><a href="assets/adr-NNN-view.png"><img src="assets/adr-NNN-view.png" alt="…" style="display:block;max-width:100%;height:auto;border:1px solid #d7dce4;border-radius:8px"></a></p>
+  ```
+
+- **Each picture has a full `alt` text** that says what it shows, and one short
+  sentence above it.
+- **A diagram that the decision changed is redrawn before it goes in.** ADR-126's
+  flow diagram changed after release 0 (decision R0). The ADR carries the
+  corrected diagram, not the diagram of the first plan revision.
+- **The handbook shows the same files.** The owning handbook page uses
+  `<figure class="diagram">` for an SVG and `<figure class="shot">` for a
+  screenshot (`doc/handbook/assets/handbook.css`). If the decision is not built
+  yet, the handbook section says "planned" in its heading and in a warning note.
+  The reason: the handbook is otherwise present tense. The release that builds
+  the decision replaces that section with present-tense text.
 
 Mechanical requirements, all enforced by the renderer:
 
@@ -142,6 +199,11 @@ staging — a diff touching prior ADR prose means something is wrong:
 ```bash
 git diff --stat doc/adr/
 ```
+
+Then open the twin and check each picture: it loads, and it fits the text
+column (no page wider than the window). A Playwright check of each `img`
+(`naturalWidth > 0`, and `getBoundingClientRect().right` inside the window) is
+the proof. ADR-126 used one.
 
 ## Step 5 — register and close the gate
 

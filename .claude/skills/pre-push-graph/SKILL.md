@@ -1,6 +1,6 @@
 ---
 name: pre-push-graph
-description: "MANDATORY before any `git push` in this repo (SPWS Automated Ranklist System), and the ONLY correct way to refresh the graphify knowledge graph after ANY change including documentation. Brings graphify-out/ (gitignored) up to HEAD so later `graphify query/explain/affected/path` calls reflect reality instead of stale structure. Triggers on: preparing to push, `git push`, 'push to main', releasing, finishing a batch of commits, or any request to refresh/rebuild/update the knowledge graph after code, SQL or doc changes. It is two local commands — `./scripts/refresh-graph.sh` for the graph and `python3 tools/docs-search/ingest.py` for the Meilisearch documentation index — both free, both offline. Never dispatch `/graphify . --update` or extraction subagents for a routine refresh."
+description: "MANDATORY before any `git push` in this repo (SPWS Automated Ranklist System), and the ONLY correct way to refresh the graphify knowledge graph after ANY change including documentation. Brings graphify-out/ (gitignored) up to HEAD so later `graphify query/explain/affected/path` calls reflect reality instead of stale structure. Triggers on: preparing to push, `git push`, 'push to main', releasing, finishing a batch of commits, or any request to refresh/rebuild/update the knowledge graph after code, SQL or doc changes. One local command does both, `python3 scripts/refresh_knowledge.py` (the graph, then the Meilisearch documentation index), free and offline; preflight and a PreToolUse hook on every `git commit` run it, ALWAYS (NFR-19). Never dispatch `/graphify . --update` or extraction subagents for a routine refresh."
 ---
 
 # Pre-push graph refresh
@@ -18,6 +18,31 @@ the graph to match `HEAD` before you push.**
 
 This is *not* about committing anything — the graph stays local. It is about not
 leaving a stale graph behind for the next query.
+
+### The graph and the RAG: ALWAYS, before each commit and each push (NFR-19)
+
+The user's rule of 8 Dec 2026: "make RAG updates part of the preflight along with
+the graph update!! ALWAYS. EVERYTIME you prepare to commit a document change you
+update the RAG". One command does both, and three places run it:
+
+```bash
+python3 scripts/refresh_knowledge.py   # seeds the worker, refreshes the graph, rebuilds the RAG
+```
+
+- **Preflight** has the gate "graph + RAG refreshed" (also with `--fast`). A
+  preflight that passes has refreshed both.
+- **Each `git commit`:** a `PreToolUse` hook (`.claude/settings.json`) runs it
+  with `--hook`. The graph always, the RAG when a file under `doc/` changed. A
+  failure blocks the commit.
+- **Each session start** (`scripts/session_start.py`, step 5).
+
+Claude Code loads hooks when a session starts. In a session that began before
+the hook existed, run the command by hand before each commit of a document.
+After a rebuild, prove it: one `mcp__spws-docs__search` for a phrase of the new
+document. A checkout behind `origin/main` must take `origin/main` first: the
+gate fails there, because a rebuild from a stale tree removes newer documents.
+
+The steps below explain the parts of that command, and what to do when one fails.
 
 ## What to do, in order
 
