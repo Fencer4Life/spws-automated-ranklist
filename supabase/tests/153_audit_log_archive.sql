@@ -2,14 +2,21 @@
 -- =============================================================================
 -- pgTAP — AUDSZ: old audit rows move to files, and the protected rows stay
 -- =============================================================================
--- Verifies migration 20261209000001_audit_log_archive.sql. Plan
+-- Verifies migrations 20261209000001_audit_log_archive.sql and
+-- 20261209000002_audit_log_archive_id_ranges.sql. Plan
 -- doc/plans/db-size-audit-log-analysis-and-remedy-2026-12-08.html rev 2,
 -- signed by the user in chat on 8 Dec 2026. Release 2: D5 option C, D6.
 --
 -- fn_audit_archive_movable  the protected list of D5, and the age limit
--- fn_audit_archive_plan     the rows and bytes of each month that can move
--- fn_audit_archive_page     each movable row as one text line, by id_log
--- fn_audit_archive_delete   deletes a month only for the same count and MD5
+-- fn_audit_archive_bounds   the first and the last id_log of the table
+-- fn_audit_archive_plan     the rows and bytes of each month that can move, in one id range
+-- fn_audit_archive_page     each movable row of one month and one id range as one text line
+-- fn_audit_archive_delete   deletes a month of one id range only for the same count and MD5
+--
+-- Each call reads one id range of at most 1,000 ids, through the primary key.
+-- On CERT one call over the whole table took 16 s, and the API stops a
+-- statement at 8 s (8 Dec 2026, run 48061336923). PostgREST gives at most
+-- 1,000 rows in one answer, so a range never holds more rows than that.
 --
 -- The fixture rows are invented and dated in 2001, so the rows of the LOCAL
 -- seed are in no month that this file reads. Everything rolls back.
@@ -17,7 +24,7 @@
 
 BEGIN;
 
-SELECT plan(16);
+SELECT plan(18);
 
 -- pgt-ignore-start typecheck: the functions and temp tables come from the migration and this file
 CREATE TEMP TABLE t153 (
@@ -66,6 +73,9 @@ SELECT r.label, i.id_log, r.movable
   JOIN t153_rows r ON r.tbl = i.txt_table_name AND r.act = i.txt_action
                   AND r.old_v IS NOT DISTINCT FROM i.jsonb_old_values AND r.created = i.ts_created;
 
+CREATE TEMP TABLE t153_range ON COMMIT DROP AS
+SELECT min(id_log)::BIGINT AS lo, max(id_log)::BIGINT AS hi FROM t153;
+
 -- AUDSZ.17a — the fixture holds one row for each label
 SELECT is((SELECT count(*)::INT FROM t153), (SELECT count(*)::INT FROM t153_rows),
   'AUDSZ.17a each fixture row is in the audit log');
@@ -92,7 +102,8 @@ UPDATE tbl_audit_log SET txt_admin_user = NULL
 -- ----- the plan: what can move, by month; it changes nothing --------------------
 CREATE TEMP TABLE t153_count ON COMMIT DROP AS SELECT count(*) AS n FROM tbl_audit_log;
 CREATE TEMP TABLE t153_plan ON COMMIT DROP AS
-SELECT * FROM fn_audit_archive_plan('2001-02-01'::TIMESTAMPTZ)
+SELECT * FROM fn_audit_archive_plan('2001-02-01'::TIMESTAMPTZ,
+                                    (SELECT lo FROM t153_range), (SELECT hi FROM t153_range))
  WHERE month IN ('2001-01-01', '2001-02-01');
 
 -- AUDSZ.18a
@@ -112,7 +123,7 @@ SELECT ok((SELECT bool_and(n_bytes > 0 AND min_id <= max_id) FROM t153_plan),
 -- ----- the page: one text line for each movable row ------------------------------
 CREATE TEMP TABLE t153_page ON COMMIT DROP AS
 SELECT * FROM fn_audit_archive_page('2001-01-01', '2001-02-01'::TIMESTAMPTZ,
-                                    (SELECT max_id FROM t153_plan WHERE month = '2001-01-01'), 0, 1000);
+                                    (SELECT lo FROM t153_range), (SELECT hi FROM t153_range));
 
 -- AUDSZ.19a
 SELECT set_eq(
@@ -127,17 +138,16 @@ SELECT is(
   (SELECT to_jsonb(a) FROM tbl_audit_log a
     WHERE id_log = (SELECT id_log FROM t153 WHERE label = 'result first score, old')),
   'AUDSZ.19b a line is the full audit row as JSON');
--- AUDSZ.19c — pages follow id_log
+-- AUDSZ.19c — two id ranges side by side give the rows of one range
 SELECT is(
   (SELECT array_agg(id_log ORDER BY id_log) FROM
      (SELECT id_log FROM fn_audit_archive_page('2001-01-01', '2001-02-01'::TIMESTAMPTZ,
-        (SELECT max_id FROM t153_plan WHERE month = '2001-01-01'), 0, 2)
+        (SELECT lo FROM t153_range), (SELECT lo + 9 FROM t153_range))
       UNION ALL
       SELECT id_log FROM fn_audit_archive_page('2001-01-01', '2001-02-01'::TIMESTAMPTZ,
-        (SELECT max_id FROM t153_plan WHERE month = '2001-01-01'),
-        (SELECT (array_agg(id_log ORDER BY id_log))[2] FROM t153_page), 1000)) p),
+        (SELECT lo + 10 FROM t153_range), (SELECT hi FROM t153_range))) p),
   (SELECT array_agg(id_log ORDER BY id_log) FROM t153_page),
-  'AUDSZ.19c two pages give the same rows as one page');
+  'AUDSZ.19c two id ranges give the same rows as one range');
 
 -- ----- the delete: only for the same count and MD5 -------------------------------
 CREATE TEMP TABLE t153_file ON COMMIT DROP AS
@@ -145,14 +155,14 @@ SELECT count(*) AS n_rows, md5(string_agg(line, E'\n' ORDER BY id_log)) AS md5 F
 
 -- AUDSZ.20a
 SELECT throws_like(
-  format($$SELECT fn_audit_archive_delete('2001-01-01', '2001-02-01'::TIMESTAMPTZ, %s, %s, 'not-the-hash')$$,
-         (SELECT max_id FROM t153_plan WHERE month = '2001-01-01'), (SELECT n_rows FROM t153_file)),
+  format($$SELECT fn_audit_archive_delete('2001-01-01', '2001-02-01'::TIMESTAMPTZ, %s, %s, %s, 'not-the-hash')$$,
+         (SELECT lo FROM t153_range), (SELECT hi FROM t153_range), (SELECT n_rows FROM t153_file)),
   '%AUDIT_ARCHIVE_MISMATCH%',
   'AUDSZ.20a a wrong hash deletes nothing and raises');
 -- AUDSZ.20b
 SELECT throws_like(
-  format($$SELECT fn_audit_archive_delete('2001-01-01', '2001-02-01'::TIMESTAMPTZ, %s, %s, %L)$$,
-         (SELECT max_id FROM t153_plan WHERE month = '2001-01-01'), (SELECT n_rows FROM t153_file) + 1,
+  format($$SELECT fn_audit_archive_delete('2001-01-01', '2001-02-01'::TIMESTAMPTZ, %s, %s, %s, %L)$$,
+         (SELECT lo FROM t153_range), (SELECT hi FROM t153_range), (SELECT n_rows FROM t153_file) + 1,
          (SELECT md5 FROM t153_file)),
   '%AUDIT_ARCHIVE_MISMATCH%',
   'AUDSZ.20b a wrong row count deletes nothing and raises');
@@ -161,8 +171,8 @@ SELECT throws_like(
 UPDATE tbl_audit_log SET jsonb_old_values = jsonb_old_values || '{"id_fencer": 99}'
  WHERE id_log = (SELECT id_log FROM t153 WHERE label = 'result new fencer, old');
 SELECT throws_like(
-  format($$SELECT fn_audit_archive_delete('2001-01-01', '2001-02-01'::TIMESTAMPTZ, %s, %s, %L)$$,
-         (SELECT max_id FROM t153_plan WHERE month = '2001-01-01'), (SELECT n_rows FROM t153_file),
+  format($$SELECT fn_audit_archive_delete('2001-01-01', '2001-02-01'::TIMESTAMPTZ, %s, %s, %s, %L)$$,
+         (SELECT lo FROM t153_range), (SELECT hi FROM t153_range), (SELECT n_rows FROM t153_file),
          (SELECT md5 FROM t153_file)),
   '%AUDIT_ARCHIVE_MISMATCH%',
   'AUDSZ.20c a row that changed after the export stops the delete');
@@ -172,7 +182,7 @@ UPDATE tbl_audit_log SET jsonb_old_values = jsonb_old_values - 'id_fencer' || '{
 -- AUDSZ.20d — the same count and hash delete exactly the rows of the file
 SELECT is(
   fn_audit_archive_delete('2001-01-01', '2001-02-01'::TIMESTAMPTZ,
-                          (SELECT max_id FROM t153_plan WHERE month = '2001-01-01'),
+                          (SELECT lo FROM t153_range), (SELECT hi FROM t153_range),
                           (SELECT n_rows FROM t153_file), (SELECT md5 FROM t153_file)),
   (SELECT n_rows FROM t153_file),
   'AUDSZ.20d the same count and hash delete the rows of the file');
@@ -186,7 +196,7 @@ SELECT set_eq(
 -- AUDSZ.20f
 SELECT is(
   (SELECT count(*)::INT FROM pg_proc p
-    WHERE p.proname IN ('fn_audit_archive_movable', 'fn_audit_archive_plan',
+    WHERE p.proname IN ('fn_audit_archive_movable', 'fn_audit_archive_bounds', 'fn_audit_archive_plan',
                         'fn_audit_archive_page', 'fn_audit_archive_delete')
       AND (has_function_privilege('anon', p.oid, 'EXECUTE')
            OR has_function_privilege('authenticated', p.oid, 'EXECUTE'))),
@@ -195,10 +205,24 @@ SELECT is(
 -- AUDSZ.20g
 SELECT is(
   (SELECT count(*)::INT FROM pg_proc p
-    WHERE p.proname IN ('fn_audit_archive_plan', 'fn_audit_archive_page', 'fn_audit_archive_delete')
+    WHERE p.proname IN ('fn_audit_archive_bounds', 'fn_audit_archive_plan',
+                        'fn_audit_archive_page', 'fn_audit_archive_delete')
       AND has_function_privilege('service_role', p.oid, 'EXECUTE')),
-  3,
-  'AUDSZ.20g the service role runs the plan, the page and the delete');
+  4,
+  'AUDSZ.20g the service role runs the bounds, the plan, the page and the delete');
+
+-- ----- each call reads one short id range -----------------------------------------
+-- AUDSZ.20h — a range wider than 1,000 ids raises, so no call reads the whole
+-- table and no answer is cut at the 1,000 rows of PostgREST
+SELECT throws_like(
+  $$SELECT * FROM fn_audit_archive_page('2001-01-01', '2001-02-01'::TIMESTAMPTZ, 1, 1001)$$,
+  '%AUDIT_ARCHIVE_RANGE%',
+  'AUDSZ.20h a range wider than 1,000 ids raises');
+-- AUDSZ.20i — the bounds are the first and the last id_log of the table
+SELECT is(
+  (SELECT ROW(min_id, max_id)::TEXT FROM fn_audit_archive_bounds()),
+  (SELECT ROW(min(id_log)::BIGINT, max(id_log)::BIGINT)::TEXT FROM tbl_audit_log),
+  'AUDSZ.20i the bounds are the first and the last id_log');
 -- pgt-ignore-end typecheck
 
 SELECT * FROM finish();
