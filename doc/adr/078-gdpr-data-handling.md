@@ -1,6 +1,6 @@
 # ADR-078: GDPR Data Handling & Data-Subject Rights
 
-**Status:** Proposed (consent capture — `ts_consent`/`txt_consent_version` stamped by `fn_create_registration` — and the RODO consent-gate step **implemented** 2026-07-05 as part of ADR-079 Phase 2 UI; the wider ROPA/DPA/erasure/anonymise-and-keep program in this document remains pending) **Amended 2026-08-17:** §1 inventory corrected — payment-status row removed (never collected); email/email-hash marked provisioned-not-collected; club row corrected. **Amended 2026-08-28:** §1 gains the edit handle (not personal data); the Art. 16 rectification row now records self-service correction before the event, not only reconciliation at ingestion. **Amended 2026-09-13:** §1's club row corrected again — the club is now genuinely stored (`tbl_registration.txt_club`), closing [ADR-079](079-event-self-registration-identity.md) open item 2; `CONSENT_VERSION` bumped to `v1.1` and the RODO text corrected to match. **Amended 2026-10-07** by [ADR-112](112-pzsz-start-lists-are-stored-inputs.md): §1 gains the PZSz start-list store on CERT.
+**Status:** Proposed (consent capture — `ts_consent`/`txt_consent_version` stamped by `fn_create_registration` — and the RODO consent-gate step **implemented** 2026-07-05 as part of ADR-079 Phase 2 UI; the wider ROPA/DPA/erasure/anonymise-and-keep program in this document remains pending) **Amended 2026-08-17:** §1 inventory corrected — payment-status row removed (never collected); email/email-hash marked provisioned-not-collected; club row corrected. **Amended 2026-08-28:** §1 gains the edit handle (not personal data); the Art. 16 rectification row now records self-service correction before the event, not only reconciliation at ingestion. **Amended 2026-09-13:** §1's club row corrected again — the club is now genuinely stored (`tbl_registration.txt_club`), closing [ADR-079](079-event-self-registration-identity.md) open item 2; `CONSENT_VERSION` bumped to `v1.1` and the RODO text corrected to match. **Amended 2026-10-07** by [ADR-112](112-pzsz-start-lists-are-stored-inputs.md): §1 gains the PZSz start-list store on CERT. **Amended 2026-12-08** by [ADR-125](125-audit-log-records-changes-and-moves-old-rows-to-files.md): §1 gains the audit log and its archive files; §4 changes by the user's decision: the name is replaced by one label for each fencer, the birth year stays, and the record names this pseudonymisation as a point for the review by counsel.
 **Date:** 2026-07-04
 **Source:** Event Registration & Clean-Roster Seeding subsystem (spec §5.2); ADR-079, ADR-080
 
@@ -12,6 +12,38 @@
 > go-live SPWS should obtain a one-time review by Polish counsel or a Data
 > Protection Officer, execute the Supabase Data Processing Agreement, and publish
 > the privacy notice (*informacja RODO*) and Record of Processing Activities.
+## Amendment (2026-12-08, by [ADR-125](125-audit-log-records-changes-and-moves-old-rows-to-files.md) — the audit log and its files hold personal data; what an erasure request removes)
+
+§1 gains one row. §4 changes: what an erasure request removes, and what stays. The user decided it in chat on 8 Dec 2026.
+
+### §1 · new row of the inventory
+
+| Data element | Purpose | Lawful basis | Storage | Retention | Status |
+|---|---|---|---|---|---|
+| Surname, first name, birth year, aliases, and the name as a source printed it, in the old and new values of an audit row | Integrity and accountability of the ranklist record | Legitimate interest 6(1)(f) | `tbl_audit_log`, and the archive files of the private bucket `audit-archive`. `service_role` only. | As long as the record of the fencer (R3 A). A machine row moves to a file after 90 days. | **Collected**. The audit trigger writes it, not the fencer. |
+
+### §4 · what an erasure request removes
+
+The user wrote on 8 Dec 2026:
+
+> the erasure request will be then trated as removing name and Surname from the public record but leaving an annonymized string in place and holding the record for integrity's sake.
+
+| Item | Before this amendment | Now |
+|---|---|---|
+| Surname, first name, aliases | Deleted | Replaced by the label. No change of the intent. |
+| The label | One fixed label for each person: "Zawodnik anonimowy" | One label for each fencer: `ANONYMIZED <id>` (R1 B) |
+| Birth year | Deleted | **It stays** (R2 B). The ranklist puts a fencer in a category with it. |
+| Fencer ID and result rows | They stay | They stay |
+| Audit rows and archive files | Not named | The name is replaced in each of them. The rows and the files stay. |
+
+For the files, the operator runs `audit_archive anonymize`. The manifest of each changed file records the fencer ID in `anonymized`. For the table, one erasure function replaces the name in `tbl_fencer` and in `tbl_audit_log` together (R4 A). That function must not let the audit trigger write the old name into a new audit row.
+
+### §4 · a point for the review by counsel (R6 A)
+
+This record said before: a label for each person, with data that stays, is pseudonymisation, and pseudonymised data stays personal data. The decision of 8 Dec 2026 keeps the fencer ID, a label for each fencer and the birth year. By the words of this record, that is pseudonymisation.
+
+The reason is the purpose of the ranklist: the category of each fencer comes from the birth year. The warning of this record for a small field stays in force. The review by counsel must look at this point.
+
 ## Amendment (2026-10-07 — PZSz start lists are stored on CERT)
 
 [ADR-112](112-pzsz-start-lists-are-stored-inputs.md) stores the PZSz start
@@ -197,6 +229,8 @@ transparency, **not** Art. 7 consent. Consent-or-no-service is invalid consent
 (photos, newsletter) as separate, non-blocking toggles.
 
 ### 4. Right to erasure — anonymise-and-keep (Art. 17)
+
+> **Amended 2026-12-08** by [ADR-125](125-audit-log-records-changes-and-moves-old-rows-to-files.md): the label is one for each fencer, the birth year stays, and the audit log and its files are covered. Read the amendment at the start of this record first.
 
 **Legal crux.** [Pseudonymisation](https://gdpr-info.eu/art-4-gdpr/) (Art. 4(5) —
 data no longer attributable to a subject *without additional information kept

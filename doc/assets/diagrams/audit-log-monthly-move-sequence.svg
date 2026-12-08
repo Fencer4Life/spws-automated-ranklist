@@ -1,0 +1,125 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- ADR-125: from the signed page doc/plans/db-size-release-3-adr-drafts-2026-12-08.html (rev 2). Do not edit by hand: change the page, then write the file again. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 1122" role="img" aria-label="Sequence diagram: the job audit of the daily workflow. On the first day of a month the archive tool writes each file, reads it back, and the database deletes the rows. Each day the size check reads the report and sends one Telegram message above a limit" style="width:100%;height:auto;color:var(--ink,#0f1319)"><rect width="100%" height="100%" fill="#ffffff"/>
+  <defs>
+    <marker id="mv-call" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="10" refX="10" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--accent,#12467e)"/></marker>
+    <marker id="mv-open" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M1,1 L10,6 L1,11" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6"/></marker>
+    <marker id="mv-call-r" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="10" refX="10" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--danger,#9e2418)"/></marker>
+    <marker id="mv-open-r" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M1,1 L10,6 L1,11" fill="none" stroke="var(--danger,#9e2418)" stroke-width="1.6"/></marker>
+  </defs>
+  <rect x="4" y="4" width="1172" height="1114" rx="6" fill="none" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4"/>
+  <path d="M4 4 h421 v15 l-8 8 H4 z" fill="var(--accent-soft,#dbe7f5)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4"/>
+  <text x="14" y="21" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="11.5" font-weight="700" fill="var(--accent,#12467e)">sd The daily job: the monthly move and the size check</text>
+  <rect x="46" y="36" width="533" height="1014" rx="10" fill="var(--accent-soft,#dbe7f5)" fill-opacity="0.45" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.2" stroke-dasharray="3 4"/>
+  <text x="312" y="52" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="10.5" font-weight="700" letter-spacing="1" fill="var(--accent,#12467e)">GITHUB ACTIONS</text>
+  <rect x="606" y="36" width="358" height="1014" rx="10" fill="var(--accent-soft,#dbe7f5)" fill-opacity="0.45" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.2" stroke-dasharray="3 4"/>
+  <text x="785" y="52" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="10.5" font-weight="700" letter-spacing="1" fill="var(--accent,#12467e)">CERT</text>
+  <path d="M130 118 L130 1044" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <path d="M310 118 L310 1044" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <path d="M495 118 L495 1044" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <path d="M690 138 L690 1044" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <path d="M880 138 L880 1044" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <path d="M1070 118 L1070 1044" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <rect x="54" y="68" width="152" height="50" rx="8" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.6"/>
+  <text x="130" y="89" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">Daily Event Close</text>
+  <text x="130" y="106" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">job audit</text>
+  <rect x="234" y="68" width="152" height="50" rx="8" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.6"/>
+  <text x="310" y="89" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">Archive tool</text>
+  <text x="310" y="106" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">audit_archive.py</text>
+  <rect x="419" y="68" width="152" height="50" rx="8" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.6"/>
+  <text x="495" y="89" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">Size check</text>
+  <text x="495" y="106" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">db_size_check.py</text>
+  <g fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.6"><path d="M664 71 v24 a26 7 0 0 0 52 0 v-24"/><ellipse cx="690" cy="71" rx="26" ry="7"/></g>
+  <text x="690" y="119" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">Database</text>
+  <text x="690" y="134" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">tbl_audit_log</text>
+  <g fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.6"><path d="M854 71 v24 a26 7 0 0 0 52 0 v-24"/><ellipse cx="880" cy="71" rx="26" ry="7"/></g>
+  <text x="880" y="119" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">Bucket</text>
+  <text x="880" y="134" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">audit-archive</text>
+  <rect x="994" y="68" width="152" height="50" rx="2" fill="var(--bg,#fff)" stroke="var(--muted,#414b59)" stroke-width="1.5" stroke-dasharray="6 3"/>
+  <text x="1070" y="81" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10" font-style="italic" fill="var(--muted,#414b59)">«external system»</text>
+  <text x="1070" y="96" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">Telegram</text>
+  <text x="1070" y="111" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11" fill="var(--muted,#414b59)">the admin chat</text>
+  <rect x="125" y="194" width="10" height="838" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <rect x="305" y="260" width="10" height="510" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <rect x="490" y="852" width="10" height="180" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <rect x="234" y="556" width="912" height="82" rx="3" fill="none" stroke="var(--muted,#414b59)" stroke-width="1.2"/>
+  <path d="M234 556 h59 v12 l-7 7 H234 z" fill="var(--accent-soft,#dbe7f5)" stroke="var(--muted,#414b59)" stroke-width="1.2"/>
+  <text x="242" y="570" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="11" font-weight="700" fill="var(--accent,#12467e)">break</text>
+  <rect x="296" y="557" width="156" height="18" rx="3" fill="var(--surface,#fff)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1"/>
+  <text x="301" y="570" font-family="system-ui,sans-serif" font-size="11.5" font-style="italic" fill="currentColor">[the file is different]</text>
+  <rect x="228" y="322" width="924" height="436" rx="3" fill="none" stroke="var(--muted,#414b59)" stroke-width="1.2"/>
+  <path d="M228 322 h52 v12 l-7 7 H228 z" fill="var(--accent-soft,#dbe7f5)" stroke="var(--muted,#414b59)" stroke-width="1.2"/>
+  <text x="236" y="336" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="11" font-weight="700" fill="var(--accent,#12467e)">loop</text>
+  <rect x="283" y="323" width="244" height="18" rx="3" fill="var(--surface,#fff)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1"/>
+  <text x="288" y="336" font-family="system-ui,sans-serif" font-size="11.5" font-style="italic" fill="currentColor">[each range of 1,000 ids, each month]</text>
+  <rect x="42" y="208" width="1116" height="570" rx="3" fill="none" stroke="var(--muted,#414b59)" stroke-width="1.2"/>
+  <path d="M42 208 h44 v12 l-7 7 H42 z" fill="var(--accent-soft,#dbe7f5)" stroke="var(--muted,#414b59)" stroke-width="1.2"/>
+  <text x="50" y="222" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="11" font-weight="700" fill="var(--accent,#12467e)">opt</text>
+  <rect x="89" y="209" width="175" height="18" rx="3" fill="var(--surface,#fff)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1"/>
+  <text x="94" y="222" font-family="system-ui,sans-serif" font-size="11.5" font-style="italic" fill="currentColor">[the first day of a month]</text>
+  <rect x="407" y="952" width="751" height="68" rx="3" fill="none" stroke="var(--muted,#414b59)" stroke-width="1.2"/>
+  <path d="M407 952 h44 v12 l-7 7 H407 z" fill="var(--accent-soft,#dbe7f5)" stroke="var(--muted,#414b59)" stroke-width="1.2"/>
+  <text x="415" y="966" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="11" font-weight="700" fill="var(--accent,#12467e)">opt</text>
+  <rect x="454" y="953" width="187" height="18" rx="3" fill="var(--surface,#fff)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1"/>
+  <text x="459" y="966" font-family="system-ui,sans-serif" font-size="11.5" font-style="italic" fill="currentColor">[a value is above its limit]</text>
+  <circle cx="70" cy="194" r="5" fill="var(--accent,#12467e)"/>
+  <path d="M75 194 L125 194" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#mv-open)"/>
+  <text x="118" y="174" text-anchor="end" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">04:17 UTC</text>
+  <text x="118" y="188" text-anchor="end" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">timer</text>
+  <path d="M135 260 L305 260" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#mv-call)"/>
+  <text x="220" y="254" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">start the move</text>
+  <path d="M315 308 L690 308" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#mv-call)"/>
+  <text x="402" y="288" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">read the keep days</text>
+  <text x="402" y="302" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">and the id bounds</text>
+  <path d="M315 374 L690 374" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#mv-call)"/>
+  <text x="402" y="368" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">read the movable rows</text>
+  <path d="M690 408 L315 408" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#mv-open)"/>
+  <text x="592" y="402" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">text lines</text>
+  <path d="M315 456 L880 456" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#mv-call)"/>
+  <text x="402" y="436" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">write the gzip file</text>
+  <text x="402" y="450" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">and the manifest</text>
+  <path d="M315 490 L880 490" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#mv-call)"/>
+  <text x="402" y="484" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">read the file back</text>
+  <path d="M315 510 h30 v32 h-30" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#mv-call)"/>
+  <text x="355" y="522" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">compare the count</text>
+  <text x="355" y="536" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">and the MD5</text>
+  <path d="M315 622 L1070 622" fill="none" stroke="var(--danger,#9e2418)" stroke-width="2.2" marker-end="url(#mv-open-r)"/>
+  <text x="402" y="602" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" font-weight="700" fill="var(--danger,#9e2418)">error: the month</text>
+  <text x="402" y="616" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" font-weight="700" fill="var(--danger,#9e2418)">and the file</text>
+  <path d="M315 690 L690 690" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#mv-call)"/>
+  <text x="402" y="670" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">write: delete the</text>
+  <text x="402" y="684" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">rows of the file</text>
+  <path d="M690 710 h30 v32 h-30" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#mv-call)"/>
+  <text x="730" y="722" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">compare count and</text>
+  <text x="730" y="736" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">MD5 again, delete</text>
+  <path d="M706 798 h182 l10 10 v16 h-192 z" fill="var(--warn-soft,#f4e6c8)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.1"/>
+  <text x="716" y="814" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">The same steps run on PROD</text>
+  <path d="M135 852 L490 852" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#mv-call)"/>
+  <text x="220" y="846" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">start the check</text>
+  <path d="M500 886 L690 886" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#mv-call)"/>
+  <text x="592" y="880" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">read fn_size_report</text>
+  <path d="M500 906 h30 v32 h-30" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#mv-call)"/>
+  <text x="540" y="918" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">add CERT and PROD,</text>
+  <text x="540" y="932" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">compare 3 limits</text>
+  <path d="M500 1004 L1070 1004" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#mv-open)"/>
+  <text x="592" y="998" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">one warning message</text>
+  <path d="M12 1054 H1168" stroke="var(--line-strong,#b3bdcc)" stroke-width="1" fill="none"/>
+  <path d="M20 1074 H52" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#mv-call)"/>
+  <text x="60" y="1078" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">call: the sender waits</text>
+  <path d="M220 1074 H252" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#mv-open)"/>
+  <text x="260" y="1078" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">message: the sender does not wait</text>
+  <path d="M489 1074 H521" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#mv-open)"/>
+  <text x="529" y="1078" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">answer</text>
+  <circle cx="593" cy="1074" r="4.5" fill="var(--accent,#12467e)"/><path d="M598 1074 H620" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#mv-open)"/>
+  <text x="628" y="1078" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">trigger from outside the diagram</text>
+  <rect x="863" y="1066" width="9" height="16" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <text x="891" y="1078" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">a participant at work</text>
+  <rect x="22" y="1091" width="28" height="14" rx="3" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.4"/>
+  <text x="60" y="1102" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">part of our system</text>
+  <g fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"><path d="M201 1093 v9 a10 3 0 0 0 20 0 v-9"/><ellipse cx="211" cy="1093" rx="10" ry="3"/></g>
+  <text x="235" y="1102" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">data store</text>
+  <rect x="321" y="1091" width="28" height="14" rx="1" fill="var(--bg,#fff)" stroke="var(--muted,#414b59)" stroke-width="1.3" stroke-dasharray="5 3"/>
+  <text x="359" y="1102" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">system of a different party</text>
+  <rect x="553" y="1091" width="28" height="14" rx="4" fill="var(--accent-soft,#dbe7f5)" fill-opacity="0.6" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.2" stroke-dasharray="3 4"/>
+  <text x="591" y="1102" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">environment or platform</text>
+</svg>

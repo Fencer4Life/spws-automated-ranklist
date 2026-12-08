@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- ADR-125: from the signed page doc/plans/db-size-release-3-adr-drafts-2026-12-08.html (rev 2). Do not edit by hand: change the page, then write the file again. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1050 566" role="img" aria-label="Flow diagram: five writers call database functions, the functions write the audited tables, the audit trigger writes one audit row for each changed row, and four readers read the audit log" style="width:100%;height:auto;color:var(--ink,#0f1319)"><rect width="100%" height="100%" fill="#ffffff"/>
+  <defs>
+    <marker id="fl1-arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="var(--accent,#12467e)"/></marker>
+  </defs>
+  <g font-family="ui-monospace,Menlo,Consolas,monospace" font-size="12" font-weight="700" fill="var(--accent,#12467e)" letter-spacing="1.5">
+    <text x="20" y="24">WRITER</text><text x="250" y="24">DATABASE FUNCTION</text><text x="540" y="24">AUDITED TABLE</text><text x="730" y="24">AUDIT TRIGGER</text><text x="880" y="24">AUDIT LOG</text>
+  </g>
+  <g fill="var(--surface,#fff)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.5">
+    <rect x="20" y="40" width="200" height="64" rx="9"/><rect x="20" y="124" width="200" height="64" rx="9"/><rect x="20" y="208" width="200" height="64" rx="9"/><rect x="20" y="292" width="200" height="64" rx="9"/><rect x="20" y="376" width="200" height="64" rx="9"/>
+    <rect x="250" y="40" width="260" height="64" rx="9"/><rect x="250" y="124" width="260" height="64" rx="9"/><rect x="250" y="208" width="260" height="64" rx="9"/><rect x="250" y="292" width="260" height="64" rx="9"/><rect x="250" y="376" width="260" height="64" rx="9"/>
+    <rect x="540" y="40" width="160" height="64" rx="9"/><rect x="540" y="124" width="160" height="64" rx="9"/><rect x="540" y="208" width="160" height="64" rx="9"/><rect x="540" y="292" width="160" height="64" rx="9"/><rect x="540" y="376" width="160" height="64" rx="9"/>
+    <rect x="250" y="500" width="780" height="52" rx="9"/>
+  </g>
+  <g fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="2">
+    <rect x="730" y="40" width="120" height="400" rx="9"/>
+  </g>
+  <g fill="var(--accent-soft,#dbe7f5)" stroke="var(--accent,#12467e)" stroke-width="2">
+    <rect x="880" y="40" width="150" height="400" rx="9"/>
+  </g>
+  <g fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#fl1-arrow)">
+    <path d="M220 72 L250 72"/><path d="M220 156 L250 156"/><path d="M220 240 L250 240"/><path d="M220 324 L250 324"/><path d="M220 408 L250 408"/>
+    <path d="M510 72 L540 72"/><path d="M510 156 L540 156"/><path d="M510 240 L540 240"/><path d="M510 324 L540 324"/><path d="M510 408 L540 408"/>
+    <path d="M700 72 L730 72"/><path d="M700 156 L730 156"/><path d="M700 240 L730 240"/><path d="M700 324 L730 324"/><path d="M700 408 L730 408"/>
+    <path d="M850 240 L880 240"/>
+    <path d="M380 440 L380 466 L940 466 L940 442"/>
+    <path d="M1000 440 L1000 500"/>
+  </g>
+  <g font-family="system-ui,sans-serif" fill="currentColor" font-size="13.5" font-weight="700">
+    <text x="32" y="62">Recompute drain</text><text x="32" y="146">Ingest and promote</text><text x="32" y="230">Calendar syncs</text><text x="32" y="314">Admin</text><text x="32" y="398">Fencer alignment</text>
+    <text x="552" y="62">tbl_result</text><text x="552" y="146">tbl_result</text><text x="552" y="230">tbl_event</text><text x="552" y="314">all 5 tables</text><text x="552" y="398">tbl_fencer</text>
+    <text x="742" y="64">fn_audit_log</text>
+    <text x="892" y="64">tbl_audit_log</text>
+    <text x="262" y="522">Readers of the audit log</text>
+  </g>
+  <g font-family="ui-monospace,Menlo,Consolas,monospace" fill="currentColor" font-size="12" font-weight="700">
+    <text x="262" y="60">fn_ingest_tournament_results</text><text x="262" y="144">fn_ingest_tournament_results</text><text x="262" y="228">fn_ingest_evf_calendar</text><text x="262" y="312">fn_update_event</text><text x="262" y="396">fn_align_fencers_to</text>
+  </g>
+  <g font-family="system-ui,sans-serif" fill="var(--muted,#414b59)" font-size="12">
+    <text x="32" y="80">recompute-drain.yml and</text><text x="32" y="96">-prod.yml: each 15 minutes</text>
+    <text x="32" y="164">ingest-event.yml, promote,</text><text x="32" y="180">results-sync.yml</text>
+    <text x="32" y="248">evf-sync.yml, pzsz-sync.yml,</text><text x="32" y="264">CERT to PROD reconcile</text>
+    <text x="32" y="332">a signed-in person:</text><text x="32" y="348">0.3 % of the audit rows</text>
+    <text x="32" y="416">refresh of CERT from PROD:</text><text x="32" y="432">20 runs on CERT</text>
+    <text x="262" y="78">deletes each result, inserts each</text><text x="262" y="94">result, then fn_calc_tournament_scores</text>
+    <text x="262" y="162">fn_promote_event_apply,</text><text x="262" y="178">fn_commit_event_draft</text>
+    <text x="262" y="246">fn_mirror_events_to_prod,</text><text x="262" y="262">fn_calendar_apply_fields</text>
+    <text x="262" y="330">fn_update_tournament,</text><text x="262" y="346">fn_update_season, fn_merge_fencers</text>
+    <text x="262" y="414">gives each fencer of CERT</text><text x="262" y="430">the ID that PROD has</text>
+    <text x="552" y="80">tbl_tournament</text>
+    <text x="552" y="164">tbl_tournament</text><text x="552" y="180">tbl_event</text>
+    <text x="552" y="332">also tbl_fencer,</text><text x="552" y="348">tbl_season</text>
+    <text x="552" y="416">tbl_result</text>
+    <text x="742" y="84">5 triggers</text><text x="742" y="100">trg_audit_*</text>
+    <text x="742" y="132">1 audit row for</text><text x="742" y="148">each UPDATE</text><text x="742" y="164">and each</text><text x="742" y="180">DELETE of</text><text x="742" y="196">one row</text>
+    <text x="742" y="276">The row holds</text><text x="742" y="292">2 full copies:</text><text x="742" y="308">the old row and</text><text x="742" y="324">the new row</text>
+    <text x="742" y="356">No check:</text><text x="742" y="372">is the new row</text><text x="742" y="388">different?</text>
+    <text x="892" y="92">PROD: 71 MB</text><text x="892" y="110">tbl_result 33.6</text><text x="892" y="126">tbl_event 19.4</text><text x="892" y="142">tbl_tournament 10.8</text><text x="892" y="158">other 0.5</text>
+    <text x="892" y="196">CERT: 244 MB</text><text x="892" y="214">tbl_result 62.9</text><text x="892" y="230">tbl_tournament 18.5</text><text x="892" y="246">tbl_event 18.1</text><text x="892" y="262">other 2.8</text><text x="892" y="278">free space 132</text>
+    <text x="892" y="316">1.2 to 1.9 kB</text><text x="892" y="332">for each</text><text x="892" y="348">UPDATE row</text>
+    <text x="392" y="484">CERT only: this function also changes old audit rows (190,917 row writes)</text>
+    <text x="440" y="522">fn_calendar_apply_fields · fn_event_details_set_at · fn_clear_calendar_results_links</text>
+    <text x="262" y="540">promote.py (_details_set_sql) · fn_align_fencers_to. They read only tbl_event rows with a changed field, and fencer IDs.</text>
+  </g>
+</svg>

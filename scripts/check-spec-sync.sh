@@ -163,7 +163,10 @@ if [ -f "$RTM" ]; then
   # 184 since 2026-12-06: +FR-187 (the results sync reads an engine with a
   #   delay after the delay; ADR-124, plan ftl-results-delay-read-after-the-
   #   delay, rev 5).
-  EXPECTED=184
+  # 185 since 2026-12-08: +FR-188 (the audit log stays small, and a check
+  #   measures the size; ADR-125, plan db-size-audit-log-analysis-and-remedy,
+  #   rev 2).
+  EXPECTED=185
   if [ "$RTM_FR_COUNT" -eq "$EXPECTED" ]; then
     echo "  PASS: $RTM_FR_COUNT FR rows in RTM (matches expected $EXPECTED)"
   else

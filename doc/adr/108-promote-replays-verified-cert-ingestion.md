@@ -1,6 +1,6 @@
 # ADR-108: Promote Replays a Verified CERT Ingestion on PROD; CERT Starts From PROD's Master Data With Identical Fencer Ids
 
-**Status:** Accepted (2026-10-03; signed off with the plan, and decision P6 taken the same day). Amended 2026-10-06 by [ADR-111](111-pzsz-results-admitted-by-surname-name-birth-year.md): one route to PROD for every organizer — ingest for CERT, promote for PROD — and promote replays PZSz runs. Amended 2026-10-07 by [ADR-112](112-pzsz-start-lists-are-stored-inputs.md): promote replays one more recorded input, the PZSz start lists, read from CERT by the run record's hashes. Amended 2026-10-17 by [ADR-113](113-ingest-and-promote-carry-every-organizer.md): EVF and FIE events are on the route too, and `ingest` runs the refresh from PROD itself (§2, §9).
+**Status:** Accepted (2026-10-03; signed off with the plan, and decision P6 taken the same day). Amended 2026-10-06 by [ADR-111](111-pzsz-results-admitted-by-surname-name-birth-year.md): one route to PROD for every organizer — ingest for CERT, promote for PROD — and promote replays PZSz runs. Amended 2026-10-07 by [ADR-112](112-pzsz-start-lists-are-stored-inputs.md): promote replays one more recorded input, the PZSz start lists, read from CERT by the run record's hashes. Amended 2026-10-17 by [ADR-113](113-ingest-and-promote-carry-every-organizer.md): EVF and FIE events are on the route too, and `ingest` runs the refresh from PROD itself (§2, §9). Amended 2026-12-08 by [ADR-125](125-audit-log-records-changes-and-moves-old-rows-to-files.md): five readers use the audit log, and the alignment does not change the archive files.
 **Date:** 2026-10-03
 **Supersedes:** [ADR-026](026-cert-prod-promotion.md) — the per-event mode (`promote.py --mode event`): the row copy, the per-tournament "continue on failure", the forced `COMPLETED` and the seed export inside the promote job. The calendar mode (amendment 2026-04-20) is untouched.
 **Amends:** [ADR-025](025-event-centric-ingestion-telegram.md) (N15: `ingest … prod` is refused for a domestic event; `promote` and `complete` take an exact event code), [ADR-036](036-prod-export-local-mirror.md) (the seed carries PROD's fencer ids; CERT's master data is refreshed from PROD), [ADR-042](042-carryover-engine-dispatcher.md) and [ADR-018](018-rolling-score.md) (the FK engine stops a carry on results, per weapon and gender), [ADR-072](072-cdc-recompute-debounce.md) (the CERT drain joins the new `cert-write` group), [ADR-077](077-event-lifecycle-season-skeletons.md) (§1: who sets IN_PROGRESS and COMPLETED, and when; §5: results are replayed, not copied, and fencer ids are identical)
@@ -319,7 +319,7 @@ This is the rule ADR-018 set for the older engine on 2026-06-26, and it closes t
 
 **PPW1 2026/27** reaches PROD only through this promote, after that rehearsal.
 
-**Audit history is re-pointed** to the new ids. Nothing reads the audit log back: nine functions write it and none reads it. The one alignment audit row keeps the map.
+**Audit history is re-pointed** to the new ids. Nothing reads the audit log back: nine functions write it and none reads it. (This sentence is not correct now: see the amendment of 2026-12-08 by [ADR-125](125-audit-log-records-changes-and-moves-old-rows-to-files.md).) The one alignment audit row keeps the map.
 
 **Not changed:**
 
@@ -421,3 +421,13 @@ The daily close works at the time of its run. In the safe delay window of Fencin
 <p><img src="../assets/diagrams/results-ingest-run-sequence.svg" alt="The command ingest: one recorded run that writes CERT" style="max-width:100%"></p>
 
 <p><img src="../assets/diagrams/results-promote-sequence.svg" alt="The command promote: a second run that writes PROD" style="max-width:100%"></p>
+
+## Amendment (2026-12-08, by [ADR-125](125-audit-log-records-changes-and-moves-old-rows-to-files.md)) — the audit log has readers, and old machine rows are in files
+
+The section on the alignment says: "Nothing reads the audit log back: nine functions write it and none reads it." That sentence was not correct on 8 Dec 2026 (issue I1 of the plan).
+
+Five readers use the audit log: `fn_calendar_apply_fields`, `fn_event_details_set_at`, `fn_clear_calendar_results_links`, `fn_align_fencers_to` and `_details_set_sql` of `python/pipeline/promote.py`. They read protected rows, which stay in the table ([ADR-125](125-audit-log-records-changes-and-moves-old-rows-to-files.md) §3).
+
+The alignment still gives each audit row of the table the new fencer ID. It does not change the archive files. A file can thus hold an old fencer ID of CERT. The one ALIGN_TO_PROD audit row keeps the map of old and new IDs, and it is a protected row.
+
+Before 8 Dec 2026 the alignment wrote old audit rows 190,917 times on CERT. That left 132 MB of free space. After ADR-125 the table holds few old rows, so a later alignment leaves little free space.
