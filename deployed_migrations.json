@@ -269,8 +269,8 @@
     "schema_fingerprint": "0f4eeb432a93a6700c305ee23aa0e4f2"
   },
   "prod": {
-    "last_updated": "2026-12-08T14:16:38Z",
-    "last_sha": "987362d3a9e0f6091e63f5b390f9b731a4776416",
+    "last_updated": "2026-12-08T17:33:02Z",
+    "last_sha": "2ee392ec04f61cde92490718f11ac1428aedebd3",
     "applied": [
       "20250301000001_enums_tables_indexes.sql",
       "20250301000002_rls_policies.sql",
@@ -531,8 +531,10 @@
       "20261208000001_audit_log_records_changes.sql",
       "20261209000001_audit_log_archive.sql",
       "20261209000002_audit_log_archive_id_ranges.sql",
-      "20261209000003_audit_log_size_check.sql"
+      "20261209000003_audit_log_size_check.sql",
+      "20261210000001_health_snapshot.sql",
+      "20261210000002_telemetry.sql"
     ],
-    "schema_fingerprint": "efc99f71d3c9e2ca318c32d1a20eb098"
+    "schema_fingerprint": "0f4eeb432a93a6700c305ee23aa0e4f2"
   }
 }
