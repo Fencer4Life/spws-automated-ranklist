@@ -10,6 +10,14 @@
 
 **Source:** `doc/plans/db-size-audit-log-analysis-and-remedy-2026-12-08.html` (rev 2), `doc/plans/db-size-release-3-adr-drafts-2026-12-08.html` (rev 2), migrations `20261208000001`, `20261209000001`, `20261209000002`, `20261209000003`, `python/tools/audit_archive.py`, `python/tools/db_size_check.py`, `.github/workflows/audit-archive.yml`, `.github/workflows/event-close.yml`.
 
+## Amendment (2026-12-08, by [ADR-126](126-telemetry-anonymous-counts-form-registry-health-dashboard.md) — the Health snapshot and the telemetry limit)
+
+- §8: the Health snapshot is one new step of the daily job `audit` of `event-close.yml`. It reads `fn_size_report` and writes one row of `tbl_health_snapshot` for each environment. The Size check stays the one alert for its three values.
+- `tbl_audit_archive_config` gets one more column: the limit of the telemetry tables, 10 MB.
+- The telemetry tables have no audit trigger. Their old days go to gzip files in a private bucket, with the same read-back check as §4.
+
+The user signed ADR-126 on 8 Dec 2026. The column comes in release 1, and the Health snapshot in release 2.
+
 ## Context
 
 The Supabase Free plan permits 0.5 GB of database for the organization. The Usage page adds the databases of CERT and PROD, and the template databases of each project. On the morning of 8 Dec 2026 the sum was 0.412 GB. A project also goes read-only above 500 MB of its own.

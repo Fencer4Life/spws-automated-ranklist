@@ -1,0 +1,686 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Health dashboard: the mock, rev 5</title>
+<style>
+  :root{color-scheme:light;--bg:#f7f8fa;--surface:#fff;--surface-2:#f1f3f6;--ink:#0f1319;--muted:#414b59;--faint:#6b7686;--line:#dfe4ec;--line-strong:#b3bdcc;--accent:#12467e;--accent-soft:#dbe7f5;--good:#1d6b3a;--warn:#8a5a00;--danger:#a12727;--mono:ui-monospace,SFMono-Regular,Menlo,monospace}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Georgia,"Times New Roman",serif}
+  .wrap{max-width:1240px;margin:0 auto;padding:36px 28px 80px}
+  .eyebrow{font:700 13px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin:0 0 8px}
+  h1{font-size:34px;line-height:1.15;margin:0 0 12px}
+  h2{font-size:25px;margin:38px 0 10px}
+  h3{font-size:19px;margin:24px 0 8px}
+  p,li{max-width:78ch}
+  .dek{font-size:19px;color:var(--muted)}
+  code{font:14px var(--mono);background:var(--surface-2);padding:1px 5px;border-radius:4px}
+  .pill{display:inline-block;font:700 12.5px var(--mono);padding:4px 10px;border:1px solid var(--line-strong);border-radius:999px;margin:0 6px 6px 0;background:var(--surface)}
+  .pill.warn{border-color:var(--warn);color:var(--warn)}
+  .note{border-left:4px solid var(--accent);background:var(--surface);padding:12px 18px;margin:14px 0;border-radius:0 8px 8px 0}
+  .note.warn{border-left-color:var(--warn)}
+  table{border-collapse:collapse;width:100%;font:14.5px/1.4 system-ui,sans-serif}
+  th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{font:700 12px var(--mono);letter-spacing:.05em;text-transform:uppercase;color:var(--muted);background:var(--surface-2)}
+  td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+  /* the dashboard */
+  .dash{border:1px solid var(--line-strong);border-radius:14px;background:var(--surface);margin:20px 0;overflow:hidden;font-family:system-ui,sans-serif;font-size:15px}
+  .dash p,.dash li{max-width:none}
+  .tabbar{display:flex;align-items:stretch;background:var(--surface-2);border-bottom:1px solid var(--line)}
+  .tabs{display:flex;flex:1;min-width:0;overflow-x:auto;position:relative;scrollbar-width:none;padding:6px 4px 0}
+  .tabs::-webkit-scrollbar{display:none}
+  .tabs button{all:unset;cursor:pointer;flex:0 0 auto;box-sizing:border-box;min-width:96px;padding:7px 12px 8px;text-align:center;font:700 12.5px/1.3 var(--mono);color:var(--muted);border-radius:9px 9px 0 0;white-space:nowrap}
+  .tabs button:hover{background:#e6eaf0}
+  .tabs button.on{background:var(--accent);color:#fff;box-shadow:0 0 0 2px var(--accent)}
+  .tabs .sep{flex:0 0 1px;background:var(--line-strong);margin:8px 6px}
+  .tnav{all:unset;cursor:pointer;flex:0 0 34px;display:flex;align-items:center;justify-content:center;font:700 22px system-ui,sans-serif;color:var(--accent);background:var(--surface-2)}
+  .tnav.l{border-right:1px solid var(--line)}.tnav.r{border-left:1px solid var(--line)}
+  .tnav[disabled]{color:var(--line-strong);cursor:default}
+  .tnav.hide{display:none}
+  .where{font:700 12px var(--mono);color:var(--muted);padding:6px 20px;border-bottom:1px solid var(--line);background:var(--surface)}
+  .where b{color:var(--accent)}
+  .body>div,.card,.how{overflow-x:auto}
+  @media(max-width:700px){
+    body{font-size:16px}.wrap{padding:18px 12px 60px}h1{font-size:25px}h2{font-size:21px}.dek{font-size:17px}
+    .body{padding:14px 12px 20px}.filters{padding:10px 12px;gap:10px 14px}
+    .tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.tile .v{font-size:21px}
+    table{display:block;overflow-x:auto}
+    td,th{min-width:68px}td code{white-space:nowrap}.how td{min-width:170px}.how td:first-child{min-width:80px}
+    .tabs button{min-width:84px;padding:7px 9px 8px}
+  }
+  .filters{display:flex;flex-wrap:wrap;gap:14px 22px;align-items:center;padding:12px 20px;border-bottom:1px solid var(--line);background:#fbfcfd}
+  .filters label{font:700 11.5px var(--mono);letter-spacing:.05em;text-transform:uppercase;color:var(--faint);margin-right:6px}
+  .seg{display:inline-flex;border:1px solid var(--line-strong);border-radius:8px;overflow:hidden}
+  .seg button{all:unset;cursor:pointer;padding:5px 11px;font-size:13.5px;border-right:1px solid var(--line)}
+  .seg button:last-child{border-right:0}
+  .seg button.on{background:var(--accent);color:#fff}
+  .filters input[type=date]{font:13.5px system-ui,sans-serif;padding:4px 6px;border:1px solid var(--line-strong);border-radius:8px;background:#fff}
+  .filters select{font-size:13.5px;padding:5px 8px;border:1px solid var(--line-strong);border-radius:8px;background:#fff}
+  .body{padding:18px 22px 26px}
+  .sec{font:700 12.5px var(--mono);letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin:26px 0 10px;padding-top:14px;border-top:1px solid var(--line)}
+  .sec:first-child{margin-top:0;padding-top:0;border-top:0}
+  .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:0 0 16px}
+  .tile{border:1px solid var(--line);border-radius:10px;padding:10px 14px}
+  .tile .k{font:700 11px var(--mono);letter-spacing:.05em;text-transform:uppercase;color:var(--faint)}
+  .tile .v{font-size:26px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.25}
+  .tile .s{font-size:12.5px;color:var(--muted)}
+  .up{color:#006c10}.down{color:var(--danger)}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+  @media(max-width:900px){.grid2{grid-template-columns:1fr}}
+  .card{border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+  .card h4{margin:0 0 2px;font-size:15px}
+  .card .sub{font-size:12.5px;color:var(--faint);margin:0 0 6px}
+  .legend{display:flex;flex-wrap:wrap;gap:6px 8px;margin:4px 0 6px}
+  .legend button{all:unset;cursor:pointer;font-size:12.5px;padding:2px 9px 2px 6px;border:1px solid var(--line);border-radius:999px;display:inline-flex;align-items:center;gap:6px}
+  .legend button.off{opacity:.38}
+  .legend i{width:10px;height:10px;border-radius:3px;display:inline-block}
+  .linkbtn{all:unset;cursor:pointer;font-size:12.5px;color:var(--accent);text-decoration:underline;margin-left:8px}
+  svg text{font-family:system-ui,sans-serif}
+  .tip{position:fixed;pointer-events:none;background:#101418;color:#fff;font:12.5px/1.45 system-ui,sans-serif;padding:8px 10px;border-radius:8px;max-width:300px;z-index:9;display:none;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+  .tip b{font-weight:700}
+  .flag{display:inline-block;font:700 11px var(--mono);padding:2px 7px;border-radius:999px;border:1px solid var(--line-strong);white-space:nowrap}
+  .flag.never{border-color:var(--danger);color:var(--danger)}
+  .flag.conf{border-color:#c9520f;color:#8f3806;background:#fdeee4}
+  .flag.gap{border-color:var(--warn);color:var(--warn)}
+  .flag.core{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
+  .st{font:700 12.5px var(--mono)}
+  .st.ok{color:var(--good)}.st.bad{color:var(--danger)}.st.wait{color:var(--warn)}
+  .how{background:#fbfcfd;border:1px solid var(--line);border-radius:10px;padding:6px 16px 10px;margin-top:14px;font-size:14px}
+  .how h4{margin:10px 0 4px;font-size:14.5px}
+  .how td,.how th{font-size:13.5px}
+  .funnel{display:flex;flex-wrap:wrap;align-items:stretch;gap:0;margin:6px 0 4px}
+  .funnel .stp{border:1px solid var(--line);border-radius:10px;padding:8px 12px;min-width:128px}
+  .funnel .arr{display:flex;flex-direction:column;justify-content:center;align-items:center;padding:0 8px;font:700 12px var(--mono);color:var(--faint)}
+  .funnel .arr.big{color:var(--danger)}
+  .heatwrap{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:18px;align-items:start}
+  @media(max-width:900px){.heatwrap{grid-template-columns:1fr}}
+  .ramp{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);margin-top:6px}
+  .ramp i{width:26px;height:10px;display:inline-block}
+  .small{font-size:13px;color:var(--muted)}
+  .foot{font:13px var(--mono);color:var(--faint);margin-top:40px}
+</style>
+
+<div class="wrap">
+  <p class="eyebrow">Telemetry · Health dashboard · Mock for acceptance · rev 5</p>
+  <h1>The Health dashboard: one tab for each public form, with a heat map and a table</h1>
+  <p class="dek">This page is a mock that works. Click the tabs and the filters. <b>A formula made all usage numbers, to show the screen.</b> The element names are examples. No code of the system changed.</p>
+  <p><span class="pill">Rev 5: approved 8 Dec 2026</span><span class="pill">11 tabs</span><span class="pill">4 questions: M1 to M4</span><span class="pill">rev 5: registration, entry list</span><span class="pill">8 Dec 2026</span></p>
+
+  <h2>What I changed after your words</h2>
+  <ul>
+    <li><b>No tab <q>Usage</q>.</b> Each public form and each informational position has its own tab.</li>
+    <li><b>Each form tab has a heat map of the form.</b> The colour of a UI element shows how much visitors use it. A second view shows the signals of confusion.</li>
+    <li><b>Each form tab has a table</b> with one row for each UI element, and a full description of how to read each column.</li>
+    <li><b>The traffic is the first section of the tab System.</b> It has charts with time on the x axis and views on the y axis. The progress bars are gone.</li>
+    <li><b>One filter row slices each chart and each table.</b> It has the period, the group, the days, the hours and the device. The tab System also filters by form.</li>
+  </ul>
+  <h3>Rev 2: your words of the second review</h3>
+  <ul>
+    <li><b>A start date and an end date.</b> Type the two dates, or click a period. The two dates are the boundaries of all data of the dashboard.</li>
+    <li><b>Hours, in three places.</b> The filter <q>Hours</q> selects a part of the day or one hour. The group <q>Hour</q> shows one point for each hour. The new chart <q>Views in an average hour of the day</q> is on the tab System and on each form tab.</li>
+    <li><b>Dots and thin dashed lines.</b> Each data point is a dot. A thin dashed line connects the dots, so that the chart does not look like a flow with no stop.</li>
+    <li><b>Value labels.</b> The chart of the tab Database and the chart <q>Views over time</q> of each form tab show the value at the dots. The chart of the tab System shows the labels when you select one or two forms. With nine lines, the labels cover each other, and the pointer shows the values.</li>
+    <li><b>Many points.</b> If the labels do not fit, a label is at each second, third or later dot, and always at the last dot. For each dot with its label, select a shorter interval.</li>
+  </ul>
+
+  <h3>Rev 3: three tabs for the informational positions</h3>
+  <ul>
+    <li><b>Three new tabs:</b> Points calculator (<q>Kalkulator punktów</q>), Points table (<q>Tabela punktacji</q>) and Season rules (<q>Reguły rankingu na sezon</q>).</li>
+    <li><b>The tab <q>Document</q> is gone.</b> I found in the code that the form <code>spws-document</code> shows only two pages: the calculator and the points table. Thus the two new tabs replace it.</li>
+    <li><b>A new kind of row: <q>read</q>.</b> A page of text has few controls, so clicks say little. The tabs Points table and Season rules also count the views that scroll to the middle and to the end.</li>
+    <li><b>Season rules is a window of the ranklist.</b> One view is one time that a visitor opens the window.</li>
+  </ul>
+
+  <h3>Rev 5: the registration form and the entry list, from the code</h3>
+  <ul>
+    <li><b>The two tabs were in rev 4, with invented controls.</b> Rev 5 takes each control, each step and each place from the code.</li>
+    <li><b>Each one opens in more than one place.</b> The registration form opens in a window of the calendar, and on its own page. The entry list opens in a window of the calendar, from the registration form, and on its own page. A new filter <q>Opened from</q> shows one place, and a table compares the places.</li>
+    <li><b>The steps of the registration are the real steps:</b> identity, consent, send, payment details. A table gives the side step <q>identity check</q>, the four ends before the form (closed, expired, external, not found) and <q>edit my entry</q>.</li>
+    <li><b>The entry list has no remove button for a visitor.</b> In the code, only a signed-in admin sees remove and edit. Rev 4 showed them by error.</li>
+  </ul>
+  <h3>Rev 4: the tab strip, and the phone</h3>
+  <ul>
+    <li><b>Each tab label has two lines,</b> and the text is in the centre.</li>
+    <li><b>The tabs are one strip, never two rows.</b> If the tabs do not fit, the strip moves sideways: swipe it, or use the arrows at its two ends.</li>
+    <li><b>The selected tab is always in view.</b> The strip moves the selected tab to its centre. The selected tab has a full blue background. The line below the strip gives its name and its position, for example <q>Tab 11 of 11</q>.</li>
+    <li><b>The page fits a phone.</b> The charts draw at the width of the screen, so their text stays readable. A wide table moves sideways. On a narrow screen, the heat map shows the UI elements in one column.</li>
+  </ul>
+
+  <h2>The mock</h2>
+  <div class="dash" id="dash">
+    <div class="tabbar"><button class="tnav l" id="tl" aria-label="Earlier tabs">‹</button><div class="tabs" id="tabs" role="tablist"></div><button class="tnav r" id="tr" aria-label="Later tabs">›</button></div>
+    <div class="where" id="where"></div>
+    <div class="filters" id="filters"></div>
+    <div class="body" id="body"></div>
+  </div>
+  <div class="tip" id="tip"></div>
+
+  <h2>My additions as a UX analyst</h2>
+  <ul>
+    <li><b>A rate, not only a count.</b> Each table shows the uses for each 100 views. A count grows with traffic. A rate lets you compare a quiet month with a busy month, and a phone with a desktop.</li>
+    <li><b>Phone against desktop for each UI element.</b> A UI element that desktop visitors use and phone visitors do not use is the first place to look for a layout problem.</li>
+    <li><b>A column <q>Look at</q>.</b> It applies four fixed rules, and the description below the table gives each rule. It is a pointer, not a decision.</li>
+    <li><b>A warning for small numbers.</b> With less than 30 views in the period, the tab says that the numbers are too few to compare.</li>
+    <li><b>The steps of the registration.</b> The tab Registration shows how many views reach each step, and the largest loss.</li>
+    <li><b>The busiest day of the week.</b> It tells you when a release does the least harm.</li>
+  </ul>
+
+  <h2>What the mock needs from the data</h2>
+  <p>The design of the plan stays: counts, no visitor, no cookie. Five points change.</p>
+  <table>
+    <thead><tr><th>Point</th><th>Plan rev 2</th><th>With this mock</th></tr></thead>
+    <tbody>
+      <tr><td>Device</td><td>Not counted</td><td>Each count has a device: <code>phone</code> or <code>desktop</code>. The browser decides it from the width of the form. No device model and no user agent text go to the database.</td></tr>
+      <tr><td>Days</td><td>After 90 days, a step joins the days of a month into one row.</td><td>The days stay, because the slices by week, day of the week and weekend need them. My estimate is still less than 10 MB in a year.</td></tr>
+      <tr><td>Hour</td><td>Not counted</td><td>Each count has the hour of the day, in the time of Warsaw. See question M3 for the cost.</td></tr>
+      <tr><td>The calculator and the points table</td><td>Not in the plan</td><td>The two pages are plain HTML files in a frame, not Svelte components. The Svelte attachment does not reach them. They load the same count code as one small script, so that the code exists one time.</td></tr>
+      <tr><td>A view with no action</td><td>Not counted</td><td>The Telemetry module counts a view in which the visitor used no UI element.</td></tr>
+    </tbody>
+  </table>
+  <p>The slices by year, month, week, day of the week and weekend need no new column. The database function computes them from the day.</p>
+
+  <h2>Four questions, each with my recommendation</h2>
+  <div class="note"><p><b>M1 · The picture of the heat map.</b> <b>A (recommended):</b> the tab draws the real form with example data, and colours each UI element in its real place. The picture is always the form of today, on a phone width and on a desktop width. No one must keep a sketch up to date. <b>B:</b> a drawn sketch of each form, as in this mock. It is simpler to build, but each layout change needs a new sketch.</p></div>
+  <div class="note"><p><b>M2 · What is a phone.</b> <b>A (recommended):</b> a form that is less than 768 pixels wide is a phone. A tablet in portrait counts as a phone, and a tablet in landscape counts as a desktop. This is the width at which the layout of the forms changes. <b>B:</b> three devices: phone, tablet, desktop.</p></div>
+  <div class="note"><p><b>M3 · How long the hours stay.</b> You asked for hours, so each count gets the hour. My estimate with hours is 16 MB of rows in a year. That is almost half of the growth budget of 3.2 MB in a month.</p><p><b>A (recommended):</b> the hours stay for 90 days. After 90 days, a monthly step joins the hours of a day into one row. Older data still has each day. My estimate is then 4 MB that does not grow, and 3 MB more in each year. <b>B:</b> the hours stay with no end.</p></div>
+  <div class="note"><p><b>M4 · The tab Database.</b> I changed it in the same way: numbers, one chart of the size against the limit and the budget, and tables. <b>A (recommended):</b> accept it with the rest. <b>B:</b> keep the bars for the limits only.</p></div>
+
+  <p class="foot">telemetry-dashboard-mock-2026-12-08 · rev 5 · worktree-telemetry-brainstorm · all usage numbers invented · the database sizes of 8 Dec 2026 come from the database size session</p>
+</div>
+
+<script>
+(function(){
+"use strict";
+var $=function(id){return document.getElementById(id)};
+var NS="http://www.w3.org/2000/svg";
+function h(tag,attrs,html){var e=document.createElement(tag);for(var k in attrs||{})e.setAttribute(k,attrs[k]);if(html!=null)e.innerHTML=html;return e}
+function fmt(n){return Math.round(n).toLocaleString("en-US")}
+function f1(n){return (Math.round(n*10)/10).toFixed(1)}
+function rng(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;var t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+
+/* ---------- the forms and their UI elements (example names) ---------- */
+var FORMS=[
+ {id:"ranklist",name:"Ranklist",tag:"spws-ranklist",color:"#257de0",base:42,phone:.55,els:[
+  ["view-switch","Switch: ranking or calendar","button",10,10,190,26,12,1,0,0,0],
+  ["lang-toggle","Language PL / EN","button",490,10,120,26,4,.9,0,0,0],
+  ["filter-season","Season","select",10,50,140,30,9,.8,0,0,0],
+  ["filter-weapon","Weapon","select",160,50,140,30,62,1,0,0,0],
+  ["filter-gender","Gender","select",310,50,140,30,48,1,0,0,0],
+  ["filter-category","Age category","select",460,50,150,30,55,.95,.4,0,0],
+  ["column-title","Column titles (no action)","dead",10,94,600,24,0,1,0,11,0],
+  ["row-open-drilldown","Row of a fencer: opens the drilldown","row",10,122,600,130,38,.45,3.5,0,0],
+  ["drilldown-tournament-link","Drilldown: link to the results","link",10,262,190,28,9,.7,0,0,0],
+  ["drilldown-close","Drilldown: close","button",210,262,140,28,30,.5,1.2,0,0],
+  ["season-rules","Season rules","link",360,262,130,28,2,.6,0,0,0],
+  ["export-ods","Export .ods","button",500,262,110,28,0,1,0,0,0]]},
+ {id:"calendar",name:"Calendar",tag:"spws-calendar",color:"#f47230",base:24,phone:.62,els:[
+  ["view-switch","Switch: ranking or calendar","button",10,10,190,26,10,1,0,0,0],
+  ["filter-season","Season","select",470,10,140,26,7,.8,0,0,0],
+  ["show-past","Past events","button",10,48,120,28,22,1,0,0,0],
+  ["show-future","Future events","button",140,48,120,28,31,1,0,0,0],
+  ["event-card","Event card (no action)","dead",10,86,600,74,0,1,0,14,0],
+  ["event-register","Event: register","button",10,170,140,30,19,1.1,0,0,0],
+  ["event-entry-list","Event: entry list","link",160,170,140,30,16,1,0,0,0],
+  ["event-results-link","Event: results","link",310,170,140,30,27,.9,0,0,0],
+  ["event-invitation","Event: invitation file","link",460,170,150,30,6,.35,0,0,0],
+  ["barrel-month","Month wheel","button",10,212,600,40,8,1.6,2.8,0,0]]},
+ {id:"registration",name:"Registration",tag:"RegistrationForm · spws-registration",color:"#00b894",base:7,phone:.68,
+  places:[["calendar","Calendar window",.62],["page","Own page",.38]],els:[
+  ["surname","Surname, with name suggestions","input",10,10,290,30,80,1,0,0,3],
+  ["first-name","First name","input",310,10,300,30,78,1,0,0,2],
+  ["gender","Gender","select",10,48,190,30,70,1,0,0,0],
+  ["birth-year","Year of birth, year grid","input",210,48,190,30,71,.95,4.2,0,9],
+  ["country","Country","select",410,48,200,30,22,1,.8,0,1],
+  ["weapons","Weapons, check boxes","input",10,86,290,30,66,1,0,0,6],
+  ["club","Club","input",310,86,300,30,48,.9,0,0,0],
+  ["identity-continue","Identity step: Continue","button",10,124,600,30,64,1,2.4,0,0],
+  ["check-accept-swap","Check: accept the swapped names","button",10,170,190,28,3,1,0,0,0],
+  ["check-keep-typed","Check: keep as typed","button",210,170,190,28,2,1,0,0,0],
+  ["check-same-person","Check: this is me","button",410,170,200,28,4,1,0,0,0],
+  ["consent","Consent, check box","input",10,214,400,28,60,1,1.1,0,7],
+  ["consent-back","Consent step: Back","button",420,214,190,28,5,1,0,0,0],
+  ["consent-send","Send the registration","button",10,250,600,30,58,1,2.4,0,0],
+  ["copy-payee","Copy: payee","button",10,296,112,28,9,.7,0,0,0],
+  ["copy-account","Copy: account","button",132,296,112,28,14,.6,0,0,0],
+  ["copy-title","Copy: title","button",254,296,112,28,11,.6,0,0,0],
+  ["copy-amount","Copy: amount","button",376,296,112,28,6,.6,0,0,0],
+  ["copy-all","Copy all","button",498,296,112,28,5,.6,0,0,0],
+  ["edit-entry","Edit my entry","button",10,332,290,28,4,1,0,0,0],
+  ["entry-list-link","Open the entry list","button",310,332,300,28,24,1,0,0,0],
+  ["close","Close, only in the calendar window","button",10,368,600,26,12,1,0,0,0]]},
+ {id:"entrylist",name:"Entry list",tag:"EntryList · spws-entry-list",color:"#f2a600",base:9,phone:.6,
+  places:[["calendar","Calendar window",.45],["form","From the registration form",.35],["page","Own page",.20]],els:[
+  ["search","Search by surname","input",10,10,290,30,34,.8,0,0,0],
+  ["search-clear","Clear the search","button",310,10,130,30,6,1,0,0,0],
+  ["clear-all","Clear all filters","button",450,10,160,30,3,1,0,0,0],
+  ["filter-weapon","Weapon","select",10,50,140,30,41,1,0,0,0],
+  ["filter-category","Age category","select",160,50,140,30,26,1,0,0,0],
+  ["filter-gender","Gender","select",310,50,140,30,29,1,0,0,0],
+  ["filter-country","Country","select",460,50,150,30,4,.5,0,0,0],
+  ["column-title","Column titles, area","dead",10,92,600,24,0,1,0,8,0],
+  ["entry-row","Row of an entry, area","dead",10,120,600,100,0,1,0,6,0],
+  ["back","Back to the form","button",10,230,290,28,18,1,0,0,0],
+  ["close","Close","button",310,230,300,28,22,1,0,0,0]]},
+ {id:"ftl",name:"FTL export",tag:"spws-ftl-export",color:"#ee7fac",base:.6,phone:.1,els:[
+  ["download-xml","Download the seed file","button",10,10,290,34,64,1,0,0,0],
+  ["copy-link","Copy the link","button",310,10,300,34,18,1,0,0,0],
+  ["select-weapon","Weapon","button",10,54,190,30,40,1,0,0,0],
+  ["select-gender","Gender","button",210,54,190,30,38,1,0,0,0],
+  ["select-category","Age category","button",410,54,200,30,35,1,3.1,0,0],
+  ["help-link","Help","link",10,96,140,28,9,1,0,0,0],
+  ["event-link","Open the event","link",160,96,140,28,4,1,0,0,0]]},
+ {id:"revenue",name:"Revenue report",tag:"spws-revenue-report",color:"#008a17",base:.4,phone:.15,els:[
+  ["report-card","Report card (no action)","dead",10,10,600,90,0,1,0,9,0],
+  ["download","Download the report","button",10,110,290,34,52,.4,0,0,0]]},
+ {id:"calculator",name:"Points calculator",tag:"spws-document · kalkulator-punktow.html",color:"#6a4ce2",base:5,phone:.5,els:[
+  ["participants","Number of fencers","input",10,10,190,30,88,1,0,0,4],
+  ["place","Place","input",210,10,190,30,92,1,0,0,3],
+  ["tournament-type","Tournament type (multiplier)","button",410,10,200,30,54,1,0,0,0],
+  ["rank-slider","Multiplier slider","input",10,50,290,30,12,.4,3.2,0,0],
+  ["joined-toggle","Joined bracket (check box)","input",310,50,300,30,9,1,0,0,0],
+  ["own-category","Own age category","select",10,90,190,30,8,1,0,0,0],
+  ["young-category","Younger age category","select",210,90,190,30,6,1,0,0,2],
+  ["premium-n","Fencers for the premium","select",410,90,200,30,3,1,0,0,0],
+  ["fold-how","Fold: how the result is computed","button",10,132,600,28,21,.8,0,0,0],
+  ["sim-preset","Simulation: preset","button",10,172,190,30,14,.7,0,0,0],
+  ["sim-category","Simulation: category buttons","button",210,172,170,30,11,.6,2.1,0,0],
+  ["sim-undo","Simulation: undo","button",390,172,105,30,4,1,0,0,0],
+  ["sim-clear","Simulation: clear","button",505,172,105,30,3,1,0,0,0],
+  ["result-box","Result (no action)","dead",10,214,600,40,0,1,0,7,0],
+  ["lang-toggle","Language PL / EN","button",490,264,120,26,5,1,0,0,0]]},
+ {id:"table",name:"Points table",tag:"spws-document · tabela-punktacji.html",color:"#ec4647",base:4,phone:.45,els:[
+  ["locate","Find my place","button",10,10,290,32,46,1,0,0,0],
+  ["download","Download the table","button",310,10,300,32,7,.3,0,0,0],
+  ["category","Category buttons","button",10,52,290,30,33,1,0,0,0],
+  ["premium-n","Fencers for the premium","select",310,52,300,30,5,1,0,0,0],
+  ["table-cell","Cell of the table (no action)","dead",10,92,600,110,0,1,0,16,0],
+  ["read-half","Scroll to the middle","read",10,212,290,28,52,.8,0,0,0],
+  ["read-end","Scroll to the end","read",310,212,300,28,23,.6,0,0,0],
+  ["link-calculator","Link to the calculator","link",10,250,290,28,12,1,0,0,0],
+  ["lang-toggle","Language PL / EN","button",490,250,120,28,5,1,0,0,0]]},
+ {id:"rules",name:"Season rules",tag:"spws-ranklist · SeasonRulesModal",color:"#5b6470",base:2,phone:.55,els:[
+  ["pool-title","Title of a pool (no action)","dead",10,10,600,60,0,1,0,5,0],
+  ["read-half","Scroll to the middle","read",10,80,290,28,61,.9,0,0,0],
+  ["read-end","Scroll to the end","read",310,80,300,28,34,.8,0,0,0],
+  ["rules-annex","Link to the points table","link",10,118,290,30,18,.9,0,0,0],
+  ["rules-close","Close","button",310,118,300,30,74,1,0,0,0]]}
+];
+var FBY={};FORMS.forEach(function(f){FBY[f.id]=f});
+
+/* ---------- invented daily views: [form][day] = {p,d} ---------- */
+var START=new Date(Date.UTC(2025,8,1)),END=new Date(Date.UTC(2026,11,8));
+var DAYS=[];for(var t=START.getTime();t<=END.getTime();t+=864e5)DAYS.push(new Date(t));
+var WK=[.72,1.1,1.0,.95,1.0,1.05,.9]; /* Sun..Sat */
+var HWR=[.3,.15,.1,.08,.08,.15,.5,1.2,2,2.6,2.8,2.8,3,2.8,2.6,2.6,2.8,3.2,3.8,4.4,4.6,3.8,2.2,1],HWS=HWR.reduce(function(a,c){return a+c},0);
+var P={},D={}; /* [form][day*24+hour] */
+FORMS.forEach(function(f,fi){
+  var r=rng(1000+fi*77),pp=new Uint16Array(DAYS.length*24),dd=new Uint16Array(DAYS.length*24);
+  DAYS.forEach(function(d,i){
+    var dow=d.getUTCDay(),m=d.getUTCMonth();
+    var season=(m===6||m===7)?.45:1;
+    var spike=(Math.floor(i/21)%2===0&&i%21>=14)?1.9:1;
+    if(f.id==="ranklist"&&i%21===15)spike=3.2;
+    var v=f.base*WK[dow]*season*spike*(1+i/700)*(.7+.6*r());
+    for(var hh=0;hh<24;hh++){
+      var e=v*HWR[hh]/HWS,n=Math.floor(e)+(r()<e-Math.floor(e)?1:0);
+      var ps=Math.min(.95,f.phone+((dow===0||dow===6)?.1:0)+(hh>=18?.08:(hh>=8&&hh<16)?-.08:0)),np=0;
+      for(var k=0;k<n;k++)if(r()<ps)np++;
+      pp[i*24+hh]=np;dd[i*24+hh]=n-np}
+  });
+  P[f.id]=pp;D[f.id]=dd;
+});
+
+/* ---------- state and filters ---------- */
+var S={place:"all",tab:"system",period:"90",group:"week",days:"all",hours:"all",device:"all",forms:{},metric:"use",table:false,from:0,to:0};
+FORMS.forEach(function(f){S.forms[f.id]=true});
+var PERIODS=[["7","7 days"],["30","30 days"],["90","90 days"],["season","Season"],["365","1 year"],["all","All"]];
+var GROUPS=[["hour","Hour"],["day","Day"],["week","Week"],["month","Month"],["year","Year"]];
+var HOURSEL=[["all","All hours"],["night","Night, 00 to 06"],["morning","Morning, 06 to 12"],["afternoon","Afternoon, 12 to 18"],["evening","Evening, 18 to 24"]];
+for(var hq=0;hq<24;hq++)HOURSEL.push(["h"+hq,(hq<10?"0":"")+hq+":00 to "+(hq<10?"0":"")+hq+":59"]);
+var DAYSEL=[["all","All days"],["wd","Monday to Friday"],["we","Weekend"],["1","Monday"],["2","Tuesday"],["3","Wednesday"],["4","Thursday"],["5","Friday"],["6","Saturday"],["0","Sunday"]];
+var DEVS=[["all","All"],["phone","Phone"],["desktop","Desktop"]];
+function setPeriod(pv){var n=DAYS.length,len;S.period=pv;
+  if(pv==="all")len=n;else if(pv==="season")len=n-DAYS.findIndex(function(d){return d.getTime()===Date.UTC(2026,8,1)});else len=+pv;
+  S.to=n;S.from=n-len}
+setPeriod("90");
+function range(){return {from:S.from,to:S.to,len:S.to-S.from}}
+function dayOk(d){var w=d.getUTCDay();if(S.days==="all")return true;if(S.days==="wd")return w>=1&&w<=5;if(S.days==="we")return w===0||w===6;return w===+S.days}
+function hourOk(hh){var s=S.hours;if(s==="all")return true;if(s==="night")return hh<6;if(s==="morning")return hh>=6&&hh<12;if(s==="afternoon")return hh>=12&&hh<18;if(s==="evening")return hh>=18;return hh===+s.slice(1)}
+function pf(fid){var f=FBY[fid];if(!f||!f.places||S.place==="all"||S.tab!==fid)return 1;var q=f.places.filter(function(x){return x[0]===S.place})[0];return q?q[2]:1}
+function cell(fid,idx,dev){dev=dev||S.device;return pf(fid)*(dev==="phone"?P[fid][idx]:dev==="desktop"?D[fid][idx]:P[fid][idx]+D[fid][idx])}
+function sum(fid,from,to,dev){var s=0;for(var i=Math.max(0,from);i<to;i++){if(!dayOk(DAYS[i]))continue;for(var hh=0;hh<24;hh++)if(hourOk(hh))s+=cell(fid,i*24+hh,dev)}return s}
+function iso(d){return d.toISOString().slice(0,10)}
+var MON=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+function bucketKey(d,hh){
+  if(S.group==="hour")return d.getUTCDate()+" "+MON[d.getUTCMonth()]+" "+(hh<10?"0":"")+hh+":00";
+  if(S.group==="day")return d.getUTCDate()+" "+MON[d.getUTCMonth()]+" "+String(d.getUTCFullYear()).slice(2);
+  if(S.group==="week"){var m=new Date(d.getTime()-((d.getUTCDay()+6)%7)*864e5);return "week of "+m.getUTCDate()+" "+MON[m.getUTCMonth()]+" "+String(m.getUTCFullYear()).slice(2)}
+  if(S.group==="month")return MON[d.getUTCMonth()]+" "+d.getUTCFullYear();
+  return String(d.getUTCFullYear())}
+function buckets(fn){ /* fn(day*24+hour) -> number ; returns [{label,y}] */
+  var r=range(),out=[],cur=null;
+  for(var i=r.from;i<r.to;i++){if(!dayOk(DAYS[i]))continue;
+    for(var hh=0;hh<24;hh++){if(!hourOk(hh))continue;var k=bucketKey(DAYS[i],hh);
+      if(!cur||cur.label!==k){cur={label:k,y:0};out.push(cur)}cur.y+=fn(i*24+hh)}}
+  return out}
+
+/* ---------- tooltip ---------- */
+var tip=$("tip");
+function showTip(ev,html){tip.innerHTML=html;tip.style.display="block";var x=ev.clientX+14,y=ev.clientY+14;
+  if(x+310>innerWidth)x=ev.clientX-310;if(y+tip.offsetHeight>innerHeight)y=ev.clientY-tip.offsetHeight-10;tip.style.left=x+"px";tip.style.top=y+"px"}
+function hideTip(){tip.style.display="none"}
+
+/* ---------- charts ---------- */
+function ticks(m){if(m<=0)m=1;var raw=m/4,p=Math.pow(10,Math.floor(Math.log10(raw))),q=raw/p,opt=p>=10?[1,2,2.5,5,10]:[1,2,5,10],st=10*p;
+  for(var i=0;i<opt.length;i++)if(q<=opt[i]){st=opt[i]*p;break}
+  return {step:st,max:st*Math.ceil(m/st-1e-9)}}
+function tickText(v,st){return st<1?f1(v):fmt(v)}
+function svgEl(tag,attrs,text){var e=document.createElementNS(NS,tag);for(var k in attrs)e.setAttribute(k,attrs[k]);if(text!=null)e.textContent=text;return e}
+function lineChart(box,series,opts){ /* series:[{name,color,dash,pts:[{label,y}]}] ; opts.lines:[{y,label,color}] */
+  opts=opts||{};var W=opts.w||cw(false),H=opts.h||300,small=W<520,L=small?40:52,R=small?14:(opts.right||110),T=opts.labels?26:14,B=30;
+  var n=series.length?series[0].pts.length:0,max=0;
+  series.forEach(function(s){s.pts.forEach(function(p){if(p.y>max)max=p.y})});
+  (opts.lines||[]).forEach(function(l){if(l.y>max)max=l.y});
+  var tk=ticks(max);max=tk.max;
+  var svg=svgEl("svg",{viewBox:"0 0 "+W+" "+H,role:"img","aria-label":opts.label||"Line chart",style:"width:100%;height:auto;display:block"});
+  var X=function(i){return n<=1?L+(W-L-R)/2:L+i*(W-L-R)/(n-1)},Y=function(v){return T+(H-T-B)*(1-v/max)};
+  for(var g=0;g*tk.step<=max+1e-9;g++){var gv=g*tk.step;
+    svg.appendChild(svgEl("line",{x1:L,x2:W-R,y1:Y(gv),y2:Y(gv),stroke:g?"#e7e7e7":"#c2c2c2","stroke-width":1}));
+    svg.appendChild(svgEl("text",{x:L-8,y:Y(gv)+4,"text-anchor":"end","font-size":11.5,fill:"#666"},tickText(gv,tk.step)))}
+  var step=Math.max(1,Math.ceil(n/(W<420?3:W<700?5:8)));
+  for(var i=0;i<n;i+=step)svg.appendChild(svgEl("text",{x:X(i),y:H-9,"text-anchor":i===0?"start":"middle","font-size":11.5,fill:"#666"},series[0].pts[i].label.replace("week of ","")));
+  (opts.lines||[]).forEach(function(l){
+    svg.appendChild(svgEl("line",{x1:L,x2:W-R,y1:Y(l.y),y2:Y(l.y),stroke:l.color,"stroke-width":1.5,"stroke-dasharray":"6 4"}));
+    svg.appendChild(small?svgEl("text",{x:W-R-4,y:Y(l.y)-5,"text-anchor":"end","font-size":11,fill:"#191919",stroke:"#fff","stroke-width":3,"paint-order":"stroke"},l.label):svgEl("text",{x:W-R+6,y:Y(l.y)+4,"font-size":11.5,fill:"#191919"},l.label))});
+  var ends=[];
+  series.forEach(function(s){var d="";s.pts.forEach(function(p,i){d+=(i?"L":"M")+X(i).toFixed(1)+","+Y(p.y).toFixed(1)});
+    svg.appendChild(svgEl("path",{d:d,fill:"none",stroke:s.color,"stroke-width":1.1,"stroke-linejoin":"round","stroke-dasharray":"4 4",opacity:.8}));
+    var rad=n<=40?4:n<=120?2.8:n<=400?1.8:1.1,lw=(opts.unit?f1(max):fmt(max)).length*6.6+10,kk=Math.max(1,Math.ceil(n/Math.max(2,Math.floor((W-L-R)/lw))));
+    s.pts.forEach(function(p,i){
+      svg.appendChild(svgEl("circle",{cx:X(i),cy:Y(p.y),r:rad,fill:s.hollow?"#fff":s.color,stroke:s.hollow?s.color:"#fff","stroke-width":s.hollow?1.6:(rad>=2.8?1.5:0)}));
+      if(opts.labels&&(n-1-i)%kk===0)svg.appendChild(svgEl("text",{x:Math.min(X(i),W-R-2),y:Y(p.y)-9,"text-anchor":i===n-1&&n>1?"end":"middle","font-size":11,"font-weight":600,fill:"#191919",stroke:"#fff","stroke-width":3,"paint-order":"stroke"},opts.unit?f1(p.y):fmt(p.y)))});
+    if(n)ends.push({name:s.name,y:Y(s.pts[n-1].y),color:s.color,hollow:s.hollow})});
+  if(!small&&series.length>1&&series.length<=4){ends.sort(function(a,b){return a.y-b.y});var last=-99;
+    ends.forEach(function(e){var y=Math.max(e.y+4,last+14);last=y;
+      svg.appendChild(svgEl("circle",{cx:W-R+8,cy:y-4,r:4,fill:e.hollow?"#fff":e.color,stroke:e.color,"stroke-width":1.6}));
+      svg.appendChild(svgEl("text",{x:W-R+16,y:y,"font-size":12,fill:"#191919"},e.name))})}
+  var cross=svgEl("line",{y1:T,y2:H-B,stroke:"#191919","stroke-width":1,opacity:0});svg.appendChild(cross);
+  var hit=svgEl("rect",{x:L,y:T,width:W-L-R,height:H-T-B,fill:"transparent"});svg.appendChild(hit);
+  hit.addEventListener("mousemove",function(ev){if(!n)return;var bb=svg.getBoundingClientRect(),px=(ev.clientX-bb.left)*W/bb.width;
+    var i=n<=1?0:Math.max(0,Math.min(n-1,Math.round((px-L)/((W-L-R)/(n-1)))));
+    cross.setAttribute("x1",X(i));cross.setAttribute("x2",X(i));cross.setAttribute("opacity",.35);
+    var rows=series.map(function(s){return {n:s.name,c:s.color,y:s.pts[i].y}}).sort(function(a,b){return b.y-a.y});
+    showTip(ev,"<b>"+series[0].pts[i].label+"</b><br>"+rows.map(function(r){return '<span style="display:inline-block;width:9px;height:9px;border-radius:2px;background:'+r.c+';margin-right:6px"></span>'+r.n+": <b>"+(opts.unit?f1(r.y)+" "+opts.unit:fmt(r.y))+"</b>"}).join("<br>"))});
+  hit.addEventListener("mouseleave",function(){cross.setAttribute("opacity",0);hideTip()});
+  box.appendChild(svg);
+  if(n>120)box.appendChild(h("p",{"class":"small"},fmt(n)+" points. Select a shorter interval or a larger group to see each dot and each value."))}
+function colChart(box,cols,opts){ /* cols:[{label,y,tip}] */
+  var W=opts.w||cw(true),H=opts.h||240,L=40,R=8,T=18,B=30,tk=ticks(Math.max.apply(null,cols.map(function(c){return c.y}).concat([.1]))),max=tk.max;
+  var svg=svgEl("svg",{viewBox:"0 0 "+W+" "+H,role:"img","aria-label":opts.label,style:"width:100%;height:auto;display:block"});
+  var Y=function(v){return T+(H-T-B)*(1-v/max)},bw=(W-L-R)/cols.length;
+  for(var g=0;g*tk.step<=max+1e-9;g++){var gv=g*tk.step;svg.appendChild(svgEl("line",{x1:L,x2:W-R,y1:Y(gv),y2:Y(gv),stroke:g?"#e7e7e7":"#c2c2c2"}));
+    svg.appendChild(svgEl("text",{x:L-8,y:Y(gv)+4,"text-anchor":"end","font-size":11.5,fill:"#666"},tickText(gv,tk.step)))}
+  cols.forEach(function(c,i){var x=L+i*bw+bw*.22,w=bw*.56,y=Y(c.y);
+    var r=svgEl("path",{d:"M"+x+","+Y(0)+"V"+(y+4)+"q0,-4 4,-4H"+(x+w-4)+"q4,0 4,4V"+Y(0)+"Z",fill:opts.color||"#257de0"});
+    r.addEventListener("mousemove",function(ev){showTip(ev,c.tip)});r.addEventListener("mouseleave",hideTip);svg.appendChild(r);
+    if(bw>=30||c.y===Math.max.apply(null,cols.map(function(q){return q.y})))svg.appendChild(svgEl("text",{x:x+w/2,y:y-5,"text-anchor":"middle","font-size":11.5,fill:"#191919"},f1(c.y)));
+    if(bw>=20||i%3===0)svg.appendChild(svgEl("text",{x:x+w/2,y:H-9,"text-anchor":"middle","font-size":11.5,fill:"#666"},c.label))});
+  box.appendChild(svg)}
+
+/* ---------- shared pieces ---------- */
+function tile(k,v,s){return '<div class="tile"><div class="k">'+k+'</div><div class="v">'+v+'</div><div class="s">'+(s||"&nbsp;")+'</div></div>'}
+function delta(cur,prev){if(!prev)return '<span class="small">no earlier period</span>';var p=(cur-prev)/prev*100;
+  return '<span class="'+(p>=0?"up":"down")+'">'+(p>=0?"▲ +":"▼ −")+Math.abs(Math.round(p))+' %</span> against the period before'}
+function busiest(fids){var tot=[0,0,0,0,0,0,0],cnt=[0,0,0,0,0,0,0],r=range();
+  for(var i=r.from;i<r.to;i++){var w=DAYS[i].getUTCDay();cnt[w]++;fids.forEach(function(f){for(var hh=0;hh<24;hh++)if(hourOk(hh))tot[w]+=cell(f,i*24+hh)})}
+  return tot.map(function(t,w){return cnt[w]?t/cnt[w]:0})}
+function byHour(fids){var tot=[],nd=0,r=range();for(var q=0;q<24;q++)tot.push(0);
+  for(var i=r.from;i<r.to;i++){if(!dayOk(DAYS[i]))continue;nd++;fids.forEach(function(f){for(var hh=0;hh<24;hh++)tot[hh]+=cell(f,i*24+hh)})}
+  return tot.map(function(t){return nd?t/nd:0})}
+function hourCard(fids,color){var c=h("div",{"class":"card",style:"margin-top:18px"}),bh=byHour(fids);
+  c.innerHTML='<h4>Views in an average hour of the day</h4><p class="sub">The time of Warsaw. The filters <q>Days</q> and <q>Device</q> apply. The filter <q>Hours</q> does not apply to this chart.</p>';
+  colChart(c,bh.map(function(v,hh){var l=(hh<10?"0":"")+hh;return {label:l,y:v,tip:"<b>"+l+":00 to "+l+":59</b><br>"+f1(v)+" views in an average hour"}}),{w:cw(false),h:220,color:color,label:"Views in an average hour of the day"});
+  return c}
+var DOWN=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"],DOWL=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+function seg(key,opts){var s='<span class="seg" data-k="'+key+'">';opts.forEach(function(o){s+='<button data-v="'+o[0]+'"'+(S[key]===o[0]?' class="on"':'')+'>'+o[1]+'</button>'});return s+'</span>'}
+function periodText(){var r=range();var a=DAYS[r.from],b=DAYS[r.to-1];if(!a||!b)return "no days";return a.getUTCDate()+" "+MON[a.getUTCMonth()]+" "+a.getUTCFullYear()+" to "+b.getUTCDate()+" "+MON[b.getUTCMonth()]+" "+b.getUTCFullYear()}
+
+/* ---------- tabs and filters ---------- */
+var TABS=[["system","System","health"],["database","Database","limits"],["ranklist","Ranklist","form"],["calendar","Calendar","form"],["registration","Registration","form"],["entrylist","Entry","list"],["ftl","FTL","export"],["revenue","Revenue","report"],["calculator","Points","calculator"],["table","Points","table"],["rules","Season","rules"]];
+function navState(){var el=$("tabs"),over=el.scrollWidth>el.clientWidth+2;
+  $("tl").classList.toggle("hide",!over);$("tr").classList.toggle("hide",!over);
+  $("tl").disabled=el.scrollLeft<=2;$("tr").disabled=el.scrollLeft>=el.scrollWidth-el.clientWidth-2}
+function drawTabs(){var el=$("tabs"),sel=null,pos=0;el.innerHTML="";
+  TABS.forEach(function(t,i){
+    if(i===2||i===8)el.appendChild(h("span",{"class":"sep"}));
+    var b=h("button",{role:"tab","aria-selected":t[0]===S.tab?"true":"false"},t[1]+"<br>"+t[2]);
+    if(t[0]===S.tab){b.className="on";sel=b;pos=i+1}
+    b.onclick=function(){S.tab=t[0];S.place="all";draw()};el.appendChild(b)});
+  if(sel)el.scrollLeft=sel.offsetLeft-(el.clientWidth-sel.offsetWidth)/2;
+  var t=TABS[pos-1];$("where").innerHTML="Tab "+pos+" of "+TABS.length+": <b>"+t[1]+" "+t[2]+"</b>";
+  navState()}
+$("tabs").addEventListener("scroll",navState);
+$("tl").onclick=function(){$("tabs").scrollBy({left:-$("tabs").clientWidth*.7,behavior:"smooth"})};
+$("tr").onclick=function(){$("tabs").scrollBy({left:$("tabs").clientWidth*.7,behavior:"smooth"})};
+function cw(half){var a=$("body").clientWidth-74;if(half&&innerWidth>900)a=(a-48)/2;return Math.max(280,Math.round(a))}
+var rsz;addEventListener("resize",function(){clearTimeout(rsz);rsz=setTimeout(draw,150)});
+function drawFilters(){var el=$("filters");
+  var dates='<span><label>From</label><input type="date" id="dfrom" min="'+iso(START)+'" max="'+iso(END)+'" value="'+iso(DAYS[S.from])+'"> <label style="margin-left:8px">To</label><input type="date" id="dto" min="'+iso(START)+'" max="'+iso(END)+'" value="'+iso(DAYS[S.to-1])+'"></span>';
+  if(S.tab==="database"){el.innerHTML='<span><label>Period</label>'+seg("period",PERIODS)+'</span>'+dates+'<span class="small">The group, the days, the hours and the device do not apply to the database: it has one measure in a day.</span>'}
+  else el.innerHTML='<span><label>Period</label>'+seg("period",PERIODS)+'</span>'+dates+'<span><label>Group by</label>'+seg("group",GROUPS)+'</span><span><label>Days</label><select id="daysel">'+DAYSEL.map(function(o){return '<option value="'+o[0]+'"'+(S.days===o[0]?" selected":"")+'>'+o[1]+'</option>'}).join("")+'</select></span><span><label>Hours</label><select id="hoursel">'+HOURSEL.map(function(o){return '<option value="'+o[0]+'"'+(S.hours===o[0]?" selected":"")+'>'+o[1]+'</option>'}).join("")+'</select></span><span><label>Device</label>'+seg("device",DEVS)+'</span>'+(FBY[S.tab]&&FBY[S.tab].places?'<span><label>Opened from</label>'+seg("place",[["all","All"]].concat(FBY[S.tab].places.map(function(x){return [x[0],x[1]]})))+'</span>':'');
+  el.querySelectorAll(".seg button").forEach(function(b){b.onclick=function(){var k=b.parentNode.dataset.k;if(k==="period")setPeriod(b.dataset.v);else S[k]=b.dataset.v;draw()}});
+  var ds=$("daysel");if(ds)ds.onchange=function(){S.days=ds.value;draw()};
+  var hs=$("hoursel");if(hs)hs.onchange=function(){S.hours=hs.value;draw()};
+  function idx(v){return Math.max(0,Math.min(DAYS.length-1,Math.round((Date.parse(v+"T00:00:00Z")-START.getTime())/864e5)))}
+  $("dfrom").onchange=function(){if(!this.value)return;S.from=idx(this.value);if(S.from>=S.to)S.to=S.from+1;S.period="custom";draw()};
+  $("dto").onchange=function(){if(!this.value)return;S.to=idx(this.value)+1;if(S.to<=S.from)S.from=S.to-1;S.period="custom";draw()}}
+
+/* ---------- tab System ---------- */
+function drawSystem(B){
+  var r=range(),on=FORMS.filter(function(f){return S.forms[f.id]}),ids=on.map(function(f){return f.id});
+  var cur=0,prev=0,ph=0;ids.forEach(function(f){cur+=sum(f,r.from,r.to);prev+=sum(f,r.from-r.len,r.from);ph+=sum(f,r.from,r.to,"phone")});
+  var all=0;ids.forEach(function(f){all+=sum(f,r.from,r.to,"all")});
+  var bw=busiest(ids),bi=bw.indexOf(Math.max.apply(null,bw)),qi=bw.indexOf(Math.min.apply(null,bw));
+  var bh=byHour(ids),hi=bh.indexOf(Math.max.apply(null,bh));
+  var top=on.slice().sort(function(a,b){return sum(b.id,r.from,r.to)-sum(a.id,r.from,r.to)})[0];
+  B.appendChild(h("div",{"class":"sec"},"1 · Traffic of the public forms · "+periodText()));
+  B.appendChild(h("div",{"class":"tiles"},
+    tile("Views",fmt(cur),r.from-r.len>=0?delta(cur,prev):"")+
+    tile("Views in a day",f1(cur/Math.max(1,r.len)),"average of the period")+
+    tile("Phone share",all?Math.round(ph/all*100)+" %":"–","of the views of all devices")+
+    tile("Busiest day",DOWL[bi],f1(bw[bi])+" views on an average "+DOWL[bi])+
+    tile("Quietest day",DOWL[qi],"the best day for a release")+
+    tile("Busiest hour",(hi<10?"0":"")+hi+":00",f1(bh[hi])+" views in an average hour")+
+    tile("Most viewed form",top?top.name:"–",top?fmt(sum(top.id,r.from,r.to))+" views":"")));
+  var c1=h("div",{"class":"card"});
+  c1.innerHTML='<h4>Views over time, for each public form <button class="linkbtn" id="tv">'+(S.table?"show the chart":"show the numbers as a table")+'</button></h4><p class="sub">One dot for each '+S.group+'. A thin dashed line connects the dots of one form. Click a name to hide or show a form. With one or two forms, each dot shows its value.</p>';
+  var lg=h("div",{"class":"legend"});
+  FORMS.forEach(function(f){var b=h("button",S.forms[f.id]?{}:{"class":"off"},'<i style="background:'+f.color+'"></i>'+f.name);
+    b.onclick=function(){S.forms[f.id]=!S.forms[f.id];draw()};lg.appendChild(b)});
+  c1.appendChild(lg);
+  var series=on.map(function(f){return {name:f.name,color:f.color,pts:buckets(function(i){return cell(f.id,i)})}});
+  if(!series.length)c1.appendChild(h("p",{"class":"small"},"Select one form or more."));
+  else if(S.table){var tb='<table><thead><tr><th>'+S.group+'</th>'+series.map(function(s){return '<th class="n">'+s.name+'</th>'}).join("")+'</tr></thead><tbody>';
+    series[0].pts.slice(-14).forEach(function(p,ix){var i=series[0].pts.length-Math.min(14,series[0].pts.length)+ix;
+      tb+='<tr><td>'+p.label+'</td>'+series.map(function(s){return '<td class="n">'+fmt(s.pts[i].y)+'</td>'}).join("")+'</tr>'});
+    c1.appendChild(h("div",{},tb+'</tbody></table><p class="small">The table shows the last 14 groups of the period.</p>'))}
+  else lineChart(c1,series,{labels:series.length<=2,label:"Views over time for each public form"});
+  B.appendChild(c1);
+  var g=h("div",{"class":"grid2",style:"margin-top:18px"});
+  var c2=h("div",{"class":"card"});c2.innerHTML='<h4>Views on an average day of the week</h4><p class="sub">The selected forms together. The filter <q>Days</q> does not apply to this chart.</p>';
+  colChart(c2,[1,2,3,4,5,6,0].map(function(w){return {label:DOWN[w],y:bw[w],tip:"<b>"+DOWL[w]+"</b><br>"+f1(bw[w])+" views on an average "+DOWL[w]}}),{label:"Views on an average day of the week"});
+  g.appendChild(c2);
+  var c3=h("div",{"class":"card"});c3.innerHTML='<h4>Phone and desktop over time</h4><p class="sub">The selected forms together. A full dot is a phone, and an empty dot is a desktop. The filter <q>Device</q> does not apply to this chart.</p>';
+  if(ids.length)lineChart(c3,[
+    {name:"Phone",color:"#3a4250",pts:buckets(function(i){var s=0;ids.forEach(function(f){s+=P[f][i]});return s})},
+    {name:"Desktop",color:"#3a4250",hollow:true,pts:buckets(function(i){var s=0;ids.forEach(function(f){s+=D[f][i]});return s})}],
+    {w:cw(true),h:240,right:74,label:"Views on a phone and on a desktop over time"});
+  g.appendChild(c3);B.appendChild(g);
+  if(ids.length)B.appendChild(hourCard(ids,"#257de0"));
+  $("tv").onclick=function(){S.table=!S.table;draw()};
+
+  B.appendChild(h("div",{"class":"sec"},"2 · Scheduled work · example states"));
+  B.appendChild(h("div",{},'<table><thead><tr><th>Workflow</th><th>Timer</th><th>Last run</th><th>State</th></tr></thead><tbody>'+
+   [["recompute-drain (PROD)","each 15 minutes","6 minutes ago","ok","success"],["recompute-drain (CERT)","each 15 minutes","9 minutes ago","ok","success"],
+    ["results-sync","each hour on an event day","08:13 UTC","ok","success"],["event-close","each day, 04:17 UTC","04:19 UTC","ok","success · size check: no limit passed"],
+    ["evf-sync","each day","2 days ago","bad","failed · open the run"],["audit move","day 1 of a month","1 Dec","ok","success · 1,204 rows to 3 files"]]
+   .map(function(w){return '<tr><td><code>'+w[0]+'</code></td><td>'+w[1]+'</td><td>'+w[2]+'</td><td><span class="st '+w[3]+'">'+(w[3]==="ok"?"✓ ":"✗ ")+w[4]+'</span></td></tr>'}).join("")+'</tbody></table>'));
+  B.appendChild(h("div",{"class":"sec"},"3 · Data flow and errors · example states"));
+  B.appendChild(h("div",{},'<table><thead><tr><th>Signal</th><th>Value</th><th>State</th></tr></thead><tbody>'+
+   [["Recompute queue","0 rows wait","ok","good"],["Schema of CERT and PROD","equal fingerprint","ok","good"],["Request errors of the public forms (7 days)","3 of 9,800 requests","ok","good"],
+    ["Slowest request (7 days)","<code>fn_ranking_full</code>: 1.4 s on a phone","wait","look at it"],["Render errors (7 days)","0","ok","good"],["Secrets that expire","<code>GH_DISPATCH_PAT</code>: no date in the record","bad","add the date"]]
+   .map(function(w){return '<tr><td>'+w[0]+'</td><td>'+w[1]+'</td><td><span class="st '+w[2]+'">'+(w[2]==="ok"?"✓ ":w[2]==="bad"?"✗ ":"! ")+w[3]+'</span></td></tr>'}).join("")+'</tbody></table>'))}
+
+/* ---------- tab Database ---------- */
+function drawDatabase(B){
+  var r=range(),pts=[],size=96;
+  for(var i=0;i<DAYS.length;i++){var d=DAYS[i];
+    if(i<70)size=96+i*.9;else if(i<463)size+= (d.getUTCMonth()===9?1.6:.62);
+    if(i===DAYS.length-1)size=157.8;
+    if(i>=r.from&&i<r.to)pts.push({i:i,label:bucketKeyDay(d),y:size})}
+  B.appendChild(h("div",{"class":"sec"},"1 · The Free plan limits · CERT and PROD together · 8 Dec 2026"));
+  B.appendChild(h("div",{"class":"tiles"},
+    tile("Database size","157.8 MB","32 % of 500 MB · CERT 87.9 · PROD 70.0")+
+    tile("Free space","342 MB","alert of the Size check at 250 MB")+
+    tile("Growth, last 30 days","1.2 MB",'<span class="up">below the budget of 3.2 MB</span> · example')+
+    tile("Years to the limit","23","at the growth of the last 30 days · example")+
+    tile("Audit rows, last day","120 kB","limit 2,000 kB · example")+
+    tile("File storage","8 MB","1 % of 1 GB · alert at 500 MB")));
+  var c=h("div",{"class":"card"});c.innerHTML='<h4>Database size of CERT and PROD together, in MB</h4><p class="sub">One dot for each day. The dots before 8 Dec 2026 are an example of the growth and of the fall after the move of the audit rows. The size of 8 Dec 2026 is real.</p>';
+  lineChart(c,[{name:"Size",color:"#257de0",pts:pts}],{right:150,unit:"MB",labels:true,label:"Database size over time against the limit",lines:[{y:500,label:"Free plan limit: 500",color:"#dc3c3d"},{y:250,label:"Alert: 250",color:"#f18a59"}]});
+  B.appendChild(c);
+  B.appendChild(h("div",{"class":"sec"},"2 · All limits · measured each day"));
+  B.appendChild(h("div",{},'<table><thead><tr><th>Limit</th><th class="n">Value</th><th class="n">Limit</th><th class="n">Part</th><th>State</th><th>Source</th></tr></thead><tbody>'+
+   [["Database size, CERT + PROD","157.8 MB","500 MB","32 %","ok","good","<code>fn_size_report</code>"],["File storage, CERT + PROD","8 MB","1,000 MB","1 %","ok","good","<code>fn_size_report</code>"],
+    ["Connections, PROD","14","60","23 %","ok","good","SQL"],["Connections, CERT","13","60","22 %","ok","good","SQL"],["Disk, PROD","not measured","2 GB","–","wait","release 0 probe","Management API"],
+    ["Egress, organization","0.078 GB","5 GB","2 %","wait","no API: your reading of 8 Dec","Supabase Usage page"],["Monthly active users","2","50,000","0 %","ok","good","SQL"],
+    ["Edge Function calls","0","500,000","0 %","ok","good","Management API"],["Project pause","active 6 minutes ago","7 days","–","ok","good","last run of <code>recompute-drain</code>"]]
+   .map(function(w){return '<tr><td>'+w[0]+'</td><td class="n">'+w[1]+'</td><td class="n">'+w[2]+'</td><td class="n">'+w[3]+'</td><td><span class="st '+w[4]+'">'+(w[4]==="ok"?"✓ ":"! ")+w[5]+'</span></td><td>'+w[6]+'</td></tr>'}).join("")+'</tbody></table>'));
+  B.appendChild(h("div",{"class":"sec"},"3 · Largest tables"));
+  B.appendChild(h("div",{},'<table><thead><tr><th>Table</th><th class="n">CERT</th><th class="n">PROD</th><th class="n">Growth, 30 days</th><th>Note</th></tr></thead><tbody>'+
+   '<tr><td><code>tbl_audit_log</code></td><td class="n">43 MB</td><td class="n">30 MB</td><td class="n">example: +0.9 MB</td><td>Next move of old rows: 1 Jan 2027</td></tr>'+
+   '<tr><td><code>tbl_result</code></td><td class="n">2.4 MB</td><td class="n">–</td><td class="n">example: +0.1 MB</td><td></td></tr>'+
+   '<tr><td><code>tbl_match_candidate</code></td><td class="n">1.9 MB</td><td class="n">–</td><td class="n">example: 0</td><td></td></tr>'+
+   '<tr><td><code>tbl_telemetry_daily</code></td><td class="n">example: 0.4 MB</td><td class="n">example: 0.6 MB</td><td class="n">example: +0.1 MB</td><td>The telemetry measures its own table.</td></tr></tbody></table>'))}
+function bucketKeyDay(d){return d.getUTCDate()+" "+MON[d.getUTCMonth()]+" "+String(d.getUTCFullYear()).slice(2)}
+
+/* ---------- a form tab ---------- */
+var BLUE=["#cce3fd","#9dc8f7","#6aabf1","#338ced","#2370cd","#1757ac","#0e3d7e"],ORA=["#fde3d3","#f9c4a5","#f6a273","#f47230","#c9520f","#8f3806","#5f2504"];
+function elStats(f,e,r){
+  var vp=sum(f.id,r.from,r.to,"phone"),vd=sum(f.id,r.from,r.to,"desktop"),pvp=sum(f.id,r.from-r.len,r.from,"phone"),pvd=sum(f.id,r.from-r.len,r.from,"desktop");
+  var drift=1+((e[0].length*7+e[7])%9-4)/25;
+  var rp=e[7]*e[8],rd=e[7];
+  var up=vp*rp/100,ud=vd*rd/100,conf=function(k){return (vp+vd)*e[k]/100};
+  var inc=function(dev,a,b){return S.device==="all"?a+b:dev==="phone"?a:b};
+  var v=inc(S.device,vp,vd),uses=inc(S.device,up,ud),prev=inc(S.device,pvp*rp/100,pvd*rd/100)/drift;
+  var scale=(vp+vd)?v/(vp+vd):0;
+  return {views:v,uses:uses,per100:v?uses/v*100:0,ph100:rp,de100:rd,prev:prev,rage:conf(9)*scale,dead:conf(10)*scale,invalid:conf(11)*scale,
+          conf100:e[9]+e[10]+e[11]}}
+function flag(st){
+  if(st.conf100>=3)return '<span class="flag conf">Confusion</span>';
+  if(st.uses<.5&&st.dead<.5)return '<span class="flag never">Never used</span>';
+  if(st.de100>=2&&st.ph100<st.de100/2)return '<span class="flag gap">Phone gap</span>';
+  if(st.per100>=30)return '<span class="flag core">Core</span>';
+  return '–'}
+function drawForm(B,f){
+  var r=range(),v=sum(f.id,r.from,r.to),pv=sum(f.id,r.from-r.len,r.from),all=sum(f.id,r.from,r.to,"all"),ph=sum(f.id,r.from,r.to,"phone");
+  var stats=f.els.map(function(e){return {e:e,s:elStats(f,e,r)}});
+  var act=0;stats.forEach(function(x){act+=x.s.uses});
+  var idle=Math.max(8,Math.min(92,100-Math.round(f.els.reduce(function(a,e){return Math.max(a,e[7])},0)*.9)));
+  B.appendChild(h("div",{"class":"sec"},"<code>"+f.tag+"</code> · "+periodText()+(S.device!=="all"?" · "+S.device+" only":"")));
+  B.appendChild(h("div",{"class":"tiles"},
+    tile("Views",fmt(v),r.from-r.len>=0?delta(v,pv):"")+
+    tile("Actions in a view",v?f1(act/v):"–","uses of all UI elements, divided by the views")+
+    tile("Views with no action",idle+" %","the visitor used no UI element · example")+
+    tile("Phone share",all?Math.round(ph/all*100)+" %":"–","of the views of all devices")+
+    tile("Request errors","0.2 %","of the requests of this form · example")+
+    tile("Render errors","0","example")));
+  if(v<30)B.appendChild(h("div",{"class":"note warn"},"<p><b>Too few views.</b> The period has "+fmt(v)+" views of this form. With less than 30 views, a difference between two UI elements is possibly chance. Select a longer period.</p>"));
+  var c0=h("div",{"class":"card"});c0.innerHTML='<h4>Views of this form over time</h4><p class="sub">One dot for each '+S.group+', with its value. The filters above apply.</p>';
+  lineChart(c0,[{name:f.name,color:f.color,pts:buckets(function(i){return cell(f.id,i)})}],{h:230,right:20,labels:true,label:"Views of the form over time"});
+  B.appendChild(c0);
+  B.appendChild(hourCard([f.id],f.color));
+
+  if(f.places){
+    B.appendChild(h("div",{"class":"sec"},"Where the visitors open it · example"));
+    var tot=sum(f.id,r.from,r.to,"all")/pf(f.id),pt='<table><thead><tr><th>Opened from</th><th class="n">Views</th><th class="n">Share</th><th class="n">Phone share</th>'+(f.id==="registration"?'<th class="n">Reach the payment step</th>':'<th class="n">Use a filter or the search</th>')+'</tr></thead><tbody>';
+    f.places.forEach(function(q,i){pt+='<tr><td>'+q[1]+'</td><td class="n">'+fmt(tot*q[2])+'</td><td class="n">'+Math.round(q[2]*100)+' %</td><td class="n">'+[72,61,58][i]+' %</td><td class="n">'+(f.id==="registration"?[61,49][i]:[38,22,55][i])+' %</td></tr>'});
+    B.appendChild(h("div",{},pt+'</tbody></table><p class="small">The filter <q>Opened from</q> above shows one place in each chart and each table of this tab.</p>'))}
+  if(f.id==="registration"){
+    B.appendChild(h("div",{"class":"sec"},"The steps of the registration · of 100 views, how many reach each step · example"));
+    var steps=[["The form opens",100],["Identity step: Continue",64],["Consent step",62],["Sends",58],["Payment details shown",57]],fu='<div class="funnel">';
+    steps.forEach(function(s,i){if(i){var loss=steps[i-1][1]-s[1];fu+='<div class="arr'+(loss>=10?" big":"")+'">→<span>−'+loss+'</span></div>'}
+      fu+='<div class="stp"><div class="small">'+s[0]+'</div><div style="font-size:22px;font-weight:700">'+s[1]+'</div></div>'});
+    B.appendChild(h("div",{},fu+'</div><p class="small">The largest loss is in the identity step: 36 of 100 views do not continue. A red number is a loss of 10 or more.</p>'+
+      '<table><thead><tr><th>Side step or end, from the code</th><th class="n">Of 100 views</th><th>What it means</th></tr></thead><tbody>'+
+      '<tr><td>Identity check</td><td class="n">9</td><td>The names or the year of birth match another fencer, and the form asks the visitor.</td></tr>'+
+      '<tr><td>Registration closed</td><td class="n">6</td><td>The visitor came after the end of the registration.</td></tr>'+
+      '<tr><td>Registration expired</td><td class="n">2</td><td>The event is in the past.</td></tr>'+
+      '<tr><td>External registration</td><td class="n">3</td><td>The organizer registers on its own site.</td></tr>'+
+      '<tr><td>Event not found</td><td class="n">1</td><td>The link names an event that does not exist.</td></tr>'+
+      '<tr><td>Edit my entry</td><td class="n">4</td><td>The visitor changed a sent registration.</td></tr></tbody></table>'))}
+  if(f.id==="entrylist")B.appendChild(h("div",{"class":"note"},"<p><b>Not counted:</b> the remove and edit buttons of each row. Only a signed-in admin sees them, and the Telemetry module counts nothing in an admin session.</p>"));
+
+  B.appendChild(h("div",{"class":"sec"},"Heat map of the form"));
+  var wrap=h("div",{"class":"heatwrap"}),left=h("div",{"class":"card"}),right=h("div",{"class":"card"});
+  var narrow=innerWidth<700,phone=S.device==="phone"||narrow;
+  left.innerHTML='<h4>'+(S.metric==="use"?"Use: uses for each 100 views":"Confusion: signals for each 100 views")+'</h4><p class="sub">'+(S.device==="phone"?"Phone layout: the UI elements in one column.":narrow?"This screen is narrow, so the UI elements are in one column.":"Desktop layout.")+' Move the pointer over a UI element, or touch it. The picture is a sketch (question M1).</p><span class="seg" id="mseg"><button data-v="use"'+(S.metric==="use"?' class="on"':'')+'>Use</button><button data-v="conf"'+(S.metric==="conf"?' class="on"':'')+'>Confusion</button></span>';
+  var W=phone?300:620,rowH=38;
+  var maxY=0;f.els.forEach(function(e){maxY=Math.max(maxY,e[4]+e[6])});
+  var H=phone?f.els.length*rowH+16:maxY+12;
+  var svg=svgEl("svg",{viewBox:"0 0 "+W+" "+H,role:"img","aria-label":"Heat map of the form "+f.name,style:"width:100%;max-width:"+(phone?"320px":"100%")+";height:auto;display:block;margin-top:10px;border:1px solid #dfe4ec;border-radius:10px;background:#fff"});
+  var mx=Math.max.apply(null,stats.map(function(x){return S.metric==="use"?x.s.per100:x.s.conf100}).concat([1]));
+  stats.forEach(function(x,i){var e=x.e,val2=S.metric==="use"?x.s.per100:x.s.conf100,ramp=S.metric==="use"?BLUE:ORA;
+    var step=val2<=0?-1:Math.min(6,Math.floor(val2/mx*6.999));
+    var X=phone?8:e[3],Y=phone?8+i*rowH:e[4],w=phone?W-16:e[5],hh=phone?rowH-6:e[6];
+    var rect=svgEl("rect",{x:X,y:Y,width:w,height:hh,rx:6,fill:step<0?"#fff":ramp[step],stroke:step<0?"#b3bdcc":"#fff","stroke-width":step<0?1:2,"stroke-dasharray":step<0?"4 3":""});
+    var ink=step>=3?"#fff":"#191919";
+    svg.appendChild(rect);
+    svg.appendChild(svgEl("text",{x:X+8,y:Y+Math.min(hh/2+4,18),"font-size":11.5,"font-weight":700,fill:ink,style:"pointer-events:none"},(e[0].length*6.4+38>w?e[0].slice(0,Math.max(4,Math.floor((w-46)/6.4)))+"…":e[0])));
+    svg.appendChild(svgEl("text",{x:X+w-8,y:Y+Math.min(hh/2+4,18),"text-anchor":"end","font-size":11.5,fill:ink,style:"pointer-events:none"},val2>0?f1(val2):"0"));
+    rect.addEventListener("mousemove",function(ev){showTip(ev,"<b>"+e[0]+"</b> · "+e[2]+"<br>"+e[1]+"<br>Uses: <b>"+fmt(x.s.uses)+"</b> ("+f1(x.s.per100)+" for each 100 views)<br>Phone "+f1(x.s.ph100)+" · desktop "+f1(x.s.de100)+" for each 100 views<br>Rage "+fmt(x.s.rage)+" · no action "+fmt(x.s.dead)+" · refused "+fmt(x.s.invalid))});
+    rect.addEventListener("mouseleave",hideTip)});
+  left.appendChild(svg);
+  var rp=S.metric==="use"?BLUE:ORA;
+  left.appendChild(h("div",{"class":"ramp"},'<span style="border:1px dashed #b3bdcc;width:26px;height:10px;display:inline-block"></span> 0 &nbsp; less '+rp.map(function(c){return '<i style="background:'+c+'"></i>'}).join("")+' more · the number on each UI element is the value'));
+  var sorted=stats.slice().sort(function(a,b){return b.s.per100-a.s.per100});
+  var hot=sorted[0],cold=stats.filter(function(x){return x.s.per100<1&&x.s.conf100<1}),confd=stats.slice().sort(function(a,b){return b.s.conf100-a.s.conf100})[0];
+  var gaps=stats.filter(function(x){return x.s.de100>=2&&x.s.ph100<x.s.de100/2});
+  right.innerHTML='<h4>What the heat map says</h4><p class="sub">The dashboard writes these sentences from the numbers.</p><ul style="padding-left:18px;margin:6px 0">'+
+    '<li><b>Most used:</b> <code>'+hot.e[0]+'</code>, '+f1(hot.s.per100)+' uses for each 100 views.</li>'+
+    (cold.length?'<li><b>Almost no use:</b> '+cold.map(function(x){return '<code>'+x.e[0]+'</code>'}).join(", ")+'. The visitors do not need it, or they do not find it.</li>':'')+
+    (confd.s.conf100>=3?'<li><b>Most signals of confusion:</b> <code>'+confd.e[0]+'</code>, '+f1(confd.s.conf100)+' for each 100 views.</li>':'<li><b>No UI element</b> has 3 or more signals of confusion for each 100 views.</li>')+
+    (gaps.length?'<li><b>Phone gap:</b> '+gaps.map(function(x){return '<code>'+x.e[0]+'</code>'}).join(", ")+'. Phone visitors use it less than half as much as desktop visitors.</li>':'')+'</ul>';
+  wrap.appendChild(left);wrap.appendChild(right);B.appendChild(wrap);
+
+  B.appendChild(h("div",{"class":"sec"},"The UI elements of the form"));
+  var tb='<table><thead><tr><th>UI element</th><th>Kind</th><th class="n">Uses</th><th class="n">For each 100 views</th><th class="n">Phone</th><th class="n">Desktop</th><th class="n">Change</th><th class="n">Rage</th><th class="n">No action</th><th class="n">Refused</th><th>Look at</th></tr></thead><tbody>';
+  sorted.forEach(function(x){var ch=x.s.prev>.5?Math.round((x.s.uses-x.s.prev)/x.s.prev*100):null;
+    tb+='<tr><td><code>'+x.e[0]+'</code><br><span class="small">'+x.e[1]+'</span></td><td>'+x.e[2]+'</td><td class="n">'+fmt(x.s.uses)+'</td><td class="n"><b>'+f1(x.s.per100)+'</b></td><td class="n">'+f1(x.s.ph100)+'</td><td class="n">'+f1(x.s.de100)+'</td><td class="n">'+(ch==null?"–":'<span class="'+(ch>=0?"up":"down")+'">'+(ch>=0?"+":"−")+Math.abs(ch)+' %</span>')+'</td><td class="n">'+fmt(x.s.rage)+'</td><td class="n">'+fmt(x.s.dead)+'</td><td class="n">'+fmt(x.s.invalid)+'</td><td>'+flag(x.s)+'</td></tr>'});
+  B.appendChild(h("div",{},tb+'</tbody></table>'));
+  B.appendChild(h("div",{"class":"how"},'<h4>How to read this table</h4>'+
+   '<table><thead><tr><th>Column</th><th>What it counts</th><th>How to read it</th><th>What it does not tell you</th></tr></thead><tbody>'+
+   '<tr><td>Uses</td><td>The number of clicks, changes or sends on this UI element in the period, with the filters above.</td><td>It shows the load. It grows when the traffic grows.</td><td>It does not show how many visitors used the UI element. One visitor can use it 10 times.</td></tr>'+
+   '<tr><td>Kind <q>read</q></td><td>The views in which the visitor scrolled to the middle or to the end of the page.</td><td>For a page of text, this is the use. A low number at the end says that the visitors stop before the end.</td><td>It does not say that the visitor read the text.</td></tr>'+
+   '<tr><td>For each 100 views</td><td>Uses, divided by the views of the form, multiplied by 100.</td><td>Use this number to compare two UI elements, two periods or two devices. Above 30 is a core control. Below 1 is a control that almost no one uses.</td><td>A low number does not say why: the visitors do not need the control, or they do not see it. Look at its place in the heat map.</td></tr>'+
+   '<tr><td>Phone, Desktop</td><td>The same rate, for the views on each device.</td><td>Compare the two numbers of one row. If Phone is less than half of Desktop, the control is possibly hard to see or to touch on a phone.</td><td>It does not prove a layout defect. Some work is desktop work, for example an export.</td></tr>'+
+   '<tr><td>Change</td><td>Uses of this period against the period of the same length before it.</td><td>A fall after a release is a signal that the release made the control harder to find.</td><td>A change of the traffic also changes it. Compare with the tile <q>Views</q>.</td></tr>'+
+   '<tr><td>Rage</td><td>The times that a visitor clicked this UI element 3 times or more in 1 second.</td><td>The control did not answer as the visitor expected: it is slow, or its result is not visible.</td><td>A control that visitors must click many times, for example the month wheel, also gets this count.</td></tr>'+
+   '<tr><td>No action</td><td>Clicks on a part that looks like a control and does nothing.</td><td>The visitors expect a function here, for example a sort on a column title. This is a list of wishes.</td><td>It does not say which function they expected.</td></tr>'+
+   '<tr><td>Refused</td><td>The times that a field refused the typed value.</td><td>The field has an unclear label, an unclear format or a rule that is too strict.</td><td>The dashboard never keeps the typed value, so it cannot show what was wrong.</td></tr>'+
+   '<tr><td>Look at</td><td>One pointer from four fixed rules, in this sequence.</td><td><span class="flag conf">Confusion</span> 3 or more signals for each 100 views. <span class="flag never">Never used</span> zero uses. <span class="flag gap">Phone gap</span> Phone is less than half of Desktop. <span class="flag core">Core</span> 30 or more uses for each 100 views.</td><td>It is a pointer to start with, not a decision. You decide.</td></tr>'+
+   '</tbody></table><p class="small"><b>Start here:</b> sort by <q>Look at</q>. Read the rows with Confusion first, then Never used, then Phone gap. Change one thing, release it, and compare the same period length after it.</p>'));
+  $("mseg").querySelectorAll("button").forEach(function(b){b.onclick=function(){S.metric=b.dataset.v;draw()}})}
+
+function draw(){drawTabs();drawFilters();hideTip();var B=$("body");B.innerHTML="";
+  if(S.tab==="system")drawSystem(B);else if(S.tab==="database")drawDatabase(B);else drawForm(B,FBY[S.tab]);
+  document.body.setAttribute("data-ready",S.tab)}
+if(location.hash)S.tab=location.hash.slice(1).split(",")[0]||"system";
+if(location.hash.indexOf(",phone")>0)S.device="phone";
+if(location.hash.indexOf(",hour")>0)S.group="hour";
+if(location.hash.indexOf(",7d")>0)setPeriod("7");
+if(location.hash.indexOf(",30d")>0){setPeriod("30");S.group="day"}
+draw();
+})();
+</script>
+</html>

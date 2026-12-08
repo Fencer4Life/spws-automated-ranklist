@@ -1,0 +1,1094 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Telemetry and the Health dashboard: the implementation plan</title>
+<style>
+  :root{
+    --bg:#e8ecf3; --surface:#ffffff; --surface-2:#dce2ec;
+    --ink:#0f1319; --muted:#414b59; --faint:#6b7482;
+    --line:#c9d1dc; --line-strong:#b3bdcc;
+    --accent:#12467e; --accent-ink:#0d3763; --accent-soft:#dbe7f5;
+    --danger:#9e2418; --danger-soft:#f7ddd9;
+    --good:#0f5f37; --good-soft:#d8eede;
+    --warn:#7a4d02; --warn-soft:#f4e6c8;
+    --serif:"Iowan Old Style","Charter","Palatino Linotype",Palatino,Georgia,serif;
+    --sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,"Cascadia Code",Consolas,monospace;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --bg:#12151b; --surface:#1b2029; --surface-2:#232935;
+      --ink:#f1f4f8; --muted:#aeb8c6; --faint:#7c8797;
+      --line:#2c333f; --line-strong:#3c4552;
+      --accent:#8cbdec; --accent-ink:#a9d0f5; --accent-soft:#1a2a3c;
+      --danger:#f59a90; --danger-soft:#331d1a;
+      --good:#6cdc98; --good-soft:#15271b;
+      --warn:#e6bd6f; --warn-soft:#282011;
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#12151b; --surface:#1b2029; --surface-2:#232935;
+    --ink:#f1f4f8; --muted:#aeb8c6; --faint:#7c8797;
+    --line:#2c333f; --line-strong:#3c4552;
+    --accent:#8cbdec; --accent-ink:#a9d0f5; --accent-soft:#1a2a3c;
+    --danger:#f59a90; --danger-soft:#331d1a;
+    --good:#6cdc98; --good-soft:#15271b;
+    --warn:#e6bd6f; --warn-soft:#282011;
+  }
+  :root[data-theme="light"]{
+    --bg:#e8ecf3; --surface:#ffffff; --surface-2:#dce2ec;
+    --ink:#0f1319; --muted:#414b59; --faint:#6b7482;
+    --line:#c9d1dc; --line-strong:#b3bdcc;
+    --accent:#12467e; --accent-ink:#0d3763; --accent-soft:#dbe7f5;
+    --danger:#9e2418; --danger-soft:#f7ddd9;
+    --good:#0f5f37; --good-soft:#d8eede;
+    --warn:#7a4d02; --warn-soft:#f4e6c8;
+  }
+
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:20px;line-height:1.62;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:56rem;margin:0 auto;padding:60px 30px 110px}
+  code,.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+  code{background:var(--surface-2);color:var(--ink);padding:.1em .4em;border-radius:5px;font-size:.82em;font-weight:600;border:1px solid var(--line)}
+  a{color:var(--accent)}
+  a:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:2px}
+
+  .eyebrow{font-family:var(--mono);font-size:14px;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);margin:0 0 16px;font-weight:700}
+  h1{font-family:var(--serif);font-weight:700;font-size:clamp(38px,6vw,56px);line-height:1.06;letter-spacing:-.015em;margin:0 0 20px;text-wrap:balance;max-width:19ch;color:var(--ink)}
+  .dek{font-size:23px;line-height:1.5;color:var(--muted);margin:0 0 28px;max-width:56ch}
+  .dek b{color:var(--ink);font-weight:700}
+  .meta{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 8px}
+  .pill{display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);font-size:14px;letter-spacing:.02em;font-weight:600;padding:7px 13px;border-radius:7px;border:1px solid var(--line-strong);background:var(--surface);color:var(--muted)}
+  .pill .dot{width:8px;height:8px;border-radius:50%;background:var(--accent)}
+  .pill.warn .dot{background:var(--warn)}
+  .pill.danger .dot{background:var(--danger)}
+
+  .rule{height:2px;background:var(--line);border:0;margin:48px 0}
+  section{margin-top:52px}
+  .kicker{font-family:var(--mono);font-size:14px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:700;margin:0 0 10px}
+  h2{font-family:var(--serif);font-weight:700;font-size:33px;line-height:1.14;letter-spacing:-.012em;margin:0 0 18px;text-wrap:balance;color:var(--ink)}
+  h3{font-size:20px;font-weight:800;margin:26px 0 10px;letter-spacing:.005em;color:var(--ink)}
+  p{margin:0 0 16px;max-width:64ch}
+  ul,ol{margin:0 0 16px;padding-left:1.4em;max-width:64ch}
+  li{margin:9px 0}
+  li::marker{color:var(--accent)}
+  strong{font-weight:700;color:var(--ink)}
+  em{font-style:italic;color:var(--ink)}
+
+  .note{border:1px solid var(--line);border-left-width:5px;border-radius:10px;background:var(--surface);padding:18px 22px;margin:20px 0;max-width:none}
+  .note>:last-child{margin-bottom:0}
+  .note .lede{font-weight:800;font-size:19px;margin:0 0 8px;display:flex;align-items:center;gap:11px}
+  .note p{max-width:62ch}
+  .note.danger{border-left-color:var(--danger);background:var(--danger-soft)}
+  .note.danger .lede{color:var(--danger)}
+  .note.good{border-left-color:var(--good);background:var(--good-soft)}
+  .note.good .lede{color:var(--good)}
+  .note.warn{border-left-color:var(--warn);background:var(--warn-soft)}
+  .note.warn .lede{color:var(--warn)}
+  .note.accent{border-left-color:var(--accent);background:var(--accent-soft)}
+  .note.accent .lede{color:var(--accent-ink)}
+  .tick{font-family:var(--mono);font-weight:800;font-size:17px}
+
+  .op{margin:22px 0}
+  .op-tag{display:inline-block;font-family:var(--mono);font-size:14px;font-weight:800;letter-spacing:.09em;padding:5px 12px;border-radius:6px;margin-bottom:2px;background:var(--surface-2);border:1px solid var(--line);color:var(--muted)}
+  .op-tag.c{color:var(--good);background:var(--good-soft);border-color:transparent}
+  .op-tag.u{color:var(--accent);background:var(--accent-soft);border-color:transparent}
+  .op-tag.d{color:var(--danger);background:var(--danger-soft);border-color:transparent}
+  .op .set{font-family:var(--mono);font-size:16px;color:var(--faint);margin-left:10px}
+
+  .tablewrap{overflow-x:auto;margin:18px 0;border:1px solid var(--line);border-radius:10px}
+  table{border-collapse:collapse;width:100%;font-size:17px;min-width:560px}
+  th,td{text-align:left;vertical-align:top;padding:13px 16px;border-bottom:1px solid var(--line)}
+  tr:last-child td{border-bottom:0}
+  thead th{background:var(--surface-2);font-family:var(--mono);font-size:13px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:700}
+  tbody tr:hover{background:var(--surface-2)}
+  td code{background:transparent;border:0;padding:0;font-size:.9em;color:var(--muted)}
+  .chip{font-family:var(--mono);font-size:13px;font-weight:800;letter-spacing:.03em;padding:3px 9px;border-radius:6px;white-space:nowrap}
+  .chip.over{color:var(--danger);background:var(--danger-soft)}
+  .chip.fill{color:var(--accent);background:var(--accent-soft)}
+  .chip.never{color:var(--good);background:var(--good-soft)}
+  .chip.warn{color:var(--warn);background:var(--warn-soft)}
+  .chip.plain{color:var(--muted);background:var(--surface-2);border:1px solid var(--line)}
+  .strike{text-decoration:line-through;color:var(--faint)}
+
+  pre.trace{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-left:5px solid var(--warn);border-radius:10px;padding:16px 20px;margin:18px 0;font-family:var(--mono);font-size:15px;line-height:1.7;color:var(--ink)}
+  pre.trace b{color:var(--danger)}
+
+  ol.steps{counter-reset:step;list-style:none;padding-left:0;max-width:64ch}
+  ol.steps>li{position:relative;padding-left:48px;margin:15px 0;min-height:32px}
+  ol.steps>li::before{counter-increment:step;content:counter(step);position:absolute;left:0;top:-2px;width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:16px;font-weight:800;background:var(--accent);color:#fff;border:0}
+  .foot{margin-top:60px;padding-top:24px;border-top:2px solid var(--line);font-size:15px;color:var(--faint);font-family:var(--mono)}
+</style>
+<style>svg{margin:14px 0} q{quotes:"\201C" "\201D"}</style>
+<div class="wrap">
+
+  <p class="eyebrow">Telemetry · Health dashboard · Implementation plan · rev 4 · approved 8 Dec 2026 · release 0 done</p>
+  <h1>Telemetry and the Health dashboard: the implementation plan</h1>
+  <p class="dek">This page is the plan to build the accepted dashboard mock. It has a hard limit for the size of the telemetry data, and six releases with the tests first. It has the rule that gives each future UI form its telemetry and its tab. <b>You signed rev 2 on 8 Dec 2026. On the same day, you approved rev 4, mock rev 5, F1 A and R0 A. Next: the ADR-126 draft.</b></p>
+  <div class="meta">
+    <span class="pill good"><span class="dot"></span>Plan: signed 8 Dec 2026</span>
+    <span class="pill good"><span class="dot"></span>Mock: rev 5 approved</span>
+    <span class="pill">Telemetry: 10 MB maximum</span>
+    <span class="pill good">F1 A, R0 A</span>
+        <span class="pill">next free: ADR-126, FR-189, pgTAP 155</span>
+  </div>
+
+  <hr class="rule">
+
+  <section>
+    <p class="kicker">Rev 4 · your word of 8 Dec: the registration form and the entry list</p>
+    <h2>The registration form and the entry list, from the code</h2>
+    <p>You asked me to add the registration UI and the entry list to the mock and to the plan. The mock of rev 4 had a tab for each, but with invented controls. I read the code. Each one opens in more than one place, and rev 4 did not know that. Mock rev 5 and this section take each control, each step and each place from the code.</p>
+
+    <h3>Where each one opens</h3>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Form</th><th>Place</th><th>In the code</th></tr></thead>
+      <tbody>
+        <tr><td rowspan="2">Registration form (<code>RegistrationForm.svelte</code>)</td><td>A window of the calendar</td><td><code>CalendarView</code> opens <code>RegistrationModal</code>, which shows the form.</td></tr>
+        <tr><td>Its own page</td><td><code>register.html</code> mounts <code>&lt;spws-registration&gt;</code>.</td></tr>
+        <tr><td rowspan="3">Entry list (<code>EntryList.svelte</code>)</td><td>A window of the calendar</td><td><code>RegistrationModal</code> with the view <code>list</code>.</td></tr>
+        <tr><td>From the registration form</td><td>The step <code>list</code> of the form: the links <q>Open the entry list</q> of the steps <code>closed</code> and <code>payment</code>.</td></tr>
+        <tr><td>Its own page</td><td><code>register.html?view=list</code> mounts <code>&lt;spws-entry-list&gt;</code>.</td></tr>
+      </tbody>
+    </table></div>
+
+    <div class="note accent">
+      <p class="lede"><span class="tick">F1</span> The place of a form</p>
+      <p><b>A (recommended):</b> one form, one tab, and the place as one more column of each count. The component tells the Telemetry module its place: <code>{@attach telemetry('registration', 'calendar')}</code>. The tab gets the filter <q>Opened from</q> and a table that compares the places, as in mock rev 5. The same control keeps the same name in each place, so the history is one.</p>
+      <p><b>B:</b> one tab for each place. That makes five tabs for two forms, and it splits the history of one control.</p>
+    </div>
+
+    <h3>The steps of the registration, from the code</h3>
+    <p>The form has the type <code>Step</code> with ten values. The Telemetry module counts one <code>step</code> action when the form shows a step. The steps of mock rev 4 were my invention.</p>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Step in the code</th><th>What the visitor sees</th><th>Where it is on the tab</th></tr></thead>
+      <tbody>
+        <tr><td><code>identity</code></td><td>The names, the year of birth, the country, the weapons, the club.</td><td>Step 2 of the steps chart</td></tr>
+        <tr><td><code>identity_check</code></td><td>A question when the names or the year match another fencer.</td><td>The table of side steps</td></tr>
+        <tr><td><code>rodo</code></td><td>The consent.</td><td>Step 3</td></tr>
+        <tr><td><code>payment</code></td><td>The transfer details, after the send.</td><td>Step 5</td></tr>
+        <tr><td><code>closed</code>, <code>expired</code>, <code>external</code>, <code>not_found</code></td><td>An end before the form.</td><td>The table of side steps</td></tr>
+        <tr><td><code>list</code></td><td>The entry list inside the form.</td><td>A view of the tab Entry list, with the place <q>From the registration form</q></td></tr>
+        <tr><td><code>loading</code></td><td>Nothing yet.</td><td>Not counted</td></tr>
+      </tbody>
+    </table></div>
+    <p>The edit of a sent registration (<q>Edit my entry</q>) shows the step <code>identity</code> again. The module counts it as <code>edit</code>, so that an edit does not count as a new registration.</p>
+
+    <h3>The controls, from the code</h3>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Form</th><th>Controls that get a name</th><th>Not counted</th></tr></thead>
+      <tbody>
+        <tr><td>Registration form</td><td><ul><li>The identity step: 7 fields and Continue.</li><li>The identity check: 9 buttons.</li><li>The consent step: the check box, Back, Send.</li><li>The payment step: 5 copy buttons, Edit my entry, Open the entry list.</li><li>Close, and the link of an external registration.</li></ul></td><td>No value of a field is read (rule R5).</td></tr>
+        <tr><td>Entry list</td><td>The search, Clear the search, Clear all, 4 filters, Back, Close. The column titles and the rows as areas (decision C1).</td><td>Remove and Edit of each row. In the code, only a signed-in admin sees them (<code>canRemove={isAdmin}</code>), and the module counts nothing in an admin session. Mock rev 4 showed a remove button for a visitor by error.</td></tr>
+      </tbody>
+    </table></div>
+    <p>Each name of the two forms is a proposal. Release 3 shows you the list of names for each form before I commit it (issue I10).</p>
+
+    <h3>The effect on the size</h3>
+    <p>The place adds rows only for these two forms. With decision R0 A, the maximum goes from 5.6 MB to 7.1 MB, still below the limit of 10 MB.</p>
+  </section>
+
+  <section>
+    <p class="kicker">Release 0 · results of 8 Dec 2026</p>
+    <h2>Release 0 found one error in my size estimate, and the design must change</h2>
+    <p>Release 0 has no product code. I ran four probes. Three agree with the plan. The size probe does not, and it changes a decision that you signed. Thus I stop here and ask.</p>
+
+    <h3>The four probes</h3>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Probe</th><th>Result</th><th>Effect on the plan</th></tr></thead>
+      <tbody>
+        <tr><td>Management API: the disk and the request counts</td><td>The three requests answer with HTTP 200 on CERT and on PROD, with the token of today. PROD had 870 to 3,000 database requests on each of the last 8 days.</td><td><span class="chip never">as planned</span> The disk answer gives a file system of 8.35 GB (CERT uses 687 MB, PROD 350 MB). That is not a Free plan limit, so the tab Database shows it as information only.</td></tr>
+        <tr><td>The heat map on the real form (I3)</td><td>The published <code>&lt;spws-ranklist demo&gt;</code> draws with its example data inside another page. The page reads the place of 28 controls in its shadow root: 4 selectors, 8 buttons, 13 rows.</td><td><span class="chip never">as planned</span> Decision M1 A works. The heat map must skip the controls of the closed menu, which are outside the screen.</td></tr>
+        <tr><td><code>fetch</code> with <code>keepalive</code> when the visitor leaves</td><td>Chromium sent the counts when the visitor opened another page. When the test closed the tab, the request did not arrive. WebKit is not installed for the tests.</td><td><span class="chip warn">a small loss</span> The send each 30 seconds limits the loss to the last 30 seconds of a visit. Release 3 also sends at the event <code>pagehide</code>.</td></tr>
+        <tr><td>The size of a count row on LOCAL</td><td>158 bytes for one row after the insert, and 180 bytes after a day of updates, with the index and the free space. 96 % of the updates stay in their page, so updates add almost no size.</td><td><span class="chip over">changes the plan</span> My estimate was 70 bytes. Read below.</td></tr>
+      </tbody>
+    </table></div>
+
+    <h3>Why the signed design does not fit in 10 MB</h3>
+    <p>With 180 bytes for a row and the real traffic of PROD, the counts for each UI element in each hour use too many rows.</p>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Part of the signed design</th><th>Rows, my new estimate</th><th>Size</th></tr></thead>
+      <tbody>
+        <tr><td>Each UI element in each hour, 90 days</td><td>840 in a day, 75,600</td><td>13.6 MB</td></tr>
+        <tr><td>Each UI element in each day, the rest of 13 months</td><td>200 in a day, 61,000</td><td>11.0 MB</td></tr>
+        <tr><td>Sum</td><td></td><td><b>24.6 MB: above the limit of 10 MB</b></td></tr>
+      </tbody>
+    </table></div>
+    <p>The limit of S1 holds in each case, so the database stays safe. But at the limit, the dashboard stops to learn new names. That is not a design that I can sign as the code owner.</p>
+
+    <div class="note accent">
+      <p class="lede"><span class="tick">R0</span> The corrected design</p>
+      <p><b>A (recommended): two kinds of rows, a short window in the database, and the rest in files.</b></p>
+      <ul>
+        <li><b>The views of each form, for each hour and each device.</b> This row feeds the charts over time, the chart of the average hour, the tiles and the filter <q>Hours</q>. A maximum of 300 rows in a day.</li>
+        <li><b>The uses of each UI element, for each day and each device.</b> This row feeds the heat map and the table of UI elements. A maximum of 200 rows in a day.</li>
+        <li><b>The database keeps 62 days.</b> That covers <q>30 days</q> against the 30 days before.</li>
+        <li><b>Each older day goes to a compressed file</b> in a private bucket, on day 1 of each month. The step reads the file back before it deletes the rows, as ADR-125 does.</li>
+        <li><b>The dashboard reads the files</b> when your period starts more than 62 days ago. The admin sign-in gives the read. Thus each period of the mock works, also a year back, with each day and each device.</li>
+      </ul>
+      <p>The size: a maximum of 7.1 MB that does not grow, with the place of decision F1 (5.6 MB with no place). The real traffic gives fewer rows. The files use approximately 4 MB of the 1 GB file storage in a year.</p>
+      <p>The one cut of the accepted mock: the table of UI elements and the heat map ignore the filter <q>Hours</q>. A line above the table says so. The filter <q>Hours</q> still works on each chart and each tile.</p>
+      <p><b>B:</b> keep each UI element in each hour, for the last 14 days only. The rest is as in A. The size is approximately 8 MB, close to the limit.</p>
+      <p><b>C:</b> keep the signed design, and raise the limit to 30 MB. That is 6 % of the Free plan limit. I do not recommend it, after your words about the size.</p>
+    </div>
+
+    <p>Decisions M3 (how long the hours stay) and S2 (where the old days go) follow from R0. I write ADR-126 after your answer, because the data design is a part of it.</p>
+    <p>Each probe is a throwaway file in my scratch folder. None is in the repository.</p>
+  </section>
+
+  <section>
+    <p class="kicker">Read this first</p>
+    <h2>What you sign</h2>
+    <ul>
+      <li><b>The size limit</b> of section 1: the telemetry data never uses more than 10 MB in one database, and the database enforces it.</li>
+      <li><b>The check against the industry practice</b> and the cost for the visitor, in section 1b (new in rev 2).</li>
+      <li><b>The design</b> of sections 2 to 5.</li>
+      <li><b>The rule for future UI forms</b> of section 6, and the places where I write it.</li>
+      <li><b>The six releases</b> of section 7.</li>
+      <li><b>The decisions</b> of the table below. Say which line you change. With no change, I take my recommendation.</li>
+    </ul>
+    <div class="tablewrap"><table>
+      <thead><tr><th>No.</th><th>Decision</th><th>State</th><th>What the plan uses</th></tr></thead>
+      <tbody>
+        <tr><td>D3</td><td>The approach for the usage data</td><td><span class="chip never">from the mock</span></td><td>Own counts in Supabase. No product of a third party.</td></tr>
+        <tr><td>D4</td><td>The definition of <q>anonymous</q></td><td><span class="chip never">signed: A</span></td><td>No cookie, no storage, no visitor number, no IP address, no value, no fencer name. The device is <code>phone</code> or <code>desktop</code> only.</td></tr>
+        <tr><td>D5</td><td>The tabs</td><td><span class="chip never">from the mock</span></td><td>System, Database, and one tab for each form of the Form registry.</td></tr>
+        <tr><td>D6</td><td>The signals of confusion</td><td><span class="chip never">from the mock</span></td><td>All four: the step, <code>invalid</code>, <code>rage</code>, <code>dead</code>.</td></tr>
+        <tr><td>D7</td><td><q>Do Not Track</q> and <q>Global Privacy Control</q></td><td><span class="chip never">signed: A</span></td><td>The Telemetry module counts nothing in a browser that sends one of them.</td></tr>
+        <tr><td>D8</td><td>A sentence about the counts for the visitors</td><td><span class="chip never">signed: A</span></td><td>One Polish sentence and one English sentence. You approve the text in release 4.</td></tr>
+        <tr><td>D9</td><td>The text of a render error</td><td><span class="chip never">signed: A</span></td><td>The form, the type of the error and the first 120 characters. A maximum of 50 texts in a day.</td></tr>
+        <tr><td>D10</td><td>The dates on which secrets expire</td><td><span class="chip never">signed: A</span></td><td>A small table of names and dates. An alert 14 days before a date.</td></tr>
+        <tr><td>D11</td><td>The sequence of the releases</td><td><span class="chip never">signed: A</span></td><td>The Health snapshot first, then the dashboard, then the counts.</td></tr>
+        <tr><td>D12</td><td>Where the Health snapshot runs</td><td><span class="chip never">signed: A</span></td><td>One new step of the daily job <code>audit</code> of <code>event-close.yml</code>.</td></tr>
+        <tr><td>D13</td><td>One alert for one value</td><td><span class="chip never">signed: A</span></td><td>The Size check of ADR-125 stays the alert for its three values.</td></tr>
+        <tr><td>M1</td><td>The picture of the heat map</td><td><span class="chip never">signed: A</span></td><td>The real form with example data, coloured in place.</td></tr>
+        <tr><td>M2</td><td>What is a phone</td><td><span class="chip never">signed: A</span></td><td>A form that is less than 768 pixels wide.</td></tr>
+        <tr><td>M3</td><td>How long the hours stay</td><td><span class="chip never">replaced by R0 A</span></td><td>The views of each form stay for each hour, 62 days in the database. Older days are in files.</td></tr>
+        <tr><td>S1</td><td>The size limit of the telemetry data (new)</td><td><span class="chip never">signed: A</span></td><td>10 MB in one database. Section 1.</td></tr>
+        <tr><td>C1</td><td>What a click with no action is (new in rev 2)</td><td><span class="chip never">signed: A</span></td><td>A click on a part that the developer marked as an area. Section 1b.</td></tr>
+        <tr><td>P1</td><td>Measure the speed that the visitor gets (new in rev 2)</td><td><span class="chip never">signed: A</span></td><td>Yes: three speed numbers of the browser, as counts. Section 1b.</td></tr>
+        <tr><td>S2</td><td>Where the old days go (new)</td><td><span class="chip never">signed: A</span></td><td>To compressed files in a private bucket, as the audit rows of ADR-125. With R0 A, each day older than 62 days. The dashboard reads the files.</td></tr>
+        <tr><td>F1</td><td>The place of a form (new in rev 4)</td><td><span class="chip never">approved: A</span></td><td>One tab for each form, and the place as a column of each count, with the filter <q>Opened from</q>.</td></tr>
+        <tr><td>R0</td><td>The size design after release 0 (new in rev 3)</td><td><span class="chip never">approved: A</span></td><td>Views of each form by hour, uses of each UI element by day, 62 days in the database, older days in files. A maximum of 7.1 MB.</td></tr>
+      </tbody>
+    </table></div>
+    <p>You signed rev 2 of this page on 8 Dec 2026 with the words <q>Sign as recommended</q>. Each decision of this table is my recommendation, option A.</p>
+  </section>
+
+  <section>
+    <p class="kicker">Terms</p>
+    <h2>The names that this page uses</h2>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Name</th><th>Definition</th><th>Source</th></tr></thead>
+      <tbody>
+        <tr><td>Form</td><td>One public screen that a visitor uses, or one informational position. A form can open in more than one place. Today: Ranklist, Calendar, Registration, Entry list, FTL export, Revenue report, Points calculator, Points table, Season rules.</td><td>Your words <q>UI form</q> and <q>informational UI positions</q>. The list is the tabs of the accepted mock.</td></tr>
+        <tr><td>UI element</td><td>One part of a form that a visitor can use: a button, a link, a field, a selector, a row that opens a window.</td><td>Your words <q>UI elements on each form</q>.</td></tr>
+        <tr><td>Telemetry name</td><td>The stable name of one UI element: the value of the HTML attribute <code>data-tm</code>.</td><td>New. Proposed here.</td></tr>
+        <tr><td>Count</td><td>A number of times that one action occurred on one UI element, in one hour, on one device kind.</td><td>The plan page of the brainstorm, rev 2, and the mock.</td></tr>
+        <tr><td>Form registry</td><td>The one file that lists each form: its name, its tab label, its kind and its component.</td><td>New. Proposed here.</td></tr>
+        <tr><td>Telemetry module</td><td>The code of the frontend that collects the counts and writes them: the folder <code>frontend/src/lib/telemetry/</code>.</td><td>The plan page of the brainstorm.</td></tr>
+        <tr><td>Health snapshot</td><td>One record of the measured numbers of one environment on one day. Also the name of the step that writes it.</td><td>The plan page of the brainstorm.</td></tr>
+        <tr><td>Size check</td><td>The daily check of ADR-125: <code>python/tools/db_size_check.py</code>.</td><td>ADR-125.</td></tr>
+        <tr><td>Health dashboard</td><td>The admin screen of the accepted mock.</td><td>Your words <q>admin UI dashboard</q>.</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section>
+    <p class="kicker">1 · Your word of 8 Dec: the size</p>
+    <h2>The telemetry data has a hard limit of 10 MB, and the database enforces it</h2>
+    <p>You wrote: <q>I do not want the db size to be impacted</q>. An estimate does not keep a promise. The audit log taught us that. Thus the plan has a limit that the database enforces, and the estimate is only the reason for the number.</p>
+
+    <div class="note good">
+      <p class="lede"><span class="tick">S1</span> The guarantee</p>
+      <ul>
+        <li>The three telemetry tables together use a maximum of 10 MB in one database. That is 2 % of the Free plan limit.</li>
+        <li>At the limit, the write function adds to rows that exist. It makes no new row. The size stops.</li>
+        <li>The public forms work as before. The visitor sees nothing.</li>
+        <li>You get one Telegram message at 70 % of the limit, and one at the limit.</li>
+        <li>The limit is one number in a configuration row. You can change it with no release.</li>
+      </ul>
+    </div>
+
+    <h3>Seven measures that keep the size small</h3>
+    <div class="tablewrap"><table>
+      <thead><tr><th>No.</th><th>Measure</th><th>What it prevents</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td><b>Counts, not events.</b> One row holds a number. 500 clicks on one filter in one hour are one row.</td><td>A row for each click: the error of the audit log.</td></tr>
+        <tr><td>2</td><td><b>No audit trigger.</b> The three tables get no <code>trg_audit</code>. A test fails if one of them gets it.</td><td>Each count becomes an audit row with the old and the new record.</td></tr>
+        <tr><td>3</td><td><b>Numbers in place of text.</b> A small table gives each telemetry name a number. A count row holds numbers only.</td><td>The same text in each of 40,000 rows.</td></tr>
+        <tr><td>4</td><td><b>A window of 62 days</b> (R0 A). The views of each form stay for each hour. The uses of each UI element stay for each day.</td><td>Growth with each year.</td></tr>
+        <tr><td>5</td><td><b>Old days go to files.</b> On day 1 of each month, a step writes the days that are older than 62 days to a compressed file. It reads the file back, and then it deletes the rows.</td><td>The loss of old detail. You have 1 GB of file storage and use less than 1 %.</td></tr>
+        <tr><td>6</td><td><b>Limits in the write function.</b> A maximum of 60 names for one form, 40 forms, and 100 items in one request.</td><td>A person who sends invented names to fill the table.</td></tr>
+        <tr><td>7</td><td><b>The hard limit of S1.</b> The write function reads the real size of the tables, with the indexes and the free space.</td><td>Each error in measures 1 to 6, and each error in my estimate.</td></tr>
+      </tbody>
+    </table></div>
+
+    <h3>The estimate, and how I made it</h3>
+    <p>The mock has approximately 150 views in a day. I take 2 times that traffic. I take 70 bytes for one count row with its index part.</p>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Part</th><th>Rows</th><th>Size</th><th>Does it grow?</th></tr></thead>
+      <tbody>
+        <tr><td>Hours of the last 90 days</td><td>300 in a day, 27,000</td><td>1.9 MB</td><td>No. Each day, the oldest day leaves.</td></tr>
+        <tr><td>Days of the last 13 months</td><td>120 in a day, 48,000</td><td>3.4 MB</td><td>No. Each month, the oldest month leaves.</td></tr>
+        <tr><td>Month totals</td><td>600 in a month</td><td>0.5 MB in a year</td><td>Yes: 0.04 MB in a month.</td></tr>
+        <tr><td>Names</td><td>a maximum of 2,400</td><td>0.2 MB</td><td>No.</td></tr>
+        <tr><td>Health snapshots</td><td>2 in a day</td><td>0.3 MB in a year</td><td>After 2 years, the step keeps one record for each month.</td></tr>
+      </tbody>
+    </table></div>
+    <p>The sum is 5.5 MB after 13 months, and then 0.04 MB more in a month. The growth budget of the database is 3.2 MB in a month. The telemetry uses 1 % of it.</p>
+    <p class="note warn"><b>Release 0 measured 180 bytes for a row, not 70. The numbers above are wrong. Decision R0 at the top of this page gives the corrected design.</b></p>
+    <p>These numbers are my estimate. The proof comes from two places. The Health dashboard shows the real size of the telemetry tables. The limit of S1 holds if the estimate is wrong.</p>
+
+    <h3>What the dashboard shows for old data</h3>
+    <ul>
+      <li>R0 A changed this list. Each period of the mock works, also a year back, with each day, each hour of the views and each device.</li>
+      <li>The last 62 days come from the database.</li>
+      <li>Older days come from the files of the private bucket. The dashboard reads them with the admin sign-in, so an old period opens a little slower.</li>
+    </ul>
+
+    <div class="note accent">
+      <p class="lede"><span class="tick">S2</span> Where the old days go</p>
+      <p><b>A (recommended):</b> to compressed files in a private bucket, with the tool pattern of ADR-125: write the file, read it back, then delete the rows. <b>B:</b> delete the old days, and keep the month totals only. B is simpler, and the old detail is lost.</p>
+    </div>
+    <p>Updates also make free space in a table, because Postgres writes a new version of a row for each change. The count table gets a fill factor of 70 %, so that the new version stays in the same page. The limit of S1 counts the real size, with this space.</p>
+  </section>
+
+  <section>
+    <p class="kicker">1b · Your word of 8 Dec: the industry practice and the UX</p>
+    <h2>The design follows the practice of the analytics tools, and a click costs less than 0.01 ms</h2>
+    <p>You asked me to verify the approach, and to estimate the slow-down of the UI. I read the documents of the browser makers and of three analytics tools on 8 Dec 2026. I also measured the listener in a real browser.</p>
+
+    <h3>The practice, point by point</h3>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Point</th><th>What the industry does</th><th>This plan</th><th>Result</th></tr></thead>
+      <tbody>
+        <tr><td>How a control gets its name</td><td>An HTML attribute on the element. Umami uses <code>data-umami-event</code>. PostHog reads data attributes. Plausible uses a CSS class name.</td><td><code>data-tm</code></td><td><span class="chip never">same</span></td></tr>
+        <tr><td>How the clicks are read</td><td>One listener at the top, which goes from the clicked element up to the first known element (PostHog autocapture).</td><td>One listener on the root of the form, with <code>closest('[data-tm]')</code>.</td><td><span class="chip never">same</span></td></tr>
+        <tr><td>When the data is sent</td><td>In groups, and at the event <code>visibilitychange</code> when the page is hidden. Never at <code>unload</code>, which a phone does not send reliably (MDN, Chrome guidance).</td><td>Each 30 seconds, and at <code>visibilitychange</code>.</td><td><span class="chip never">same</span></td></tr>
+        <tr><td>How the data is sent</td><td><code>sendBeacon</code>, or <code>fetch</code> with <code>keepalive</code> when the request needs a header (MDN). The two do not block the page.</td><td><code>fetch</code> with <code>keepalive</code>, because Supabase needs the key header.</td><td><span class="chip never">same</span></td></tr>
+        <tr><td>A rage click</td><td>PostHog: three clicks, each less than 1 second and 30 pixels from the click before.</td><td>Three clicks on one UI element in 1 second.</td><td><span class="chip never">same idea</span></td></tr>
+        <tr><td>A click with no action</td><td>PostHog: a click that changes nothing on the page. The tool must watch the page after each click.</td><td>Rev 1: each click with no name above it.</td><td><span class="chip warn">changed: C1</span></td></tr>
+        <tr><td>Privacy with no cookie</td><td>Plausible and Umami use no cookie. They make a visitor number for one day from the IP address.</td><td>No cookie and no visitor number.</td><td><span class="chip never">stricter</span></td></tr>
+        <tr><td>What the server stores</td><td>One row for each event. The tools have their own large storage.</td><td>Counts.</td><td><span class="chip warn">different, by design</span></td></tr>
+        <tr><td>The speed that a visitor gets</td><td>The Core Web Vitals of the browser: the time to the largest content, the time from an action to the next paint, the layout shift.</td><td>Rev 1: the request times only.</td><td><span class="chip warn">added: P1</span></td></tr>
+      </tbody>
+    </table></div>
+    <p>One point is newer than this plan. Chrome now recommends <code>fetchLater()</code> for this data. Only Chrome has it, and the build of this project supports Safari 14 and Firefox 78. Thus the plan uses the method that each browser has. ADR-126 records <code>fetchLater()</code> as a later option.</p>
+
+    <div class="note warn">
+      <p class="lede"><span class="tick">!</span> The one point where the plan is different on purpose: counts, not events</p>
+      <p>A tool that stores each event can answer a new question about old data. Counts cannot: a slice that the plan does not store today does not exist for the past. This is the price of the 10 MB limit of section 1. The slices that you asked for are all stored.</p>
+    </div>
+
+    <div class="note accent">
+      <p class="lede"><span class="tick">C1</span> What a click with no action is</p>
+      <p>Rev 1 counted each click on a part with no name. A visitor also clicks plain text to select it or to read, so that count has noise.</p>
+      <p><b>A (recommended):</b> the developer marks the parts that look like a control and are not one, for example a column title: <code>data-tm="column-title" data-tm-kind="area"</code>. Only a click on such an area is a click with no action. This is how the mock shows it. <b>B:</b> the definition of PostHog. It watches the page after each click, which costs more in the browser.</p>
+    </div>
+
+    <h3>The cost for the visitor: measured and estimated</h3>
+    <p>I measured in headless Chrome on this Mac (Apple M4): a form with 9,395 elements in a shadow root, and 50,000 clicks. I ran it three times. The page of the measurement is not product code.</p>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Cost</th><th>On this Mac, measured</th><th>On a slow phone, estimated (20 times slower)</th><th>Compare with</th></tr></thead>
+      <tbody>
+        <tr><td>The listener, for one click</td><td>0.0004 ms</td><td>0.008 ms</td><td>200 ms: the limit of a good response to an action (web.dev). The listener uses 0.004 % of it.</td></tr>
+        <tr><td>The <code>fetch</code> wrapper, for one request</td><td>0.0002 ms</td><td>0.004 ms</td><td>A request to the database takes 100 ms and more.</td></tr>
+        <tr><td>One send of the counts: make the text</td><td>0.002 ms</td><td>0.04 ms</td><td>It runs when the browser is idle.</td></tr>
+        <tr><td>One send of the counts: the network</td><td>1.9 kB for 40 counts</td><td>the same</td><td>A maximum of one request in 30 seconds, and none if the visitor did nothing. The form does not wait for it.</td></tr>
+        <tr><td>The code that a visitor loads</td><td>estimate: 3 kB compressed</td><td>the same</td><td>The bundle of today is 395 kB compressed. The module adds less than 1 %.</td></tr>
+        <tr><td>The <code>data-tm</code> attributes</td><td>0 pixels</td><td>0 pixels</td><td>Release 3 compares the pixels of each form.</td></tr>
+      </tbody>
+    </table></div>
+    <p>My answer: a visitor cannot see or feel the telemetry. The largest cost is 3 kB more code at the first load. That is approximately 10 ms on a slow mobile network, one time.</p>
+    <p>The factor of 20 for a slow phone is my estimate, and it is large on purpose. The size of 3 kB is also an estimate, and a test makes it a limit.</p>
+
+    <h3>Eight guards, each with a test</h3>
+    <div class="tablewrap"><table>
+      <thead><tr><th>No.</th><th>Guard</th><th>Why</th></tr></thead>
+      <tbody>
+        <tr><td>G1</td><td>The listener is passive. It never stops an event and never prevents a default action.</td><td>The form gets each event as before.</td></tr>
+        <tr><td>G2</td><td>Each entry point of the module catches its own errors.</td><td>An error in the telemetry never reaches the form.</td></tr>
+        <tr><td>G3</td><td>The <code>fetch</code> wrapper reads the size from a header. It never reads or copies the body.</td><td>A copy of the body costs memory and time for each request.</td></tr>
+        <tr><td>G4</td><td>The send runs when the browser is idle (<code>requestIdleCallback</code>, or a timer where the browser does not have it).</td><td>The send never runs in the middle of an action.</td></tr>
+        <tr><td>G5</td><td>The module adds a maximum of 3 kB compressed to the public bundle. The build fails above it.</td><td>The estimate becomes a limit.</td></tr>
+        <tr><td>G6</td><td>The dashboard loads only when an admin opens it. Its code is not in the first load of a visitor.</td><td>The charts and the heat map are large, and a visitor does not need them.</td></tr>
+        <tr><td>G7</td><td>The write function stops after 2 seconds.</td><td>A slow write never holds a database connection.</td></tr>
+        <tr><td>G8</td><td>One Playwright report compares the time from a click to the next paint, with the module and with no module, on LOCAL.</td><td>You see the measured difference before release 3 goes out.</td></tr>
+      </tbody>
+    </table></div>
+
+    <div class="note accent">
+      <p class="lede"><span class="tick">P1</span> Measure the speed that the visitor gets</p>
+      <p>You do not want a slower UI. Today no part measures the speed of the UI at the visitor. The browser gives three standard numbers, the Core Web Vitals.</p>
+      <p><b>A (recommended):</b> the module reads the three numbers with the standard browser interface. It counts each one as good, medium or poor, for each form and each device. The tab System shows them. Then you see if a release made a form slower: this plan, the themes, or a later one. The cost is three counts for a view.</p>
+      <p><b>B:</b> no speed numbers.</p>
+    </div>
+
+    <h3>Sources, read 8 Dec 2026</h3>
+    <ul>
+      <li><a href="https://developer.mozilla.org/docs/Web/API/Navigator/sendBeacon">MDN: sendBeacon</a></li>
+      <li><a href="https://developer.chrome.com/docs/modern-web-guidance/guides/performance/full-session-analytics">Chrome: full-session analytics</a></li>
+      <li><a href="https://developer.chrome.com/docs/modern-web-guidance/guides/performance/batch-analytics-events">Chrome: batch analytics events</a></li>
+      <li><a href="https://docs.umami.is/docs/track-events">Umami: track events</a></li>
+      <li><a href="https://docs.plausible.io/custom-event-goals">Plausible: custom event goals</a></li>
+      <li><a href="https://posthog.com/docs/product-analytics/autocapture">PostHog: autocapture</a></li>
+      <li><a href="https://web.dev/articles/inp">web.dev: Interaction to Next Paint</a></li>
+    </ul>
+  </section>
+
+  <section>
+    <p class="kicker">2 · Design · structure</p>
+    <h2>Which part gives its output to which part</h2>
+    <svg viewBox="0 0 1040 570" role="img" aria-label="Flow diagram: the public form root, the page script, the API client and the error boundary give events to the Telemetry module, which writes counts through fn_telemetry_record to tbl_telemetry_count. fn_size_report, fn_health_measure, the Supabase Management API and the GitHub Actions API give numbers to the Health snapshot, which writes tbl_health_snapshot and sends a Telegram message. The Health dashboard reads the tables, the files of old days and the Form registry. On day 1 of a month, the Health snapshot moves the days older than 62 days to the private bucket." style="width:100%;height:auto;font-family:system-ui,sans-serif">
+      <defs>
+        <marker id="fl-arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--accent,#12467e)"/></marker>
+      </defs>
+      <g font-size="12" font-weight="700" fill="var(--muted,#414b59)" letter-spacing="1">
+        <text x="20" y="22">USAGE AND ERRORS · in the browser of a visitor</text>
+        <text x="20" y="296">HEALTH AND LIMITS · GitHub Actions, each day</text>
+      </g>
+      <g fill="var(--surface,#fff)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.5">
+        <rect x="20" y="36" width="210" height="48" rx="8"/>
+        <rect x="20" y="92" width="210" height="48" rx="8"/>
+        <rect x="20" y="148" width="210" height="48" rx="8"/>
+        <rect x="20" y="204" width="210" height="48" rx="8"/>
+        <rect x="310" y="100" width="190" height="72" rx="8" stroke="var(--accent,#12467e)" stroke-width="2"/>
+        <rect x="580" y="100" width="200" height="72" rx="8"/>
+        <rect x="20" y="310" width="210" height="48" rx="8" stroke="var(--good,#1d6b3a)" stroke-width="2"/>
+        <rect x="20" y="368" width="210" height="48" rx="8"/>
+        <rect x="20" y="426" width="210" height="48" rx="8" stroke-dasharray="6 4"/>
+        <rect x="20" y="484" width="210" height="48" rx="8" stroke-dasharray="6 4"/>
+        <rect x="310" y="380" width="190" height="72" rx="8" stroke="var(--accent,#12467e)" stroke-width="2"/>
+        <rect x="580" y="490" width="200" height="52" rx="8" stroke-dasharray="6 4"/>
+        <rect x="580" y="215" width="200" height="52" rx="8"/>
+        <rect x="580" y="292" width="200" height="56" rx="8"/>
+        <rect x="850" y="320" width="175" height="190" rx="8" stroke="var(--accent,#12467e)" stroke-width="2"/>
+      </g>
+      <g fill="var(--accent-soft,#dbe7f5)" stroke="var(--accent,#12467e)" stroke-width="1.5">
+        <rect x="850" y="96" width="175" height="86" rx="8"/>
+        <rect x="580" y="380" width="200" height="72" rx="8"/>
+      </g>
+      <g font-size="14" font-weight="700" fill="var(--ink,#0f1319)">
+        <text x="32" y="56">Public form root</text>
+        <text x="32" y="112">Page script</text>
+        <text x="32" y="168">API client</text>
+        <text x="32" y="224">Error boundary</text>
+        <text x="322" y="130">Telemetry module</text>
+        <text x="592" y="130">fn_telemetry_record</text>
+        <text x="862" y="118">tbl_telemetry_view</text>
+        <text x="862" y="136">tbl_telemetry_count</text>
+        <text x="32" y="330">fn_size_report</text>
+        <text x="32" y="388">fn_health_measure</text>
+        <text x="32" y="446">Supabase</text>
+        <text x="32" y="504">GitHub</text>
+        <text x="322" y="410">Health snapshot</text>
+        <text x="592" y="410">tbl_health_snapshot</text>
+        <text x="592" y="512">Telegram message</text>
+        <text x="592" y="237">Form registry</text>
+        <text x="592" y="313">Private bucket</text>
+        <text x="862" y="348">Health dashboard</text>
+      </g>
+      <g font-size="11.5" fill="var(--muted,#414b59)">
+        <text x="32" y="73">{@attach telemetry(form)}</text>
+        <text x="32" y="129">calculator, points table</text>
+        <text x="32" y="185">initClient: one fetch wrapper</text>
+        <text x="32" y="241">svelte:boundary onerror</text>
+        <text x="322" y="150">counts in memory</text>
+        <text x="592" y="150">checks names, sets the hour</text>
+        <text x="862" y="158">views: form, hour, place</text>
+        <text x="862" y="171">uses: UI element, day</text>
+        <text x="32" y="347">exists (ADR-125): sizes, limits</text>
+        <text x="32" y="405">new: tables, queues (SQL)</text>
+        <text x="32" y="463">Management API «external»</text>
+        <text x="32" y="521">Actions API «external»</text>
+        <text x="322" y="430">job audit, event-close.yml</text>
+        <text x="592" y="430">CERT and PROD, in each</text>
+        <text x="592" y="530">Telegram «external»</text>
+        <text x="592" y="255">forms, tabs, element names</text>
+        <text x="592" y="330">gzip files: days older</text>
+        <text x="592" y="343">than 62 days</text>
+        <text x="862" y="376">tab System</text>
+        <text x="862" y="398">tab Database</text>
+        <text x="862" y="420">a tab for each form</text>
+        <text x="862" y="452">admin only,</text>
+        <text x="862" y="468">with the sign-in</text>
+        <text x="862" y="484">of today</text>
+      </g>
+      <g stroke="var(--accent,#12467e)" stroke-width="1.6" fill="none" marker-end="url(#fl-arr)">
+        <path d="M230,60 L308,112"/>
+        <path d="M230,116 L308,128"/>
+        <path d="M230,172 L308,144"/>
+        <path d="M230,228 L308,160"/>
+        <path d="M500,136 L578,136"/>
+        <path d="M780,136 L848,136"/>
+        <path d="M937,182 L937,318"/>
+        <path d="M780,241 L880,318"/>
+        <path d="M230,334 L308,392"/>
+        <path d="M230,392 L308,408"/>
+        <path d="M230,450 L308,424"/>
+        <path d="M230,508 L308,440"/>
+        <path d="M500,416 L578,416"/>
+        <path d="M500,436 L578,508"/>
+        <path d="M780,416 L848,416"/>
+        <path d="M500,392 L578,336"/>
+        <path d="M780,326 L848,342"/>
+      </g>
+      <g font-size="11" fill="var(--muted,#414b59)">
+        <text x="504" y="128">1 request</text>
+        <text x="504" y="154">in 30 s</text>
+        <text x="946" y="250">counts</text>
+        <text x="820" y="262">tabs</text>
+        <text x="786" y="408">trend</text>
+      </g>
+    </svg>
+
+    <p>A box with a dashed border is a system of a different party. A box with a blue fill is a table. The box with a green border exists today. Each arrow is one output.</p>
+    <h3>The parts, and what each one reuses</h3>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Part</th><th>What it does</th><th>What it reuses</th></tr></thead>
+      <tbody>
+        <tr><td>Public form root</td><td>The root element of each Svelte form has one line: <code>{@attach telemetry('ranklist')}</code>.</td><td>The Svelte attachment of Svelte 5.29 and later. The project has 5.57.2.</td></tr>
+        <tr><td>Page script</td><td>The Points calculator and the Points table are plain HTML pages in a frame. The generator <code>frontend/scripts/build-scoring-pages.mjs</code> writes the count code into each page, between two markers.</td><td>The generator and its <code>--check</code> mode, which write the scoring formula into the same pages today (ADR-102).</td></tr>
+        <tr><td>Telemetry name</td><td>Each UI element has <code>data-tm="filter-weapon"</code>. The attribute changes no pixel.</td><td>The pattern of <code>data-field</code>, which the admin components use 323 times.</td></tr>
+        <tr><td>Telemetry module</td><td>One listener on the root reads the name and the type of the event. It adds 1 in memory. It reads no value.</td><td><code>on()</code> from <code>svelte/events</code>. The core is plain code, so the page script uses the same file.</td></tr>
+        <tr><td>API client</td><td><code>initClient()</code> in <code>frontend/src/lib/api.ts</code> gives the Supabase client one <code>fetch</code> wrapper. It counts each request: the name, the result, the time, the size.</td><td>The option <code>global.fetch</code> of <code>createClient</code>.</td></tr>
+        <tr><td>Error boundary</td><td>Each form has a <code>&lt;svelte:boundary onerror&gt;</code> that counts the error.</td><td>The boundary that <code>App.svelte</code> has for the calendar.</td></tr>
+        <tr><td><code>fn_telemetry_record</code></td><td>The one function that a visitor can call to write a count. It checks each name, sets the day and the hour, and enforces the limits of section 1.</td><td>The rule of ADR-083: a visitor writes only through a checked function.</td></tr>
+        <tr><td>Form registry</td><td>One file lists each form. The dashboard draws its tabs from it. The gate reads it.</td><td>The pattern of a generated list, as <code>flags.generated.ts</code>.</td></tr>
+        <tr><td>Health snapshot</td><td>One new step of the daily job <code>audit</code>. It measures CERT and PROD, writes one record for each, and sends a Telegram message when a state changes.</td><td><code>fn_size_report</code> and the job of ADR-125, <code>TelegramNotifier</code>.</td></tr>
+        <tr><td>Health dashboard</td><td>The admin screen of the mock. It is a new admin view of <code>App.svelte</code>, next to the views for seasons, events and fencers.</td><td>The admin sign-in of today. The mock is the reference for each chart and each table.</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section>
+    <p class="kicker">3 · Design · behaviour</p>
+    <h2>A visitor uses a form</h2>
+    <svg viewBox="0 0 1050 948" role="img" aria-label="Sequence diagram: a visitor uses a public form and the Telemetry module writes anonymous counts to the database" style="width:100%;height:auto;color:var(--ink,#0f1319)">
+  <defs>
+    <marker id="tm1-call" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="10" refX="10" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--accent,#12467e)"/></marker>
+    <marker id="tm1-open" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M1,1 L10,6 L1,11" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6"/></marker>
+    <marker id="tm1-call-r" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="10" refX="10" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--danger,#9e2418)"/></marker>
+    <marker id="tm1-open-r" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M1,1 L10,6 L1,11" fill="none" stroke="var(--danger,#9e2418)" stroke-width="1.6"/></marker>
+  </defs>
+  <rect x="4" y="4" width="1042" height="940" rx="6" fill="none" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4"/>
+  <path d="M4 4 h587 v15 l-8 8 H4 z" fill="var(--accent-soft,#dbe7f5)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4"/>
+  <text x="14" y="21" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="11.5" font-weight="700" fill="var(--accent,#12467e)">sd A visitor uses a public form, and the Telemetry module writes the counts</text>
+  <rect x="216" y="36" width="388" height="840" rx="10" fill="var(--accent-soft,#dbe7f5)" fill-opacity="0.45" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.2" stroke-dasharray="3 4"/>
+  <text x="410" y="52" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="10.5" font-weight="700" letter-spacing="1" fill="var(--accent,#12467e)">BROWSER</text>
+  <rect x="656" y="36" width="168" height="840" rx="10" fill="var(--accent-soft,#dbe7f5)" fill-opacity="0.45" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.2" stroke-dasharray="3 4"/>
+  <text x="740" y="52" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="10.5" font-weight="700" letter-spacing="1" fill="var(--accent,#12467e)">PROD</text>
+  <path d="M80 138 L80 870" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <path d="M300 118 L300 870" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <path d="M520 118 L520 870" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <path d="M740 138 L740 870" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="80" cy="70" r="6.5" fill="var(--surface,#fff)"/><path d="M80 76.5 V90 M69 81 H91 M80 90 L71 102 M80 90 L89 102"/></g>
+  <text x="80" y="119" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">Visitor</text>
+  <text x="80" y="134" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">anonymous</text>
+  <rect x="224" y="68" width="152" height="50" rx="8" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.6"/>
+  <text x="300" y="89" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">Public form</text>
+  <text x="300" y="106" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">or a plain page</text>
+  <rect x="444" y="68" width="152" height="50" rx="8" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.6"/>
+  <text x="520" y="89" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">Telemetry module</text>
+  <text x="520" y="106" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">lib/telemetry</text>
+  <g fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.6"><path d="M714 71 v24 a26 7 0 0 0 52 0 v-24"/><ellipse cx="740" cy="71" rx="26" ry="7"/></g>
+  <text x="740" y="119" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">Database</text>
+  <text x="740" y="134" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">tbl_telemetry_count</text>
+  <rect x="295" y="180" width="10" height="678" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <rect x="515" y="228" width="10" height="630" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <rect x="735" y="694" width="10" height="86" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <rect x="10" y="428" width="598" height="182" rx="3" fill="none" stroke="var(--muted,#414b59)" stroke-width="1.2"/>
+  <path d="M10 428 h52 v12 l-7 7 H10 z" fill="var(--accent-soft,#dbe7f5)" stroke="var(--muted,#414b59)" stroke-width="1.2"/>
+  <text x="18" y="442" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="11" font-weight="700" fill="var(--accent,#12467e)">loop</text>
+  <rect x="65" y="429" width="187" height="18" rx="3" fill="var(--surface,#fff)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1"/>
+  <text x="70" y="442" font-family="system-ui,sans-serif" font-size="11.5" font-style="italic" fill="currentColor">[each action of the visitor]</text>
+  <rect x="432" y="628" width="396" height="218" rx="3" fill="none" stroke="var(--muted,#414b59)" stroke-width="1.2"/>
+  <path d="M432 628 h44 v12 l-7 7 H432 z" fill="var(--accent-soft,#dbe7f5)" stroke="var(--muted,#414b59)" stroke-width="1.2"/>
+  <text x="440" y="642" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="11" font-weight="700" fill="var(--accent,#12467e)">opt</text>
+  <rect x="479" y="629" width="325" height="18" rx="3" fill="var(--surface,#fff)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1"/>
+  <text x="484" y="642" font-family="system-ui,sans-serif" font-size="11.5" font-style="italic" fill="currentColor">[30 seconds passed, or the visitor hides the page]</text>
+  <path d="M80 180 L295 180" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#tm1-open)"/>
+  <text x="190" y="174" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">1 · open the page</text>
+  <path d="M305 228 L515 228" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#tm1-call)"/>
+  <text x="410" y="208" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">2 · attach to the root</text>
+  <text x="410" y="222" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">of the form</text>
+  <path d="M525 248 h30 v32 h-30" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#tm1-call)"/>
+  <text x="565" y="260" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">3 · count one view</text>
+  <text x="565" y="274" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">of the form</text>
+  <path d="M305 328 L740 328" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#tm1-call)"/>
+  <text x="410" y="308" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">4 · read the data</text>
+  <text x="410" y="322" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">through the API client</text>
+  <path d="M740 362 L305 362" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#tm1-open)"/>
+  <text x="630" y="356" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">the rows</text>
+  <path d="M525 382 h30 v32 h-30" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#tm1-call)"/>
+  <text x="565" y="394" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">5 · count the request:</text>
+  <text x="565" y="408" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">result, time, size</text>
+  <path d="M80 494 L295 494" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#tm1-open)"/>
+  <text x="190" y="474" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">6 · click or change</text>
+  <text x="190" y="488" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">a control</text>
+  <path d="M305 542 L515 542" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#tm1-open)"/>
+  <text x="410" y="522" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">7 · the DOM event with</text>
+  <text x="410" y="536" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">the data-tm name</text>
+  <path d="M525 562 h30 v32 h-30" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#tm1-call)"/>
+  <text x="565" y="574" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">8 · add 1 for the name</text>
+  <text x="565" y="588" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">and the device</text>
+  <path d="M525 694 L735 694" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#tm1-call)"/>
+  <text x="630" y="674" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">9 · write the counts:</text>
+  <text x="630" y="688" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">fn_telemetry_record</text>
+  <path d="M745 714 h30 v32 h-30" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#tm1-call)"/>
+  <text x="785" y="726" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">10 · check the names, set</text>
+  <text x="785" y="740" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">the day and the hour</text>
+  <path d="M735 780 L525 780" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#tm1-open)"/>
+  <text x="630" y="774" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">done</text>
+  <path d="M756 796 h90 l10 10 v30 h-100 z" fill="var(--warn-soft,#f4e6c8)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.1"/>
+  <text x="766" y="812" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">PROD has the</text>
+  <text x="766" y="826" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">counts now</text>
+  <path d="M12 880 H1038" stroke="var(--line-strong,#b3bdcc)" stroke-width="1" fill="none"/>
+  <path d="M20 900 H52" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#tm1-call)"/>
+  <text x="60" y="904" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">call: the sender waits</text>
+  <path d="M220 900 H252" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#tm1-open)"/>
+  <text x="260" y="904" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">message: the sender does not wait</text>
+  <path d="M489 900 H521" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#tm1-open)"/>
+  <text x="529" y="904" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">answer</text>
+  <rect x="600" y="892" width="9" height="16" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <text x="628" y="904" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">a participant at work</text>
+  <g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="798" cy="894" r="3.2"/><path d="M798 897.2 V903 M793 899.5 H803 M798 903 L794 908 M798 903 L802 908"/></g>
+  <text x="822" y="904" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">person</text>
+  <rect x="22" y="917" width="28" height="14" rx="3" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.4"/>
+  <text x="60" y="928" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">part of our system</text>
+  <g fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"><path d="M201 919 v9 a10 3 0 0 0 20 0 v-9"/><ellipse cx="211" cy="919" rx="10" ry="3"/></g>
+  <text x="235" y="928" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">data store</text>
+  <rect x="321" y="917" width="28" height="14" rx="4" fill="var(--accent-soft,#dbe7f5)" fill-opacity="0.6" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.2" stroke-dasharray="3 4"/>
+  <text x="359" y="928" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">environment or platform</text>
+</svg>
+
+    <ul>
+      <li>Step 8: the Telemetry module decides the device one time, from the width of the form: less than 768 pixels is <code>phone</code>.</li>
+      <li>Step 10: the database sets the day and the hour in the time of Warsaw. The browser does not send a time.</li>
+      <li>The Telemetry module counts nothing while an admin session is active, in a form with the attribute <code>demo</code>, and in an automated test browser.</li>
+      <li>If step 9 fails, the Telemetry module drops the counts. Telemetry never breaks a form.</li>
+    </ul>
+    <h2>The Health snapshot measures, alerts, and the admin reads</h2>
+    <svg viewBox="0 0 1200 974" role="img" aria-label="Sequence diagram: the Health snapshot step measures each environment each day, writes a snapshot, sends an alert, and the admin reads the Health dashboard" style="width:100%;height:auto;color:var(--ink,#0f1319)">
+  <defs>
+    <marker id="tm2-call" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="10" refX="10" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--accent,#12467e)"/></marker>
+    <marker id="tm2-open" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M1,1 L10,6 L1,11" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6"/></marker>
+    <marker id="tm2-call-r" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="10" refX="10" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--danger,#9e2418)"/></marker>
+    <marker id="tm2-open-r" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M1,1 L10,6 L1,11" fill="none" stroke="var(--danger,#9e2418)" stroke-width="1.6"/></marker>
+  </defs>
+  <rect x="4" y="4" width="1192" height="966" rx="6" fill="none" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4"/>
+  <path d="M4 4 h655 v15 l-8 8 H4 z" fill="var(--accent-soft,#dbe7f5)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4"/>
+  <text x="14" y="21" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="11.5" font-weight="700" fill="var(--accent,#12467e)">sd The Health snapshot measures the limits, and the admin reads the Health dashboard</text>
+  <rect x="166" y="36" width="168" height="866" rx="10" fill="var(--accent-soft,#dbe7f5)" fill-opacity="0.45" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.2" stroke-dasharray="3 4"/>
+  <text x="250" y="52" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="10.5" font-weight="700" letter-spacing="1" fill="var(--accent,#12467e)">BROWSER</text>
+  <rect x="396" y="36" width="168" height="866" rx="10" fill="var(--accent-soft,#dbe7f5)" fill-opacity="0.45" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.2" stroke-dasharray="3 4"/>
+  <text x="480" y="52" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="10.5" font-weight="700" letter-spacing="1" fill="var(--accent,#12467e)">GITHUB ACTIONS</text>
+  <rect x="626" y="36" width="168" height="866" rx="10" fill="var(--accent-soft,#dbe7f5)" fill-opacity="0.45" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.2" stroke-dasharray="3 4"/>
+  <text x="710" y="52" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="10.5" font-weight="700" letter-spacing="1" fill="var(--accent,#12467e)">CERT, PROD</text>
+  <path d="M70 138 L70 896" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <path d="M250 118 L250 896" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <path d="M480 118 L480 896" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <path d="M710 138 L710 896" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <path d="M900 118 L900 896" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <path d="M1070 118 L1070 896" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="70" cy="70" r="6.5" fill="var(--surface,#fff)"/><path d="M70 76.5 V90 M59 81 H81 M70 90 L61 102 M70 90 L79 102"/></g>
+  <text x="70" y="119" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">Admin</text>
+  <text x="70" y="134" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">reads Telegram</text>
+  <rect x="174" y="68" width="152" height="50" rx="8" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.6"/>
+  <text x="250" y="89" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">Health dashboard</text>
+  <text x="250" y="106" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">admin screen</text>
+  <rect x="404" y="68" width="152" height="50" rx="8" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.6"/>
+  <text x="480" y="89" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">Health snapshot</text>
+  <text x="480" y="106" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">job audit</text>
+  <g fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.6"><path d="M684 71 v24 a26 7 0 0 0 52 0 v-24"/><ellipse cx="710" cy="71" rx="26" ry="7"/></g>
+  <text x="710" y="119" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">Database</text>
+  <text x="710" y="134" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">tbl_health_snapshot</text>
+  <rect x="824" y="68" width="152" height="50" rx="2" fill="var(--bg,#fff)" stroke="var(--muted,#414b59)" stroke-width="1.5" stroke-dasharray="6 3"/>
+  <text x="900" y="81" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10" font-style="italic" fill="var(--muted,#414b59)">«external system»</text>
+  <text x="900" y="96" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">Supabase</text>
+  <text x="900" y="111" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11" fill="var(--muted,#414b59)">Management API</text>
+  <rect x="994" y="68" width="152" height="50" rx="2" fill="var(--bg,#fff)" stroke="var(--muted,#414b59)" stroke-width="1.5" stroke-dasharray="6 3"/>
+  <text x="1070" y="81" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10" font-style="italic" fill="var(--muted,#414b59)">«external system»</text>
+  <text x="1070" y="96" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">GitHub</text>
+  <text x="1070" y="111" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11" fill="var(--muted,#414b59)">Actions API</text>
+  <rect x="475" y="180" width="10" height="504" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <rect x="245" y="750" width="10" height="134" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <rect x="392" y="194" width="596" height="198" rx="3" fill="none" stroke="var(--muted,#414b59)" stroke-width="1.2"/>
+  <path d="M392 194 h52 v12 l-7 7 H392 z" fill="var(--accent-soft,#dbe7f5)" stroke="var(--muted,#414b59)" stroke-width="1.2"/>
+  <text x="400" y="208" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="11" font-weight="700" fill="var(--accent,#12467e)">loop</text>
+  <rect x="447" y="195" width="119" height="18" rx="3" fill="var(--surface,#fff)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1"/>
+  <text x="452" y="208" font-family="system-ui,sans-serif" font-size="11.5" font-style="italic" fill="currentColor">[CERT, then PROD]</text>
+  <rect x="10" y="590" width="558" height="82" rx="3" fill="none" stroke="var(--muted,#414b59)" stroke-width="1.2"/>
+  <path d="M10 590 h44 v12 l-7 7 H10 z" fill="var(--accent-soft,#dbe7f5)" stroke="var(--muted,#414b59)" stroke-width="1.2"/>
+  <text x="18" y="604" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="11" font-weight="700" fill="var(--accent,#12467e)">opt</text>
+  <rect x="57" y="591" width="432" height="18" rx="3" fill="var(--surface,#fff)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1"/>
+  <text x="62" y="604" font-family="system-ui,sans-serif" font-size="11.5" font-style="italic" fill="currentColor">[a state changed: a limit of the snapshot, or the date of a secret]</text>
+  <circle cx="384" cy="180" r="5" fill="var(--accent,#12467e)"/>
+  <path d="M389 180 L475 180" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#tm2-open)"/>
+  <text x="468" y="174" text-anchor="end" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">timer: each day, 04:17 UTC</text>
+  <path d="M485 260 L710 260" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#tm2-call)"/>
+  <text x="595" y="240" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">1 · read fn_size_report</text>
+  <text x="595" y="254" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">and fn_health_measure</text>
+  <path d="M710 294 L485 294" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#tm2-open)"/>
+  <text x="595" y="288" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">sizes, limits, tables</text>
+  <path d="M485 342 L900 342" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#tm2-call)"/>
+  <text x="595" y="322" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">2 · read the disk and</text>
+  <text x="595" y="336" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">the request counts</text>
+  <path d="M900 376 L485 376" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#tm2-open)"/>
+  <text x="805" y="370" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">the numbers</text>
+  <path d="M485 444 L1070 444" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#tm2-call)"/>
+  <text x="595" y="424" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">3 · read the last run</text>
+  <text x="595" y="438" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">of each workflow</text>
+  <path d="M1070 478 L485 478" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#tm2-open)"/>
+  <text x="985" y="472" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">the run results</text>
+  <path d="M485 526 L710 526" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#tm2-call)"/>
+  <text x="595" y="506" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">4 · write the snapshot</text>
+  <text x="595" y="520" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">of each environment</text>
+  <path d="M726 542 h130 l10 10 v30 h-140 z" fill="var(--warn-soft,#f4e6c8)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.1"/>
+  <text x="736" y="558" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">CERT and PROD have</text>
+  <text x="736" y="572" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">the snapshot now</text>
+  <path d="M475 656 L70 656" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#tm2-open)"/>
+  <text x="365" y="636" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">5 · Telegram message: the</text>
+  <text x="365" y="650" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">limit and the days left</text>
+  <path d="M12 702 H1188 M12 706 H1188" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.2" fill="none"/>
+  <rect x="436" y="693" width="328" height="22" rx="4" fill="var(--surface,#fff)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.2"/>
+  <text x="600" y="708" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="12" font-weight="700" letter-spacing="1.5" fill="var(--accent,#12467e)">WHEN THE ADMIN OPENS THE DASHBOARD</text>
+  <path d="M70 750 L245 750" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#tm2-open)"/>
+  <text x="160" y="744" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">6 · open</text>
+  <path d="M255 798 L710 798" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#tm2-call)"/>
+  <text x="365" y="778" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">7 · read the snapshots</text>
+  <text x="365" y="792" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">and the counts</text>
+  <path d="M710 832 L255 832" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#tm2-open)"/>
+  <text x="595" y="826" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">the rows</text>
+  <path d="M255 852 h30 v24 h-30" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#tm2-call)"/>
+  <text x="295" y="867" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">8 · draw the tabs</text>
+  <path d="M12 906 H1188" stroke="var(--line-strong,#b3bdcc)" stroke-width="1" fill="none"/>
+  <path d="M20 926 H52" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#tm2-call)"/>
+  <text x="60" y="930" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">call: the sender waits</text>
+  <path d="M220 926 H252" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#tm2-open)"/>
+  <text x="260" y="930" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">message: the sender does not wait</text>
+  <path d="M489 926 H521" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#tm2-open)"/>
+  <text x="529" y="930" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">answer</text>
+  <circle cx="593" cy="926" r="4.5" fill="var(--accent,#12467e)"/><path d="M598 926 H620" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#tm2-open)"/>
+  <text x="628" y="930" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">trigger from outside the diagram</text>
+  <rect x="863" y="918" width="9" height="16" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <text x="891" y="930" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">a participant at work</text>
+  <g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="1060" cy="920" r="3.2"/><path d="M1060 923.2 V929 M1055 925.5 H1065 M1060 929 L1056 934 M1060 929 L1064 934"/></g>
+  <text x="1084" y="930" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">person</text>
+  <rect x="22" y="943" width="28" height="14" rx="3" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.4"/>
+  <text x="60" y="954" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">part of our system</text>
+  <g fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"><path d="M201 945 v9 a10 3 0 0 0 20 0 v-9"/><ellipse cx="211" cy="945" rx="10" ry="3"/></g>
+  <text x="235" y="954" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">data store</text>
+  <rect x="321" y="943" width="28" height="14" rx="1" fill="var(--bg,#fff)" stroke="var(--muted,#414b59)" stroke-width="1.3" stroke-dasharray="5 3"/>
+  <text x="359" y="954" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">system of a different party</text>
+  <rect x="553" y="943" width="28" height="14" rx="4" fill="var(--accent-soft,#dbe7f5)" fill-opacity="0.6" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.2" stroke-dasharray="3 4"/>
+  <text x="591" y="954" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">environment or platform</text>
+</svg>
+
+    <ul>
+      <li>Step 1 also reads the size of the telemetry tables. Step 5 sends the message of S1 at 70 % and at the limit.</li>
+      <li>After step 4, on day 1 of a month, the same step moves the days that are older than 62 days to a file.</li>
+      <li>Step 5 sends nothing for the three values of the Size check (decision D13).</li>
+    </ul>
+    <p>This plan has no timeline diagram. The two timers (30 seconds, one day) are in the sequence diagrams.</p>
+  </section>
+
+  <section>
+    <p class="kicker">4 · Design · data</p>
+    <h2>Five small tables and seven functions (after R0 A and F1 A)</h2>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Table</th><th>One row is</th><th>Who writes it</th></tr></thead>
+      <tbody>
+        <tr><td><code>tbl_telemetry_name</code></td><td>A number, a form, a telemetry name.</td><td><code>fn_telemetry_record</code>, at the first use of a name.</td></tr>
+        <tr><td><code>tbl_telemetry_view</code></td><td>Day, hour, form, place, device, views, views with no action, and the three speed classes of P1.</td><td><code>fn_telemetry_record</code>.</td></tr>
+        <tr><td><code>tbl_telemetry_count</code></td><td>Day, name number, place, action, device, count, sum of milliseconds, sum of bytes. No hour.</td><td><code>fn_telemetry_record</code>.</td></tr>
+        <tr><td><code>tbl_health_snapshot</code></td><td>Day, environment, the measured numbers.</td><td>The Health snapshot step.</td></tr>
+        <tr><td><code>tbl_health_secret</code></td><td>The name of a secret and the date on which it expires. Never a value.</td><td>The admin, on the tab System (decision D10).</td></tr>
+      </tbody>
+    </table></div>
+    <p>The limits of section 1 are new columns of the configuration row of ADR-125 (<code>tbl_audit_archive_config</code>). One row then holds each size limit of the system.</p>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Function</th><th>What it does</th><th>Who can call it</th></tr></thead>
+      <tbody>
+        <tr><td><code>fn_telemetry_record</code></td><td>Writes the counts of one request.</td><td>A visitor (<code>anon</code>). It joins the allowlist of ADR-083.</td></tr>
+        <tr><td><code>fn_telemetry_report</code></td><td>Gives the counts of the last 62 days. For older days, the dashboard reads the files of the private bucket with the admin sign-in.</td><td>A signed-in admin.</td></tr>
+        <tr><td><code>fn_telemetry_archive_days</code></td><td>Gives the rows of the days older than 62 days, and deletes them after the tool reads its file back.</td><td>The service role.</td></tr>
+        <tr><td><code>fn_telemetry_size</code></td><td>Gives the real size of the telemetry tables and the limit.</td><td>The service role.</td></tr>
+        <tr><td><code>fn_health_measure</code></td><td>Gives the largest tables, the connections, the queues and the last move of the audit rows.</td><td>The service role.</td></tr>
+        <tr><td><code>fn_health_record</code></td><td>Writes one Health snapshot.</td><td>The service role.</td></tr>
+        <tr><td><code>fn_health_dashboard</code></td><td>Gives the snapshots of a period, and the numbers of this moment for the button <q>measure now</q>.</td><td>A signed-in admin.</td></tr>
+      </tbody>
+    </table></div>
+    <div class="note warn">
+      <p class="lede"><span class="tick">I1</span> A fact about the admin functions of today</p>
+      <p>The admin functions in the database check the role <code>authenticated</code>. They do not check the second factor. Only the Edge Function <code>dispatch-workflow</code> checks it. ADR-083 records this as a decision.</p>
+      <p>The two dashboard functions follow the same pattern. They give counts and sizes, and no personal data. If you want the second-factor check in the database for them, say so, and I add it.</p>
+    </div>
+  </section>
+
+  <section>
+    <p class="kicker">5 · Design · frontend</p>
+    <h2>The files, and where the mock goes</h2>
+    <div class="tablewrap"><table>
+      <thead><tr><th>File</th><th>What it holds</th></tr></thead>
+      <tbody>
+        <tr><td><code>frontend/src/lib/telemetry/core.ts</code></td><td>Plain code with no Svelte: the counts in memory, the event rules, <code>rage</code>, <code>dead</code>, the device, the request body. The page script uses the same file.</td></tr>
+        <tr><td><code>frontend/src/lib/telemetry/attach.svelte.ts</code></td><td>The attachment <code>telemetry(form)</code> and the timer of 30 seconds.</td></tr>
+        <tr><td><code>frontend/src/lib/telemetry/registry.ts</code></td><td>The Form registry.</td></tr>
+        <tr><td><code>frontend/src/lib/telemetry/names.generated.ts</code></td><td>The telemetry names of each form, generated from the code.</td></tr>
+        <tr><td><code>frontend/src/lib/health/slice.ts</code>, <code>ticks.ts</code>, <code>flags.ts</code></td><td>Plain functions: the groups and filters, the axis ticks, the four rules of the column <q>Look at</q>. They are the functions of the mock.</td></tr>
+        <tr><td><code>frontend/src/components/health/</code></td><td><code>HealthDashboard</code>, <code>TabStrip</code>, <code>FilterRow</code>, <code>LineChart</code>, <code>ColumnChart</code>, <code>HeatMap</code>, <code>ElementTable</code>, <code>SystemTab</code>, <code>DatabaseTab</code>, <code>FormTab</code>.</td></tr>
+        <tr><td><code>frontend/src/lib/types.ts</code>, <code>App.svelte</code>, <code>Sidebar.svelte</code>, the two locale files</td><td>The new admin view <code>admin_health</code> and its menu entry.</td></tr>
+      </tbody>
+    </table></div>
+    <h3>The heat map (decision M1 A)</h3>
+    <ul>
+      <li>For a Svelte form, the tab draws the real component with its example data (the attribute <code>demo</code>), at a phone width or a desktop width.</li>
+      <li>The tab then reads the place of each element that has a <code>data-tm</code> name, and it draws a coloured box on it.</li>
+      <li>For the two plain pages, the tab shows the page in a frame. The page script answers a message with the places of its elements.</li>
+      <li>Release 0 proves the two ways on LOCAL before I build them. If a way fails, I show you the result and the sketch of the mock as the fallback.</li>
+    </ul>
+  </section>
+
+  <section>
+    <p class="kicker">6 · Your word of 8 Dec: future UI forms</p>
+    <h2>How a UI form gets its telemetry and its tab, with no extra work</h2>
+    <p>You wrote that there must be <q>no confusion in the future on how to build or redesign an UI form</q>, and that a new form needs <q>a dedicated tab</q>. This section is the rule. A test enforces each line of it, and seven places record it.</p>
+    <svg viewBox="0 0 1040 250" role="img" aria-label="Flow diagram: what a new public form needs. A Form registry entry, the attachment on the root, a data-tm name on each control and example data make the gate green. Then the dashboard draws the tab, the heat map and the table with no dashboard code." style="width:100%;height:auto;font-family:system-ui,sans-serif">
+  <defs><marker id="nf-arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--accent,#12467e)"/></marker></defs>
+  <g font-size="12" font-weight="700" fill="var(--muted,#414b59)" letter-spacing="1">
+    <text x="20" y="22">THE DEVELOPER WRITES FOUR THINGS</text><text x="560" y="22">THE BUILD CHECKS</text><text x="800" y="22">THE DASHBOARD DRAWS</text>
+  </g>
+  <g fill="var(--surface,#fff)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.5">
+    <rect x="20" y="36" width="240" height="44" rx="8"/><rect x="20" y="88" width="240" height="44" rx="8"/><rect x="20" y="140" width="240" height="44" rx="8"/><rect x="20" y="192" width="240" height="44" rx="8"/>
+    <rect x="560" y="96" width="190" height="80" rx="8" stroke="var(--accent,#12467e)" stroke-width="2"/>
+    <rect x="800" y="36" width="220" height="44" rx="8"/><rect x="800" y="114" width="220" height="44" rx="8"/><rect x="800" y="192" width="220" height="44" rx="8"/>
+  </g>
+  <g font-size="13.5" font-weight="700" fill="var(--ink,#0f1319)">
+    <text x="32" y="55">1 · Form registry entry</text><text x="32" y="107">2 · Attachment on the root</text><text x="32" y="159">3 · A name on each control</text><text x="32" y="211">4 · Example data</text>
+    <text x="572" y="122">Gate TMGATE</text>
+    <text x="812" y="55">A tab for the form</text><text x="812" y="133">The heat map</text><text x="812" y="211">The table of UI elements</text>
+  </g>
+  <g font-size="11.5" fill="var(--muted,#414b59)">
+    <text x="32" y="71">id, label, kind, component</text><text x="32" y="123">{@attach telemetry('id')}</text><text x="32" y="175">data-tm="filter-weapon"</text><text x="32" y="227">the attribute demo</text>
+    <text x="572" y="140">Vitest, in preflight and CI.</text><text x="572" y="156">Red: no release.</text>
+    <text x="812" y="71">from the registry entry</text><text x="812" y="149">the real form, coloured</text><text x="812" y="227">from the generated names</text>
+  </g>
+  <g stroke="var(--accent,#12467e)" stroke-width="1.6" fill="none" marker-end="url(#nf-arr)">
+    <path d="M260,58 L558,116"/><path d="M260,110 L558,128"/><path d="M260,162 L558,144"/><path d="M260,214 L558,158"/>
+    <path d="M750,118 L798,60"/><path d="M750,136 L798,136"/><path d="M750,154 L798,212"/>
+  </g>
+</svg>
+
+
+    <h3>The eight rules</h3>
+    <div class="tablewrap"><table>
+      <thead><tr><th>No.</th><th>Rule</th><th>What fails if you break it</th></tr></thead>
+      <tbody>
+        <tr><td>R1</td><td>Each form has one entry in the Form registry: its id, its tab label in two lines, its kind (form or informational), its component.</td><td><code>TMGATE.01</code>: a custom element or a public window with no entry.</td></tr>
+        <tr><td>R2</td><td>The root of a Svelte form has <code>{@attach telemetry('id')}</code> and an error boundary. A plain HTML page gets the page script from the generator.</td><td><code>TMGATE.02</code>, and the <code>--check</code> mode of the generator.</td></tr>
+        <tr><td>R3</td><td>Each control of a public component has a <code>data-tm</code> name, or <code>data-tm-skip</code> with a reason.</td><td><code>TMGATE.03</code>.</td></tr>
+        <tr><td>R4</td><td>A telemetry name says what the control does, not how it looks or where it is: <code>filter-weapon</code>, not <code>blue-button</code> or <code>top-left</code>. It is unique in its form. It has lower-case letters, digits and hyphens, and a maximum of 40 characters.</td><td><code>TMGATE.04</code>, and the database function refuses the name.</td></tr>
+        <tr><td>R5</td><td>A name never holds data: no id, no fencer, no event, no typed text. All rows of a list have one name.</td><td><code>TMGATE.05</code>: a <code>data-tm</code> value that is not fixed text.</td></tr>
+        <tr><td>R6</td><td>A redesign keeps the name of each control that keeps its function. Then the history continues. If a name must change, the Form registry records the old name and the new name, and the dashboard joins the two.</td><td><code>TMGATE.06</code>: a name that is gone from the code and has no record.</td></tr>
+        <tr><td>R7</td><td>An admin component has no telemetry. Each component is in one of two lists: public or admin.</td><td><code>TMGATE.07</code>: a component in no list.</td></tr>
+        <tr><td>R8</td><td>A form has example data, so that the heat map can draw it.</td><td><code>TMGATE.08</code>: a registry entry with no example data.</td></tr>
+      </tbody>
+    </table></div>
+
+    <h3>What a developer does, in three cases</h3>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Case</th><th>Steps</th><th>Result on the dashboard</th></tr></thead>
+      <tbody>
+        <tr><td>A new control on a form that exists</td><td>Add <code>data-tm</code> to the control. Run the generator of the names.</td><td>A new row in the table of that tab, and a new box in the heat map. No dashboard code.</td></tr>
+        <tr><td>A redesign of a form</td><td>Keep the names. Record each name that changes. Remove the names of controls that are gone.</td><td>The history continues. The heat map shows the new layout, because it draws the real form.</td></tr>
+        <tr><td>A new form</td><td>Add the registry entry. Add the attachment to the root. Name the controls. Give example data.</td><td>A new tab with the charts, the heat map and the table. No dashboard code.</td></tr>
+      </tbody>
+    </table></div>
+    <p>The tab strip of the mock moves sideways, so a new tab needs no new layout.</p>
+
+    <h3>A plan for UI work has a telemetry section</h3>
+    <p>Each plan that changes a public form gets one table. The table gives the names that the plan adds, changes and removes. A new form says that it gets a tab. The planning rule gets this as a required point.</p>
+
+    <h3>The seven places that record the rule</h3>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Place</th><th>What I write</th><th>Release</th></tr></thead>
+      <tbody>
+        <tr><td>ADR-126</td><td>The decision: counts, the Form registry, the eight rules, the size limit.</td><td>Draft in 0, final in 3</td></tr>
+        <tr><td>Handbook, <code>subsystems/frontend-and-automation.html</code></td><td>The eight rules as invariants of the frontend.</td><td>3</td></tr>
+        <tr><td><code>doc/claude/ui-telemetry.md</code>, and one line in <code>CLAUDE.md</code></td><td>The procedure for an agent: the three cases above.</td><td>3</td></tr>
+        <tr><td><code>doc/claude/planning.md</code></td><td>The required telemetry section of a UI plan.</td><td>3</td></tr>
+        <tr><td>A project skill, <code>.claude/skills/ui-telemetry/SKILL.md</code></td><td>Mandatory before a change of a public <code>.svelte</code> file or of the two plain pages. The skill <code>svelte-check</code> gets a line that points to it.</td><td>3</td></tr>
+        <tr><td>Memory</td><td>One strong rule: each public UI change follows the skill <code>ui-telemetry</code>, and a new form gets a tab.</td><td>3</td></tr>
+        <tr><td>The gate <code>TMGATE</code> in <code>npm test</code>, <code>scripts/preflight.sh</code> and CI</td><td>The eight tests. A document can be missed. A red gate cannot.</td><td>3</td></tr>
+      </tbody>
+    </table></div>
+    <p>I write these places in release 3, with the gate. A rule that is written before its gate exists is a rule that a session can break with no signal.</p>
+
+    <h3>Your UI themes and sponsor plan</h3>
+    <p>I read the headings and the decisions of <code>ui-themes-sponsor-watermark-plan-2026-12-07.html</code> in its session folder. I did not change that page. These are the points where the two plans meet:</p>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Part of that plan</th><th>What the rule asks</th></tr></thead>
+      <tbody>
+        <tr><td>The mode switch (light, dark, system)</td><td>One telemetry name. The dashboard then shows how many visitors change the mode.</td></tr>
+        <tr><td>The theme panel of the admin</td><td>Nothing: an admin component has no telemetry (R7).</td></tr>
+        <tr><td>The sponsor logos</td><td>If a logo is a link, it gets a name for each sponsor seat, not for each sponsor (R5). The dashboard then gives the clicks on the sponsor seats. That is a number that you can give to a sponsor.</td></tr>
+        <tr><td>The in memoriam stripe, the featured picture</td><td>If a part can be clicked, it gets a name. If not, it gets nothing.</td></tr>
+        <tr><td>The hall display (its decision D8)</td><td>If you build it, it is a new form: a registry entry and its own tab.</td></tr>
+        <tr><td>New colours and a new layout of the forms that exist</td><td>The names stay (R6). The heat map shows the new look with no work.</td></tr>
+      </tbody>
+    </table></div>
+    <p>The sequence of the two plans is free. If the themes land first, release 3 of this plan names their controls. If this plan lands first, the gate tells the themes work which names are missing.</p>
+  </section>
+
+  <section>
+    <p class="kicker">7 · Build plan</p>
+    <h2>Six releases, each one test-first</h2>
+    <p>ADR-109 applies: code that needs a new database object ships one release after the migration that makes it. Each release ends with <code>scripts/preflight.sh</code> at exit code 0, green workflows, and a check on CERT and on PROD. I commit and push only when you say so.</p>
+
+    <h3>Release 0 · Probes and the ADR draft, no product code</h3>
+    <ol class="steps">
+      <li>Send one Management API request for the disk, and one for the request counts.</li>
+      <li>Record the two answers as test fixtures with invented numbers.</li>
+      <li>Prove on LOCAL that a Svelte form draws with its example data inside an admin view.</li>
+      <li>Prove on LOCAL that a plain page in a frame answers a message with the places of its elements.</li>
+      <li>Measure on LOCAL the size of 10,000 count rows, and correct the estimate of section 1.</li>
+      <li>Prove on LOCAL that a <code>fetch</code> with <code>keepalive</code> reaches the database when the page is hidden.</li>
+      <li>Write ADR-126 as a draft, and you sign it.</li>
+    </ol>
+
+    <h3>Release 1 · The database objects</h3>
+    <ol class="steps">
+      <li>Write pgTAP file 155, red: <code>HEALTH.01</code> to <code>HEALTH.12</code>.</li>
+      <li>Write pgTAP file 156, red: <code>TELEM.01</code> to <code>TELEM.26</code>.</li>
+      <li>Write the migration of the health tables and functions.</li>
+      <li>Write the migration of the telemetry tables and functions, with the limits of section 1.</li>
+      <li>Run <code>postgrestools</code> on the two migrations.</li>
+      <li>Add <code>fn_telemetry_record</code> to pgTAP 52.7 and to <code>scripts/check-security-posture.sh</code>.</li>
+      <li>Run <code>scripts/check-anon-allowlist-sync.sh</code>.</li>
+    </ol>
+    <p>After release 1, nothing calls the new objects. No table has a row.</p>
+
+    <h3>Release 2 · The Health snapshot</h3>
+    <ol class="steps">
+      <li>Write pytest, red: <code>HSNAP.01</code> to <code>HSNAP.16</code>.</li>
+      <li>Write <code>python/tools/health_snapshot.py</code>.</li>
+      <li>Add the step <q>Write the Health snapshot</q> to the job <code>audit</code> of <code>event-close.yml</code>.</li>
+      <li>Add the Telegram command <code>health</code> to <code>scripts/gas_telegram_bot.js</code>, with its help entry and its test.</li>
+      <li>Run the workflow one time by hand, and read the record on CERT and on PROD.</li>
+    </ol>
+    <p>From this day, the trend line of the database size has one dot for each day.</p>
+
+    <h3>Release 3 · The Telemetry module, the names, the gate, the rules</h3>
+    <ol class="steps">
+      <li>Write Vitest, red: <code>TM.01</code> to <code>TM.36</code> for the module, and <code>TMGATE.01</code> to <code>TMGATE.08</code> for the gate.</li>
+      <li>Write Vitest, red: <code>TMPERF.01</code> to <code>TMPERF.07</code> for the guards G1 to G7.</li>
+      <li>Write <code>core.ts</code>, <code>attach.svelte.ts</code> and <code>registry.ts</code>.</li>
+      <li>Add the <code>fetch</code> wrapper to <code>initClient()</code>.</li>
+      <li>Add the attachment and the error boundary to each Svelte form.</li>
+      <li>Add the <code>data-tm</code> names, one form in each commit.</li>
+      <li>Extend the generator, and write the page script into the two plain pages and their <code>embed/</code> copies.</li>
+      <li>Write the generator of the names.</li>
+      <li>Write one Playwright test: a click on a form adds 1 to a count on LOCAL.</li>
+      <li>Compare the pixels of each form before and after. The result must be zero different pixels.</li>
+      <li>Make the Playwright report of guard G8, and you read it.</li>
+      <li>Write the seven places of section 6.</li>
+    </ol>
+    <p>From this day, the counts come in. The dashboard does not show them yet.</p>
+
+    <h3>Release 4 · The Health dashboard: the shell, System, Database</h3>
+    <ol class="steps">
+      <li>Write Vitest, red: <code>HDASH.01</code> to <code>HDASH.30</code>, for the tab strip, the filter row, the two charts and the two tabs.</li>
+      <li>Write the plain functions of <code>lib/health/</code> from the mock.</li>
+      <li>Write the components of the shell, the tab System and the tab Database.</li>
+      <li>Add the admin view <code>admin_health</code>, its menu entry and the two locales.</li>
+      <li>Add the sentence for the visitors (decision D8), and you approve the text.</li>
+      <li>Run <code>npm run check</code>.</li>
+      <li>Make a before and after sheet of the admin menu, and you approve it.</li>
+    </ol>
+
+    <h3>Release 5 · The form tabs</h3>
+    <ol class="steps">
+      <li>Write Vitest, red: <code>HFORM.01</code> to <code>HFORM.24</code>, for the tiles, the table, the column <q>Look at</q> and the steps of the registration.</li>
+      <li>Write <code>FormTab</code>, <code>ElementTable</code> and <code>HeatMap</code>.</li>
+      <li>Write one Playwright test on a phone width, for the selected tab and for the heat map.</li>
+      <li>Compare each tab with the accepted mock, and you approve the result.</li>
+    </ol>
+
+    <h3>What the tests prove</h3>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Risk</th><th>Test</th></tr></thead>
+      <tbody>
+        <tr><td>The telemetry data grows above the limit</td><td>pgTAP: fill the table to the limit. A new name makes no row. A count on a row that exists is added. The size is the same before and after.</td></tr>
+        <tr><td>A telemetry table gets the audit trigger</td><td>pgTAP: none of the three tables has a trigger. 100 counts add 0 rows to <code>tbl_audit_log</code>.</td></tr>
+        <tr><td>The move to files loses a count</td><td>pytest: the sum of each name in the file is equal to the sum of the rows that the step deletes.</td></tr>
+        <tr><td>Old days leave before their file is safe</td><td>pytest: the step deletes no row when the file that it reads back is different.</td></tr>
+        <tr><td>A visitor writes invented names</td><td>pgTAP: a name that breaks the pattern, name 61 of a form, form 41, item 101 of a request. The function refuses each one.</td></tr>
+        <tr><td>A visitor reads the counts</td><td>pgTAP: the role <code>anon</code> has no <code>SELECT</code>, and cannot call the report function.</td></tr>
+        <tr><td>A typed value goes into a count</td><td>Vitest: type a name and a birth year in the registration form. The request body holds no such text.</td></tr>
+        <tr><td>Telemetry makes a form slower</td><td><code>TMPERF.01</code> to <code>TMPERF.07</code>: the listener is passive, the wrapper reads no body, the bundle limit holds, the dashboard code is not in the first load. The report of G8 gives the measured time.</td></tr>
+        <tr><td>Telemetry breaks a form</td><td>Vitest: the write fails and the form works. Playwright: the public site with the function removed.</td></tr>
+        <tr><td>An admin session goes into the counts</td><td>Vitest: with an admin session, the module sends no request.</td></tr>
+        <tr><td>A new form has no tab</td><td><code>TMGATE.01</code>, with a mutation: add a custom element with no registry entry, and the test goes red.</td></tr>
+        <tr><td>A new control has no name</td><td><code>TMGATE.03</code>, with a mutation: remove one name, and the test goes red.</td></tr>
+        <tr><td>Two parts send an alert for one value</td><td>pytest: above the database limit of the Size check, the Health snapshot sends no message.</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section>
+    <p class="kicker">8 · Issues</p>
+    <h2>Each issue that I know, with a number</h2>
+    <div class="tablewrap"><table>
+      <thead><tr><th>No.</th><th>Issue</th><th>Where it goes</th></tr></thead>
+      <tbody>
+        <tr><td>I1</td><td>The admin functions in the database do not check the second factor.</td><td>Section 4. Your word.</td></tr>
+        <tr><td>I2</td><td>The size numbers of section 1 are an estimate.</td><td>Release 0 measures them. The limit of S1 holds in each case.</td></tr>
+        <tr><td>I3</td><td>The heat map of the real form is not proven.</td><td>Release 0. The fallback is the sketch.</td></tr>
+        <tr><td>I4</td><td>No API gives the egress of the billing period.</td><td>The tab Database shows an estimate from the request sizes, and a link to the Usage page.</td></tr>
+        <tr><td>I5</td><td>The two plain pages are in the cache of a browser for 10 minutes, and the scoring pages have a frozen family (ADR-107).</td><td>Release 3: I check that the page script does not change the fingerprint of a scoring family, before I write it.</td></tr>
+        <tr><td>I6</td><td>The public forms on github.io read CERT, so CERT gets a small number of counts from tests by hand.</td><td>The dashboard of CERT shows them. They do not go to PROD.</td></tr>
+        <tr><td>I7</td><td>A third project, <q>SPWS-Ranklist</q>, is in the organization and is not active.</td><td>You decide if it stays.</td></tr>
+        <tr><td>I8</td><td><code>scripts/cloud-sql.sh</code> gives HTTP 401 in a new worktree, because the worktree has no <code>.env</code>.</td><td>A small fix in the token helper, with release 2.</td></tr>
+        <tr><td>I9</td><td>The expiry date of <code>GH_DISPATCH_PAT</code> is not in the records.</td><td>Decision D10, release 4.</td></tr>
+        <tr><td>I11</td><td>Firefox before version 133 does not have <code>keepalive</code>. The last send of a visit is lost there.</td><td>No harm for the visitor. Release 0 measures how many counts are lost.</td></tr>
+        <tr><td>I10</td><td>The element names of the mock are examples. The real names come from the code in release 3.</td><td>Release 3. You see the list of names for each form before I commit it.</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section>
+    <p class="kicker">9 · Documentation</p>
+    <h2>The coherence gate</h2>
+    <div class="note">
+      <p>☐ Documentation coherence gate complete</p>
+      <p><b>Impact:</b> product, architecture, operations, configuration, reference, agent procedures.</p>
+      <p><b>ADR impact:</b> one new ADR, ADR-126 <q>Telemetry: anonymous counts, the Form registry and the Health dashboard</q>. Three amendments, one paragraph each:</p>
+      <ul>
+        <li>ADR-078: a count is not personal data.</li>
+        <li>ADR-083: one more function in the visitor allowlist.</li>
+        <li>ADR-125: the Health snapshot reads <code>fn_size_report</code>, and the configuration row holds the telemetry limit.</li>
+      </ul>
+      <p><b>Canonical pages:</b></p>
+      <ul>
+        <li><code>doc/handbook/subsystems/frontend-and-automation.html</code>: the Telemetry module, the Form registry and the eight rules.</li>
+        <li><code>doc/handbook/product/product-surfaces.html</code>: the Health dashboard.</li>
+        <li><code>doc/handbook/reference/security-posture.html</code>: <code>fn_telemetry_record</code>.</li>
+        <li><code>doc/handbook/reference/workflow-catalog.html</code>: the new step of <code>event-close.yml</code>.</li>
+        <li><code>doc/handbook/operations/operator-runbooks.html</code>: what to do at each alert.</li>
+        <li><code>doc/handbook/operations/environments-and-release.html</code>: the Free plan limits and the telemetry limit.</li>
+        <li><code>doc/handbook/reference/codebase-map.html</code>: the new files.</li>
+        <li><code>doc/requirements-traceability-matrix.md</code>: FR-189 (Health snapshot), FR-190 (Health dashboard), FR-191 (usage counts), FR-192 (the rule for UI forms), with the test rows.</li>
+        <li><code>doc/claude/ui-telemetry.md</code>, <code>doc/claude/planning.md</code>, <code>CLAUDE.md</code>, the skill <code>ui-telemetry</code>.</li>
+      </ul>
+      <p><b>Operational impact:</b> no new workflow, one new step in a daily job, one new Telegram command, one new private bucket for the old days. No new secret.</p>
+    </div>
+  </section>
+
+  <p class="foot">telemetry-implementation-plan-2026-12-08 · rev 4 · worktree-telemetry-brainstorm · the mock: telemetry-dashboard-mock-2026-12-08.html, rev 5 · signed 8 Dec 2026 · nothing committed or pushed</p>
+</div>
+
+</html>

@@ -8,6 +8,10 @@
 **Relates to:** [ADR-083](083-server-enforced-authorization.md) (deny-by-default: the new function is granted to `anon` in both copies of the allowlist), [ADR-097](097-scoring-governance-lock-and-privileged-revision.md) (the lock that freezes these pages along with the scorer), [ADR-011](011-artifact-release-pipeline.md) (both pages still ride the same Pages artifact), [ADR-090](090-prod-surface-as-wordpress-menu-item.md) (the WordPress destination), [ADR-066](066-min-participants-ingestion-gate.md) (walkover brackets, which the new base re-prices)
 **Source:** `doc/plans/versioned-season-scoring-and-pzsz-ranking-design.html` §08 and §11 step 8
 
+## Amendment (2026-12-08, by [ADR-126](126-telemetry-anonymous-counts-form-registry-health-dashboard.md) — the generator writes the count code)
+
+§1: `frontend/scripts/build-scoring-pages.mjs` writes a second block into the two published pages, between a second pair of markers. The block is the count code of ADR-126. `--check` covers the block. The scoring module, the Points Table and the Calculator stay one group. The user signed ADR-126 on 8 Dec 2026. The block is planned for release 3.
+
 ## Amendment (2026-10-04 — the copies the generator writes)
 
 `frontend/scripts/build-scoring-pages.mjs` writes each page's `doc/tools/` source to its github.io copy. Since the [ADR-090 amendment of 2026-10-03](090-prod-surface-as-wordpress-menu-item.md), it also writes an `embed/` copy, which the WordPress frames show.

@@ -12,6 +12,16 @@
 > go-live SPWS should obtain a one-time review by Polish counsel or a Data
 > Protection Officer, execute the Supabase Data Processing Agreement, and publish
 > the privacy notice (*informacja RODO*) and Record of Processing Activities.
+## Amendment (2026-12-08, by [ADR-126](126-telemetry-anonymous-counts-form-registry-health-dashboard.md) — a count of the use of a form is not personal data)
+
+§1 gains one row. The user signed ADR-126 on 8 Dec 2026.
+
+| Data element | Purpose | Lawful basis | Storage | Retention | Status |
+|---|---|---|---|---|---|
+| Counts of the use of each form: day, hour, form, place, UI element, action, device class (phone or desktop) | See which part of a form people use, and how fast the form is | Not personal data. A count has no cookie, no visitor id, no IP address and no text that a person typed. | `tbl_telemetry_view`, `tbl_telemetry_count`, `tbl_telemetry_name` (62 days), then gzip files in a private bucket | The files stay until the admin deletes them | Planned (ADR-126, release 1) |
+
+The visitors get one sentence about the counts in the privacy text.
+
 ## Amendment (2026-12-08, by [ADR-125](125-audit-log-records-changes-and-moves-old-rows-to-files.md) — the audit log and its files hold personal data; what an erasure request removes)
 
 §1 gains one row. §4 changes: what an erasure request removes, and what stays. The user decided it in chat on 8 Dec 2026.

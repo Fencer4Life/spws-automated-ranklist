@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="adr-source" content="083-server-enforced-authorization.md">
-<meta name="adr-source-sha256" content="f4391af41194eae896095cd60c94b659092519a8c2dad846ed8817e72ba347d6">
+<meta name="adr-source-sha256" content="ab2b57cd64c4eb1452370c18fc224e1a58372e8c390618646e05774d2981d291">
 <title>ADR-083 · Server-Enforced Authorization — Deny-by-Default Grants and a Standing Posture Gate</title>
 <link rel="stylesheet" href="assets/adr.css">
 </head>
 <body><div class="page">
 <header class="mast">
   <div><p class="eyebrow">Architecture Decision Record · 083</p><h1>Server-Enforced Authorization — Deny-by-Default Grants and a Standing Posture Gate</h1><p class="dek">Official architecture decision record for the SPWS Automated Ranklist System.</p></div>
-  <aside class="facts" aria-label="Decision metadata"><dl><div><dt>Status</dt><dd class="accepted">Accepted</dd></div><div><dt>Date</dt><dd class="">2026-07-23</dd></div><div><dt>Source</dt><dd class=""><code>083-server-enforced-authorization.md</code></dd></div><div><dt>Length</dt><dd class="">122 lines</dd></div></dl></aside>
+  <aside class="facts" aria-label="Decision metadata"><dl><div><dt>Status</dt><dd class="accepted">Accepted</dd></div><div><dt>Date</dt><dd class="">2026-07-23</dd></div><div><dt>Source</dt><dd class=""><code>083-server-enforced-authorization.md</code></dd></div><div><dt>Length</dt><dd class="">126 lines</dd></div></dl></aside>
   <div class="source-note"><p><strong>Status:</strong> Accepted
 <strong>Date:</strong> 2026-07-23
 <strong>Amends:</strong> <a href="016-supabase-auth-totp-mfa.html">ADR-016</a> (Supabase Auth with TOTP MFA for Admin Access) — extends its server-side enforcement; does not supersede it.
@@ -20,8 +20,11 @@
 </div>
 </header>
 <div class="layout">
-  <nav class="toc" aria-label="Contents"><p class="kicker">On this record</p><ol><li class="depth-2"><a href="#context">Context</a></li><li class="depth-2"><a href="#decision">Decision</a></li><li class="depth-3"><a href="#1-pipeline-and-staging-objects-are-service-role-only">1. Pipeline and staging objects are `service_role` only</a></li><li class="depth-3"><a href="#2-anon-holds-no-write-privilege-on-any-table">2. `anon` holds no write privilege on any table</a></li><li class="depth-3"><a href="#3-new-objects-are-ungranted-by-default">3. New objects are ungranted by default</a></li><li class="depth-3"><a href="#4-the-anon-executable-surface-is-an-explicit-allowlist">4. The anon-executable surface is an explicit allowlist</a></li><li class="depth-3"><a href="#5-the-dispatcher-authenticates-its-caller-and-requires-aal2">5. The dispatcher authenticates its caller and requires `aal2`</a></li><li class="depth-3"><a href="#6-the-posture-is-verified-against-the-real-environment-in-the-deploy-job">6. The posture is verified against the real environment, in the deploy job</a></li><li class="depth-2"><a href="#alternatives-considered">Alternatives Considered</a></li><li class="depth-2"><a href="#consequences">Consequences</a></li></ol></nav>
-  <main><section class="section-card adr-section context"><p class="kicker">context</p><h2 id="context">Context</h2>
+  <nav class="toc" aria-label="Contents"><p class="kicker">On this record</p><ol><li class="depth-2"><a href="#amendment-2026-12-08-by-adr-126-126-telemetry-anonymous-counts-form-registry-health-dashboard-md-one-more-function-in-the-visitor-allowlist">Amendment (2026-12-08, by [ADR-126](126-telemetry-anonymous-counts-form-registry-health-dashboard.md) — one more function in the visitor allowlist)</a></li><li class="depth-2"><a href="#context">Context</a></li><li class="depth-2"><a href="#decision">Decision</a></li><li class="depth-3"><a href="#1-pipeline-and-staging-objects-are-service-role-only">1. Pipeline and staging objects are `service_role` only</a></li><li class="depth-3"><a href="#2-anon-holds-no-write-privilege-on-any-table">2. `anon` holds no write privilege on any table</a></li><li class="depth-3"><a href="#3-new-objects-are-ungranted-by-default">3. New objects are ungranted by default</a></li><li class="depth-3"><a href="#4-the-anon-executable-surface-is-an-explicit-allowlist">4. The anon-executable surface is an explicit allowlist</a></li><li class="depth-3"><a href="#5-the-dispatcher-authenticates-its-caller-and-requires-aal2">5. The dispatcher authenticates its caller and requires `aal2`</a></li><li class="depth-3"><a href="#6-the-posture-is-verified-against-the-real-environment-in-the-deploy-job">6. The posture is verified against the real environment, in the deploy job</a></li><li class="depth-2"><a href="#alternatives-considered">Alternatives Considered</a></li><li class="depth-2"><a href="#consequences">Consequences</a></li></ol></nav>
+  <main><section class="section-card adr-section detail"><p class="kicker">Decision record</p><h2 id="amendment-2026-12-08-by-adr-126-126-telemetry-anonymous-counts-form-registry-health-dashboard-md-one-more-function-in-the-visitor-allowlist">Amendment (2026-12-08, by <a href="126-telemetry-anonymous-counts-form-registry-health-dashboard.html">ADR-126</a> — one more function in the visitor allowlist)</h2>
+<p>§4 gains one function: <code>fn_telemetry_record</code>. The role <code>anon</code> can call it, and it writes only counts. The function adds to a row that exists, or makes a new row, and it stops at the 10 MB limit of the telemetry tables. pgTAP 52.7 and <code>scripts/check-security-posture.sh</code> change in the same change. The user signed ADR-126 on 8 Dec 2026. The function is planned for release 1.</p>
+</section>
+<section class="section-card adr-section context"><p class="kicker">context</p><h2 id="context">Context</h2>
 <p>ADR-016 §Context already recorded this bug class, in March 2026:</p>
 <blockquote>
 <p>All <code>SECURITY DEFINER</code> write functions … are callable by the <code>anon</code> role because PostgreSQL defaults to <code>GRANT EXECUTE TO PUBLIC</code> and no <code>REVOKE</code> was applied.</p>
@@ -149,5 +152,5 @@ ALTER DEFAULT PRIVILEGES FOR ROLE postgres IN SCHEMA public
 </section></main>
 </div>
 <nav class="pager" aria-label="ADR navigation"><a class="previous" href="082-markdown-source-generated-html-docs.html">← ADR-082: Markdown-Source, Generated-HTML Documentation Standard</a><a class="registry" href="index.html">ADR registry</a><a class="next" href="084-calendar-quarter-barrel-event-card.html">→ ADR-084: Calendar Quarter Barrel + Single Event Card</a></nav>
-<footer class="foot">Generated from <code>083-server-enforced-authorization.md</code> · source SHA-256 <code>f4391af41194eae896095cd60c94b659092519a8c2dad846ed8817e72ba347d6</code></footer>
+<footer class="foot">Generated from <code>083-server-enforced-authorization.md</code> · source SHA-256 <code>ab2b57cd64c4eb1452370c18fc224e1a58372e8c390618646e05774d2981d291</code></footer>
 </div></body></html>
