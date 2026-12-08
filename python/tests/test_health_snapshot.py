@@ -1,0 +1,437 @@
+"""HSNAP.01–16 — the Health snapshot step of the daily job `audit`.
+
+ADR-126 (signed 2026-12-08), plan doc/plans/telemetry-implementation-plan-2026-12-08.html
+rev 4, release 2; decisions D10 (an alert 14 days before a secret expires), D12
+(one new step of the job audit of event-close.yml) and D13 (the Size check of
+ADR-125 stays the one alert for its three values).
+
+For CERT and then PROD the step reads the Management API (the disk and the
+request counts), reads the last run of each workflow once, writes one snapshot
+through fn_health_record, and sends a Telegram message only when a state
+changes: the telemetry limit at 70 % and at 100 %, and a secret 14 days before
+its date and after it. Every number here is invented, in the shape that the
+Management API gave in release 0.
+"""
+
+from __future__ import annotations
+
+import datetime as dt
+from pathlib import Path
+from typing import Any
+
+import pytest
+import yaml
+
+from python.tools import health_snapshot as hs
+
+ROOT = Path(__file__).resolve().parents[2]
+TODAY = dt.date(2027, 3, 10)
+
+
+# --- fakes ---------------------------------------------------------------------
+
+
+class FakeResponse:
+    def __init__(self, status: int, body: Any) -> None:
+        self.status_code = status
+        self._body = body
+
+    def json(self) -> Any:
+        return self._body
+
+
+class FakeHttp:
+    """Answers by the end of the URL; records each URL and each header set."""
+
+    def __init__(self, answers: dict[str, FakeResponse]) -> None:
+        self.answers = answers
+        self.calls: list[tuple[str, dict]] = []
+
+    def get(self, url: str, headers: dict | None = None, **_: Any) -> FakeResponse:
+        self.calls.append((url, headers or {}))
+        for end, answer in self.answers.items():
+            if url.split("?")[0].endswith(end) or url.endswith(end):
+                return answer
+        return FakeResponse(404, {"message": "not found"})
+
+
+def management_answers(used: int = 350_000_000, day: int = 2063) -> dict[str, FakeResponse]:
+    return {
+        "config/disk/util": FakeResponse(
+            200,
+            {
+                "timestamp": "2027-03-10T04:17:00Z",
+                "metrics": {
+                    "fs_size_bytes": 8_000_000_000,
+                    "fs_avail_bytes": 7_600_000_000,
+                    "fs_used_bytes": used,
+                },
+            },
+        ),
+        "usage.api-requests-count": FakeResponse(200, {"result": [{"count": day}]}),
+        "usage.api-counts?interval=7day": FakeResponse(
+            200,
+            {
+                "result": [
+                    {
+                        "timestamp": "2027-03-03T00:00:00",
+                        "total_rest_requests": 25,
+                        "total_auth_requests": 1,
+                        "total_storage_requests": 0,
+                        "total_realtime_requests": 0,
+                    },
+                    {
+                        "timestamp": "2027-03-04T00:00:00",
+                        "total_rest_requests": 31,
+                        "total_auth_requests": 0,
+                        "total_storage_requests": 2,
+                        "total_realtime_requests": 0,
+                    },
+                ]
+            },
+        ),
+    }
+
+
+def github_answers() -> dict[str, FakeResponse]:
+    return {
+        "/actions/workflows": FakeResponse(
+            200,
+            {
+                "workflows": [
+                    {"id": 1, "name": "CI", "path": ".github/workflows/ci.yml", "state": "active"},
+                    {
+                        "id": 2,
+                        "name": "Daily Event Close",
+                        "path": ".github/workflows/event-close.yml",
+                        "state": "active",
+                    },
+                    {
+                        "id": 3,
+                        "name": "Old",
+                        "path": ".github/workflows/old.yml",
+                        "state": "disabled_manually",
+                    },
+                ]
+            },
+        ),
+        "/workflows/1/runs": FakeResponse(
+            200,
+            {
+                "workflow_runs": [
+                    {
+                        "conclusion": "success",
+                        "status": "completed",
+                        "created_at": "2027-03-09T20:00:00Z",
+                        "html_url": "https://example.invalid/r/1",
+                    }
+                ]
+            },
+        ),
+        "/workflows/2/runs": FakeResponse(
+            200,
+            {
+                "workflow_runs": [
+                    {
+                        "conclusion": "failure",
+                        "status": "completed",
+                        "created_at": "2027-03-10T04:17:00Z",
+                        "html_url": "https://example.invalid/r/2",
+                    }
+                ]
+            },
+        ),
+    }
+
+
+class FakeDb:
+    def __init__(
+        self,
+        env: str,
+        *,
+        telemetry_kb: float = 100,
+        limit_kb: int = 10_000,
+        previous: dict | None = None,
+        secrets: list[dict] | None = None,
+        fail: bool = False,
+    ) -> None:
+        self.env = env
+        self.telemetry_kb = telemetry_kb
+        self.limit_kb = limit_kb
+        self.previous_state = previous
+        self.secret_rows = secrets or []
+        self.fail = fail
+        self.recorded: list[tuple[str, dict]] = []
+
+    def record(self, env: str, api: dict) -> None:
+        if self.fail:
+            raise RuntimeError("the database refused the write")
+        self.recorded.append((env, api))
+
+    def previous(self, env: str, today: dt.date) -> dict | None:
+        return self.previous_state
+
+    def secrets(self) -> list[dict]:
+        return self.secret_rows
+
+    def telemetry_size(self) -> dict:
+        return {"bytes": int(self.telemetry_kb * 1000), "limit_kb": self.limit_kb}
+
+    def size_report(self) -> dict:
+        return {"db_bytes": 400_000_000, "limit_db_mb": 250}
+
+
+class FakeNotifier:
+    def __init__(self) -> None:
+        self.warnings: list[str] = []
+        self.errors: list[str] = []
+
+    def warning(self, message: str) -> None:
+        self.warnings.append(message)
+
+    def error(self, message: str) -> None:
+        self.errors.append(message)
+
+
+def run(
+    dbs: dict[str, FakeDb],
+    *,
+    dry_run: bool = False,
+    mgmt: FakeHttp | None = None,
+    notifier: FakeNotifier | None = None,
+) -> tuple[int, FakeNotifier, FakeHttp]:
+    notifier = notifier or FakeNotifier()
+    http = mgmt or FakeHttp(management_answers() | github_answers())
+    code = hs.snapshot(
+        dbs,
+        refs={"CERT": "certref", "PROD": "prodref"},
+        token="test-token-not-real",
+        repo="o/r",
+        gh_token="gh-test-token",
+        http=http,
+        notifier=notifier,
+        today=TODAY,
+        dry_run=dry_run,
+    )
+    return code, notifier, http
+
+
+def two(**kw: Any) -> dict[str, FakeDb]:
+    return {"CERT": FakeDb("CERT", **kw), "PROD": FakeDb("PROD", **kw)}
+
+
+# --- reading ------------------------------------------------------------------
+
+
+def test_HSNAP_01_the_management_numbers():
+    """HSNAP.01 — the disk, the requests of the last day and the 7-day series."""
+    numbers = hs.read_management(
+        "prodref", "t", FakeHttp(management_answers(used=350_000_000, day=14_623))
+    )
+    assert numbers["disk_used_bytes"] == 350_000_000
+    assert numbers["disk_size_bytes"] == 8_000_000_000
+    assert numbers["requests_day"] == 14_623
+    assert numbers["requests_7day"][1] == {
+        "day": "2027-03-04",
+        "rest": 31,
+        "auth": 0,
+        "storage": 2,
+        "realtime": 0,
+    }
+
+
+def test_HSNAP_02_a_failed_management_read_is_kept_not_raised():
+    """HSNAP.02 — a refused read becomes an error in the numbers; the snapshot is still written."""
+    numbers = hs.read_management("prodref", "t", FakeHttp({}))
+    assert "error" in numbers
+    dbs = two()
+    code, _, _ = run(dbs, mgmt=FakeHttp(github_answers()))
+    assert code == 0
+    assert "error" in dbs["PROD"].recorded[0][1]["management"]
+
+
+def test_HSNAP_03_the_last_run_of_each_active_workflow():
+    """HSNAP.03 — one line for each active workflow: its last conclusion, time and link."""
+    runs = hs.read_workflows("o/r", "gh", FakeHttp(github_answers()))
+    assert runs == [
+        {
+            "workflow": "ci.yml",
+            "name": "CI",
+            "conclusion": "success",
+            "at": "2027-03-09T20:00:00Z",
+            "url": "https://example.invalid/r/1",
+        },
+        {
+            "workflow": "event-close.yml",
+            "name": "Daily Event Close",
+            "conclusion": "failure",
+            "at": "2027-03-10T04:17:00Z",
+            "url": "https://example.invalid/r/2",
+        },
+    ]
+
+
+def test_HSNAP_04_one_snapshot_for_each_environment():
+    """HSNAP.04 — CERT, then PROD; each gets its own Management numbers and the same runs."""
+    dbs = two()
+    code, _, http = run(dbs)
+    assert code == 0
+    assert [e for e, _ in dbs["CERT"].recorded] == ["CERT"]
+    assert [e for e, _ in dbs["PROD"].recorded] == ["PROD"]
+    api = dbs["PROD"].recorded[0][1]
+    assert set(api) >= {"management", "workflows", "alert_state"}
+    assert len(api["workflows"]) == 2
+    urls = [u for u, _ in http.calls]
+    assert any("/projects/certref/" in u for u in urls) and any(
+        "/projects/prodref/" in u for u in urls
+    )
+    assert sum("/actions/workflows" in u and "/runs" not in u for u in urls) == 1
+
+
+def test_HSNAP_05_one_failed_environment_does_not_stop_the_other():
+    """HSNAP.05 — CERT fails, PROD is still written; one Telegram error; exit 1."""
+    dbs = {"CERT": FakeDb("CERT", fail=True), "PROD": FakeDb("PROD")}
+    code, notifier, _ = run(dbs)
+    assert code == 1
+    assert len(dbs["PROD"].recorded) == 1
+    assert len(notifier.errors) == 1 and "CERT" in notifier.errors[0]
+
+
+# --- the telemetry limit (S1) ---------------------------------------------------
+
+
+def test_HSNAP_06_below_70_percent_no_message():
+    """HSNAP.06 — 50 % of the limit: nothing is sent."""
+    _, notifier, _ = run(two(telemetry_kb=5_000))
+    assert notifier.warnings == []
+
+
+def test_HSNAP_07_at_70_percent_one_message():
+    """HSNAP.07 — the first day at 70 %: one message with the size, the share and the limit."""
+    dbs = {"CERT": FakeDb("CERT"), "PROD": FakeDb("PROD", telemetry_kb=7_100)}
+    _, notifier, _ = run(dbs)
+    (message,) = notifier.warnings
+    assert "PROD" in message and "71 %" in message and "10 MB" in message
+    assert dbs["PROD"].recorded[0][1]["alert_state"]["telemetry"] == 1
+
+
+def test_HSNAP_08_the_same_state_sends_nothing_again():
+    """HSNAP.08 — still at 70 % the next day: the state did not change, nothing is sent."""
+    previous = {"telemetry": 1, "secrets": {}}
+    _, notifier, _ = run(two(telemetry_kb=7_500, previous=previous))
+    assert notifier.warnings == []
+
+
+def test_HSNAP_09_at_the_limit_one_message():
+    """HSNAP.09 — 100 %: one message that says new rows stop."""
+    _, notifier, _ = run(
+        {
+            "CERT": FakeDb("CERT"),
+            "PROD": FakeDb("PROD", telemetry_kb=10_000, previous={"telemetry": 1}),
+        }
+    )
+    (message,) = notifier.warnings
+    assert "100 %" in message and "no new" in message
+
+
+def test_HSNAP_10_back_below_70_percent_one_message():
+    """HSNAP.10 — the state falls back: one message, then quiet."""
+    _, notifier, _ = run(
+        {
+            "CERT": FakeDb("CERT"),
+            "PROD": FakeDb("PROD", telemetry_kb=3_000, previous={"telemetry": 2}),
+        }
+    )
+    (message,) = notifier.warnings
+    assert "below 70 %" in message
+
+
+# --- the dates of the secrets (D10) ---------------------------------------------
+
+
+def test_HSNAP_11_a_secret_14_days_before_its_date():
+    """HSNAP.11 — 14 days before the date: one message; the next day nothing again."""
+    secret = [{"txt_name": "GH_DISPATCH_PAT", "dt_expires": "2027-03-24"}]
+    dbs = {"CERT": FakeDb("CERT"), "PROD": FakeDb("PROD", secrets=secret)}
+    _, notifier, _ = run(dbs)
+    (message,) = notifier.warnings
+    assert "GH_DISPATCH_PAT" in message and "2027-03-24" in message and "14 days" in message
+    state = dbs["PROD"].recorded[0][1]["alert_state"]
+    _, again, _ = run(
+        {"CERT": FakeDb("CERT"), "PROD": FakeDb("PROD", secrets=secret, previous=state)}
+    )
+    assert again.warnings == []
+
+
+def test_HSNAP_12_a_secret_after_its_date():
+    """HSNAP.12 — the date has passed: one message that the secret expired."""
+    secret = [{"txt_name": "GH_DISPATCH_PAT", "dt_expires": "2027-03-01"}]
+    _, notifier, _ = run(
+        {
+            "CERT": FakeDb("CERT"),
+            "PROD": FakeDb("PROD", secrets=secret, previous={"secrets": {"GH_DISPATCH_PAT": 1}}),
+        }
+    )
+    (message,) = notifier.warnings
+    assert "expired" in message
+
+
+def test_HSNAP_13_no_message_for_the_values_of_the_size_check():
+    """HSNAP.13 — D13: the databases are above the Size check limit (400 MB of 250 MB),
+    and the Health snapshot sends nothing for it; the Size check of ADR-125 does."""
+    _, notifier, _ = run(two())
+    assert notifier.warnings == []
+
+
+# --- safety -------------------------------------------------------------------
+
+
+def test_HSNAP_14_a_dry_run_writes_and_sends_nothing():
+    """HSNAP.14 — the manual dry run of event-close.yml: it reads, writes nothing, sends nothing."""
+    dbs = two(telemetry_kb=9_000)
+    code, notifier, _ = run(dbs, dry_run=True)
+    assert code == 0
+    assert dbs["CERT"].recorded == [] and dbs["PROD"].recorded == []
+    assert notifier.warnings == [] and notifier.errors == []
+
+
+def test_HSNAP_15_the_log_holds_numbers_and_no_token(capsys: pytest.CaptureFixture[str]):
+    """HSNAP.15 — the public job log gets numbers only: never a token."""
+    run(two())
+    out = capsys.readouterr().out
+    assert "PROD" in out and "MB" in out
+    assert "test-token-not-real" not in out and "gh-test-token" not in out
+
+
+def test_HSNAP_16_the_step_in_the_job_audit():
+    """HSNAP.16 — D12: the step "Write the Health snapshot" runs in the job audit of
+    event-close.yml, after the Size check, with the Management token, the refs, the
+    service keys and a GitHub token that reads Actions; the job reads Actions only."""
+    wf = yaml.safe_load((ROOT / ".github/workflows/event-close.yml").read_text(encoding="utf-8"))
+    job = wf["jobs"]["audit"]
+    names = [s.get("name") for s in job["steps"]]
+    assert names.index("Write the Health snapshot") > names.index("Check the database size")
+    step = job["steps"][names.index("Write the Health snapshot")]
+    assert step["run"].strip().startswith("python -m python.tools.health_snapshot")
+    assert set(step["env"]) >= {
+        "SUPABASE_ACCESS_TOKEN",
+        "SUPABASE_CERT_REF",
+        "SUPABASE_PROD_REF",
+        "SUPABASE_CERT_URL",
+        "SUPABASE_CERT_KEY",
+        "SUPABASE_PROD_URL",
+        "SUPABASE_PROD_KEY",
+        "GITHUB_TOKEN",
+        "TELEGRAM_BOT_TOKEN",
+        "TELEGRAM_CHAT_ID",
+        "DRY_RUN",
+    }
+    assert job["permissions"] == {"contents": "read", "actions": "read"}
+
+
+def test_HSNAP_16b_the_private_bucket_of_the_telemetry_files():
+    """HSNAP.16b — the bucket telemetry-archive comes one release before the move that
+    writes to it (ADR-109), and it is private."""
+    migration = next((ROOT / "supabase/migrations").glob("*_telemetry_archive_bucket.sql"))
+    text = migration.read_text(encoding="utf-8")
+    assert "'telemetry-archive', 'telemetry-archive', false" in text

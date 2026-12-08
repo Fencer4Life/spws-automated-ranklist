@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="doc-source" content="Project Specification. SPWS Automated Ranklist System.md">
-<meta name="doc-source-sha256" content="1b0915176c31b13900dcdf4230be6e0e6966b12d5321b40b5d846f4338039ab2">
+<meta name="doc-source-sha256" content="dc5758f8b131d91c58df836a4af90cf330e48538f4a050d67b413441e3dcaf56">
 <title>Project Specification: SPWS Automated Ranklist System · SPWS</title>
 <link rel="stylesheet" href="adr/assets/adr.css">
 </head>
@@ -300,7 +300,7 @@
 <td style="text-align:left">3</td>
 <td style="text-align:left"><strong>Admin</strong></td>
 <td style="text-align:left"><strong>Telegram Admin Command Interface:</strong> Admin manages the system via 20+ Telegram bot commands for lifecycle, review, storage, season, PROD, URL operations, and emergency controls.</td>
-<td style="text-align:left">(a) Bot polls <code>getUpdates</code> every 5 minutes. (b) Only authorized chat ID accepted. (c) Lifecycle: status, complete, rollback, delete, promote. (d) Review: results, pending, missing. (e) PROD: status-prod, results-prod, evf-status-prod. (f) URLs: populate-urls, populate-urls-prod, t-scrape. (g) Emergency: pause, resume. (h) HTML-formatted responses. (i) <code>delete &lt;prefix&gt;</code> is stricter than <code>rollback</code> — removes the <code>tbl_event</code> row too (FR-95, ADR-025 amendment 2026-04-21).</td>
+<td style="text-align:left">(a) Bot polls <code>getUpdates</code> every 5 minutes. (b) Only authorized chat ID accepted. (c) Lifecycle: status, complete, rollback, delete, promote. (d) Review: results, pending, missing. (e) PROD: status-prod, results-prod, evf-status-prod; health reads the newest Health snapshot of CERT and PROD (ADR-126). (f) URLs: populate-urls, populate-urls-prod, t-scrape. (g) Emergency: pause, resume. (h) HTML-formatted responses. (i) <code>delete &lt;prefix&gt;</code> is stricter than <code>rollback</code> — removes the <code>tbl_event</code> row too (FR-95, ADR-025 amendment 2026-04-21).</td>
 </tr>
 <tr>
 <td style="text-align:left"><strong>UC28</strong></td>
@@ -3156,5 +3156,5 @@ Season folder naming: <code>{start_year}_{end_year_short}</code> (e.g. <code>202
 </section></main>
 </div>
 <nav class="pager" aria-label="Documentation navigation"><a class="registry" href="handbook/index.html">← Current handbook</a><a class="next" href="adr/index.html">ADR registry →</a></nav>
-<footer class="foot">Generated from <code>Project Specification. SPWS Automated Ranklist System.md</code> · source SHA-256 <code>1b0915176c31b13900dcdf4230be6e0e6966b12d5321b40b5d846f4338039ab2</code></footer>
+<footer class="foot">Generated from <code>Project Specification. SPWS Automated Ranklist System.md</code> · source SHA-256 <code>dc5758f8b131d91c58df836a4af90cf330e48538f4a050d67b413441e3dcaf56</code></footer>
 </div></body></html>

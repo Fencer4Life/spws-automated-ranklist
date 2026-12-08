@@ -39,7 +39,7 @@
  *   4. Send help: its last line gives the same BOT_VERSION as this file on main
  */
 
-var BOT_VERSION = '3a2207bb';
+var BOT_VERSION = 'e2034a53';
 
 
 // ═══════════════════════════════════════════════════════════════
@@ -337,6 +337,10 @@ function handleCommand(props, command, arg) {
       if (evfProdLines.length === 1) evfProdLines.push('\n<i>All past international events have results ✓</i>');
       return evfProdLines.join('\n');
 
+    // --- Health (ADR-126) ---
+    case 'health':
+      return healthReport(props);
+
     // --- Seed ---
     case 'export-seed':
       triggerGitHubWorkflow(props.getProperty('GITHUB_PAT'), props.getProperty('GITHUB_REPO'), 'export-seed.yml', { reason: 'manual' });
@@ -418,6 +422,11 @@ function handleCommand(props, command, arg) {
         '<pre>evf-status-prod</pre>',
         'Past PEW/MEW/MSW events with no results, on PROD',
         '',
+        '<b><u>Health</u></b>',
+        '',
+        '<pre>health</pre>',
+        'The newest Health snapshot of CERT and PROD: sizes, telemetry, requests, failed workflows',
+        '',
         '<b><u>Seed</u></b>',
         '',
         '<pre>export-seed</pre>',
@@ -452,6 +461,16 @@ function callRpc(fnName, params, overrideRef) {
   }
   var sql = 'SELECT ' + fnName + '(' + paramParts.join(', ') + ')';
 
+  var rows = callSql(sql, overrideRef);
+  if (rows && rows.length > 0) {
+    // Extract the function result from the first row's first column
+    var firstKey = Object.keys(rows[0])[0];
+    return rows[0][firstKey];
+  }
+  return null;
+}
+
+function callSql(sql, overrideRef) {
   // Use Management API (bypasses PostgREST restrictions); CERT unless a ref is given.
   var props = PropertiesService.getScriptProperties();
   var accessToken = props.getProperty('SUPABASE_ACCESS_TOKEN');
@@ -476,13 +495,49 @@ function callRpc(fnName, params, overrideRef) {
     throw new Error(response.getContentText());
   }
 
-  var rows = JSON.parse(response.getContentText());
-  if (rows && rows.length > 0) {
-    // Extract the function result from the first row's first column
-    var firstKey = Object.keys(rows[0])[0];
-    return rows[0][firstKey];
-  }
-  return null;
+  return JSON.parse(response.getContentText());
+}
+
+
+// ═══════════════════════════════════════════════════════════════
+// THE HEALTH SNAPSHOT (ADR-126, GAS.HEALTH.01-02)
+// ═══════════════════════════════════════════════════════════════
+
+/**
+ * The newest Health snapshot of CERT and of PROD. The daily job audit writes one
+ * snapshot for each environment (python/tools/health_snapshot.py); this reads it
+ * with a plain SELECT, as the Management API runs as postgres.
+ */
+function healthReport(props) {
+  var blocks = ['<b>Health snapshot</b>'];
+  [['CERT', undefined], ['PROD', props.getProperty('SUPABASE_PROD_REF')]].forEach(function (pair) {
+    var env = pair[0];
+    var sql = "SELECT s.dt_day, s.num_db_bytes, s.num_files_bytes, s.num_telemetry_bytes, "
+      + "(s.jsonb_detail -> 'limits' ->> 'limit_db_mb')::int AS limit_db_mb, "
+      + "(SELECT c.int_limit_telemetry_kb FROM tbl_audit_archive_config c WHERE c.id_config = 1) AS limit_telemetry_kb, "
+      + "(s.jsonb_detail -> 'api' -> 'management' ->> 'requests_day')::int AS requests_day, "
+      + "(SELECT COALESCE(jsonb_agg(w ->> 'workflow'), '[]'::jsonb) "
+      + "FROM jsonb_array_elements(COALESCE(s.jsonb_detail -> 'api' -> 'workflows', '[]'::jsonb)) w "
+      + "WHERE w ->> 'conclusion' = 'failure') AS failed_workflows "
+      + "FROM tbl_health_snapshot s WHERE s.txt_env = '" + env + "' ORDER BY s.dt_day DESC LIMIT 1";
+    var rows = callSql(sql, pair[1]);
+    if (!rows || rows.length === 0) {
+      blocks.push('\n<b>' + env + '</b>\n<i>no snapshot yet: the daily job audit writes the first one</i>');
+      return;
+    }
+    var s = rows[0];
+    var dbMb = Math.round((s.num_db_bytes || 0) / 1e6);
+    var filesMb = Math.round((s.num_files_bytes || 0) / 1e6);
+    var tmLimitKb = s.limit_telemetry_kb || 0;
+    var tmShare = tmLimitKb ? Math.round(100 * (s.num_telemetry_bytes || 0) / (tmLimitKb * 1000)) : 0;
+    var failed = s.failed_workflows || [];
+    blocks.push('\n<b>' + env + '</b>  ' + s.dt_day
+      + '\nDatabase: <b>' + dbMb + ' MB</b> (limit ' + (s.limit_db_mb || '—') + ' MB) · files ' + filesMb + ' MB'
+      + '\nTelemetry: <b>' + tmShare + ' %</b> of ' + (tmLimitKb / 1000) + ' MB'
+      + '\nRequests in the last day: ' + (s.requests_day === null || s.requests_day === undefined ? '—' : s.requests_day)
+      + '\nFailed in their last run: ' + (failed.length ? failed.join(', ') : 'none'));
+  });
+  return blocks.join('\n');
 }
 
 
