@@ -3,7 +3,7 @@
     {#if seasons.length > 0}
       <label class="filter-group">
         <span class="filter-label">{t('season_label')}</span>
-        <select class="season-select" bind:value={selectedSeasonId} onchange={onseasonchange}>
+        <select data-tm="filter-season" class="season-select" bind:value={selectedSeasonId} onchange={onseasonchange}>
           {#each seasons as s}
             <option value={s.id_season}>{s.txt_code}{s.bool_active ? ' ' + t('season_active') : ''}</option>
           {/each}
@@ -12,7 +12,7 @@
     {/if}
     <label class="filter-group">
       <span class="filter-label">{t('weapon')}</span>
-      <select bind:value={weapon} onchange={emitChange}>
+      <select data-tm="filter-weapon" bind:value={weapon} onchange={emitChange}>
         <option value="EPEE">{t('epee')}</option>
         <option value="FOIL">{t('foil')}</option>
         <option value="SABRE">{t('sabre')}</option>
@@ -21,7 +21,7 @@
 
     <label class="filter-group">
       <span class="filter-label">{t('gender')}</span>
-      <select bind:value={gender} onchange={emitChange}>
+      <select data-tm="filter-gender" bind:value={gender} onchange={emitChange}>
         <option value="M">{t('men')}</option>
         <option value="F">{t('women')}</option>
       </select>
@@ -29,7 +29,7 @@
 
     <label class="filter-group">
       <span class="filter-label">{t('category')}</span>
-      <select bind:value={category} onchange={onCategoryChange}>
+      <select data-tm="filter-category" bind:value={category} onchange={onCategoryChange}>
         <option value="V0">V0 (30+)</option>
         <option value="V1">V1 (40+)</option>
         <option value="V2">V2 (50+)</option>
@@ -47,7 +47,7 @@
           <ViewSwitch {mode} onchange={setMode} />
         </div>
       {/if}
-      <OdsButton title={t('ods_tip_list')} onclick={() => onexport?.()} />
+      <OdsButton tm="export-ods-list" title={t('ods_tip_list')} onclick={() => onexport?.()} />
     </div>
   </div>
 </div>

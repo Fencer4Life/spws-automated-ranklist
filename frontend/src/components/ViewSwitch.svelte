@@ -1,6 +1,6 @@
 <div class="view-switch toggle" role="group" aria-label={t('view_toggle_label')}>
   {#each OPTIONS as option (option.mode)}
-    <button
+    <button data-tm="view-switch"
       type="button"
       class="toggle-btn"
       class:active={mode === option.mode}

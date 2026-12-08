@@ -11,7 +11,7 @@
   own. Ignoring the list, or a failed request, leaves today's form.
 -->
 <div class="reg-sg">
-  <input
+  <input data-tm="surname"
     id="reg-surname"
     name="surname"
     autocomplete="off"
@@ -28,7 +28,7 @@
   {#if open}
     <ul id={LIST_ID} class="reg-sg-list" role="listbox" aria-label={t('reg_suggest_list_label')} onmousedown={keepFocus}>
       {#each rows as row, i (i)}
-        <li
+        <li data-tm="surname-suggestion"
           id={optionId(i)}
           class="reg-sg-row"
           class:on={i === active}

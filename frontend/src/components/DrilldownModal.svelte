@@ -18,7 +18,7 @@
           </div>
           <div class="modal-actions">
             <LangToggle />
-            <button type="button" class="btn-close" aria-label={t('close')} title={t('close_esc')} onclick={onClose}>
+            <button data-tm="drilldown-close" type="button" class="btn-close" aria-label={t('close')} title={t('close_esc')} onclick={onClose}>
               <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M5 5l10 10M15 5 5 15" /></svg>
             </button>
           </div>
@@ -43,7 +43,7 @@
             {#if showEvfToggle}
               <ViewSwitch {mode} onchange={setMode} />
             {/if}
-            <OdsButton title={t(gender === 'F' ? 'ods_tip_drilldown_F' : 'ods_tip_drilldown')} onclick={handleExport} />
+            <OdsButton tm="drilldown-export-ods" title={t(gender === 'F' ? 'ods_tip_drilldown_F' : 'ods_tip_drilldown')} onclick={handleExport} />
           </div>
         </div>
       </div>
@@ -149,7 +149,7 @@
 
 {#snippet tournamentName(s: ScoreRow)}
   {#if s.url_results}
-    <a class="tournament-name" href={s.url_results} target="_blank" rel="noopener" title={s.txt_tournament_code}>{shortTournamentName(s)}</a>
+    <a data-tm="drilldown-tournament-link" class="tournament-name" href={s.url_results} target="_blank" rel="noopener" title={s.txt_tournament_code}>{shortTournamentName(s)}</a>
   {:else}
     <span class="tournament-name" title={s.txt_tournament_code}>{shortTournamentName(s)}</span>
   {/if}

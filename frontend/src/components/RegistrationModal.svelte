@@ -2,9 +2,9 @@
   <div class="modal-overlay" role="presentation" onclick={onclose}>
     <div role="dialog" aria-modal="true" tabindex="-1" onclick={(e) => e.stopPropagation()} onkeydown={(e) => e.stopPropagation()}>
       {#if view === 'list' && eventId != null}
-        <EntryList eventId={eventId} {onclose} {canRemove} {eventName} {registrationOpen} />
+        <EntryList eventId={eventId} {onclose} {canRemove} {eventName} {registrationOpen} tmPlace="calendar" />
       {:else}
-        <RegistrationForm {eventCode} {payee} {iban} {onclose} />
+        <RegistrationForm {eventCode} {payee} {iban} {onclose} tmPlace="calendar" />
       {/if}
     </div>
   </div>

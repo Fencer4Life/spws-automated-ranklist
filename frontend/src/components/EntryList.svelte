@@ -1,7 +1,8 @@
-<div class="el-card">
+<svelte:boundary onerror={() => renderError('entrylist')}>
+<div class="el-card" {@attach telemetry('entrylist', tmPlace)}>
   {#if onback}
     <div class="el-backrow">
-      <button class="el-back" onclick={onback}>&larr; {backLabel || t('reg_back')}</button>
+      <button data-tm="back" class="el-back" onclick={onback}>&larr; {backLabel || t('reg_back')}</button>
     </div>
   {/if}
   <div class="el-top">
@@ -9,7 +10,7 @@
     <div class="el-top-actions">
       <LangToggle />
       {#if onclose}
-        <button class="el-close" onclick={onclose} aria-label="Close">&times;</button>
+        <button data-tm="close" class="el-close" onclick={onclose} aria-label="Close">&times;</button>
       {/if}
     </div>
   </div>
@@ -27,17 +28,17 @@
 
   <div class="el-filters">
     <div class="el-searchwrap">
-      <input name="search" class="el-search" class:el-active={search.trim() !== ''} placeholder={t('reg_search_surname')} bind:value={search} />
+      <input data-tm="search" name="search" class="el-search" class:el-active={search.trim() !== ''} placeholder={t('reg_search_surname')} bind:value={search} />
       <!-- Shown for any text, spaces included: spaces do not narrow the list,
            but the × still lets the visitor empty the box in one tap (S2). -->
       {#if search !== ''}
-        <button type="button" class="el-search-clear" aria-label={t('reg_search_clear')} onclick={() => (search = '')}>&times;</button>
+        <button data-tm="search-clear" type="button" class="el-search-clear" aria-label={t('reg_search_clear')} onclick={() => (search = '')}>&times;</button>
       {/if}
     </div>
     <div class="el-fgroup" class:el-four={hasCountry}>
       <label class="el-flabel">
         <span>{t('weapon')}</span>
-        <select name="weaponFilter" class:el-active={weaponFilter !== ''} bind:value={weaponFilter}>
+        <select data-tm="filter-weapon" name="weaponFilter" class:el-active={weaponFilter !== ''} bind:value={weaponFilter}>
           <option value="">--</option>
           <option value="EPEE">{t('reg_weapon_epee')}</option>
           <option value="FOIL">{t('reg_weapon_foil')}</option>
@@ -46,7 +47,7 @@
       </label>
       <label class="el-flabel">
         <span>{t('category')}</span>
-        <select name="categoryFilter" class:el-active={categoryFilter !== ''} bind:value={categoryFilter}>
+        <select data-tm="filter-category" name="categoryFilter" class:el-active={categoryFilter !== ''} bind:value={categoryFilter}>
           <option value="">--</option>
           <option value="V0">V0 (30+)</option>
           <option value="V1">V1 (40+)</option>
@@ -57,7 +58,7 @@
       </label>
       <label class="el-flabel">
         <span>{t('gender')}</span>
-        <select name="genderFilter" class:el-active={genderFilter !== ''} bind:value={genderFilter}>
+        <select data-tm="filter-gender" name="genderFilter" class:el-active={genderFilter !== ''} bind:value={genderFilter}>
           <option value="">--</option>
           <option value="F">{t('reg_filter_women')}</option>
           <option value="M">{t('reg_filter_men')}</option>
@@ -68,7 +69,7 @@
       {#if hasCountry}
         <label class="el-flabel">
           <span>{t('reg_filter_country')}</span>
-          <select name="countryFilter" class:el-active={countryFilter !== ''} bind:value={countryFilter}>
+          <select data-tm="filter-country" name="countryFilter" class:el-active={countryFilter !== ''} bind:value={countryFilter}>
             <option value="">--</option>
             {#each presentCountries as c (c)}
               <option value={c}>{c}</option>
@@ -78,7 +79,7 @@
       {/if}
     </div>
     {#if isNarrowed}
-      <button type="button" class="el-clear-all" onclick={clearAll}>{t('reg_clear_filters')}</button>
+      <button data-tm="filter-clear-all" type="button" class="el-clear-all" onclick={clearAll}>{t('reg_clear_filters')}</button>
     {/if}
   </div>
 
@@ -91,7 +92,7 @@
 
   {#if filteredRows.length > 0}
     <table>
-      <thead>
+      <thead data-tm="column-title" data-tm-kind="area">
         <tr>
           {#if showRank}<th class="el-rank">#</th>{/if}
           <th>{t('reg_col_name')}</th>
@@ -103,7 +104,7 @@
       </thead>
       <tbody>
         {#each shownRows as row (row.id_registration)}
-          <tr class:el-adminrow={canRemove}>
+          <tr data-tm="entry-row" data-tm-kind="area" class:el-adminrow={canRemove}>
             {#if showRank}
               {@const place = rankOf.get(row.id_registration)?.int_rank}
               <td class="el-rank" class:el-rank-none={place == null}>{place ?? '–'}</td>
@@ -135,13 +136,13 @@
                 {#if yearDiffers(row)}
                   <span class="el-yeardiff" role="img" aria-label={t('reg_admin_edit_year_differs')} title={t('reg_admin_edit_year_differs')}>≠</span>
                 {/if}
-                <button
+                <button data-tm-skip="admin"
                   type="button"
                   class="el-edit"
                   disabled={!details.has(row.id_registration)}
                   aria-label={t('reg_admin_edit_row', { name: fullName(row) })}
                   onclick={() => askEdit(row)}>{t('reg_admin_edit')}</button>
-                <button
+                <button data-tm-skip="admin"
                   type="button"
                   class="el-remove"
                   aria-label={t('reg_remove_row', { name: fullName(row) })}
@@ -178,7 +179,7 @@
 
   {#if pending && canRemove}
     <div class="el-confirm-backdrop" role="presentation" onclick={cancelRemove}>
-      <div
+      <div data-tm-skip="admin"
         class="el-confirm"
         role="alertdialog"
         aria-modal="true"
@@ -195,15 +196,17 @@
         <p class="el-confirm-note">{removeNote(pending)}</p>
         {#if removeFailed}<p class="el-remove-failed" role="alert">{t('reg_remove_failed')}</p>{/if}
         <div class="el-confirm-acts">
-          <button type="button" class="el-remove-confirm" disabled={removing} onclick={confirmRemove}>{t('reg_remove_confirm')}</button>
-          <button type="button" class="el-remove-cancel" disabled={removing} onclick={cancelRemove}>{t('reg_remove_cancel')}</button>
+          <button data-tm-skip="admin" type="button" class="el-remove-confirm" disabled={removing} onclick={confirmRemove}>{t('reg_remove_confirm')}</button>
+          <button data-tm-skip="admin" type="button" class="el-remove-cancel" disabled={removing} onclick={cancelRemove}>{t('reg_remove_cancel')}</button>
         </div>
       </div>
     </div>
   {/if}
 </div>
+</svelte:boundary>
 
 <script lang="ts">
+  import { telemetry, renderError } from '../lib/telemetry/attach'
   import { tick } from 'svelte'
   import { getLocale, t } from '../lib/locale.svelte'
   import LangToggle from './LangToggle.svelte'
@@ -229,7 +232,10 @@
     canRemove = false,
     eventName = '',
     registrationOpen = true,
+    tmPlace = 'page',
   }: {
+    // ADR-126 F1 A: where the list opens: page, calendar or form.
+    tmPlace?: string
     eventId: number
     // FR-166 — true only from the admin application's calendar while an
     // administrator is signed in (App → CalendarView → RegistrationModal).

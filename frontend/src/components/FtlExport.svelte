@@ -1,4 +1,5 @@
-<div class="ftl">
+<svelte:boundary onerror={() => renderError('ftl')}>
+<div class="ftl" {@attach telemetry('ftl')}>
   <header class="ftl-top">
     <!-- The SPWS mark, linked home. REQUIRED, not decorative: the WordPress
          page hides the theme's header, navigation and footer (ADR-090 §7), so
@@ -6,7 +7,7 @@
          page. Same classes, href and label key as the calendar embed's own
          mark (App.svelte), so one CSS vocabulary covers both surfaces. -->
     <div class="ftl-top-row">
-      <a
+      <a data-tm="home-link"
         class="embed-home"
         href="https://weteraniszermierki.pl"
         aria-label={t('embed_home_label')}
@@ -16,7 +17,7 @@
       </a>
       <div class="ftl-top-actions">
         <div class="ftl-lang">
-          <button
+          <button data-tm="lang-toggle"
             type="button"
             class:on={getLocale() === 'pl'}
             data-field="ftl-lang-pl"
@@ -24,7 +25,7 @@
             title={t('ftl_lang_pl')}
             onclick={() => setLocale('pl')}>🇵🇱</button
           >
-          <button
+          <button data-tm="lang-toggle"
             type="button"
             class:on={getLocale() === 'en'}
             data-field="ftl-lang-en"
@@ -38,7 +39,7 @@
              same reasoning RegistrationForm records for its own ×. There is no
              parent to dismiss to on this surface, so it leaves for the
              association's site: an <a>, because it navigates. -->
-        <a
+        <a data-tm="close"
           class="ftl-close"
           data-field="ftl-close"
           href="https://weteraniszermierki.pl"
@@ -57,7 +58,7 @@
     <p class="ftl-picklead">{t('ftl_pick')}</p>
     <div class="ftl-cards">
       {#each events as ev (ev.id_event)}
-        <button
+        <button data-tm="event-select"
           type="button"
           class="ftl-card"
           class:on={ev.id_event === selectedId}
@@ -100,7 +101,7 @@
     <p class="ftl-intro">{t('ftl_intro')}</p>
 
     <div class="ftl-actions">
-      <button
+      <button data-tm="download-all"
         type="button"
         class="ftl-all"
         data-field="ftl-download-all"
@@ -132,7 +133,7 @@
 
     {#each groups as group (group.weapon)}
       <div class="ftl-acc" class:open={open[group.weapon]} data-field="ftl-weapon-group">
-        <button
+        <button data-tm="weapon-open"
           type="button"
           class="ftl-acc-head"
           data-field="ftl-weapon-head"
@@ -173,7 +174,7 @@
                         {purposeLabel(file.importAs)}
                       </td>
                       <td>
-                        <button
+                        <button data-tm="download-one"
                           type="button"
                           class="ftl-one"
                           data-field="ftl-download-one"
@@ -210,8 +211,10 @@
     </section>
   {/if}
 </div>
+</svelte:boundary>
 
 <script lang="ts">
+  import { telemetry, renderError } from '../lib/telemetry/attach'
   // The organizer-facing half of the FTL export. It holds no data access of its
   // own: the custom element fetches and this renders, which keeps it testable
   // against a fixed entry list and keeps the generation logic in

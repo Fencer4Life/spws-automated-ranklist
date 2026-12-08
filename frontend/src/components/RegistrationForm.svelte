@@ -1,3 +1,6 @@
+<!-- ADR-126: the telemetry root of the registration form. It stays for each step. display:contents adds no box. -->
+<div style="display:contents" {@attach telemetry('registration', tmPlace)}>
+<svelte:boundary onerror={() => renderError('registration')}>
 {#if step === 'list' && event}
   <!-- The roster REPLACES the card rather than nesting inside it: EntryList
        renders its own full .el-card with its own header and LangToggle, so
@@ -16,6 +19,7 @@
     onback={backFromList}
     backLabel={listReturnStep === 'payment' ? t('reg_back_to_payment') : t('reg_back')}
     onclose={onclose ?? backFromList}
+    tmPlace="form"
   />
 {:else}
 <div class="reg-card">
@@ -26,7 +30,7 @@
     <div class="reg-top-actions">
       <LangToggle />
       {#if onclose}
-        <button class="reg-close" onclick={onclose} aria-label="Close">&times;</button>
+        <button data-tm="close" class="reg-close" onclick={onclose} aria-label="Close">&times;</button>
       {/if}
     </div>
   </div>
@@ -38,14 +42,14 @@
   {:else if step === 'external'}
     <p class="reg-muted">{t('reg_external_registration_note')}</p>
     {#if event?.url_registration}
-      <a class="reg-btn" href={event.url_registration} target="_blank" rel="noopener">{t('reg_external_registration_link')} &rarr;</a>
+      <a data-tm="external-registration-link" class="reg-btn" href={event.url_registration} target="_blank" rel="noopener">{t('reg_external_registration_link')} &rarr;</a>
     {/if}
   {:else if step === 'expired'}
     <p class="reg-muted">{t('reg_status_expired')}</p>
   {:else if step === 'closed'}
     <p class="reg-muted">{t('reg_status_closed')}</p>
     <p class="reg-muted">{t('reg_status_closed_note')}</p>
-    <button class="reg-btn" onclick={openList}>{t('reg_entry_list_link')} &rarr;</button>
+    <button data-tm="entry-list-link" class="reg-btn" onclick={openList}>{t('reg_entry_list_link')} &rarr;</button>
   {:else if step === 'identity'}
     <p class="reg-stepline">{isEditing ? t('reg_edit_title') : t('reg_step1_title')}</p>
     {#if isEditing}
@@ -62,11 +66,11 @@
       </div>
       <label class="reg-fld">
         <span class="reg-lbl">{t('reg_first_name')}</span>
-        <input name="firstName" autocomplete="given-name" bind:value={firstName} onblur={writeNameForm} />
+        <input data-tm="first-name" name="firstName" autocomplete="given-name" bind:value={firstName} onblur={writeNameForm} />
       </label>
       <label class="reg-fld">
         <span class="reg-lbl">{t('reg_gender')}</span>
-        <select name="gender" bind:value={gender}>
+        <select data-tm="gender" name="gender" bind:value={gender}>
           <option value="" disabled>{t('reg_gender_choose')}</option>
           <option value="M">{t('reg_gender_m')}</option>
           <option value="F">{t('reg_gender_f')}</option>
@@ -85,7 +89,7 @@
     <div class="reg-grid3">
       {#each (['EPEE', 'FOIL', 'SABRE'] as const) as w}
         <label class="reg-wrow">
-          <input type="checkbox" value={w} checked={weapons.includes(w)} onchange={() => toggleWeapon(w)} />
+          <input data-tm="weapons" type="checkbox" value={w} checked={weapons.includes(w)} onchange={() => toggleWeapon(w)} />
           <span>{weaponLabel(w)} {#if weapons.includes(w) && vcat}<span class="reg-wcat">&middot; {vcat}</span>{/if}</span>
         </label>
       {/each}
@@ -98,7 +102,7 @@
 
     <label class="reg-fld">
       <span class="reg-lbl">{t('reg_club_optional')}</span>
-      <input bind:value={club} placeholder={t('reg_club_placeholder')} />
+      <input data-tm="club" bind:value={club} placeholder={t('reg_club_placeholder')} />
     </label>
 
     <div class="reg-feebar">
@@ -112,7 +116,7 @@
     <p class="reg-muted reg-by-note">{t('reg_by_visibility_note')}</p>
 
     <div class="reg-end">
-      <button class="reg-btn reg-continue" disabled={!canContinue} onclick={submitIdentity}>{isEditing ? t('reg_save_changes') : t('reg_continue')}</button>
+      <button data-tm="identity-continue" class="reg-btn reg-continue" disabled={!canContinue} onclick={submitIdentity}>{isEditing ? t('reg_save_changes') : t('reg_continue')}</button>
     </div>
   {:else if step === 'identity_check'}
     <!-- Reached only when the exact-tuple lookup missed. Each branch asks one
@@ -125,8 +129,8 @@
         <p class="reg-muted">{t('reg_swap_typed', { typed: `${surname} ${firstName}` })}</p>
       </div>
       <div class="reg-end reg-idactions">
-        <button class="reg-btn reg-continue reg-id-accept" onclick={acceptSwap}>{t('reg_swap_accept')}</button>
-        <button class="reg-btn reg-id-keep" onclick={keepAsTyped}>{t('reg_swap_keep')}</button>
+        <button data-tm="check-accept-swap" class="reg-btn reg-continue reg-id-accept" onclick={acceptSwap}>{t('reg_swap_accept')}</button>
+        <button data-tm="check-keep-typed" class="reg-btn reg-id-keep" onclick={keepAsTyped}>{t('reg_swap_keep')}</button>
       </div>
     {:else if identityPrompt === 'birth_year'}
       <p class="reg-rodo-heading">{t('reg_by_title')}</p>
@@ -143,7 +147,7 @@
           </p>
           <p class="reg-muted">{t('reg_by_declared', { year: birthYear ?? '' })}</p>
           <div class="reg-end reg-idactions">
-            <button class="reg-btn reg-continue reg-id-adopt" onclick={() => answerBirthYear(c, 'ADOPT_DECLARED')}>
+            <button data-tm="check-year-adopt" class="reg-btn reg-continue reg-id-adopt" onclick={() => answerBirthYear(c, 'ADOPT_DECLARED')}>
               {t('reg_by_adopt', { year: birthYear ?? '' })}
             </button>
             <!-- Only when that candidate HAS a year to copy. fn_confirm_
@@ -152,7 +156,7 @@
                  mid-registration. Adopting the declared year is the answer
                  that fits a candidate we hold without one. -->
             {#if c.birthYear != null}
-              <button class="reg-btn reg-id-fix" onclick={() => answerBirthYear(c, 'FIX_REGISTRATION')}>
+              <button data-tm="check-year-fix" class="reg-btn reg-id-fix" onclick={() => answerBirthYear(c, 'FIX_REGISTRATION')}>
                 {t('reg_by_fix')}
               </button>
             {/if}
@@ -160,7 +164,7 @@
         </div>
       {/each}
       <div class="reg-end reg-idactions">
-        <button class="reg-btn reg-id-other" onclick={() => answerBirthYear(identityCandidates[0], 'DIFFERENT_PERSON')}>
+        <button data-tm="check-year-other-person" class="reg-btn reg-id-other" onclick={() => answerBirthYear(identityCandidates[0], 'DIFFERENT_PERSON')}>
           {t('reg_by_other')}
         </button>
       </div>
@@ -178,8 +182,8 @@
         <p class="reg-idname">{swappedNames().surname} {swappedNames().firstName}</p>
       </div>
       <div class="reg-end reg-idactions">
-        <button class="reg-btn reg-continue reg-id-reversed-swap" onclick={swapNewPerson}>{t('reg_reversed_swap')}</button>
-        <button class="reg-btn reg-id-reversed-keep" onclick={confirmNewPerson}>{t('reg_reversed_keep')}</button>
+        <button data-tm="check-reversed-swap" class="reg-btn reg-continue reg-id-reversed-swap" onclick={swapNewPerson}>{t('reg_reversed_swap')}</button>
+        <button data-tm="check-reversed-keep" class="reg-btn reg-id-reversed-keep" onclick={confirmNewPerson}>{t('reg_reversed_keep')}</button>
       </div>
     {:else if identityPrompt === 'new_person'}
       <p class="reg-rodo-heading">{t('reg_new_title')}</p>
@@ -188,9 +192,9 @@
         <p class="reg-idname">{surname} {firstName}</p>
       </div>
       <div class="reg-end reg-idactions">
-        <button class="reg-btn reg-continue reg-id-confirm" onclick={confirmNewPerson}>{t('reg_new_confirm')}</button>
-        <button class="reg-btn reg-id-swap" onclick={swapNewPerson}>{t('reg_new_swap')}</button>
-        <button class="reg-btn reg-id-fix-name" onclick={backToNameBoxes}>{t('reg_new_fix')}</button>
+        <button data-tm="check-new-confirm" class="reg-btn reg-continue reg-id-confirm" onclick={confirmNewPerson}>{t('reg_new_confirm')}</button>
+        <button data-tm="check-new-swap" class="reg-btn reg-id-swap" onclick={swapNewPerson}>{t('reg_new_swap')}</button>
+        <button data-tm="check-new-fix" class="reg-btn reg-id-fix-name" onclick={backToNameBoxes}>{t('reg_new_fix')}</button>
       </div>
     {/if}
   {:else if step === 'rodo'}
@@ -221,7 +225,7 @@
       <span class="reg-rchip">{t('reg_rodo_right_object')}</span>
     </div>
     <label class="reg-ack">
-      <input
+      <input data-tm="consent"
         type="checkbox"
         class="reg-rodo-checkbox"
         class:reg-invalid={consentInvalid}
@@ -239,8 +243,8 @@
       </div>
     {/if}
     <div class="reg-end reg-end-split">
-      <button class="reg-back" onclick={backToIdentity}>&larr; {t('reg_back')}</button>
-      <button class="reg-btn reg-rodo-accept" class:reg-btn-inactive={!consentChecked} disabled={submitting} onclick={acceptRodo}>
+      <button data-tm="consent-back" class="reg-back" onclick={backToIdentity}>&larr; {t('reg_back')}</button>
+      <button data-tm="consent-send" class="reg-btn reg-rodo-accept" class:reg-btn-inactive={!consentChecked} disabled={submitting} onclick={acceptRodo}>
         {submitting ? t('reg_submitting') : t('reg_rodo_accept_button')}
       </button>
     </div>
@@ -249,25 +253,28 @@
     <div class="reg-panel">
       <div class="reg-phead">
         <span class="reg-panel-title">{t('reg_payment_details_title')}</span>
-        <button class="reg-cp" onclick={copyAll}>{copiedField === 'all' ? t('reg_copied') : t('reg_copy_all')}</button>
+        <button data-tm="copy-all" class="reg-cp" onclick={copyAll}>{copiedField === 'all' ? t('reg_copied') : t('reg_copy_all')}</button>
       </div>
-      <div class="reg-prow"><span class="reg-pk">{t('reg_payee_label')}</span><span class="reg-pv">{effectivePayee}</span><button class="reg-cp" onclick={() => copy('payee', effectivePayee)}>{copiedField === 'payee' ? t('reg_copied') : '⧉'}</button></div>
-      <div class="reg-prow"><span class="reg-pk">{t('reg_iban_label')}</span><span class="reg-pv">{effectiveIban}</span><button class="reg-cp" onclick={() => copy('iban', effectiveIban)}>{copiedField === 'iban' ? t('reg_copied') : '⧉'}</button></div>
-      <div class="reg-prow"><span class="reg-pk">{t('reg_title_label')}</span><span class="reg-pv">{title}</span><button class="reg-cp" onclick={() => copy('title', title)}>{copiedField === 'title' ? t('reg_copied') : '⧉'}</button></div>
-      <div class="reg-prow"><span class="reg-pk">{t('reg_amount_label')}</span><span class="reg-pv">{fee != null ? `${fee} ${currency}` : '—'}</span><button class="reg-cp" onclick={() => copy('amount', `${fee} ${currency}`)}>{copiedField === 'amount' ? t('reg_copied') : '⧉'}</button></div>
+      <div class="reg-prow"><span class="reg-pk">{t('reg_payee_label')}</span><span class="reg-pv">{effectivePayee}</span><button data-tm="copy-payee" class="reg-cp" onclick={() => copy('payee', effectivePayee)}>{copiedField === 'payee' ? t('reg_copied') : '⧉'}</button></div>
+      <div class="reg-prow"><span class="reg-pk">{t('reg_iban_label')}</span><span class="reg-pv">{effectiveIban}</span><button data-tm="copy-account" class="reg-cp" onclick={() => copy('iban', effectiveIban)}>{copiedField === 'iban' ? t('reg_copied') : '⧉'}</button></div>
+      <div class="reg-prow"><span class="reg-pk">{t('reg_title_label')}</span><span class="reg-pv">{title}</span><button data-tm="copy-title" class="reg-cp" onclick={() => copy('title', title)}>{copiedField === 'title' ? t('reg_copied') : '⧉'}</button></div>
+      <div class="reg-prow"><span class="reg-pk">{t('reg_amount_label')}</span><span class="reg-pv">{fee != null ? `${fee} ${currency}` : '—'}</span><button data-tm="copy-amount" class="reg-cp" onclick={() => copy('amount', `${fee} ${currency}`)}>{copiedField === 'amount' ? t('reg_copied') : '⧉'}</button></div>
     </div>
     <p class="reg-muted">
       {paymentDeadline ? t('reg_payment_deadline_note', { date: paymentDeadline }) : t('reg_payment_deadline_note_generic')}
     </p>
     <div class="reg-payment-actions">
-      <button class="reg-btn reg-edit" onclick={editEntry}>{t('reg_edit')}</button>
-      <button class="reg-entry-list-link" onclick={openList}>{t('reg_entry_list_link')} &rarr;</button>
+      <button data-tm="edit-entry" class="reg-btn reg-edit" onclick={editEntry}>{t('reg_edit')}</button>
+      <button data-tm="entry-list-link" class="reg-entry-list-link" onclick={openList}>{t('reg_entry_list_link')} &rarr;</button>
     </div>
   {/if}
 </div>
 {/if}
+</svelte:boundary>
+</div>
 
 <script lang="ts">
+  import { telemetry, renderError, step as telemetryStep } from '../lib/telemetry/attach'
   import { t, getLocale } from '../lib/locale.svelte'
   import LangToggle from './LangToggle.svelte'
   import EntryList from './EntryList.svelte'
@@ -315,7 +322,10 @@
     payee = '',
     iban = '',
     onclose,
+    tmPlace = 'page',
   }: {
+    // ADR-126 F1 A: where the form opens: page, or calendar (RegistrationModal).
+    tmPlace?: string
     eventCode?: string
     payee?: string
     iban?: string
@@ -331,6 +341,16 @@
   // on PROD — walks past it without knowing it exists.
   type Step = 'loading' | 'not_found' | 'external' | 'expired' | 'closed' | 'identity' | 'identity_check' | 'rodo' | 'payment' | 'list'
   let step = $state<Step>('loading')
+  // ADR-126: one step count each time the form shows a step. `loading` is the
+  // wait before the first step, and it gets no count.
+  const TM_STEP: Record<Step, string | null> = {
+    loading: null, not_found: 'not-found', external: 'external', expired: 'expired', closed: 'closed',
+    identity: 'identity', identity_check: 'identity-check', rodo: 'consent', payment: 'payment', list: 'entry-list',
+  }
+  $effect(() => {
+    const name = TM_STEP[step]
+    if (name) telemetryStep(name, 'registration')
+  })
   // Where the roster was opened from. Not hardcoded to 'payment': the closed
   // step carries the same affordance, and someone who arrived after the
   // deadline never reached a payment screen — back must not invent one.

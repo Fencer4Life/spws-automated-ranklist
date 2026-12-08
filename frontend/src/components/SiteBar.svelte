@@ -10,8 +10,8 @@
      it, not the CMS, so the same tag works under any CMS (W5). The app and
      <spws-document> both use it. -->
 <header class="site-bar">
-  <button class="hamburger-btn" type="button" onclick={onmenu} aria-label="Menu">&#9776;</button>
-  <a class="site-home" href={homeHref} aria-label={t('embed_home_label')} title={t('embed_home_label')}>
+  <button data-tm="menu-open" class="hamburger-btn" type="button" onclick={onmenu} aria-label="Menu">&#9776;</button>
+  <a data-tm="home-link" class="site-home" href={homeHref} aria-label={t('embed_home_label')} title={t('embed_home_label')}>
     <img src={assetUrl('SPWS-logo.png')} alt="SPWS" class="site-logo" />
   </a>
   <h1 class="site-title" bind:this={titleEl}>

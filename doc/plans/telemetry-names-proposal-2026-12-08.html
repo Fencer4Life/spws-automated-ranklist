@@ -1,0 +1,687 @@
+<meta charset="utf-8">
+<title>Telemetry release 3: the names of each form</title>
+<style>
+  :root{
+    --bg:#e8ecf3; --surface:#ffffff; --surface-2:#dce2ec;
+    --ink:#0f1319; --muted:#414b59; --faint:#6b7482;
+    --line:#c9d1dc; --line-strong:#b3bdcc;
+    --accent:#12467e; --accent-ink:#0d3763; --accent-soft:#dbe7f5;
+    --danger:#9e2418; --danger-soft:#f7ddd9;
+    --good:#0f5f37; --good-soft:#d8eede;
+    --warn:#7a4d02; --warn-soft:#f4e6c8;
+    --serif:"Iowan Old Style","Charter","Palatino Linotype",Palatino,Georgia,serif;
+    --sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,"Cascadia Code",Consolas,monospace;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --bg:#12151b; --surface:#1b2029; --surface-2:#232935;
+      --ink:#f1f4f8; --muted:#aeb8c6; --faint:#7c8797;
+      --line:#2c333f; --line-strong:#3c4552;
+      --accent:#8cbdec; --accent-ink:#a9d0f5; --accent-soft:#1a2a3c;
+      --danger:#f59a90; --danger-soft:#331d1a;
+      --good:#6cdc98; --good-soft:#15271b;
+      --warn:#e6bd6f; --warn-soft:#282011;
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#12151b; --surface:#1b2029; --surface-2:#232935;
+    --ink:#f1f4f8; --muted:#aeb8c6; --faint:#7c8797;
+    --line:#2c333f; --line-strong:#3c4552;
+    --accent:#8cbdec; --accent-ink:#a9d0f5; --accent-soft:#1a2a3c;
+    --danger:#f59a90; --danger-soft:#331d1a;
+    --good:#6cdc98; --good-soft:#15271b;
+    --warn:#e6bd6f; --warn-soft:#282011;
+  }
+  :root[data-theme="light"]{
+    --bg:#e8ecf3; --surface:#ffffff; --surface-2:#dce2ec;
+    --ink:#0f1319; --muted:#414b59; --faint:#6b7482;
+    --line:#c9d1dc; --line-strong:#b3bdcc;
+    --accent:#12467e; --accent-ink:#0d3763; --accent-soft:#dbe7f5;
+    --danger:#9e2418; --danger-soft:#f7ddd9;
+    --good:#0f5f37; --good-soft:#d8eede;
+    --warn:#7a4d02; --warn-soft:#f4e6c8;
+  }
+
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:20px;line-height:1.62;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:56rem;margin:0 auto;padding:60px 30px 110px}
+  code,.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+  code{background:var(--surface-2);color:var(--ink);padding:.1em .4em;border-radius:5px;font-size:.82em;font-weight:600;border:1px solid var(--line)}
+  a{color:var(--accent)}
+  a:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:2px}
+
+  .eyebrow{font-family:var(--mono);font-size:14px;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);margin:0 0 16px;font-weight:700}
+  h1{font-family:var(--serif);font-weight:700;font-size:clamp(38px,6vw,56px);line-height:1.06;letter-spacing:-.015em;margin:0 0 20px;text-wrap:balance;max-width:19ch;color:var(--ink)}
+  .dek{font-size:23px;line-height:1.5;color:var(--muted);margin:0 0 28px;max-width:56ch}
+  .dek b{color:var(--ink);font-weight:700}
+  .meta{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 8px}
+  .pill{display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);font-size:14px;letter-spacing:.02em;font-weight:600;padding:7px 13px;border-radius:7px;border:1px solid var(--line-strong);background:var(--surface);color:var(--muted)}
+  .pill .dot{width:8px;height:8px;border-radius:50%;background:var(--accent)}
+  .pill.warn .dot{background:var(--warn)}
+  .pill.danger .dot{background:var(--danger)}
+
+  .rule{height:2px;background:var(--line);border:0;margin:48px 0}
+  section{margin-top:52px}
+  .kicker{font-family:var(--mono);font-size:14px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:700;margin:0 0 10px}
+  h2{font-family:var(--serif);font-weight:700;font-size:33px;line-height:1.14;letter-spacing:-.012em;margin:0 0 18px;text-wrap:balance;color:var(--ink)}
+  h3{font-size:20px;font-weight:800;margin:26px 0 10px;letter-spacing:.005em;color:var(--ink)}
+  p{margin:0 0 16px;max-width:64ch}
+  ul,ol{margin:0 0 16px;padding-left:1.4em;max-width:64ch}
+  li{margin:9px 0}
+  li::marker{color:var(--accent)}
+  strong{font-weight:700;color:var(--ink)}
+  em{font-style:italic;color:var(--ink)}
+
+  .note{border:1px solid var(--line);border-left-width:5px;border-radius:10px;background:var(--surface);padding:18px 22px;margin:20px 0;max-width:none}
+  .note>:last-child{margin-bottom:0}
+  .note .lede{font-weight:800;font-size:19px;margin:0 0 8px;display:flex;align-items:center;gap:11px}
+  .note p{max-width:62ch}
+  .note.danger{border-left-color:var(--danger);background:var(--danger-soft)}
+  .note.danger .lede{color:var(--danger)}
+  .note.good{border-left-color:var(--good);background:var(--good-soft)}
+  .note.good .lede{color:var(--good)}
+  .note.warn{border-left-color:var(--warn);background:var(--warn-soft)}
+  .note.warn .lede{color:var(--warn)}
+  .note.accent{border-left-color:var(--accent);background:var(--accent-soft)}
+  .note.accent .lede{color:var(--accent-ink)}
+  .tick{font-family:var(--mono);font-weight:800;font-size:17px}
+
+  .op{margin:22px 0}
+  .op-tag{display:inline-block;font-family:var(--mono);font-size:14px;font-weight:800;letter-spacing:.09em;padding:5px 12px;border-radius:6px;margin-bottom:2px;background:var(--surface-2);border:1px solid var(--line);color:var(--muted)}
+  .op-tag.c{color:var(--good);background:var(--good-soft);border-color:transparent}
+  .op-tag.u{color:var(--accent);background:var(--accent-soft);border-color:transparent}
+  .op-tag.d{color:var(--danger);background:var(--danger-soft);border-color:transparent}
+  .op .set{font-family:var(--mono);font-size:16px;color:var(--faint);margin-left:10px}
+
+  .tablewrap{overflow-x:auto;margin:18px 0;border:1px solid var(--line);border-radius:10px}
+  table{border-collapse:collapse;width:100%;font-size:17px;min-width:560px}
+  th,td{text-align:left;vertical-align:top;padding:13px 16px;border-bottom:1px solid var(--line)}
+  tr:last-child td{border-bottom:0}
+  thead th{background:var(--surface-2);font-family:var(--mono);font-size:13px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:700}
+  tbody tr:hover{background:var(--surface-2)}
+  td code{background:transparent;border:0;padding:0;font-size:.9em;color:var(--muted)}
+  .chip{font-family:var(--mono);font-size:13px;font-weight:800;letter-spacing:.03em;padding:3px 9px;border-radius:6px;white-space:nowrap}
+  .chip.over{color:var(--danger);background:var(--danger-soft)}
+  .chip.fill{color:var(--accent);background:var(--accent-soft)}
+  .chip.never{color:var(--good);background:var(--good-soft)}
+  .chip.warn{color:var(--warn);background:var(--warn-soft)}
+  .chip.plain{color:var(--muted);background:var(--surface-2);border:1px solid var(--line)}
+  .strike{text-decoration:line-through;color:var(--faint)}
+
+  pre.trace{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-left:5px solid var(--warn);border-radius:10px;padding:16px 20px;margin:18px 0;font-family:var(--mono);font-size:15px;line-height:1.7;color:var(--ink)}
+  pre.trace b{color:var(--danger)}
+
+  ol.steps{counter-reset:step;list-style:none;padding-left:0;max-width:64ch}
+  ol.steps>li{position:relative;padding-left:48px;margin:15px 0;min-height:32px}
+  ol.steps>li::before{counter-increment:step;content:counter(step);position:absolute;left:0;top:-2px;width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:16px;font-weight:800;background:var(--accent);color:#fff;border:0}
+  .foot{margin-top:60px;padding-top:24px;border-top:2px solid var(--line);font-size:15px;color:var(--faint);font-family:var(--mono)}
+</style>
+
+<div class="wrap">
+
+  <p class="eyebrow">Telemetry · ADR-126 · release 3 · the names</p>
+  <h1>The telemetry names of each form</h1>
+  <p class="dek">The plan promised you <b>the list of names for each form</b> before I commit it. This page is that list, with the design that puts the names into the forms. I decided the design. You sign <b>one thing: the names</b>.</p>
+  <div class="meta">
+    <span class="pill"><span class="dot"></span>Rev 3 · SIGNED by the user, 8 Dec 2026 (&ldquo;Sign the names&rdquo;)</span>
+    <span class="pill">9 forms · 116 control names · 9 areas · 9 steps</span>
+    <span class="pill"><span class="dot"></span>no form changed · nothing committed</span>
+  </div>
+
+  <hr class="rule">
+
+  <section>
+    <p class="kicker">In one minute</p>
+    <h2>What this page tells you</h2>
+    <ul>
+      <li>The site has <b>nine forms</b>. They are the nine form tabs of the mock that you approved.</li>
+      <li>Each control of a form gets one <b>telemetry name</b>. Section 4 lists each name, with its file and line.</li>
+      <li>I wrote the Telemetry module and tested it. It counts a name only after the name is in a form.</li>
+      <li>I made six design decisions and one correction of the plan. Section 2 gives each one with its reason.</li>
+    </ul>
+    <div class="note good">
+      <p class="lede">Your part</p>
+      <p>Read the names of section 4. If a name is wrong for you, tell me the name that you want. If the names are correct, write <q>Sign the names</q> in chat. Then I put them into the forms, one form in each commit.</p>
+    </div>
+  </section>
+
+  <section>
+    <p class="kicker">1 · The picture</p>
+    <h2>How a name gets from a form to the dashboard</h2>
+    <p>The first diagram shows the parts. At a commit, the gate reads the names in the code. At a visit, the Telemetry module counts the names, and the database stores the counts.</p>
+    <div class="tablewrap" style="padding:16px;background:var(--surface)"><svg viewBox="0 0 900 310" role="img" aria-label="The path of one telemetry name: at a commit from the Svelte file through the names scanner and the names generator to the generated list and the gate; at a visit from the page through the Telemetry module and fn_telemetry_record to the two tables and the Health dashboard" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto;font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif">
+  <defs>
+    <marker id="nf-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--muted,#414b59)"/></marker>
+  </defs>
+  <text x="20" y="22" font-size="13" font-weight="700" fill="var(--accent,#12467e)" letter-spacing="1">WHEN A DEVELOPER COMMITS</text>
+  <text x="20" y="200" font-size="13" font-weight="700" fill="var(--accent,#12467e)" letter-spacing="1">WHEN A VISITOR USES A FORM</text>
+  <g font-size="13" fill="var(--ink,#0f1319)" text-anchor="middle">
+    <rect x="20" y="36" width="150" height="58" rx="8" fill="var(--surface,#fff)" stroke="var(--line-strong,#b3bdcc)"/>
+    <text x="95" y="60">data-tm in a</text><text x="95" y="78">.svelte file</text>
+    <rect x="200" y="36" width="150" height="58" rx="8" fill="var(--surface,#fff)" stroke="var(--line-strong,#b3bdcc)"/>
+    <text x="275" y="60">Names scanner</text><text x="275" y="78" font-family="ui-monospace,Menlo,monospace" font-size="12">scan.ts</text>
+    <rect x="380" y="36" width="150" height="58" rx="8" fill="var(--surface,#fff)" stroke="var(--line-strong,#b3bdcc)"/>
+    <text x="455" y="60">Names</text><text x="455" y="78">generator</text>
+    <rect x="560" y="36" width="150" height="58" rx="8" fill="var(--surface,#fff)" stroke="var(--line-strong,#b3bdcc)"/>
+    <text x="635" y="60" font-family="ui-monospace,Menlo,monospace" font-size="12">names.generated</text><text x="635" y="78" font-family="ui-monospace,Menlo,monospace" font-size="12">.ts</text>
+    <rect x="740" y="36" width="140" height="58" rx="8" fill="var(--accent-soft,#dbe7f5)" stroke="var(--accent,#12467e)"/>
+    <text x="810" y="60">Gate</text><text x="810" y="78">TMGATE.01–08</text>
+
+    <rect x="380" y="118" width="150" height="50" rx="8" fill="var(--surface-2,#dce2ec)" stroke="var(--line-strong,#b3bdcc)"/>
+    <text x="455" y="140">Form registry</text><text x="455" y="157" font-family="ui-monospace,Menlo,monospace" font-size="12">registry.ts</text>
+
+    <rect x="20" y="214" width="150" height="58" rx="8" fill="var(--surface,#fff)" stroke="var(--line-strong,#b3bdcc)"/>
+    <text x="95" y="238">data-tm on</text><text x="95" y="256">the page</text>
+    <rect x="200" y="214" width="150" height="58" rx="8" fill="var(--surface,#fff)" stroke="var(--line-strong,#b3bdcc)"/>
+    <text x="275" y="238">Telemetry module</text><text x="275" y="256" font-family="ui-monospace,Menlo,monospace" font-size="12">attach.ts</text>
+    <rect x="380" y="214" width="150" height="58" rx="8" fill="var(--surface,#fff)" stroke="var(--line-strong,#b3bdcc)"/>
+    <text x="455" y="246" font-family="ui-monospace,Menlo,monospace" font-size="12">fn_telemetry_record</text>
+    <rect x="560" y="214" width="150" height="58" rx="8" fill="var(--surface,#fff)" stroke="var(--line-strong,#b3bdcc)"/>
+    <text x="635" y="238" font-family="ui-monospace,Menlo,monospace" font-size="12">tbl_telemetry_name</text><text x="635" y="256" font-family="ui-monospace,Menlo,monospace" font-size="12">tbl_telemetry_count</text>
+    <rect x="740" y="214" width="140" height="58" rx="8" fill="var(--surface,#fff)" stroke="var(--line-strong,#b3bdcc)" stroke-dasharray="5 4"/>
+    <text x="810" y="238">Health dashboard</text><text x="810" y="256" fill="var(--muted,#414b59)">release 4</text>
+  </g>
+  <g stroke="var(--muted,#414b59)" stroke-width="1.6" fill="none" marker-end="url(#nf-arrow)">
+    <path d="M170 65 H198"/><path d="M350 65 H378"/><path d="M530 65 H558"/><path d="M710 65 H738"/>
+    <path d="M170 243 H198"/><path d="M350 243 H378"/><path d="M530 243 H558"/><path d="M710 243 H738"/>
+    <path d="M530 132 H770 V96"/>
+    <path d="M530 154 H790 V212"/>
+    <path d="M700 94 V196 H760 V212"/>
+  </g>
+  <g font-size="11.5" fill="var(--muted,#414b59)">
+    <text x="275" y="294" text-anchor="middle">counts a name and an action</text>
+    <text x="455" y="294" text-anchor="middle">checks each name and limit</text>
+    <text x="635" y="294" text-anchor="middle">one row for each hour</text>
+    <text x="810" y="294" text-anchor="middle">reads names and counts</text>
+    <text x="635" y="24" text-anchor="middle">each name of each form</text>
+  </g>
+</svg>
+</div>
+    <p>The second diagram shows one visit in the sequence of time. The visitor opens the ranklist, selects a weapon, and switches to the calendar. Each count goes to the form that the visitor sees at that moment.</p>
+    <div class="tablewrap" style="padding:16px;background:var(--surface)"><svg viewBox="0 0 1050 1054" role="img" aria-label="Sequence diagram: a visitor opens the ranklist, selects a weapon and switches to the calendar; the Telemetry module counts each name on the form that the visitor sees and writes the counts" style="width:100%;height:auto;color:var(--ink,#0f1319)">
+  <defs>
+    <marker id="tn1-call" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="10" refX="10" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--accent,#12467e)"/></marker>
+    <marker id="tn1-open" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M1,1 L10,6 L1,11" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6"/></marker>
+    <marker id="tn1-call-r" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="10" refX="10" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--danger,#9e2418)"/></marker>
+    <marker id="tn1-open-r" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M1,1 L10,6 L1,11" fill="none" stroke="var(--danger,#9e2418)" stroke-width="1.6"/></marker>
+  </defs>
+  <rect x="4" y="4" width="1042" height="1046" rx="6" fill="none" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4"/>
+  <path d="M4 4 h482 v15 l-8 8 H4 z" fill="var(--accent-soft,#dbe7f5)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4"/>
+  <text x="14" y="21" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="11.5" font-weight="700" fill="var(--accent,#12467e)">sd A visitor uses the ranklist, then switches to the calendar</text>
+  <path d="M70 120 L70 976" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <path d="M270 100 L270 976" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <path d="M500 100 L500 976" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <path d="M740 100 L740 976" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <path d="M950 120 L950 976" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="70" cy="52" r="6.5" fill="var(--surface,#fff)"/><path d="M70 58.5 V72 M59 63 H81 M70 72 L61 84 M70 72 L79 84"/></g>
+  <text x="70" y="101" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">Visitor</text>
+  <text x="70" y="116" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">no sign-in</text>
+  <rect x="194" y="50" width="152" height="50" rx="8" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.6"/>
+  <text x="270" y="71" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">Form</text>
+  <text x="270" y="88" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">App.svelte</text>
+  <rect x="424" y="50" width="152" height="50" rx="8" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.6"/>
+  <text x="500" y="71" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">Telemetry module</text>
+  <text x="500" y="88" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">attach.ts</text>
+  <rect x="664" y="50" width="152" height="50" rx="8" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.6"/>
+  <text x="740" y="71" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">Write function</text>
+  <text x="740" y="88" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">fn_telemetry_record</text>
+  <g fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.6"><path d="M924 53 v24 a26 7 0 0 0 52 0 v-24"/><ellipse cx="950" cy="53" rx="26" ry="7"/></g>
+  <text x="950" y="101" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">Telemetry tables</text>
+  <text x="950" y="116" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">names, views, counts</text>
+  <rect x="265" y="162" width="10" height="108" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <rect x="495" y="210" width="10" height="754" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <rect x="265" y="296" width="10" height="108" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <rect x="265" y="444" width="10" height="252" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <rect x="735" y="588" width="10" height="56" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <rect x="735" y="768" width="10" height="42" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <rect x="735" y="902" width="10" height="42" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <rect x="412" y="702" width="626" height="116" rx="3" fill="none" stroke="var(--muted,#414b59)" stroke-width="1.2"/>
+  <path d="M412 702 h52 v12 l-7 7 H412 z" fill="var(--accent-soft,#dbe7f5)" stroke="var(--muted,#414b59)" stroke-width="1.2"/>
+  <text x="420" y="716" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="11" font-weight="700" fill="var(--accent,#12467e)">loop</text>
+  <rect x="467" y="703" width="282" height="18" rx="3" fill="var(--surface,#fff)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1"/>
+  <text x="472" y="716" font-family="system-ui,sans-serif" font-size="11.5" font-style="italic" fill="currentColor">[each 30 seconds, when the browser is idle]</text>
+  <rect x="412" y="836" width="626" height="116" rx="3" fill="none" stroke="var(--muted,#414b59)" stroke-width="1.2"/>
+  <path d="M412 836 h44 v12 l-7 7 H412 z" fill="var(--accent-soft,#dbe7f5)" stroke="var(--muted,#414b59)" stroke-width="1.2"/>
+  <text x="420" y="850" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="11" font-weight="700" fill="var(--accent,#12467e)">opt</text>
+  <rect x="459" y="837" width="194" height="18" rx="3" fill="var(--surface,#fff)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1"/>
+  <text x="464" y="850" font-family="system-ui,sans-serif" font-size="11.5" font-style="italic" fill="currentColor">[the visitor leaves the page]</text>
+  <path d="M70 162 L265 162" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#tn1-open)"/>
+  <text x="170" y="156" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">1 · open the ranklist</text>
+  <path d="M275 210 L495 210" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#tn1-call)"/>
+  <text x="385" y="190" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">2 · attach: the form</text>
+  <text x="385" y="204" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">is ranklist</text>
+  <path d="M505 230 h30 v32 h-30" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#tn1-call)"/>
+  <text x="545" y="242" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">3 · count 1 view</text>
+  <text x="545" y="256" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">of ranklist</text>
+  <path d="M70 296 L265 296" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#tn1-open)"/>
+  <text x="170" y="290" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">4 · select a weapon</text>
+  <path d="M275 344 L495 344" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#tn1-open)"/>
+  <text x="385" y="324" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">5 · change event,</text>
+  <text x="385" y="338" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">passive listener</text>
+  <path d="M505 364 h30 v32 h-30" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#tn1-call)"/>
+  <text x="545" y="376" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">6 · read data-tm:</text>
+  <text x="545" y="390" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">count filter-weapon</text>
+  <path d="M70 444 L265 444" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#tn1-open)"/>
+  <text x="170" y="424" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">7 · switch to the</text>
+  <text x="170" y="438" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">calendar</text>
+  <path d="M275 492 L495 492" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#tn1-open)"/>
+  <text x="385" y="472" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">8 · click event:</text>
+  <text x="385" y="486" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">count view-switch</text>
+  <path d="M275 540 L495 540" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#tn1-call)"/>
+  <text x="385" y="520" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">9 · attach again: the</text>
+  <text x="385" y="534" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">form is calendar</text>
+  <path d="M505 588 L735 588" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#tn1-open)"/>
+  <text x="620" y="568" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">10 · send the counts</text>
+  <text x="620" y="582" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">of ranklist</text>
+  <path d="M745 636 L950 636" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#tn1-call)"/>
+  <text x="845" y="616" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">11 · write 1 view</text>
+  <text x="845" y="630" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">and 2 uses</text>
+  <path d="M505 656 h30 v32 h-30" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#tn1-call)"/>
+  <text x="545" y="668" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">12 · count 1 view</text>
+  <text x="545" y="682" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">of calendar</text>
+  <path d="M505 768 L735 768" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#tn1-open)"/>
+  <text x="620" y="748" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">13 · send the new</text>
+  <text x="620" y="762" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">counts, if any</text>
+  <path d="M745 802 L950 802" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#tn1-call)"/>
+  <text x="845" y="796" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">14 · write the counts</text>
+  <path d="M505 902 L735 902" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#tn1-open)"/>
+  <text x="620" y="882" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">15 · send the rest</text>
+  <text x="620" y="896" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">(keepalive)</text>
+  <path d="M745 936 L950 936" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#tn1-call)"/>
+  <text x="845" y="930" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">16 · write the counts</text>
+  <path d="M12 986 H1038" stroke="var(--line-strong,#b3bdcc)" stroke-width="1" fill="none"/>
+  <path d="M20 1006 H52" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#tn1-call)"/>
+  <text x="60" y="1010" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">call: the sender waits</text>
+  <path d="M220 1006 H252" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#tn1-open)"/>
+  <text x="260" y="1010" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">message: the sender does not wait</text>
+  <path d="M489 1006 H521" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#tn1-open)"/>
+  <text x="529" y="1010" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">answer</text>
+  <rect x="600" y="998" width="9" height="16" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <text x="628" y="1010" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">a participant at work</text>
+  <g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="798" cy="1000" r="3.2"/><path d="M798 1003.2 V1009 M793 1005.5 H803 M798 1009 L794 1014 M798 1009 L802 1014"/></g>
+  <text x="822" y="1010" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">person</text>
+  <rect x="22" y="1023" width="28" height="14" rx="3" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.4"/>
+  <text x="60" y="1034" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">part of our system</text>
+  <g fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"><path d="M201 1025 v9 a10 3 0 0 0 20 0 v-9"/><ellipse cx="211" cy="1025" rx="10" ry="3"/></g>
+  <text x="235" y="1034" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">data store</text>
+</svg>
+</div>
+  </section>
+
+  <section>
+    <p class="kicker">2 · The design</p>
+    <h2>Six decisions, and one correction of the plan</h2>
+    <p>These are decisions of the engineer, inside the rules R1 to R8 that you signed. I made them. Each one has its reason, so that you can stop one if you see it differently.</p>
+
+    <h3>1 · One attachment for the ranklist and the calendar</h3>
+    <p><code>App.svelte</code> shows the ranklist and the calendar, and it changes between them with <code>currentView</code>. The header, the menu, the language and the view switch are the same for the two forms. Thus the root of <code>App.svelte</code> gets one attachment, and the attachment follows <code>currentView</code>. A click on the header counts on the form that the visitor sees. With two attachments, the header counts on no form.</p>
+
+    <h3>2 · A name is fixed text in the code, and the gate proves it</h3>
+    <p>Rule R5 says that a name never holds data. Two controls have one element for more than one function. The links of an event card are one loop. The button <code>OdsButton</code> exports the list in one place and the drilldown in a second place. For the two, the name comes from a fixed text in the code:</p>
+    <ul>
+      <li>The event card: <code>data-tm={pill.kind}</code>. The code already gives each link a fixed <code>kind</code>.</li>
+      <li>The button: <code>data-tm={tm}</code>. Each place that uses the button gives a fixed <code>tm="…"</code>.</li>
+    </ul>
+    <p>The gate accepts these two forms only. It reads each fixed text and checks it as a name. Each other expression in <code>data-tm</code> fails TMGATE.05, as rule R5 says.</p>
+
+    <h3>3 · One function has one name</h3>
+    <p>Some controls have two copies for two layouts, for example the row of the ranklist and the menu button. The two copies get the same name, so the history of the function is one. The same function also has the same name in each form: <code>close</code>, <code>lang-toggle</code>, <code>filter-weapon</code>. The generated list shows each place of a name.</p>
+
+    <h3>4 · A page of text counts the visitor who reads it</h3>
+    <p>The Points table and the Season rules have few controls. Mock rev 3 counts the views that scroll to the middle and to the end. The names are <code>read-half</code> and <code>read-end</code>, with the action <code>use</code>. A visitor who only reads is then not counted as a view with no action. The database needs no new action.</p>
+
+    <h3>5 · Nine steps of the registration form</h3>
+    <p>The type <code>Step</code> in the code has ten values. The value <code>loading</code> is the wait before the first screen, and it gets no count. The other nine get a name that says what the visitor sees:</p>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Value in the code</th><th>What the visitor sees</th><th>Step name</th></tr></thead>
+      <tbody>
+        <tr><td><code>not_found</code></td><td>The event does not exist.</td><td><code>not-found</code></td></tr>
+        <tr><td><code>external</code></td><td>The organizer has its own registration.</td><td><code>external</code></td></tr>
+        <tr><td><code>expired</code></td><td>The event is in the past.</td><td><code>expired</code></td></tr>
+        <tr><td><code>closed</code></td><td>The registration is closed.</td><td><code>closed</code></td></tr>
+        <tr><td><code>identity</code></td><td>The names, the year of birth, the country, the weapons, the club.</td><td><code>identity</code></td></tr>
+        <tr><td><code>identity_check</code></td><td>A question about the names or the year.</td><td><code>identity-check</code></td></tr>
+        <tr><td><code>rodo</code></td><td>The consent.</td><td><code>consent</code></td></tr>
+        <tr><td><code>payment</code></td><td>The payment details.</td><td><code>payment</code></td></tr>
+        <tr><td><code>list</code></td><td>The entry list, from the form.</td><td><code>entry-list</code></td></tr>
+      </tbody>
+    </table></div>
+
+    <h3>6 · Each component is public or admin</h3>
+    <p>Rule R7 puts each component in one of two lists. 30 components are public and get names. 20 are admin and get no telemetry. Section 6 has the two lists.</p>
+
+    <div class="note danger">
+      <p class="lede">The correction · guard G7 did not work as the plan wrote it</p>
+      <p>The plan says: <q>The write function stops after 2 seconds.</q> My design for it was a statement timeout on the function. I tested it on LOCAL before I wrote the migration, and it does nothing. PostgreSQL starts the statement timer when the statement arrives. A function with a limit of 200 ms slept 1,003 ms.</p>
+      <p>The guard now has two limits that work, and I measured the two:</p>
+      <ul>
+        <li>The function waits for a lock for a maximum of 2 seconds. A lock wait is the slow case of this write. With a limit of 300 ms, the call stopped after 306 ms.</li>
+        <li>The role of a visitor stops each call after 3 seconds. Supabase sets this limit, and the limit starts with the request.</li>
+      </ul>
+      <p>The tests TELEM.27a and TELEM.27b keep the two limits. The migration is on LOCAL only. ADR-126 gets the corrected sentence when release 3 goes out.</p>
+    </div>
+  </section>
+
+  <section>
+    <p class="kicker">3 · The rules of a name</p>
+    <h2>One convention for each form</h2>
+    <div class="tablewrap"><table>
+      <thead><tr><th>No.</th><th>Rule</th><th>Example</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>A name says what the control does. It does not say how the control looks or where it is (rule R4).</td><td><code>filter-weapon</code>, not <code>second-select</code></td></tr>
+        <tr><td>2</td><td>The identity of a control is the pair of its form and its name. The name does not repeat the form.</td><td><code>rules / close</code>, not <code>rules-close</code></td></tr>
+        <tr><td>3</td><td>A part inside a form is the first word of the name.</td><td><code>drilldown-close</code>, <code>barrel-step</code>, <code>menu-calendar</code></td></tr>
+        <tr><td>4</td><td>The same function has the same name in each form.</td><td><code>lang-toggle</code>, <code>home-link</code>, <code>download</code></td></tr>
+        <tr><td>5</td><td>All rows of a list have one name (rule R5).</td><td><code>row-open-drilldown</code></td></tr>
+        <tr><td>6</td><td>A field has the name of its data. A filter starts with <code>filter-</code>. A question of the identity check starts with <code>check-</code>.</td><td><code>surname</code>, <code>filter-country</code>, <code>check-keep-typed</code></td></tr>
+        <tr><td>7</td><td>If the code already has a fixed name for the control, the telemetry name is that name.</td><td><code>results-link</code> (the <code>kind</code> of the event card)</td></tr>
+      </tbody>
+    </table></div>
+    <h3>Why the form is not in the name</h3>
+    <p>The form of a count comes from the attachment on the root of the form. The name comes from the control. The database stores the two as a pair (<code>tbl_telemetry_name</code>: one row for each form and name).</p>
+    <p>The language switch shows why. <code>LangToggle.svelte</code> is one element in one file, and six forms use it. Its name is the fixed text <code>lang-toggle</code>. A click in the ranklist counts as <code>ranklist / lang-toggle</code>. A click in the entry list counts as <code>entrylist / lang-toggle</code>. Each tab shows its own count.</p>
+    <p>With the form in the name, that one element needs six texts. Then the code must build the name when the page runs, and rule R5 forbids that. The header, the menu, the entry list and the registration form have the same problem, because each one shows in more than one form.</p>
+    <div class="note good">
+      <p class="lede">A name alone is never shown without its form</p>
+      <p>A name such as <code>close</code> says little when a person reads it alone. Thus each place outside the tab of a form shows the pair: the tab System, the generated list, a log, a Telegram message. The text is <code>rules / close</code>.</p>
+    </div>
+  </section>
+
+  <section>
+    <p class="kicker">4 · The names</p>
+    <h2>Each form, each control, each name</h2>
+    <p>The column <q>Counts on</q> says which event gives the count. A field and a list count one time on <b>change</b>, and the module never reads the value. A button and a link count on <b>click</b>.</p>
+
+    <h3>The nine forms</h3>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Form</th><th>Tab label</th><th>Kind</th><th>Component</th><th>Opens in</th></tr></thead>
+      <tbody>
+        <tr><td><code>ranklist</code></td><td>Ranklist form</td><td>form</td><td><code>App.svelte</code></td><td>its page</td></tr>
+        <tr><td><code>calendar</code></td><td>Calendar form</td><td>form</td><td><code>App.svelte</code></td><td>its page</td></tr>
+        <tr><td><code>registration</code></td><td>Registration form</td><td>form</td><td><code>RegistrationForm.svelte</code></td><td>a window of the calendar, its page</td></tr>
+        <tr><td><code>entrylist</code></td><td>Entry list</td><td>form</td><td><code>EntryList.svelte</code></td><td>a window of the calendar, the registration form, its page</td></tr>
+        <tr><td><code>ftl</code></td><td>FTL export</td><td>form</td><td><code>FtlExport.svelte</code></td><td>its page</td></tr>
+        <tr><td><code>revenue</code></td><td>Revenue report</td><td>form</td><td><code>RevenueReport.svelte</code></td><td>its page</td></tr>
+        <tr><td><code>calculator</code></td><td>Points calculator</td><td>informational</td><td><code>kalkulator-punktow.html</code></td><td>its page</td></tr>
+        <tr><td><code>table</code></td><td>Points table</td><td>informational</td><td><code>tabela-punktacji.html</code></td><td>its page</td></tr>
+        <tr><td><code>rules</code></td><td>Season rules</td><td>informational</td><td><code>SeasonRulesModal.svelte</code></td><td>a window of the ranklist</td></tr>
+      </tbody>
+    </table></div>
+    <p>The place of a count is <code>page</code>, <code>calendar</code> or <code>form</code>, as in mock rev 5 (decision F1 A). Each Svelte form has example data for the heat map: its attribute <code>demo</code>. The two plain pages show themselves in a frame.</p>
+
+    <h3>Ranklist and calendar: the shared header and menu</h3>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Control</th><th>Name</th><th>Counts on</th><th>File and line</th></tr></thead>
+      <tbody>
+        <tr><td>The menu button ☰</td><td><code>menu-open</code></td><td>click</td><td><code>App.svelte:39</code>, <code>SiteBar.svelte:13</code></td></tr>
+        <tr><td>The SPWS logo, a link home</td><td><code>home-link</code></td><td>click</td><td><code>App.svelte:67</code>, <code>SiteBar.svelte:14</code></td></tr>
+        <tr><td>The ribbon of the test environment (CERT only)</td><td><code>test-ribbon</code></td><td>click</td><td><code>App.svelte:4</code></td></tr>
+        <tr><td>The switch ranklist or calendar</td><td><code>view-switch</code></td><td>click</td><td><code>ViewSwitch.svelte:3</code></td></tr>
+        <tr><td>The language PL / EN</td><td><code>lang-toggle</code></td><td>click</td><td><code>LangToggle.svelte:3</code></td></tr>
+        <tr><td>The error line: close</td><td><code>error-dismiss</code></td><td>click</td><td><code>App.svelte:278</code></td></tr>
+        <tr><td>The error line: the link</td><td><code>error-link</code></td><td>click</td><td><code>App.svelte:281</code></td></tr>
+        <tr><td>Menu: the SPWS home</td><td><code>menu-home</code></td><td>click</td><td><code>Sidebar.svelte:14</code></td></tr>
+        <tr><td>Menu: a page of the SPWS site</td><td><code>menu-site-link</code></td><td>click</td><td><code>Sidebar.svelte:25</code></td></tr>
+        <tr><td>Menu: ranklist</td><td><code>menu-ranklist</code></td><td>click</td><td><code>Sidebar.svelte:38</code></td></tr>
+        <tr><td>Menu: calendar</td><td><code>menu-calendar</code></td><td>click</td><td><code>Sidebar.svelte:47</code></td></tr>
+        <tr><td>Menu: points calculator</td><td><code>menu-calculator</code></td><td>click</td><td><code>Sidebar.svelte:62</code></td></tr>
+        <tr><td>Menu: points table</td><td><code>menu-points-table</code></td><td>click</td><td><code>Sidebar.svelte:81</code></td></tr>
+      </tbody>
+    </table></div>
+
+    <h3>Ranklist</h3>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Control</th><th>Name</th><th>Counts on</th><th>File and line</th></tr></thead>
+      <tbody>
+        <tr><td>Season</td><td><code>filter-season</code></td><td>change</td><td><code>FilterBar.svelte:6</code></td></tr>
+        <tr><td>Weapon</td><td><code>filter-weapon</code></td><td>change</td><td><code>FilterBar.svelte:15</code></td></tr>
+        <tr><td>Gender</td><td><code>filter-gender</code></td><td>change</td><td><code>FilterBar.svelte:24</code></td></tr>
+        <tr><td>Age category</td><td><code>filter-category</code></td><td>change</td><td><code>FilterBar.svelte:32</code></td></tr>
+        <tr><td>Export the list as .ods</td><td><code>export-ods-list</code></td><td>click</td><td><code>FilterBar.svelte:50</code></td></tr>
+        <tr><td>The row of a fencer: opens the drilldown</td><td><code>row-open-drilldown</code></td><td>click</td><td><code>RanklistTable.svelte:21</code>, <code>:29</code></td></tr>
+        <tr><td>Drilldown: close</td><td><code>drilldown-close</code></td><td>click</td><td><code>DrilldownModal.svelte:21</code></td></tr>
+        <tr><td>Drilldown: export as .ods</td><td><code>drilldown-export-ods</code></td><td>click</td><td><code>DrilldownModal.svelte:46</code></td></tr>
+        <tr><td>Drilldown: the link to the results</td><td><code>drilldown-tournament-link</code></td><td>click</td><td><code>DrilldownModal.svelte:152</code></td></tr>
+        <tr><td>Season rules: opens the window</td><td><code>season-rules</code></td><td>click</td><td><code>App.svelte:119</code></td></tr>
+      </tbody>
+    </table></div>
+
+    <h3>Calendar</h3>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Control</th><th>Name</th><th>Counts on</th><th>File and line</th></tr></thead>
+      <tbody>
+        <tr><td>The weapon chips</td><td><code>filter-weapon</code></td><td>click</td><td><code>CalendarView.svelte:46</code></td></tr>
+        <tr><td>Only the PPW events</td><td><code>filter-ppw</code></td><td>click</td><td><code>CalendarView.svelte:59</code></td></tr>
+        <tr><td>All events</td><td><code>filter-all-events</code></td><td>click</td><td><code>CalendarView.svelte:64</code></td></tr>
+        <tr><td>Barrel: jump to the next event</td><td><code>barrel-jump-next</code></td><td>click</td><td><code>CalendarBarrel.svelte:18</code></td></tr>
+        <tr><td>Barrel: one step back or forward</td><td><code>barrel-step</code></td><td>click</td><td><code>CalendarBarrel.svelte:46</code></td></tr>
+        <tr><td>Barrel: a row, which turns the barrel</td><td><code>barrel-row</code></td><td>click</td><td><code>CalendarBarrel.svelte:83</code></td></tr>
+        <tr><td>Barrel: an event, which selects it</td><td><code>barrel-event</code></td><td>click</td><td><code>CalendarBarrel.svelte:120</code></td></tr>
+        <tr><td>Event card: copy the address</td><td><code>event-copy-address</code></td><td>click</td><td><code>EventCard.svelte:42</code>, <code>:64</code></td></tr>
+        <tr><td>Event card: the results</td><td><code>results-link</code></td><td>click</td><td><code>EventCard.svelte:132</code></td></tr>
+        <tr><td>Event card: the registration</td><td><code>registration-link</code></td><td>click</td><td><code>EventCard.svelte:132</code></td></tr>
+        <tr><td>Event card: the entry list</td><td><code>entry-list-link</code></td><td>click</td><td><code>EventCard.svelte:132</code></td></tr>
+        <tr><td>Event card: the invitation of the organizer</td><td><code>invitation-link</code></td><td>click</td><td><code>EventCard.svelte:132</code></td></tr>
+      </tbody>
+    </table></div>
+
+    <h3>Registration form</h3>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Control</th><th>Name</th><th>Counts on</th><th>File and line</th></tr></thead>
+      <tbody>
+        <tr><td>Close the window</td><td><code>close</code></td><td>click</td><td><code>RegistrationForm.svelte:29</code></td></tr>
+        <tr><td>The language PL / EN</td><td><code>lang-toggle</code></td><td>click</td><td><code>LangToggle.svelte:3</code></td></tr>
+        <tr><td>The registration of the organizer</td><td><code>external-registration-link</code></td><td>click</td><td><code>RegistrationForm.svelte:41</code></td></tr>
+        <tr><td>Open the entry list</td><td><code>entry-list-link</code></td><td>click</td><td><code>RegistrationForm.svelte:48</code>, <code>:264</code></td></tr>
+        <tr><td>Surname</td><td><code>surname</code></td><td>change</td><td><code>NameSuggest.svelte:14</code></td></tr>
+        <tr><td>A name suggestion</td><td><code>surname-suggestion</code></td><td>click</td><td><code>NameSuggest.svelte:31</code></td></tr>
+        <tr><td>First name</td><td><code>first-name</code></td><td>change</td><td><code>RegistrationForm.svelte:65</code></td></tr>
+        <tr><td>Gender</td><td><code>gender</code></td><td>change</td><td><code>RegistrationForm.svelte:69</code></td></tr>
+        <tr><td>Year of birth</td><td><code>birth-year</code></td><td>change</td><td><code>YearPicker.svelte:14</code></td></tr>
+        <tr><td>Year grid: the decade before</td><td><code>birth-year-decade-prev</code></td><td>click</td><td><code>YearPicker.svelte:33</code></td></tr>
+        <tr><td>Year grid: the decade after</td><td><code>birth-year-decade-next</code></td><td>click</td><td><code>YearPicker.svelte:36</code></td></tr>
+        <tr><td>Year grid: a year</td><td><code>birth-year-pick</code></td><td>click</td><td><code>YearPicker.svelte:41</code></td></tr>
+        <tr><td>Country</td><td><code>country</code></td><td>change</td><td><code>CountryPicker.svelte:14</code></td></tr>
+        <tr><td>A country suggestion</td><td><code>country-suggestion</code></td><td>click</td><td><code>CountryPicker.svelte:33</code></td></tr>
+        <tr><td>Weapons, check boxes</td><td><code>weapons</code></td><td>change</td><td><code>RegistrationForm.svelte:88</code></td></tr>
+        <tr><td>Club</td><td><code>club</code></td><td>change</td><td><code>RegistrationForm.svelte:101</code></td></tr>
+        <tr><td>Identity step: continue</td><td><code>identity-continue</code></td><td>click</td><td><code>RegistrationForm.svelte:115</code></td></tr>
+        <tr><td>Check: accept the swapped names</td><td><code>check-accept-swap</code></td><td>click</td><td><code>RegistrationForm.svelte:128</code></td></tr>
+        <tr><td>Check: keep the names as typed</td><td><code>check-keep-typed</code></td><td>click</td><td><code>RegistrationForm.svelte:129</code></td></tr>
+        <tr><td>Year check: use the year that I typed</td><td><code>check-year-adopt</code></td><td>click</td><td><code>RegistrationForm.svelte:146</code></td></tr>
+        <tr><td>Year check: correct my year</td><td><code>check-year-fix</code></td><td>click</td><td><code>RegistrationForm.svelte:155</code></td></tr>
+        <tr><td>Year check: I am a different person</td><td><code>check-year-other-person</code></td><td>click</td><td><code>RegistrationForm.svelte:163</code></td></tr>
+        <tr><td>Reversed names: swap</td><td><code>check-reversed-swap</code></td><td>click</td><td><code>RegistrationForm.svelte:181</code></td></tr>
+        <tr><td>Reversed names: keep</td><td><code>check-reversed-keep</code></td><td>click</td><td><code>RegistrationForm.svelte:182</code></td></tr>
+        <tr><td>New person: confirm</td><td><code>check-new-confirm</code></td><td>click</td><td><code>RegistrationForm.svelte:191</code></td></tr>
+        <tr><td>New person: swap the names</td><td><code>check-new-swap</code></td><td>click</td><td><code>RegistrationForm.svelte:192</code></td></tr>
+        <tr><td>New person: correct the names</td><td><code>check-new-fix</code></td><td>click</td><td><code>RegistrationForm.svelte:193</code></td></tr>
+        <tr><td>Consent, check box</td><td><code>consent</code></td><td>change</td><td><code>RegistrationForm.svelte:224</code></td></tr>
+        <tr><td>Consent step: back</td><td><code>consent-back</code></td><td>click</td><td><code>RegistrationForm.svelte:242</code></td></tr>
+        <tr><td>Consent step: send</td><td><code>consent-send</code></td><td>click</td><td><code>RegistrationForm.svelte:243</code></td></tr>
+        <tr><td>Payment: copy all</td><td><code>copy-all</code></td><td>click</td><td><code>RegistrationForm.svelte:252</code></td></tr>
+        <tr><td>Payment: copy the payee</td><td><code>copy-payee</code></td><td>click</td><td><code>RegistrationForm.svelte:254</code></td></tr>
+        <tr><td>Payment: copy the account number</td><td><code>copy-account</code></td><td>click</td><td><code>RegistrationForm.svelte:255</code></td></tr>
+        <tr><td>Payment: copy the title</td><td><code>copy-title</code></td><td>click</td><td><code>RegistrationForm.svelte:256</code></td></tr>
+        <tr><td>Payment: copy the amount</td><td><code>copy-amount</code></td><td>click</td><td><code>RegistrationForm.svelte:257</code></td></tr>
+        <tr><td>Edit my entry</td><td><code>edit-entry</code></td><td>click</td><td><code>RegistrationForm.svelte:263</code></td></tr>
+      </tbody>
+    </table></div>
+    <p>A field that the browser marks as not valid counts as <code>invalid</code> with the name of the field. That needs no name of its own.</p>
+
+    <h3>Entry list</h3>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Control</th><th>Name</th><th>Counts on</th><th>File and line</th></tr></thead>
+      <tbody>
+        <tr><td>Back</td><td><code>back</code></td><td>click</td><td><code>EntryList.svelte:4</code></td></tr>
+        <tr><td>Close</td><td><code>close</code></td><td>click</td><td><code>EntryList.svelte:12</code></td></tr>
+        <tr><td>The language PL / EN</td><td><code>lang-toggle</code></td><td>click</td><td><code>LangToggle.svelte:3</code></td></tr>
+        <tr><td>Search</td><td><code>search</code></td><td>change</td><td><code>EntryList.svelte:30</code></td></tr>
+        <tr><td>Search: clear</td><td><code>search-clear</code></td><td>click</td><td><code>EntryList.svelte:34</code></td></tr>
+        <tr><td>Weapon</td><td><code>filter-weapon</code></td><td>change</td><td><code>EntryList.svelte:40</code></td></tr>
+        <tr><td>Age category</td><td><code>filter-category</code></td><td>change</td><td><code>EntryList.svelte:49</code></td></tr>
+        <tr><td>Gender</td><td><code>filter-gender</code></td><td>change</td><td><code>EntryList.svelte:60</code></td></tr>
+        <tr><td>Country</td><td><code>filter-country</code></td><td>change</td><td><code>EntryList.svelte:71</code></td></tr>
+        <tr><td>Clear all filters</td><td><code>filter-clear-all</code></td><td>click</td><td><code>EntryList.svelte:81</code></td></tr>
+      </tbody>
+    </table></div>
+
+    <h3>FTL export</h3>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Control</th><th>Name</th><th>Counts on</th><th>File and line</th></tr></thead>
+      <tbody>
+        <tr><td>The SPWS logo, a link home</td><td><code>home-link</code></td><td>click</td><td><code>FtlExport.svelte:9</code></td></tr>
+        <tr><td>The language PL / EN (two buttons)</td><td><code>lang-toggle</code></td><td>click</td><td><code>FtlExport.svelte:19</code>, <code>:27</code></td></tr>
+        <tr><td>Close</td><td><code>close</code></td><td>click</td><td><code>FtlExport.svelte:41</code></td></tr>
+        <tr><td>Select an event</td><td><code>event-select</code></td><td>click</td><td><code>FtlExport.svelte:60</code></td></tr>
+        <tr><td>Download all files</td><td><code>download-all</code></td><td>click</td><td><code>FtlExport.svelte:103</code></td></tr>
+        <tr><td>Open the files of a weapon</td><td><code>weapon-open</code></td><td>click</td><td><code>FtlExport.svelte:135</code></td></tr>
+        <tr><td>Download one file</td><td><code>download-one</code></td><td>click</td><td><code>FtlExport.svelte:176</code></td></tr>
+      </tbody>
+    </table></div>
+
+    <h3>Revenue report</h3>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Control</th><th>Name</th><th>Counts on</th><th>File and line</th></tr></thead>
+      <tbody>
+        <tr><td>Download the .ods file</td><td><code>download</code></td><td>click</td><td><code>RevenueReport.svelte:11</code></td></tr>
+        <tr><td>The language PL / EN</td><td><code>lang-toggle</code></td><td>click</td><td><code>LangToggle.svelte:3</code></td></tr>
+      </tbody>
+    </table></div>
+
+    <h3>Points calculator and Points table</h3>
+    <p><code>build-scoring-pages.mjs</code> makes the two pages from one template. The names go into the template one time. The last column says which page has the control.</p>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Control</th><th>Name</th><th>Counts on</th><th>Element</th><th>Page</th></tr></thead>
+      <tbody>
+        <tr><td>The ribbon of the test environment</td><td><code>test-ribbon</code></td><td>click</td><td><code>a.env-ribbon</code></td><td>the two</td></tr>
+        <tr><td>The language PL / EN</td><td><code>lang-toggle</code></td><td>change</td><td><code>#langPl</code>, <code>#langEn</code></td><td>the two</td></tr>
+        <tr><td>Number of participants</td><td><code>participants</code></td><td>change</td><td><code>#participants</code></td><td>the two</td></tr>
+        <tr><td>Place</td><td><code>place</code></td><td>change</td><td><code>#place</code></td><td>the two</td></tr>
+        <tr><td>Joined bracket</td><td><code>joined-toggle</code></td><td>change</td><td><code>#joinedToggle</code></td><td>the two</td></tr>
+        <tr><td>Own category</td><td><code>own-category</code></td><td>change</td><td><code>#ownCat</code></td><td>the two</td></tr>
+        <tr><td>Youngest category</td><td><code>young-category</code></td><td>change</td><td><code>#youngCat</code></td><td>the two</td></tr>
+        <tr><td>Rank of the tournament</td><td><code>rank-slider</code></td><td>change</td><td><code>#rank</code></td><td>the two</td></tr>
+        <tr><td>Premium: the number of categories</td><td><code>premium-n</code></td><td>change</td><td><code>#premiumN</code></td><td>the two</td></tr>
+        <tr><td>Simulator: add a category</td><td><code>sim-category</code></td><td>click</td><td><code>button[data-cat]</code></td><td>the two</td></tr>
+        <tr><td>Simulator: undo</td><td><code>sim-undo</code></td><td>click</td><td><code>#simUndo</code></td><td>the two</td></tr>
+        <tr><td>Simulator: clear</td><td><code>sim-clear</code></td><td>click</td><td><code>#simClear</code></td><td>the two</td></tr>
+        <tr><td>Link to the calculator part</td><td><code>jump-calculator</code></td><td>click</td><td><code>a[href="#calcTitle"]</code></td><td>the two</td></tr>
+        <tr><td>Link to the simulator part</td><td><code>jump-simulator</code></td><td>click</td><td><code>a[href="#simTitle"]</code></td><td>the two</td></tr>
+        <tr><td>Fold: the joined-bracket premium</td><td><code>fold-joined-premium</code></td><td>click</td><td><code>summary</code>, line 384</td><td>calculator</td></tr>
+        <tr><td>Fold: a joined bracket step by step</td><td><code>fold-joined-steps</code></td><td>click</td><td><code>summary</code>, line 398</td><td>calculator</td></tr>
+        <tr><td>Fold: in short</td><td><code>fold-in-short</code></td><td>click</td><td><code>summary</code>, line 430</td><td>calculator</td></tr>
+        <tr><td>The annex of the rules</td><td><code>rules-annex</code></td><td>click</td><td><code>a.annex-link</code></td><td>calculator</td></tr>
+        <tr><td>Find my place in the table</td><td><code>locate</code></td><td>click</td><td><code>#locate</code></td><td>table</td></tr>
+        <tr><td>Download the table</td><td><code>download</code></td><td>click</td><td><code>#download</code></td><td>table</td></tr>
+        <tr><td>The visitor is at the middle of the page</td><td><code>read-half</code></td><td>scroll</td><td>the page script</td><td>table</td></tr>
+        <tr><td>The visitor is at the end of the page</td><td><code>read-end</code></td><td>scroll</td><td>the page script</td><td>table</td></tr>
+      </tbody>
+    </table></div>
+
+    <h3>Season rules</h3>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Control</th><th>Name</th><th>Counts on</th><th>File and line</th></tr></thead>
+      <tbody>
+        <tr><td>Close</td><td><code>close</code></td><td>click</td><td><code>SeasonRulesModal.svelte:10</code></td></tr>
+        <tr><td>The annex of the rules</td><td><code>rules-annex</code></td><td>click</td><td><code>SeasonRulesModal.svelte:82</code></td></tr>
+        <tr><td>The visitor is at the middle of the window</td><td><code>read-half</code></td><td>scroll</td><td>a small observer in the window</td></tr>
+        <tr><td>The visitor is at the end of the window</td><td><code>read-end</code></td><td>scroll</td><td>a small observer in the window</td></tr>
+      </tbody>
+    </table></div>
+
+    <div class="note accent">
+      <p class="lede">What is different from the names of the mock</p>
+      <p>The mock said that its element names were examples. I kept each mock name that has a real control and follows the convention. These are the differences:</p>
+      <ul>
+        <li><code>export-ods</code> is now two names, because the button has two functions: <code>export-ods-list</code> and <code>drilldown-export-ods</code>.</li>
+        <li>The event card links have the names that the code already has: <code>results-link</code>, <code>registration-link</code>, <code>entry-list-link</code>, <code>invitation-link</code>.</li>
+        <li><code>rules-close</code> is <code>close</code>, and <code>clear-all</code> is <code>filter-clear-all</code> (rules 2 and 6 of the convention).</li>
+        <li><code>show-past</code>, <code>show-future</code>, <code>barrel-month</code>, <code>check-same-person</code> and the FTL names of the mock have no control in the code. The real controls have the names above.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section>
+    <p class="kicker">5 · Decision C1 A</p>
+    <h2>The areas: a click with no action</h2>
+    <p>An area is a part that looks as if a click does something, but it has no action. A click on it counts as <code>dead</code>. A high count tells you that visitors expect an action there.</p>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Form</th><th>Area</th><th>Name</th><th>File and line</th></tr></thead>
+      <tbody>
+        <tr><td>ranklist</td><td>The column titles</td><td><code>column-title</code></td><td><code>RanklistTable.svelte:3</code></td></tr>
+        <tr><td>calendar</td><td>The event card</td><td><code>event-card</code></td><td><code>EventCard.svelte:4</code></td></tr>
+        <tr><td>entrylist</td><td>The column titles</td><td><code>column-title</code></td><td><code>EntryList.svelte:94</code></td></tr>
+        <tr><td>entrylist</td><td>The row of an entry</td><td><code>entry-row</code></td><td><code>EntryList.svelte:106</code></td></tr>
+        <tr><td>revenue</td><td>The report card</td><td><code>report-card</code></td><td><code>RevenueReport.svelte:7</code></td></tr>
+        <tr><td>calculator</td><td>The result box</td><td><code>result-box</code></td><td><code>div.result</code>, line 374</td></tr>
+        <tr><td>table</td><td>A cell of the points table</td><td><code>table-cell</code></td><td><code>#pointsTable</code>, line 421</td></tr>
+        <tr><td>table</td><td>A cell of the premium table</td><td><code>premium-cell</code></td><td><code>#premiumTable</code>, line 405</td></tr>
+        <tr><td>rules</td><td>The title of a pool</td><td><code>pool-title</code></td><td><code>SeasonRulesModal.svelte:34</code></td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section>
+    <p class="kicker">6 · Rules R3 and R7</p>
+    <h2>What gets no name</h2>
+    <h3>Admin controls inside a public component</h3>
+    <p>These controls are visible only to a signed-in admin. An admin session sends no count. Each one gets <code>data-tm-skip="admin"</code>, so that the gate knows that the control has no name on purpose.</p>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Control</th><th>File and line</th></tr></thead>
+      <tbody>
+        <tr><td>The three tabs of the fencer admin view</td><td><code>App.svelte:219</code>, <code>:222</code>, <code>:225</code></td></tr>
+        <tr><td>Entry list: edit a row, remove a row</td><td><code>EntryList.svelte:138</code>, <code>:144</code></td></tr>
+        <tr><td>Entry list: the remove question, confirm, cancel</td><td><code>EntryList.svelte:181</code>, <code>:198</code>, <code>:199</code></td></tr>
+        <tr><td>Menu: sign out, and the three admin views</td><td><code>Sidebar.svelte:98</code>, <code>:103</code> to <code>:105</code></td></tr>
+        <tr><td>Event card: the revenue report link</td><td><code>EventCard.svelte:132</code>, shown only to an admin (<code>:378</code>)</td></tr>
+      </tbody>
+    </table></div>
+    <h3>The two lists of components</h3>
+    <div class="tablewrap"><table>
+      <thead><tr><th>List</th><th>Components</th></tr></thead>
+      <tbody>
+        <tr><td><b>Public</b>, 30</td><td><code>App</code> and the seven elements of <code>ce/</code>. Also: <code>CalendarBarrel</code>, <code>CalendarView</code>, <code>CountryFlag</code>, <code>CountryPicker</code>, <code>DrilldownModal</code>, <code>EntryList</code>, <code>EventCard</code>, <code>FilterBar</code>, <code>FtlExport</code>, <code>LangToggle</code>, <code>NameSuggest</code>, <code>OdsButton</code>, <code>RanklistTable</code>, <code>RegistrationForm</code>, <code>RegistrationModal</code>, <code>RevenueReport</code>, <code>SeasonRulesModal</code>, <code>Sidebar</code>, <code>SiteBar</code>, <code>SkeletonLoader</code>, <code>ViewSwitch</code>, <code>YearPicker</code></td></tr>
+        <tr><td><b>Admin</b>, 20</td><td><code>AdminFloatingToolbar</code>, <code>AdminMfaChallengeModal</code>, <code>AdminMfaEnrollModal</code>, <code>AdminSignInModal</code>, <code>BirthYearReview</code>, <code>CreateFencerFromAliasModal</code>, <code>CreateFencerModal</code>, <code>DisambiguationModal</code>, <code>EntryEdit</code>, <code>EventImportModal</code>, <code>EventManager</code>, <code>FencerAliasManager</code>, <code>FencerSearchModal</code>, <code>IdentityManager</code>, <code>IdentityProposals</code>, <code>ScoreChart</code>, <code>ScoringConfigEditor</code>, <code>SeasonManager</code>, <code>SeasonManagerWizard</code>, <code>TournamentImportModal</code></td></tr>
+      </tbody>
+    </table></div>
+    <div class="note warn">
+      <p class="lede">A fact for you, not a question</p>
+      <p>Five components of the admin list are in no page. No file of <code>src</code> imports them, and only tests do: <code>AdminFloatingToolbar</code>, <code>DisambiguationModal</code>, <code>EventImportModal</code>, <code>ScoreChart</code>, <code>TournamentImportModal</code>. They get no telemetry, and this plan does not touch them. I remove a file only when you name it.</p>
+    </div>
+  </section>
+
+  <section>
+    <p class="kicker">7 · The state</p>
+    <h2>What is done, and what comes after your sign-off</h2>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Part</th><th>State</th><th>Proof</th></tr></thead>
+      <tbody>
+        <tr><td>The Telemetry module: <code>core.ts</code>, <code>attach.ts</code></td><td><span class="chip never">done</span></td><td>TM.01 to TM.37: 38 tests pass.</td></tr>
+        <tr><td>The guards G1 to G6</td><td><span class="chip never">done</span></td><td>TMPERF.01 to TMPERF.07 pass. The module is 2,399 bytes compressed, and the limit is 3,072.</td></tr>
+        <tr><td>The guard G7</td><td><span class="chip never">done on LOCAL</span></td><td>TELEM.27a and TELEM.27b pass. postgrestools reports nothing.</td></tr>
+        <tr><td>Do Not Track and Global Privacy Control (decision D7 A)</td><td><span class="chip never">done</span></td><td>TM.37. The plan had no test for it, so I added one.</td></tr>
+        <tr><td>The names scanner</td><td><span class="chip never">done</span></td><td>It reads each component with the parser of the Svelte compiler: 338 controls in 50 components.</td></tr>
+        <tr><td>The names in the forms, the Form registry, the gate, the generator</td><td><span class="chip warn">after sign-off</span></td><td>This page.</td></tr>
+      </tbody>
+    </table></div>
+    <p>After your sign-off, the work has this sequence:</p>
+    <ol class="steps">
+      <li>Write the Form registry from section 4.</li>
+      <li>Write the gate TMGATE.01 to TMGATE.08, red first.</li>
+      <li>Write the names generator.</li>
+      <li>Take a picture of each form on LOCAL.</li>
+      <li>Add the attachment, the error boundary and the names, one form in each commit.</li>
+      <li>Take the pictures again. The result must be zero different pixels.</li>
+      <li>Show you the before and after sheet.</li>
+      <li>Add the fetch wrapper and the page script of the two plain pages.</li>
+      <li>Make the Playwright report of guard G8 for you.</li>
+      <li>Write the monthly telemetry move and the seven places of the rule.</li>
+    </ol>
+    <p>Four small differences from the plan text go into ADR-126 with release 3. The file of the attachment is <code>attach.ts</code>, because it uses no runes. The test list has TM.37. Guard G7 has the two limits of section 2. The pgTAP total of the telemetry file is 34, not 32.</p>
+  </section>
+
+  <p class="foot">Telemetry · release 3 · the names · rev 3 · 8 Dec 2026 · plan doc/plans/telemetry-implementation-plan-2026-12-08.html rev 4 · mock rev 5</p>
+</div>

@@ -43,7 +43,7 @@
         {#each WEAPON_ORDER as weapon}
           {@const letter = WEAPON_LETTER[weapon]}
           {@const on = weapons.includes(weapon)}
-          <button
+          <button data-tm="filter-weapon"
             class="weapon-btn"
             type="button"
             aria-pressed={on}
@@ -56,12 +56,12 @@
       </div>
       {#if showEvfToggle}
         <div class="scope-filters">
-          <button
+          <button data-tm="filter-ppw"
             class="scope-filter-btn"
             class:active={scopeFilter === 'ppw'}
             onclick={() => { scopeFilter = 'ppw'; scopeUserOverride = true }}
           >SPWS</button>
-          <button
+          <button data-tm="filter-all-events"
             class="scope-filter-btn"
             class:active={scopeFilter === 'all'}
             onclick={() => { scopeFilter = 'all'; scopeUserOverride = true }}

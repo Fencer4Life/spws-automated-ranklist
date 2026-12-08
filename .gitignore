@@ -55,3 +55,8 @@ doc/staging/*.md
 # fencers. It stays on this computer, in local-inputs/ of the checkout (plan
 # budapest-listings-from-screenshots-2026-11-29.html rev 2, Q4 and Q7 A).
 local-inputs/
+
+# ADR-126 release 3: the before/after pictures of the forms (6.5 MB). The sheet
+# doc/plans/telemetry-names-before-after-2026-12-08.html records the result;
+# frontend/scripts/telemetry/pixels.mjs makes the pictures again.
+doc/plans/telemetry-names-pixels-*/

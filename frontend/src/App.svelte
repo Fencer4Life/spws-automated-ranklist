@@ -1,7 +1,10 @@
+<!-- ADR-126: the telemetry root of the ranklist and the calendar. display:contents adds no box. -->
+<div style="display:contents" {@attach telemetry(tmForm)}>
+<svelte:boundary onerror={() => renderError(tmForm)}>
 {#if activeEnv === 'CERT'}
   <!-- ADR-109 (W3, FR-151): github.io is CERT. Any surface running on the CERT
        pair says so, on screen the whole time, and leads to the real site. -->
-  <a class="env-ribbon" href="https://weteraniszermierki.pl">
+  <a data-tm="test-ribbon" class="env-ribbon" href="https://weteraniszermierki.pl">
     <span class="env-ribbon-long">ŚRODOWISKO TESTOWE · TEST ENVIRONMENT → <span class="env-ribbon-site">weteraniszermierki.pl</span></span>
     <span class="env-ribbon-short">ŚRODOWISKO TESTOWE · TEST</span>
   </a>
@@ -36,7 +39,7 @@
     />
   {:else if !embedded}
     <header class="app-header" bind:this={appHeaderEl}>
-      <button class="hamburger-btn" onclick={() => { sidebarOpen = true }} aria-label="Menu">&#9776;</button>
+      <button data-tm="menu-open" class="hamburger-btn" onclick={() => { sidebarOpen = true }} aria-label="Menu">&#9776;</button>
       <h2 class="app-title">
         <img src={assetUrl('SPWS-logo.png')} alt="SPWS" class="header-logo" />
         {#if currentView === 'calendar'}
@@ -64,7 +67,7 @@
          header, navigation and footer, so this is the only route back to
          weteraniszermierki.pl from the calendar. -->
     <div class="embed-bar">
-      <a
+      <a data-tm="home-link"
         class="embed-home"
         href="https://weteraniszermierki.pl"
         aria-label={t('embed_home_label')}
@@ -116,7 +119,7 @@
 
     {#if rulesSeason}
       {@const rs = rulesSeason}
-      <button type="button" class="rules-link rules-float" onclick={() => openSeasonRules(rs)}>
+      <button data-tm="season-rules" type="button" class="rules-link rules-float" onclick={() => openSeasonRules(rs)}>
         <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="7.6" /><path d="M10 9v5M10 6.2v.1" /></svg>
         {t('sr_link', { season: seasonYears(rs.txt_code) })}
       </button>
@@ -216,13 +219,13 @@
     <div class="fencer-tabs">
       <span class="fencer-count">{t('fencer_header_count', { count: allFencers.length })}</span>
       <div class="tab-bar">
-        <button class="tab-btn" class:active={fencerTab === 'identities'} onclick={() => { fencerTab = 'identities' }}>
+        <button data-tm-skip="admin" class="tab-btn" class:active={fencerTab === 'identities'} onclick={() => { fencerTab = 'identities' }}>
           {t('fencer_tab_identities')}
         </button>
-        <button class="tab-btn" class:active={fencerTab === 'birth_year_review'} onclick={() => { fencerTab = 'birth_year_review'; loadIdentityProposals() }}>
+        <button data-tm-skip="admin" class="tab-btn" class:active={fencerTab === 'birth_year_review'} onclick={() => { fencerTab = 'birth_year_review'; loadIdentityProposals() }}>
           {t('fencer_tab_birth_year')}
         </button>
-        <button class="tab-btn" class:active={fencerTab === 'aliases'} onclick={() => { fencerTab = 'aliases'; loadAliasFencers() }}>
+        <button data-tm-skip="admin" class="tab-btn" class:active={fencerTab === 'aliases'} onclick={() => { fencerTab = 'aliases'; loadAliasFencers() }}>
           {t('fencer_tab_aliases')}
         </button>
       </div>
@@ -275,10 +278,10 @@
 
   {#if error}
     <div class="error-banner {errorType}">
-      <button class="close-x" onclick={() => clearStatus()} title="Dismiss">×</button>
+      <button data-tm="error-dismiss" class="close-x" onclick={() => clearStatus()} title="Dismiss">×</button>
       <span style="white-space: pre-line">{error}</span>
       {#if errorLink}
-        <br><a href={errorLink} target="_blank" rel="noopener">{errorLink}</a>
+        <br><a data-tm="error-link" href={errorLink} target="_blank" rel="noopener">{errorLink}</a>
       {/if}
     </div>
   {/if}
@@ -295,6 +298,9 @@
     onconfirm={handleAliasCreateConfirm}
     onclose={handleAliasCreateClose}
   />
+</div>
+
+</svelte:boundary>
 </div>
 
 <AdminSignInModal
@@ -322,6 +328,7 @@
 
 
 <script lang="ts">
+  import { telemetry, renderError } from './lib/telemetry/attach'
   import type {
     Season,
     RankingPpwRow,
@@ -549,6 +556,8 @@
   // every navigation the moment anything re-rendered.
   // svelte-ignore state_referenced_locally
   let currentView: AppView = $state(view)
+  // ADR-126: the form of each telemetry count is the view that the visitor sees.
+  const tmForm = $derived(currentView === 'calendar' ? 'calendar' : 'ranklist')
   let sidebarOpen = $state(false)
 
   // Where ?admin=1 opens the sign-in modal at load. On github.io (chrome="full")
