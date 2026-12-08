@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="doc-source" content="Project Specification. SPWS Automated Ranklist System.md">
-<meta name="doc-source-sha256" content="342ee137cdae8c743cf16b46fe81592b744e368708b6a778327358717b63a82a">
+<meta name="doc-source-sha256" content="1b0915176c31b13900dcdf4230be6e0e6966b12d5321b40b5d846f4338039ab2">
 <title>Project Specification: SPWS Automated Ranklist System · SPWS</title>
 <link rel="stylesheet" href="adr/assets/adr.css">
 </head>
@@ -3029,7 +3029,7 @@ Season folder naming: <code>{start_year}_{end_year_short}</code> (e.g. <code>202
 </tr>
 <tr>
 <td><a href="adr/126-telemetry-anonymous-counts-form-registry-health-dashboard.html">ADR-126</a></td>
-<td><strong>Accepted</strong> (the user signed the plan <code>doc/plans/telemetry-implementation-plan-2026-12-08.html</code> rev 2 in chat on 2026-12-08, &quot;Sign as recommended&quot;, approved rev 4 and the mock rev 5 with &quot;Approve, F1 A, R0 A&quot;, and signed the text on the same day: &quot;Sign ADR-126&quot;; not built, release 1 starts the work). <strong>Telemetry: anonymous counts, a Form registry and the Health dashboard.</strong> The public forms count their use with no cookie and no visitor id: one passive listener reads the <code>data-tm</code> names, and <code>fetch</code> with <code>keepalive</code> sends the counts. <code>fn_telemetry_record</code> writes <code>tbl_telemetry_view</code> and <code>tbl_telemetry_count</code>; the database keeps 62 days, and older days go to gzip files in a private bucket. The three tables have a hard limit of 10 MB, a column of <code>tbl_audit_archive_config</code>. The Form registry (<code>frontend/src/lib/telemetry/registry.ts</code>) and rules R1–R8 make each new form count from its first release and give it its own dashboard tab; the gate TMGATE checks it. The Health snapshot is one step of the daily job <code>audit</code> and writes <code>tbl_health_snapshot</code>. The admin Health dashboard has the tabs System, Database and one tab for each form. Four diagrams in <code>doc/assets/diagrams/</code>, five mock pictures in <code>doc/adr/assets/</code>. <strong>Amends</strong> ADR-083 §4, ADR-078 §1, ADR-125 §8, ADR-102 §1.</td>
+<td><strong>Accepted</strong> (the user signed the plan <code>doc/plans/telemetry-implementation-plan-2026-12-08.html</code> rev 2 in chat on 2026-12-08, &quot;Sign as recommended&quot;, approved rev 4 and the mock rev 5 with &quot;Approve, F1 A, R0 A&quot;, and signed the text on the same day: &quot;Sign ADR-126&quot;; release 1, the database objects, on CERT and PROD 2026-12-08, main 2ee392ec, Release run 48117412637; releases 2 to 5 not built). <strong>Telemetry: anonymous counts, a Form registry and the Health dashboard.</strong> The public forms count their use with no cookie and no visitor id: one passive listener reads the <code>data-tm</code> names, and <code>fetch</code> with <code>keepalive</code> sends the counts. <code>fn_telemetry_record</code> writes <code>tbl_telemetry_view</code> and <code>tbl_telemetry_count</code>; the database keeps 62 days, and older days go to gzip files in a private bucket. The three tables have a hard limit of 10 MB, a column of <code>tbl_audit_archive_config</code>. The Form registry (<code>frontend/src/lib/telemetry/registry.ts</code>) and rules R1–R8 make each new form count from its first release and give it its own dashboard tab; the gate TMGATE checks it. The Health snapshot is one step of the daily job <code>audit</code> and writes <code>tbl_health_snapshot</code>. The admin Health dashboard has the tabs System, Database and one tab for each form. Four diagrams in <code>doc/assets/diagrams/</code>, five mock pictures in <code>doc/adr/assets/</code>. <strong>Amends</strong> ADR-083 §4, ADR-078 §1, ADR-125 §8, ADR-102 §1.</td>
 <td>ADR-016, ADR-072, ADR-078, ADR-083, ADR-084, ADR-085, ADR-090, ADR-092, ADR-102, ADR-109, ADR-125</td>
 </tr>
 <tr>
@@ -3156,5 +3156,5 @@ Season folder naming: <code>{start_year}_{end_year_short}</code> (e.g. <code>202
 </section></main>
 </div>
 <nav class="pager" aria-label="Documentation navigation"><a class="registry" href="handbook/index.html">← Current handbook</a><a class="next" href="adr/index.html">ADR registry →</a></nav>
-<footer class="foot">Generated from <code>Project Specification. SPWS Automated Ranklist System.md</code> · source SHA-256 <code>342ee137cdae8c743cf16b46fe81592b744e368708b6a778327358717b63a82a</code></footer>
+<footer class="foot">Generated from <code>Project Specification. SPWS Automated Ranklist System.md</code> · source SHA-256 <code>1b0915176c31b13900dcdf4230be6e0e6966b12d5321b40b5d846f4338039ab2</code></footer>
 </div></body></html>

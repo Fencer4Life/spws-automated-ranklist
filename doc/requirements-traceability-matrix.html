@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="doc-source" content="requirements-traceability-matrix.md">
-<meta name="doc-source-sha256" content="f72898df8990d5b30d9ff196c2996ed2ac7d57e03e6bc3636355b316aeadd697">
+<meta name="doc-source-sha256" content="722378c11d6153708f0838824dca2e32cadeb35873a880f0463d0cab842d9eac">
 <title>Requirements Traceability Matrix (RTM) · SPWS</title>
 <link rel="stylesheet" href="adr/assets/adr.css">
 </head>
@@ -1273,14 +1273,14 @@
 <td><strong>A Health snapshot records the measured numbers of each environment once a day.</strong> <code>tbl_health_snapshot</code> holds one row for each day and environment (LOCAL, CERT, PROD). The row holds the sizes of <code>fn_size_report</code> (ADR-125) and the size of the telemetry tables. Its <code>jsonb_detail</code> holds the 10 largest tables, the connections, the queues, the last move of the audit rows and the numbers of the Management API. <code>fn_health_record</code> writes the row of today, and a second run on one day replaces it.<br><code>tbl_health_secret</code> holds the name of a secret and its expiry date, never a value. <code>fn_health_dashboard</code> gives a signed-in admin the snapshots of a period, the secrets and the numbers of now. Only <code>service_role</code> measures and writes.</td>
 <td>ADR-126, ADR-125, ADR-083</td>
 <td>HEALTH.01–12</td>
-<td><strong>Built on LOCAL</strong> (2026-12-08, release 1: the database objects only; nothing calls them yet, ADR-109)</td>
+<td><strong>Released</strong> to CERT and PROD 2026-12-08 (main 2ee392ec, Release run 48117412637). Release 1: the database objects only. Nothing calls them yet (ADR-109)</td>
 </tr>
 <tr>
 <td>FR-191</td>
 <td><strong>The public forms count their use anonymously, inside a hard size limit.</strong> <code>fn_telemetry_record</code> is the one write that a visitor makes (ADR-083 §4). It takes counts, never events, with no cookie, no visitor id and no text that a person typed.<br><code>tbl_telemetry_view</code> holds the views of a form by hour, place and device. <code>tbl_telemetry_count</code> holds the uses of a UI element by day, place, action and device. Each name matches <code>^[a-z][a-z0-9-]{0,39}$</code>, and the function sets limits on forms, places, names, items and counts (<code>156_telemetry.sql</code>). A refused request writes nothing.<br>The three tables use at most <code>int_limit_telemetry_kb</code> (10,000 kB) of <code>tbl_audit_archive_config</code>. At the limit the function adds to rows that exist and makes no new row. The tables have no audit trigger. Days older than <code>int_telemetry_keep_days</code> (62) move to files, and a delete needs the same count and MD5.</td>
 <td>ADR-126, ADR-125, ADR-083, ADR-078</td>
 <td>TELEM.01–26</td>
-<td><strong>Built on LOCAL</strong> (2026-12-08, release 1: the database objects only; nothing calls them yet, ADR-109)</td>
+<td><strong>Released</strong> to CERT and PROD 2026-12-08 (main 2ee392ec, Release run 48117412637). Release 1: the database objects only. Nothing calls them yet (ADR-109)</td>
 </tr>
 <tr>
 <td>NFR-15</td>
@@ -1315,7 +1315,7 @@
 <td><strong>The graph and the RAG are current at each commit and each push.</strong> The user's rule of 8 Dec 2026: &quot;make RAG updates part of the preflight along with the graph update!! ALWAYS&quot;. <code>scripts/refresh_knowledge.py</code> seeds the worker (the primary's graph and shared links), refreshes the graph and rebuilds the shared RAG.<br>Preflight runs it as the gate &quot;graph + RAG refreshed&quot;, also with <code>--fast</code>. A <code>PreToolUse</code> hook (<code>.claude/settings.json</code>) runs it before each <code>git commit</code>: the graph always, the RAG when a file under <code>doc/</code> changed. A failure blocks the commit (exit 2).<br>The RAG is rebuilt only from a checkout that is not behind <code>origin/main</code>, and the gate fails behind it. The index holds the Project Specification and the RTM. Session start seeds each worker, also a worker that it did not create.</td>
 <td>ADR-082</td>
 <td>KNOW.01–09, SS.26, DOCRAG.01–03</td>
-<td><strong>Built</strong> (2026-12-08, branch worktree-telemetry-brainstorm, not pushed)</td>
+<td><strong>Released</strong> to main 2026-12-08 (main 2ee392ec, Release run 48117412637)</td>
 </tr>
 </tbody>
 </table></div>
@@ -9503,63 +9503,63 @@
 <td><code>tbl_health_snapshot</code> exists. <code>tbl_health_secret</code> has a name and a date and no column for a value. A name that is not upper case is refused. An environment is LOCAL, CERT or PROD.</td>
 <td>pgTAP</td>
 <td><code>supabase/tests/155_health_snapshot.sql</code></td>
-<td><strong>Built on LOCAL</strong> (2026-12-08, release 1: the database objects only; nothing calls them yet, ADR-109)</td>
+<td><strong>Released</strong> to CERT and PROD 2026-12-08 (main 2ee392ec, Release run 48117412637). Release 1: the database objects only. Nothing calls them yet (ADR-109)</td>
 </tr>
 <tr>
 <td>HEALTH.05–06</td>
 <td><code>fn_health_measure</code> gives the tables, the connections, the queues and the last audit move. It lists at most 10 tables, the largest first.</td>
 <td>pgTAP</td>
 <td><code>supabase/tests/155_health_snapshot.sql</code></td>
-<td><strong>Built on LOCAL</strong> (2026-12-08, release 1: the database objects only; nothing calls them yet, ADR-109)</td>
+<td><strong>Released</strong> to CERT and PROD 2026-12-08 (main 2ee392ec, Release run 48117412637). Release 1: the database objects only. Nothing calls them yet (ADR-109)</td>
 </tr>
 <tr>
 <td>HEALTH.07–09</td>
 <td><code>fn_health_record</code> takes the sizes of <code>fn_size_report</code>, keeps the numbers that the tool gives, and replaces the row of the day on a second run.</td>
 <td>pgTAP</td>
 <td><code>supabase/tests/155_health_snapshot.sql</code></td>
-<td><strong>Built on LOCAL</strong> (2026-12-08, release 1: the database objects only; nothing calls them yet, ADR-109)</td>
+<td><strong>Released</strong> to CERT and PROD 2026-12-08 (main 2ee392ec, Release run 48117412637). Release 1: the database objects only. Nothing calls them yet (ADR-109)</td>
 </tr>
 <tr>
 <td>HEALTH.10–12b</td>
 <td>A signed-in admin reads the snapshots, the secrets and the numbers of now, and records the expiry date of a secret. A visitor calls no health function and reads no health table. RLS is on and the tables have no trigger.</td>
 <td>pgTAP</td>
 <td><code>supabase/tests/155_health_snapshot.sql</code></td>
-<td><strong>Built on LOCAL</strong> (2026-12-08, release 1: the database objects only; nothing calls them yet, ADR-109)</td>
+<td><strong>Released</strong> to CERT and PROD 2026-12-08 (main 2ee392ec, Release run 48117412637). Release 1: the database objects only. Nothing calls them yet (ADR-109)</td>
 </tr>
 <tr>
 <td>TELEM.01–05</td>
 <td>The three tables exist. The configuration row holds 10,000 kB and 62 days. No table has a trigger. A visitor has no table privilege and calls only <code>fn_telemetry_record</code>.</td>
 <td>pgTAP</td>
 <td><code>supabase/tests/156_telemetry.sql</code></td>
-<td><strong>Built on LOCAL</strong> (2026-12-08, release 1: the database objects only; nothing calls them yet, ADR-109)</td>
+<td><strong>Released</strong> to CERT and PROD 2026-12-08 (main 2ee392ec, Release run 48117412637). Release 1: the database objects only. Nothing calls them yet (ADR-109)</td>
 </tr>
 <tr>
 <td>TELEM.06–14</td>
 <td>A view makes one row with the day and the hour of Warsaw, and a second view adds to it. Views with no action and the speed classes count in their columns. A device and a place each make their own row. Two uses of one element are one count row with no hour. A request adds its milliseconds and bytes.</td>
 <td>pgTAP</td>
 <td><code>supabase/tests/156_telemetry.sql</code></td>
-<td><strong>Built on LOCAL</strong> (2026-12-08, release 1: the database objects only; nothing calls them yet, ADR-109)</td>
+<td><strong>Released</strong> to CERT and PROD 2026-12-08 (main 2ee392ec, Release run 48117412637). Release 1: the database objects only. Nothing calls them yet (ADR-109)</td>
 </tr>
 <tr>
 <td>TELEM.15–23</td>
 <td>The function refuses a bad name, form name, action, device or count (22023). It also refuses item 101, name 61 of a form and form 41. A refused request writes nothing.</td>
 <td>pgTAP</td>
 <td><code>supabase/tests/156_telemetry.sql</code></td>
-<td><strong>Built on LOCAL</strong> (2026-12-08, release 1: the database objects only; nothing calls them yet, ADR-109)</td>
+<td><strong>Released</strong> to CERT and PROD 2026-12-08 (main 2ee392ec, Release run 48117412637). Release 1: the database objects only. Nothing calls them yet (ADR-109)</td>
 </tr>
 <tr>
 <td>TELEM.24–25b</td>
 <td>The size is the real size of the three tables. At the limit a new name makes no row, and a count row that exists still adds.</td>
 <td>pgTAP</td>
 <td><code>supabase/tests/156_telemetry.sql</code></td>
-<td><strong>Built on LOCAL</strong> (2026-12-08, release 1: the database objects only; nothing calls them yet, ADR-109)</td>
+<td><strong>Released</strong> to CERT and PROD 2026-12-08 (main 2ee392ec, Release run 48117412637). Release 1: the database objects only. Nothing calls them yet (ADR-109)</td>
 </tr>
 <tr>
 <td>TELEM.26a–26e</td>
 <td>A signed-in admin reads a period. The move gives one line for each row of an old day. It deletes nothing for a different MD5, and deletes the day for the same count and MD5. It refuses a day inside the 62 days.</td>
 <td>pgTAP</td>
 <td><code>supabase/tests/156_telemetry.sql</code></td>
-<td><strong>Built on LOCAL</strong> (2026-12-08, release 1: the database objects only; nothing calls them yet, ADR-109)</td>
+<td><strong>Released</strong> to CERT and PROD 2026-12-08 (main 2ee392ec, Release run 48117412637). Release 1: the database objects only. Nothing calls them yet (ADR-109)</td>
 </tr>
 </tbody>
 </table></div>
@@ -9582,35 +9582,35 @@
 <td>Preflight refreshes the graph and the RAG. Behind <code>origin/main</code> it fails and does not rebuild the index. A failed ingest or graph refresh fails the gate. A worker gets the shared RAG key before the ingest.</td>
 <td>pytest</td>
 <td><code>python/tests/test_refresh_knowledge.py</code></td>
-<td><strong>Built</strong> (2026-12-08, branch worktree-telemetry-brainstorm, not pushed)</td>
+<td><strong>Released</strong> to main 2026-12-08 (main 2ee392ec, Release run 48117412637)</td>
 </tr>
 <tr>
 <td>KNOW.06–09</td>
 <td>The commit hook ignores other commands. A commit of a document rebuilds the RAG first, also when the same command stages it. A commit with no document refreshes the graph only. A failure blocks the commit with exit 2.</td>
 <td>pytest</td>
 <td><code>python/tests/test_refresh_knowledge.py</code></td>
-<td><strong>Built</strong> (2026-12-08, branch worktree-telemetry-brainstorm, not pushed)</td>
+<td><strong>Released</strong> to main 2026-12-08 (main 2ee392ec, Release run 48117412637)</td>
 </tr>
 <tr>
 <td>SS.26</td>
 <td>A worker that the session start did not create gets the primary's graph and shared links at its first session start.</td>
 <td>pytest</td>
 <td><code>python/tests/test_session_start.py</code></td>
-<td><strong>Built</strong> (2026-12-08, branch worktree-telemetry-brainstorm, not pushed)</td>
+<td><strong>Released</strong> to main 2026-12-08 (main 2ee392ec, Release run 48117412637)</td>
 </tr>
 <tr>
 <td>DOCRAG.01</td>
 <td>The index holds the Project Specification and the RTM, and nothing of <code>doc/archive/</code>.</td>
 <td>pytest</td>
 <td><code>python/tests/test_docs_search_prune.py</code></td>
-<td><strong>Built</strong> (2026-12-08, branch worktree-telemetry-brainstorm, not pushed)</td>
+<td><strong>Released</strong> to main 2026-12-08 (main 2ee392ec, Release run 48117412637)</td>
 </tr>
 <tr>
 <td>DOCRAG.02–03</td>
 <td><code>provision_key.py</code> registers the read-only key for the primary checkout, also when it runs in a worker worktree, and removes a <code>spws-docs</code> entry that an earlier run made for the worker.</td>
 <td>pytest</td>
 <td><code>python/tests/test_docs_search_provision.py</code></td>
-<td><strong>Built</strong> (2026-12-08, branch worktree-telemetry-brainstorm, not pushed)</td>
+<td><strong>Released</strong> to main 2026-12-08 (main 2ee392ec, Release run 48117412637)</td>
 </tr>
 </tbody>
 </table></div>
@@ -9625,5 +9625,5 @@
 </section></main>
 </div>
 <nav class="pager" aria-label="Documentation navigation"><a class="registry" href="handbook/index.html">← Current handbook</a><a class="next" href="adr/index.html">ADR registry →</a></nav>
-<footer class="foot">Generated from <code>requirements-traceability-matrix.md</code> · source SHA-256 <code>f72898df8990d5b30d9ff196c2996ed2ac7d57e03e6bc3636355b316aeadd697</code></footer>
+<footer class="foot">Generated from <code>requirements-traceability-matrix.md</code> · source SHA-256 <code>722378c11d6153708f0838824dca2e32cadeb35873a880f0463d0cab842d9eac</code></footer>
 </div></body></html>
