@@ -1,6 +1,6 @@
 # ADR-126: Telemetry — Anonymous Counts, a Form Registry and the Health Dashboard
 
-**Status:** Accepted (signed 2026-12-08). Release 1 (the database objects, main 2ee392ec, Release run 48117412637) and release 2 (the daily Health snapshot, main 0b52f292, Release run 48125458453) are on CERT and PROD since 2026-12-08. Release 3 (the Telemetry module, the names and the gate) is built on LOCAL and signed on 2026-12-08 (the amendment of release 3). Releases 4 and 5 are not built. The user signed the plan rev 2 in chat on 2026-12-08: "Sign as recommended". The user approved rev 4, mock rev 5, F1 A and R0 A on the same day: "Approve, F1 A, R0 A". The user signed this text on the same day: "Sign ADR-126".
+**Status:** Accepted (signed 2026-12-08). Release 1 (the database objects, main 2ee392ec, Release run 48117412637) and release 2 (the daily Health snapshot, main 0b52f292, Release run 48125458453) are on CERT and PROD since 2026-12-08. Release 3 (the Telemetry module, the names and the gate, main 1e3791b1, Release run 48154845292) is on CERT and PROD since 2026-12-08 (the amendment of release 3). The first counts of real visitors arrived on PROD on the same day. Releases 4 and 5 are not built. The user signed the plan rev 2 in chat on 2026-12-08: "Sign as recommended". The user approved rev 4, mock rev 5, F1 A and R0 A on the same day: "Approve, F1 A, R0 A". The user signed this text on the same day: "Sign ADR-126".
 
 **Date:** 2026-12-08
 
@@ -184,7 +184,7 @@ The tab Entry list on a phone: the tab strip moves sideways, the selected tab st
 
 ## Amendment 2026-12-08 — release 3: the names, the gate and three corrections
 
-The user signed this amendment in chat on 2026-12-08: "Sign and commit". Release 3 is built and tested on LOCAL. It is not released. The user signed the names of each form in chat on 2026-12-08: "Sign the names" (`doc/plans/telemetry-names-proposal-2026-12-08.html`, rev 3). The user approved the before and after sheet on the same day: "Approve the sheet" (`doc/plans/telemetry-names-before-after-2026-12-08.html`).
+The user signed this amendment in chat on 2026-12-08: "Sign and commit". Release 3 is on CERT and PROD since 2026-12-08 (main 1e3791b1, Release run 48154845292). The user signed the names of each form in chat on 2026-12-08: "Sign the names" (`doc/plans/telemetry-names-proposal-2026-12-08.html`, rev 3). The user approved the before and after sheet on the same day: "Approve the sheet" (`doc/plans/telemetry-names-before-after-2026-12-08.html`).
 
 ### What release 3 decides inside the rules R1 to R8
 
