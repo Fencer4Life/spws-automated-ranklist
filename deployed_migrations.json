@@ -1,7 +1,7 @@
 {
   "cert": {
-    "last_updated": "2026-12-08T17:25:10Z",
-    "last_sha": "2ee392ec04f61cde92490718f11ac1428aedebd3",
+    "last_updated": "2026-12-08T18:05:10Z",
+    "last_sha": "0b52f29251b5a8b4f00c32a0dbad14f6dff598cc",
     "applied": [
       "20250301000001_enums_tables_indexes.sql",
       "20250301000002_rls_policies.sql",
@@ -264,7 +264,8 @@
       "20261209000002_audit_log_archive_id_ranges.sql",
       "20261209000003_audit_log_size_check.sql",
       "20261210000001_health_snapshot.sql",
-      "20261210000002_telemetry.sql"
+      "20261210000002_telemetry.sql",
+      "20261211000001_telemetry_archive_bucket.sql"
     ],
     "schema_fingerprint": "0f4eeb432a93a6700c305ee23aa0e4f2"
   },

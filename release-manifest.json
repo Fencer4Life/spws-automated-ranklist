@@ -1,13 +1,12 @@
 {
   "version": "0.1.0",
-  "sha": "2ee392ec04f61cde92490718f11ac1428aedebd3",
-  "created": "2026-12-08T17:25:08Z",
+  "sha": "0b52f29251b5a8b4f00c32a0dbad14f6dff598cc",
+  "created": "2026-12-08T18:05:08Z",
   "schema_fingerprint": "0f4eeb432a93a6700c305ee23aa0e4f2",
   "migrations": {
-    "total": 262,
+    "total": 263,
     "new_since_last": [
-      "20261210000001_health_snapshot.sql",
-      "20261210000002_telemetry.sql"
+      "20261211000001_telemetry_archive_bucket.sql"
     ]
   },
   "tests": {
@@ -16,7 +15,7 @@
       "assertions": 2143
     },
     "pytest": {
-      "files": 203
+      "files": 204
     },
     "vitest": {
       "files": 89
@@ -24,8 +23,8 @@
   },
   "deployed": {
     "cert": {
-      "at": "2026-12-08T17:25:10Z",
-      "sha": "2ee392ec04f61cde92490718f11ac1428aedebd3",
+      "at": "2026-12-08T18:05:10Z",
+      "sha": "0b52f29251b5a8b4f00c32a0dbad14f6dff598cc",
       "schema_fingerprint": "0f4eeb432a93a6700c305ee23aa0e4f2"
     },
     "prod": {
