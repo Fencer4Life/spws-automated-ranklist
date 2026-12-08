@@ -84,10 +84,14 @@ jobs:
   # It runs after the close, also if the close failed. The workflow lane prod-write
   # covers this job too.
   audit:
-    name: Audit log move and database size check
+    name: Audit log move, database size check and Health snapshot
     needs: close
     if: always()
     runs-on: ubuntu-24.04
+    # The Health snapshot reads the last run of each workflow (ADR-126, HSNAP.16).
+    permissions:
+      contents: read
+      actions: read
     steps:
       - uses: actions/checkout@v5
 
@@ -134,6 +138,26 @@ jobs:
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: python -m python.tools.db_size_check
 
+      # ADR-126 D12: one record of the measured numbers of CERT and PROD each day,
+      # and a Telegram message only when a state changes (the telemetry limit, the
+      # date of a secret). It sends nothing for the Size check's values (D13), and
+      # it runs also when the Size check failed. A manual dry run writes nothing.
+      - name: Write the Health snapshot
+        if: ${{ !cancelled() }}
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          SUPABASE_CERT_REF: ${{ secrets.SUPABASE_CERT_REF }}
+          SUPABASE_PROD_REF: ${{ secrets.SUPABASE_PROD_REF }}
+          SUPABASE_CERT_URL: ${{ secrets.SUPABASE_CERT_URL }}
+          SUPABASE_CERT_KEY: ${{ secrets.SUPABASE_CERT_SERVICE_ROLE_KEY }}
+          SUPABASE_PROD_URL: ${{ secrets.SUPABASE_PROD_URL }}
+          SUPABASE_PROD_KEY: ${{ secrets.SUPABASE_PROD_SERVICE_ROLE_KEY }}
+          GITHUB_TOKEN: ${{ github.token }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run }}
+        run: python -m python.tools.health_snapshot
+
       - name: Notify failure
         if: failure()
         env:
@@ -141,7 +165,7 @@ jobs:
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           RUN_URL: ${{ format('https://github.com/{0}/actions/runs/{1}', github.repository, github.run_id) }}
         run: |
-          "$GITHUB_WORKSPACE/scripts/telegram-send.sh" "Audit log move or database size check FAILED. Check: ${RUN_URL}"
+          "$GITHUB_WORKSPACE/scripts/telegram-send.sh" "Audit log move, database size check or Health snapshot FAILED. Check: ${RUN_URL}"
 
   # S3 A (doc/plans/past-season-close-when-2026-11-04.html): CI and LOCAL load
   # PROD's committed seed, and pgTAP 128 reads it. When the past-season pass

@@ -613,3 +613,77 @@ def test_GAS_VER_02_help_ends_with_the_bot_version():
     (value,) = VERSION_LINE.findall(_source())
     assert reply.splitlines()[-1] == f"<i>Bot version {value}</i>"
     assert len(reply) <= 4000
+
+
+# --------------------------------------------------------------------------
+# GAS.HEALTH.01-02 — the command health (ADR-126, plan telemetry-implementation-
+# plan rev 4, release 2): the newest Health snapshot of CERT and of PROD
+# --------------------------------------------------------------------------
+
+HEALTH_HARNESS = r"""
+const vm = require('vm');
+const fs = require('fs');
+const src = fs.readFileSync(process.argv[1], 'utf8');
+const pick = (name) =>
+  src.match(new RegExp('function ' + name + '\\([^)]*\\) \\{[\\s\\S]*?\\n\\}\\n'))[0];
+const args = JSON.parse(process.argv[2]);
+const asked = [];
+const ctx = {
+  callSql: (sql, ref) => {
+    asked.push({ sql: sql, ref: ref === undefined ? null : ref });
+    const rows = args.rows[ref || 'CERT'];
+    return rows === undefined ? [] : rows;
+  },
+};
+vm.createContext(ctx);
+vm.runInContext(pick('healthReport'), ctx);
+const props = { getProperty: (k) => ({ SUPABASE_PROD_REF: 'PROD' })[k] };
+console.log(JSON.stringify({ reply: ctx.healthReport(props), asked: asked }));
+"""
+
+
+def _health(rows: dict[str, Any]) -> dict[str, Any]:
+    out = subprocess.run(
+        ["node", "-e", HEALTH_HARNESS, str(BOT), json.dumps({"rows": rows})],
+        check=True,
+        capture_output=True,
+        text=True,
+        timeout=30,
+    ).stdout
+    result: dict[str, Any] = json.loads(out)
+    return result
+
+
+def _snapshot(db_mb: float, tm_kb: float) -> dict[str, Any]:
+    """One row as the bot's query gives it; the numbers are invented."""
+    return {
+        "dt_day": "2027-03-10",
+        "num_db_bytes": int(db_mb * 1_000_000),
+        "num_files_bytes": 3_000_000,
+        "num_telemetry_bytes": int(tm_kb * 1000),
+        "limit_db_mb": 250,
+        "limit_telemetry_kb": 10_000,
+        "requests_day": 2063,
+        "failed_workflows": ["event-close.yml"],
+    }
+
+
+def test_GAS_HEALTH_01_health_gives_the_newest_snapshot_of_each_environment():
+    """GAS.HEALTH.01: one block for CERT and one for PROD, each with its day, the
+    database size against the limit, the telemetry share and the failed workflows.
+    The bot reads tbl_health_snapshot with a plain SELECT on each project."""
+    got = _health({"CERT": [_snapshot(88, 100)], "PROD": [_snapshot(70, 7100)]})
+    reply = got["reply"]
+    assert reply.index("CERT") < reply.index("PROD")
+    assert "2027-03-10" in reply and "88 MB" in reply and "71 %" in reply
+    assert "event-close.yml" in reply
+    assert [a["ref"] for a in got["asked"]] == [None, "PROD"]
+    assert all("tbl_health_snapshot" in a["sql"] for a in got["asked"])
+
+
+def test_GAS_HEALTH_02_an_environment_without_a_snapshot_says_so():
+    """GAS.HEALTH.02: before the first run of the step, the reply says that the
+    environment has no snapshot yet, and the other one is still shown."""
+    reply = _health({"CERT": [], "PROD": [_snapshot(70, 100)]})["reply"]
+    assert "CERT" in reply and "no snapshot yet" in reply
+    assert "70 MB" in reply
