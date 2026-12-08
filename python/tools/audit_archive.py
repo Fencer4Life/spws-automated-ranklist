@@ -3,11 +3,12 @@
 Plan doc/plans/db-size-audit-log-analysis-and-remedy-2026-12-08.html rev 2,
 signed by the user in chat on 8 Dec 2026. Release 2: D5 option C, D6, and the
 answer to Q2 (an erasure request anonymizes the name and keeps the record).
-Tests: python/tests/test_audit_archive.py (AUDSZ.21-26b) and
-supabase/tests/153_audit_log_archive.sql (AUDSZ.17-20).
+Tests: python/tests/test_audit_archive.py (AUDSZ.21-27b) and
+supabase/tests/153_audit_log_archive.sql (AUDSZ.17-20i).
 
-The database decides which rows move (fn_audit_archive_movable). For each month
-this tool:
+The database decides which rows move (fn_audit_archive_movable). The tool reads
+the table in id ranges of CHUNK_IDS ids (fn_audit_archive_bounds), because the
+API stops a statement at 8 s. For each month in each id range this tool:
 
 1. reads the movable rows as text lines (fn_audit_archive_page),
 2. writes one gzip file of the lines and one manifest,
@@ -44,7 +45,9 @@ from typing import Any, Protocol
 
 BUCKET = "audit-archive"
 ROOT = "tbl_audit_log"
-PAGE_SIZE = 1000
+# Ids in one call to the database. The database refuses more than 1,000, and
+# PostgREST gives at most 1,000 rows in one answer (max-rows).
+CHUNK_IDS = 1000
 DEFAULT_DAYS = 90
 
 
@@ -112,36 +115,11 @@ class MonthReport:
     month: str
     n_rows: int
     n_bytes: int
-    path: str | None = None
+    files: int = 0
 
 
 def _md5(text: bytes) -> str:
     return hashlib.md5(text).hexdigest()  # noqa: S324 - a check sum, the database computes the same md5()
-
-
-def _fetch_lines(db: Any, month: str, before: datetime, max_id: int) -> list[str]:
-    lines: list[str] = []
-    after = 0
-    while True:
-        page = (
-            db.rpc(
-                "fn_audit_archive_page",
-                {
-                    "p_month": month,
-                    "p_before": before.isoformat(),
-                    "p_max_id": max_id,
-                    "p_after": after,
-                    "p_limit": PAGE_SIZE,
-                },
-            )
-            .execute()
-            .data
-            or []
-        )
-        lines.extend(r["line"] for r in page)
-        if len(page) < PAGE_SIZE:
-            return lines
-        after = page[-1]["id_log"]
 
 
 def _paths(month: str, ids: list[int]) -> tuple[str, str]:
@@ -149,76 +127,114 @@ def _paths(month: str, ids: list[int]) -> tuple[str, str]:
     return f"{stem}.jsonl.gz", f"{stem}.json"
 
 
-def archive(
-    db: Any, target: Target, *, before: datetime, apply: bool, notifier: Notifier
-) -> list[MonthReport]:
-    """Move each month of movable rows created before `before` (G2, G3) and
-    each row with no change (G1). Without `apply`, only report the months."""
-    plan = db.rpc("fn_audit_archive_plan", {"p_before": before.isoformat()}).execute().data or []
-    report: list[MonthReport] = []
-    for m in plan:
-        month = str(m["month"])[:10]
-        if not apply:
-            report.append(MonthReport(month, int(m["n_rows"]), int(m["n_bytes"])))
-            continue
-        lines = _fetch_lines(db, month, before, int(m["max_id"]))
-        if not lines:
-            continue
-        text = "\n".join(lines).encode("utf-8")
-        md5 = _md5(text)
-        ids = [int(json.loads(line)["id_log"]) for line in lines]
-        data_path, manifest_path = _paths(month, ids)
-        target.put(data_path, gzip.compress(text, mtime=0))
-        target.put(
-            manifest_path,
-            json.dumps(
-                {
-                    "table": ROOT,
-                    "month": month,
-                    "n_rows": len(lines),
-                    "md5": md5,
-                    "min_id": min(ids),
-                    "max_id": max(ids),
-                    "before": before.isoformat(),
-                    "written": datetime.now(UTC).isoformat(timespec="seconds"),
-                    "anonymized": [],
-                },
-                indent=2,
-            ).encode("utf-8"),
+def _ranges(db: Any, chunk: int) -> list[tuple[int, int]]:
+    bounds = (db.rpc("fn_audit_archive_bounds", {}).execute().data or [{}])[0]
+    lo, hi = bounds.get("min_id"), bounds.get("max_id")
+    if lo is None or hi is None:
+        return []
+    return [(a, min(a + chunk - 1, int(hi))) for a in range(int(lo), int(hi) + 1, chunk)]
+
+
+def _move(
+    db: Any,
+    target: Target,
+    *,
+    month: str,
+    before: datetime,
+    lo: int,
+    hi: int,
+    notifier: Notifier,
+) -> tuple[int, int]:
+    """Write, read back and delete the movable rows of one month in one id range.
+    Returns the rows and the bytes of text that moved."""
+    params = {"p_month": month, "p_before": before.isoformat(), "p_from_id": lo, "p_to_id": hi}
+    page = db.rpc("fn_audit_archive_page", params).execute().data or []
+    lines = [r["line"] for r in page]
+    if not lines:
+        return 0, 0
+    text = "\n".join(lines).encode("utf-8")
+    md5 = _md5(text)
+    ids = [int(r["id_log"]) for r in page]
+    data_path, manifest_path = _paths(month, ids)
+    target.put(data_path, gzip.compress(text, mtime=0))
+    target.put(
+        manifest_path,
+        json.dumps(
+            {
+                "table": ROOT,
+                "month": month,
+                "n_rows": len(lines),
+                "md5": md5,
+                "min_id": min(ids),
+                "max_id": max(ids),
+                "before": before.isoformat(),
+                "written": datetime.now(UTC).isoformat(timespec="seconds"),
+                "anonymized": [],
+            },
+            indent=2,
+        ).encode("utf-8"),
+    )
+
+    try:
+        back = gzip.decompress(target.get(data_path))
+    except (OSError, EOFError) as exc:
+        back = repr(exc).encode()
+    if back != text:
+        message = (
+            f"Audit archive {month[:7]}: the file read back is not the file written "
+            f"({data_path}). No row of this file was deleted. The run stopped."
         )
+        notifier.error(message)
+        raise ArchiveMismatch(message)
 
-        try:
-            back = gzip.decompress(target.get(data_path))
-        except (OSError, EOFError) as exc:
-            back = repr(exc).encode()
-        if back != text:
-            message = (
-                f"Audit archive {month[:7]}: the file read back is not the file written "
-                f"({data_path}). No row was deleted. The run stopped."
-            )
-            notifier.error(message)
-            raise ArchiveMismatch(message)
+    try:
+        db.rpc("fn_audit_archive_delete", {**params, "p_rows": len(lines), "p_md5": md5}).execute()
+    except Exception as exc:
+        message = (
+            f"Audit archive {month[:7]}: the database refused the delete ({exc}). "
+            f"The file {data_path} stays. The run stopped."
+        )
+        notifier.error(message)
+        raise ArchiveMismatch(message) from exc
+    return len(lines), len(text)
 
-        try:
-            db.rpc(
-                "fn_audit_archive_delete",
-                {
-                    "p_month": month,
-                    "p_before": before.isoformat(),
-                    "p_max_id": max(ids),
-                    "p_rows": len(lines),
-                    "p_md5": md5,
-                },
-            ).execute()
-        except Exception as exc:
-            message = (
-                f"Audit archive {month[:7]}: the database refused the delete ({exc}). "
-                f"The file {data_path} stays. The run stopped."
+
+def archive(
+    db: Any,
+    target: Target,
+    *,
+    before: datetime,
+    apply: bool,
+    notifier: Notifier,
+    chunk: int = CHUNK_IDS,
+) -> list[MonthReport]:
+    """Move each row with no change (G1), and each machine row of the results
+    created before `before` (G2, G3). Without `apply`, only report the months.
+
+    Each call to the database reads one id range of at most `chunk` ids, so no
+    statement reads the whole table (the API stops a statement at 8 s)."""
+    totals: dict[str, list[int]] = {}
+    for lo, hi in _ranges(db, chunk):
+        params = {"p_before": before.isoformat(), "p_from_id": lo, "p_to_id": hi}
+        for m in db.rpc("fn_audit_archive_plan", params).execute().data or []:
+            month = str(m["month"])[:10]
+            total = totals.setdefault(month, [0, 0, 0])
+            if not apply:
+                total[0] += int(m["n_rows"])
+                total[1] += int(m["n_bytes"])
+                continue
+            n_rows, n_bytes = _move(
+                db, target, month=month, before=before, lo=lo, hi=hi, notifier=notifier
             )
-            notifier.error(message)
-            raise ArchiveMismatch(message) from exc
-        report.append(MonthReport(month, len(lines), len(text), data_path))
-    return report
+            if n_rows:
+                total[0] += n_rows
+                total[1] += n_bytes
+                total[2] += 1
+    return [
+        MonthReport(month, n_rows, n_bytes, files)
+        for month, (n_rows, n_bytes, files) in sorted(totals.items())
+        if n_rows
+    ]
 
 
 def _data_files(target: Target, month: str) -> list[str]:
@@ -368,7 +384,9 @@ def main(argv: list[str] | None = None) -> int:
         report = archive(db, target, before=before, apply=apply, notifier=notifier)
         print(f"{'Moved' if apply else 'Movable'} (before {before:%Y-%m-%d}):")
         for m in report:
-            print(f"  {m.month[:7]}  {m.n_rows:>8} rows  {m.n_bytes / 1e6:8.2f} MB  {m.path or ''}")
+            print(
+                f"  {m.month[:7]}  {m.n_rows:>8} rows  {m.n_bytes / 1e6:8.2f} MB  {m.files} files"
+            )
         print(f"  total  {sum(m.n_rows for m in report):>8} rows")
         return 0
 

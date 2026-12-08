@@ -63,18 +63,26 @@ class _Call:
 
 
 class FakeDb:
-    """The archive functions over invented rows, with the server's own rules."""
+    """The archive functions over invented rows, with the server's own rules:
+    each call reads one id range of at most 1,000 ids (AUDIT_ARCHIVE_RANGE), and
+    PostgREST gives at most 1,000 rows in one answer (max-rows)."""
 
     def __init__(self, rows: list[dict]) -> None:
         self.rows = {r["id_log"]: r for r in rows}
         self.deletes: list[dict] = []
+        self.calls: list[tuple[str, dict]] = []
 
-    def _month_rows(self, month: str, max_id: int) -> list[dict]:
+    MAX_ROWS = 1_000  # PostgREST max-rows, LOCAL and Supabase
+
+    def _range_rows(self, params: dict, month: str | None = None) -> list[dict]:
+        lo, hi = params["p_from_id"], params["p_to_id"]
+        if hi - lo + 1 > 1_000:
+            raise RuntimeError("AUDIT_ARCHIVE_RANGE")
         return sorted(
             (
                 r
                 for r in self.rows.values()
-                if r["ts_created"][:7] == month[:7] and r["id_log"] <= max_id
+                if lo <= r["id_log"] <= hi and (month is None or r["ts_created"][:7] == month[:7])
             ),
             key=lambda r: r["id_log"],
         )
@@ -84,9 +92,19 @@ class FakeDb:
         return json.dumps(r, separators=(", ", ": "))
 
     def rpc(self, name: str, params: dict):
+        self.calls.append((name, params))
+        if name == "fn_audit_archive_bounds":
+            ids = list(self.rows)
+            return _Call(
+                lambda: (
+                    [{"min_id": min(ids), "max_id": max(ids)}]
+                    if ids
+                    else [{"min_id": None, "max_id": None}]
+                )
+            )
         if name == "fn_audit_archive_plan":
             months: dict[str, list[dict]] = {}
-            for r in self.rows.values():
+            for r in self._range_rows(params):
                 months.setdefault(r["ts_created"][:7] + "-01", []).append(r)
             return _Call(
                 lambda: [
@@ -101,14 +119,10 @@ class FakeDb:
                 ]
             )
         if name == "fn_audit_archive_page":
-            rows = [
-                r
-                for r in self._month_rows(params["p_month"], params["p_max_id"])
-                if r["id_log"] > params["p_after"]
-            ][: params["p_limit"]]
+            rows = self._range_rows(params, params["p_month"])[: self.MAX_ROWS]
             return _Call(lambda: [{"id_log": r["id_log"], "line": self._line(r)} for r in rows])
         if name == "fn_audit_archive_delete":
-            rows = self._month_rows(params["p_month"], params["p_max_id"])
+            rows = self._range_rows(params, params["p_month"])
             text = "\n".join(self._line(r) for r in rows)
 
             def delete():
@@ -280,3 +294,45 @@ def test_AUDSZ_26b_the_storage_target_uses_the_private_bucket():
     assert target.get("tbl_audit_log/2001-01/a.jsonl.gz") == b"x"
     assert target.list("tbl_audit_log/2001-01") == ["tbl_audit_log/2001-01/a.jsonl.gz"]
     assert set(Client.storage.names) == {"audit-archive"}
+
+
+def test_AUDSZ_27_each_call_reads_one_short_id_range(tmp_path: Path, rows):
+    """AUDSZ.27 — each call to the database reads at most `chunk` ids. On CERT
+    one call over the whole table took 16 s, and the API stops a statement at
+    8 s (8 Dec 2026). A small chunk gives more files, and the same rows back."""
+    db = FakeDb(rows)
+    target = aa.LocalTarget(tmp_path)
+    report = aa.archive(db, target, before=BEFORE, apply=True, notifier=FakeNotifier(), chunk=1)
+
+    ranged = [p for n, p in db.calls if n != "fn_audit_archive_bounds"]
+    assert ranged and all(p["p_to_id"] - p["p_from_id"] + 1 <= 1 for p in ranged)
+    assert [(m.month, m.n_rows, m.files) for m in report] == [
+        ("2001-01-01", 2, 2),
+        ("2001-02-01", 2, 2),
+    ]
+    assert db.rows == {}
+    assert aa.read_month(target, "2001-01") == rows[:2]
+    assert sorted(p.name for p in (tmp_path / "tbl_audit_log/2001-01").glob("*.jsonl.gz")) == [
+        "000000001-000000001.jsonl.gz",
+        "000000002-000000002.jsonl.gz",
+    ]
+
+
+def test_AUDSZ_27b_one_range_never_holds_more_rows_than_one_answer():
+    """AUDSZ.27b — a range of CHUNK_IDS ids holds at most CHUNK_IDS rows, and
+    PostgREST gives at most 1,000 rows in one answer. On LOCAL a range of 2,000
+    ids came back cut at 1,000 rows (8 Dec 2026); the delete then refused."""
+    assert 0 < aa.CHUNK_IDS <= FakeDb.MAX_ROWS
+
+
+def test_AUDSZ_27c_a_dense_range_moves_every_row(tmp_path: Path):
+    """AUDSZ.27c — 2,500 rows of one month with consecutive ids all move, with
+    the default chunk, in more than one file."""
+    rows = [_row(i, 1) for i in range(1, 2501)]
+    db = FakeDb(rows)
+    target = aa.LocalTarget(tmp_path)
+    report = aa.archive(db, target, before=BEFORE, apply=True, notifier=FakeNotifier())
+    assert [(m.month, m.n_rows) for m in report] == [("2001-01-01", 2500)]
+    assert report[0].files >= 3
+    assert db.rows == {}
+    assert len(aa.read_month(target, "2001-01")) == 2500
