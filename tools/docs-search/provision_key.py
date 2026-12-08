@@ -21,6 +21,7 @@ import json
 import os
 import pathlib
 import shutil
+import subprocess
 import urllib.error
 import urllib.request
 
@@ -87,11 +88,34 @@ def mint(master: str) -> str:
     return made["key"]
 
 
-def register(key: str) -> None:
+def primary_checkout(path: pathlib.Path) -> pathlib.Path:
+    """The primary checkout of the repository that holds `path`: the first entry of
+    `git worktree list`. Sessions read the MCP entry of that project, also when they
+    work in a worker worktree (DOCRAG.02)."""
+    listing = subprocess.run(
+        ["git", "-C", str(path), "worktree", "list", "--porcelain"],
+        capture_output=True,
+        text=True,
+        check=True,
+    ).stdout
+    for line in listing.splitlines():
+        if line.startswith("worktree "):
+            return pathlib.Path(line.split(" ", 1)[1]).resolve()
+    return path.resolve()
+
+
+def register(key: str, primary: pathlib.Path | None = None, here: pathlib.Path = REPO) -> None:
+    """Write the key into the primary checkout's MCP entry. An entry that an earlier run
+    made for a worker worktree loses its spws-docs server: it would hold a dead key
+    (8 Dec 2026, DOCRAG.03)."""
+    primary = primary or primary_checkout(here)
     cfg = pathlib.Path.home() / ".claude.json"
     shutil.copy2(cfg, cfg.with_suffix(".json.bak-spws-docs"))
     data = json.loads(cfg.read_text(encoding="utf-8"))
-    project = data.setdefault("projects", {}).setdefault(str(REPO), {})
+    projects = data.setdefault("projects", {})
+    if str(here) != str(primary):
+        (projects.get(str(here)) or {}).get("mcpServers", {}).pop(MCP_NAME, None)
+    project = projects.setdefault(str(primary), {})
     project.setdefault("mcpServers", {})[MCP_NAME] = {
         "type": "stdio",
         "command": "docker",
@@ -125,7 +149,7 @@ def main() -> None:
     key = mint(master)
     print(f"Read-only key '{KEY_NAME}' minted → {KEY_FILE.name}")
     register(key)
-    print(f"MCP server '{MCP_NAME}' registered for {REPO}")
+    print(f"MCP server '{MCP_NAME}' registered for {primary_checkout(REPO)}")
     print("\nRestart Claude Code for the MCP server to be picked up.")
 
 
