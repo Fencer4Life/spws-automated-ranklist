@@ -166,7 +166,11 @@ if [ -f "$RTM" ]; then
   # 185 since 2026-12-08: +FR-188 (the audit log stays small, and a check
   #   measures the size; ADR-125, plan db-size-audit-log-analysis-and-remedy,
   #   rev 2).
-  EXPECTED=185
+  # 187 since 2026-12-08: +FR-189 (the Health snapshot) and +FR-191 (the
+  #   anonymous counts of the public forms); ADR-126 release 1, plan
+  #   telemetry-implementation-plan, rev 4. FR-190 and FR-192 are held by
+  #   releases 4 and 3 and land later.
+  EXPECTED=187
   if [ "$RTM_FR_COUNT" -eq "$EXPECTED" ]; then
     echo "  PASS: $RTM_FR_COUNT FR rows in RTM (matches expected $EXPECTED)"
   else

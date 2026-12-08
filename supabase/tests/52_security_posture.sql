@@ -275,7 +275,14 @@ SELECT set_eq(
     -- anon was refused since 2026-07-23 (106.9).
     'fn_today',
     'fn_active_season_id',
-    'bool_active'
+    'bool_active',
+    -- ADR-126 (signed 2026-12-08): the one write that a visitor makes. The public
+    -- forms send anonymous counts of their use: no cookie, no visitor id, no text
+    -- that a person typed. The function checks each name against a pattern, sets
+    -- the day and the hour itself, refuses more than 40 forms, 60 names of one
+    -- form or 100 items of one request, and stops making rows at the 10 MB limit
+    -- of tbl_audit_archive_config (156_telemetry.sql). anon reads no count.
+    'fn_telemetry_record'
   ],
   '52.7: the anon-EXECUTEable function set equals the documented allowlist'
 );
