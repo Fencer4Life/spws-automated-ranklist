@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="doc-source" content="requirements-traceability-matrix.md">
-<meta name="doc-source-sha256" content="d5682240a1fbd13ee9194fdce8715d1d4eadc9deeca4fa147c7ba292a744bbb0">
+<meta name="doc-source-sha256" content="0fd085fc34de80cef9583786fc597bf65f0457f38da322f89e47764722de1383">
 <title>Requirements Traceability Matrix (RTM) · SPWS</title>
 <link rel="stylesheet" href="adr/assets/adr.css">
 </head>
@@ -1287,7 +1287,7 @@
 <td><strong>Each public UI form follows the eight telemetry rules, and a gate enforces them.</strong> The Form registry (<code>frontend/src/lib/telemetry/registry.ts</code>) lists each form: its id, its tab label, its kind, its root, its places and its example data (R1, R8). The root of a Svelte form has <code>{@attach telemetry(...)}</code> and <code>&lt;svelte:boundary&gt;</code>, and each plain page has the page script that <code>frontend/scripts/build-scoring-pages.mjs</code> writes (R2).<br>Each control of a public component has a <code>data-tm</code> name, or <code>data-tm-skip</code> with a reason (R3). A name matches <code>^[a-z][a-z0-9-]{0,39}$</code> (R4) and is fixed text (R5): the two other accepted forms are <code>data-tm={x.kind}</code> with a fixed <code>kind</code> in the file, and <code>data-tm={tm}</code> with a fixed <code>tm</code> at each caller. The names generator <code>frontend/scripts/telemetry/names.ts</code> refuses to drop a name that has no record in <code>renames</code> or <code>retired</code> (R6). Each component is in the public list or in the admin list, and an admin component has no telemetry (R7).<br>The identity of a control is the pair of its form and its name. The user signed the names on 2026-12-08 (<code>doc/plans/telemetry-names-proposal-2026-12-08.html</code>, rev 3).</td>
 <td>ADR-126</td>
 <td>TMGATE.01–08</td>
-<td><strong>Built</strong> on LOCAL 2026-12-08 (ADR-126 release 3), not released</td>
+<td><strong>Released</strong> to CERT and PROD 2026-12-08 (main 1e3791b1, Release run 48154845292)</td>
 </tr>
 <tr>
 <td>NFR-15</td>
@@ -9615,56 +9615,56 @@
 <td>Guard G7: <code>fn_telemetry_record</code> waits for a lock for a maximum of 2 seconds (<code>lock_timeout</code>), and the role <code>anon</code> stops each call after 3 seconds or less. A statement timeout on the function does not stop a call that runs.</td>
 <td>pgTAP</td>
 <td><code>supabase/tests/156_telemetry.sql</code></td>
-<td><strong>Built</strong> on LOCAL 2026-12-08 (ADR-126 release 3), not released</td>
+<td><strong>Released</strong> to CERT and PROD 2026-12-08 (main 1e3791b1, Release run 48154845292)</td>
 </tr>
 <tr>
 <td>TM.01–24</td>
 <td>The plain part of the Telemetry module: the device, the speed classes, the request name, the counts of a form between two sends, the batches of at most 100 items and 1,000 for one item, the nearest name inside the root, the click rules (use, dead, rage, skip), the send.</td>
 <td>Vitest</td>
 <td><code>frontend/tests/telemetry.core.test.ts</code></td>
-<td><strong>Built</strong> on LOCAL 2026-12-08 (ADR-126 release 3), not released</td>
+<td><strong>Released</strong> to CERT and PROD 2026-12-08 (main 1e3791b1, Release run 48154845292)</td>
 </tr>
 <tr>
 <td>TM.25–40, TM.45</td>
 <td>The attachment: one view, a click and a change count, the send each 30 seconds and when the page is hidden, an admin session and a browser with Do Not Track or Global Privacy Control send nothing (D7 A). A form inside a form counts on the inner form only. A step names its form. A caught render error counts one time. A form that attaches before the client is set up still counts.</td>
 <td>Vitest</td>
 <td><code>frontend/tests/telemetry.attach.test.ts</code></td>
-<td><strong>Built</strong> on LOCAL 2026-12-08 (ADR-126 release 3), not released</td>
+<td><strong>Released</strong> to CERT and PROD 2026-12-08 (main 1e3791b1, Release run 48154845292)</td>
 </tr>
 <tr>
 <td>TM.41–42</td>
 <td><code>initClient</code> gives the database client the fetch wrapper and starts the module. A stored sign-in session of the project means an admin, and nothing is sent.</td>
 <td>Vitest</td>
 <td><code>frontend/tests/telemetry.client.test.ts</code></td>
-<td><strong>Built</strong> on LOCAL 2026-12-08 (ADR-126 release 3), not released</td>
+<td><strong>Released</strong> to CERT and PROD 2026-12-08 (main 1e3791b1, Release run 48154845292)</td>
 </tr>
 <tr>
 <td>TM.43–44c</td>
 <td>A page of text counts one <code>read-half</code> and one <code>read-end</code>. The page script names the controls of a plain page from <code>pages.ts</code> and counts them on the form of the page. With no database address it sends nothing. The Form registry lists exactly the names of each plain page.</td>
 <td>Vitest</td>
 <td><code>frontend/tests/telemetry.page.test.ts</code></td>
-<td><strong>Built</strong> on LOCAL 2026-12-08 (ADR-126 release 3), not released</td>
+<td><strong>Released</strong> to CERT and PROD 2026-12-08 (main 1e3791b1, Release run 48154845292)</td>
 </tr>
 <tr>
 <td>TMPERF.01–07</td>
 <td>The guards G1 to G6: each listener is passive, a click keeps its default action, an error of the module never reaches the form, the fetch wrapper reads no body, the timer send waits for an idle moment, the module is at most 3,072 bytes compressed, and no public file imports the dashboard code statically.</td>
 <td>Vitest</td>
 <td><code>frontend/tests/telemetry.perf.test.ts</code>, <code>frontend/tests/telemetry.bundle.test.ts</code></td>
-<td><strong>Built</strong> on LOCAL 2026-12-08 (ADR-126 release 3), not released</td>
+<td><strong>Released</strong> to CERT and PROD 2026-12-08 (main 1e3791b1, Release run 48154845292)</td>
 </tr>
 <tr>
 <td>TMGATE.01–08</td>
 <td>The eight rules R1 to R8 of FR-192 hold for the code, and a changed copy breaks each rule (16 tests).</td>
 <td>Vitest</td>
 <td><code>frontend/tests/telemetry.gate.test.ts</code></td>
-<td><strong>Built</strong> on LOCAL 2026-12-08 (ADR-126 release 3), not released</td>
+<td><strong>Released</strong> to CERT and PROD 2026-12-08 (main 1e3791b1, Release run 48154845292)</td>
 </tr>
 <tr>
 <td>TMARCH.01–08</td>
 <td>The monthly move: a plan lists only the days older than the window and writes nothing. An apply writes one gzip file and one manifest for each day, reads a day of more than 1,000 lines in pages, and deletes the day. A file that reads back different, or a delete that the database refuses, stops the run and sends an error. A moved day reads back as rows.</td>
 <td>pytest</td>
 <td><code>python/tests/test_telemetry_archive.py</code></td>
-<td><strong>Built</strong> on LOCAL 2026-12-08 (ADR-126 release 3), not released</td>
+<td><strong>Released</strong> to CERT and PROD 2026-12-08 (main 1e3791b1, Release run 48154845292)</td>
 </tr>
 </tbody>
 </table></div>
@@ -9730,5 +9730,5 @@
 </section></main>
 </div>
 <nav class="pager" aria-label="Documentation navigation"><a class="registry" href="handbook/index.html">← Current handbook</a><a class="next" href="adr/index.html">ADR registry →</a></nav>
-<footer class="foot">Generated from <code>requirements-traceability-matrix.md</code> · source SHA-256 <code>d5682240a1fbd13ee9194fdce8715d1d4eadc9deeca4fa147c7ba292a744bbb0</code></footer>
+<footer class="foot">Generated from <code>requirements-traceability-matrix.md</code> · source SHA-256 <code>0fd085fc34de80cef9583786fc597bf65f0457f38da322f89e47764722de1383</code></footer>
 </div></body></html>

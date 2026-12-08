@@ -41,7 +41,7 @@ Telegram ──Apps Script bot────────────────�
 </tbody></table></div>
 <figure class="diagram"><img src="../../assets/diagrams/telemetry-new-form.svg" alt="Flow diagram: the four things that a new form needs, the gate, and what the dashboard then draws"><figcaption>A new form needs four things. The dashboard then draws its tab with no dashboard code.</figcaption></figure>
 <h3>The Telemetry module in the code</h3>
-<p>The module is in <code>frontend/src/lib/telemetry/</code>. Release 3 of the plan built it. This part is in the present tense, because the code exists.</p>
+<p>The module is in <code>frontend/src/lib/telemetry/</code>. Release 3 of the plan built it, and it is on CERT and PROD since 8 Dec 2026 (main <code>1e3791b1</code>). This part is in the present tense, because the code exists.</p>
 <table><thead><tr><th>File</th><th>What it does</th></tr></thead><tbody>
 <tr><td><code>core.ts</code></td><td>The counts of one form between two sends, the click rules (use, dead, rage, skip), and the send to <code>fn_telemetry_record</code>.</td></tr>
 <tr><td><code>attach.ts</code></td><td>The attachment <code>telemetry(form, place)</code>, the step count, the render-error count, and the fetch wrapper. <code>initClient()</code> starts it.</td></tr>
