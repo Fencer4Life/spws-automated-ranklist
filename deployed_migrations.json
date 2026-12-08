@@ -264,8 +264,8 @@
     "schema_fingerprint": "024f06346ea5937faf9aecfeb7fe9428"
   },
   "prod": {
-    "last_updated": "2026-12-06T19:58:54Z",
-    "last_sha": "3ba944acebdda70de524728a1f2fda7881f0f915",
+    "last_updated": "2026-12-08T12:05:49Z",
+    "last_sha": "2c54765e63be4d8496dedd9cb871a603dfaedaa5",
     "applied": [
       "20250301000001_enums_tables_indexes.sql",
       "20250301000002_rls_policies.sql",
@@ -522,8 +522,9 @@
       "20261130000001_promote_record_status_and_writes.sql",
       "20261202000001_fencer_birth_year_range.sql",
       "20261204000001_results_sync_event_days.sql",
-      "20261206000001_results_sync_delay.sql"
+      "20261206000001_results_sync_delay.sql",
+      "20261208000001_audit_log_records_changes.sql"
     ],
-    "schema_fingerprint": "463e572a3ac1486eb63715de4e59cbf3"
+    "schema_fingerprint": "024f06346ea5937faf9aecfeb7fe9428"
   }
 }
