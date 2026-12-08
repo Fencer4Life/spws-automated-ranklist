@@ -1,0 +1,303 @@
+<meta charset="utf-8">
+<title>Database size, release 3: the drafts of ADR-125 and of the amendments of ADR-108 and ADR-078</title>
+<style>
+  :root{
+    --bg:#e8ecf3; --surface:#ffffff; --surface-2:#dce2ec;
+    --ink:#0f1319; --muted:#414b59; --faint:#6b7482;
+    --line:#c9d1dc; --line-strong:#b3bdcc;
+    --accent:#12467e; --accent-ink:#0d3763; --accent-soft:#dbe7f5;
+    --danger:#9e2418; --danger-soft:#f7ddd9;
+    --good:#0f5f37; --good-soft:#d8eede;
+    --warn:#7a4d02; --warn-soft:#f4e6c8;
+    --serif:"Iowan Old Style","Charter","Palatino Linotype",Palatino,Georgia,serif;
+    --sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,"Cascadia Code",Consolas,monospace;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --bg:#12151b; --surface:#1b2029; --surface-2:#232935;
+      --ink:#f1f4f8; --muted:#aeb8c6; --faint:#7c8797;
+      --line:#2c333f; --line-strong:#3c4552;
+      --accent:#8cbdec; --accent-ink:#a9d0f5; --accent-soft:#1a2a3c;
+      --danger:#f59a90; --danger-soft:#331d1a;
+      --good:#6cdc98; --good-soft:#15271b;
+      --warn:#e6bd6f; --warn-soft:#282011;
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#12151b; --surface:#1b2029; --surface-2:#232935;
+    --ink:#f1f4f8; --muted:#aeb8c6; --faint:#7c8797;
+    --line:#2c333f; --line-strong:#3c4552;
+    --accent:#8cbdec; --accent-ink:#a9d0f5; --accent-soft:#1a2a3c;
+    --danger:#f59a90; --danger-soft:#331d1a;
+    --good:#6cdc98; --good-soft:#15271b;
+    --warn:#e6bd6f; --warn-soft:#282011;
+  }
+  :root[data-theme="light"]{
+    --bg:#e8ecf3; --surface:#ffffff; --surface-2:#dce2ec;
+    --ink:#0f1319; --muted:#414b59; --faint:#6b7482;
+    --line:#c9d1dc; --line-strong:#b3bdcc;
+    --accent:#12467e; --accent-ink:#0d3763; --accent-soft:#dbe7f5;
+    --danger:#9e2418; --danger-soft:#f7ddd9;
+    --good:#0f5f37; --good-soft:#d8eede;
+    --warn:#7a4d02; --warn-soft:#f4e6c8;
+  }
+
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:20px;line-height:1.62;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:56rem;margin:0 auto;padding:60px 30px 110px}
+  code,.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+  code{background:var(--surface-2);color:var(--ink);padding:.1em .4em;border-radius:5px;font-size:.82em;font-weight:600;border:1px solid var(--line)}
+  a{color:var(--accent)}
+  a:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:2px}
+
+  .eyebrow{font-family:var(--mono);font-size:14px;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);margin:0 0 16px;font-weight:700}
+  h1{font-family:var(--serif);font-weight:700;font-size:clamp(38px,6vw,56px);line-height:1.06;letter-spacing:-.015em;margin:0 0 20px;text-wrap:balance;max-width:19ch;color:var(--ink)}
+  .dek{font-size:23px;line-height:1.5;color:var(--muted);margin:0 0 28px;max-width:56ch}
+  .dek b{color:var(--ink);font-weight:700}
+  .meta{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 8px}
+  .pill{display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);font-size:14px;letter-spacing:.02em;font-weight:600;padding:7px 13px;border-radius:7px;border:1px solid var(--line-strong);background:var(--surface);color:var(--muted)}
+  .pill .dot{width:8px;height:8px;border-radius:50%;background:var(--accent)}
+  .pill.warn .dot{background:var(--warn)}
+  .pill.danger .dot{background:var(--danger)}
+
+  .rule{height:2px;background:var(--line);border:0;margin:48px 0}
+  section{margin-top:52px}
+  .kicker{font-family:var(--mono);font-size:14px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:700;margin:0 0 10px}
+  h2{font-family:var(--serif);font-weight:700;font-size:33px;line-height:1.14;letter-spacing:-.012em;margin:0 0 18px;text-wrap:balance;color:var(--ink)}
+  h3{font-size:20px;font-weight:800;margin:26px 0 10px;letter-spacing:.005em;color:var(--ink)}
+  p{margin:0 0 16px;max-width:64ch}
+  ul,ol{margin:0 0 16px;padding-left:1.4em;max-width:64ch}
+  li{margin:9px 0}
+  li::marker{color:var(--accent)}
+  strong{font-weight:700;color:var(--ink)}
+  em{font-style:italic;color:var(--ink)}
+
+  .note{border:1px solid var(--line);border-left-width:5px;border-radius:10px;background:var(--surface);padding:18px 22px;margin:20px 0;max-width:none}
+  .note>:last-child{margin-bottom:0}
+  .note .lede{font-weight:800;font-size:19px;margin:0 0 8px;display:flex;align-items:center;gap:11px}
+  .note p{max-width:62ch}
+  .note.danger{border-left-color:var(--danger);background:var(--danger-soft)}
+  .note.danger .lede{color:var(--danger)}
+  .note.good{border-left-color:var(--good);background:var(--good-soft)}
+  .note.good .lede{color:var(--good)}
+  .note.warn{border-left-color:var(--warn);background:var(--warn-soft)}
+  .note.warn .lede{color:var(--warn)}
+  .note.accent{border-left-color:var(--accent);background:var(--accent-soft)}
+  .note.accent .lede{color:var(--accent-ink)}
+  .tick{font-family:var(--mono);font-weight:800;font-size:17px}
+
+  .op{margin:22px 0}
+  .op-tag{display:inline-block;font-family:var(--mono);font-size:14px;font-weight:800;letter-spacing:.09em;padding:5px 12px;border-radius:6px;margin-bottom:2px;background:var(--surface-2);border:1px solid var(--line);color:var(--muted)}
+  .op-tag.c{color:var(--good);background:var(--good-soft);border-color:transparent}
+  .op-tag.u{color:var(--accent);background:var(--accent-soft);border-color:transparent}
+  .op-tag.d{color:var(--danger);background:var(--danger-soft);border-color:transparent}
+  .op .set{font-family:var(--mono);font-size:16px;color:var(--faint);margin-left:10px}
+
+  .tablewrap{overflow-x:auto;margin:18px 0;border:1px solid var(--line);border-radius:10px}
+  table{border-collapse:collapse;width:100%;font-size:17px;min-width:560px}
+  th,td{text-align:left;vertical-align:top;padding:13px 16px;border-bottom:1px solid var(--line)}
+  tr:last-child td{border-bottom:0}
+  thead th{background:var(--surface-2);font-family:var(--mono);font-size:13px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:700}
+  tbody tr:hover{background:var(--surface-2)}
+  td code{background:transparent;border:0;padding:0;font-size:.9em;color:var(--muted)}
+  .chip{font-family:var(--mono);font-size:13px;font-weight:800;letter-spacing:.03em;padding:3px 9px;border-radius:6px;white-space:nowrap}
+  .chip.over{color:var(--danger);background:var(--danger-soft)}
+  .chip.fill{color:var(--accent);background:var(--accent-soft)}
+  .chip.never{color:var(--good);background:var(--good-soft)}
+  .chip.warn{color:var(--warn);background:var(--warn-soft)}
+  .chip.plain{color:var(--muted);background:var(--surface-2);border:1px solid var(--line)}
+  .strike{text-decoration:line-through;color:var(--faint)}
+
+  pre.trace{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-left:5px solid var(--warn);border-radius:10px;padding:16px 20px;margin:18px 0;font-family:var(--mono);font-size:15px;line-height:1.7;color:var(--ink)}
+  pre.trace b{color:var(--danger)}
+
+  ol.steps{counter-reset:step;list-style:none;padding-left:0;max-width:64ch}
+  ol.steps>li{position:relative;padding-left:48px;margin:15px 0;min-height:32px}
+  ol.steps>li::before{counter-increment:step;content:counter(step);position:absolute;left:0;top:-2px;width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:16px;font-weight:800;background:var(--accent);color:#fff;border:0}
+  .foot{margin-top:60px;padding-top:24px;border-top:2px solid var(--line);font-size:15px;color:var(--faint);font-family:var(--mono)}
+  .draft{border:1px solid var(--line-strong);border-radius:10px;background:var(--surface);padding:22px 26px;margin:20px 0}
+  .draft h3:first-child{margin-top:0}
+</style>
+
+<div class="wrap">
+
+  <p class="eyebrow">Database size · Release 3 · D11 · Drafts for sign-off</p>
+  <h1>The record of the audit log: ADR-125 and two amendments</h1>
+  <p class="dek">Decision D11 of the signed plan says: <b>I give you the drafts before I write the files.</b> This page holds the text of the new ADR-125, the amendment of ADR-108, the amendment of ADR-078, the new requirement FR-188 and the handbook changes. Five decisions come first.</p>
+  <div class="meta">
+    <span class="pill warn"><span class="dot"></span>Drafts · not signed</span>
+    <span class="pill">plan <code>db-size-audit-log-analysis-and-remedy-2026-12-08.html</code> rev 2</span>
+    <span class="pill">8 Dec 2026</span>
+  </div>
+
+  <hr class="rule">
+
+  <section>
+    <p class="kicker">Terms</p>
+    <h2>The names on this page</h2>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Name</th><th>Definition</th><th>Source</th></tr></thead>
+      <tbody>
+        <tr><td>audit row</td><td>One row of <code>tbl_audit_log</code>. The trigger <code>fn_audit_log</code> writes it.</td><td>migration <code>20261208000001</code></td></tr>
+        <tr><td>machine row</td><td>An audit row of groups G2 and G3 of the plan. Examples: a deleted result, the first score of a result, the import status of a tournament, a new <code>id_fencer</code> of a result.</td><td>the signed plan, rev 2</td></tr>
+        <tr><td>protected row</td><td>An audit row that never moves. Examples: a row of a signed-in admin, a row of <code>tbl_fencer</code> or <code>tbl_season</code>, a special action, a real change of an event.</td><td>the signed plan, D5</td></tr>
+        <tr><td>archive file</td><td>One gzip file of JSON lines in the private bucket <code>audit-archive</code>, with one manifest.</td><td><code>python/tools/audit_archive.py</code></td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section>
+    <p class="kicker">Decide this first</p>
+    <h2>Five decisions</h2>
+
+    <h3>R1 · The label of an erased fencer in the archive files</h3>
+    <p>ADR-078 §4 says: the display name becomes a fixed shared label, "Zawodnik anonimowy". It must not be a label for each person. The tool of release 2 uses <code>ANONYMIZED &lt;id&gt;</code> by default. That label is different for each person, so it breaks ADR-078.</p>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Option</th><th>What</th></tr></thead>
+      <tbody>
+        <tr><td><span class="chip never">A recommended</span></td><td>The default label of <code>anonymize</code> becomes "Zawodnik anonimowy", the same for each person. I change the tool and its test AUDSZ.26 in this release.</td></tr>
+        <tr><td><span class="chip plain">B</span></td><td>Keep <code>ANONYMIZED &lt;id&gt;</code>, and amend ADR-078 §4.</td></tr>
+      </tbody>
+    </table></div>
+
+    <h3>R2 · The birth year and the aliases in the archive files</h3>
+    <p>ADR-078 §4 deletes <code>int_birth_year</code> and <code>json_name_aliases</code> too. The tool of release 2 replaces only the names that the operator gives.</p>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Option</th><th>What</th></tr></thead>
+      <tbody>
+        <tr><td><span class="chip never">A recommended</span></td><td>In each archived row of the fencer, <code>anonymize</code> also sets <code>int_birth_year</code> and <code>json_name_aliases</code> to null. I add a test for it.</td></tr>
+        <tr><td><span class="chip plain">B</span></td><td>Names only. The operator gives each value by hand.</td></tr>
+      </tbody>
+    </table></div>
+
+    <h3>R3 · How long the archive files stay</h3>
+    <p>The plan gives no end for the files. ADR-078 §1 keeps the ranking record of a fencer without an end. The files of today are 5 MB.</p>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Option</th><th>What</th></tr></thead>
+      <tbody>
+        <tr><td><span class="chip never">A recommended</span></td><td>The files stay as long as the ranking record. An erasure request changes them with <code>anonymize</code>.</td></tr>
+        <tr><td><span class="chip plain">B</span></td><td>The files stay 5 years, then a job deletes them.</td></tr>
+      </tbody>
+    </table></div>
+
+    <h3>R4 · The audit rows in the table at an erasure request</h3>
+    <p>The protected rows of <code>tbl_fencer</code> stay in the table, and they hold the name and the birth year. ADR-078 has no erasure function yet: its erasure program is pending.</p>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Option</th><th>What</th></tr></thead>
+      <tbody>
+        <tr><td><span class="chip never">A recommended</span></td><td>The amendment of ADR-078 says that the erasure also covers the audit rows in the table. The erasure program of ADR-078 builds it.</td></tr>
+        <tr><td><span class="chip plain">B</span></td><td>I build a function for the audit rows of the table now, in this release.</td></tr>
+      </tbody>
+    </table></div>
+
+    <h3>R5 · Where the handbook describes it</h3>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Option</th><th>What</th></tr></thead>
+      <tbody>
+        <tr><td><span class="chip never">A recommended</span></td><td>A new section "Database size and the audit archive" on <code>doc/handbook/operations/environments-and-release.html</code>: the size map, the limits, the monthly move and the check. A new runbook on <code>doc/handbook/operations/operator-runbooks.html</code>: <code>find</code>, <code>restore</code> and <code>anonymize</code>.</td></tr>
+        <tr><td><span class="chip plain">B</span></td><td>One new handbook page for the database size.</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section>
+    <p class="kicker">Draft 1 · new file <code>doc/adr/125-audit-log-records-changes-and-moves-old-rows-to-files.md</code></p>
+    <h2>ADR-125: The audit log records changes, old machine rows move to files, and a daily check measures the size</h2>
+    <div class="draft">
+      <p><b>Status:</b> Accepted after the sign-off of this draft. The user signed the plan in chat on 2026-12-08. Release 1 is on CERT and PROD (main <code>2c54765e</code>). Release 2 is on CERT and PROD (main <code>041fe7ee</code> and <code>96e52ed2</code>). Release 3 is on LOCAL.</p>
+      <p><b>Date:</b> 2026-12-08</p>
+      <p><b>Amends:</b> ADR-108 (the readers of the audit log), ADR-078 (§1 the inventory, §4 the erasure).</p>
+      <p><b>Relates to:</b> ADR-061 (LOCAL has no Storage), ADR-083 (each new function is <code>service_role</code> only), ADR-102 (no change of a scoring formula).</p>
+      <p><b>Source:</b> <code>doc/plans/db-size-audit-log-analysis-and-remedy-2026-12-08.html</code> (rev 2), migrations <code>20261208000001</code>, <code>20261209000001</code>, <code>20261209000002</code>, <code>20261209000003</code>, <code>python/tools/audit_archive.py</code>, <code>python/tools/db_size_check.py</code>, <code>.github/workflows/audit-archive.yml</code>, <code>.github/workflows/event-close.yml</code>.</p>
+
+      <h3>Context</h3>
+      <p>The Supabase Free plan counts the databases of CERT and PROD together against 0.5 GB. On 8 Dec 2026 the sum was 0.412 GB. The audit log was 244 MB of the 271 MB of CERT, and 71 MB of the 93 MB of PROD.</p>
+      <p>Most audit rows recorded no change. On PROD, 96 % of the audit bytes came from rows with no change and from the delete and insert of equal results. Old updates of audit rows left 132 MB of free space on CERT.</p>
+
+      <h3>Decision</h3>
+      <p><b>§1 The trigger records changes.</b> <code>fn_audit_log</code> writes no row for an UPDATE that changes only <code>ts_updated</code> or <code>ts_points_calc</code>. A row holds the changed columns, the key and the identity columns of its table. A DELETE keeps the full old row.</p>
+      <p><b>§2 An equal result import writes nothing.</b> <code>fn_ingest_tournament_results</code> compares the new results with the stored results. If they are equal, it deletes and inserts nothing. <code>fn_calc_tournament_scores</code> writes a score only if the score changes.</p>
+      <p><b>§3 The protected rows stay in the table.</b> <code>fn_audit_archive_movable</code> keeps each protected row. A row with no change moves at any age. A machine row moves when it is older than <code>int_keep_days</code> of <code>tbl_audit_archive_config</code>, 90 days.</p>
+      <p><b>§4 A row leaves the table only after the tool reads its file back.</b> The tool writes one gzip file for each month and each range of at most 1,000 ids. It reads the file back. Then <code>fn_audit_archive_delete</code> compares the count and the MD5 again, and only then deletes the rows. The files are in the private bucket <code>audit-archive</code>, with no policy for <code>anon</code> or <code>authenticated</code>.</p>
+      <p><b>§5 Each call reads one short id range.</b> The API stops a statement at 8 s, and PostgREST gives at most 1,000 rows in one answer. The database refuses a range of more than 1,000 ids.</p>
+      <p><b>§6 The move runs each month.</b> The job <code>audit</code> of <code>event-close.yml</code> moves the rows on the first day of a month, on CERT and on PROD. A one-time <code>VACUUM (FULL)</code> gave the free space back on 8 Dec 2026. Later moves leave free space that new rows fill.</p>
+      <p><b>§7 A daily check measures the size.</b> The same job reads <code>fn_size_report</code> of both environments. It sends one Telegram message if a value passes its limit. The limits are 250 MB for the databases together, 500 MB for the files, and 2,000 kB of audit rows in one day. The limits are in the row of PROD.</p>
+      <p><b>§8 The readers of the audit log.</b> Five readers use the audit log: <code>fn_calendar_apply_fields</code>, <code>fn_event_details_set_at</code>, <code>fn_clear_calendar_results_links</code>, <code>fn_align_fencers_to</code> and <code>_details_set_sql</code> of <code>python/pipeline/promote.py</code>. Each reader reads only protected rows.</p>
+
+      <h3>Consequences</h3>
+      <ul>
+        <li>On 8 Dec 2026 the sum fell from 0.412 GB to 0.158 GB. CERT is 87.9 MB and PROD is 70.0 MB.</li>
+        <li>An old machine row is in a file, not in the table. <code>audit_archive find</code> and <code>restore</code> read it.</li>
+        <li>An erasure request changes the files too (ADR-078 §4, amendment of this record).</li>
+        <li>A new reader of the audit log must read a protected row, or else read the files.</li>
+      </ul>
+
+      <h3>Tests</h3>
+      <p>pgTAP <code>152</code> (AUDSZ.01 to 16), <code>153</code> (AUDSZ.17 to 20i), <code>154</code> (AUDSZ.28a to 28j). pytest <code>test_audit_archive.py</code> (AUDSZ.21 to 27c), <code>test_db_size_check.py</code> (AUDSZ.29 to 31).</p>
+    </div>
+  </section>
+
+  <section>
+    <p class="kicker">Draft 2 · amendment of <code>doc/adr/108-promote-replays-verified-cert-ingestion.md</code></p>
+    <h2>ADR-108: the audit log has readers</h2>
+    <div class="draft">
+      <p><b>Amended 2026-12-08 by ADR-125.</b> The section on the alignment says: <q>Nothing reads the audit log back</q>. That sentence was not correct on 8 Dec 2026.</p>
+      <p>Five readers use the audit log: <code>fn_calendar_apply_fields</code>, <code>fn_event_details_set_at</code>, <code>fn_clear_calendar_results_links</code>, <code>fn_align_fencers_to</code> and <code>_details_set_sql</code> of <code>python/pipeline/promote.py</code>. They read only protected rows, which stay in the table (ADR-125 §3).</p>
+      <p>The alignment still re-points the audit rows to the new ids. It now also changes the archive files of the old ids. If the files hold an old id, the alignment run reports it, and the operator runs <code>audit_archive find</code> for that id.</p>
+    </div>
+  </section>
+
+  <section>
+    <p class="kicker">Draft 3 · amendment of <code>doc/adr/078-gdpr-data-handling.md</code></p>
+    <h2>ADR-078: the audit log and its files are personal data</h2>
+    <div class="draft">
+      <p><b>Amended 2026-12-08 by ADR-125.</b> §1 gains one row. §4 covers the audit log and its files.</p>
+      <h3>§1 · new row of the inventory</h3>
+      <div class="tablewrap"><table>
+        <thead><tr><th>Data element</th><th>Purpose</th><th>Lawful basis</th><th>Storage</th><th>Retention</th><th>Status</th></tr></thead>
+        <tbody><tr>
+          <td>Surname, first name, birth year, aliases, in the old and new values of an audit row</td>
+          <td>Integrity and accountability of the ranking record</td>
+          <td>Legitimate interest 6(1)(f)</td>
+          <td><code>tbl_audit_log</code>, and the archive files of the private bucket <code>audit-archive</code>. <code>service_role</code> only.</td>
+          <td>As long as the ranking record (R3 A). A machine row moves to a file after 90 days.</td>
+          <td><b>Collected</b>. The trigger writes it, not the fencer.</td>
+        </tr></tbody>
+      </table></div>
+      <h3>§4 · the erasure also covers the audit log</h3>
+      <p>On an erasure request for fencer X, the scrub-in-place also changes each audit row of X, in the table and in the archive files. The row stays. Its surname, first name and aliases become "Zawodnik anonimowy", and its birth year becomes null (R1 A, R2 A).</p>
+      <p>For the files, the operator runs <code>audit_archive anonymize</code>. The manifest of each changed file records the id of X in <code>anonymized</code>. For the table, the erasure function of this record changes the rows, when the erasure program builds it (R4 A).</p>
+      <p>The row keeps <code>id_fencer</code>, as the result rows do. Thus the row is anonymous only together with the scrub of <code>tbl_fencer</code>.</p>
+    </div>
+  </section>
+
+  <section>
+    <p class="kicker">Draft 4 · new row of <code>doc/requirements-traceability-matrix.md</code></p>
+    <h2>FR-188</h2>
+    <div class="draft">
+      <p><b>FR-188 · The audit log stays small, and a check measures the size.</b> The audit trigger records only changes. Each month the old machine rows move to gzip files in the private bucket <code>audit-archive</code>. A row leaves the table only after the tool reads its file back. Each day the size check sends one Telegram message above a limit of <code>tbl_audit_archive_config</code>.</p>
+      <p>Tests: AUDSZ.01 to 31. Decision: ADR-125.</p>
+    </div>
+  </section>
+
+  <section>
+    <p class="kicker">After your go</p>
+    <h2>What I write, and in which sequence</h2>
+    <ol class="steps">
+      <li>Change <code>anonymize</code> for R1 and R2, test first.</li>
+      <li>Write ADR-125 and the two amendments, and render the HTML twins.</li>
+      <li>Add FR-188 to the RTM and to the specification.</li>
+      <li>Write the handbook section and the runbook (R5).</li>
+      <li>Run preflight, then commit.</li>
+      <li>Give you the command for the branch description, then push on your word.</li>
+    </ol>
+    <div class="note accent">
+      <p class="lede">The code of release 3 is ready on LOCAL</p>
+      <p>Migration <code>20261209000003</code>, <code>db_size_check.py</code>, the job <code>audit</code> of <code>event-close.yml</code>. pgTAP 154 passes 10 of 10. pytest passes. One LOCAL trial sent one Telegram message at the three limits. I committed nothing and pushed nothing.</p>
+    </div>
+  </section>
+
+  <p class="foot">db-size release 3 · D11 drafts · 8 Dec 2026</p>
+</div>
