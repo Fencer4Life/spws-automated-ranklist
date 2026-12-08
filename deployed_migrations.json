@@ -271,8 +271,8 @@
     "schema_fingerprint": "0f4eeb432a93a6700c305ee23aa0e4f2"
   },
   "prod": {
-    "last_updated": "2026-12-08T18:06:19Z",
-    "last_sha": "0b52f29251b5a8b4f00c32a0dbad14f6dff598cc",
+    "last_updated": "2026-12-08T20:35:41Z",
+    "last_sha": "1e3791b1cc23e06a966e602f492afc8e19cfdde6",
     "applied": [
       "20250301000001_enums_tables_indexes.sql",
       "20250301000002_rls_policies.sql",
@@ -536,7 +536,8 @@
       "20261209000003_audit_log_size_check.sql",
       "20261210000001_health_snapshot.sql",
       "20261210000002_telemetry.sql",
-      "20261211000001_telemetry_archive_bucket.sql"
+      "20261211000001_telemetry_archive_bucket.sql",
+      "20261212000001_telemetry_write_lock_timeout.sql"
     ],
     "schema_fingerprint": "0f4eeb432a93a6700c305ee23aa0e4f2"
   }

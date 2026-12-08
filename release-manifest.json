@@ -28,8 +28,8 @@
       "schema_fingerprint": "0f4eeb432a93a6700c305ee23aa0e4f2"
     },
     "prod": {
-      "at": "2026-12-08T18:06:19Z",
-      "sha": "0b52f29251b5a8b4f00c32a0dbad14f6dff598cc",
+      "at": "2026-12-08T20:35:41Z",
+      "sha": "1e3791b1cc23e06a966e602f492afc8e19cfdde6",
       "schema_fingerprint": "0f4eeb432a93a6700c305ee23aa0e4f2"
     }
   }
