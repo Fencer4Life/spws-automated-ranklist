@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="doc-source" content="requirements-traceability-matrix.md">
-<meta name="doc-source-sha256" content="6dd36ec9779d98e4980d38cfb922aebef3bf44422faa8a25cee4ebbb1636f228">
+<meta name="doc-source-sha256" content="c88a7bf814aa60240cf57c2800f050d79f2510b8c590bbbaa932d6d001a8dad7">
 <title>Requirements Traceability Matrix (RTM) · SPWS</title>
 <link rel="stylesheet" href="adr/assets/adr.css">
 </head>
@@ -9531,42 +9531,42 @@
 <td>The tool reads the disk, the requests of the last day and the 7-day series of each project. It reads the last run of each active workflow. A failed read is kept as an error, never raised.</td>
 <td>pytest</td>
 <td><code>python/tests/test_health_snapshot.py</code></td>
-<td><strong>Built</strong> (2026-12-08, ADR-126 release 2, not released)</td>
+<td><strong>Released</strong> to CERT and PROD 2026-12-08 (main 0b52f292, Release run 48125458453). The first snapshots of both came from run 48126499045</td>
 </tr>
 <tr>
 <td>HSNAP.04–05</td>
 <td>One snapshot for CERT and one for PROD, with their own Management numbers and the same runs. A failed environment sends one Telegram error, and the other is still written.</td>
 <td>pytest</td>
 <td><code>python/tests/test_health_snapshot.py</code></td>
-<td><strong>Built</strong> (2026-12-08, ADR-126 release 2, not released)</td>
+<td><strong>Released</strong> to CERT and PROD 2026-12-08 (main 0b52f292, Release run 48125458453). The first snapshots of both came from run 48126499045</td>
 </tr>
 <tr>
 <td>HSNAP.06–10</td>
 <td>The telemetry limit: no message below 70 %, one message at 70 % and nothing for the same state. One message at 100 %, and one when the share falls back below 70 %.</td>
 <td>pytest</td>
 <td><code>python/tests/test_health_snapshot.py</code></td>
-<td><strong>Built</strong> (2026-12-08, ADR-126 release 2, not released)</td>
+<td><strong>Released</strong> to CERT and PROD 2026-12-08 (main 0b52f292, Release run 48125458453). The first snapshots of both came from run 48126499045</td>
 </tr>
 <tr>
 <td>HSNAP.11–13</td>
 <td>A secret: one message 14 days before its date, nothing again the next day, one message after the date. Nothing for the values of the size check (D13).</td>
 <td>pytest</td>
 <td><code>python/tests/test_health_snapshot.py</code></td>
-<td><strong>Built</strong> (2026-12-08, ADR-126 release 2, not released)</td>
+<td><strong>Released</strong> to CERT and PROD 2026-12-08 (main 0b52f292, Release run 48125458453). The first snapshots of both came from run 48126499045</td>
 </tr>
 <tr>
 <td>HSNAP.14–16b</td>
 <td>A dry run writes and sends nothing. The log holds numbers and no token. The step runs in the job <code>audit</code> after the size check, and the job reads Actions. The private bucket <code>telemetry-archive</code> comes one release before the move (ADR-109).</td>
 <td>pytest</td>
 <td><code>python/tests/test_health_snapshot.py</code></td>
-<td><strong>Built</strong> (2026-12-08, ADR-126 release 2, not released)</td>
+<td><strong>Released</strong> to CERT and PROD 2026-12-08 (main 0b52f292, Release run 48125458453). The first snapshots of both came from run 48126499045</td>
 </tr>
 <tr>
 <td>GAS.HEALTH.01–02</td>
 <td>The bot command <code>health</code> gives the newest snapshot of CERT and of PROD with a plain SELECT. It says when an environment has no snapshot yet.</td>
 <td>pytest (node)</td>
 <td><code>python/tests/test_gas_bot.py</code></td>
-<td><strong>Built</strong> (2026-12-08, ADR-126 release 2, not released)</td>
+<td><strong>Released</strong> to CERT and PROD 2026-12-08 (main 0b52f292, Release run 48125458453). The first snapshots of both came from run 48126499045</td>
 </tr>
 <tr>
 <td>TELEM.01–05</td>
@@ -9667,5 +9667,5 @@
 </section></main>
 </div>
 <nav class="pager" aria-label="Documentation navigation"><a class="registry" href="handbook/index.html">← Current handbook</a><a class="next" href="adr/index.html">ADR registry →</a></nav>
-<footer class="foot">Generated from <code>requirements-traceability-matrix.md</code> · source SHA-256 <code>6dd36ec9779d98e4980d38cfb922aebef3bf44422faa8a25cee4ebbb1636f228</code></footer>
+<footer class="foot">Generated from <code>requirements-traceability-matrix.md</code> · source SHA-256 <code>c88a7bf814aa60240cf57c2800f050d79f2510b8c590bbbaa932d6d001a8dad7</code></footer>
 </div></body></html>

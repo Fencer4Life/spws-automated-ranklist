@@ -1,6 +1,6 @@
 # ADR-126: Telemetry — Anonymous Counts, a Form Registry and the Health Dashboard
 
-**Status:** Accepted (signed 2026-12-08). Release 1, the database objects, is on CERT and PROD since 2026-12-08 (main 2ee392ec, Release run 48117412637). Releases 2 to 5 are not built. The user signed the plan rev 2 in chat on 2026-12-08: "Sign as recommended". The user approved rev 4, mock rev 5, F1 A and R0 A on the same day: "Approve, F1 A, R0 A". The user signed this text on the same day: "Sign ADR-126".
+**Status:** Accepted (signed 2026-12-08). Release 1 (the database objects, main 2ee392ec, Release run 48117412637) and release 2 (the daily Health snapshot, main 0b52f292, Release run 48125458453) are on CERT and PROD since 2026-12-08. Releases 3 to 5 are not built. The user signed the plan rev 2 in chat on 2026-12-08: "Sign as recommended". The user approved rev 4, mock rev 5, F1 A and R0 A on the same day: "Approve, F1 A, R0 A". The user signed this text on the same day: "Sign ADR-126".
 
 **Date:** 2026-12-08
 
