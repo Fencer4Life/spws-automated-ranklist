@@ -1,5 +1,5 @@
 <meta charset="utf-8">
-<title>Database size: the audit log, the root cause and the remedy</title>
+<title>The database size: 9 more years on the Free plan</title>
 <style>
   :root{
     --bg:#e8ecf3; --surface:#ffffff; --surface-2:#dce2ec;
@@ -121,11 +121,11 @@
 
 <div class="wrap">
 
-  <p class="eyebrow">CERT · PROD · Supabase Free plan · Analysis and plan</p>
-  <h1>Where the database size goes, and how 500 MB lasts 10 years</h1>
-  <p class="dek">The audit log (<code>tbl_audit_log</code>) is <b>90 % of CERT</b> and <b>76 % of PROD</b>. The real data of SPWS is 7 to 9 MB. On PROD, <b>96 % of the audit log records no real change</b>. This page gives the numbers, the root cause, 11 decisions and a test-first plan.</p>
+  <p class="eyebrow">CERT · PROD · Supabase Free plan · Plan for the database size</p>
+  <h1>The database size: 9 more years on the Free plan</h1>
+  <p class="dek">One table, the audit log (<code>tbl_audit_log</code>), is <b>90 % of CERT</b> and <b>76 % of PROD</b>. All other SPWS data is 7 to 9 MB. This page names the biggest tables, asks if we need their data, and shows how the Free plan lasts to <b>the end of 2035</b>.</p>
   <div class="meta">
-    <span class="pill warn"><span class="dot"></span>rev 1 · not signed · no code written</span>
+    <span class="pill warn"><span class="dot"></span>rev 2 · not signed · no code written</span>
     <span class="pill">measured 8 Dec 2026</span>
     <span class="pill">read-only SQL</span>
     <span class="pill danger"><span class="dot"></span>CERT + PROD = 364 MB of 500 MB</span>
@@ -135,15 +135,16 @@
 
   <section>
     <p class="kicker">Summary</p>
-    <h2>The answer in seven lines</h2>
+    <h2>The answer in eight lines</h2>
     <ul>
       <li><strong>Size.</strong> CERT is 270.7 MB. PROD is 93.1 MB. The audit log is 244.5 MB of CERT and 71.1 MB of PROD.</li>
-      <li><strong>Real data.</strong> All other SPWS tables together are 9.3 MB on CERT and 6.9 MB on PROD. Four seasons of results are in that number.</li>
-      <li><strong>Root cause 1.</strong> The audit trigger writes one audit row for each <code>UPDATE</code>, also if the new row is equal to the old row.</li>
-      <li><strong>Root cause 2.</strong> Each audit row of an <code>UPDATE</code> holds two full copies of the row: 1.2 to 1.9 kB.</li>
-      <li><strong>Root cause 3.</strong> A recompute deletes each result of a tournament and inserts it again. On PROD, 87 % of these results came back with the same place and the same score.</li>
-      <li><strong>CERT only.</strong> 132 MB of the audit log file of CERT is free space. The fencer alignment wrote old audit rows 190,917 times.</li>
-      <li><strong>Remedy.</strong> Decisions D2, D3 and D4 stop the growth. Decisions D5 and D8 bring the sum from 364 MB to approximately 93 MB. Then 10 years add approximately 150 MB.</li>
+      <li><strong>Top 3 tables.</strong> They are <code>tbl_audit_log</code>, <code>tbl_result</code> and <code>tbl_match_candidate</code>, in each environment. Number 2 and number 3 together are 3 to 4 MB.</li>
+      <li><strong>Do we need the audit log data?</strong> We need 4 % of it on PROD. The other 96 % records no real change.</li>
+      <li><strong>Cause 1.</strong> The audit trigger writes one audit row for each <code>UPDATE</code>, also if the new row is equal to the old row.</li>
+      <li><strong>Cause 2.</strong> Each audit row of an <code>UPDATE</code> holds two full copies of the row: 1.2 to 1.9 kB.</li>
+      <li><strong>Cause 3.</strong> A recompute deletes each result of a tournament and inserts it again. On PROD, 87 % of these results came back with the same place and score.</li>
+      <li><strong>Your idea works.</strong> A file of audit rows is 17 times smaller than the rows. All audit rows of today are approximately 12 MB of files. The file storage has 1 GB.</li>
+      <li><strong>The plan.</strong> Stop the waste at the writers. Move old audit rows to files in Supabase Storage. The sum is then approximately 58 MB in 2027 and 94 MB at the end of 2035.</li>
     </ul>
     <div class="note warn">
       <p class="lede"><span class="tick">!</span> Your one action before the sign-off</p>
@@ -163,6 +164,7 @@
         <tr><td>Audited table</td><td>One of <code>tbl_event</code>, <code>tbl_tournament</code>, <code>tbl_result</code>, <code>tbl_fencer</code>, <code>tbl_season</code>.</td><td>The trigger list of PROD, query of 8 Dec</td></tr>
         <tr><td>Recompute drain</td><td>The scheduled run that recomputes each SPWS event of the recompute queue.</td><td><code>python/pipeline/recompute/worker.py</code>, ADR-072</td></tr>
         <tr><td>Fencer alignment</td><td>The function <code>fn_align_fencers_to</code>. It gives each fencer of CERT the ID that PROD has.</td><td>ADR-108, section 3</td></tr>
+        <tr><td>File storage</td><td>Supabase Storage: the buckets of a project. The Free plan has a quota of 1 GB.</td><td>Supabase documentation, page <q>Manage Storage size usage</q>, read 8 Dec 2026</td></tr>
         <tr><td>MB</td><td>1,048,576 bytes, the unit of <code>pg_size_pretty</code>.</td><td>PostgreSQL</td></tr>
         <tr><td>Row bytes</td><td>The sum of <code>pg_column_size</code> of each full audit row.</td><td>PostgreSQL</td></tr>
       </tbody>
@@ -170,16 +172,57 @@
   </section>
 
   <section>
-    <p class="kicker">Analysis 1</p>
-    <h2>The size map: each megabyte has a name</h2>
-    <p>The table shows each part of the two databases. The parts add up to the value of <code>pg_database_size</code>, with a difference of 0.7 MB. The cause of the difference is the shared system catalogs, which are outside the database folder.</p>
+    <p class="kicker">Step 1</p>
+    <h2>The biggest tables on CERT</h2>
+    <p>CERT is 270.7 MB (283,880,595 bytes). The size of a table is its heap, its indexes and its TOAST together.</p>
+    <div class="tablewrap"><table>
+      <thead><tr><th>No.</th><th>Table</th><th>MB</th><th>Rows</th><th>Part of CERT</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td><code>tbl_audit_log</code></td><td><strong>244.49</strong></td><td>86,434</td><td>90.3 %</td></tr>
+        <tr><td>2</td><td><code>tbl_result</code></td><td>2.36</td><td>3,133</td><td>0.9 %</td></tr>
+        <tr><td>3</td><td><code>tbl_match_candidate</code></td><td>1.84</td><td>3,056</td><td>0.7 %</td></tr>
+        <tr><td>4</td><td><code>storage.objects</code></td><td>0.91</td><td>458</td><td>0.3 %</td></tr>
+        <tr><td>5</td><td><code>tbl_evf_ranking_place</code></td><td>0.73</td><td>3,002</td><td>0.3 %</td></tr>
+        <tr><td>6</td><td><code>tbl_evf_ranking_fencer</code></td><td>0.64</td><td>2,680</td><td>0.2 %</td></tr>
+        <tr><td>7</td><td><code>tbl_ingest_run</code></td><td>0.63</td><td>23</td><td>0.2 %</td></tr>
+        <tr><td>8</td><td><code>tbl_tournament</code></td><td>0.52</td><td>887</td><td>0.2 %</td></tr>
+        <tr><td>9</td><td><code>tbl_fencer</code></td><td>0.38</td><td>373</td><td>0.1 %</td></tr>
+        <tr><td>10</td><td><code>tbl_common_given_name</code></td><td>0.29</td><td>1,392</td><td>0.1 %</td></tr>
+        <tr><td>11</td><td><code>tbl_event</code></td><td>0.28</td><td>109</td><td>0.1 %</td></tr>
+        <tr><td>12</td><td><code>tbl_pzsz_start_list</code></td><td>0.20</td><td>62</td><td>0.1 %</td></tr>
+      </tbody>
+    </table></div>
+    <p>The other 31 tables of <code>public</code> together are 1.4 MB. The system tables of PostgreSQL and Supabase are approximately 17 MB.</p>
+  </section>
+
+  <section>
+    <p class="kicker">Step 2</p>
+    <h2>The biggest tables on PROD</h2>
+    <p>PROD is 93.1 MB (97,578,131 bytes).</p>
+    <div class="tablewrap"><table>
+      <thead><tr><th>No.</th><th>Table</th><th>MB</th><th>Rows</th><th>Part of PROD</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td><code>tbl_audit_log</code></td><td><strong>71.09</strong></td><td>50,179</td><td>76.4 %</td></tr>
+        <tr><td>2</td><td><code>tbl_result</code></td><td>1.66</td><td>3,133</td><td>1.8 %</td></tr>
+        <tr><td>3</td><td><code>tbl_match_candidate</code></td><td>1.15</td><td>3,056</td><td>1.2 %</td></tr>
+        <tr><td>4</td><td><code>tbl_evf_ranking_place</code></td><td>0.73</td><td>3,002</td><td>0.8 %</td></tr>
+        <tr><td>5</td><td><code>tbl_evf_ranking_fencer</code></td><td>0.64</td><td>2,680</td><td>0.7 %</td></tr>
+        <tr><td>6</td><td><code>tbl_tournament</code></td><td>0.52</td><td>887</td><td>0.6 %</td></tr>
+        <tr><td>7</td><td><code>tbl_event</code></td><td>0.30</td><td>109</td><td>0.3 %</td></tr>
+        <tr><td>8</td><td><code>tbl_common_given_name</code></td><td>0.29</td><td>1,392</td><td>0.3 %</td></tr>
+        <tr><td>9</td><td><code>tbl_fencer</code></td><td>0.20</td><td>373</td><td>0.2 %</td></tr>
+        <tr><td>10</td><td><code>storage.objects</code></td><td>0.20</td><td>38</td><td>0.2 %</td></tr>
+        <tr><td>11</td><td><code>auth.users</code></td><td>0.15</td><td>1</td><td>0.2 %</td></tr>
+        <tr><td>12</td><td><code>tbl_registration</code></td><td>0.14</td><td>329</td><td>0.2 %</td></tr>
+      </tbody>
+    </table></div>
+    <h3>The full size map: each megabyte has a name</h3>
     <div class="tablewrap"><table>
       <thead><tr><th>Part</th><th>CERT, MB</th><th>PROD, MB</th><th>What it is</th></tr></thead>
       <tbody>
         <tr><td><code>tbl_audit_log</code>, heap</td><td>235.0</td><td>66.8</td><td>The audit rows</td></tr>
         <tr><td><code>tbl_audit_log</code>, indexes</td><td>8.8</td><td>2.6</td><td>The primary key and <code>idx_audit_created</code></td></tr>
         <tr><td><code>tbl_audit_log</code>, TOAST</td><td>0.6</td><td>1.6</td><td>The few rows above 2 kB</td></tr>
-        <tr><td><strong>Audit log, total</strong></td><td><strong>244.5</strong></td><td><strong>71.1</strong></td><td>90 % of CERT, 76 % of PROD</td></tr>
         <tr><td>The other 41 tables of <code>public</code></td><td>9.3</td><td>6.9</td><td>All SPWS data: fencers, events, tournaments, results</td></tr>
         <tr><td><code>pg_catalog</code></td><td>11.9</td><td>11.4</td><td>The system tables of PostgreSQL: each function, each column, each privilege</td></tr>
         <tr><td><code>pg_toast</code>, without the audit log</td><td>2.9</td><td>2.3</td><td>Long values: the source text of the functions, and <code>tbl_ingest_run</code> on CERT (0.5)</td></tr>
@@ -187,11 +230,9 @@
         <tr><td><code>storage</code></td><td>1.1</td><td>0.4</td><td>The list of the stored files, not the files</td></tr>
         <tr><td>Other schemas</td><td>0.4</td><td>0.4</td><td><code>information_schema</code>, <code>cert_ref</code>, <code>realtime</code>, <code>vault</code>, <code>supabase_migrations</code></td></tr>
         <tr><td><strong>Sum of the parts</strong></td><td><strong>271.4</strong></td><td><strong>93.7</strong></td><td></td></tr>
-        <tr><td><strong><code>pg_database_size</code></strong></td><td><strong>270.7</strong></td><td><strong>93.1</strong></td><td>283,880,595 and 97,578,131 bytes</td></tr>
+        <tr><td><strong><code>pg_database_size</code></strong></td><td><strong>270.7</strong></td><td><strong>93.1</strong></td><td>The difference of 0.7 MB is the shared system catalogs.</td></tr>
       </tbody>
     </table></div>
-    <p>Thus the 22 to 26 MB that is not the audit log has two parts. Approximately 15 MB is the fixed cost of PostgreSQL and Supabase. Only 7 to 9 MB is SPWS data.</p>
-    <p>The largest SPWS tables on CERT are <code>tbl_result</code> (2.4 MB), <code>tbl_match_candidate</code> (1.8 MB), <code>tbl_evf_ranking_place</code> (0.7 MB), <code>tbl_evf_ranking_fencer</code> (0.6 MB) and <code>tbl_ingest_run</code> (0.6 MB).</p>
     <div class="note accent">
       <p class="lede">Supabase counts more than one database</p>
       <p>Supabase measures <code>sum(pg_database_size(datname))</code>. Each project also has <code>template0</code> (7.2 MB) and <code>template1</code> (7.4 MB). With them, CERT is 285.3 MB and PROD is 107.6 MB. The sum is 392.9 MB.</p>
@@ -199,47 +240,64 @@
   </section>
 
   <section>
-    <p class="kicker">Analysis 2</p>
-    <h2>The audit log in depth</h2>
-
-    <h3>The open question: 235 MB of heap, but fewer bytes of data</h3>
+    <p class="kicker">Step 3</p>
+    <h2>What each table contains</h2>
+    <p>Each description comes from the documentation index (RAG) or from the code graph. The column Source names the page or the graph node.</p>
     <div class="tablewrap"><table>
-      <thead><tr><th>Measure</th><th>CERT</th><th>PROD</th></tr></thead>
+      <thead><tr><th>Table</th><th>What it contains</th><th>Source</th></tr></thead>
       <tbody>
-        <tr><td>Audit rows</td><td>86,434</td><td>50,179</td></tr>
-        <tr><td>Highest <code>id_log</code></td><td>100,983</td><td>51,141</td></tr>
-        <tr><td>Row bytes, MB</td><td>102.3</td><td>64.3</td></tr>
-        <tr><td>Average row, bytes</td><td>1,241</td><td>1,343</td></tr>
-        <tr><td>The two JSON columns, stored, MB</td><td>97.0</td><td>61.2</td></tr>
-        <tr><td>The two JSON columns as text, MB</td><td>98.6</td><td>66.4</td></tr>
-        <tr><td>Pages of the heap (8 kB each)</td><td>30,083</td><td>8,553</td></tr>
-        <tr><td>Pages that hold a row</td><td>19,278</td><td>8,512</td></tr>
-        <tr><td>Empty pages, MB</td><td>84.4</td><td>0.3</td></tr>
-        <tr><td>Free space in the used pages, MB (estimate)</td><td>48</td><td>2</td></tr>
-        <tr><td>Row writes to old audit rows (<code>n_tup_upd</code>)</td><td>190,917</td><td>0</td></tr>
+        <tr><td><code>tbl_audit_log</code></td><td>One row for each <code>UPDATE</code> and each <code>DELETE</code> of a row of an audited table. It holds the table name, the row ID, the action, the old row and the new row as JSON, the admin user and the time. ADR-036 names it <q>runtime audit trail</q>.</td><td>Graph node <code>fn_audit_log()</code>, migration <code>20250301000003</code>, line 109. RAG: ADR-036, ADR-012.</td></tr>
+        <tr><td><code>tbl_result</code></td><td>One result of one fencer in one tournament: the place, the score columns (<code>num_place_pts</code>, <code>num_de_bonus</code>, <code>num_podium_bonus</code>, <code>num_final_score</code>), the name as the source printed it, and the match method.</td><td>Graph node <code>tbl_result</code>, migration <code>20250301000001</code>, line 113. RAG: handbook <q>Scoring and Ranking</q>, Implementation map. ADR-050, Identity model.</td></tr>
+        <tr><td><code>tbl_match_candidate</code></td><td>One row for each result: the name as the source printed it, the fencer that the ingest matched, the confidence and a status. ADR-050 names it a <q>workflow-state table</q>. ADR-100 names it a <q>post-write correction/audit table</q>.</td><td>Graph node <code>tbl_match_candidate</code>, the same migration, line 129. RAG: ADR-050, ADR-100 section 5.</td></tr>
+        <tr><td><code>storage.objects</code></td><td>The list of the files in the buckets. The bucket <code>staging-reports</code> holds the verdict files of each SPWS event. Its retention is <q>keep forever</q>.</td><td>RAG: ADR-058. The bucket list of CERT and PROD, query of 8 Dec.</td></tr>
+        <tr><td><code>tbl_evf_ranking_fencer</code>, <code>tbl_evf_ranking_place</code></td><td>The fencers of the 24 EVF ranking lists, and the place of each fencer on each list. The run <code>evf-ranking-sync.yml</code> reads the lists and stores them.</td><td>RAG: plan <q>EVF seed files for Łomianki</q> of 30 Nov, terms table. Migration <code>20261122000006</code>.</td></tr>
+        <tr><td><code>tbl_ingest_run</code></td><td>The run record of an ingest from a URL. It holds the event code, the commit, the fingerprints, a hash of each source listing, the master-data changes and the gate outcome.</td><td>RAG: ADR-108 section 4. Handbook <q>Ingestion Subsystem</q>, Implementation map.</td></tr>
+        <tr><td><code>tbl_tournament</code></td><td>One tournament of an SPWS event. The column <code>enum_import_status</code> tracks the ingest of that one tournament.</td><td>Graph node <code>tbl_tournament</code>, line 94. RAG: handbook <q>Event status lifecycle</q>.</td></tr>
+        <tr><td><code>tbl_fencer</code></td><td>The surname, the first name, the gender and the birth year of each fencer. ADR-078 names it the durable ranking record.</td><td>Graph node <code>tbl_fencer</code>, line 60. RAG: ADR-078 section 1.</td></tr>
+        <tr><td><code>tbl_common_given_name</code></td><td>The given names of the EVF ranking. Given names only. The registration form uses them to find reversed name fields.</td><td>RAG: ADR-079, amendment of 21 Nov 2026.</td></tr>
+        <tr><td><code>tbl_event</code></td><td>One entry of the Event database table: one SPWS event.</td><td>The user, 28 Nov 2026. Graph node <code>tbl_event</code>, line 79.</td></tr>
+        <tr><td><code>tbl_pzsz_start_list</code></td><td>One row for each version of the start list of a PZSz tournament: the printed names and the birth years. Filled on CERT only. A purge removes the rows of a season that is not active.</td><td>RAG: ADR-112 section 1. ADR-078, amendment of 7 Oct.</td></tr>
+        <tr><td><code>tbl_registration</code></td><td>The entries of fencers for an SPWS event. ADR-078 names it ephemeral: purged after the ingest of the results.</td><td>RAG: ADR-078 section 1.</td></tr>
       </tbody>
     </table></div>
-    <p>The answer has three parts.</p>
-    <ul>
-      <li><strong>No compression.</strong> The stored size of the JSON is almost the size of its text. PostgreSQL compresses a value only in a row above 2 kB. An audit row is 1.2 to 1.9 kB.</li>
-      <li><strong>PROD has no free space.</strong> The rows fill 96 % of the heap. The 71 MB of PROD is all rows.</li>
-      <li><strong>CERT is 56 % free space.</strong> 132 MB of the 235 MB holds no row. The fencer alignment changes old audit rows. Each such write makes a new copy of the row and leaves the old place free.</li>
-    </ul>
-    <p>The first report gave 83 MB of JSON for CERT. That number had only the five largest groups. The full sum is 97.0 MB.</p>
+  </section>
+
+  <section>
+    <p class="kicker">Step 4 · table 1 of the top 3</p>
+    <h2><code>tbl_audit_log</code>: do we need all this data, and why?</h2>
+    <p><strong>Short answer: no.</strong> We need the audit rows that record a real change. They are 4 % of the row bytes of PROD and 9 % of CERT.</p>
 
     <h3>What the audit rows record</h3>
     <p>I compared the two JSON columns of each <code>UPDATE</code> row, key for key. The table puts each audit row in one of four groups.</p>
     <div class="tablewrap"><table>
-      <thead><tr><th>Group</th><th>Content</th><th>PROD rows</th><th>PROD MB</th><th>CERT rows</th><th>CERT MB</th></tr></thead>
+      <thead><tr><th>Group</th><th>Content</th><th>PROD rows</th><th>PROD MB</th><th>CERT rows</th><th>CERT MB</th><th>Do we need it?</th></tr></thead>
       <tbody>
-        <tr><td><span class="chip over">G1</span> No change</td><td>Old row = new row, or only <code>ts_updated</code>, <code>ts_points_calc</code> or <code>id_scoring_revision</code> is different</td><td>17,424</td><td>28.3</td><td>20,433</td><td>31.0</td></tr>
-        <tr><td><span class="chip over">G2</span> Delete and insert of results</td><td><code>tbl_result</code> <code>DELETE</code>, the first score of the new row, and the import status of the tournament</td><td>30,319</td><td>33.4</td><td>47,891</td><td>49.8</td></tr>
-        <tr><td><span class="chip warn">G3</span> New fencer ID</td><td><code>tbl_result</code> rows where only <code>id_fencer</code> is different</td><td>0</td><td>0.0</td><td>9,670</td><td>13.2</td></tr>
-        <tr><td><span class="chip never">G4</span> Real change</td><td>All other rows: an edit of an event, a tournament, a fencer or a season, and a deleted row</td><td>2,436</td><td>2.6</td><td>8,440</td><td>8.4</td></tr>
-        <tr><td><strong>Total</strong></td><td></td><td><strong>50,179</strong></td><td><strong>64.3</strong></td><td><strong>86,434</strong></td><td><strong>102.3</strong></td></tr>
+        <tr><td><span class="chip over">G1</span> No change</td><td>Old row = new row, or only <code>ts_updated</code>, <code>ts_points_calc</code> or <code>id_scoring_revision</code> is different</td><td>17,424</td><td>28.3</td><td>20,433</td><td>31.0</td><td><strong>No.</strong> The row says that nothing changed. No reader uses it.</td></tr>
+        <tr><td><span class="chip over">G2</span> Delete and insert of results</td><td><code>tbl_result</code> <code>DELETE</code>, the first score of the new row, and the import status of the tournament</td><td>30,319</td><td>33.4</td><td>47,891</td><td>49.8</td><td><strong>Only a small part.</strong> 87 % of the deleted results of PROD came back equal.</td></tr>
+        <tr><td><span class="chip warn">G3</span> New fencer ID</td><td><code>tbl_result</code> rows where only <code>id_fencer</code> is different</td><td>0</td><td>0.0</td><td>9,670</td><td>13.2</td><td><strong>No.</strong> One <code>ALIGN_TO_PROD</code> audit row holds the full map of old and new IDs (ADR-108).</td></tr>
+        <tr><td><span class="chip never">G4</span> Real change</td><td>All other rows: an edit of an event, a tournament, a fencer or a season, and a deleted row</td><td>2,436</td><td>2.6</td><td>8,440</td><td>8.4</td><td><strong>Yes.</strong> It is the record of who changed what, and four functions read it.</td></tr>
+        <tr><td><strong>Total</strong></td><td></td><td><strong>50,179</strong></td><td><strong>64.3</strong></td><td><strong>86,434</strong></td><td><strong>102.3</strong></td><td></td></tr>
       </tbody>
     </table></div>
-    <p>On PROD, G1 and G2 are 96 % of the row bytes. On CERT they are 79 %.</p>
+
+    <h3>Why we need group G4</h3>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Reader</th><th>What it reads</th><th>What it needs in the table</th></tr></thead>
+      <tbody>
+        <tr><td><code>fn_calendar_apply_fields</code></td><td>The last <code>tbl_event</code> <code>UPDATE</code> row where one field is different, and if a person wrote it</td><td>Each <code>tbl_event</code> row with a real change, with the old and the new value of the changed field, and <code>txt_admin_user</code></td></tr>
+        <tr><td><code>fn_event_details_set_at</code> (ADR-118)</td><td>The time of the last admin change of 11 detail fields of an event</td><td>The same</td></tr>
+        <tr><td><code>fn_clear_calendar_results_links</code> (ADR-117)</td><td>If an admin changed a results link of an event</td><td>The same</td></tr>
+        <tr><td><code>python/pipeline/promote.py</code>, line 142, <code>_details_set_sql</code></td><td>On CERT: the time of the last change of the detail fields, from each writer</td><td>The same, on CERT too</td></tr>
+        <tr><td><code>fn_align_fencers_to</code> (ADR-108)</td><td><code>id_row</code> of fencer rows, and the key <code>id_fencer</code> in the JSON</td><td>The key <code>id_fencer</code> at the top level of the JSON</td></tr>
+        <tr><td>13 pgTAP files and 2 pytest files</td><td>The count and the content of audit rows</td><td>Each test stays green, or the plan changes it with a reason</td></tr>
+      </tbody>
+    </table></div>
+    <p>No reader uses a <code>tbl_result</code> row or a <code>tbl_tournament</code> row, except the fencer alignment. No view and no screen reads the audit log. A person reads these rows only in an investigation.</p>
+    <div class="note warn">
+      <p class="lede"><span class="tick">I1</span> ADR-108 has a sentence that is not correct now</p>
+      <p>ADR-108 says: <q>Nothing reads the audit log back: nine functions write it and none reads it.</q> Today four functions and one Python module read it. Decision D11 corrects the sentence.</p>
+    </div>
+    <p>ADR-079 item 6 recommends an audit row for each edit of a registration. Short audit rows make that cheaper.</p>
 
     <h3>Group G1 in detail</h3>
     <div class="tablewrap"><table>
@@ -267,48 +325,8 @@
     <p>PROD holds 3,133 results. The audit log of PROD holds 14,004 first scores. Thus PROD wrote its full result set 4.5 times in 163 days.</p>
     <p>One delete and insert of a tournament with R results costs R × 2.1 kB plus 2.9 kB. The <code>DELETE</code> row is 757 bytes. The first-score row is 1,332 bytes. The two status rows of the tournament are 1,488 bytes each.</p>
 
-    <h3>By month, in MB of row bytes</h3>
-    <div class="tablewrap"><table>
-      <thead><tr><th>Month of 2026</th><th>CERT rows</th><th>CERT MB</th><th>PROD rows</th><th>PROD MB</th></tr></thead>
-      <tbody>
-        <tr><td>May</td><td>17,065</td><td>17.2</td><td>0</td><td>0.0</td></tr>
-        <tr><td>June</td><td>19,180</td><td>19.3</td><td>3,697</td><td>4.3</td></tr>
-        <tr><td>July</td><td>8,192</td><td>8.2</td><td>8,542</td><td>9.6</td></tr>
-        <tr><td>August</td><td>2,973</td><td>4.9</td><td>2,863</td><td>4.8</td></tr>
-        <tr><td>September</td><td>5,894</td><td>8.7</td><td>11,692</td><td>14.7</td></tr>
-        <tr><td>October</td><td>25,337</td><td>34.0</td><td>13,789</td><td>19.3</td></tr>
-        <tr><td>November</td><td>7,290</td><td>9.2</td><td>8,460</td><td>10.3</td></tr>
-        <tr><td>December, to the 8th</td><td>503</td><td>0.7</td><td>1,136</td><td>1.4</td></tr>
-      </tbody>
-    </table></div>
-    <p>From 1 November to 8 December, PROD wrote 11.7 MB. Group G2 is 11.1 MB of it, which is 95 %. Group G4 is 0.5 MB.</p>
-
-    <h3>By <code>txt_admin_user</code></h3>
-    <p>A signed-in admin wrote 169 audit rows on PROD and 257 on CERT. That is 0.3 % in each environment. All other rows have no user: a workflow or a migration wrote them.</p>
-
-    <h3>The days with the most audit rows</h3>
-    <div class="tablewrap"><table>
-      <thead><tr><th>Day</th><th>Environment</th><th>Audit rows</th><th>What the rows show</th></tr></thead>
-      <tbody>
-        <tr><td>3 Oct</td><td>CERT</td><td>15,939</td><td>The first fencer alignment (ADR-108): 1,407 fencer rows, 9,015 result updates, 3,451 result deletes</td></tr>
-        <tr><td>11 May</td><td>CERT</td><td>14,111</td><td>991 fencer rows, 7,355 result updates, 3,363 result deletes</td></tr>
-        <tr><td>14 Jul</td><td>PROD and CERT</td><td>6,845 and 6,721</td><td>2,622 results deleted and inserted again in each environment</td></tr>
-        <tr><td>2 Oct</td><td>PROD and CERT</td><td>6,130 and 6,142</td><td>3,614 result updates, 1,609 tournament rows</td></tr>
-        <tr><td>25 Sep</td><td>PROD</td><td>5,483</td><td>2,156 results deleted and inserted again</td></tr>
-        <tr><td>22 Nov</td><td>PROD</td><td>4,709</td><td>376 fencer rows (346 change <code>txt_nationality</code>), then 1,700 results deleted and inserted again</td></tr>
-        <tr><td>20 Sep</td><td>PROD and CERT</td><td>2,920 and 2,917</td><td>2,811 result rows where only <code>id_scoring_revision</code> is different</td></tr>
-        <tr><td>2 Dec, 07:01 UTC</td><td>PROD</td><td>532</td><td>The run <q>Recompute Self-Heal Drain (PROD)</q> of 07:02:29 UTC</td></tr>
-        <tr><td>4 Dec, 07:26 UTC</td><td>PROD</td><td>294</td><td>The run <q>Recompute Self-Heal Drain (PROD)</q> of 07:25:48 UTC</td></tr>
-        <tr><td>7 Dec, 19:58 UTC</td><td>CERT</td><td>22</td><td>Equal <code>tbl_event</code> rows. The runs <q>EVF Calendar + Results Sync</q> (19:57:20) and <q>PZSz Senior Calendar Sync</q> (19:58:30) started then.</td></tr>
-      </tbody>
-    </table></div>
-    <p>I compared three days of December with the run list of GitHub. For the older days, the table shows the content of the rows. I did not read the run logs of the older days.</p>
-  </section>
-
-  <section>
-    <p class="kicker">Analysis 3 and 4</p>
-    <h2>Who writes the audit log, and who reads it</h2>
-    <p>The flow diagram shows each writer, its database functions, the audited tables and the audit trigger. It also shows the readers that a remedy must keep correct.</p>
+    <h3>Who writes the audit log</h3>
+    <p>The flow diagram shows each writer, its database functions, the audited tables, the audit trigger and the readers.</p>
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1050 566" role="img" aria-label="Flow diagram: five writers call database functions, the functions write the audited tables, the audit trigger writes one audit row for each changed row, and four readers read the audit log" style="width:100%;height:auto;color:var(--ink,#0f1319)">
   <defs>
     <marker id="fl1-arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="var(--accent,#12467e)"/></marker>
@@ -374,8 +392,6 @@
   </g>
 </svg>
 
-
-    <h3>The writers</h3>
     <div class="tablewrap"><table>
       <thead><tr><th>Writer</th><th>Code</th><th>Audit rows for each run</th><th>Writes rows with no change?</th></tr></thead>
       <tbody>
@@ -388,38 +404,15 @@
         <tr><td>EVF calendar sync on CERT</td><td>Probable statement: <code>fn_ingest_evf_calendar</code>, <code>UPDATE tbl_event SET id_prior_event = v_prior_id</code> with no condition. Not proven.</td><td>22 each day</td><td><span class="chip over">yes</span> 746 equal rows from 1 November.</td></tr>
         <tr><td>Fencer alignment</td><td>Live function <code>fn_align_fencers_to</code>: three <code>UPDATE tbl_audit_log</code> statements</td><td>1 new audit row. It also writes old audit rows again.</td><td>It makes free space, not rows.</td></tr>
         <tr><td>Results sync, <code>event-close</code>, PZSz sync</td><td><code>results-sync.yml</code>, <code>event-close.yml</code>, <code>pzsz-sync.yml</code></td><td>A few rows for each SPWS event: the status of the event</td><td>No such rows found</td></tr>
-        <tr><td>Admin</td><td><code>fn_update_event</code>, <code>fn_update_tournament</code>, <code>fn_update_season</code> and others</td><td>1 for each save</td><td>17 rows on PROD, 41 on CERT</td></tr>
+        <tr><td>Admin</td><td><code>fn_update_event</code>, <code>fn_update_tournament</code>, <code>fn_update_season</code> and others</td><td>1 for each save. A signed-in admin wrote 169 rows on PROD and 257 on CERT: 0.3 %.</td><td>17 rows on PROD, 41 on CERT</td></tr>
       </tbody>
     </table></div>
     <p>The audit trigger does not record an <code>INSERT</code>. Thus a new result makes no audit row. Its first score is an <code>UPDATE</code>, and that makes one audit row.</p>
 
-    <h3>The readers</h3>
-    <div class="tablewrap"><table>
-      <thead><tr><th>Reader</th><th>What it reads</th><th>What a remedy must keep</th></tr></thead>
-      <tbody>
-        <tr><td><code>fn_calendar_apply_fields</code></td><td>The last <code>tbl_event</code> <code>UPDATE</code> row where one field is different, and if a person wrote it</td><td>Each <code>tbl_event</code> row with a real change, with the old and the new value of the changed field, and <code>txt_admin_user</code></td></tr>
-        <tr><td><code>fn_event_details_set_at</code> (ADR-118)</td><td>The time of the last admin change of 11 detail fields of an event</td><td>The same</td></tr>
-        <tr><td><code>fn_clear_calendar_results_links</code> (ADR-117)</td><td>If an admin changed a results link of an event</td><td>The same</td></tr>
-        <tr><td><code>python/pipeline/promote.py</code>, line 142, <code>_details_set_sql</code></td><td>On CERT: the time of the last change of the detail fields, from each writer</td><td>The same, on CERT too</td></tr>
-        <tr><td><code>fn_align_fencers_to</code> (ADR-108)</td><td><code>id_row</code> of fencer rows, and the key <code>id_fencer</code> in the JSON</td><td>The key <code>id_fencer</code> at the top level of the JSON</td></tr>
-        <tr><td>13 pgTAP files and 2 pytest files</td><td>The count and the content of audit rows</td><td>Each test stays green, or the plan changes it with a reason</td></tr>
-        <tr><td><code>scripts/seed-remote.sh</code>, line 74</td><td>The table name in a list</td><td>The table name</td></tr>
-      </tbody>
-    </table></div>
-    <p>No reader uses a G1 row. No reader uses a <code>tbl_result</code> row or a <code>tbl_tournament</code> row, except the fencer alignment. No view and no screen reads the audit log.</p>
-    <div class="note warn">
-      <p class="lede"><span class="tick">I1</span> ADR-108 has a sentence that is not correct now</p>
-      <p>ADR-108 says: <q>Nothing reads the audit log back: nine functions write it and none reads it.</q> Today four functions and one Python module read it. Decision D11 corrects the sentence.</p>
-    </div>
-    <p>ADR-012 and ADR-036 keep the audit log out of the snapshots and out of the export. A remedy does not change that. ADR-079 item 6 recommends an audit row for each edit of a registration. Short audit rows make that cheaper.</p>
-  </section>
-
-  <section>
-    <p class="kicker">Root cause</p>
-    <h2>Three causes, and one more on CERT</h2>
+    <h3>The root cause</h3>
     <div class="note danger">
       <p class="lede"><span class="tick">1 ×</span> The audit trigger does not compare the old row and the new row</p>
-      <p>Each <code>UPDATE</code> makes an audit row, also if no value is different. This gives group G1: 28.3 MB on PROD, 31.0 MB on CERT.</p>
+      <p>Each <code>UPDATE</code> makes an audit row, also if no value is different. This gives group G1.</p>
     </div>
     <div class="note danger">
       <p class="lede"><span class="tick">2 ×</span> The audit row holds two full copies of the row</p>
@@ -427,111 +420,224 @@
     </div>
     <div class="note danger">
       <p class="lede"><span class="tick">3 ×</span> The result ingest deletes and inserts each result, each time</p>
-      <p>A recompute after a master-data change gives the same results in most cases. The function deletes them, inserts them and scores them again. This gives group G2: 33.4 MB on PROD, and 95 % of the growth from 1 November.</p>
+      <p>A recompute after a master-data change gives the same results in most cases. This gives group G2, and 95 % of the growth of PROD from 1 November.</p>
     </div>
     <div class="note warn">
-      <p class="lede"><span class="tick">4 ~</span> CERT only: the fencer alignment writes old audit rows again</p>
-      <p>PostgreSQL makes a new copy of a row for each write. The old place stays in the file as free space. This gives 132 MB of free space on CERT.</p>
+      <p class="lede"><span class="tick">4 ~</span> CERT only: 132 MB of the audit log file is free space</p>
+      <p>The fencer alignment wrote old audit rows 190,917 times. PostgreSQL makes a new copy of a row for each write. The old place stays in the file as free space.</p>
     </div>
-    <p>No design rule set a limit for the audit log. No check measures its size. Thus nobody saw the growth for seven months.</p>
+
+    <h3>Heap, rows and free space</h3>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Measure</th><th>CERT</th><th>PROD</th></tr></thead>
+      <tbody>
+        <tr><td>Audit rows</td><td>86,434</td><td>50,179</td></tr>
+        <tr><td>Row bytes, MB</td><td>102.3</td><td>64.3</td></tr>
+        <tr><td>Average row, bytes</td><td>1,241</td><td>1,343</td></tr>
+        <tr><td>The two JSON columns, stored, MB</td><td>97.0</td><td>61.2</td></tr>
+        <tr><td>The two JSON columns as text, MB</td><td>98.6</td><td>66.4</td></tr>
+        <tr><td>Pages of the heap (8 kB each)</td><td>30,083</td><td>8,553</td></tr>
+        <tr><td>Pages that hold a row</td><td>19,278</td><td>8,512</td></tr>
+        <tr><td>Empty pages, MB</td><td>84.4</td><td>0.3</td></tr>
+        <tr><td>Free space in the used pages, MB (estimate)</td><td>48</td><td>2</td></tr>
+        <tr><td>Row writes to old audit rows (<code>n_tup_upd</code>)</td><td>190,917</td><td>0</td></tr>
+      </tbody>
+    </table></div>
+    <p>PostgreSQL does not compress these rows. It compresses a value only in a row above 2 kB. Thus the stored JSON is almost as large as its text.</p>
+
+    <h3>By month, in MB of row bytes</h3>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Month of 2026</th><th>CERT rows</th><th>CERT MB</th><th>PROD rows</th><th>PROD MB</th></tr></thead>
+      <tbody>
+        <tr><td>May</td><td>17,065</td><td>17.2</td><td>0</td><td>0.0</td></tr>
+        <tr><td>June</td><td>19,180</td><td>19.3</td><td>3,697</td><td>4.3</td></tr>
+        <tr><td>July</td><td>8,192</td><td>8.2</td><td>8,542</td><td>9.6</td></tr>
+        <tr><td>August</td><td>2,973</td><td>4.9</td><td>2,863</td><td>4.8</td></tr>
+        <tr><td>September</td><td>5,894</td><td>8.7</td><td>11,692</td><td>14.7</td></tr>
+        <tr><td>October</td><td>25,337</td><td>34.0</td><td>13,789</td><td>19.3</td></tr>
+        <tr><td>November</td><td>7,290</td><td>9.2</td><td>8,460</td><td>10.3</td></tr>
+        <tr><td>December, to the 8th</td><td>503</td><td>0.7</td><td>1,136</td><td>1.4</td></tr>
+      </tbody>
+    </table></div>
+    <p>From 1 November to 8 December, PROD wrote 11.7 MB. Group G2 is 11.1 MB of it. Group G4 is 0.5 MB.</p>
+
+    <h3>The days with the most audit rows</h3>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Day</th><th>Environment</th><th>Audit rows</th><th>What the rows show</th></tr></thead>
+      <tbody>
+        <tr><td>3 Oct</td><td>CERT</td><td>15,939</td><td>The first fencer alignment (ADR-108): 1,407 fencer rows, 9,015 result updates, 3,451 result deletes</td></tr>
+        <tr><td>11 May</td><td>CERT</td><td>14,111</td><td>991 fencer rows, 7,355 result updates, 3,363 result deletes</td></tr>
+        <tr><td>14 Jul</td><td>PROD and CERT</td><td>6,845 and 6,721</td><td>2,622 results deleted and inserted again in each environment</td></tr>
+        <tr><td>2 Oct</td><td>PROD and CERT</td><td>6,130 and 6,142</td><td>3,614 result updates, 1,609 tournament rows</td></tr>
+        <tr><td>25 Sep</td><td>PROD</td><td>5,483</td><td>2,156 results deleted and inserted again</td></tr>
+        <tr><td>22 Nov</td><td>PROD</td><td>4,709</td><td>376 fencer rows (346 change <code>txt_nationality</code>), then 1,700 results deleted and inserted again</td></tr>
+        <tr><td>20 Sep</td><td>PROD and CERT</td><td>2,920 and 2,917</td><td>2,811 result rows where only <code>id_scoring_revision</code> is different</td></tr>
+        <tr><td>2 Dec, 07:01 UTC</td><td>PROD</td><td>532</td><td>The run <q>Recompute Self-Heal Drain (PROD)</q> of 07:02:29 UTC</td></tr>
+        <tr><td>4 Dec, 07:26 UTC</td><td>PROD</td><td>294</td><td>The run <q>Recompute Self-Heal Drain (PROD)</q> of 07:25:48 UTC</td></tr>
+        <tr><td>7 Dec, 19:58 UTC</td><td>CERT</td><td>22</td><td>Equal <code>tbl_event</code> rows. The runs <q>EVF Calendar + Results Sync</q> (19:57:20) and <q>PZSz Senior Calendar Sync</q> (19:58:30) started then.</td></tr>
+      </tbody>
+    </table></div>
+    <p>I compared three days of December with the run list of GitHub. For the older days, the table shows the content of the rows.</p>
+
+    <div class="note accent">
+      <p class="lede">Question Q1 · For how long must an old audit row be in the table?</p>
+      <p>The records do not answer this. ADR-078 gives no retention for the audit log. My recommendation: a <code>tbl_result</code> row and a <code>tbl_tournament</code> row stay 90 days in the table. Then they go to a file. Decision D7 holds the number.</p>
+    </div>
   </section>
 
   <section>
-    <p class="kicker">Analysis 5</p>
-    <h2>The growth model</h2>
-    <p>The table shows when the sum of CERT and PROD passes 500 MB with no change. The sum today is 363.8 MB. Each line is an estimate from the measured numbers.</p>
+    <p class="kicker">Step 4 · table 2 of the top 3</p>
+    <h2><code>tbl_result</code>: do we need all this data, and why?</h2>
+    <p><strong>Short answer: yes, each row.</strong> The table is the ranklist. It is 2.4 MB on CERT and 1.7 MB on PROD.</p>
     <div class="tablewrap"><table>
-      <thead><tr><th>Case</th><th>CERT, MB in 30 days</th><th>PROD, MB in 30 days</th><th>Sum passes 500 MB</th><th>CERT alone passes 500 MB</th><th>PROD alone passes 500 MB</th></tr></thead>
+      <thead><tr><th>Measure</th><th>CERT</th><th>PROD</th></tr></thead>
       <tbody>
-        <tr><td>A · The average from the first audit row</td><td>33.5</td><td>13.1</td><td><span class="chip over">March 2027</span></td><td>July 2027</td><td>July 2029</td></tr>
-        <tr><td>B · The rate of 1 Nov to 8 Dec, each file grows</td><td>8.2</td><td>9.6</td><td><span class="chip over">July 2027</span></td><td>April 2029</td><td>June 2030</td></tr>
-        <tr><td>C · The rate of B, and CERT fills its free space first</td><td>0</td><td>9.6</td><td><span class="chip warn">February 2028</span></td><td>After 2029</td><td>June 2030</td></tr>
+        <tr><td>Rows</td><td>3,133</td><td>3,133</td></tr>
+        <tr><td>Heap, MB</td><td>1.20</td><td>0.80</td></tr>
+        <tr><td>Indexes, MB</td><td>1.13</td><td>0.81</td></tr>
+        <tr><td>Rows inserted from the start of the counter</td><td>63,728</td><td>29,891</td></tr>
+        <tr><td>Rows deleted</td><td>22,813</td><td>19,740</td></tr>
       </tbody>
     </table></div>
-    <p>Case A has the days of large releases in it: 11 May, 3 October, 22 November. Case B is a quiet period with one large day. No case gives 10 years.</p>
-    <h3>MB for each writer, PROD, 1 November to 8 December (38 days)</h3>
-    <div class="tablewrap"><table>
-      <thead><tr><th>Writer</th><th>MB in 38 days</th><th>MB in 30 days</th></tr></thead>
-      <tbody>
-        <tr><td>Delete and insert of results (G2): recompute drain, ingest, promote</td><td>11.06</td><td>8.7</td></tr>
-        <tr><td>Real changes (G4)</td><td>0.54</td><td>0.4</td></tr>
-        <tr><td>Rows with no change (G1)</td><td>0.05</td><td>0.04</td></tr>
-        <tr><td><strong>Total</strong></td><td><strong>11.66</strong></td><td><strong>9.2</strong></td></tr>
-      </tbody>
-    </table></div>
-    <p>The index of the audit log adds 4 %. That gives the 9.6 MB of case B.</p>
-    <h3>After the plan</h3>
-    <div class="tablewrap"><table>
-      <thead><tr><th>State</th><th>CERT, MB</th><th>PROD, MB</th><th>Sum, MB</th><th>Part of 500 MB</th></tr></thead>
-      <tbody>
-        <tr><td>Today</td><td>270.7</td><td>93.1</td><td>363.8</td><td>73 %</td></tr>
-        <tr><td>After D5 option C and D8 (estimate)</td><td>43</td><td>50</td><td>93</td><td>19 %</td></tr>
-        <tr><td>10 years later, with D2, D3 and D4, with no more removal (estimate)</td><td>120</td><td>125</td><td>245</td><td>49 %</td></tr>
-      </tbody>
-    </table></div>
-    <p>The growth after the plan is an estimate of 7 to 8 MB each year for each environment. Its parts are in the table.</p>
-    <div class="tablewrap"><table>
-      <thead><tr><th>Part</th><th>Base of the estimate</th><th>MB each year</th></tr></thead>
-      <tbody>
-        <tr><td>SPWS data</td><td>6.9 MB for four seasons on PROD</td><td>2</td></tr>
-        <tr><td>First score of a new result</td><td>897 to 1,084 results in a closed season, 0.35 kB for a short audit row</td><td>0.4</td></tr>
-        <tr><td>Real changes</td><td>2,436 rows in 163 days on PROD, 0.35 kB each</td><td>2</td></tr>
-        <tr><td>Results that a recompute does change</td><td>12.5 % of 24,300 deleted results each year, 1.1 kB each</td><td>3</td></tr>
-      </tbody>
-    </table></div>
-    <p>The value 0.35 kB for a short audit row is an estimate. Build step 5 measures it on LOCAL.</p>
+    <ul>
+      <li>The four seasons have 1,084, 899, 897 and 253 results. A closed season has approximately 900 to 1,100 results.</li>
+      <li>One result costs approximately 0.5 kB with its indexes. Thus 9 more years add approximately 5 MB.</li>
+      <li>The ranking functions read the results of older seasons. Thus an old season stays in the table.</li>
+      <li>The heap of CERT is 50 % larger than the heap of PROD for the same rows. The cause is the delete and insert of results. Decision D4 stops it.</li>
+    </ul>
+    <p>No action for this table, other than D4.</p>
   </section>
 
   <section>
-    <p class="kicker">Decide this first</p>
-    <h2>Eleven decisions, each with a recommendation</h2>
-
-    <h3>D1 · Does the 500 MB limit count each project or the organization?</h3>
-    <p>The billing page of Supabase lists the limit for each project. The Database size page says that the Fair Use check adds all projects of the organization. The brainstorm of 8 December asked you the same question.</p>
-    <ul>
-      <li><strong>Recommendation:</strong> plan for the sum of the organization. It is the strict interpretation, and the plan reaches it with a large margin.</li>
-      <li>Read the Usage page of the dashboard and tell me the number that it shows.</li>
-      <li>Also tell me if the inactive project <q>SPWS-Ranklist</q> has a size on that page.</li>
-    </ul>
-
-    <h3>D2 · The audit trigger writes no audit row if nothing changed</h3>
-    <p>The trigger compares the old row and the new row. It ignores <code>ts_updated</code> and <code>ts_points_calc</code>. If no other column is different, it writes nothing.</p>
+    <p class="kicker">Step 4 · table 3 of the top 3</p>
+    <h2><code>tbl_match_candidate</code>: do we need all this data, and why?</h2>
+    <p><strong>Short answer: probably not, but the gain is 1 to 2 MB.</strong> The table is 1.8 MB on CERT and 1.2 MB on PROD.</p>
     <div class="tablewrap"><table>
-      <thead><tr><th>Measure</th><th>Value</th></tr></thead>
+      <thead><tr><th>Measure on PROD</th><th>Value</th></tr></thead>
       <tbody>
-        <tr><td>MB of today that are such rows</td><td>PROD 20.5, CERT 23.1</td></tr>
-        <tr><td>MB saved each 30 days</td><td>PROD 0.04 today (4.5 from August to October). CERT 1.2.</td></tr>
-        <tr><td>Risk</td><td>Low. No reader uses these rows.</td></tr>
-        <tr><td>The loss</td><td>The record that a workflow touched a row with no change.</td></tr>
-        <tr><td>Recommendation</td><td><span class="chip never">yes</span> It also protects against the next writer with no condition.</td></tr>
+        <tr><td>Rows</td><td>3,056: one for almost each of the 3,133 results</td></tr>
+        <tr><td>Status <code>AUTO_MATCHED</code></td><td>3,050 rows</td></tr>
+        <tr><td>Status <code>NEW_FENCER</code></td><td>6 rows</td></tr>
+        <tr><td>Rows that wait for a person</td><td>0</td></tr>
+        <tr><td>Heap</td><td>0.31 MB</td></tr>
+        <tr><td>Five indexes</td><td>0.73 MB</td></tr>
+        <tr><td>Writer</td><td><code>fn_ingest_tournament_results</code></td></tr>
+        <tr><td>Readers</td><td>12 functions and the view <code>vw_match_candidates</code></td></tr>
       </tbody>
     </table></div>
-    <p>A change of <code>id_scoring_revision</code> alone still makes an audit row. It is a real change of a result. The 5,734 old rows of that kind come from two backfills (20 September and 2 October). Group G1 and decision D5 include them.</p>
+    <ul>
+      <li>An <code>AUTO_MATCHED</code> row repeats data of <code>tbl_result</code>: the printed name, the fencer and the confidence.</li>
+      <li>ADR-050 says that the columns of <code>tbl_result</code> replace this table. It says that Phase 6 drops the table.</li>
+      <li>The live code still writes the table at each ingest, and 12 functions read it.</li>
+      <li>The table grows with the results: approximately 0.4 MB each year.</li>
+    </ul>
+    <div class="note warn">
+      <p class="lede"><span class="tick">I2</span> ADR-050 and the live database disagree</p>
+      <p>The ADR says that no code writes the table. The result ingest writes it. Decision D12 asks what to do. My recommendation: no change in this plan, because 9 years cost approximately 4 MB.</p>
+    </div>
+  </section>
 
-    <h3>D3 · An <code>UPDATE</code> audit row holds only the changed columns</h3>
-    <p>The two JSON columns hold the old value and the new value of each changed column. They also hold a fixed list of identity columns for each audited table. A <code>DELETE</code> audit row keeps the full old row.</p>
+  <section>
+    <p class="kicker">Step 5 · brainstorm</p>
+    <h2>What we can do</h2>
+    <p>Only the audit log needs a remedy. The brainstorm has five ideas. Idea B is your idea.</p>
+
+    <h3>Idea A · Stop the waste at the writers</h3>
+    <ul>
+      <li>The audit trigger writes no audit row if nothing changed (decision D2).</li>
+      <li>An <code>UPDATE</code> audit row holds only the changed columns (decision D3).</li>
+      <li>The result ingest does not delete and insert equal results (decision D4).</li>
+    </ul>
+    <p>This idea stops approximately 90 % of the new audit rows. It does not make the database smaller than today.</p>
+
+    <h3>Idea B · Move old audit rows to compressed files in Supabase Storage</h3>
+    <p>The Free plan has 1 GB of file storage. CERT uses 2.3 MB of it. PROD uses 0.5 MB.</p>
     <div class="tablewrap"><table>
-      <thead><tr><th>Measure</th><th>Value</th></tr></thead>
+      <thead><tr><th>Question</th><th>Answer</th><th>Source</th></tr></thead>
       <tbody>
-        <tr><td>Size of an <code>UPDATE</code> audit row</td><td>From 1.3 to 1.9 kB down to approximately 0.35 kB (estimate)</td></tr>
-        <tr><td>MB saved each 30 days</td><td>Approximately 50 % of the 9.2 MB of PROD, without D4</td></tr>
-        <tr><td>Risk</td><td>Medium. Four readers and 15 test files read the JSON. Each reader compares one key of the old and the new JSON, and that still works.</td></tr>
-        <tr><td>The loss</td><td>The full picture of a row at the time of each <code>UPDATE</code>. The changed values, the identity and the time stay.</td></tr>
-        <tr><td>Recommendation</td><td><span class="chip never">yes</span></td></tr>
+        <tr><td>How small is a file?</td><td>I took each 25th audit row of PROD: 2,007 rows. As JSON lines they are 2,990,046 bytes. With gzip they are 173,209 bytes. That is 17 times smaller.</td><td>Measure of 8 Dec. I deleted the sample after the measure.</td></tr>
+        <tr><td>How large are all audit rows of today as files?</td><td>PROD approximately 4.3 MB. CERT approximately 7.5 MB.</td><td>Estimate from the sample</td></tr>
+        <tr><td>Does the file storage count against the database size?</td><td>No. It has its own quota: 1 GB on the Free plan, for the organization. The files are not in the database. Each file adds one row to <code>storage.objects</code>.</td><td>Supabase documentation, <q>Manage Storage size usage</q></td></tr>
+        <tr><td>Does a download cost something?</td><td>A download counts as egress. The Free plan has 10 GB of egress. One file of one month is below 1 MB.</td><td>Supabase documentation, <q>Bandwidth &amp; Storage Egress</q></td></tr>
+        <tr><td>How does a person get an old row back?</td><td>A new tool reads the files. It takes a table name, a row ID and a period. It downloads the files of that period and prints the rows.</td><td>New code, build step 16</td></tr>
+        <tr><td>How do the four functions read an old row?</td><td>They cannot read a file. Thus the rows that they need never leave the table: the <code>tbl_event</code> rows with a real change, and the rows of a signed-in admin.</td><td>The reader table of step 4</td></tr>
+        <tr><td>How large are the files after 9 years?</td><td>The audit files are approximately 21 MB with idea A, and approximately 130 MB without it. The two values are far below 1 GB.</td><td>Estimate, table below</td></tr>
+        <tr><td>What about personal data?</td><td>A file holds names and birth years. The bucket is private, for the service role only. An erasure request (ADR-078) must then also change the files.</td><td>RAG: ADR-078, ADR-058</td></tr>
+        <tr><td>Does the code for upload exist?</td><td>Yes. The verdict files already go to the bucket <code>staging-reports</code> through <code>storage_md.py</code>.</td><td>RAG: ADR-058</td></tr>
       </tbody>
     </table></div>
-    <p>The identity columns I propose are these:</p>
-    <ul>
-      <li><code>tbl_result</code>: <code>id_result</code>, <code>id_fencer</code>, <code>id_tournament</code>, <code>int_place</code>.</li>
-      <li><code>tbl_tournament</code>: <code>id_tournament</code>, <code>id_event</code>, <code>txt_code</code>.</li>
-      <li><code>tbl_event</code>: <code>id_event</code>, <code>txt_code</code>.</li>
-      <li><code>tbl_fencer</code>: <code>id_fencer</code>, <code>txt_surname</code>, <code>txt_first_name</code>, <code>int_birth_year</code>.</li>
-      <li><code>tbl_season</code>: <code>id_season</code>, <code>txt_code</code>.</li>
-    </ul>
-    <p>The old audit rows keep their full form. The readers work with the two forms.</p>
+    <p>This idea makes the database small with no loss of data. It does not stop the waste. With idea B alone, the table holds 90 days of waste at each time.</p>
 
-    <h3>D4 · The result ingest does not delete and insert equal results</h3>
-    <p>The sequence diagram shows the result ingest with the plan. Today the result ingest has no step 2 and no step 3. It always does step 5, and the audit trigger writes two full audit rows for each result.</p>
+    <h3>Idea C · Delete old audit rows with no copy</h3>
+    <p>It gives the same database size as idea B. It loses the rows. Idea B costs approximately 12 MB of file storage for all rows of today. Thus I see no reason for idea C.</p>
+
+    <h3>Idea D · Give the free space back</h3>
+    <p>A <code>DELETE</code> does not make the file of a table smaller. Only a new write of the table does: <code>VACUUM (FULL)</code>. CERT gets back approximately 132 MB from that alone. Each other idea needs this step one time (decision D8).</p>
+
+    <h3>Idea E · A check of the size, each day</h3>
+    <p>Nobody saw the growth for seven months. A daily check reads the size and sends a Telegram message above a limit (decision D9).</p>
+
+    <h3>Ideas that I do not recommend</h3>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Idea</th><th>Why not</th></tr></thead>
+      <tbody>
+        <tr><td>No audit row for a write of a workflow</td><td><code>fn_calendar_apply_fields</code> and <code>promote.py</code> read the machine rows of <code>tbl_event</code>. A wrong recompute then leaves no record.</td></tr>
+        <tr><td>Remove the audit trigger of <code>tbl_result</code></td><td>The record of a deleted result is the only proof of what the ranklist showed before.</td></tr>
+        <tr><td>A paid plan</td><td>The cause is waste. With the plan, the Free plan is sufficient.</td></tr>
+        <tr><td>Stop the old audit row writes of the fencer alignment</td><td>ADR-108 decided them. With idea B, CERT holds few old rows, and the cost is small.</td></tr>
+        <tr><td>One summary audit row for each tournament</td><td>It adds a second form of audit row. The fencer alignment must then read that form too.</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section>
+    <p class="kicker">The 9-year target</p>
+    <h2>Each option, year by year, to the end of 2035</h2>
+    <p>The table shows the sum of CERT and PROD at the end of each year, in MB. The limit is 500 MB. Each value is an estimate from the measured numbers.</p>
+    <div class="tablewrap"><table>
+      <thead><tr><th>End of year</th><th>0 · No change</th><th>A · Writers only, with D8</th><th>B · Files only, with D8</th><th>A + B · recommended</th><th>Files of A + B, MB</th><th>Files of B only, MB</th></tr></thead>
+      <tbody>
+        <tr><td>Today</td><td>364</td><td>364</td><td>364</td><td>364</td><td>3</td><td>3</td></tr>
+        <tr><td>2027</td><td><span class="chip over">578</span></td><td>247</td><td>109</td><td><strong>58</strong></td><td>16</td><td>28</td></tr>
+        <tr><td>2028</td><td><span class="chip over">792</span></td><td>262</td><td>113</td><td><strong>63</strong></td><td>17</td><td>41</td></tr>
+        <tr><td>2029</td><td><span class="chip over">over</span></td><td>277</td><td>117</td><td><strong>67</strong></td><td>18</td><td>54</td></tr>
+        <tr><td>2030</td><td><span class="chip over">over</span></td><td>292</td><td>121</td><td><strong>72</strong></td><td>19</td><td>67</td></tr>
+        <tr><td>2031</td><td><span class="chip over">over</span></td><td>307</td><td>125</td><td><strong>76</strong></td><td>20</td><td>80</td></tr>
+        <tr><td>2032</td><td><span class="chip over">over</span></td><td>322</td><td>129</td><td><strong>81</strong></td><td>21</td><td>93</td></tr>
+        <tr><td>2033</td><td><span class="chip over">over</span></td><td>337</td><td>133</td><td><strong>85</strong></td><td>22</td><td>106</td></tr>
+        <tr><td>2034</td><td><span class="chip over">over</span></td><td>352</td><td>137</td><td><strong>90</strong></td><td>23</td><td>119</td></tr>
+        <tr><td>2035</td><td><span class="chip over">over</span></td><td>367</td><td>141</td><td><strong>94</strong></td><td>24</td><td>132</td></tr>
+        <tr><td>Part of the limit in 2035</td><td></td><td>73 % of 500 MB</td><td>28 % of 500 MB</td><td><strong>19 % of 500 MB</strong></td><td>2 % of 1 GB</td><td>13 % of 1 GB</td></tr>
+      </tbody>
+    </table></div>
+    <h3>The base of each column</h3>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Column</th><th>Base of the estimate</th></tr></thead>
+      <tbody>
+        <tr><td>0 · No change</td><td>The rate of 1 November to 8 December: 17.8 MB in 30 days, 214 MB each year. The sum passes 500 MB in July 2027.</td></tr>
+        <tr><td>A · Writers only</td><td>After <code>VACUUM (FULL)</code>, CERT is 139 MB and PROD is 93 MB. Then 15 MB each year: SPWS data 4, first scores 1, real changes 4, results that a recompute does change 6.</td></tr>
+        <tr><td>B · Files only</td><td>The other parts of the two databases are 48 MB. The table holds 90 days of audit rows at the rate of today: 54 MB. The protected rows are 3 MB. SPWS data adds 4 MB each year.</td></tr>
+        <tr><td>A + B</td><td>The other parts are 48 MB. The table holds 90 days of short audit rows: 3 MB. The protected rows are 3 MB and add 0.5 MB each year. SPWS data adds 4 MB each year.</td></tr>
+        <tr><td>Files</td><td>The file storage holds 2.8 MB today. All audit rows of today add approximately 12 MB. Then 1 MB each year with idea A, and 13 MB each year without it. The verdict files of today add approximately 5 MB each year, and the two columns do not include them.</td></tr>
+      </tbody>
+    </table></div>
+    <p>Column B has a weak point. One large day, as 3 October with 21 MB on CERT, stays 90 days in the table. A higher rate makes the 90 days larger. Column A + B does not have this weak point.</p>
+    <p>If the limit counts each project (decision D1), each column is safer. The larger project of A + B is approximately 50 MB in 2035.</p>
+    <h3>When the sum passes 500 MB with no change</h3>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Case</th><th>CERT, MB in 30 days</th><th>PROD, MB in 30 days</th><th>Sum passes 500 MB</th></tr></thead>
+      <tbody>
+        <tr><td>The average from the first audit row</td><td>33.5</td><td>13.1</td><td><span class="chip over">March 2027</span></td></tr>
+        <tr><td>The rate of 1 Nov to 8 Dec, each file grows</td><td>8.2</td><td>9.6</td><td><span class="chip over">July 2027</span></td></tr>
+        <tr><td>The same rate, and CERT fills its free space first</td><td>0</td><td>9.6</td><td><span class="chip warn">February 2028</span></td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section>
+    <p class="kicker">The solution</p>
+    <h2>The recompute of one tournament, with the plan</h2>
+    <p>Today the result ingest has no step 2 and no step 3. It always does step 5, and the audit trigger writes two full audit rows for each result.</p>
     <svg viewBox="0 0 1050 836" role="img" aria-label="Sequence diagram: the recompute drain sends the results of one tournament. The result ingest compares them with the stored results. Equal results write no audit row. Different results write short audit rows." style="width:100%;height:auto;color:var(--ink,#0f1319)">
   <defs>
     <marker id="sq1-call" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="10" refX="10" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--accent,#12467e)"/></marker>
@@ -629,10 +735,71 @@
 </svg>
 
     <p>The code names of the steps: step 1 is the call of <code>fn_ingest_tournament_results</code>. Step 4 is <code>fn_calc_tournament_scores</code> with a condition on each value. Steps 6 to 8 are <code>trg_audit_result</code> and <code>fn_audit_log</code>.</p>
+    <p>The move of old audit rows to files is a monthly run. It has these steps:</p>
+    <ol class="steps">
+      <li>The run reads the audit rows that are older than the limit and not protected.</li>
+      <li>The run writes them to one compressed file for each month.</li>
+      <li>The run uploads the file to the private bucket.</li>
+      <li>The run downloads the file again.</li>
+      <li>The run compares the row count and the hash of the file with the rows of the table.</li>
+      <li>If they are equal, the run deletes those rows from the table.</li>
+      <li>If they are not equal, the run deletes nothing and sends a Telegram error.</li>
+    </ol>
+  </section>
+
+  <section>
+    <p class="kicker">Decide this first</p>
+    <h2>Twelve decisions, each with a recommendation</h2>
+
+    <h3>D1 · Does the 500 MB limit count each project or the organization?</h3>
+    <p>The billing page of Supabase lists the limit for each project. The Database size page says that the Fair Use check adds all projects of the organization. The page about the file storage speaks of the usage of the organization.</p>
+    <ul>
+      <li><strong>Recommendation:</strong> plan for the sum of the organization. It is the strict interpretation, and the plan reaches it with a large margin.</li>
+      <li>Read the Usage page of the dashboard and tell me the number that it shows.</li>
+      <li>Also tell me if the inactive project <q>SPWS-Ranklist</q> has a size on that page.</li>
+    </ul>
+
+    <h3>D2 · The audit trigger writes no audit row if nothing changed</h3>
+    <p>The trigger compares the old row and the new row. It ignores <code>ts_updated</code> and <code>ts_points_calc</code>. If no other column is different, it writes nothing.</p>
     <div class="tablewrap"><table>
       <thead><tr><th>Measure</th><th>Value</th></tr></thead>
       <tbody>
-        <tr><td>MB of today that are such rows</td><td>PROD 33.4, CERT 49.8 (group G2). 87 % of the deleted results of PROD came back equal.</td></tr>
+        <tr><td>MB of today that are such rows</td><td>PROD 20.5, CERT 23.1</td></tr>
+        <tr><td>MB saved each 30 days</td><td>PROD 0.04 today (4.5 from August to October). CERT 1.2.</td></tr>
+        <tr><td>Risk</td><td>Low. No reader uses these rows.</td></tr>
+        <tr><td>The loss</td><td>The record that a workflow touched a row with no change.</td></tr>
+        <tr><td>Recommendation</td><td><span class="chip never">yes</span> It also protects against the next writer with no condition.</td></tr>
+      </tbody>
+    </table></div>
+    <p>A change of <code>id_scoring_revision</code> alone still makes an audit row. It is a real change of a result. The 5,734 old rows of that kind come from two backfills (20 September and 2 October). Group G1 includes them.</p>
+
+    <h3>D3 · An <code>UPDATE</code> audit row holds only the changed columns</h3>
+    <p>The two JSON columns hold the old value and the new value of each changed column. They also hold a fixed list of identity columns for each audited table. A <code>DELETE</code> audit row keeps the full old row.</p>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Measure</th><th>Value</th></tr></thead>
+      <tbody>
+        <tr><td>Size of an <code>UPDATE</code> audit row</td><td>From 1.3 to 1.9 kB down to approximately 0.35 kB (estimate)</td></tr>
+        <tr><td>MB saved each 30 days</td><td>Approximately 50 % of the 9.2 MB of PROD, without D4</td></tr>
+        <tr><td>Risk</td><td>Medium. Four readers and 15 test files read the JSON. Each reader compares one key of the old and the new JSON, and that still works.</td></tr>
+        <tr><td>The loss</td><td>The full picture of a row at the time of each <code>UPDATE</code>. The changed values, the identity and the time stay.</td></tr>
+        <tr><td>Recommendation</td><td><span class="chip never">yes</span></td></tr>
+      </tbody>
+    </table></div>
+    <p>The identity columns I propose are these:</p>
+    <ul>
+      <li><code>tbl_result</code>: <code>id_result</code>, <code>id_fencer</code>, <code>id_tournament</code>, <code>int_place</code>.</li>
+      <li><code>tbl_tournament</code>: <code>id_tournament</code>, <code>id_event</code>, <code>txt_code</code>.</li>
+      <li><code>tbl_event</code>: <code>id_event</code>, <code>txt_code</code>.</li>
+      <li><code>tbl_fencer</code>: <code>id_fencer</code>, <code>txt_surname</code>, <code>txt_first_name</code>, <code>int_birth_year</code>.</li>
+      <li><code>tbl_season</code>: <code>id_season</code>, <code>txt_code</code>.</li>
+    </ul>
+    <p>The old audit rows keep their full form. The readers work with the two forms.</p>
+
+    <h3>D4 · The result ingest does not delete and insert equal results</h3>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Measure</th><th>Value</th></tr></thead>
+      <tbody>
+        <tr><td>MB of today that are such rows</td><td>PROD 33.4, CERT 49.8 (group G2)</td></tr>
         <tr><td>MB saved each 30 days</td><td>PROD approximately 7.6 of 8.7. With D3 the rest falls to approximately 0.5.</td></tr>
         <tr><td>Other gain</td><td>A result keeps its <code>id_result</code>. PROD inserted 29,891 result rows for 3,133 results.</td></tr>
         <tr><td>Risk</td><td>Medium to high. The function is the core of each ingest. <code>fn_calc_tournament_scores</code> is part of the one module of ADR-102.</td></tr>
@@ -641,20 +808,19 @@
       </tbody>
     </table></div>
     <p>The condition in <code>fn_calc_tournament_scores</code> changes no score. It only skips a write of a value that is already there. The Points Table and the Calculator do not change.</p>
-    <p>An alternative is one summary audit row for each tournament. I do not recommend it. It adds a second form of audit row, and the fencer alignment must then read that form too.</p>
 
-    <h3>D5 · One removal of old audit rows</h3>
-    <p>This decision removes data. I do nothing before you name the option.</p>
+    <h3>D5 · Which audit rows of today go to files</h3>
+    <p>This decision moves data out of the table. I do nothing before you name the option.</p>
     <div class="tablewrap"><table>
-      <thead><tr><th>Option</th><th>What it removes</th><th>PROD, MB</th><th>CERT, MB</th></tr></thead>
+      <thead><tr><th>Option</th><th>What goes to files</th><th>PROD, MB out of the table</th><th>CERT, MB out of the table</th></tr></thead>
       <tbody>
         <tr><td>A</td><td>Nothing</td><td>0</td><td>0</td></tr>
-        <tr><td>B</td><td>Group G1: the rows with no change, of each age. Not a row that a signed-in admin wrote.</td><td>28.3</td><td>31.0</td></tr>
-        <tr><td>C <span class="chip never">recommended</span></td><td>Option B. Also group G2 older than 90 days on PROD and older than 30 days on CERT. Also group G3 on CERT.</td><td>37.4</td><td>86.3</td></tr>
+        <tr><td>B</td><td>Group G1: the rows with no change, of each age</td><td>28.3</td><td>31.0</td></tr>
+        <tr><td>C <span class="chip never">recommended</span></td><td>Option B. Also groups G2 and G3 older than 90 days.</td><td>37.4</td><td>64.7</td></tr>
         <tr><td>D</td><td>Option B, and all of G2 and G3</td><td>61.6</td><td>93.9</td></tr>
       </tbody>
     </table></div>
-    <p>No option removes these rows:</p>
+    <p>No option moves these rows. They stay in the table:</p>
     <ul>
       <li>a row that a signed-in admin wrote,</li>
       <li>a <code>tbl_event</code> row with a real change,</li>
@@ -662,105 +828,67 @@
       <li>a row with a special action: <code>ALIGN_TO_PROD</code>, <code>DRAFT_COMMIT</code>, <code>DRAFT_DISCARD</code>, <code>evf_parity_annotate</code>,</li>
       <li>a deleted tournament or a deleted event.</li>
     </ul>
-    <p>Thus each reader of the table above gets the same answer after the removal. A test proves it.</p>
-    <p>CERT keeps less than PROD. ADR-108 builds CERT from the master data of PROD, and CERT is the place of trials.</p>
+    <p>Thus each reader gets the same answer after the move. A test proves it.</p>
 
-    <h3>D6 · A copy of the removed rows</h3>
-    <p>The audit log holds names and birth years of fencers. The repository is public. Thus the copy does not go into the repository.</p>
+    <h3>D6 · The files: the place, the form and the way back</h3>
     <ul>
-      <li><strong>Recommendation for PROD:</strong> one compressed file in a private bucket <code>audit-archive</code> of Supabase Storage. The estimate is 5 to 8 MB for the 37.4 MB of option C.</li>
-      <li><strong>Recommendation for CERT:</strong> no copy.</li>
-      <li>An alternative for PROD is a file on your computer, outside the repository.</li>
+      <li><strong>Place:</strong> a private bucket <code>audit-archive</code> in each project, for the service role only.</li>
+      <li><strong>Form:</strong> one gzip file of JSON lines for each month, with the name <code>tbl_audit_log-YYYY-MM.jsonl.gz</code>. A second small file holds the row count and the hash.</li>
+      <li><strong>Way back:</strong> a tool <code>python -m python.tools.audit_archive</code> with two commands. The command <code>find</code> prints the rows of one table and one row ID. The command <code>restore</code> writes one month into a work table on LOCAL.</li>
+      <li><strong>Not in the repository:</strong> the audit log holds names and birth years of fencers, and the repository is public.</li>
+      <li><strong>Recommendation:</strong> yes, for CERT and for PROD.</li>
     </ul>
-    <p>The stored files do not count in the database size. I did not read the limit of the file storage today.</p>
+    <div class="note accent">
+      <p class="lede">Question Q2 · An erasure request and the files</p>
+      <p>ADR-078 gives a fencer the right of erasure. A file can hold the name of that fencer. My recommendation: the tool gets a third command that writes a file again without the rows of one fencer. I put it in the ADR draft for your decision.</p>
+    </div>
 
-    <h3>D7 · A permanent retention rule</h3>
-    <p>A function <code>fn_prune_audit_log</code> removes old machine rows of <code>tbl_result</code> and <code>tbl_tournament</code>. It never removes a row of the protected list of D5. The daily workflow <code>event-close.yml</code> calls it.</p>
+    <h3>D7 · The permanent rule: how old a row is when it goes to a file</h3>
+    <p>A monthly run moves the audit rows that are older than the limit and not protected. The steps are in the section before this one.</p>
     <ul>
-      <li><strong>Recommendation:</strong> PROD keeps 365 days. CERT keeps 30 days.</li>
-      <li>The two numbers are in one configuration row, not in the code.</li>
-      <li>With D2, D3 and D4, this rule removes little. It is the safety limit if a new writer starts to write many rows.</li>
+      <li><strong>Recommendation:</strong> 90 days, for CERT and for PROD.</li>
+      <li>The number is in one configuration row, not in the code.</li>
+      <li>The run is a new step of the daily workflow <code>event-close.yml</code>. It does work only on the first day of a month.</li>
     </ul>
 
     <h3>D8 · Give the space back to the disk</h3>
-    <p>A <code>DELETE</code> does not make the file smaller. The size that Supabase measures stays the same. Only a new write of the table gives the space back.</p>
     <div class="tablewrap"><table>
       <thead><tr><th>Option</th><th>How</th><th>Lock</th><th>Note</th></tr></thead>
       <tbody>
-        <tr><td>A <span class="chip never">recommended</span></td><td><code>VACUUM (FULL) tbl_audit_log</code>, one time for each environment, through the direct database connection that the promote already uses</td><td>An exclusive lock on the audit log. Each write to an audited table waits. The estimate is some seconds for 20 to 30 MB of rows.</td><td>It cannot run in a transaction. Thus it cannot be a migration. Build step 12 measures the time on LOCAL and on CERT.</td></tr>
+        <tr><td>A <span class="chip never">recommended</span></td><td><code>VACUUM (FULL) tbl_audit_log</code>, one time for each environment, through the direct database connection that the promote already uses</td><td>An exclusive lock on the audit log. Each write to an audited table waits. The estimate is some seconds for 20 to 30 MB of rows.</td><td>It cannot run in a transaction. Thus it cannot be a migration. Build steps 20 and 21 measure the time on LOCAL and on CERT.</td></tr>
         <tr><td>B</td><td>A migration makes a new table, copies the rows and changes the names</td><td>A short exclusive lock</td><td>More code: the indexes, the policies, the privileges and the sequence need a copy too.</td></tr>
         <tr><td>C</td><td>Nothing. New rows fill the free space.</td><td>None</td><td>The size stays at 364 MB for years.</td></tr>
       </tbody>
     </table></div>
-    <p>CERT gets back approximately 132 MB from option A alone, with no removal of rows. The Free plan uses the average daily size of the billing period. Thus the measure falls from the day of the run.</p>
-    <p>The run needs free disk space of the size of the new table. That is at most 30 MB.</p>
+    <p>The Free plan uses the average daily size of the billing period. Thus the measure falls from the day of the run. After the first run, the monthly move leaves free space that the new rows fill.</p>
 
     <h3>D9 · A check of the size, each day</h3>
-    <p>The same daily workflow reads the database size and the audit rows of the last day. It sends one Telegram message if a value is above its limit.</p>
+    <p>The daily workflow <code>event-close.yml</code> reads the database size, the size of the files and the audit rows of the last day. It sends one Telegram message if a value is above its limit.</p>
     <ul>
-      <li><strong>Recommendation:</strong> yes, with two limits: the sum is above 250 MB, or one day wrote more than 2 MB of audit rows.</li>
-      <li>The telemetry brainstorm of 8 December can later show the same two numbers on its dashboard.</li>
+      <li><strong>Recommendation:</strong> yes, with three limits.</li><li>Limit 1: the sum of the databases is above 250 MB.</li><li>Limit 2: the files are above 500 MB.</li><li>Limit 3: one day wrote more than 2 MB of audit rows.</li>
     </ul>
 
-    <h3>D10 · Stop the 22 equal <code>tbl_event</code> rows each day on CERT</h3>
-    <p>D2 stops the audit rows. The writer still writes 22 event rows each day for no reason. Each such write makes a dead row in <code>tbl_event</code>.</p>
+    <h3>D10 · Stop each <code>UPDATE</code> that has no condition</h3>
+    <p>D2 stops the audit rows. A writer with no condition still writes the row again for no reason. On CERT, one writer does this 22 times each day.</p>
     <ul>
-      <li><strong>Recommendation:</strong> yes. Build step 3 finds the statement with a test, then adds a condition.</li>
-      <li>I extend this to each function of the writer table that has an <code>UPDATE</code> with no condition: <code>fn_mirror_events_to_prod</code> and the status write of <code>fn_calc_tournament_scores</code>.</li>
+      <li><strong>Recommendation:</strong> yes. Build step 3 finds the statement of CERT with a test, then adds a condition.</li>
+      <li>I extend this to <code>fn_mirror_events_to_prod</code> and to the status write of <code>fn_calc_tournament_scores</code>.</li>
     </ul>
 
     <h3>D11 · The record</h3>
     <ul>
-      <li><strong>Recommendation:</strong> one new ADR: the audit log records changes, has a retention rule and has a size check. I give you the draft before I write the file.</li>
+      <li><strong>Recommendation:</strong> one new ADR: the audit log records changes, old rows go to files, and a check measures the size. I give you the draft before I write the file.</li>
       <li>An amendment of ADR-108 corrects the sentence of issue I1 and names the readers.</li>
-      <li>The handbook gets the size map and the retention rule. The RTM gets one new requirement for the retention rule and the size check.</li>
+      <li>An amendment of ADR-078 adds the audit files to the personal-data inventory.</li>
+      <li>The handbook gets the size map and the rule of the files. The RTM gets one new requirement.</li>
     </ul>
 
-    <h3>Options that I do not recommend</h3>
+    <h3>D12 · <code>tbl_match_candidate</code></h3>
     <div class="tablewrap"><table>
-      <thead><tr><th>Option</th><th>Why not</th></tr></thead>
+      <thead><tr><th>Option</th><th>What</th><th>Gain</th></tr></thead>
       <tbody>
-        <tr><td>No audit row for a write of a workflow</td><td><code>fn_calendar_apply_fields</code> and <code>promote.py</code> read the machine rows of <code>tbl_event</code>. A wrong recompute then leaves no record.</td></tr>
-        <tr><td>Remove the audit trigger of <code>tbl_result</code></td><td>The record of a deleted result is the only proof of what the ranklist showed before.</td></tr>
-        <tr><td>A paid plan</td><td>The cause is waste. With the plan, the Free plan is sufficient for 10 years.</td></tr>
-        <tr><td>Stop the old audit row writes of the fencer alignment</td><td>ADR-108 decided them. After D5 and D7, CERT holds few old rows, and the cost is small.</td></tr>
-      </tbody>
-    </table></div>
-  </section>
-
-  <section>
-    <p class="kicker">Which option gives 10 years</p>
-    <h2>The numbers</h2>
-    <div class="tablewrap"><table>
-      <thead><tr><th>Set of decisions</th><th>Growth of the sum, MB each year (estimate)</th><th>500 MB lasts</th></tr></thead>
-      <tbody>
-        <tr><td>No change</td><td>115 to 560</td><td>3 to 14 months</td></tr>
-        <tr><td>D5 and D8 only: remove and give the space back</td><td>115 to 560, from 93 MB</td><td>9 months to 3.5 years</td></tr>
-        <tr><td>D2 and D3, with D5 and D8</td><td>Approximately 110: the delete and insert stays, with short rows</td><td>Approximately 3.7 years</td></tr>
-        <tr><td>D2, D3 and D4, with D5 and D8 <span class="chip never">recommended</span></td><td>Approximately 15</td><td><strong>More than 25 years</strong></td></tr>
-        <tr><td>D2, D3 and D7, with D5 and D8, without D4</td><td>The audit log stops at one year of rows: approximately 110 MB</td><td>More than 10 years, with less margin</td></tr>
-      </tbody>
-    </table></div>
-    <p>D4 is the decision that gives 10 years with a large margin. D7 is the safety limit. D2 and D3 are small changes in one function.</p>
-  </section>
-
-  <section>
-    <p class="kicker">Analysis 6</p>
-    <h2>Other growth risks</h2>
-    <div class="tablewrap"><table>
-      <thead><tr><th>Item</th><th>Measured on 8 Dec</th><th>Risk</th></tr></thead>
-      <tbody>
-        <tr><td><code>tbl_match_candidate</code></td><td>3,056 rows in each environment. 1.8 MB on CERT, 1.1 MB on PROD.</td><td><span class="chip never">low</span> The row count follows the result count.</td></tr>
-        <tr><td><code>tbl_ingest_run</code></td><td>CERT: 23 rows from 3 October, 0.6 MB, most of it in TOAST. PROD: 0 rows.</td><td><span class="chip warn">watch</span> Approximately 27 kB for each run, 3 to 4 MB each year on CERT. D9 shows it.</td></tr>
-        <tr><td>Drafts: <code>tbl_result_draft</code>, <code>tbl_tournament_draft</code></td><td>CERT: 256 and 50 rows, 0.3 MB. PROD: 0 rows.</td><td><span class="chip never">low</span></td></tr>
-        <tr><td>Stored start lists: <code>tbl_pzsz_start_list</code></td><td>CERT: 62 rows, 0.2 MB</td><td><span class="chip never">low</span></td></tr>
-        <tr><td><code>storage.objects</code></td><td>CERT: 457 files, 2.3 MB of files. PROD: 38 files, 0.5 MB. The table is 0.9 MB and 0.2 MB.</td><td><span class="chip never">low</span> for the database. The bucket <code>staging-reports</code> of CERT gets approximately 80 files each month.</td></tr>
-        <tr><td><code>auth</code> tables</td><td>1.3 MB, 1 user, 0 sessions</td><td><span class="chip never">low</span></td></tr>
-        <tr><td><code>pg_catalog</code></td><td>11.9 and 11.4 MB</td><td><span class="chip never">low</span> It grows with each new function.</td></tr>
-        <tr><td>Dead rows</td><td>The highest count is 493, in <code>tbl_match_candidate</code> of PROD</td><td><span class="chip never">low</span> Autovacuum works.</td></tr>
-        <tr><td>WAL files</td><td>CERT: 26 files, 400 MB. PROD: 7 files, 96 MB. <code>max_wal_size</code> is 4 GB. No replication slot.</td><td><span class="chip warn">watch</span> WAL is on the disk and not in the database size. Each large write day adds WAL for a time.</td></tr>
-        <tr><td>Disk, limit 2 GB</td><td>No SQL gives the disk use.</td><td><span class="chip warn">open</span> Read the disk use on the dashboard, with D1.</td></tr>
-        <tr><td>ID sequences</td><td>PROD inserted 29,891 result rows for 3,133 results.</td><td><span class="chip never">low</span> The ID type has room. D4 stops it.</td></tr>
+        <tr><td>A <span class="chip never">recommended</span></td><td>No change in this plan. I record issue I2 for a later plan.</td><td>0 MB. The table costs approximately 4 MB in 9 years.</td></tr>
+        <tr><td>B</td><td>The ingest stops the write of <code>AUTO_MATCHED</code> rows, and a migration removes the old ones.</td><td>1 to 2 MB today. It changes 12 functions and one view.</td></tr>
       </tbody>
     </table></div>
   </section>
@@ -770,7 +898,7 @@
     <h2>The build plan</h2>
     <p>The plan has three releases. Each release goes LOCAL, CERT, PROD. I write no code before you sign this page.</p>
 
-    <h3>Release 1 · Stop the growth (D2, D3, D4, D10)</h3>
+    <h3>Release 1 · Stop the waste (D2, D3, D4, D10)</h3>
     <ol class="steps">
       <li>Write the pgTAP tests of the audit trigger. They must fail.</li>
       <li>Write the pgTAP tests of the result ingest. They must fail.</li>
@@ -802,36 +930,46 @@
       </tbody>
     </table></div>
 
-    <h3>Release 2 · Remove and give the space back (D5, D6, D8)</h3>
+    <h3>Release 2 · Move the old rows to files and give the space back (D5, D6, D8)</h3>
     <p>Each write step on CERT and on PROD needs your go in chat, with the numbers of the step before it.</p>
     <ol class="steps" style="counter-reset:step 9">
-      <li>Write the removal as one function with a dry-run mode. Write its tests: AUDSZ.17 to 20.</li>
-      <li>Run the dry run on LOCAL, CERT and PROD. Show you the row count and the MB of each group.</li>
-      <li>Measure the time of <code>VACUUM (FULL)</code> on LOCAL with a copy of the audit log of PROD.</li>
-      <li>On CERT: remove the rows, with the count in the answer.</li>
+      <li>Write the tests of the selection of the rows: AUDSZ.17 to 20. They must fail.</li>
+      <li>Write the tests of the file writer and of the tool: AUDSZ.21 to 25. They must fail.</li>
+      <li>Write the migration: the bucket <code>audit-archive</code>, and the function that selects the rows.</li>
+      <li>Write the file writer with a dry-run mode.</li>
+      <li>Run the dry run on LOCAL, CERT and PROD.</li>
+      <li>Show you the row count and the MB of each group and each month.</li>
+      <li>Write the tool <code>audit_archive</code> with the commands <code>find</code> and <code>restore</code>.</li>
+      <li>On CERT: write the files, and read each file back.</li>
+      <li>On CERT: delete the rows that the files hold, with the count in the answer.</li>
+      <li>On CERT: find 5 old rows with the tool, and compare them with a copy from before.</li>
+      <li>Measure the time of <code>VACUUM (FULL)</code> on LOCAL with a table of the same size.</li>
       <li>On CERT: run <code>VACUUM (FULL) tbl_audit_log</code>. Measure the time and the new size.</li>
       <li>On CERT: run the four readers and the gate checks. Compare with the answers of before.</li>
-      <li>On PROD: write the copy of D6. Read the file back and compare the row count.</li>
-      <li>On PROD: remove the rows, on a day with no SPWS event.</li>
-      <li>On PROD: run <code>VACUUM (FULL) tbl_audit_log</code>. Measure the new size.</li>
+      <li>On PROD: do steps 17 to 22, on a day with no SPWS event.</li>
       <li>Show you the size map of the two environments again.</li>
     </ol>
     <div class="tablewrap"><table>
       <thead><tr><th>Test</th><th>Layer</th><th>It proves</th></tr></thead>
       <tbody>
-        <tr><td>AUDSZ.17</td><td>pgTAP</td><td>The removal never takes a row of the protected list of D5. The test has one invented row of each kind.</td></tr>
-        <tr><td>AUDSZ.18</td><td>pgTAP</td><td>The dry run removes nothing and gives the same counts as the real run</td></tr>
+        <tr><td>AUDSZ.17</td><td>pgTAP</td><td>The selection never takes a protected row of D5. The test has one invented row of each kind.</td></tr>
+        <tr><td>AUDSZ.18</td><td>pgTAP</td><td>The dry run changes nothing and gives the same counts as the real run</td></tr>
         <tr><td>AUDSZ.19</td><td>pgTAP</td><td>The age limit is correct at the limit day</td></tr>
-        <tr><td>AUDSZ.20</td><td>pgTAP</td><td>Each of the four readers gives the same answer before and after the removal</td></tr>
+        <tr><td>AUDSZ.20</td><td>pgTAP</td><td>Each of the four readers gives the same answer before and after the move</td></tr>
+        <tr><td>AUDSZ.21</td><td>pytest</td><td>A file read back gives the same rows, value for value</td></tr>
+        <tr><td>AUDSZ.22</td><td>pytest</td><td>If the count or the hash is different, the run deletes nothing and sends a Telegram error</td></tr>
+        <tr><td>AUDSZ.23</td><td>pytest</td><td>A second run for the same month adds no row two times</td></tr>
+        <tr><td>AUDSZ.24</td><td>pytest</td><td>The command <code>find</code> gives each row of one row ID from three months of files</td></tr>
+        <tr><td>AUDSZ.25</td><td>pytest</td><td>No test and no log line holds a row of a real fencer</td></tr>
       </tbody>
     </table></div>
 
     <h3>Release 3 · Keep it small (D7, D9, D11)</h3>
-    <ol class="steps" style="counter-reset:step 19">
-      <li>Write the tests of <code>fn_prune_audit_log</code> and of the size check: AUDSZ.21 to 24.</li>
-      <li>Write the function, the configuration row and the step in <code>event-close.yml</code>.</li>
-      <li>Prove on LOCAL that the Telegram message comes at each of the two limits.</li>
-      <li>Give you the draft of the new ADR and of the ADR-108 amendment.</li>
+    <ol class="steps" style="counter-reset:step 24">
+      <li>Write the tests of the monthly move and of the size check: AUDSZ.26 to 29.</li>
+      <li>Write the configuration row and the step in <code>event-close.yml</code>.</li>
+      <li>Prove on LOCAL that the Telegram message comes at each of the three limits.</li>
+      <li>Give you the drafts of the new ADR and of the two amendments.</li>
       <li>Write the ADR, the handbook pages and the RTM row after your go.</li>
       <li>Release to CERT, then to PROD.</li>
       <li>Read the size of the two environments 30 days later, and report it.</li>
@@ -843,38 +981,60 @@
   </section>
 
   <section>
+    <p class="kicker">Other tables and other limits</p>
+    <h2>Other growth risks</h2>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Item</th><th>Measured on 8 Dec</th><th>Risk</th></tr></thead>
+      <tbody>
+        <tr><td><code>tbl_ingest_run</code></td><td>CERT: 23 rows from 3 October, 0.6 MB, most of it in TOAST. PROD: 0 rows.</td><td><span class="chip warn">watch</span> Approximately 27 kB for each run, 3 to 4 MB each year on CERT. D9 shows it.</td></tr>
+        <tr><td>Drafts: <code>tbl_result_draft</code>, <code>tbl_tournament_draft</code></td><td>CERT: 256 and 50 rows, 0.3 MB. PROD: 0 rows.</td><td><span class="chip never">low</span></td></tr>
+        <tr><td><code>tbl_pzsz_start_list</code></td><td>CERT: 62 rows, 0.2 MB</td><td><span class="chip never">low</span> ADR-112 has a purge.</td></tr>
+        <tr><td>The files of today</td><td>CERT: 457 files, 2.3 MB. PROD: 38 files, 0.5 MB.</td><td><span class="chip never">low</span> The bucket <code>staging-reports</code> of CERT gets approximately 80 files each month.</td></tr>
+        <tr><td><code>auth</code> tables</td><td>1.3 MB, 1 user, 0 sessions</td><td><span class="chip never">low</span></td></tr>
+        <tr><td><code>pg_catalog</code></td><td>11.9 and 11.4 MB</td><td><span class="chip never">low</span> It grows with each new function.</td></tr>
+        <tr><td>Dead rows</td><td>The highest count is 493, in <code>tbl_match_candidate</code> of PROD</td><td><span class="chip never">low</span> Autovacuum works.</td></tr>
+        <tr><td>WAL files</td><td>CERT: 26 files, 400 MB. PROD: 7 files, 96 MB. <code>max_wal_size</code> is 4 GB. No replication slot.</td><td><span class="chip warn">watch</span> WAL is on the disk and not in the database size. Each large write day adds WAL for a time.</td></tr>
+        <tr><td>Disk, limit 2 GB</td><td>No SQL gives the disk use.</td><td><span class="chip warn">open</span> Read the disk use on the dashboard, with D1.</td></tr>
+        <tr><td>ID sequences</td><td>PROD inserted 29,891 result rows for 3,133 results.</td><td><span class="chip never">low</span> The ID type has room. D4 stops it.</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section>
     <p class="kicker">Limits of this analysis</p>
     <h2>What I did not prove</h2>
     <ul>
       <li>The statement that writes the 22 equal <code>tbl_event</code> rows on CERT is a candidate. Build step 3 proves it.</li>
       <li>I matched three days of December to workflow runs. I did not read the run logs of older days.</li>
-      <li>The sizes after the plan and the growth after the plan are estimates.</li>
-      <li>The time of <code>VACUUM (FULL)</code> is an estimate. Build steps 12 and 14 measure it.</li>
+      <li>Each size after the plan is an estimate. The size of a short audit row (0.35 kB) is an estimate.</li>
+      <li>The file size comes from a sample of 4 % of the audit rows of PROD.</li>
+      <li>The time of <code>VACUUM (FULL)</code> is an estimate. Build steps 20 and 21 measure it.</li>
       <li>I did not measure the disk use and the egress. No SQL gives them.</li>
       <li>The counter <code>n_tup_ins</code> of the audit log is higher than the highest <code>id_log</code>: 158,681 on CERT, 81,800 on PROD. I did not find the cause.</li>
-      <li>The docs search index of this session is the index of an earlier session. The new index run failed here: this worktree has no <code>tools/docs-search/.env</code>. This checkout is equal to <code>origin/main</code>.</li>
+      <li>The docs search index does not have this page. The index run failed: this worktree has no <code>tools/docs-search/.env</code>.</li>
     </ul>
   </section>
 
   <section>
     <p class="kicker">Evidence</p>
     <h2>The queries of this session</h2>
-    <p>Each number of this page comes from a read-only query of 8 December 2026, through <code>scripts/cloud-sql.sh</code>. No query wrote data.</p>
+    <p>Each measured number of this page comes from a read-only query of 8 December 2026, through <code>scripts/cloud-sql.sh</code>. No query wrote data.</p>
     <div class="tablewrap"><table>
       <thead><tr><th>Number</th><th>Query</th></tr></thead>
       <tbody>
         <tr><td>Database sizes</td><td><code>pg_database_size</code> of each database of <code>pg_database</code></td></tr>
-        <tr><td>Size map</td><td><code>pg_relation_size</code> of each fork of each relation of <code>pg_class</code>, by schema and by table</td></tr>
+        <tr><td>Table sizes and the size map</td><td><code>pg_total_relation_size</code>, and <code>pg_relation_size</code> of each fork of each relation of <code>pg_class</code></td></tr>
         <tr><td>Row bytes, pages</td><td><code>sum(pg_column_size(a.*))</code>, and the count of the different pages in <code>ctid</code></td></tr>
         <tr><td>Groups G1 to G4</td><td>For each <code>UPDATE</code> row: the list of the keys where <code>jsonb_new_values -&gt; k</code> is different from <code>jsonb_old_values -&gt; k</code></td></tr>
         <tr><td>Equal results</td><td>A join of each <code>tbl_result</code> <code>DELETE</code> row with the first-score rows of the same tournament and fencer in the next 15 minutes</td></tr>
         <tr><td>Writers and readers</td><td><code>pg_get_functiondef</code>, <code>pg_get_triggerdef</code>, and a search of <code>pg_proc.prosrc</code> on PROD. The graph for the Python code and the migrations.</td></tr>
+        <tr><td><code>tbl_match_candidate</code></td><td>The rows for each status, the columns, the indexes, and the functions that name the table</td></tr>
+        <tr><td>File size</td><td>Each 25th audit row of PROD, written as JSON lines and compressed with gzip on this computer</td></tr>
         <tr><td>Workflow runs</td><td><code>gh run list</code> for 2, 4 and 7 December</td></tr>
-        <tr><td>WAL</td><td><code>pg_ls_waldir()</code></td></tr>
+        <tr><td>Limits of the Free plan</td><td>The Supabase documentation: <q>Manage Storage size usage</q> and <q>Bandwidth &amp; Storage Egress</q>, read 8 December</td></tr>
       </tbody>
     </table></div>
-    <p>The SQL files of the larger queries are in the scratchpad of this session. I can put them into the page if you want them.</p>
   </section>
 
-  <p class="foot">analysis and plan · rev 1 · 8 Dec 2026 · branch claude/db-size-audit-log-remedy-516f97 · not signed</p>
+  <p class="foot">plan for the database size · rev 2 · 8 Dec 2026 · branch claude/db-size-audit-log-remedy-516f97 · not signed</p>
 </div>
