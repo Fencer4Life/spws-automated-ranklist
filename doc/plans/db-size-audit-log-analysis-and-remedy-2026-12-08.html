@@ -125,7 +125,7 @@
   <h1>The database size: 9 more years on the Free plan</h1>
   <p class="dek">One table, the audit log (<code>tbl_audit_log</code>), is <b>90 % of CERT</b> and <b>76 % of PROD</b>. All other SPWS data is 7 to 9 MB. This page names the biggest tables, asks if we need their data, and shows how the Free plan lasts to <b>the end of 2035</b>.</p>
   <div class="meta">
-    <span class="pill warn"><span class="dot"></span>rev 2 · not signed · no code written</span>
+    <span class="pill"><span class="dot"></span>rev 2 · signed 8 Dec 2026, with the answer to Q2</span>
     <span class="pill">measured 8 Dec 2026</span>
     <span class="pill">read-only SQL</span>
     <span class="pill danger"><span class="dot"></span>CERT + PROD = 364 MB of 500 MB</span>
@@ -840,7 +840,13 @@
     </ul>
     <div class="note accent">
       <p class="lede">Question Q2 · An erasure request and the files</p>
-      <p>ADR-078 gives a fencer the right of erasure. A file can hold the name of that fencer. My recommendation: the tool gets a third command that writes a file again without the rows of one fencer. I put it in the ADR draft for your decision.</p>
+      <p>ADR-078 gives a fencer the right of erasure. A file can hold the name of that fencer. My first recommendation was a command that writes a file again without the rows of one fencer.</p>
+    </div>
+    <div class="note good">
+      <p class="lede"><span class="tick">✓</span> Your answer to Q2, 8 Dec 2026</p>
+      <p><q>I think we need to consider anonymization and holding the record in place. the erasure request will be then trated as removing name and Surname from the public record but leaving an annonymized string in place and holding the record for integrity's sake</q></p>
+      <p>Thus an erasure request replaces the surname and the given name with an anonymous text. The record stays in place. The tool gets the command <code>anonymize</code>: it writes each file again with the same replacement.</p>
+      <p>One caution goes into the ADR-078 amendment. The fencer ID, the birth year and the results stay. A person can link them to the public results pages. Thus the record is pseudonymous, not anonymous. The replacement must also cover the printed name of each result (<code>txt_scraped_name</code>) and each alias.</p>
     </div>
 
     <h3>D7 · The permanent rule: how old a row is when it goes to a file</h3>
@@ -1036,5 +1042,5 @@
     </table></div>
   </section>
 
-  <p class="foot">plan for the database size · rev 2 · 8 Dec 2026 · branch claude/db-size-audit-log-remedy-516f97 · not signed</p>
+  <p class="foot">plan for the database size · rev 2 · 8 Dec 2026 · branch claude/db-size-audit-log-remedy-516f97 · signed in chat, 8 Dec 2026</p>
 </div>
