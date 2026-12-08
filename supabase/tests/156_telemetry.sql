@@ -20,9 +20,16 @@
 
 BEGIN;
 
-SELECT plan(32);
+SELECT plan(34);
 
 -- pgt-ignore-start typecheck: the functions and temp tables come from the migration and this file
+-- The tests count rows. A LOCAL database can hold real counts of today, for example
+-- after frontend/scripts/telemetry/local-proof.mjs. The file starts from empty
+-- tables inside its transaction, and the ROLLBACK at the end gives the rows back.
+DELETE FROM tbl_telemetry_view;
+DELETE FROM tbl_telemetry_count;
+DELETE FROM tbl_telemetry_name;
+
 -- A request body as the Telemetry module sends it (release 3).
 CREATE TEMP TABLE tm_req (k TEXT PRIMARY KEY, body JSONB) ON COMMIT DROP;
 INSERT INTO tm_req VALUES
@@ -318,6 +325,20 @@ SELECT throws_ok(
   $$SELECT * FROM fn_telemetry_archive_days((now() AT TIME ZONE 'Europe/Warsaw')::DATE - 10)$$,
   'P0001', NULL,
   'TELEM.26e a day inside the window of 62 days is not moved');
+
+-- TELEM.27 — guard G7: a slow write never holds a connection
+SELECT ok(
+  (SELECT 'lock_timeout=2s' = ANY (p.proconfig)
+     FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace
+    WHERE n.nspname = 'public' AND p.proname = 'fn_telemetry_record'),
+  'TELEM.27a fn_telemetry_record waits for a lock for a maximum of 2 seconds');
+
+SELECT ok(
+  (SELECT EXISTS (SELECT 1 FROM unnest(r.rolconfig) c
+                   WHERE c LIKE 'statement_timeout=%'
+                     AND split_part(c, '=', 2)::INTERVAL <= INTERVAL '3 seconds')
+     FROM pg_roles r WHERE r.rolname = 'anon'),
+  'TELEM.27b the role anon stops each call after 3 seconds or less');
 
 -- pgt-ignore-end typecheck
 

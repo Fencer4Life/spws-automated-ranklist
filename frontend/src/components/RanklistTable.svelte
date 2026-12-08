@@ -1,6 +1,6 @@
 <div class="table-wrapper">
   <table>
-    <thead>
+    <thead data-tm="column-title" data-tm-kind="area">
       <tr>
         <th class="col-rank">#</th>
         <th class="col-fencer">{t(gender === 'F' ? 'col_fencer_F' : 'col_fencer')}</th>
@@ -18,7 +18,7 @@
         <tr><td colspan={mode === 'PPW' ? 3 : 5} class="empty-state">{t('no_results')}</td></tr>
       {:else if mode === 'PPW'}
         {#each ppwRows as row, i}
-          <tr class="data-row" onclick={() => onrowclick?.(row.id_fencer, row.fencer_name)}>
+          <tr data-tm="row-open-drilldown" class="data-row" onclick={() => onrowclick?.(row.id_fencer, row.fencer_name)}>
             <td class="col-rank">{row.rank}</td>
             <td class="col-fencer">{row.fencer_name}</td>
             <td class="col-score col-total">{@render total(row.total_score, ppwDecimals[i])}</td>
@@ -26,7 +26,7 @@
         {/each}
       {:else}
         {#each fullRows as row, i}
-          <tr class="data-row" onclick={() => onrowclick?.(row.id_fencer, row.fencer_name)}>
+          <tr data-tm="row-open-drilldown" class="data-row" onclick={() => onrowclick?.(row.id_fencer, row.fencer_name)}>
             <td class="col-rank">{row.rank}</td>
             <td class="col-fencer">{row.fencer_name}</td>
             <td class="col-score">{wholePoints(row.spws_total)}</td>

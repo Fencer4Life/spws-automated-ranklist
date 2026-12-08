@@ -11,7 +11,7 @@
     <!-- The Pages copy of the app has no other route back to the association's
          site — PROD deployment step 1, plan §03. On a WordPress page the body
          gives the address (href-home). -->
-    <a href={links?.home ?? 'https://weteraniszermierki.pl'} class="sidebar-home" aria-label={t('embed_home_label')}>
+    <a data-tm="menu-home" href={links?.home ?? 'https://weteraniszermierki.pl'} class="sidebar-home" aria-label={t('embed_home_label')}>
       <img src={assetUrl('SPWS-logo.png')} alt="SPWS" class="sidebar-logo" />
     </a>
   </div>
@@ -22,7 +22,7 @@
          the same tab from the address the page body gives. -->
     {#each SITE_ENTRIES as entry (entry.page)}
       <li>
-        <a
+        <a data-tm="menu-site-link"
           class="nav-item"
           class:active={currentView === entry.page}
           aria-current={currentView === entry.page ? 'page' : undefined}
@@ -35,7 +35,7 @@
     {/each}
   {:else}
     <li>
-      <button
+      <button data-tm="menu-ranklist"
         class="nav-item"
         class:active={currentView === 'ranklist'}
         onclick={() => { onnavigate('ranklist'); onclose() }}
@@ -44,7 +44,7 @@
       </button>
     </li>
     <li>
-      <button
+      <button data-tm="menu-calendar"
         class="nav-item"
         class:active={currentView === 'calendar'}
         onclick={() => { onnavigate('calendar'); onclose() }}
@@ -59,7 +59,7 @@
            obowiązującą punktacją SPWS, ta pozycja i strona znikają, a ich miejsce
            zajmuje kalkulator liczący silnikiem ranklisty.
            Język strony bierze się z języka ustawionego w rankingu. -->
-      <a
+      <a data-tm="menu-calculator"
         class="nav-item"
         href="kalkulator-punktow.html?lang={getLocale()}"
         target="_blank"
@@ -78,7 +78,7 @@
            ?lang= jest tylko podpowiedzią z aplikacji, nigdy warunkiem — po przyjęciu
            załącznika strona przenosi się na WordPressa, gdzie nie ma ani tej szuflady,
            ani tego parametru. -->
-      <a
+      <a data-tm="menu-points-table"
         class="nav-item"
         href="tabela-punktacji.html?lang={getLocale()}"
         target="_blank"
@@ -95,14 +95,14 @@
     <div class="admin-session">
       <span class="admin-badge">ADMIN</span>
       <span class="admin-timer">{adminTimerText}</span>
-      <button class="admin-logout-btn" onclick={onlogout}>{t('admin_logout')}</button>
+      <button data-tm-skip="admin" class="admin-logout-btn" onclick={onlogout}>{t('admin_logout')}</button>
     </div>
     <div class="admin-section">
       <div class="admin-section-title">{t('admin_section')}</div>
       <ul class="nav-list">
-        <li><button class="nav-item admin-item" class:active={currentView === 'admin_seasons'} onclick={() => { onnavigate('admin_seasons'); onclose() }}>{t('nav_admin_seasons')}</button></li>
-        <li><button class="nav-item admin-item" class:active={currentView === 'admin_events'} onclick={() => { onnavigate('admin_events'); onclose() }}>{t('nav_admin_events')}</button></li>
-        <li><button class="nav-item admin-item" class:active={currentView === 'admin_fencers'} onclick={() => { onnavigate('admin_fencers'); onclose() }}>{t('nav_admin_fencers')}</button></li>
+        <li><button data-tm-skip="admin" class="nav-item admin-item" class:active={currentView === 'admin_seasons'} onclick={() => { onnavigate('admin_seasons'); onclose() }}>{t('nav_admin_seasons')}</button></li>
+        <li><button data-tm-skip="admin" class="nav-item admin-item" class:active={currentView === 'admin_events'} onclick={() => { onnavigate('admin_events'); onclose() }}>{t('nav_admin_events')}</button></li>
+        <li><button data-tm-skip="admin" class="nav-item admin-item" class:active={currentView === 'admin_fencers'} onclick={() => { onnavigate('admin_fencers'); onclose() }}>{t('nav_admin_fencers')}</button></li>
       </ul>
     </div>
   {/if}

@@ -11,7 +11,7 @@
 -->
 <div class="yp" bind:this={wrap}>
   <label class="reg-lbl" for="reg-birth-year">{t('reg_birth_year')}</label>
-  <input
+  <input data-tm="birth-year"
     bind:this={box}
     id="reg-birth-year"
     name="birthYear"
@@ -30,15 +30,15 @@
   {#if open}
     <div class="reg-yeargrid" role="group" aria-label={t('reg_year_grid')}>
       <div class="yg-head">
-        <button type="button" class="reg-yeargrid-prev" aria-label={t('reg_year_prev')}
+        <button data-tm="birth-year-decade-prev" type="button" class="reg-yeargrid-prev" aria-label={t('reg_year_prev')}
           disabled={decade <= decadeOf(range.min)} onclick={() => (decade -= 10)} onmousedown={keepFocus} onblur={onLeave}>‹</button>
         <b class="reg-yeargrid-decade">{decade} – {decade + 9}</b>
-        <button type="button" class="reg-yeargrid-next" aria-label={t('reg_year_next')}
+        <button data-tm="birth-year-decade-next" type="button" class="reg-yeargrid-next" aria-label={t('reg_year_next')}
           disabled={decade >= decadeOf(range.max)} onclick={() => (decade += 10)} onmousedown={keepFocus} onblur={onLeave}>›</button>
       </div>
       <div class="yg-years">
         {#each Array.from({ length: 10 }, (_, i) => decade + i) as y (y)}
-          <button type="button" class="reg-yeargrid-year" class:on={y === year}
+          <button data-tm="birth-year-pick" type="button" class="reg-yeargrid-year" class:on={y === year}
             disabled={!inRange(y, range)} onclick={() => pick(y)} onmousedown={keepFocus} onblur={onLeave}>{y}</button>
         {/each}
       </div>

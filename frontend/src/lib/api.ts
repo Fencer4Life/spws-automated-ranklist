@@ -1,4 +1,5 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js'
+import { configureTelemetry, telemetryFetch } from './telemetry/attach'
 import type {
   Season,
   RankingPpwRow,
@@ -46,8 +47,18 @@ import type { ExportEntryRow, RosterRow } from './ftlSeedExport'
 
 let client: SupabaseClient | null = null
 
+/** A stored sign-in session of this project: only an admin has one (ADR-004). */
+function hasStoredSession(url: string): boolean {
+  // The key that supabase-js gives its session: sb-<first label of the host>-auth-token.
+  return localStorage.getItem(`sb-${new URL(url).hostname.split('.')[0]}-auth-token`) !== null
+}
+
 export function initClient(url: string, key: string): SupabaseClient {
-  client = createClient(url, key)
+  // ADR-126: the Telemetry module counts each request of an open form (the fetch
+  // wrapper reads no body, guard G3) and writes its counts to the same project.
+  // An admin session sends nothing (rule R7).
+  client = createClient(url, key, { global: { fetch: telemetryFetch((input, init) => fetch(input, init)) } })
+  configureTelemetry({ url, key, isAdmin: () => hasStoredSession(url) })
   return client
 }
 

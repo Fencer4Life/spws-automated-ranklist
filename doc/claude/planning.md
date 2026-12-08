@@ -69,6 +69,24 @@ more diagrams when they help.
   `doc/assets/diagrams/`, the new ADR and the handbook pages of the subject.
   ADR-124 is the first example.
 
+## 3c. A plan that changes a public UI form has a telemetry section
+
+The user's rule of 8 Dec 2026 (ADR-126, decision 7): there must be no confusion in the future on how to build or redesign a UI form.
+
+Each plan that adds, changes or removes a control of a public form has one table:
+
+| Control | Form | Telemetry name | Change |
+| --- | --- | --- | --- |
+| What the visitor sees | The id of the Form registry | The `data-tm` name | new, kept, renamed (old name), or retired |
+
+- A control that keeps its function keeps its name.
+- A renamed name goes into `renames` and a removed name into `retired` of the Form registry.
+- A new form also names its registry entry, its places and its example data.
+- The user signs the names before the commit.
+- The plan gives the pixel comparison and the before and after sheet as steps.
+
+The procedure is [doc/claude/ui-telemetry.md](ui-telemetry.md). The skill is `ui-telemetry`.
+
 ## 4. LOCAL parity is sacred
 
 When proposing new infrastructure (Storage, workflows, edge functions):

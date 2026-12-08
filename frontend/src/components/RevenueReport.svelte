@@ -3,12 +3,13 @@
      words as the .ods it offers, so page, sheet and print are one design. The
      numbers come from one pure module (lib/revenueReport.ts) that the file
      reads too. Declared fees, never payments. -->
-<div class="rr-page">
-  <article class="rr-card">
+<svelte:boundary onerror={() => renderError('revenue')}>
+<div class="rr-page" {@attach telemetry('revenue')}>
+  <article data-tm="report-card" data-tm-kind="area" class="rr-card">
     <div class="rr-bar">
       <LangToggle />
       {#if phase === 'ready'}
-        <button type="button" class="rr-download" onclick={download} disabled={downloading}>{t('rev_download')}</button>
+        <button data-tm="download" type="button" class="rr-download" onclick={download} disabled={downloading}>{t('rev_download')}</button>
       {/if}
     </div>
 
@@ -185,8 +186,10 @@
     {/if}
   </article>
 </div>
+</svelte:boundary>
 
 <script lang="ts">
+  import { telemetry, renderError } from '../lib/telemetry/attach'
   import LangToggle from './LangToggle.svelte'
   import { fetchEventForRegistration, fetchRevenueReport } from '../lib/api'
   import { buildRevenueModel, formatMoney, WEAPONS, type RevenueModel } from '../lib/revenueReport'

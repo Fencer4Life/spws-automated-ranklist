@@ -170,7 +170,9 @@ if [ -f "$RTM" ]; then
   #   anonymous counts of the public forms); ADR-126 release 1, plan
   #   telemetry-implementation-plan, rev 4. FR-190 and FR-192 are held by
   #   releases 4 and 3 and land later.
-  EXPECTED=187
+  # 188 since 2026-12-08: +FR-192 (the eight telemetry rules of a public UI
+  #   form, and their gate); ADR-126 release 3. FR-190 is held by release 4.
+  EXPECTED=188
   if [ "$RTM_FR_COUNT" -eq "$EXPECTED" ]; then
     echo "  PASS: $RTM_FR_COUNT FR rows in RTM (matches expected $EXPECTED)"
   else

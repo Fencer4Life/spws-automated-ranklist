@@ -1,6 +1,6 @@
 # ADR-126: Telemetry — Anonymous Counts, a Form Registry and the Health Dashboard
 
-**Status:** Accepted (signed 2026-12-08). Release 1 (the database objects, main 2ee392ec, Release run 48117412637) and release 2 (the daily Health snapshot, main 0b52f292, Release run 48125458453) are on CERT and PROD since 2026-12-08. Releases 3 to 5 are not built. The user signed the plan rev 2 in chat on 2026-12-08: "Sign as recommended". The user approved rev 4, mock rev 5, F1 A and R0 A on the same day: "Approve, F1 A, R0 A". The user signed this text on the same day: "Sign ADR-126".
+**Status:** Accepted (signed 2026-12-08). Release 1 (the database objects, main 2ee392ec, Release run 48117412637) and release 2 (the daily Health snapshot, main 0b52f292, Release run 48125458453) are on CERT and PROD since 2026-12-08. Release 3 (the Telemetry module, the names and the gate) is built on LOCAL and signed on 2026-12-08 (the amendment of release 3). Releases 4 and 5 are not built. The user signed the plan rev 2 in chat on 2026-12-08: "Sign as recommended". The user approved rev 4, mock rev 5, F1 A and R0 A on the same day: "Approve, F1 A, R0 A". The user signed this text on the same day: "Sign ADR-126".
 
 **Date:** 2026-12-08
 
@@ -182,8 +182,41 @@ The tab Entry list on a phone: the tab strip moves sideways, the selected tab st
 - The rule of decision 7 is written in the handbook, `doc/claude/ui-telemetry.md`, `doc/claude/planning.md`, `CLAUDE.md`, the project skill `ui-telemetry`, and the memory.
 - Requirements: FR-189 (Health snapshot), FR-190 (Health dashboard), FR-191 (usage counts), FR-192 (the rule for UI forms).
 
+## Amendment 2026-12-08 — release 3: the names, the gate and three corrections
+
+The user signed this amendment in chat on 2026-12-08: "Sign and commit". Release 3 is built and tested on LOCAL. It is not released. The user signed the names of each form in chat on 2026-12-08: "Sign the names" (`doc/plans/telemetry-names-proposal-2026-12-08.html`, rev 3). The user approved the before and after sheet on the same day: "Approve the sheet" (`doc/plans/telemetry-names-before-after-2026-12-08.html`).
+
+### What release 3 decides inside the rules R1 to R8
+
+1. **The identity of a control is the pair of its form and its name.** The form comes from the attachment on the root of the form. The name comes from the control. `tbl_telemetry_name` stores the pair. A shared component, for example `LangToggle`, has one fixed name and counts on the form that contains it. A name does not repeat the form. Each place outside the tab of a form shows the pair, for example `rules / close`.
+2. **Rule R5 accepts two more forms of a fixed name.** `data-tm={x.kind}` is accepted when each `kind:` of that file is fixed text. `data-tm={tm}` is accepted when each place that uses the component gives a fixed `tm="…"`. The gate reads those texts. Each other expression fails TMGATE.05.
+3. **One function has one name.** Two copies of a control for two layouts have the same name. The generated list `names.generated.ts` shows each place of a name.
+4. **The ranklist and the calendar have one attachment.** `App.svelte` shows the two forms, and the attachment follows `currentView`. The root is a wrapper with `display: contents`, which adds no box.
+5. **A form inside a form counts on the inner form only.** The Season rules window, the registration form and the entry list open inside another form.
+6. **A page of text counts `read-half` and `read-end`** with the action `use`. The database needs no new action.
+7. **The registration form counts nine steps.** The value `loading` of the type `Step` gets no count.
+8. **An admin session is a stored sign-in session of the project.** The module then sends nothing (rule R7).
+
+### Three corrections of the text above
+
+1. **Guard G7.** The plan said that the write function stops after 2 seconds. A statement timeout that a function sets does not stop the call that runs. On LOCAL, a function with 200 ms slept 1,003 ms. `fn_telemetry_record` now has `lock_timeout = 2s` (migration `20261212000001_telemetry_write_lock_timeout.sql`). The role `anon` stops each call after 3 seconds. pgTAP TELEM.27a and TELEM.27b test the two limits.
+2. **Decision 4, the listener.** The module uses `addEventListener` with `passive: true`, not `on()` from `svelte/events`. The two plain pages run the same module, and they have no Svelte.
+3. **The file of the attachment** is `frontend/src/lib/telemetry/attach.ts`. It uses no runes, so it is not a `.svelte.ts` file.
+
+### What release 3 measured
+
+- The pictures of each form before and after the change have zero different pixels, in 20 pictures (`frontend/scripts/telemetry/pixels.mjs`).
+- Guard G8 on LOCAL measures the time from a click to the next paint. The median is 9.3 ms with the module and 9.2 ms with no module (`doc/plans/telemetry-g8-report-2026-12-08.html`).
+- A choice in the ranklist adds 1 to its count in the LOCAL database (`frontend/scripts/telemetry/local-proof.mjs`).
+- The module is 2,688 bytes compressed. The limit is 3,072 bytes.
+
+### What stays open after release 3
+
+- Decision D9 wants the text of a render error. The database has no column for it. The error boundary counts `render-error` now, and the text needs a migration in a later release.
+- The custom-element bundle is 1,373 kB. It was 1,362 kB before release 3, above the budget of 1,300 kB of `vite.config.ce.ts`.
+
 ## Open items
 
 1. **The second factor for the two dashboard functions.** They check the role `authenticated`, as each admin function in the database does today. They give counts and sizes, and no personal data. Recommendation: keep the pattern of today.
 2. **A tab close in an automated browser lost the last send** in release 0. The send each 30 seconds limits the loss to the last 30 seconds of a visit. Release 3 measures it again with `pagehide`.
-3. **The names of each form are a proposal.** Release 3 shows the user the list for each form before the commit.
+3. **The names of each form.** Closed on 2026-12-08: the user signed the names (the amendment of release 3).

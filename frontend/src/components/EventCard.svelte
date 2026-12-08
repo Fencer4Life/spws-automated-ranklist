@@ -1,7 +1,7 @@
 <!-- Keyed on the event so the tilt animation restarts when the barrel selects a
      different one; a CSS animation does not replay on a class that never left. -->
 {#key event.id_event}
-  <div
+  <div data-tm="event-card" data-tm-kind="area"
     class="card {type}"
     class:cancelled={display.cssClass === 'status-cancelled'}
   >
@@ -39,7 +39,7 @@
       <CountryFlag code={iso} label={countryLabel} />
       {#if city}<span class="cct">{city}</span>{/if}
       {#if !addressLine && clipboard}
-        <button
+        <button data-tm="event-copy-address"
           class="cpy"
           type="button"
           aria-label={copied ? t('copied') : t('copy_address')}
@@ -61,7 +61,7 @@
     <div class="addr">
       <span class="addrt">{addressLine}</span>
       {#if clipboard}
-        <button
+        <button data-tm="event-copy-address"
           class="cpy"
           type="button"
           aria-label={copied ? t('copied') : t('copy_address')}
@@ -129,7 +129,7 @@
   {#if pills.length > 0}
     <div class="pills">
       {#each pills as pill}
-        <a
+        <a data-tm={pill.kind}
           class="pl {pill.kind}"
           href={pill.href}
           target="_blank"

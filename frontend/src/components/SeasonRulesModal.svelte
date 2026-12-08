@@ -1,13 +1,14 @@
 <svelte:window onkeydowncapture={onWindowKeydown} />
 
+<svelte:boundary onerror={() => renderError('rules')}>
 {#if open && rules && season}
   <div class="rules-overlay" role="presentation" onclick={onClose}>
-    <div class="rules-panel" role="dialog" aria-modal="true" aria-label={title} tabindex="-1" bind:this={dialogEl} onclick={(e) => e.stopPropagation()} onkeydown={(e) => e.stopPropagation()}>
+    <div class="rules-panel" {@attach telemetry('rules')} {@attach (node) => watchRead(node, 'rules')} role="dialog" aria-modal="true" aria-label={title} tabindex="-1" bind:this={dialogEl} onclick={(e) => e.stopPropagation()} onkeydown={(e) => e.stopPropagation()}>
       <div class="rules-head">
         <h2 class="rules-title">{title}</h2>
         <div class="rules-actions">
           <LangToggle />
-          <button type="button" class="rules-close" aria-label={t('close')} title={t('close_esc')} onclick={onClose}>
+          <button data-tm="close" type="button" class="rules-close" aria-label={t('close')} title={t('close_esc')} onclick={onClose}>
             <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M5 5l10 10M15 5 5 15" /></svg>
           </button>
         </div>
@@ -32,7 +33,7 @@
         <div class="pools" class:single={!full}>
           {#each pools as pool (pool.key)}
             <section class="pool" class:pool-evf={pool.key === 'evf'}>
-              <h3><span class="pool-key">{pool.label}</span> <small>{pool.title}</small></h3>
+              <h3 data-tm="pool-title" data-tm-kind="area"><span class="pool-key">{pool.label}</span> <small>{pool.title}</small></h3>
               <div class="buckets">
                 {#each pool.buckets as bucket, i (i)}
                   <div class="bucket">
@@ -79,12 +80,13 @@
       </div>
 
       <div class="rules-foot">
-        <a class="rules-annex" href={assetUrl(`tabela-punktacji.html?lang=${getLocale()}`)} target="_blank" rel="noopener">{t('sr_annex')}</a>
+        <a data-tm="rules-annex" class="rules-annex" href={assetUrl(`tabela-punktacji.html?lang=${getLocale()}`)} target="_blank" rel="noopener">{t('sr_annex')}</a>
         <span class="star-note"><span class="star" aria-hidden="true">★</span> {t('sr_star_note')}</span>
       </div>
     </div>
   </div>
 {/if}
+</svelte:boundary>
 
 <script module lang="ts">
   /** "SPWS-2026-2027" → "2026/2027" — the season as the link and title name it. */
@@ -94,6 +96,8 @@
 </script>
 
 <script lang="ts">
+  import { telemetry, renderError } from '../lib/telemetry/attach'
+  import { watchRead } from '../lib/telemetry/read'
   // The chosen season's ranking rules: which results count and how they add up
   // to the ranklist's columns (doc/mockups/ranking-rules-modal-2026-10-01.html,
   // answered A on 2026-10-01). Everything comes from the season's own

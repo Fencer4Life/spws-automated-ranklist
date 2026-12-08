@@ -1,4 +1,4 @@
-<button type="button" class="ods-btn" {title} aria-label={title} onclick={() => onclick?.()}>
+<button data-tm={tm} type="button" class="ods-btn" {title} aria-label={title} onclick={() => onclick?.()}>
   <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false">
     <path d="M10 3v9m0 0-3.6-3.6M10 12l3.6-3.6M4 13.5V16h12v-2.5" />
   </svg>
@@ -13,8 +13,11 @@
   let {
     title = '',
     onclick,
+    tm,
   }: {
     title?: string
+    // ADR-126: the telemetry name, a fixed text of the caller (the button has two functions).
+    tm: string
     onclick?: () => void
   } = $props()
 </script>

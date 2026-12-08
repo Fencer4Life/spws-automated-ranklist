@@ -40,6 +40,27 @@ Telegram ──Apps Script bot────────────────�
 <tr><td>R8</td><td>A form has example data, so that the heat map can draw it.</td></tr>
 </tbody></table></div>
 <figure class="diagram"><img src="../../assets/diagrams/telemetry-new-form.svg" alt="Flow diagram: the four things that a new form needs, the gate, and what the dashboard then draws"><figcaption>A new form needs four things. The dashboard then draws its tab with no dashboard code.</figcaption></figure>
+<h3>The Telemetry module in the code</h3>
+<p>The module is in <code>frontend/src/lib/telemetry/</code>. Release 3 of the plan built it. This part is in the present tense, because the code exists.</p>
+<table><thead><tr><th>File</th><th>What it does</th></tr></thead><tbody>
+<tr><td><code>core.ts</code></td><td>The counts of one form between two sends, the click rules (use, dead, rage, skip), and the send to <code>fn_telemetry_record</code>.</td></tr>
+<tr><td><code>attach.ts</code></td><td>The attachment <code>telemetry(form, place)</code>, the step count, the render-error count, and the fetch wrapper. <code>initClient()</code> starts it.</td></tr>
+<tr><td><code>read.ts</code></td><td>The counts <code>read-half</code> and <code>read-end</code> of a page of text.</td></tr>
+<tr><td><code>registry.ts</code></td><td>The Form registry: nine forms, the public list and the admin list of components.</td></tr>
+<tr><td><code>pages.ts</code>, <code>page.ts</code></td><td>The names and the page script of the two plain pages. <code>frontend/scripts/build-scoring-pages.mjs</code> writes the script between the markers <code>SPWS-TELEMETRY</code>.</td></tr>
+<tr><td><code>names.generated.ts</code></td><td>Each telemetry name of each form, with each place of the name. <code>node scripts/telemetry/names.ts</code> writes it.</td></tr>
+</tbody></table>
+<p>These invariants hold, and a test keeps each one:</p>
+<ul>
+<li>The identity of a control is the pair of its form and its name. The form comes from the attachment on the root, and the name from the control. A name does not repeat the form.</li>
+<li>A name is fixed text. The gate also accepts <code>data-tm={x.kind}</code> with a fixed <code>kind</code> in the file, and <code>data-tm={tm}</code> with a fixed <code>tm</code> at each caller.</li>
+<li>A form inside a form counts on the inner form only.</li>
+<li>An admin session sends nothing. A browser that sends Do Not Track or Global Privacy Control gets no counts.</li>
+<li>The module never stops an event, never reads a typed value, and never lets its own error reach a form.</li>
+<li>The module is at most 3,072 bytes compressed (it is 2,688 bytes).</li>
+<li>The names generator refuses to drop a name with no record in <code>renames</code> or <code>retired</code> of the Form registry.</li>
+</ul>
+<p>The agent procedure for a new control, a redesign and a new form is <code>doc/claude/ui-telemetry.md</code>. The names that the user signed are in <a href="../../plans/telemetry-names-proposal-2026-12-08.html">the names page</a>.</p>
 <h3>The approved mock</h3>
 <figure class="shot"><img src="../../adr/assets/adr-126-mock-system.png" alt="The tab System of the mock: the traffic of the forms over time, by day of the week, by device and by hour"><figcaption>The tab System. A formula made all usage numbers of the mock.</figcaption></figure>
 <figure class="shot"><img src="../../adr/assets/adr-126-mock-form-registration.png" alt="The tab Registration of the mock: the places, the steps of the registration, the heat map and the table of UI elements"><figcaption>The tab Registration.</figcaption></figure>

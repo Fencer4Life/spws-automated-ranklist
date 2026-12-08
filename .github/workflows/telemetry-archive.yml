@@ -1,0 +1,120 @@
+name: Telemetry archive
+run-name: "Telemetry archive · ${{ inputs.environment || 'cert and prod' }} · ${{ inputs.mode || 'apply' }}"
+
+# ADR-126 (signed 2026-12-08), plan doc/plans/telemetry-implementation-plan-2026-12-08.html
+# rev 4, decision S2 A, release 3. The tool python/tools/telemetry_archive.py
+# moves the telemetry days that are older than the window of the database
+# (int_telemetry_keep_days, 62) to gzip files in the private bucket
+# telemetry-archive. It reads each file back, and only then the database deletes
+# the rows of that day, for the same count and MD5. "plan" writes nothing.
+#
+# Once a month for CERT and PROD, and by hand. Each job takes the write lane of
+# its environment (WFLANE.01: queue: max, cancel-in-progress: false).
+
+on:
+  schedule:
+    - cron: '23 3 2 * *'   # the 2nd of each month; off the hour (WFCRON.01)
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: 'cert or prod'
+        required: true
+        type: choice
+        options: [cert, prod]
+      mode:
+        description: 'plan (report only) or apply (write the files, delete the rows)'
+        required: true
+        default: plan
+        type: choice
+        options: [plan, apply]
+
+# ADR-083: least-privilege GITHUB_TOKEN.
+permissions:
+  contents: read
+
+jobs:
+  cert:
+    name: Telemetry archive (CERT)
+    if: github.event_name == 'schedule' || inputs.environment == 'cert'
+    runs-on: ubuntu-24.04
+    concurrency:
+      group: cert-write
+      cancel-in-progress: false
+      # Keep every waiting job (test_workflow_lanes.py WFLANE.01).
+      queue: max
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: pip install supabase httpx beautifulsoup4
+
+      - name: Move the old telemetry days
+        run: |
+          if [ "$MODE" = "plan" ]; then
+            python -m python.tools.telemetry_archive plan
+          else
+            python -m python.tools.telemetry_archive --target storage archive --apply
+          fi
+        env:
+          # Via env, not inline: the input never reaches the shell as code.
+          # A scheduled run has no input, and it applies.
+          MODE: ${{ inputs.mode || 'apply' }}
+          SUPABASE_URL: ${{ secrets.SUPABASE_CERT_URL }}
+          SUPABASE_KEY: ${{ secrets.SUPABASE_CERT_SERVICE_ROLE_KEY }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+
+      - name: Notify failure
+        if: failure()
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          RUN_URL: ${{ format('https://github.com/{0}/actions/runs/{1}', github.repository, github.run_id) }}
+        run: |
+          "$GITHUB_WORKSPACE/scripts/telegram-send.sh" "Telemetry archive (CERT) FAILED. Check: ${RUN_URL}"
+
+  prod:
+    name: Telemetry archive (PROD)
+    if: github.event_name == 'schedule' || inputs.environment == 'prod'
+    runs-on: ubuntu-24.04
+    concurrency:
+      group: prod-write
+      cancel-in-progress: false
+      # queue: max on EVERY member of prod-write (test_workflow_lanes.py WFLANE.01).
+      queue: max
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: pip install supabase httpx beautifulsoup4
+
+      - name: Move the old telemetry days
+        run: |
+          if [ "$MODE" = "plan" ]; then
+            python -m python.tools.telemetry_archive plan
+          else
+            python -m python.tools.telemetry_archive --target storage archive --apply
+          fi
+        env:
+          MODE: ${{ inputs.mode || 'apply' }}
+          SUPABASE_URL: ${{ secrets.SUPABASE_PROD_URL }}
+          SUPABASE_KEY: ${{ secrets.SUPABASE_PROD_SERVICE_ROLE_KEY }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+
+      - name: Notify failure
+        if: failure()
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          RUN_URL: ${{ format('https://github.com/{0}/actions/runs/{1}', github.repository, github.run_id) }}
+        run: |
+          "$GITHUB_WORKSPACE/scripts/telegram-send.sh" "Telemetry archive (PROD) FAILED. Check: ${RUN_URL}"

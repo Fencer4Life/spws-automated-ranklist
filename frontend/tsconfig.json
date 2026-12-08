@@ -9,6 +9,8 @@
     "forceConsistentCasingInFileNames": true,
     "resolveJsonModule": true,
     "isolatedModules": true,
+    "noEmit": true,
+    "allowImportingTsExtensions": true,
     "types": ["vitest/globals"]
   },
   "include": ["src/**/*", "tests/**/*", "vite.config.ts", "vite.config.ce.ts"],

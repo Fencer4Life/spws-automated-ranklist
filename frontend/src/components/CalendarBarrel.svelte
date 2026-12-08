@@ -15,7 +15,7 @@
      — without it, the jump and a single step would fight over the same tap.
      Harmless for the pinned copy, which has no row underneath it. -->
 {#snippet jumpControl(arrow: 'up' | 'left' | 'down', pinned: boolean)}
-  <button
+  <button data-tm="barrel-jump-next"
     class="jmp"
     class:pinned
     type="button"
@@ -43,7 +43,7 @@
      The chevron is ONE path, rotated for ▼, and aria-hidden: the button's name
      is its translated label alone. -->
 {#snippet stepButton(direction: 1 | -1)}
-  <button
+  <button data-tm="barrel-step"
     class="stp"
     class:prev={direction === -1}
     class:next={direction === 1}
@@ -80,7 +80,7 @@
            is drawn faint or not at all and ignores taps, so it is inert too:
            keyboard and screen readers skip it (ADR-084 amendment 2026-10-06, §O). -->
       {@const rotatable = state === 'up' || state === 'dn'}
-      <div
+      <div data-tm="barrel-row"
         class="ln {state}"
         style:transform={`rotateX(${-qi * ROW_ANGLE}deg) translateZ(${DRUM_R}px)`}
         style:opacity={rowOpacity(qi)}
@@ -117,7 +117,7 @@
               {#each row.events as event, j (event.id_event)}
                 {@const place = layout?.panels[j]}
                 {@const isSelected = qi === active && liveSelected === j}
-                <button
+                <button data-tm="barrel-event"
                   type="button"
                   class="p {panelType(event.txt_code)}"
                   class:past={eventTimeState(event) === 'past'}

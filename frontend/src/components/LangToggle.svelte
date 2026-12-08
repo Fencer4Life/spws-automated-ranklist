@@ -1,6 +1,6 @@
 <div class="lang-toggle" role="group" aria-label={t('language_label')}>
   {#each LANGUAGES as lang (lang.locale)}
-    <button
+    <button data-tm="lang-toggle"
       type="button"
       class="lang-btn"
       class:active={getLocale() === lang.locale}

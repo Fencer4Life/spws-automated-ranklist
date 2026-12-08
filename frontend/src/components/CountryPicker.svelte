@@ -11,7 +11,7 @@
 <div class="cp" bind:this={wrap}>
   <label class="reg-lbl" for="reg-country">{t('reg_country')}</label>
   <div class="cp-box">
-    <input
+    <input data-tm="country"
       id="reg-country"
       name="country"
       type="text"
@@ -30,7 +30,7 @@
   {#if open && found.length > 0}
     <div class="cp-list" id="reg-country-list" role="listbox" aria-label={t('reg_country')}>
       {#each found as c (c)}
-        <button type="button" role="option" aria-selected={c === code} class="cp-opt" class:on={c === code}
+        <button data-tm="country-suggestion" type="button" role="option" aria-selected={c === code} class="cp-opt" class:on={c === code}
           onmousedown={keepFocus} onclick={() => pick(c)} onblur={onLeave}>
           <span class="cp-name">{countryName(c, lang)}</span>
           <span class="cp-optcode">{c}</span>

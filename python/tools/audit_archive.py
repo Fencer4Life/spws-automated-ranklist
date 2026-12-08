@@ -88,11 +88,13 @@ class LocalTarget:
 class StorageTarget:
     """The private Supabase Storage bucket audit-archive (CERT and PROD)."""
 
-    def __init__(self, client: Any) -> None:
+    def __init__(self, client: Any, bucket: str = BUCKET) -> None:
         self._client = client
+        # The telemetry move (telemetry_archive.py) uses the bucket telemetry-archive.
+        self._name = bucket
 
     def _bucket(self) -> Any:
-        return self._client.storage.from_(BUCKET)
+        return self._client.storage.from_(self._name)
 
     def put(self, path: str, data: bytes) -> None:
         self._bucket().upload(
