@@ -4,15 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="adr-source" content="126-telemetry-anonymous-counts-form-registry-health-dashboard.md">
-<meta name="adr-source-sha256" content="3174ffa3654eae7feb21cadcd83a6442699b61c6c5ffe8be749be226e53c24e2">
+<meta name="adr-source-sha256" content="d0f95f27a035920f4675a58fbc2f77b7cdc5332df49bb78d9ac161810a57936d">
 <title>ADR-126 · Telemetry — Anonymous Counts, a Form Registry and the Health Dashboard</title>
 <link rel="stylesheet" href="assets/adr.css">
 </head>
 <body><div class="page">
 <header class="mast">
   <div><p class="eyebrow">Architecture Decision Record · 126</p><h1>Telemetry — Anonymous Counts, a Form Registry and the Health Dashboard</h1><p class="dek">Official architecture decision record for the SPWS Automated Ranklist System.</p></div>
-  <aside class="facts" aria-label="Decision metadata"><dl><div><dt>Status</dt><dd class="accepted">Accepted (signed 2026-12-08, not built). The user signed the plan rev 2 in chat on 2026-12-08: &quot;Sign as recommended&quot;. The user approved rev 4, mock rev 5, F1 A and R0 A on the same day: &quot;Approve, F1 A, R0 A&quot;. The user signed this text on the same day: &quot;Sign ADR-126&quot;. Release 1 starts the work.</dd></div><div><dt>Date</dt><dd class="">2026-12-08</dd></div><div><dt>Source</dt><dd class=""><code>126-telemetry-anonymous-counts-form-registry-health-dashboard.md</code></dd></div><div><dt>Length</dt><dd class="">189 lines</dd></div></dl></aside>
-  <div class="source-note"><p><strong>Status:</strong> Accepted (signed 2026-12-08, not built). The user signed the plan rev 2 in chat on 2026-12-08: &quot;Sign as recommended&quot;. The user approved rev 4, mock rev 5, F1 A and R0 A on the same day: &quot;Approve, F1 A, R0 A&quot;. The user signed this text on the same day: &quot;Sign ADR-126&quot;. Release 1 starts the work.</p>
+  <aside class="facts" aria-label="Decision metadata"><dl><div><dt>Status</dt><dd class="accepted">Accepted (signed 2026-12-08). Release 1, the database objects, is on CERT and PROD since 2026-12-08 (main 2ee392ec, Release run 48117412637). Releases 2 to 5 are not built. The user signed the plan rev 2 in chat on 2026-12-08: &quot;Sign as recommended&quot;. The user approved rev 4, mock rev 5, F1 A and R0 A on the same day: &quot;Approve, F1 A, R0 A&quot;. The user signed this text on the same day: &quot;Sign ADR-126&quot;.</dd></div><div><dt>Date</dt><dd class="">2026-12-08</dd></div><div><dt>Source</dt><dd class=""><code>126-telemetry-anonymous-counts-form-registry-health-dashboard.md</code></dd></div><div><dt>Length</dt><dd class="">189 lines</dd></div></dl></aside>
+  <div class="source-note"><p><strong>Status:</strong> Accepted (signed 2026-12-08). Release 1, the database objects, is on CERT and PROD since 2026-12-08 (main 2ee392ec, Release run 48117412637). Releases 2 to 5 are not built. The user signed the plan rev 2 in chat on 2026-12-08: &quot;Sign as recommended&quot;. The user approved rev 4, mock rev 5, F1 A and R0 A on the same day: &quot;Approve, F1 A, R0 A&quot;. The user signed this text on the same day: &quot;Sign ADR-126&quot;.</p>
 <p><strong>Date:</strong> 2026-12-08</p>
 <p><strong>Amends:</strong> <a href="083-server-enforced-authorization.html">ADR-083</a> §4 (one more function in the visitor allowlist), <a href="078-gdpr-data-handling.html">ADR-078</a> §1 (a count is not personal data), <a href="125-audit-log-records-changes-and-moves-old-rows-to-files.html">ADR-125</a> §8 (the Health snapshot reads <code>fn_size_report</code> and keeps the history, and the configuration row holds the telemetry limit), <a href="102-published-pages-share-one-scoring-module.html">ADR-102</a> §1 (the generator writes a second block into the two published pages).</p>
 <p><strong>Relates to:</strong> ADR-016 (the admin sign-in), ADR-072 (the scheduler is GitHub Actions), ADR-084 (the error boundary of the calendar), ADR-085 and ADR-092 (the two plain pages), ADR-090 (the WordPress embed and its copies), ADR-109 (a migration ships one release before the code that needs it).</p>
@@ -221,5 +221,5 @@
 </section></main>
 </div>
 <nav class="pager" aria-label="ADR navigation"><a class="previous" href="125-audit-log-records-changes-and-moves-old-rows-to-files.html">← ADR-125: The Audit Log Records Changes, Old Machine Rows Move to Files, and a Daily Check Measures the Size</a><a class="registry" href="index.html">ADR registry</a><span class="next"></span></nav>
-<footer class="foot">Generated from <code>126-telemetry-anonymous-counts-form-registry-health-dashboard.md</code> · source SHA-256 <code>3174ffa3654eae7feb21cadcd83a6442699b61c6c5ffe8be749be226e53c24e2</code></footer>
+<footer class="foot">Generated from <code>126-telemetry-anonymous-counts-form-registry-health-dashboard.md</code> · source SHA-256 <code>d0f95f27a035920f4675a58fbc2f77b7cdc5332df49bb78d9ac161810a57936d</code></footer>
 </div></body></html>
