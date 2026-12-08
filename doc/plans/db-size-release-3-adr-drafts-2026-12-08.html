@@ -1,0 +1,509 @@
+<meta charset="utf-8">
+<title>Database size, release 3: the drafts of ADR-125 and of the amendments of ADR-108 and ADR-078 (rev 2)</title>
+<style>
+  :root{
+    --bg:#e8ecf3; --surface:#ffffff; --surface-2:#dce2ec;
+    --ink:#0f1319; --muted:#414b59; --faint:#6b7482;
+    --line:#c9d1dc; --line-strong:#b3bdcc;
+    --accent:#12467e; --accent-ink:#0d3763; --accent-soft:#dbe7f5;
+    --danger:#9e2418; --danger-soft:#f7ddd9;
+    --good:#0f5f37; --good-soft:#d8eede;
+    --warn:#7a4d02; --warn-soft:#f4e6c8;
+    --serif:"Iowan Old Style","Charter","Palatino Linotype",Palatino,Georgia,serif;
+    --sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,"Cascadia Code",Consolas,monospace;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --bg:#12151b; --surface:#1b2029; --surface-2:#232935;
+      --ink:#f1f4f8; --muted:#aeb8c6; --faint:#7c8797;
+      --line:#2c333f; --line-strong:#3c4552;
+      --accent:#8cbdec; --accent-ink:#a9d0f5; --accent-soft:#1a2a3c;
+      --danger:#f59a90; --danger-soft:#331d1a;
+      --good:#6cdc98; --good-soft:#15271b;
+      --warn:#e6bd6f; --warn-soft:#282011;
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#12151b; --surface:#1b2029; --surface-2:#232935;
+    --ink:#f1f4f8; --muted:#aeb8c6; --faint:#7c8797;
+    --line:#2c333f; --line-strong:#3c4552;
+    --accent:#8cbdec; --accent-ink:#a9d0f5; --accent-soft:#1a2a3c;
+    --danger:#f59a90; --danger-soft:#331d1a;
+    --good:#6cdc98; --good-soft:#15271b;
+    --warn:#e6bd6f; --warn-soft:#282011;
+  }
+  :root[data-theme="light"]{
+    --bg:#e8ecf3; --surface:#ffffff; --surface-2:#dce2ec;
+    --ink:#0f1319; --muted:#414b59; --faint:#6b7482;
+    --line:#c9d1dc; --line-strong:#b3bdcc;
+    --accent:#12467e; --accent-ink:#0d3763; --accent-soft:#dbe7f5;
+    --danger:#9e2418; --danger-soft:#f7ddd9;
+    --good:#0f5f37; --good-soft:#d8eede;
+    --warn:#7a4d02; --warn-soft:#f4e6c8;
+  }
+
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:20px;line-height:1.62;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:56rem;margin:0 auto;padding:60px 30px 110px}
+  code,.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+  code{background:var(--surface-2);color:var(--ink);padding:.1em .4em;border-radius:5px;font-size:.82em;font-weight:600;border:1px solid var(--line)}
+  a{color:var(--accent)}
+  a:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:2px}
+
+  .eyebrow{font-family:var(--mono);font-size:14px;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);margin:0 0 16px;font-weight:700}
+  h1{font-family:var(--serif);font-weight:700;font-size:clamp(38px,6vw,56px);line-height:1.06;letter-spacing:-.015em;margin:0 0 20px;text-wrap:balance;max-width:19ch;color:var(--ink)}
+  .dek{font-size:23px;line-height:1.5;color:var(--muted);margin:0 0 28px;max-width:56ch}
+  .dek b{color:var(--ink);font-weight:700}
+  .meta{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 8px}
+  .pill{display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);font-size:14px;letter-spacing:.02em;font-weight:600;padding:7px 13px;border-radius:7px;border:1px solid var(--line-strong);background:var(--surface);color:var(--muted)}
+  .pill .dot{width:8px;height:8px;border-radius:50%;background:var(--accent)}
+  .pill.warn .dot{background:var(--warn)}
+  .pill.danger .dot{background:var(--danger)}
+
+  .rule{height:2px;background:var(--line);border:0;margin:48px 0}
+  section{margin-top:52px}
+  .kicker{font-family:var(--mono);font-size:14px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:700;margin:0 0 10px}
+  h2{font-family:var(--serif);font-weight:700;font-size:33px;line-height:1.14;letter-spacing:-.012em;margin:0 0 18px;text-wrap:balance;color:var(--ink)}
+  h3{font-size:20px;font-weight:800;margin:26px 0 10px;letter-spacing:.005em;color:var(--ink)}
+  p{margin:0 0 16px;max-width:64ch}
+  ul,ol{margin:0 0 16px;padding-left:1.4em;max-width:64ch}
+  li{margin:9px 0}
+  li::marker{color:var(--accent)}
+  strong{font-weight:700;color:var(--ink)}
+  em{font-style:italic;color:var(--ink)}
+
+  .note{border:1px solid var(--line);border-left-width:5px;border-radius:10px;background:var(--surface);padding:18px 22px;margin:20px 0;max-width:none}
+  .note>:last-child{margin-bottom:0}
+  .note .lede{font-weight:800;font-size:19px;margin:0 0 8px;display:flex;align-items:center;gap:11px}
+  .note p{max-width:62ch}
+  .note.danger{border-left-color:var(--danger);background:var(--danger-soft)}
+  .note.danger .lede{color:var(--danger)}
+  .note.good{border-left-color:var(--good);background:var(--good-soft)}
+  .note.good .lede{color:var(--good)}
+  .note.warn{border-left-color:var(--warn);background:var(--warn-soft)}
+  .note.warn .lede{color:var(--warn)}
+  .note.accent{border-left-color:var(--accent);background:var(--accent-soft)}
+  .note.accent .lede{color:var(--accent-ink)}
+  .tick{font-family:var(--mono);font-weight:800;font-size:17px}
+
+  .op{margin:22px 0}
+  .op-tag{display:inline-block;font-family:var(--mono);font-size:14px;font-weight:800;letter-spacing:.09em;padding:5px 12px;border-radius:6px;margin-bottom:2px;background:var(--surface-2);border:1px solid var(--line);color:var(--muted)}
+  .op-tag.c{color:var(--good);background:var(--good-soft);border-color:transparent}
+  .op-tag.u{color:var(--accent);background:var(--accent-soft);border-color:transparent}
+  .op-tag.d{color:var(--danger);background:var(--danger-soft);border-color:transparent}
+  .op .set{font-family:var(--mono);font-size:16px;color:var(--faint);margin-left:10px}
+
+  .tablewrap{overflow-x:auto;margin:18px 0;border:1px solid var(--line);border-radius:10px}
+  table{border-collapse:collapse;width:100%;font-size:17px;min-width:560px}
+  th,td{text-align:left;vertical-align:top;padding:13px 16px;border-bottom:1px solid var(--line)}
+  tr:last-child td{border-bottom:0}
+  thead th{background:var(--surface-2);font-family:var(--mono);font-size:13px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:700}
+  tbody tr:hover{background:var(--surface-2)}
+  td code{background:transparent;border:0;padding:0;font-size:.9em;color:var(--muted)}
+  .chip{font-family:var(--mono);font-size:13px;font-weight:800;letter-spacing:.03em;padding:3px 9px;border-radius:6px;white-space:nowrap}
+  .chip.over{color:var(--danger);background:var(--danger-soft)}
+  .chip.fill{color:var(--accent);background:var(--accent-soft)}
+  .chip.never{color:var(--good);background:var(--good-soft)}
+  .chip.warn{color:var(--warn);background:var(--warn-soft)}
+  .chip.plain{color:var(--muted);background:var(--surface-2);border:1px solid var(--line)}
+  .strike{text-decoration:line-through;color:var(--faint)}
+
+  pre.trace{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-left:5px solid var(--warn);border-radius:10px;padding:16px 20px;margin:18px 0;font-family:var(--mono);font-size:15px;line-height:1.7;color:var(--ink)}
+  pre.trace b{color:var(--danger)}
+
+  ol.steps{counter-reset:step;list-style:none;padding-left:0;max-width:64ch}
+  ol.steps>li{position:relative;padding-left:48px;margin:15px 0;min-height:32px}
+  ol.steps>li::before{counter-increment:step;content:counter(step);position:absolute;left:0;top:-2px;width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:16px;font-weight:800;background:var(--accent);color:#fff;border:0}
+  .foot{margin-top:60px;padding-top:24px;border-top:2px solid var(--line);font-size:15px;color:var(--faint);font-family:var(--mono)}
+  .draft{border:1px solid var(--line-strong);border-radius:10px;background:var(--surface);padding:22px 26px;margin:20px 0}
+  .draft h3:first-child{margin-top:0}
+  .draft h4{font-size:18px;font-weight:800;margin:22px 0 8px}
+  figure{margin:22px 0;border:1px solid var(--line);border-radius:10px;background:var(--surface);padding:14px;overflow-x:auto}
+  figure svg{display:block;width:100%;height:auto;min-width:720px}
+  figcaption{font-size:15px;color:var(--muted);margin-top:10px}
+  .verbatim{border-left:4px solid var(--accent);padding:6px 16px;margin:14px 0;color:var(--ink);font-style:italic}
+</style>
+<div class="wrap">
+  <p class="eyebrow">Database size · Release 3 · D11 · Drafts for sign-off · rev 2</p>
+  <h1>The record of the audit log: ADR-125 and two amendments</h1>
+  <p class="dek">Rev 2 has your answers of 8 Dec: <b>R1 B, R2 B, R5 A</b>. It explains R4. It puts the analysis, the tables and the diagrams of the plan into ADR-125. <b>Three decisions are open: R3, R4 and R6.</b></p>
+  <div class="meta">
+    <span class="pill warn"><span class="dot"></span>Drafts · rev 2 · not signed</span>
+    <span class="pill">plan <code>db-size-audit-log-analysis-and-remedy-2026-12-08.html</code> rev 2</span>
+    <span class="pill">8 Dec 2026</span>
+  </div>
+  <hr class="rule">
+<section><p class="kicker">Your answers</p><h2>What rev 2 changes</h2><div class="tablewrap"><table><thead><tr><th>Decision</th><th>Your answer</th><th>What I did</th></tr></thead><tbody><tr><td>R1</td><td>B</td><td>The files keep the label <code>ANONYMIZED &lt;id&gt;</code>, one label for each fencer. The amendment of ADR-078 §4 says so.</td></tr><tr><td>R2</td><td>B</td><td>The birth year stays. I checked your reason in the code: see the next table.</td></tr><tr><td>R3</td><td>No answer</td><td>It is open. See "Decide this".</td></tr><tr><td>R4</td><td>You asked for an explanation</td><td>The explanation is in "Decide this". The two options delete nothing.</td></tr><tr><td>R5</td><td>A, and "be thorough"</td><td>ADR-125 holds the analysis, the tables and four diagrams. The handbook section and the runbook are in draft 5.</td></tr></tbody></table></div>
+<h3>R2 · Is the birth year necessary? Yes, for the fencer record</h3>
+<p>You wrote:</p>
+<p class="verbatim">without BY the results would be no good for the ranklist. we rely on BY to calculate age category and slot fencers to the right age category</p>
+<p>You are correct for <code>tbl_fencer</code>. The code uses the birth year in these places.</p><div class="tablewrap"><table><thead><tr><th>Code</th><th>What it does with the birth year</th></tr></thead><tbody><tr><td><code>fn_ranking_full_event_fk_matching</code></td><td>It puts each fencer in a category of the ranklist with <code>fn_age_category(int_birth_year, season end year)</code>. With no birth year, it uses the category of the tournament.</td></tr><tr><td><code>fn_assert_result_vcat</code>, <code>vw_vcat_violation</code></td><td>They compare the birth year of a fencer with the category of the tournament of each result.</td></tr><tr><td><code>fn_fencer_change_enqueue</code> (ADR-072)</td><td>A new birth year starts a recompute of the SPWS events of that fencer.</td></tr></tbody></table></div>
+<p>One correction. The archive files are not an input of the ranklist: no function reads them. But the birth year stays in <code>tbl_fencer</code>. Thus a null in the files gives no gain. R2 B is consistent.</p>
+</section>
+<section><p class="kicker">Decide this</p><h2>Three open decisions</h2>
+<h3>R4 · The audit rows that stay in the table</h3>
+<p>You wrote:</p>
+<p class="verbatim">explain it to me. i thought we agreed no delet - anonymization thats it.</p>
+<p>We agree. Option A and option B delete no row. The two options replace the name and keep the row. The question is only <b>when</b> I build one part.</p>
+<p>The audit rows of a fencer are in two places.</p><div class="tablewrap"><table><thead><tr><th>Place</th><th>Which rows</th><th>Who replaces the name there</th></tr></thead><tbody><tr><td>The archive files</td><td>The old machine rows of the results. They hold <code>txt_scraped_name</code>.</td><td>The command <code>audit_archive anonymize</code>. It exists and it has tests.</td></tr><tr><td>The table <code>tbl_audit_log</code></td><td>The protected rows: each change of the <code>tbl_fencer</code> row, and the machine rows of the last 90 days.</td><td><b>No code today.</b> R4 asks when I build it.</td></tr></tbody></table></div>
+<p>One more fact. The function that replaces the name in <code>tbl_fencer</code> does not exist. ADR-078 calls it the erasure program, and its status is pending.</p>
+<p>That function has a trap. Its UPDATE of <code>tbl_fencer</code> starts the audit trigger. The trigger then writes a new audit row with the <b>old name</b> in it. Thus the function for <code>tbl_fencer</code> and the function for the audit rows must be one piece of work.</p><div class="tablewrap"><table><thead><tr><th>Option</th><th>What</th></tr></thead><tbody><tr><td><span class="chip never">A recommended</span></td><td>The amendment of ADR-078 records the rule now: the name is replaced in the files and in the table rows. One erasure function does the table part, for <code>tbl_fencer</code> and for <code>tbl_audit_log</code> together. I propose a plan for it after this release.</td></tr><tr><td><span class="chip plain">B</span></td><td>I build a function for the rows of <code>tbl_audit_log</code> now. The name stays in <code>tbl_fencer</code> until the erasure program builds its part.</td></tr></tbody></table></div>
+<h3>R3 · How long the archive files stay</h3>
+<p>The plan gives no end for the files. ADR-078 §1 keeps the record of a fencer without an end. The files of today are 5 MB of the 1 GB quota.</p><div class="tablewrap"><table><thead><tr><th>Option</th><th>What</th></tr></thead><tbody><tr><td><span class="chip never">A recommended</span></td><td>The files stay as long as the record of the fencer in <code>tbl_fencer</code>. An erasure request changes them with <code>anonymize</code>.</td></tr><tr><td><span class="chip plain">B</span></td><td>The files stay 5 years. Then a job deletes them.</td></tr></tbody></table></div>
+<h3>R6 · The word for the result of R1 B and R2 B</h3>
+<p>ADR-078 §4 has this rule, with its legal source: a label for each person and a kept birth year are <b>pseudonymisation</b>. Pseudonymised data stays personal data. The record also has a warning for a small field: a birth year, a category and a place can identify one person.</p>
+<p>R1 B and R2 B are your decisions, and I apply them. I am not a lawyer. ADR-078 has the status Proposed and asks for a review by counsel. I recommend that the record says openly what the decision is.</p><div class="tablewrap"><table><thead><tr><th>Option</th><th>What</th></tr></thead><tbody><tr><td><span class="chip never">A recommended</span></td><td>The amendment of ADR-078 says: an erasure request removes the surname, the first name and the aliases. The fencer ID, the label and the birth year stay, because the ranklist needs them. The record calls this pseudonymisation and lists it as a point for the review by counsel.</td></tr><tr><td><span class="chip plain">B</span></td><td>The amendment keeps the word "anonymise" and adds no point for the review.</td></tr></tbody></table></div></section>
+<section><p class="kicker">Draft 1 · new file <code>doc/adr/125-audit-log-records-changes-and-moves-old-rows-to-files.md</code></p><h2>ADR-125: The audit log records changes, old machine rows move to files, and a daily check measures the size</h2><div class="draft"><p><b>Status:</b> Accepted after the sign-off of this draft. The user signed the plan in chat on 2026-12-08. Release 1 is on CERT and PROD (main <code>2c54765e</code>). Release 2 is on CERT and PROD (main <code>041fe7ee</code> and <code>96e52ed2</code>). Release 3 is on LOCAL (commit <code>37a7cf30</code>).</p>
+<p><b>Date:</b> 2026-12-08</p>
+<p><b>Amends:</b> ADR-108 (the readers of the audit log), ADR-078 (§1 the inventory, §4 the erasure).</p>
+<p><b>Relates to:</b> ADR-036 (the audit log as runtime audit trail), ADR-061 (LOCAL has no Storage), ADR-072 (the recompute drain), ADR-083 (each new function is <code>service_role</code> only), ADR-102 (no change of a formula of the scoring engine), ADR-117 and ADR-118 (two readers).</p>
+<p><b>Source:</b> <code>doc/plans/db-size-audit-log-analysis-and-remedy-2026-12-08.html</code> (rev 2), migrations <code>20261208000001</code>, <code>20261209000001</code>, <code>20261209000002</code>, <code>20261209000003</code>, <code>python/tools/audit_archive.py</code>, <code>python/tools/db_size_check.py</code>, <code>.github/workflows/audit-archive.yml</code>, <code>.github/workflows/event-close.yml</code>.</p>
+<h3>1 · Context: where the size went</h3>
+<p>The Supabase Free plan permits 0.5 GB of database for the organization. The Usage page adds the databases of CERT and PROD, and the template databases of each project. On the morning of 8 Dec 2026 the sum was 0.412 GB. A project also goes read-only above 500 MB of its own.</p>
+<h4>1.1 The biggest tables (8 Dec 2026, before the remedy)</h4><div class="tablewrap"><table><thead><tr><th>No.</th><th>Table</th><th>CERT, MB</th><th>CERT rows</th><th>PROD, MB</th><th>PROD rows</th></tr></thead><tbody><tr><td>1</td><td><code>tbl_audit_log</code></td><td>244.49</td><td>86,434</td><td>71.09</td><td>50,179</td></tr><tr><td>2</td><td><code>tbl_result</code></td><td>2.36</td><td>3,133</td><td>1.66</td><td>3,133</td></tr><tr><td>3</td><td><code>tbl_match_candidate</code></td><td>1.84</td><td>3,056</td><td>1.15</td><td>3,056</td></tr><tr><td>4</td><td><code>tbl_evf_ranking_place</code></td><td>0.73</td><td>3,002</td><td>0.73</td><td>3,002</td></tr><tr><td>5</td><td><code>tbl_evf_ranking_fencer</code></td><td>0.64</td><td>2,680</td><td>0.64</td><td>2,680</td></tr><tr><td>6</td><td><code>tbl_tournament</code></td><td>0.52</td><td>887</td><td>0.52</td><td>887</td></tr><tr><td></td><td>The full database</td><td>270.7</td><td></td><td>93.1</td><td></td></tr></tbody></table></div><p>In this section, 1 MB is 1,048,576 bytes, the unit of <code>pg_size_pretty</code>. The audit log was 90.3 % of CERT and 76.4 % of PROD.</p><h4>1.2 The size map: each megabyte has a name</h4><div class="tablewrap"><table><thead><tr><th>Part</th><th>CERT, MB</th><th>PROD, MB</th><th>What it is</th></tr></thead><tbody><tr><td><code>tbl_audit_log</code>, heap</td><td>235.0</td><td>66.8</td><td>The audit rows</td></tr><tr><td><code>tbl_audit_log</code>, indexes</td><td>8.8</td><td>2.6</td><td>The primary key, <code>idx_audit_created</code>, <code>idx_audit_table_row</code></td></tr><tr><td><code>tbl_audit_log</code>, TOAST</td><td>0.6</td><td>1.6</td><td>The few rows above 2 kB</td></tr><tr><td>The other 41 tables of <code>public</code></td><td>9.3</td><td>6.9</td><td>All SPWS data: fencers, events, tournaments, results</td></tr><tr><td><code>pg_catalog</code></td><td>11.9</td><td>11.4</td><td>The system tables of PostgreSQL</td></tr><tr><td><code>pg_toast</code>, without the audit log</td><td>2.9</td><td>2.3</td><td>Long values: the source text of the functions</td></tr><tr><td><code>auth</code></td><td>1.3</td><td>1.3</td><td>27 tables of Supabase Auth, 1 user</td></tr><tr><td><code>storage</code></td><td>1.1</td><td>0.4</td><td>The list of the stored files, not the files</td></tr><tr><td>Other schemas</td><td>0.4</td><td>0.4</td><td></td></tr><tr><td><code>template0</code> and <code>template1</code></td><td>14.6</td><td>14.6</td><td>Supabase counts them too</td></tr></tbody></table></div><h4>1.3 What the audit rows recorded</h4><p>The analysis compared the two JSON columns of each UPDATE row, key for key. Each audit row is in one of four groups.</p><div class="tablewrap"><table><thead><tr><th>Group</th><th>Content</th><th>PROD rows</th><th>PROD MB</th><th>CERT rows</th><th>CERT MB</th><th>Necessary?</th></tr></thead><tbody><tr><td>G1 No change</td><td>The old row is equal to the new row, or only <code>ts_updated</code>, <code>ts_points_calc</code> or <code>id_scoring_revision</code> is different</td><td>17,424</td><td>28.3</td><td>20,433</td><td>31.0</td><td>No. No reader uses it.</td></tr><tr><td>G2 Delete and insert of results</td><td>A deleted result, the first score of the new row, the import status of the tournament</td><td>30,319</td><td>33.4</td><td>47,891</td><td>49.8</td><td>A small part. 87 % of the deleted results of PROD came back equal.</td></tr><tr><td>G3 New fencer ID</td><td>A result row where only <code>id_fencer</code> is different</td><td>0</td><td>0.0</td><td>9,670</td><td>13.2</td><td>No. One ALIGN_TO_PROD row holds the full map (ADR-108).</td></tr><tr><td>G4 Real change</td><td>An edit of an event, a tournament, a fencer or a season, and a deleted row</td><td>2,436</td><td>2.6</td><td>8,440</td><td>8.4</td><td>Yes. Five readers use it.</td></tr><tr><td>Total</td><td></td><td>50,179</td><td>64.3</td><td>86,434</td><td>102.3</td><td></td></tr></tbody></table></div><p>PROD needed 4 % of its audit bytes. CERT needed 9 %.</p><h4>1.4 Who writes the audit log, and who reads it</h4><figure><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1050 566" role="img" aria-label="Flow diagram: five writers call database functions, the functions write the audited tables, the audit trigger writes one audit row for each changed row, and four readers read the audit log" style="width:100%;height:auto;color:var(--ink,#0f1319)">
+  <defs>
+    <marker id="fl1-arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="var(--accent,#12467e)"/></marker>
+  </defs>
+  <g font-family="ui-monospace,Menlo,Consolas,monospace" font-size="12" font-weight="700" fill="var(--accent,#12467e)" letter-spacing="1.5">
+    <text x="20" y="24">WRITER</text><text x="250" y="24">DATABASE FUNCTION</text><text x="540" y="24">AUDITED TABLE</text><text x="730" y="24">AUDIT TRIGGER</text><text x="880" y="24">AUDIT LOG</text>
+  </g>
+  <g fill="var(--surface,#fff)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.5">
+    <rect x="20" y="40" width="200" height="64" rx="9"/><rect x="20" y="124" width="200" height="64" rx="9"/><rect x="20" y="208" width="200" height="64" rx="9"/><rect x="20" y="292" width="200" height="64" rx="9"/><rect x="20" y="376" width="200" height="64" rx="9"/>
+    <rect x="250" y="40" width="260" height="64" rx="9"/><rect x="250" y="124" width="260" height="64" rx="9"/><rect x="250" y="208" width="260" height="64" rx="9"/><rect x="250" y="292" width="260" height="64" rx="9"/><rect x="250" y="376" width="260" height="64" rx="9"/>
+    <rect x="540" y="40" width="160" height="64" rx="9"/><rect x="540" y="124" width="160" height="64" rx="9"/><rect x="540" y="208" width="160" height="64" rx="9"/><rect x="540" y="292" width="160" height="64" rx="9"/><rect x="540" y="376" width="160" height="64" rx="9"/>
+    <rect x="250" y="500" width="780" height="52" rx="9"/>
+  </g>
+  <g fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="2">
+    <rect x="730" y="40" width="120" height="400" rx="9"/>
+  </g>
+  <g fill="var(--accent-soft,#dbe7f5)" stroke="var(--accent,#12467e)" stroke-width="2">
+    <rect x="880" y="40" width="150" height="400" rx="9"/>
+  </g>
+  <g fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#fl1-arrow)">
+    <path d="M220 72 L250 72"/><path d="M220 156 L250 156"/><path d="M220 240 L250 240"/><path d="M220 324 L250 324"/><path d="M220 408 L250 408"/>
+    <path d="M510 72 L540 72"/><path d="M510 156 L540 156"/><path d="M510 240 L540 240"/><path d="M510 324 L540 324"/><path d="M510 408 L540 408"/>
+    <path d="M700 72 L730 72"/><path d="M700 156 L730 156"/><path d="M700 240 L730 240"/><path d="M700 324 L730 324"/><path d="M700 408 L730 408"/>
+    <path d="M850 240 L880 240"/>
+    <path d="M380 440 L380 466 L940 466 L940 442"/>
+    <path d="M1000 440 L1000 500"/>
+  </g>
+  <g font-family="system-ui,sans-serif" fill="currentColor" font-size="13.5" font-weight="700">
+    <text x="32" y="62">Recompute drain</text><text x="32" y="146">Ingest and promote</text><text x="32" y="230">Calendar syncs</text><text x="32" y="314">Admin</text><text x="32" y="398">Fencer alignment</text>
+    <text x="552" y="62">tbl_result</text><text x="552" y="146">tbl_result</text><text x="552" y="230">tbl_event</text><text x="552" y="314">all 5 tables</text><text x="552" y="398">tbl_fencer</text>
+    <text x="742" y="64">fn_audit_log</text>
+    <text x="892" y="64">tbl_audit_log</text>
+    <text x="262" y="522">Readers of the audit log</text>
+  </g>
+  <g font-family="ui-monospace,Menlo,Consolas,monospace" fill="currentColor" font-size="12" font-weight="700">
+    <text x="262" y="60">fn_ingest_tournament_results</text><text x="262" y="144">fn_ingest_tournament_results</text><text x="262" y="228">fn_ingest_evf_calendar</text><text x="262" y="312">fn_update_event</text><text x="262" y="396">fn_align_fencers_to</text>
+  </g>
+  <g font-family="system-ui,sans-serif" fill="var(--muted,#414b59)" font-size="12">
+    <text x="32" y="80">recompute-drain.yml and</text><text x="32" y="96">-prod.yml: each 15 minutes</text>
+    <text x="32" y="164">ingest-event.yml, promote,</text><text x="32" y="180">results-sync.yml</text>
+    <text x="32" y="248">evf-sync.yml, pzsz-sync.yml,</text><text x="32" y="264">CERT to PROD reconcile</text>
+    <text x="32" y="332">a signed-in person:</text><text x="32" y="348">0.3 % of the audit rows</text>
+    <text x="32" y="416">refresh of CERT from PROD:</text><text x="32" y="432">20 runs on CERT</text>
+    <text x="262" y="78">deletes each result, inserts each</text><text x="262" y="94">result, then fn_calc_tournament_scores</text>
+    <text x="262" y="162">fn_promote_event_apply,</text><text x="262" y="178">fn_commit_event_draft</text>
+    <text x="262" y="246">fn_mirror_events_to_prod,</text><text x="262" y="262">fn_calendar_apply_fields</text>
+    <text x="262" y="330">fn_update_tournament,</text><text x="262" y="346">fn_update_season, fn_merge_fencers</text>
+    <text x="262" y="414">gives each fencer of CERT</text><text x="262" y="430">the ID that PROD has</text>
+    <text x="552" y="80">tbl_tournament</text>
+    <text x="552" y="164">tbl_tournament</text><text x="552" y="180">tbl_event</text>
+    <text x="552" y="332">also tbl_fencer,</text><text x="552" y="348">tbl_season</text>
+    <text x="552" y="416">tbl_result</text>
+    <text x="742" y="84">5 triggers</text><text x="742" y="100">trg_audit_*</text>
+    <text x="742" y="132">1 audit row for</text><text x="742" y="148">each UPDATE</text><text x="742" y="164">and each</text><text x="742" y="180">DELETE of</text><text x="742" y="196">one row</text>
+    <text x="742" y="276">The row holds</text><text x="742" y="292">2 full copies:</text><text x="742" y="308">the old row and</text><text x="742" y="324">the new row</text>
+    <text x="742" y="356">No check:</text><text x="742" y="372">is the new row</text><text x="742" y="388">different?</text>
+    <text x="892" y="92">PROD: 71 MB</text><text x="892" y="110">tbl_result 33.6</text><text x="892" y="126">tbl_event 19.4</text><text x="892" y="142">tbl_tournament 10.8</text><text x="892" y="158">other 0.5</text>
+    <text x="892" y="196">CERT: 244 MB</text><text x="892" y="214">tbl_result 62.9</text><text x="892" y="230">tbl_tournament 18.5</text><text x="892" y="246">tbl_event 18.1</text><text x="892" y="262">other 2.8</text><text x="892" y="278">free space 132</text>
+    <text x="892" y="316">1.2 to 1.9 kB</text><text x="892" y="332">for each</text><text x="892" y="348">UPDATE row</text>
+    <text x="392" y="484">CERT only: this function also changes old audit rows (190,917 row writes)</text>
+    <text x="440" y="522">fn_calendar_apply_fields · fn_event_details_set_at · fn_clear_calendar_results_links</text>
+    <text x="262" y="540">promote.py (_details_set_sql) · fn_align_fencers_to. They read only tbl_event rows with a changed field, and fencer IDs.</text>
+  </g>
+</svg><figcaption>Diagram 1 · Flow, before this record: the writers, their database functions, the audited tables, the audit trigger and the readers. The sizes are those of the morning of 8 Dec 2026.</figcaption></figure><div class="tablewrap"><table><thead><tr><th>Reader</th><th>What it reads</th><th>What it needs in the table</th></tr></thead><tbody><tr><td><code>fn_calendar_apply_fields</code></td><td>The last <code>tbl_event</code> UPDATE row where one field is different, and if a person wrote it</td><td>Each <code>tbl_event</code> row with a real change, and <code>txt_admin_user</code></td></tr><tr><td><code>fn_event_details_set_at</code> (ADR-118)</td><td>The time of the last admin change of 11 detail fields of an event</td><td>The same</td></tr><tr><td><code>fn_clear_calendar_results_links</code> (ADR-117)</td><td>If an admin changed a results link of an event</td><td>The same</td></tr><tr><td><code>_details_set_sql</code> of <code>python/pipeline/promote.py</code></td><td>On CERT: the time of the last change of the detail fields</td><td>The same, on CERT too</td></tr><tr><td><code>fn_align_fencers_to</code> (ADR-108)</td><td><code>id_row</code> of fencer rows, and the key <code>id_fencer</code> in the JSON</td><td>The key <code>id_fencer</code> at the top level of the JSON</td></tr></tbody></table></div><p>No view and no screen reads the audit log. No reader uses a result row or a tournament row, except the fencer alignment.</p><div class="tablewrap"><table><thead><tr><th>Writer</th><th>Audit rows for each run</th><th>Rows with no change, before this record</th></tr></thead><tbody><tr><td>The audit trigger <code>fn_audit_log</code></td><td>1 for each row of an UPDATE or a DELETE</td><td>Yes. It did not compare OLD and NEW.</td></tr><tr><td>The recompute drain (ADR-072)</td><td>For each tournament: 2 × results + 2</td><td>Yes. 87 % of the results came back equal.</td></tr><tr><td><code>fn_ingest_tournament_results</code></td><td>2 × results + 2 for each tournament</td><td>Yes. It deleted before it compared.</td></tr><tr><td><code>fn_calc_tournament_scores</code></td><td>1 for each result + 1</td><td>Yes. It wrote the status with no condition.</td></tr><tr><td><code>fn_mirror_events_to_prod</code></td><td>32 for each run, 3 runs each day, July to October</td><td>It stopped on 30 October.</td></tr><tr><td><code>fn_ingest_evf_calendar</code></td><td>22 each day on CERT</td><td>Yes. It set <code>id_prior_event</code> with no condition. Release 1 proved it with a test.</td></tr><tr><td><code>fn_align_fencers_to</code></td><td>1 new row. It also writes old audit rows again.</td><td>It made free space, not rows.</td></tr><tr><td>A signed-in admin</td><td>1 for each save: 169 rows on PROD, 257 on CERT</td><td>17 rows on PROD, 41 on CERT</td></tr></tbody></table></div><h4>1.5 The root causes</h4>
+<ol>
+<li><b>The audit trigger did not compare the old row and the new row.</b> Each UPDATE made an audit row, also with no different value. This gave group G1.</li>
+<li><b>The audit row held two full copies of the row.</b> A change of one status field of a tournament cost 1,488 bytes. The change itself is approximately 60 bytes.</li>
+<li><b>The result ingest deleted and inserted each result, each time.</b> This gave group G2, and 95 % of the growth of PROD from 1 November.</li>
+<li><b>CERT only: 132 MB of the audit log file was free space.</b> The fencer alignment wrote old audit rows 190,917 times. PostgreSQL makes a new copy of a row for each write.</li>
+</ol>
+<h4>1.6 Heap, rows and free space</h4><div class="tablewrap"><table><thead><tr><th>Measure</th><th>CERT</th><th>PROD</th></tr></thead><tbody><tr><td>Audit rows</td><td>86,434</td><td>50,179</td></tr><tr><td>Row bytes, MB</td><td>102.3</td><td>64.3</td></tr><tr><td>Average row, bytes</td><td>1,241</td><td>1,343</td></tr><tr><td>Pages of the heap (8 kB each)</td><td>30,083</td><td>8,553</td></tr><tr><td>Pages that hold a row</td><td>19,278</td><td>8,512</td></tr><tr><td>Empty pages, MB</td><td>84.4</td><td>0.3</td></tr><tr><td>Free space in the used pages, MB (estimate)</td><td>48</td><td>2</td></tr><tr><td>Row writes to old audit rows (<code>n_tup_upd</code>)</td><td>190,917</td><td>0</td></tr></tbody></table></div><p>PostgreSQL compresses a value only in a row above 2 kB. Thus the stored JSON was almost as large as its text.</p><h4>1.7 The audit rows of each month of 2026</h4><div class="tablewrap"><table><thead><tr><th>Month</th><th>CERT rows</th><th>CERT MB</th><th>PROD rows</th><th>PROD MB</th></tr></thead><tbody><tr><td>May</td><td>17,065</td><td>17.2</td><td>0</td><td>0.0</td></tr><tr><td>June</td><td>19,180</td><td>19.3</td><td>3,697</td><td>4.3</td></tr><tr><td>July</td><td>8,192</td><td>8.2</td><td>8,542</td><td>9.6</td></tr><tr><td>August</td><td>2,973</td><td>4.9</td><td>2,863</td><td>4.8</td></tr><tr><td>September</td><td>5,894</td><td>8.7</td><td>11,692</td><td>14.7</td></tr><tr><td>October</td><td>25,337</td><td>34.0</td><td>13,789</td><td>19.3</td></tr><tr><td>November</td><td>7,290</td><td>9.2</td><td>8,460</td><td>10.3</td></tr><tr><td>December, to the 8th</td><td>503</td><td>0.7</td><td>1,136</td><td>1.4</td></tr></tbody></table></div><p>The largest day was 3 October on CERT: 15,939 audit rows from the first fencer alignment. With no change, the sum passed the limit between February and the end of August 2027.</p><h3>2 · Decision</h3>
+<p><b>§1 The trigger records changes (D2, D3).</b> <code>fn_audit_log</code> writes no row for an UPDATE that changes only <code>ts_updated</code> or <code>ts_points_calc</code>. A row holds the changed columns, the key and the identity columns of its table. A DELETE keeps the full old row.</p>
+<p><b>§2 An equal result import writes nothing (D4, D10).</b> <code>fn_ingest_tournament_results</code> compares the new results with the stored results. If they are equal, it deletes and inserts nothing. <code>fn_calc_tournament_scores</code> writes a score only if the score changes. <code>fn_ingest_evf_calendar</code> writes <code>id_prior_event</code> only if it changes. No formula of the scoring engine changes (ADR-102).</p><figure><svg viewBox="0 0 1050 836" role="img" aria-label="Sequence diagram: the recompute drain sends the results of one tournament. The result ingest compares them with the stored results. Equal results write no audit row. Different results write short audit rows." style="width:100%;height:auto;color:var(--ink,#0f1319)">
+  <defs>
+    <marker id="sq1-call" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="10" refX="10" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--accent,#12467e)"/></marker>
+    <marker id="sq1-open" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M1,1 L10,6 L1,11" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6"/></marker>
+    <marker id="sq1-call-r" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="10" refX="10" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--danger,#9e2418)"/></marker>
+    <marker id="sq1-open-r" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M1,1 L10,6 L1,11" fill="none" stroke="var(--danger,#9e2418)" stroke-width="1.6"/></marker>
+  </defs>
+  <rect x="4" y="4" width="1042" height="828" rx="6" fill="none" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4"/>
+  <path d="M4 4 h391 v15 l-8 8 H4 z" fill="var(--accent-soft,#dbe7f5)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4"/>
+  <text x="14" y="21" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="11.5" font-weight="700" fill="var(--accent,#12467e)">sd With the plan: the recompute of one tournament</text>
+  <rect x="26" y="36" width="168" height="728" rx="10" fill="var(--accent-soft,#dbe7f5)" fill-opacity="0.45" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.2" stroke-dasharray="3 4"/>
+  <text x="110" y="52" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="10.5" font-weight="700" letter-spacing="1" fill="var(--accent,#12467e)">GITHUB ACTIONS</text>
+  <rect x="256" y="36" width="778" height="728" rx="10" fill="var(--accent-soft,#dbe7f5)" fill-opacity="0.45" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.2" stroke-dasharray="3 4"/>
+  <text x="645" y="52" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="10.5" font-weight="700" letter-spacing="1" fill="var(--accent,#12467e)">PROD</text>
+  <path d="M110 118 L110 758" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <path d="M340 118 L340 758" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <path d="M560 138 L560 758" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <path d="M760 118 L760 758" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <path d="M950 138 L950 758" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <rect x="34" y="68" width="152" height="50" rx="8" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.6"/>
+  <text x="110" y="89" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">Recompute drain</text>
+  <text x="110" y="106" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">recompute/worker.py</text>
+  <rect x="264" y="68" width="152" height="50" rx="8" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.6"/>
+  <text x="340" y="89" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">Result ingest</text>
+  <text x="340" y="106" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">database function</text>
+  <g fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.6"><path d="M534 71 v24 a26 7 0 0 0 52 0 v-24"/><ellipse cx="560" cy="71" rx="26" ry="7"/></g>
+  <text x="560" y="119" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">Result table</text>
+  <text x="560" y="134" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">tbl_result</text>
+  <rect x="684" y="68" width="152" height="50" rx="8" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.6"/>
+  <text x="760" y="89" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">Audit trigger</text>
+  <text x="760" y="106" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">fn_audit_log</text>
+  <g fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.6"><path d="M924 71 v24 a26 7 0 0 0 52 0 v-24"/><ellipse cx="950" cy="71" rx="26" ry="7"/></g>
+  <text x="950" y="119" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">Audit log</text>
+  <text x="950" y="134" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">tbl_audit_log</text>
+  <rect x="105" y="180" width="10" height="566" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <rect x="335" y="228" width="10" height="510" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <rect x="755" y="584" width="10" height="108" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <rect x="252" y="342" width="786" height="358" rx="3" fill="none" stroke="var(--muted,#414b59)" stroke-width="1.2"/>
+  <path d="M252 342 h44 v12 l-7 7 H252 z" fill="var(--accent-soft,#dbe7f5)" stroke="var(--muted,#414b59)" stroke-width="1.2"/>
+  <text x="260" y="356" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="11" font-weight="700" fill="var(--accent,#12467e)">alt</text>
+  <rect x="299" y="343" width="156" height="18" rx="3" fill="var(--surface,#fff)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1"/>
+  <text x="304" y="356" font-family="system-ui,sans-serif" font-size="11.5" font-style="italic" fill="currentColor">[the results are equal]</text>
+  <path d="M252 474 H1038" stroke="var(--muted,#414b59)" stroke-width="1.2" stroke-dasharray="7 4" fill="none"/>
+  <rect x="257" y="477" width="156" height="18" rx="3" fill="var(--surface,#fff)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1"/>
+  <text x="262" y="490" font-family="system-ui,sans-serif" font-size="11.5" font-style="italic" fill="currentColor">[a result is different]</text>
+  <circle cx="60" cy="180" r="5" fill="var(--accent,#12467e)"/>
+  <path d="M65 180 L105 180" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#sq1-open)"/>
+  <text x="98" y="174" text-anchor="end" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">timer</text>
+  <path d="M115 228 L335 228" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#sq1-call)"/>
+  <text x="225" y="208" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">1 · the results of</text>
+  <text x="225" y="222" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">one tournament</text>
+  <path d="M345 276 L560 276" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#sq1-call)"/>
+  <text x="450" y="256" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">2 · read the</text>
+  <text x="450" y="270" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">stored results</text>
+  <path d="M345 296 h30 v32 h-30" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#sq1-call)"/>
+  <text x="385" y="308" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">3 · compare the stored</text>
+  <text x="385" y="322" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">and the new results</text>
+  <path d="M345 408 L560 408" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#sq1-call)"/>
+  <text x="450" y="388" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">4 · write a score only</text>
+  <text x="450" y="402" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">if its value is different</text>
+  <path d="M576 424 h104 l10 10 v30 h-114 z" fill="var(--warn-soft,#f4e6c8)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.1"/>
+  <text x="586" y="440" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">0 rows change:</text>
+  <text x="586" y="454" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">0 audit rows</text>
+  <path d="M345 536 L560 536" fill="none" stroke="var(--accent,#12467e)" stroke-width="2.2" marker-end="url(#sq1-call)"/>
+  <text x="450" y="516" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" font-weight="700" fill="var(--accent,#12467e)">5 · WRITE: delete and</text>
+  <text x="450" y="530" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" font-weight="700" fill="var(--accent,#12467e)">insert the results</text>
+  <path d="M560 584 L755 584" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#sq1-call)"/>
+  <text x="660" y="564" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">6 · each changed</text>
+  <text x="660" y="578" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">or deleted row</text>
+  <path d="M765 604 h30 v32 h-30" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#sq1-call)"/>
+  <text x="805" y="616" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">7 · keep only the</text>
+  <text x="805" y="630" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">changed columns</text>
+  <path d="M765 684 L950 684" fill="none" stroke="var(--accent,#12467e)" stroke-width="2.2" marker-end="url(#sq1-call)"/>
+  <text x="855" y="664" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" font-weight="700" fill="var(--accent,#12467e)">8 · WRITE: short</text>
+  <text x="855" y="678" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" font-weight="700" fill="var(--accent,#12467e)">audit rows</text>
+  <path d="M335 738 L115 738" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#sq1-open)"/>
+  <text x="225" y="732" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">the count of results</text>
+  <path d="M12 768 H1038" stroke="var(--line-strong,#b3bdcc)" stroke-width="1" fill="none"/>
+  <path d="M20 788 H52" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#sq1-call)"/>
+  <text x="60" y="792" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">call: the sender waits</text>
+  <path d="M220 788 H252" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#sq1-open)"/>
+  <text x="260" y="792" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">message: the sender does not wait</text>
+  <path d="M489 788 H521" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#sq1-open)"/>
+  <text x="529" y="792" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">answer</text>
+  <circle cx="593" cy="788" r="4.5" fill="var(--accent,#12467e)"/><path d="M598 788 H620" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#sq1-open)"/>
+  <text x="628" y="792" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">trigger from outside the diagram</text>
+  <rect x="32" y="804" width="9" height="16" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <text x="60" y="816" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">a participant at work</text>
+  <rect x="216" y="805" width="28" height="14" rx="3" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.4"/>
+  <text x="254" y="816" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">part of our system</text>
+  <g fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"><path d="M394 807 v9 a10 3 0 0 0 20 0 v-9"/><ellipse cx="404" cy="807" rx="10" ry="3"/></g>
+  <text x="428" y="816" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">data store</text>
+  <rect x="515" y="805" width="28" height="14" rx="4" fill="var(--accent-soft,#dbe7f5)" fill-opacity="0.6" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.2" stroke-dasharray="3 4"/>
+  <text x="553" y="816" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">environment or platform</text>
+</svg><figcaption>Diagram 2 · Sequence: the recompute of one tournament with §1 and §2.</figcaption></figure><p><b>§3 The protected rows stay in the table (D5).</b> <code>fn_audit_archive_movable</code> decides. The table shows each rule.</p><div class="tablewrap"><table><thead><tr><th>Audit row</th><th>Moves to a file?</th></tr></thead><tbody><tr><td>A row of a signed-in admin</td><td>Never</td></tr><tr><td>A row of <code>tbl_fencer</code> or <code>tbl_season</code></td><td>Never</td></tr><tr><td>A special action, for example ALIGN_TO_PROD or DRAFT_COMMIT</td><td>Never</td></tr><tr><td>A deleted event or a deleted tournament</td><td>Never</td></tr><tr><td>A real change of an event, a tournament or a result</td><td>Never</td></tr><tr><td>A row with no change (G1)</td><td>Yes, at each age</td></tr><tr><td>A machine row of the results (G2, G3)</td><td>Yes, when it is older than <code>int_keep_days</code>: 90 days</td></tr></tbody></table></div><p><b>§4 A row leaves the table only after the tool reads its file back (D6).</b> The tool writes one gzip file of JSON lines, and one manifest, for each month and each id range. It reads the file back. Then <code>fn_audit_archive_delete</code> compares the count and the MD5 again, and only then deletes the rows. The files are in the private bucket <code>audit-archive</code>, with no policy for <code>anon</code> or <code>authenticated</code>. On LOCAL the files go to a folder outside the repository (ADR-061).</p>
+<p><b>§5 Each call reads one short id range.</b> The API stops a statement at 8 s, and PostgREST gives at most 1,000 rows in one answer. The database refuses a range of more than 1,000 ids (<code>AUDIT_ARCHIVE_RANGE</code>).</p>
+<p><b>§6 The move runs each month (D7).</b> The job <code>audit</code> of <code>event-close.yml</code> moves the rows on the first day of a month, on CERT and on PROD. The days are in the one row of <code>tbl_audit_archive_config</code>.</p>
+<p><b>§7 A one-time <code>VACUUM (FULL)</code> gave the space back (D8).</b> A DELETE does not make the file of a table smaller. Later moves leave free space that new rows fill.</p>
+<p><b>§8 A daily check measures the size (D9).</b> The same job reads <code>fn_size_report</code> of CERT and of PROD. It sends one Telegram message if a value passes its limit. The limits are in the row of PROD.</p><div class="tablewrap"><table><thead><tr><th>Limit</th><th>Value</th><th>Measured against</th></tr></thead><tbody><tr><td>1</td><td>250 MB</td><td>The databases of CERT and PROD together. The Free plan stops at 500 MB.</td></tr><tr><td>2</td><td>500 MB</td><td>The files of CERT and PROD together. The Free plan stops at 1 GB.</td></tr><tr><td>3</td><td>2,000 kB</td><td>The audit rows of one day, in one environment</td></tr></tbody></table></div><figure><svg viewBox="0 0 1180 1122" role="img" aria-label="Sequence diagram: the job audit of the daily workflow. On the first day of a month the archive tool writes each file, reads it back, and the database deletes the rows. Each day the size check reads the report and sends one Telegram message above a limit" style="width:100%;height:auto;color:var(--ink,#0f1319)">
+  <defs>
+    <marker id="mv-call" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="10" refX="10" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--accent,#12467e)"/></marker>
+    <marker id="mv-open" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M1,1 L10,6 L1,11" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6"/></marker>
+    <marker id="mv-call-r" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="10" refX="10" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--danger,#9e2418)"/></marker>
+    <marker id="mv-open-r" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M1,1 L10,6 L1,11" fill="none" stroke="var(--danger,#9e2418)" stroke-width="1.6"/></marker>
+  </defs>
+  <rect x="4" y="4" width="1172" height="1114" rx="6" fill="none" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4"/>
+  <path d="M4 4 h421 v15 l-8 8 H4 z" fill="var(--accent-soft,#dbe7f5)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4"/>
+  <text x="14" y="21" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="11.5" font-weight="700" fill="var(--accent,#12467e)">sd The daily job: the monthly move and the size check</text>
+  <rect x="46" y="36" width="533" height="1014" rx="10" fill="var(--accent-soft,#dbe7f5)" fill-opacity="0.45" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.2" stroke-dasharray="3 4"/>
+  <text x="312" y="52" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="10.5" font-weight="700" letter-spacing="1" fill="var(--accent,#12467e)">GITHUB ACTIONS</text>
+  <rect x="606" y="36" width="358" height="1014" rx="10" fill="var(--accent-soft,#dbe7f5)" fill-opacity="0.45" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.2" stroke-dasharray="3 4"/>
+  <text x="785" y="52" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="10.5" font-weight="700" letter-spacing="1" fill="var(--accent,#12467e)">CERT</text>
+  <path d="M130 118 L130 1044" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <path d="M310 118 L310 1044" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <path d="M495 118 L495 1044" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <path d="M690 138 L690 1044" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <path d="M880 138 L880 1044" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <path d="M1070 118 L1070 1044" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <rect x="54" y="68" width="152" height="50" rx="8" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.6"/>
+  <text x="130" y="89" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">Daily Event Close</text>
+  <text x="130" y="106" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">job audit</text>
+  <rect x="234" y="68" width="152" height="50" rx="8" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.6"/>
+  <text x="310" y="89" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">Archive tool</text>
+  <text x="310" y="106" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">audit_archive.py</text>
+  <rect x="419" y="68" width="152" height="50" rx="8" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.6"/>
+  <text x="495" y="89" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">Size check</text>
+  <text x="495" y="106" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">db_size_check.py</text>
+  <g fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.6"><path d="M664 71 v24 a26 7 0 0 0 52 0 v-24"/><ellipse cx="690" cy="71" rx="26" ry="7"/></g>
+  <text x="690" y="119" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">Database</text>
+  <text x="690" y="134" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">tbl_audit_log</text>
+  <g fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.6"><path d="M854 71 v24 a26 7 0 0 0 52 0 v-24"/><ellipse cx="880" cy="71" rx="26" ry="7"/></g>
+  <text x="880" y="119" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">Bucket</text>
+  <text x="880" y="134" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">audit-archive</text>
+  <rect x="994" y="68" width="152" height="50" rx="2" fill="var(--bg,#fff)" stroke="var(--muted,#414b59)" stroke-width="1.5" stroke-dasharray="6 3"/>
+  <text x="1070" y="81" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10" font-style="italic" fill="var(--muted,#414b59)">«external system»</text>
+  <text x="1070" y="96" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">Telegram</text>
+  <text x="1070" y="111" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11" fill="var(--muted,#414b59)">the admin chat</text>
+  <rect x="125" y="194" width="10" height="838" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <rect x="305" y="260" width="10" height="510" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <rect x="490" y="852" width="10" height="180" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <rect x="234" y="556" width="912" height="82" rx="3" fill="none" stroke="var(--muted,#414b59)" stroke-width="1.2"/>
+  <path d="M234 556 h59 v12 l-7 7 H234 z" fill="var(--accent-soft,#dbe7f5)" stroke="var(--muted,#414b59)" stroke-width="1.2"/>
+  <text x="242" y="570" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="11" font-weight="700" fill="var(--accent,#12467e)">break</text>
+  <rect x="296" y="557" width="156" height="18" rx="3" fill="var(--surface,#fff)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1"/>
+  <text x="301" y="570" font-family="system-ui,sans-serif" font-size="11.5" font-style="italic" fill="currentColor">[the file is different]</text>
+  <rect x="228" y="322" width="924" height="436" rx="3" fill="none" stroke="var(--muted,#414b59)" stroke-width="1.2"/>
+  <path d="M228 322 h52 v12 l-7 7 H228 z" fill="var(--accent-soft,#dbe7f5)" stroke="var(--muted,#414b59)" stroke-width="1.2"/>
+  <text x="236" y="336" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="11" font-weight="700" fill="var(--accent,#12467e)">loop</text>
+  <rect x="283" y="323" width="244" height="18" rx="3" fill="var(--surface,#fff)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1"/>
+  <text x="288" y="336" font-family="system-ui,sans-serif" font-size="11.5" font-style="italic" fill="currentColor">[each range of 1,000 ids, each month]</text>
+  <rect x="42" y="208" width="1116" height="570" rx="3" fill="none" stroke="var(--muted,#414b59)" stroke-width="1.2"/>
+  <path d="M42 208 h44 v12 l-7 7 H42 z" fill="var(--accent-soft,#dbe7f5)" stroke="var(--muted,#414b59)" stroke-width="1.2"/>
+  <text x="50" y="222" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="11" font-weight="700" fill="var(--accent,#12467e)">opt</text>
+  <rect x="89" y="209" width="175" height="18" rx="3" fill="var(--surface,#fff)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1"/>
+  <text x="94" y="222" font-family="system-ui,sans-serif" font-size="11.5" font-style="italic" fill="currentColor">[the first day of a month]</text>
+  <rect x="407" y="952" width="751" height="68" rx="3" fill="none" stroke="var(--muted,#414b59)" stroke-width="1.2"/>
+  <path d="M407 952 h44 v12 l-7 7 H407 z" fill="var(--accent-soft,#dbe7f5)" stroke="var(--muted,#414b59)" stroke-width="1.2"/>
+  <text x="415" y="966" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="11" font-weight="700" fill="var(--accent,#12467e)">opt</text>
+  <rect x="454" y="953" width="187" height="18" rx="3" fill="var(--surface,#fff)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1"/>
+  <text x="459" y="966" font-family="system-ui,sans-serif" font-size="11.5" font-style="italic" fill="currentColor">[a value is above its limit]</text>
+  <circle cx="70" cy="194" r="5" fill="var(--accent,#12467e)"/>
+  <path d="M75 194 L125 194" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#mv-open)"/>
+  <text x="118" y="174" text-anchor="end" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">04:17 UTC</text>
+  <text x="118" y="188" text-anchor="end" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">timer</text>
+  <path d="M135 260 L305 260" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#mv-call)"/>
+  <text x="220" y="254" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">start the move</text>
+  <path d="M315 308 L690 308" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#mv-call)"/>
+  <text x="402" y="288" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">read the keep days</text>
+  <text x="402" y="302" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">and the id bounds</text>
+  <path d="M315 374 L690 374" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#mv-call)"/>
+  <text x="402" y="368" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">read the movable rows</text>
+  <path d="M690 408 L315 408" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#mv-open)"/>
+  <text x="592" y="402" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">text lines</text>
+  <path d="M315 456 L880 456" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#mv-call)"/>
+  <text x="402" y="436" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">write the gzip file</text>
+  <text x="402" y="450" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">and the manifest</text>
+  <path d="M315 490 L880 490" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#mv-call)"/>
+  <text x="402" y="484" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">read the file back</text>
+  <path d="M315 510 h30 v32 h-30" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#mv-call)"/>
+  <text x="355" y="522" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">compare the count</text>
+  <text x="355" y="536" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">and the MD5</text>
+  <path d="M315 622 L1070 622" fill="none" stroke="var(--danger,#9e2418)" stroke-width="2.2" marker-end="url(#mv-open-r)"/>
+  <text x="402" y="602" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" font-weight="700" fill="var(--danger,#9e2418)">error: the month</text>
+  <text x="402" y="616" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" font-weight="700" fill="var(--danger,#9e2418)">and the file</text>
+  <path d="M315 690 L690 690" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#mv-call)"/>
+  <text x="402" y="670" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">write: delete the</text>
+  <text x="402" y="684" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">rows of the file</text>
+  <path d="M690 710 h30 v32 h-30" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#mv-call)"/>
+  <text x="730" y="722" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">compare count and</text>
+  <text x="730" y="736" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">MD5 again, delete</text>
+  <path d="M706 798 h182 l10 10 v16 h-192 z" fill="var(--warn-soft,#f4e6c8)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.1"/>
+  <text x="716" y="814" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">The same steps run on PROD</text>
+  <path d="M135 852 L490 852" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#mv-call)"/>
+  <text x="220" y="846" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">start the check</text>
+  <path d="M500 886 L690 886" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#mv-call)"/>
+  <text x="592" y="880" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">read fn_size_report</text>
+  <path d="M500 906 h30 v32 h-30" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#mv-call)"/>
+  <text x="540" y="918" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">add CERT and PROD,</text>
+  <text x="540" y="932" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">compare 3 limits</text>
+  <path d="M500 1004 L1070 1004" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#mv-open)"/>
+  <text x="592" y="998" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">one warning message</text>
+  <path d="M12 1054 H1168" stroke="var(--line-strong,#b3bdcc)" stroke-width="1" fill="none"/>
+  <path d="M20 1074 H52" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#mv-call)"/>
+  <text x="60" y="1078" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">call: the sender waits</text>
+  <path d="M220 1074 H252" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#mv-open)"/>
+  <text x="260" y="1078" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">message: the sender does not wait</text>
+  <path d="M489 1074 H521" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#mv-open)"/>
+  <text x="529" y="1078" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">answer</text>
+  <circle cx="593" cy="1074" r="4.5" fill="var(--accent,#12467e)"/><path d="M598 1074 H620" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#mv-open)"/>
+  <text x="628" y="1078" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">trigger from outside the diagram</text>
+  <rect x="863" y="1066" width="9" height="16" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <text x="891" y="1078" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">a participant at work</text>
+  <rect x="22" y="1091" width="28" height="14" rx="3" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.4"/>
+  <text x="60" y="1102" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">part of our system</text>
+  <g fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"><path d="M201 1093 v9 a10 3 0 0 0 20 0 v-9"/><ellipse cx="211" cy="1093" rx="10" ry="3"/></g>
+  <text x="235" y="1102" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">data store</text>
+  <rect x="321" y="1091" width="28" height="14" rx="1" fill="var(--bg,#fff)" stroke="var(--muted,#414b59)" stroke-width="1.3" stroke-dasharray="5 3"/>
+  <text x="359" y="1102" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">system of a different party</text>
+  <rect x="553" y="1091" width="28" height="14" rx="4" fill="var(--accent-soft,#dbe7f5)" fill-opacity="0.6" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.2" stroke-dasharray="3 4"/>
+  <text x="591" y="1102" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">environment or platform</text>
+</svg>
+<figcaption>Diagram 3 · Sequence: the job <code>audit</code> of the daily workflow, with §4 to §8.</figcaption></figure><p><b>§9 A new reader of the audit log reads a protected row.</b> If a new reader needs a machine row, it must read the files, or the protected list of §3 must grow first.</p>
+<h3>3 · The decisions of the plan</h3><div class="tablewrap"><table><thead><tr><th>No.</th><th>Question</th><th>Decision</th></tr></thead><tbody><tr><td>D1</td><td>Does the limit count each project or the organization?</td><td>The organization. The user read the Usage page on 8 Dec 2026.</td></tr><tr><td>D2</td><td>An UPDATE with no change</td><td>No audit row</td></tr><tr><td>D3</td><td>The content of an UPDATE row</td><td>The changed columns, the key and the identity columns</td></tr><tr><td>D4</td><td>A result import with equal results</td><td>No delete and no insert</td></tr><tr><td>D5</td><td>Which rows never move</td><td>The protected list of §3 (option C)</td></tr><tr><td>D6</td><td>Where the old rows go</td><td>gzip files in a private bucket of Supabase Storage</td></tr><tr><td>D7</td><td>The age of a machine row at the move</td><td>90 days, in one configuration row</td></tr><tr><td>D8</td><td>The free space</td><td><code>VACUUM (FULL)</code>, one time for each environment</td></tr><tr><td>D9</td><td>A check of the size</td><td>Each day, three limits</td></tr><tr><td>D10</td><td>Each UPDATE with no condition</td><td>It gets a condition</td></tr><tr><td>D11</td><td>The record</td><td>This record, and two amendments</td></tr><tr><td>D12</td><td><code>tbl_match_candidate</code></td><td>No change. Issue I2 stays open.</td></tr><tr><td>Q1</td><td>How long a machine row stays in the table</td><td>90 days</td></tr><tr><td>Q2</td><td>An erasure request and the files</td><td>The name is replaced, and the row stays (ADR-078, amendment)</td></tr></tbody></table></div><h3>4 · Options that the plan refused</h3><div class="tablewrap"><table><thead><tr><th>Option</th><th>Why not</th></tr></thead><tbody><tr><td>Delete old audit rows with no copy</td><td>It gives the same size as the files. It loses the rows. The files cost approximately 5 MB.</td></tr><tr><td>No audit row for a write of a workflow</td><td>Two readers use the machine rows of <code>tbl_event</code>. A wrong recompute then leaves no record.</td></tr><tr><td>Remove the audit trigger of <code>tbl_result</code></td><td>The record of a deleted result is the only proof of what the ranklist showed before.</td></tr><tr><td>A paid plan</td><td>The cause was waste. With this record, the Free plan is sufficient.</td></tr><tr><td>One summary audit row for each tournament</td><td>It adds a second form of audit row. The fencer alignment must then read that form too.</td></tr><tr><td>A longer statement time for <code>service_role</code></td><td>It changes a role of CERT and PROD. A larger table can pass the new time too.</td></tr></tbody></table></div><h3>5 · The result, measured on 8 Dec 2026</h3><div class="tablewrap"><table><thead><tr><th>Measure</th><th>CERT before</th><th>CERT after</th><th>PROD before</th><th>PROD after</th></tr></thead><tbody><tr><td>Audit rows in the table</td><td>86,434</td><td>31,760</td><td>50,179</td><td>23,469</td></tr><tr><td>Audit rows in files</td><td>0</td><td>54,674</td><td>0</td><td>26,710</td></tr><tr><td>Archive files, with their size</td><td>0</td><td>75 files, 3.0 MB</td><td>0</td><td>41 files, 1.9 MB</td></tr><tr><td><code>tbl_audit_log</code> on disk</td><td>245 MB</td><td>43 MB</td><td>71 MB</td><td>30 MB</td></tr><tr><td>The database of the project</td><td>271 MB</td><td>69 MB</td><td>93 MB</td><td>52 MB</td></tr><tr><td>All databases of the project, as the Usage page counts</td><td>299.2 MB</td><td>87.9 MB</td><td>112.9 MB</td><td>70.0 MB</td></tr><tr><td>Time of <code>VACUUM (FULL)</code>, with the API call</td><td></td><td>11.2 s</td><td></td><td>3.7 s</td></tr></tbody></table></div><figure><svg viewBox="0 0 820 230" role="img" aria-label="Bar chart: the databases of CERT and PROD together, before and after 8 Dec 2026, with the warning limit of 250 MB and the Free plan limit of 500 MB" xmlns="http://www.w3.org/2000/svg"><text x="178" y="62" text-anchor="end" font-size="14" fill="var(--ink,#0f1319)" font-family="system-ui,sans-serif">8 Dec, before</text><rect x="190" y="40" width="329" height="34" fill="var(--accent,#12467e)"/><rect x="519" y="40" width="124" height="34" fill="var(--good,#0f5f37)"/><text x="651" y="62" font-size="14" font-weight="700" fill="var(--ink,#0f1319)" font-family="system-ui,sans-serif">412 MB</text><text x="178" y="118" text-anchor="end" font-size="14" fill="var(--ink,#0f1319)" font-family="system-ui,sans-serif">8 Dec, after</text><rect x="190" y="96" width="97" height="34" fill="var(--accent,#12467e)"/><rect x="287" y="96" width="77" height="34" fill="var(--good,#0f5f37)"/><text x="372" y="118" font-size="14" font-weight="700" fill="var(--ink,#0f1319)" font-family="system-ui,sans-serif">158 MB</text><line x1="465" y1="20" x2="465" y2="150" stroke="var(--warn,#7a4d02)" stroke-width="2" stroke-dasharray="6 4"/><text x="465" y="168" text-anchor="middle" font-size="13" fill="var(--warn,#7a4d02)" font-family="system-ui,sans-serif">250 MB: the check sends a message</text><line x1="740" y1="20" x2="740" y2="150" stroke="var(--danger,#9e2418)" stroke-width="2"/><text x="812" y="186" text-anchor="end" font-size="13" fill="var(--danger,#9e2418)" font-family="system-ui,sans-serif">500 MB: the Free plan limit</text><rect x="190" y="204" width="14" height="14" fill="var(--accent,#12467e)"/><text x="210" y="216" font-size="13" fill="var(--muted,#414b59)" font-family="system-ui,sans-serif">CERT</text><rect x="270" y="204" width="14" height="14" fill="var(--good,#0f5f37)"/><text x="290" y="216" font-size="13" fill="var(--muted,#414b59)" font-family="system-ui,sans-serif">PROD</text><text x="360" y="216" font-size="13" fill="var(--muted,#414b59)" font-family="system-ui,sans-serif">1 MB = 1,000,000 bytes, as the Usage page counts</text></svg><figcaption>Diagram 4 · The databases of CERT and PROD together: 0.412 GB before, 0.158 GB after.</figcaption></figure><p>The rows of the first three lines are counts. The lines "on disk" use the unit of <code>pg_size_pretty</code>. The line of the Usage page uses 1 MB = 1,000,000 bytes.</p>
+<h4>5.1 Two errors of release 2, and their fixes</h4><div class="tablewrap"><table><thead><tr><th>Error</th><th>Cause</th><th>Fix</th></tr></thead><tbody><tr><td>The first plan run on CERT stopped with a statement timeout (workflow run 48061336923).</td><td>One call read the full table of 244 MB: 16.1 s. The API role <code>authenticator</code> stops a statement at 8 s.</td><td>Each call reads one id range through the primary key: 0.6 to 1.1 s on CERT (migration <code>20261209000002</code>).</td></tr><tr><td>On LOCAL, a range of 2,000 ids came back with 1,000 rows.</td><td>PostgREST gives at most 1,000 rows in one answer.</td><td>The range is 1,000 ids, and the database refuses a wider range. The delete refused the cut file, and the table lost no row.</td></tr></tbody></table></div><h3>6 · The next 9 years</h3><p>The table shows the estimate of the plan for the sum of CERT and PROD at the end of each year, in MB. The limit is 476.8 MB in the unit of this table.</p><div class="tablewrap"><table><thead><tr><th>End of year</th><th>No change</th><th>Writers only</th><th>Files only</th><th>This record</th><th>Files of this record, MB</th></tr></thead><tbody><tr><td>2027</td><td>607</td><td>276</td><td>138</td><td>87</td><td>16</td></tr><tr><td>2028</td><td>821</td><td>291</td><td>142</td><td>92</td><td>17</td></tr><tr><td>2029</td><td>over</td><td>306</td><td>146</td><td>96</td><td>18</td></tr><tr><td>2030</td><td>over</td><td>321</td><td>150</td><td>101</td><td>19</td></tr><tr><td>2031</td><td>over</td><td>336</td><td>154</td><td>105</td><td>20</td></tr><tr><td>2032</td><td>over</td><td>351</td><td>158</td><td>110</td><td>21</td></tr><tr><td>2033</td><td>over</td><td>366</td><td>162</td><td>114</td><td>22</td></tr><tr><td>2034</td><td>over</td><td>381</td><td>166</td><td>119</td><td>23</td></tr><tr><td>2035</td><td>over</td><td>396</td><td>170</td><td>123</td><td>24</td></tr><tr><td>Part of the limit in 2035</td><td></td><td>83 %</td><td>36 %</td><td>26 %</td><td>2 % of 1 GB</td></tr></tbody></table></div><p>The measure of 8 Dec after the remedy is 150.5 MB in this unit. It is above the 87 MB of 2027. The table still holds the rows of the last 90 days, and most of them have the old long form. The size check of §8 shows the real numbers each day.</p>
+<h3>7 · Consequences</h3>
+<ul>
+<li>The sum fell from 0.412 GB to 0.158 GB.</li>
+<li>An old machine row is in a file, not in the table. <code>audit_archive find</code> and <code>restore</code> read it.</li>
+<li>A month can have more than one file. Each file has a manifest with the count, the MD5 and the id range.</li>
+<li>An erasure request changes the files too (ADR-078 §4, amendment of this record).</li>
+<li>The files hold personal data. The bucket stays private.</li>
+<li>Each PROD run of <code>audit-archive.yml</code> waits for the reviewer of the environment <code>production</code>. The monthly move in <code>event-close.yml</code> does not wait.</li>
+</ul>
+<h3>8 · Open points</h3><div class="tablewrap"><table><thead><tr><th>No.</th><th>Point</th><th>Next step</th></tr></thead><tbody><tr><td>I2</td><td>ADR-050 says that no code writes <code>tbl_match_candidate</code>. The result ingest writes it.</td><td>A later plan. The table costs approximately 4 MB in 9 years.</td></tr><tr><td>Q3</td><td>The Usage page must show approximately 0.158 GB.</td><td>The user reads the page again.</td></tr><tr><td>WAL</td><td>CERT had 26 WAL files, 400 MB. WAL is on the disk, not in the database size.</td><td>Read the disk use on the dashboard. The disk limit is 1 GB for each project.</td></tr><tr><td><code>tbl_ingest_run</code></td><td>Approximately 27 kB for each run, 3 to 4 MB each year on CERT</td><td>The size check shows it.</td></tr><tr><td>30 days</td><td>The plan asks for a read of the two sizes 30 days after release 3.</td><td>Report it in January 2027.</td></tr></tbody></table></div><h3>9 · Tests</h3><div class="tablewrap"><table><thead><tr><th>Tests</th><th>File</th><th>They prove</th></tr></thead><tbody><tr><td>AUDSZ.01 to 16</td><td><code>supabase/tests/152_audit_log_records_changes.sql</code></td><td>§1 and §2: no row for no change, short rows, equal imports, each reader gives the same answer</td></tr><tr><td>AUDSZ.17 to 20i</td><td><code>supabase/tests/153_audit_log_archive.sql</code></td><td>§3 to §5: the protected list row by row, the page, the delete only for the same count and MD5, the id range</td></tr><tr><td>AUDSZ.21 to 27c</td><td><code>python/tests/test_audit_archive.py</code></td><td>§4 and §5: the file read back, no delete after a bad read-back, <code>find</code>, <code>restore</code>, <code>anonymize</code>, ranges of 1,000 ids</td></tr><tr><td>AUDSZ.28a to 28j</td><td><code>supabase/tests/154_audit_log_size_check.sql</code></td><td>§6 and §8: the configuration row and the size report</td></tr><tr><td>AUDSZ.29 to 31</td><td><code>python/tests/test_db_size_check.py</code></td><td>§6 and §8: the three limits, one message, the job of <code>event-close.yml</code></td></tr></tbody></table></div></div><p>The four diagrams become files in <code>doc/assets/diagrams/</code>, as ADR-124 does it.</p></section>
+<section><p class="kicker">Draft 2 · amendment of <code>doc/adr/108-promote-replays-verified-cert-ingestion.md</code></p><h2>ADR-108: the audit log has readers</h2><div class="draft">
+<p><b>Amended 2026-12-08 by ADR-125.</b> The section on the alignment says: <q>Nothing reads the audit log back: nine functions write it and none reads it.</q> That sentence was not correct on 8 Dec 2026 (issue I1 of the plan).</p>
+<p>Five readers use the audit log: <code>fn_calendar_apply_fields</code>, <code>fn_event_details_set_at</code>, <code>fn_clear_calendar_results_links</code>, <code>fn_align_fencers_to</code> and <code>_details_set_sql</code> of <code>python/pipeline/promote.py</code>. They read protected rows, which stay in the table (ADR-125 §3).</p>
+<p>The alignment still gives each audit row of the table the new fencer ID. It does not change the archive files. A file can thus hold an old fencer ID of CERT. The one ALIGN_TO_PROD audit row keeps the map of old and new IDs, and it is a protected row.</p>
+<p>Before 8 Dec 2026 the alignment wrote old audit rows 190,917 times on CERT. That left 132 MB of free space. After ADR-125 the table holds few old rows, so a later alignment leaves little free space.</p>
+</div></section>
+<section><p class="kicker">Draft 3 · amendment of <code>doc/adr/078-gdpr-data-handling.md</code></p><h2>ADR-078: the audit log and its files hold personal data</h2><div class="draft">
+<p><b>Amended 2026-12-08 by ADR-125.</b> §1 gains one row. §4 changes: what an erasure request removes, and what stays. The user decided it in chat on 8 Dec 2026.</p>
+<h3>§1 · new row of the inventory</h3><div class="tablewrap"><table><thead><tr><th>Data element</th><th>Purpose</th><th>Lawful basis</th><th>Storage</th><th>Retention</th><th>Status</th></tr></thead><tbody><tr><td>Surname, first name, birth year, aliases, and the name as a source printed it, in the old and new values of an audit row</td><td>Integrity and accountability of the ranklist record</td><td>Legitimate interest 6(1)(f)</td><td><code>tbl_audit_log</code>, and the archive files of the private bucket <code>audit-archive</code>. <code>service_role</code> only.</td><td>As long as the record of the fencer (R3 A). A machine row moves to a file after 90 days.</td><td><b>Collected</b>. The audit trigger writes it, not the fencer.</td></tr></tbody></table></div>
+<h3>§4 · what an erasure request removes</h3>
+<p>The user wrote on 8 Dec 2026:</p>
+<p class="verbatim">the erasure request will be then trated as removing name and Surname from the public record but leaving an annonymized string in place and holding the record for integrity's sake.</p>
+<div class="tablewrap"><table><thead><tr><th>Item</th><th>Before this amendment</th><th>Now</th></tr></thead><tbody><tr><td>Surname, first name, aliases</td><td>Deleted</td><td>Replaced by the label. No change of the intent.</td></tr><tr><td>The label</td><td>One fixed label for each person: "Zawodnik anonimowy"</td><td>One label for each fencer: <code>ANONYMIZED &lt;id&gt;</code> (R1 B)</td></tr><tr><td>Birth year</td><td>Deleted</td><td><b>It stays</b> (R2 B). The ranklist puts a fencer in a category with it.</td></tr><tr><td>Fencer ID and result rows</td><td>They stay</td><td>They stay</td></tr><tr><td>Audit rows and archive files</td><td>Not named</td><td>The name is replaced in each of them. The rows and the files stay.</td></tr></tbody></table></div>
+<p>For the files, the operator runs <code>audit_archive anonymize</code>. The manifest of each changed file records the fencer ID in <code>anonymized</code>. For the table, one erasure function replaces the name in <code>tbl_fencer</code> and in <code>tbl_audit_log</code> together (R4 A). That function must not let the audit trigger write the old name into a new audit row.</p>
+<h3>§4 · a point for the review by counsel (R6 A)</h3>
+<p>This record said before: a label for each person, with data that stays, is pseudonymisation, and pseudonymised data stays personal data. The decision of 8 Dec 2026 keeps the fencer ID, a label for each fencer and the birth year. By the words of this record, that is pseudonymisation.</p>
+<p>The reason is the purpose of the ranklist: the category of each fencer comes from the birth year. The warning of this record for a small field stays in force. The review by counsel must look at this point.</p>
+</div></section>
+<section><p class="kicker">Draft 4 · new row of <code>doc/requirements-traceability-matrix.md</code></p><h2>FR-188</h2><div class="draft">
+<p><b>FR-188 · The audit log stays small, and a check measures the size.</b> The audit trigger records only changes. Each month the old machine rows move to gzip files in the private bucket <code>audit-archive</code>. A row leaves the table only after the tool reads its file back. Each day the size check sends one Telegram message above a limit of <code>tbl_audit_archive_config</code>.</p>
+<p>Tests: AUDSZ.01 to 31. Decision: ADR-125.</p>
+</div></section>
+<section><p class="kicker">Draft 5 · the handbook (R5 A)</p><h2>One new section and one new runbook</h2>
+<h3>Section "Database size and the audit archive" on <code>doc/handbook/operations/environments-and-release.html</code></h3><div class="tablewrap"><table><thead><tr><th>Part</th><th>Content</th></tr></thead><tbody><tr><td>The limits</td><td>The Free plan: 0.5 GB of database for CERT and PROD together, and 1 GB of files. Each project: 500 MB of database and 1 GB of disk. How the Usage page counts.</td></tr><tr><td>The size map</td><td>The table of section 1.2 of ADR-125 with the numbers after the remedy, and diagram 4.</td></tr><tr><td>What the audit log holds</td><td>The table of the protected rows, and the 90 days of the machine rows.</td></tr><tr><td>The monthly move and the daily check</td><td>Diagram 3, the three limits, and the row of <code>tbl_audit_archive_config</code>. How to change a limit.</td></tr><tr><td>Who writes and who reads the audit log</td><td>Diagram 1, and the rule for a new reader.</td></tr></tbody></table></div>
+<h3>Runbook "Read, restore or change an archived audit row" on <code>doc/handbook/operations/operator-runbooks.html</code></h3><div class="tablewrap"><table><thead><tr><th>Task</th><th>Content</th></tr></thead><tbody><tr><td>Find the old rows of one row ID</td><td><code>audit_archive find</code>, with an example</td></tr><tr><td>Load one month into a work table on LOCAL</td><td><code>audit_archive restore</code></td></tr><tr><td>An erasure request</td><td><code>audit_archive anonymize</code> for the files. The label. What the manifest records. The table part waits for the erasure function.</td></tr><tr><td>A red run, or a Telegram error of the move</td><td>What <code>AUDIT_ARCHIVE_MISMATCH</code> means. No row was deleted. Run <code>plan</code>, then <code>apply</code> again.</td></tr><tr><td>A message of the size check</td><td>What each limit means, and the first query to run</td></tr><tr><td>Give free space back</td><td>When <code>VACUUM (FULL)</code> is necessary, the lock, and the command</td></tr></tbody></table></div></section>
+<section><p class="kicker">After your go</p><h2>What I write, and in which sequence</h2>
+<ol class="steps">
+<li>Write the four diagrams as files in <code>doc/assets/diagrams/</code>.</li>
+<li>Write ADR-125 and the two amendments, and render the HTML twins.</li>
+<li>Add FR-188 to the RTM and to the specification.</li>
+<li>Write the handbook section and the runbook.</li>
+<li>Run the docs ingest, the graph refresh and preflight, then commit.</li>
+<li>Give you the command for the branch description. Push on your word.</li>
+</ol>
+<div class="note accent"><p class="lede">No code change follows from R1 B and R2 B</p>
+<p>The tool of release 2 already uses <code>ANONYMIZED &lt;id&gt;</code> and keeps the birth year. The code of release 3 is committed on LOCAL as <code>37a7cf30</code>. I pushed nothing.</p></div>
+</section>
+<p class="foot">db-size release 3 · D11 drafts · rev 2 · 8 Dec 2026</p>
+</div>

@@ -75,6 +75,74 @@ jobs:
         run: |
           "$GITHUB_WORKSPACE/scripts/telegram-send.sh" "Daily event close FAILED. Check: ${RUN_URL}"
 
+  # D7 and D9 of plan doc/plans/db-size-audit-log-analysis-and-remedy-2026-12-08.html
+  # (release 3). On the first day of a month, the old machine rows of the audit
+  # log move to gzip files in the private bucket audit-archive, on CERT and on
+  # PROD (python/tools/audit_archive.py; the days come from
+  # tbl_audit_archive_config). Each day, the size check reads both environments
+  # and sends one Telegram message if a limit is passed (python/tools/db_size_check.py).
+  # It runs after the close, also if the close failed. The workflow lane prod-write
+  # covers this job too.
+  audit:
+    name: Audit log move and database size check
+    needs: close
+    if: always()
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: pip install supabase httpx beautifulsoup4
+
+      - name: Move the old audit rows (first day of a month)
+        env:
+          CERT_URL: ${{ secrets.SUPABASE_CERT_URL }}
+          CERT_KEY: ${{ secrets.SUPABASE_CERT_SERVICE_ROLE_KEY }}
+          PROD_URL: ${{ secrets.SUPABASE_PROD_URL }}
+          PROD_KEY: ${{ secrets.SUPABASE_PROD_SERVICE_ROLE_KEY }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run }}
+        run: |
+          if [ "$(date -u +%d)" = "01" ]; then
+            for env in CERT PROD; do
+              url_var="${env}_URL"; key_var="${env}_KEY"
+              echo "== ${env}"
+              if [ "$DRY_RUN" = "true" ]; then
+                SUPABASE_URL="${!url_var}" SUPABASE_KEY="${!key_var}" \
+                  python -m python.tools.audit_archive plan
+              else
+                SUPABASE_URL="${!url_var}" SUPABASE_KEY="${!key_var}" \
+                  python -m python.tools.audit_archive --target storage archive --apply
+              fi
+            done
+          else
+            echo "Not the first day of a month: no audit move today."
+          fi
+
+      - name: Check the database size
+        env:
+          SUPABASE_CERT_URL: ${{ secrets.SUPABASE_CERT_URL }}
+          SUPABASE_CERT_KEY: ${{ secrets.SUPABASE_CERT_SERVICE_ROLE_KEY }}
+          SUPABASE_PROD_URL: ${{ secrets.SUPABASE_PROD_URL }}
+          SUPABASE_PROD_KEY: ${{ secrets.SUPABASE_PROD_SERVICE_ROLE_KEY }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: python -m python.tools.db_size_check
+
+      - name: Notify failure
+        if: failure()
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          RUN_URL: ${{ format('https://github.com/{0}/actions/runs/{1}', github.repository, github.run_id) }}
+        run: |
+          "$GITHUB_WORKSPACE/scripts/telegram-send.sh" "Audit log move or database size check FAILED. Check: ${RUN_URL}"
+
   # S3 A (doc/plans/past-season-close-when-2026-11-04.html): CI and LOCAL load
   # PROD's committed seed, and pgTAP 128 reads it. When the past-season pass
   # completed events on PROD, the seed is exported the same morning, so the

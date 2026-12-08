@@ -48,7 +48,6 @@ ROOT = "tbl_audit_log"
 # Ids in one call to the database. The database refuses more than 1,000, and
 # PostgREST gives at most 1,000 rows in one answer (max-rows).
 CHUNK_IDS = 1000
-DEFAULT_DAYS = 90
 
 
 class ArchiveMismatch(RuntimeError):
@@ -326,6 +325,13 @@ def anonymize(target: Target, *, fencer_id: int, names: list[str], replacement: 
     return changed
 
 
+def resolve_days(db: Any, days: int | None) -> int:
+    """The days given, or else the days of the configuration row (D7)."""
+    if days is not None:
+        return days
+    return int(db.rpc("fn_audit_archive_keep_days", {}).execute().data)
+
+
 def _target(args: argparse.Namespace) -> Target:
     if args.target == "local":
         if not args.dir:
@@ -351,8 +357,9 @@ def main(argv: list[str] | None = None) -> int:
         p.add_argument(
             "--days",
             type=int,
-            default=DEFAULT_DAYS,
-            help="move the machine rows older than this number of days",
+            default=None,
+            help="move the machine rows older than this number of days "
+            "(default: int_keep_days of tbl_audit_archive_config, D7)",
         )
         if name == "archive":
             p.add_argument(
@@ -375,7 +382,7 @@ def main(argv: list[str] | None = None) -> int:
         from python.pipeline.notifications import TelegramNotifier
 
         db = make_supabase_client(os.environ["SUPABASE_URL"], os.environ["SUPABASE_KEY"])
-        before = datetime.now(UTC) - timedelta(days=args.days)
+        before = datetime.now(UTC) - timedelta(days=resolve_days(db, args.days))
         notifier = TelegramNotifier(
             os.environ.get("TELEGRAM_BOT_TOKEN"), os.environ.get("TELEGRAM_CHAT_ID")
         )

@@ -30,9 +30,9 @@ on:
         type: choice
         options: [plan, apply]
       days:
-        description: 'Move the machine rows older than this number of days'
+        description: 'Move the machine rows older than this number of days (empty: the configuration row, 90)'
         required: false
-        default: '90'
+        default: ''
 
 # ADR-083: least-privilege GITHUB_TOKEN.
 permissions:
@@ -60,10 +60,12 @@ jobs:
 
       - name: Move the old audit rows
         run: |
+          DAYS_ARG=()
+          if [ -n "$DAYS" ]; then DAYS_ARG=(--days "$DAYS"); fi
           if [ "$MODE" = "apply" ]; then
-            python -m python.tools.audit_archive --target storage archive --apply --days "$DAYS"
+            python -m python.tools.audit_archive --target storage archive --apply "${DAYS_ARG[@]}"
           else
-            python -m python.tools.audit_archive plan --days "$DAYS"
+            python -m python.tools.audit_archive plan "${DAYS_ARG[@]}"
           fi
         env:
           # Via env, not inline: the inputs never reach the shell as code.
@@ -105,10 +107,12 @@ jobs:
 
       - name: Move the old audit rows
         run: |
+          DAYS_ARG=()
+          if [ -n "$DAYS" ]; then DAYS_ARG=(--days "$DAYS"); fi
           if [ "$MODE" = "apply" ]; then
-            python -m python.tools.audit_archive --target storage archive --apply --days "$DAYS"
+            python -m python.tools.audit_archive --target storage archive --apply "${DAYS_ARG[@]}"
           else
-            python -m python.tools.audit_archive plan --days "$DAYS"
+            python -m python.tools.audit_archive plan "${DAYS_ARG[@]}"
           fi
         env:
           MODE: ${{ inputs.mode }}
