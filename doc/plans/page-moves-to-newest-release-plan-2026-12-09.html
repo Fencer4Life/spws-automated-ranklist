@@ -1,0 +1,776 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Plan: each open page moves itself to the newest release (issue N3, rev 3)</title>
+<style>
+  :root{
+    --bg:#e8ecf3; --surface:#ffffff; --surface-2:#dce2ec;
+    --ink:#0f1319; --muted:#414b59; --faint:#6b7482;
+    --line:#c9d1dc; --line-strong:#b3bdcc;
+    --accent:#12467e; --accent-ink:#0d3763; --accent-soft:#dbe7f5;
+    --danger:#9e2418; --danger-soft:#f7ddd9;
+    --good:#0f5f37; --good-soft:#d8eede;
+    --warn:#7a4d02; --warn-soft:#f4e6c8;
+    --serif:"Iowan Old Style","Charter","Palatino Linotype",Palatino,Georgia,serif;
+    --sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,"Cascadia Code",Consolas,monospace;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --bg:#12151b; --surface:#1b2029; --surface-2:#232935;
+      --ink:#f1f4f8; --muted:#aeb8c6; --faint:#7c8797;
+      --line:#2c333f; --line-strong:#3c4552;
+      --accent:#8cbdec; --accent-ink:#a9d0f5; --accent-soft:#1a2a3c;
+      --danger:#f59a90; --danger-soft:#331d1a;
+      --good:#6cdc98; --good-soft:#15271b;
+      --warn:#e6bd6f; --warn-soft:#282011;
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#12151b; --surface:#1b2029; --surface-2:#232935;
+    --ink:#f1f4f8; --muted:#aeb8c6; --faint:#7c8797;
+    --line:#2c333f; --line-strong:#3c4552;
+    --accent:#8cbdec; --accent-ink:#a9d0f5; --accent-soft:#1a2a3c;
+    --danger:#f59a90; --danger-soft:#331d1a;
+    --good:#6cdc98; --good-soft:#15271b;
+    --warn:#e6bd6f; --warn-soft:#282011;
+  }
+  :root[data-theme="light"]{
+    --bg:#e8ecf3; --surface:#ffffff; --surface-2:#dce2ec;
+    --ink:#0f1319; --muted:#414b59; --faint:#6b7482;
+    --line:#c9d1dc; --line-strong:#b3bdcc;
+    --accent:#12467e; --accent-ink:#0d3763; --accent-soft:#dbe7f5;
+    --danger:#9e2418; --danger-soft:#f7ddd9;
+    --good:#0f5f37; --good-soft:#d8eede;
+    --warn:#7a4d02; --warn-soft:#f4e6c8;
+  }
+
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:20px;line-height:1.62;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:56rem;margin:0 auto;padding:60px 30px 110px}
+  code,.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+  code{background:var(--surface-2);color:var(--ink);padding:.1em .4em;border-radius:5px;font-size:.82em;font-weight:600;border:1px solid var(--line)}
+  a{color:var(--accent)}
+  a:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:2px}
+
+  .eyebrow{font-family:var(--mono);font-size:14px;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);margin:0 0 16px;font-weight:700}
+  h1{font-family:var(--serif);font-weight:700;font-size:clamp(38px,6vw,56px);line-height:1.06;letter-spacing:-.015em;margin:0 0 20px;text-wrap:balance;max-width:19ch;color:var(--ink)}
+  .dek{font-size:23px;line-height:1.5;color:var(--muted);margin:0 0 28px;max-width:56ch}
+  .dek b{color:var(--ink);font-weight:700}
+  .meta{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 8px}
+  .pill{display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);font-size:14px;letter-spacing:.02em;font-weight:600;padding:7px 13px;border-radius:7px;border:1px solid var(--line-strong);background:var(--surface);color:var(--muted)}
+  .pill .dot{width:8px;height:8px;border-radius:50%;background:var(--accent)}
+  .pill.warn .dot{background:var(--warn)}
+  .pill.danger .dot{background:var(--danger)}
+
+  .rule{height:2px;background:var(--line);border:0;margin:48px 0}
+  section{margin-top:52px}
+  .kicker{font-family:var(--mono);font-size:14px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:700;margin:0 0 10px}
+  h2{font-family:var(--serif);font-weight:700;font-size:33px;line-height:1.14;letter-spacing:-.012em;margin:0 0 18px;text-wrap:balance;color:var(--ink)}
+  h3{font-size:20px;font-weight:800;margin:26px 0 10px;letter-spacing:.005em;color:var(--ink)}
+  p{margin:0 0 16px;max-width:64ch}
+  ul,ol{margin:0 0 16px;padding-left:1.4em;max-width:64ch}
+  li{margin:9px 0}
+  li::marker{color:var(--accent)}
+  strong{font-weight:700;color:var(--ink)}
+  em{font-style:italic;color:var(--ink)}
+
+  .note{border:1px solid var(--line);border-left-width:5px;border-radius:10px;background:var(--surface);padding:18px 22px;margin:20px 0;max-width:none}
+  .note>:last-child{margin-bottom:0}
+  .note .lede{font-weight:800;font-size:19px;margin:0 0 8px;display:flex;align-items:center;gap:11px}
+  .note p{max-width:62ch}
+  .note.danger{border-left-color:var(--danger);background:var(--danger-soft)}
+  .note.danger .lede{color:var(--danger)}
+  .note.good{border-left-color:var(--good);background:var(--good-soft)}
+  .note.good .lede{color:var(--good)}
+  .note.warn{border-left-color:var(--warn);background:var(--warn-soft)}
+  .note.warn .lede{color:var(--warn)}
+  .note.accent{border-left-color:var(--accent);background:var(--accent-soft)}
+  .note.accent .lede{color:var(--accent-ink)}
+  .tick{font-family:var(--mono);font-weight:800;font-size:17px}
+
+  .op{margin:22px 0}
+  .op-tag{display:inline-block;font-family:var(--mono);font-size:14px;font-weight:800;letter-spacing:.09em;padding:5px 12px;border-radius:6px;margin-bottom:2px;background:var(--surface-2);border:1px solid var(--line);color:var(--muted)}
+  .op-tag.c{color:var(--good);background:var(--good-soft);border-color:transparent}
+  .op-tag.u{color:var(--accent);background:var(--accent-soft);border-color:transparent}
+  .op-tag.d{color:var(--danger);background:var(--danger-soft);border-color:transparent}
+  .op .set{font-family:var(--mono);font-size:16px;color:var(--faint);margin-left:10px}
+
+  .tablewrap{overflow-x:auto;margin:18px 0;border:1px solid var(--line);border-radius:10px}
+  table{border-collapse:collapse;width:100%;font-size:17px;min-width:560px}
+  th,td{text-align:left;vertical-align:top;padding:13px 16px;border-bottom:1px solid var(--line)}
+  tr:last-child td{border-bottom:0}
+  thead th{background:var(--surface-2);font-family:var(--mono);font-size:13px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:700}
+  tbody tr:hover{background:var(--surface-2)}
+  td code{background:transparent;border:0;padding:0;font-size:.9em;color:var(--muted)}
+  .chip{font-family:var(--mono);font-size:13px;font-weight:800;letter-spacing:.03em;padding:3px 9px;border-radius:6px;white-space:nowrap}
+  .chip.over{color:var(--danger);background:var(--danger-soft)}
+  .chip.fill{color:var(--accent);background:var(--accent-soft)}
+  .chip.never{color:var(--good);background:var(--good-soft)}
+  .chip.warn{color:var(--warn);background:var(--warn-soft)}
+  .chip.plain{color:var(--muted);background:var(--surface-2);border:1px solid var(--line)}
+  .strike{text-decoration:line-through;color:var(--faint)}
+
+  pre.trace{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-left:5px solid var(--warn);border-radius:10px;padding:16px 20px;margin:18px 0;font-family:var(--mono);font-size:15px;line-height:1.7;color:var(--ink)}
+  pre.trace b{color:var(--danger)}
+
+  ol.steps{counter-reset:step;list-style:none;padding-left:0;max-width:64ch}
+  ol.steps>li{position:relative;padding-left:48px;margin:15px 0;min-height:32px}
+  ol.steps>li::before{counter-increment:step;content:counter(step);position:absolute;left:0;top:-2px;width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:16px;font-weight:800;background:var(--accent);color:#fff;border:0}
+  .foot{margin-top:60px;padding-top:24px;border-top:2px solid var(--line);font-size:15px;color:var(--faint);font-family:var(--mono)}
+  .diagram{position:relative;left:50%;transform:translateX(-50%);width:min(1160px,calc(100vw - 40px));box-sizing:border-box;overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--surface);padding:12px;margin:18px 0}
+  .diagram svg{display:block;min-width:760px;width:100%;height:auto;margin:0}
+  pre{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px;font-size:15px;line-height:1.5}
+  td.q{font-style:italic}
+</style>
+<style>q{quotes:"\201C" "\201D"}</style>
+</head>
+<body>
+<div class="wrap">
+
+  <p class="eyebrow">Release · issue N3 · plan · rev 3 · 9 Dec 2026</p>
+  <h1>Each open page moves itself to the newest release</h1>
+  <p class="dek">On 9 Dec 2026 the Health dashboard did not load on PROD: <q>Failed to fetch dynamically imported module</q>. You refused rev 1, which kept the files of old releases: <q>I do not want to keep old versions. i want to enforce upgrade to the newest version. even if it means you need to login again.</q> Each page now finds a new release, refreshes its files and reloads itself. Rev 3 adds your second rule: <q>I do not want to relogin for sure.</q> The admin stays signed in over the move. <b>I built nothing yet. You sign the plan, the six decisions and the three texts.</b></p>
+  <div class="meta">
+    <span class="pill good"><span class="dot"></span>Plan: signed 9 Dec 2026, D1–D6 and T1–T3 as recommended</span>
+    <span class="pill good">No migration</span>
+    <span class="pill good">No old file kept</span>
+    <span class="pill good">The admin stays signed in</span>
+  </div>
+
+  <hr class="rule">
+
+  <section>
+    <p class="kicker">Read this first</p>
+    <h2>What you sign</h2>
+    <ul>
+      <li><b>The solution</b> of section 4: the build stamp of each release, and the version guard in each page.</li>
+      <li><b>The six decisions</b> of the table below. Section 6 gives the options of each one.</li>
+      <li><b>The three texts</b> of section 7, in Polish and in English.</li>
+      <li><b>The tests and the steps</b> of sections 8 and 9.</li>
+    </ul>
+    <div class="tablewrap"><table>
+      <thead><tr><th>No.</th><th>Decision</th><th>My recommendation</th><th>Section</th></tr></thead>
+      <tbody>
+        <tr><td>D1</td><td>When the page checks for a new release</td><td><span class="chip never">A</span> At the start, when the tab is visible again, every 5 minutes, before the dashboard opens, and when an import fails.</td><td>6</td></tr>
+        <tr><td>D2</td><td>What holds the move</td><td><span class="chip never">A</span> An open window, and a registration form with typed data. The move comes at the next check after the hold ends.</td><td>6</td></tr>
+        <tr><td>D3</td><td>The admin sign-in after a move</td><td><span class="chip never">A</span> The admin stays signed in, on the same view. Only a move of the version guard keeps the sign-in, and the 59-minute limit does not start again.</td><td>6</td></tr>
+        <tr><td>D4</td><td>A move that does not bring the new version</td><td><span class="chip never">A</span> No second move to the same build for 2 minutes. The admin page shows a message and a button.</td><td>6</td></tr>
+        <tr><td>D5</td><td>Where to record the decision</td><td><span class="chip never">A</span> A new ADR-127 and a new requirement NFR-20.</td><td>6</td></tr>
+        <tr><td>D6</td><td>The browser proof</td><td><span class="chip never">A</span> The Playwright test VERGUARD.E2E.</td><td>6</td></tr>
+      </tbody>
+    </table></div>
+    <div class="note warn">
+      <p class="lede">Until the release of this plan</p>
+      <p>If the dashboard does not load after a release, use a hard reload: <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>R</kbd>, on a Mac <kbd>Cmd</kbd>+<kbd>Shift</kbd>+<kbd>R</kbd>. A normal reload can take the old <code>main.ce.js</code> from the browser cache again (proof P1 of section 3).</p>
+    </div>
+  </section>
+
+  <section>
+    <p class="kicker">Section 1</p>
+    <h2>The names that this page uses</h2>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Name</th><th>Definition</th><th>Source</th></tr></thead>
+      <tbody>
+        <tr><td>Published files</td><td>The files of github.io. The WordPress pages and the github.io pages load the application from there. Each release replaces all of them.</td><td>ADR-090 §6. The Release workflow.</td></tr>
+        <tr><td>Dashboard file</td><td>The file <code>HealthDashboard-&lt;hash&gt;.js</code> that holds the Health dashboard. <code>App.svelte</code> loads it with a dynamic import, only for a signed-in admin.</td><td>ADR-126, release 4, guard G6.</td></tr>
+        <tr><td>Browser cache</td><td>The copy of a file that the browser keeps. github.io sends <code>max-age=600</code>, so the browser uses its copy for 10 minutes.</td><td>The answer of github.io, read on 9 Dec 2026.</td></tr>
+        <tr><td>Build stamp</td><td>The commit SHA of the release. The build writes it into <code>main.ce.js</code>, into <code>index-&lt;hash&gt;.js</code> and into <code>version.json</code>. A build with no stamp gets the value <code>dev</code>.</td><td>New in this plan.</td></tr>
+        <tr><td><code>version.json</code></td><td>The new file <code>github.io/spws-automated-ranklist/version.json</code>. It holds one value: <code>{"build": "&lt;commit SHA&gt;"}</code>.</td><td>New in this plan.</td></tr>
+        <tr><td>Version guard</td><td>The new module <code>frontend/src/lib/versionGuard.ts</code>. It compares the build stamp of the page with <code>version.json</code>, and it does the move.</td><td>New in this plan.</td></tr>
+        <tr><td>Move</td><td>The version guard refreshes the bundle file and the page in the browser cache (<code>fetch</code> with <code>cache: 'reload'</code>). Then it reloads the page.</td><td>New in this plan. Proof P3 of section 3.</td></tr>
+        <tr><td>Hold</td><td>A part of the page that has data of the user tells the version guard to wait. Each window and the registration form hold.</td><td>New in this plan.</td></tr>
+        <tr><td>Move record</td><td>The record that the version guard writes into <code>sessionStorage</code> before the reload. It holds the time, the build, the view and the start of the admin session. The page reads it one time after the reload, and then deletes it.</td><td>New in this plan.</td></tr>
+        <tr><td>Supabase session</td><td>The sign-in of the admin that the Supabase client keeps in <code>localStorage</code> (<code>sb-&lt;project&gt;-auth-token</code>). A reload does not delete it. Only the sign-out and the 59-minute limit delete it.</td><td><code>frontend/src/lib/api.ts</code>, line 53. <code>admin-auth.svelte.ts</code>, <code>signOut()</code>.</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section>
+    <p class="kicker">Section 2</p>
+    <h2>The cause</h2>
+    <ol class="steps">
+      <li><b>The admin page ran an old <code>main.ce.js</code>.</b> The page was open from before the release, or the browser took the file from its cache. The old <code>main.ce.js</code> holds the name <code>HealthDashboard-3zbNpBRs.js</code>.</li>
+      <li><b>The release replaced the published files.</b> The new site has a new dashboard file with a new name. The old file is gone.</li>
+      <li><b>The admin selected <q lang="pl">Stan systemu</q>.</b> The old <code>main.ce.js</code> asked for the old file, and github.io answered 404.</li>
+    </ol>
+    <p>The page did not know that a new release was on the server. This plan gives the page that knowledge, and the page then moves itself to the new release. The old files go away with each release, as today.</p>
+    <p>The same defect hits the github.io app (CERT): its <code>index.html</code> names <code>index-&lt;hash&gt;.js</code>, and that file names its own dashboard file. The version guard covers both builds.</p>
+    <h3>When a release keeps the name of the dashboard file</h3>
+    <p>You asked: if a release does not change the dashboard, why does it break? I built the bundles three times on 9 Dec 2026 to find the answer.</p>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Build</th><th>Change</th><th>Dashboard file of <code>main.ce.js</code> (WordPress, PROD)</th><th>Dashboard file of the github.io app (CERT)</th></tr></thead>
+      <tbody>
+        <tr><td>A</td><td>None: the code of today</td><td><code>HealthDashboard-D70o5N5D.js</code>, the same name as on github.io now</td><td><code>HealthDashboard-RtSRC7Cv.js</code></td></tr>
+        <tr><td>B</td><td>One text of <code>EventCard.svelte</code>, a public component</td><td><code>HealthDashboard-D70o5N5D.js</code>: the same name</td><td>not built</td></tr>
+        <tr><td>C</td><td>B and one change of <code>fetchSeasons()</code> in <code>api.ts</code>, a module that the dashboard also uses</td><td><code>HealthDashboard-D70o5N5D.js</code>: the same name</td><td><code>HealthDashboard-CRW55Vzt.js</code>: a new name</td></tr>
+      </tbody>
+    </table></div>
+    <ul>
+      <li><b>PROD (WordPress):</b> a release that does not change the dashboard keeps the name of the dashboard file. An old page then still works. The two releases of 9 Dec 2026 both changed the dashboard: <code>fcb1dd64</code> changed <code>lib/health/slice.ts</code> and <code>lib/health/text.ts</code>, and <code>84286ed3</code> added the drilldown tab. Thus each one gave the dashboard file a new name.</li>
+      <li><b>CERT (github.io app):</b> each change of the frontend gives the dashboard file a new name. The dashboard file imports <code>index-&lt;hash&gt;.js</code> by its name, and that name changes with each change.</li>
+    </ul>
+    <p>Your rule: do not force the old dashboard file to work with a new <code>main.ce.js</code>. If the integrity is at stake, keep the whole release coherent and tested as a whole. Thus this plan does not depend on the name of the dashboard file. Each page runs one whole release, and the version guard moves the whole page to the next one.</p>
+  </section>
+
+  <section>
+    <p class="kicker">Section 3</p>
+    <h2>The browser proof</h2>
+    <p>I proved the cause and the move in a real browser (Chromium of Playwright) for rev 1. A small local server sent <code>max-age=600</code>, as github.io does. The script is in the scratchpad: <code>n3proof/proof.mjs</code>. Each line is the answer of the browser.</p>
+    <div class="tablewrap"><table>
+      <thead><tr><th>No.</th><th>Case</th><th>The answer of the browser</th></tr></thead>
+      <tbody>
+        <tr><td>P1</td><td>A release deletes the old file. The open page opens the dashboard.</td><td><code>ERROR Failed to fetch dynamically imported module: http://localhost:4791/assets/Dash-v1.js</code></td></tr>
+        <tr><td>P1</td><td>The same page after a normal reload</td><td>The page runs <code>main.js</code> <code>v1</code> again, from the cache: <code>ERROR Failed to fetch dynamically imported module: http://localhost:4791/assets/Dash-v1.js</code></td></tr>
+        <tr><td>P3</td><td>The page refreshes <code>main.js</code> in the cache (<code>fetch</code> with <code>cache: 'reload'</code>) and reloads.</td><td>The page runs <code>main.js</code> <code>v3</code>: <code>chunk v3 with main v3</code></td></tr>
+      </tbody>
+    </table></div>
+    <p>P1 shows that a plain reload is not sufficient. P3 shows that the move of this plan works. Proof P2 of rev 1 was about kept files, and this plan does not use it.</p>
+  </section>
+
+  <section>
+    <p class="kicker">Section 4</p>
+    <h2>The solution</h2>
+    <h3>4.1 · The release writes a build stamp</h3>
+    <ol class="steps">
+      <li>The two build steps of <code>release.yml</code> (<q>Build frontend</q>, line 180, and <q>Build + merge register.html</q>, line 184) get the variable <code>SPWS_BUILD</code> with the commit SHA.</li>
+      <li>The two Vite configurations put the value into the bundle as <code>__SPWS_BUILD__</code>. A shared plugin, <code>frontend/build/versionStamp.ts</code>, does it.</li>
+      <li>The plugin of the app build writes <code>version.json</code> at the top of <code>dist/</code>.</li>
+      <li>A new guard step, <q>Verify the build stamp</q>, runs before <code>configure-pages</code>. It checks that <code>version.json</code>, <code>main.ce.js</code> and <code>index-&lt;hash&gt;.js</code> hold the commit SHA. If one of them does not, the release stops before the deploy.</li>
+    </ol>
+    <p>The Pages deploy does not change. It replaces all the published files, and the old files go away.</p>
+
+    <h3>4.2 · The version guard in each page</h3>
+    <p><code>main.ce.ts</code> and <code>main.ts</code> start the version guard one time for each page. A WordPress page with two custom elements still has one guard. The guard does these steps at each check (decision D1):</p>
+    <ol class="steps">
+      <li>If the build stamp of the page is <code>dev</code>, the guard stops. Thus the guard does nothing on LOCAL and in the tests.</li>
+      <li>The guard reads <code>version.json</code> next to its own bundle file, with <code>cache: 'no-store'</code> and a time value in the address. Thus no cache gives an old answer.</li>
+      <li>If the read fails, the guard stops. The next check tries again.</li>
+      <li>If the two build stamps are the same, the guard stops.</li>
+      <li>If a hold is active, the guard stops. The next check after the hold ends does the move (decision D2).</li>
+      <li>If the guard did a move to the same build in the last 2 minutes, it stops (decision D4). The guard keeps this record in <code>sessionStorage</code>.</li>
+      <li>The guard writes the move record (section 1).</li>
+      <li>The guard refreshes its bundle file (<code>import.meta.url</code>) and the page (<code>location.href</code>) in the browser cache.</li>
+      <li>The guard reloads the page. The page loads the new release.</li>
+    </ol>
+
+    <h3>4.3 · The admin page and the dashboard</h3>
+    <ul>
+      <li>Before the import of the dashboard file, <code>App.svelte</code> asks the version guard for a check. If the server has a new build, the move occurs before the import.</li>
+      <li>If the import fails, <code>App.svelte</code> asks the version guard for a move.</li>
+      <li>If the guard stops the move (decision D4), the admin page shows the text of today and the texts T2 and T3 of section 7. The error of the browser follows in small type.</li>
+      <li>The button T3 does the move with no 2-minute limit. It has <code>data-tm-skip="admin"</code>, as each admin button of <code>App.svelte</code> has.</li>
+    </ul>
+
+    <h3>4.4 · The admin stays signed in</h3>
+    <p>Today the page forgets the sign-in at each load: <code>App.svelte</code> resets the sign-in state and opens the sign-in window (line 744). But the Supabase session stays in <code>localStorage</code>, with the second factor already done. Thus a move does not need a new sign-in. The page needs only to recognize the session again.</p>
+    <p>After the reload, the page does these steps before it opens the sign-in:</p>
+    <ol class="steps">
+      <li>The page reads the move record and deletes it. A move record can thus serve one load only.</li>
+      <li>If no move record of the last 60 seconds exists, the page opens the sign-in as today.</li>
+      <li>The page asks the Supabase client for the session and for its level (<code>auth.mfa.getAuthenticatorAssuranceLevel()</code>).</li>
+      <li>If there is no session, or its level is not <code>aal2</code> (the second factor done), the page opens the sign-in as today.</li>
+      <li>If the admin session started more than 59 minutes ago, the page signs out. It then opens the sign-in, as today.</li>
+      <li>The page sets the admin state. The 59-minute timer continues from the start time in the move record, so a move never makes the session longer.</li>
+      <li>The page opens the view of the move record, for example <q lang="pl">Stan systemu</q>.</li>
+    </ol>
+    <p>The rule does not give a new right. The Supabase session already gives the same access to the database before the reload. The rule changes only what the page shows. A manual reload by the admin keeps the rule of today: the sign-in opens (decision D3, option B).</p>
+
+    <h3>4.5 · The holds</h3>
+    <p>A move reloads the page, so it deletes the data that a user typed and did not send. Each of these parts holds the move while it is open:</p>
+    <ul>
+      <li>the 13 windows (<code>role="dialog"</code>): <code>AdminSignInModal</code>, <code>AdminMfaChallengeModal</code>, <code>AdminMfaEnrollModal</code>, <code>CreateFencerFromAliasModal</code>, <code>CreateFencerModal</code>, <code>DisambiguationModal</code>, <code>DrilldownModal</code>, <code>EntryEdit</code>, <code>EventImportModal</code>, <code>FencerSearchModal</code>, <code>RegistrationModal</code>, <code>SeasonRulesModal</code>, <code>TournamentImportModal</code></li>
+      <li>the registration form on <code>register.html</code>, from the first typed character until it sends the entry.</li>
+    </ul>
+    <p>The custom elements use a shadow root. Thus the guard cannot find a window in the document. Each window calls <code>holdUpgrade()</code> when it opens, and the release of the hold when it closes. A static test fails if a new window does not call it (VERGUARD.09).</p>
+
+    <h3>4.6 · What the user sees</h3>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Who</th><th>What occurs after a release</th></tr></thead>
+      <tbody>
+        <tr><td>A visitor who opens a page</td><td>The first check finds the new build before the visitor does anything. The page reloads one time and runs the new release.</td></tr>
+        <tr><td>A visitor with an open page</td><td>When the tab is visible again, or in at most 5 minutes, the page reloads. A selection that the page does not keep in its address goes back to its start value.</td></tr>
+        <tr><td>A visitor with a typed registration</td><td>Nothing occurs until the form sends the entry. Then the page reloads.</td></tr>
+        <tr><td>The admin</td><td>The page reloads and opens the same view. The admin stays signed in, and the session timer continues (decision D3). Only a session older than 59 minutes ends, as today.</td></tr>
+      </tbody>
+    </table></div>
+    <p>During the move the page shows no message (decision D1). The move takes about one second.</p>
+
+    <h3>4.7 · What does not change</h3>
+    <ul>
+      <li><code>main.ce.js</code> keeps its stable name (ADR-090 §6). The WordPress pages need no change.</li>
+      <li>The dashboard file keeps its content hash (TMPERF.08).</li>
+      <li>The build does not try to keep the name of the dashboard file over releases. A page never mixes the files of two releases (your rule of 9 Dec 2026).</li>
+      <li>The database, the Telemetry module and the telemetry names of the public forms do not change. The guard adds no public control.</li>
+    </ul>
+  </section>
+
+  <section>
+    <p class="kicker">Section 5</p>
+    <h2>Which part gives its output to which part</h2>
+    <div class="diagram"><svg viewBox="0 0 1110 520" role="img" aria-label="Flow diagram: the Vite build gives the new files and version.json, with the build stamp, to dist. The stamp check reads dist and stops the release on a wrong stamp. The Pages deploy replaces all the published files on github.io. In the browser, the page takes its files through the browser cache. The version guard reads version.json from the published files. The windows and the registration form give it a hold, and the admin page gives it a failed import. The version guard refreshes the browser cache, writes the move record and reloads the page. After the reload the admin page reads the move record one time and keeps the sign-in">
+<defs><marker id="n3g-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" fill="var(--accent,#12467e)"/></marker></defs>
+<text x="20" y="22" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="12.5" font-weight="700" letter-spacing="1" fill="var(--muted,#414b59)">THE RELEASE · GITHUB ACTIONS AND GITHUB PAGES</text>
+<rect x="20" y="34" width="190" height="56" rx="8" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.5"/><text x="115.0" y="58" text-anchor="middle" font-family="system-ui,sans-serif" font-size="15" font-weight="700" fill="var(--ink,#0f1319)">Vite build</text><text x="115.0" y="77" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12.5" fill="var(--muted,#414b59)">SPWS_BUILD = commit</text>
+<rect x="240" y="34" width="190" height="56" rx="8" fill="var(--accent-soft,#dbe7f5)" stroke="var(--accent,#12467e)" stroke-width="2.4"/><text x="335.0" y="58" text-anchor="middle" font-family="system-ui,sans-serif" font-size="15" font-weight="700" fill="var(--ink,#0f1319)">dist</text><text x="335.0" y="77" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12.5" fill="var(--muted,#414b59)">new files, version.json</text>
+<rect x="460" y="34" width="190" height="56" rx="8" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.5"/><text x="555.0" y="58" text-anchor="middle" font-family="system-ui,sans-serif" font-size="15" font-weight="700" fill="var(--ink,#0f1319)">Pages deploy</text><text x="555.0" y="77" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12.5" fill="var(--muted,#414b59)">replaces all files</text>
+<rect x="680" y="34" width="190" height="56" rx="8" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.5" stroke-dasharray="6 4"/><text x="775.0" y="58" text-anchor="middle" font-family="system-ui,sans-serif" font-size="15" font-weight="700" fill="var(--ink,#0f1319)">Published files</text><text x="775.0" y="77" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12.5" fill="var(--muted,#414b59)">github.io</text>
+<polyline points="210,62 238,62" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#n3g-arrow)"/>
+<polyline points="430,62 458,62" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#n3g-arrow)"/>
+<polyline points="650,62 678,62" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#n3g-arrow)"/>
+<rect x="240" y="134" width="190" height="56" rx="8" fill="var(--accent-soft,#dbe7f5)" stroke="var(--accent,#12467e)" stroke-width="2.4"/><text x="335.0" y="158" text-anchor="middle" font-family="system-ui,sans-serif" font-size="15" font-weight="700" fill="var(--ink,#0f1319)">Stamp check</text><text x="335.0" y="177" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12.5" fill="var(--muted,#414b59)">release.yml</text>
+<polyline points="335.0,90 335.0,132" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#n3g-arrow)"/>
+<text x="20" y="262" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="12.5" font-weight="700" letter-spacing="1" fill="var(--muted,#414b59)">THE BROWSER</text>
+<rect x="20" y="274" width="190" height="56" rx="8" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.5"/><text x="115.0" y="298" text-anchor="middle" font-family="system-ui,sans-serif" font-size="15" font-weight="700" fill="var(--ink,#0f1319)">Page</text><text x="115.0" y="317" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12.5" fill="var(--muted,#414b59)">WordPress or github.io</text>
+<rect x="240" y="274" width="190" height="56" rx="8" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.5"/><text x="335.0" y="298" text-anchor="middle" font-family="system-ui,sans-serif" font-size="15" font-weight="700" fill="var(--ink,#0f1319)">Browser cache</text><text x="335.0" y="317" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12.5" fill="var(--muted,#414b59)">max-age 600</text>
+<rect x="460" y="274" width="190" height="56" rx="8" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.5"/><text x="555.0" y="298" text-anchor="middle" font-family="system-ui,sans-serif" font-size="15" font-weight="700" fill="var(--ink,#0f1319)">Admin page</text><text x="555.0" y="317" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12.5" fill="var(--muted,#414b59)">App.svelte</text>
+<rect x="680" y="274" width="190" height="56" rx="8" fill="var(--accent-soft,#dbe7f5)" stroke="var(--accent,#12467e)" stroke-width="2.4"/><text x="775.0" y="298" text-anchor="middle" font-family="system-ui,sans-serif" font-size="15" font-weight="700" fill="var(--ink,#0f1319)">Version guard</text><text x="775.0" y="317" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12.5" fill="var(--muted,#414b59)">versionGuard.ts</text>
+<rect x="900" y="274" width="190" height="56" rx="8" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.5"/><text x="995.0" y="298" text-anchor="middle" font-family="system-ui,sans-serif" font-size="15" font-weight="700" fill="var(--ink,#0f1319)">Windows, form</text><text x="995.0" y="317" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12.5" fill="var(--muted,#414b59)">13 windows, registration</text>
+<polyline points="720,90 720,232 335.0,232 335.0,272" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#n3g-arrow)"/><rect x="486.2" y="225" width="67.6" height="17" fill="var(--surface,#fff)"/><text x="520" y="237" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="var(--muted,#414b59)">the files</text>
+<polyline points="830,90 830,272" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#n3g-arrow)"/><rect x="786.6" y="178" width="86.80000000000001" height="17" fill="var(--surface,#fff)"/><text x="830" y="190" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="var(--muted,#414b59)">version.json</text>
+<polyline points="240,302 212,302" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#n3g-arrow)"/>
+<polyline points="555.0,274 555.0,252 710,252 710,272" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#n3g-arrow)"/><rect x="593.4" y="245" width="93.2" height="17" fill="var(--surface,#fff)"/><text x="640" y="257" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="var(--muted,#414b59)">import failed</text>
+<polyline points="900,302 872,302" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#n3g-arrow)"/><rect x="867.2" y="254" width="35.6" height="17" fill="var(--surface,#fff)"/><text x="885" y="266" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="var(--muted,#414b59)">hold</text>
+<polyline points="740,330 740,362 370,362 370,332" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#n3g-arrow)"/><rect x="376.4" y="355" width="157.20000000000002" height="17" fill="var(--surface,#fff)"/><text x="455" y="367" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="var(--muted,#414b59)">refresh (cache: reload)</text>
+<polyline points="810,330 810,400 115.0,400 115.0,332" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#n3g-arrow)"/><rect x="397.0" y="393" width="106.0" height="17" fill="var(--surface,#fff)"/><text x="450" y="405" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="var(--muted,#414b59)">reload the page</text>
+<rect x="460" y="440" width="190" height="56" rx="8" fill="var(--accent-soft,#dbe7f5)" stroke="var(--accent,#12467e)" stroke-width="2.4"/><text x="555.0" y="464" text-anchor="middle" font-family="system-ui,sans-serif" font-size="15" font-weight="700" fill="var(--ink,#0f1319)">Move record</text><text x="555.0" y="483" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12.5" fill="var(--muted,#414b59)">sessionStorage</text>
+<polyline points="850,330 850,468 652,468" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#n3g-arrow)"/><rect x="687.8" y="461" width="144.4" height="17" fill="var(--surface,#fff)"/><text x="760" y="473" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="var(--muted,#414b59)">write the move record</text>
+<polyline points="555.0,440 555.0,334" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#n3g-arrow)"/><rect x="521.2" y="416" width="67.6" height="17" fill="var(--surface,#fff)"/><text x="555" y="428" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="var(--muted,#414b59)">read once</text>
+</svg></div>
+    <h2>An open page with an old version moves itself to the newest version</h2>
+    <div class="diagram"><svg viewBox="0 0 1100 878" role="img" aria-label="Sequence diagram: a trigger starts the version guard of the page: the page start, the tab is visible again, or the five-minute timer. The guard reads version.json from github.io past every cache. If the build of the server is the build of the page, nothing occurs. If it is different and a window or a typed form holds the page, the guard waits for the next trigger. Else the guard refreshes main.ce.js and the page in the browser cache, then reloads the page. The new version runs, and the admin stays signed in" style="width:100%;height:auto;color:var(--ink,#0f1319)">
+  <defs>
+    <marker id="n3c-call" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="10" refX="10" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--accent,#12467e)"/></marker>
+    <marker id="n3c-open" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M1,1 L10,6 L1,11" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6"/></marker>
+    <marker id="n3c-call-r" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="10" refX="10" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--danger,#9e2418)"/></marker>
+    <marker id="n3c-open-r" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M1,1 L10,6 L1,11" fill="none" stroke="var(--danger,#9e2418)" stroke-width="1.6"/></marker>
+  </defs>
+  <rect x="4" y="4" width="1092" height="870" rx="6" fill="none" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4"/>
+  <path d="M4 4 h549 v15 l-8 8 H4 z" fill="var(--accent-soft,#dbe7f5)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4"/>
+  <text x="14" y="21" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="11.5" font-weight="700" fill="var(--accent,#12467e)">sd An open page with an old version moves itself to the newest version</text>
+  <rect x="836" y="36" width="168" height="770" rx="10" fill="var(--accent-soft,#dbe7f5)" fill-opacity="0.45" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.2" stroke-dasharray="3 4"/>
+  <text x="920" y="52" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="10.5" font-weight="700" letter-spacing="1" fill="var(--accent,#12467e)">GITHUB PAGES</text>
+  <path d="M80 138 L80 800" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <path d="M330 118 L330 800" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <path d="M640 138 L640 800" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <path d="M920 138 L920 800" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="80" cy="70" r="6.5" fill="var(--surface,#fff)"/><path d="M80 76.5 V90 M69 81 H91 M80 90 L71 102 M80 90 L89 102"/></g>
+  <text x="80" y="119" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">Admin</text>
+  <text x="80" y="134" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">or a visitor</text>
+  <rect x="254" y="68" width="152" height="50" rx="8" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.6"/>
+  <text x="330" y="89" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">Version guard</text>
+  <text x="330" y="106" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">versionGuard.ts</text>
+  <g fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.6"><path d="M614 71 v24 a26 7 0 0 0 52 0 v-24"/><ellipse cx="640" cy="71" rx="26" ry="7"/></g>
+  <text x="640" y="119" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">Browser cache</text>
+  <text x="640" y="134" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">max-age 600</text>
+  <g fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.6"><path d="M894 71 v24 a26 7 0 0 0 52 0 v-24"/><ellipse cx="920" cy="71" rx="26" ry="7"/></g>
+  <text x="920" y="119" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">Published files</text>
+  <text x="920" y="134" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">github.io</text>
+  <rect x="325" y="180" width="10" height="610" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <rect x="10" y="328" width="998" height="448" rx="3" fill="none" stroke="var(--muted,#414b59)" stroke-width="1.2"/>
+  <path d="M10 328 h44 v12 l-7 7 H10 z" fill="var(--accent-soft,#dbe7f5)" stroke="var(--muted,#414b59)" stroke-width="1.2"/>
+  <text x="18" y="342" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="11" font-weight="700" fill="var(--accent,#12467e)">alt</text>
+  <rect x="57" y="329" width="169" height="18" rx="3" fill="var(--surface,#fff)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1"/>
+  <text x="62" y="342" font-family="system-ui,sans-serif" font-size="11.5" font-style="italic" fill="currentColor">[the builds are the same]</text>
+  <path d="M10 406 H1008" stroke="var(--muted,#414b59)" stroke-width="1.2" stroke-dasharray="7 4" fill="none"/>
+  <rect x="15" y="409" width="363" height="18" rx="3" fill="var(--surface,#fff)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1"/>
+  <text x="20" y="422" font-family="system-ui,sans-serif" font-size="11.5" font-style="italic" fill="currentColor">[different, and a window or a typed form holds the page]</text>
+  <path d="M10 488 H1008" stroke="var(--muted,#414b59)" stroke-width="1.2" stroke-dasharray="7 4" fill="none"/>
+  <rect x="15" y="491" width="256" height="18" rx="3" fill="var(--surface,#fff)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1"/>
+  <text x="20" y="504" font-family="system-ui,sans-serif" font-size="11.5" font-style="italic" fill="currentColor">[different, and nothing holds the page]</text>
+  <circle cx="234" cy="180" r="5" fill="var(--accent,#12467e)"/>
+  <path d="M239 180 L325 180" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#n3c-open)"/>
+  <text x="318" y="174" text-anchor="end" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">start, tab visible, 5 min</text>
+  <path d="M335 228 L920 228" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#n3c-call)"/>
+  <text x="485" y="208" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">1 · read version.json</text>
+  <text x="485" y="222" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">(no-store, ?t=now)</text>
+  <path d="M920 262 L335 262" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#n3c-open)"/>
+  <text x="780" y="256" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">the build of the server</text>
+  <path d="M335 282 h30 v32 h-30" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#n3c-call)"/>
+  <text x="375" y="294" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">2 · compare with the build</text>
+  <text x="375" y="308" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">of the page</text>
+  <path d="M335 366 h30 v24 h-30" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#n3c-call)"/>
+  <text x="375" y="381" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">3 · do nothing</text>
+  <path d="M335 440 h30 v32 h-30" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#n3c-call)"/>
+  <text x="375" y="452" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">4 · wait for the</text>
+  <text x="375" y="466" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">next trigger</text>
+  <path d="M335 550 L640 550" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#n3c-call)"/>
+  <text x="485" y="530" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">5 · refresh main.ce.js and</text>
+  <text x="485" y="544" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">the page (cache: reload)</text>
+  <path d="M640 584 L920 584" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#n3c-call)"/>
+  <text x="780" y="578" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">6 · read the new files</text>
+  <path d="M920 618 L640 618" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#n3c-open)"/>
+  <text x="780" y="612" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">the new version</text>
+  <path d="M656 634 h110 l10 10 v30 h-120 z" fill="var(--warn-soft,#f4e6c8)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.1"/>
+  <text x="666" y="650" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">the cache holds</text>
+  <text x="666" y="664" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">the new version</text>
+  <path d="M335 688 h30 v24 h-30" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#n3c-call)"/>
+  <text x="375" y="703" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">7 · reload the page</text>
+  <path d="M325 760 L80 760" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#n3c-open)"/>
+  <text x="205" y="740" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">8 · the new version runs,</text>
+  <text x="205" y="754" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">the admin stays signed in</text>
+  <path d="M12 810 H1088" stroke="var(--line-strong,#b3bdcc)" stroke-width="1" fill="none"/>
+  <path d="M20 830 H52" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#n3c-call)"/>
+  <text x="60" y="834" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">call: the sender waits</text>
+  <path d="M220 830 H252" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#n3c-open)"/>
+  <text x="260" y="834" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">message: the sender does not wait</text>
+  <path d="M489 830 H521" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#n3c-open)"/>
+  <text x="529" y="834" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">answer</text>
+  <circle cx="593" cy="830" r="4.5" fill="var(--accent,#12467e)"/><path d="M598 830 H620" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#n3c-open)"/>
+  <text x="628" y="834" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">trigger from outside the diagram</text>
+  <rect x="863" y="822" width="9" height="16" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <text x="891" y="834" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">a participant at work</text>
+  <g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="36" cy="848" r="3.2"/><path d="M36 851.2 V857 M31 853.5 H41 M36 857 L32 862 M36 857 L40 862"/></g>
+  <text x="60" y="858" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">person</text>
+  <rect x="122" y="847" width="28" height="14" rx="3" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.4"/>
+  <text x="160" y="858" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">part of our system</text>
+  <g fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"><path d="M300 849 v9 a10 3 0 0 0 20 0 v-9"/><ellipse cx="310" cy="849" rx="10" ry="3"/></g>
+  <text x="334" y="858" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">data store</text>
+  <rect x="421" y="847" width="28" height="14" rx="4" fill="var(--accent-soft,#dbe7f5)" fill-opacity="0.6" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.2" stroke-dasharray="3 4"/>
+  <text x="459" y="858" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">environment or platform</text>
+</svg>
+</div>
+    <h2>The admin opens the Health dashboard after a release</h2>
+    <div class="diagram"><svg viewBox="0 0 1100 1034" role="img" aria-label="Sequence diagram: the admin selects Stan systemu. The admin page first asks the version guard. If the server has a different build, the guard moves the page to the newest version before the import, and the admin stays signed in. Else the admin page imports the dashboard file of its own build. If that import fails, the guard moves the page to the newest version. If the guard already reloaded the page for the same build in the last two minutes, it stops, and the admin page shows the message and the button" style="width:100%;height:auto;color:var(--ink,#0f1319)">
+  <defs>
+    <marker id="n3d-call" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="10" refX="10" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--accent,#12467e)"/></marker>
+    <marker id="n3d-open" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M1,1 L10,6 L1,11" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6"/></marker>
+    <marker id="n3d-call-r" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="10" refX="10" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--danger,#9e2418)"/></marker>
+    <marker id="n3d-open-r" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M1,1 L10,6 L1,11" fill="none" stroke="var(--danger,#9e2418)" stroke-width="1.6"/></marker>
+  </defs>
+  <rect x="4" y="4" width="1092" height="1026" rx="6" fill="none" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4"/>
+  <path d="M4 4 h436 v15 l-8 8 H4 z" fill="var(--accent-soft,#dbe7f5)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4"/>
+  <text x="14" y="21" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="11.5" font-weight="700" fill="var(--accent,#12467e)">sd The admin opens the Health dashboard after a release</text>
+  <rect x="836" y="36" width="168" height="926" rx="10" fill="var(--accent-soft,#dbe7f5)" fill-opacity="0.45" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.2" stroke-dasharray="3 4"/>
+  <text x="920" y="52" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="10.5" font-weight="700" letter-spacing="1" fill="var(--accent,#12467e)">GITHUB PAGES</text>
+  <path d="M80 138 L80 956" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <path d="M330 118 L330 956" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <path d="M620 118 L620 956" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <path d="M920 138 L920 956" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="80" cy="70" r="6.5" fill="var(--surface,#fff)"/><path d="M80 76.5 V90 M69 81 H91 M80 90 L71 102 M80 90 L89 102"/></g>
+  <text x="80" y="119" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">Admin</text>
+  <text x="80" y="134" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">signed in</text>
+  <rect x="254" y="68" width="152" height="50" rx="8" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.6"/>
+  <text x="330" y="89" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">Admin page</text>
+  <text x="330" y="106" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">App.svelte in main.ce.js</text>
+  <rect x="544" y="68" width="152" height="50" rx="8" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.6"/>
+  <text x="620" y="89" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">Version guard</text>
+  <text x="620" y="106" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">versionGuard.ts</text>
+  <g fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.6"><path d="M894 71 v24 a26 7 0 0 0 52 0 v-24"/><ellipse cx="920" cy="71" rx="26" ry="7"/></g>
+  <text x="920" y="119" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">Published files</text>
+  <text x="920" y="134" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">github.io</text>
+  <rect x="325" y="180" width="10" height="766" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <rect x="615" y="214" width="10" height="240" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <rect x="615" y="696" width="10" height="148" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <rect x="10" y="296" width="998" height="120" rx="3" fill="none" stroke="var(--muted,#414b59)" stroke-width="1.2"/>
+  <path d="M10 296 h59 v12 l-7 7 H10 z" fill="var(--accent-soft,#dbe7f5)" stroke="var(--muted,#414b59)" stroke-width="1.2"/>
+  <text x="18" y="310" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="11" font-weight="700" fill="var(--accent,#12467e)">break</text>
+  <rect x="72" y="297" width="225" height="18" rx="3" fill="var(--surface,#fff)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1"/>
+  <text x="77" y="310" font-family="system-ui,sans-serif" font-size="11.5" font-style="italic" fill="currentColor">[the server has a different build]</text>
+  <rect x="248" y="710" width="754" height="202" rx="3" fill="none" stroke="var(--muted,#414b59)" stroke-width="1.2"/>
+  <path d="M248 710 h44 v12 l-7 7 H248 z" fill="var(--accent-soft,#dbe7f5)" stroke="var(--muted,#414b59)" stroke-width="1.2"/>
+  <text x="256" y="724" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="11" font-weight="700" fill="var(--accent,#12467e)">alt</text>
+  <rect x="295" y="711" width="313" height="18" rx="3" fill="var(--surface,#fff)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1"/>
+  <text x="300" y="724" font-family="system-ui,sans-serif" font-size="11.5" font-style="italic" fill="currentColor">[no reload for this build in the last 2 minutes]</text>
+  <path d="M248 796 H1002" stroke="var(--muted,#414b59)" stroke-width="1.2" stroke-dasharray="7 4" fill="none"/>
+  <rect x="253" y="799" width="263" height="18" rx="3" fill="var(--surface,#fff)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1"/>
+  <text x="258" y="812" font-family="system-ui,sans-serif" font-size="11.5" font-style="italic" fill="currentColor">[a reload for this build already failed]</text>
+  <rect x="10" y="502" width="998" height="430" rx="3" fill="none" stroke="var(--muted,#414b59)" stroke-width="1.2"/>
+  <path d="M10 502 h44 v12 l-7 7 H10 z" fill="var(--accent-soft,#dbe7f5)" stroke="var(--muted,#414b59)" stroke-width="1.2"/>
+  <text x="18" y="516" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="11" font-weight="700" fill="var(--accent,#12467e)">alt</text>
+  <rect x="57" y="503" width="131" height="18" rx="3" fill="var(--surface,#fff)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1"/>
+  <text x="62" y="516" font-family="system-ui,sans-serif" font-size="11.5" font-style="italic" fill="currentColor">[the file is there]</text>
+  <path d="M10 614 H1008" stroke="var(--muted,#414b59)" stroke-width="1.2" stroke-dasharray="7 4" fill="none"/>
+  <rect x="15" y="617" width="325" height="18" rx="3" fill="var(--surface,#fff)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1"/>
+  <text x="20" y="630" font-family="system-ui,sans-serif" font-size="11.5" font-style="italic" fill="currentColor">[the import fails: a release came between 3 and 5]</text>
+  <path d="M80 180 L325 180" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#n3d-open)"/>
+  <text x="205" y="174" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">1 · select Stan systemu</text>
+  <path d="M335 214 L615 214" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#n3d-call)"/>
+  <text x="475" y="208" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">2 · check the version</text>
+  <path d="M625 248 L920 248" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#n3d-call)"/>
+  <text x="770" y="242" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">3 · read version.json</text>
+  <path d="M920 282 L625 282" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#n3d-open)"/>
+  <text x="770" y="276" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">the build of the server</text>
+  <path d="M625 334 h30 v32 h-30" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#n3d-call)"/>
+  <text x="665" y="346" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">4 · refresh the cache,</text>
+  <text x="665" y="360" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">reload the page</text>
+  <path d="M615 400 L80 400" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#n3d-open)"/>
+  <text x="475" y="394" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">the same view, still signed in</text>
+  <path d="M615 454 L335 454" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#n3d-open)"/>
+  <text x="475" y="448" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">the same build</text>
+  <path d="M335 488 L920 488" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#n3d-call)"/>
+  <text x="475" y="482" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">5 · import HealthDashboard-*.js</text>
+  <path d="M920 554 L335 554" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#n3d-open)"/>
+  <text x="770" y="548" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">the file of this build</text>
+  <path d="M335 574 h30 v24 h-30" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#n3d-call)"/>
+  <text x="375" y="589" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">6 · draw the dashboard</text>
+  <path d="M920 662 L335 662" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#n3d-open)"/>
+  <text x="770" y="656" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">404</text>
+  <path d="M335 696 L615 696" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#n3d-call)"/>
+  <text x="475" y="690" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">7 · move to the new version</text>
+  <path d="M625 748 h30 v32 h-30" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#n3d-call)"/>
+  <text x="665" y="760" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">8 · refresh the cache,</text>
+  <text x="665" y="774" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">reload the page</text>
+  <path d="M615 844 L335 844" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#n3d-open)"/>
+  <text x="475" y="838" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">stop</text>
+  <path d="M335 864 h30 v32 h-30" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#n3d-call)"/>
+  <text x="375" y="876" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">9 · show the message and</text>
+  <text x="375" y="890" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">Wczytaj nową wersję</text>
+  <path d="M12 966 H1088" stroke="var(--line-strong,#b3bdcc)" stroke-width="1" fill="none"/>
+  <path d="M20 986 H52" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#n3d-call)"/>
+  <text x="60" y="990" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">call: the sender waits</text>
+  <path d="M220 986 H252" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#n3d-open)"/>
+  <text x="260" y="990" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">message: the sender does not wait</text>
+  <path d="M489 986 H521" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#n3d-open)"/>
+  <text x="529" y="990" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">answer</text>
+  <rect x="600" y="978" width="9" height="16" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <text x="628" y="990" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">a participant at work</text>
+  <g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="798" cy="980" r="3.2"/><path d="M798 983.2 V989 M793 985.5 H803 M798 989 L794 994 M798 989 L802 994"/></g>
+  <text x="822" y="990" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">person</text>
+  <rect x="884" y="979" width="28" height="14" rx="3" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.4"/>
+  <text x="922" y="990" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">part of our system</text>
+  <g fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"><path d="M26 1005 v9 a10 3 0 0 0 20 0 v-9"/><ellipse cx="36" cy="1005" rx="10" ry="3"/></g>
+  <text x="60" y="1014" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">data store</text>
+  <rect x="147" y="1003" width="28" height="14" rx="4" fill="var(--accent-soft,#dbe7f5)" fill-opacity="0.6" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.2" stroke-dasharray="3 4"/>
+  <text x="185" y="1014" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">environment or platform</text>
+</svg>
+</div>
+    <h2>After a move, the admin page keeps the sign-in</h2>
+    <div class="diagram"><svg viewBox="0 0 1100 916" role="img" aria-label="Sequence diagram: the page loads after a move of the version guard. The admin page asks the admin sign-in to restore the sign-in. The admin sign-in reads and deletes the move record. If there is no move record, or it is older than 60 seconds, the page opens the sign-in as today. Else the admin sign-in reads the level of the Supabase session. If there is no session, the level is not aal2, or the admin session started more than 59 minutes ago, the page opens the sign-in as today. Else the admin sign-in sets the admin state, the timer continues from the start time of the move record, and the page opens the view of the move record" style="width:100%;height:auto;color:var(--ink,#0f1319)">
+  <defs>
+    <marker id="n3e-call" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="10" refX="10" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--accent,#12467e)"/></marker>
+    <marker id="n3e-open" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M1,1 L10,6 L1,11" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6"/></marker>
+    <marker id="n3e-call-r" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="10" refX="10" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--danger,#9e2418)"/></marker>
+    <marker id="n3e-open-r" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M1,1 L10,6 L1,11" fill="none" stroke="var(--danger,#9e2418)" stroke-width="1.6"/></marker>
+  </defs>
+  <rect x="4" y="4" width="1092" height="908" rx="6" fill="none" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4"/>
+  <path d="M4 4 h391 v15 l-8 8 H4 z" fill="var(--accent-soft,#dbe7f5)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4"/>
+  <text x="14" y="21" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="11.5" font-weight="700" fill="var(--accent,#12467e)">sd After a move, the admin page keeps the sign-in</text>
+  <path d="M220 100 L220 838" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <path d="M480 100 L480 838" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <path d="M740 120 L740 838" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <path d="M980 120 L980 838" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <rect x="144" y="50" width="152" height="50" rx="8" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.6"/>
+  <text x="220" y="71" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">Admin page</text>
+  <text x="220" y="88" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">App.svelte</text>
+  <rect x="404" y="50" width="152" height="50" rx="8" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.6"/>
+  <text x="480" y="71" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">Admin sign-in</text>
+  <text x="480" y="88" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">admin-auth.svelte.ts</text>
+  <g fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.6"><path d="M714 53 v24 a26 7 0 0 0 52 0 v-24"/><ellipse cx="740" cy="53" rx="26" ry="7"/></g>
+  <text x="740" y="101" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">Move record</text>
+  <text x="740" y="116" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">sessionStorage</text>
+  <g fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.6"><path d="M954 53 v24 a26 7 0 0 0 52 0 v-24"/><ellipse cx="980" cy="53" rx="26" ry="7"/></g>
+  <text x="980" y="101" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">Supabase session</text>
+  <text x="980" y="116" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">localStorage</text>
+  <rect x="215" y="162" width="10" height="666" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <rect x="475" y="196" width="10" height="518" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <rect x="132" y="292" width="936" height="120" rx="3" fill="none" stroke="var(--muted,#414b59)" stroke-width="1.2"/>
+  <path d="M132 292 h59 v12 l-7 7 H132 z" fill="var(--accent-soft,#dbe7f5)" stroke="var(--muted,#414b59)" stroke-width="1.2"/>
+  <text x="140" y="306" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="11" font-weight="700" fill="var(--accent,#12467e)">break</text>
+  <rect x="194" y="293" width="275" height="18" rx="3" fill="var(--surface,#fff)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1"/>
+  <text x="199" y="306" font-family="system-ui,sans-serif" font-size="11.5" font-style="italic" fill="currentColor">[no move record, or older than 60 seconds]</text>
+  <rect x="132" y="512" width="936" height="120" rx="3" fill="none" stroke="var(--muted,#414b59)" stroke-width="1.2"/>
+  <path d="M132 512 h59 v12 l-7 7 H132 z" fill="var(--accent-soft,#dbe7f5)" stroke="var(--muted,#414b59)" stroke-width="1.2"/>
+  <text x="140" y="526" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="11" font-weight="700" fill="var(--accent,#12467e)">break</text>
+  <rect x="194" y="513" width="388" height="18" rx="3" fill="var(--surface,#fff)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1"/>
+  <text x="199" y="526" font-family="system-ui,sans-serif" font-size="11.5" font-style="italic" fill="currentColor">[no session, not aal2, or admin start older than 59 minutes]</text>
+  <circle cx="124" cy="162" r="5" fill="var(--accent,#12467e)"/>
+  <path d="M129 162 L215 162" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#n3e-open)"/>
+  <text x="208" y="156" text-anchor="end" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">load after a move</text>
+  <path d="M225 196 L475 196" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#n3e-call)"/>
+  <text x="350" y="190" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">1 · restoreAfterMove()</text>
+  <path d="M485 244 L740 244" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#n3e-call)"/>
+  <text x="610" y="224" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">2 · read and delete</text>
+  <text x="610" y="238" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">the move record</text>
+  <path d="M740 278 L485 278" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#n3e-open)"/>
+  <text x="610" y="272" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">time, view, admin start</text>
+  <path d="M475 344 L225 344" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#n3e-open)"/>
+  <text x="350" y="338" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">not restored</text>
+  <path d="M225 364 h30 v32 h-30" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#n3e-call)"/>
+  <text x="265" y="376" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">open the sign-in,</text>
+  <text x="265" y="390" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">as today</text>
+  <path d="M485 464 L980 464" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#n3e-call)"/>
+  <text x="610" y="444" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">3 · read the level</text>
+  <text x="610" y="458" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">of the session</text>
+  <path d="M980 498 L485 498" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#n3e-open)"/>
+  <text x="860" y="492" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">aal2: the second factor done</text>
+  <path d="M475 564 L225 564" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#n3e-open)"/>
+  <text x="350" y="558" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">not restored</text>
+  <path d="M225 584 h30 v32 h-30" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#n3e-call)"/>
+  <text x="265" y="596" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">open the sign-in,</text>
+  <text x="265" y="610" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">as today</text>
+  <path d="M485 656 h30 v24 h-30" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#n3e-call)"/>
+  <text x="525" y="671" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">4 · set the admin state</text>
+  <path d="M475 714 L225 714" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#n3e-open)"/>
+  <text x="350" y="708" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">restored: view, admin start</text>
+  <path d="M225 734 h30 v32 h-30" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#n3e-call)"/>
+  <text x="265" y="746" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">5 · continue the 59-minute</text>
+  <text x="265" y="760" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">timer from the admin start</text>
+  <path d="M225 786 h30 v32 h-30" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#n3e-call)"/>
+  <text x="265" y="798" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">6 · open the view,</text>
+  <text x="265" y="812" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">for example Stan systemu</text>
+  <path d="M12 848 H1088" stroke="var(--line-strong,#b3bdcc)" stroke-width="1" fill="none"/>
+  <path d="M20 868 H52" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#n3e-call)"/>
+  <text x="60" y="872" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">call: the sender waits</text>
+  <path d="M220 868 H252" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#n3e-open)"/>
+  <text x="260" y="872" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">message: the sender does not wait</text>
+  <path d="M489 868 H521" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#n3e-open)"/>
+  <text x="529" y="872" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">answer</text>
+  <circle cx="593" cy="868" r="4.5" fill="var(--accent,#12467e)"/><path d="M598 868 H620" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#n3e-open)"/>
+  <text x="628" y="872" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">trigger from outside the diagram</text>
+  <rect x="863" y="860" width="9" height="16" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <text x="891" y="872" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">a participant at work</text>
+  <rect x="22" y="885" width="28" height="14" rx="3" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.4"/>
+  <text x="60" y="896" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">part of our system</text>
+  <g fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"><path d="M201 887 v9 a10 3 0 0 0 20 0 v-9"/><ellipse cx="211" cy="887" rx="10" ry="3"/></g>
+  <text x="235" y="896" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">data store</text>
+</svg>
+</div>
+  </section>
+
+  <section>
+    <p class="kicker">Section 6</p>
+    <h2>The six decisions</h2>
+    <div class="tablewrap"><table>
+      <thead><tr><th>No.</th><th>Options</th><th>My recommendation and the reason</th></tr></thead>
+      <tbody>
+        <tr><td>D1</td><td><b>A</b> Five checks: the start, a visible tab again, 5 minutes, the dashboard, a failed import. <b>B</b> Only at the start and when an import fails. <b>C</b> As A, but every minute.</td><td><b>A.</b> With B an open page stays on the old release until it breaks. A check is one small request to github.io. Every 5 minutes is about 12 requests in an hour for each open tab. A hidden tab sends none.</td></tr>
+        <tr><td>D2</td><td><b>A</b> An open window and a typed registration form hold the move. <b>B</b> Nothing holds the move.</td><td><b>A.</b> With B a release can delete a registration that a fencer types. The old release works until the window closes, because it already has all its files, except the dashboard file.</td></tr>
+        <tr><td>D3</td><td><b>A</b> After a move of the version guard, the admin stays signed in, on the same view. <b>B</b> As A, and after each manual reload too. <b>C</b> The admin signs in again (rev 2).</td><td><b>A.</b> You do not want a new sign-in. A gives it with the smallest change. Only a move record of the last 60 seconds keeps the sign-in, and only with the second factor done. B is possible with the same code, but it changes the rule of today for each load. I recommend B only if you want it.</td></tr>
+        <tr><td>D4</td><td><b>A</b> No second move to the same build for 2 minutes. Then the admin page shows the message and the button. <b>B</b> A move at each check.</td><td><b>A.</b> If a cache of github.io gives an old <code>main.ce.js</code> for some time, B reloads the page again and again. The button lets the admin try again at once.</td></tr>
+        <tr><td>D5</td><td><b>A</b> A new ADR-127 and a new requirement NFR-20. <b>B</b> An amendment of ADR-090. <b>C</b> An amendment of ADR-126.</td><td><b>A.</b> The rule applies to each page of the application, not only to the dashboard. ADR-127 names ADR-090 §6 and ADR-126 guard G6, which do not change.</td></tr>
+        <tr><td>D6</td><td><b>A</b> The browser proof becomes the Playwright test VERGUARD.E2E. <b>B</b> It stays a script in the scratchpad.</td><td><b>A.</b> The move depends on two facts of the browser: the cache refresh and the reload. A test keeps the proof with the code. It runs on LOCAL until the plan for Playwright in CI.</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section>
+    <p class="kicker">Section 7</p>
+    <h2>The three texts that you sign</h2>
+    <p>The admin page shows the texts only when the version guard stops a move (decision D4). The texts go into the shared locale files (<code>frontend/src/lib/locales/</code>), because the dashboard file did not load. The text of today, <code>health_load_failed</code>, stays.</p>
+    <div class="tablewrap"><table>
+      <thead><tr><th>No.</th><th>Key</th><th>Polish</th><th>English</th></tr></thead>
+      <tbody>
+        <tr><td>T1</td><td><code>version_moving</code></td><td lang="pl">Wczytywanie nowej wersji aplikacji…</td><td>Loading the new version of the application…</td></tr>
+        <tr><td>T2</td><td><code>version_move_failed</code></td><td lang="pl">Na serwerze jest nowa wersja aplikacji. Nie udało się jej wczytać.</td><td>A new version of the application is on the server. It did not load.</td></tr>
+        <tr><td>T3</td><td><code>version_move_button</code></td><td lang="pl">Wczytaj nową wersję</td><td>Load the new version</td></tr>
+      </tbody>
+    </table></div>
+    <p>T1 replaces the text <code>health_loading</code> in the place of the dashboard while the move occurs.</p>
+  </section>
+
+  <section>
+    <p class="kicker">Section 8</p>
+    <h2>The tests come first, then the code</h2>
+    <p>The prefix <code>N3.</code> is not free: FR-113 uses <code>N3.1</code> to <code>N3.9</code>. Thus the tests get two new prefixes.</p>
+    <div class="tablewrap"><table>
+      <thead><tr><th>ID</th><th>What it proves</th><th>Layer</th><th>File</th></tr></thead>
+      <tbody>
+        <tr><td>VERSTAMP.01</td><td>With <code>SPWS_BUILD</code>, the plugin writes <code>version.json</code> and puts the value into the bundle. With no value, the bundle gets <code>dev</code> and the plugin writes no file.</td><td>Vitest</td><td><code>frontend/tests/versionStamp.test.ts</code></td></tr>
+        <tr><td>VERSTAMP.02</td><td><code>release.yml</code> gives <code>SPWS_BUILD</code> to the two build steps. The stamp check runs before <code>configure-pages</code> and stops the release on a wrong stamp.</td><td>pytest</td><td><code>python/tests/test_release_build_stamp.py</code></td></tr>
+        <tr><td>VERGUARD.01</td><td>The same build: no refresh and no reload.</td><td>Vitest</td><td><code>frontend/tests/versionGuard.test.ts</code></td></tr>
+        <tr><td>VERGUARD.02</td><td>A different build and no hold: the guard refreshes the bundle file and the page with <code>cache: 'reload'</code>, then reloads.</td><td>Vitest</td><td>the same</td></tr>
+        <tr><td>VERGUARD.03</td><td>A different build and an active hold: no reload. After the hold ends, the next check reloads.</td><td>Vitest</td><td>the same</td></tr>
+        <tr><td>VERGUARD.04</td><td>The guard reads <code>version.json</code> with <code>cache: 'no-store'</code> and a time value in the address.</td><td>Vitest</td><td>the same</td></tr>
+        <tr><td>VERGUARD.05</td><td>A failed read or a bad <code>version.json</code>: no reload.</td><td>Vitest</td><td>the same</td></tr>
+        <tr><td>VERGUARD.06</td><td>The build stamp <code>dev</code>: the guard reads nothing.</td><td>Vitest</td><td>the same</td></tr>
+        <tr><td>VERGUARD.07</td><td>A second move to the same build in 2 minutes: the guard stops. The button moves with no limit.</td><td>Vitest</td><td>the same</td></tr>
+        <tr><td>VERGUARD.08</td><td>The checks: the start, a tab that is visible again, and the 5-minute timer only while the tab is visible. One guard for each page, also with two elements.</td><td>Vitest</td><td>the same</td></tr>
+        <tr><td>VERGUARD.09</td><td>Each component with <code>role="dialog"</code> calls <code>holdUpgrade()</code>. The registration form holds from the first typed character until it sends.</td><td>Vitest</td><td>the same</td></tr>
+        <tr><td>VERGUARD.10</td><td><code>App.svelte</code> checks before the dashboard import, and asks for a move when the import fails. A stopped move shows T2, T3 and the error, in Polish and in English. The button has <code>data-tm-skip="admin"</code>.</td><td>Vitest</td><td><code>frontend/tests/health.dashboard.test.ts</code></td></tr>
+        <tr><td>VERGUARD.11</td><td>A fresh move record and a session of level <code>aal2</code>: the page sets the admin state with no sign-in window. It opens the view of the record. The timer continues from the start in the record.</td><td>Vitest</td><td><code>frontend/tests/admin-auth.restore.test.ts</code></td></tr>
+        <tr><td>VERGUARD.12</td><td>The sign-in window opens as today in five cases. No move record, a record older than 60 seconds, no session, level <code>aal1</code>, a session start older than 59 minutes. The page reads a move record one time only.</td><td>Vitest</td><td>the same</td></tr>
+        <tr><td>VERGUARD.E2E</td><td>In a real browser: an open page of an old build moves to the new build after a release. The admin, with a stubbed session of level <code>aal2</code>, stays signed in, and the dashboard opens after the move. Proof P1 stays as the negative case.</td><td>Playwright</td><td><code>frontend/e2e/version-guard.spec.ts</code></td></tr>
+      </tbody>
+    </table></div>
+    <p>The gates that exist stay green: TMGATE (the guard adds no public control, and the button is an admin control), TMPERF.07 (the guard is not in <code>components/health/</code>) and TMPERF.08 (the dashboard file keeps its hash).</p>
+  </section>
+
+  <section>
+    <p class="kicker">Section 9</p>
+    <h2>The steps</h2>
+    <ol class="steps">
+      <li>Write VERSTAMP.01. See it fail.</li>
+      <li>Write <code>frontend/build/versionStamp.ts</code> and add it to the two Vite configurations. See VERSTAMP.01 pass.</li>
+      <li>Write VERSTAMP.02. See it fail.</li>
+      <li>Add <code>SPWS_BUILD</code> and the stamp check to <code>release.yml</code>. See VERSTAMP.02 pass.</li>
+      <li>Write VERGUARD.01 to 08. See them fail.</li>
+      <li>Write <code>versionGuard.ts</code> and start it in <code>main.ce.ts</code> and <code>main.ts</code>. See the tests pass.</li>
+      <li>Write VERGUARD.09. See it fail.</li>
+      <li>Add the hold to the 13 windows and to the registration form. See VERGUARD.09 pass.</li>
+      <li>Write VERGUARD.10. See it fail.</li>
+      <li>Change <code>App.svelte</code> and add the three locale keys. See VERGUARD.10 pass.</li>
+      <li>Write VERGUARD.11 and 12. See them fail.</li>
+      <li>Add the restore of the sign-in to <code>admin-auth.svelte.ts</code> and <code>App.svelte</code>. See VERGUARD.11 and 12 pass.</li>
+      <li>Write VERGUARD.E2E and run it on LOCAL.</li>
+      <li>Take pictures of the stopped move on the admin page: Polish and English, a phone and a desktop.</li>
+      <li>Write ADR-127, NFR-20, the RTM rows, Appendix C and the two handbook pages.</li>
+      <li>Show you the before and after sheet. You approve it and sign ADR-127.</li>
+      <li>Run the preflight until it ends with exit 0.</li>
+      <li>Commit when you write <q>commit</q>. Push when you write <q>push</q>.</li>
+      <li>After the release, read <code>version.json</code> on github.io: it must hold the commit SHA of the release.</li>
+      <li>Open the PROD dashboard in a tab that is older than the next release. After that release, the tab must move by itself, and you must stay signed in on <q lang="pl">Stan systemu</q>.</li>
+    </ol>
+  </section>
+
+  <section>
+    <p class="kicker">Section 10</p>
+    <h2>The files</h2>
+    <div class="tablewrap"><table>
+      <thead><tr><th>File</th><th>Change</th></tr></thead>
+      <tbody>
+        <tr><td><code>frontend/build/versionStamp.ts</code></td><td>new: the build stamp and <code>version.json</code></td></tr>
+        <tr><td><code>frontend/vite.config.ts</code>, <code>frontend/vite.config.ce.ts</code></td><td>the plugin</td></tr>
+        <tr><td><code>.github/workflows/release.yml</code></td><td><code>SPWS_BUILD</code> in the two build steps, and the stamp check</td></tr>
+        <tr><td><code>frontend/src/lib/versionGuard.ts</code></td><td>new: the version guard and <code>holdUpgrade()</code></td></tr>
+        <tr><td><code>frontend/src/main.ce.ts</code>, <code>frontend/src/main.ts</code></td><td>start the guard one time</td></tr>
+        <tr><td>the 13 window components, <code>RegistrationForm.svelte</code></td><td>the hold</td></tr>
+        <tr><td><code>frontend/src/App.svelte</code></td><td>the check before the import, the move after a failed import, the restore of the sign-in and of the view</td></tr>
+        <tr><td><code>frontend/src/lib/admin-auth.svelte.ts</code></td><td>new function <code>restoreAfterMove()</code></td></tr>
+        <tr><td><code>frontend/src/lib/locales/pl.json</code>, <code>en.json</code></td><td>the keys T1, T2 and T3</td></tr>
+        <tr><td><code>frontend/src/vite-env.d.ts</code></td><td>the type of <code>__SPWS_BUILD__</code></td></tr>
+        <tr><td><code>frontend/tests/versionStamp.test.ts</code>, <code>versionGuard.test.ts</code>, <code>health.dashboard.test.ts</code></td><td>VERSTAMP.01, VERGUARD.01 to 10</td></tr>
+        <tr><td><code>frontend/tests/admin-auth.restore.test.ts</code></td><td>new: VERGUARD.11 and 12</td></tr>
+        <tr><td><code>python/tests/test_release_build_stamp.py</code></td><td>new: VERSTAMP.02</td></tr>
+        <tr><td><code>frontend/e2e/version-guard.spec.ts</code></td><td>new: VERGUARD.E2E</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section>
+    <p class="kicker">Section 11</p>
+    <h2>The documents</h2>
+    <ul>
+      <li>ADR-127, new: each page moves itself to the newest release. It names ADR-090 §6 and ADR-126 guard G6, which do not change.</li>
+      <li>The specification: the new requirement NFR-20, and the entry of ADR-127 in Appendix C.</li>
+      <li>The RTM: the rows of NFR-20 with the tests of section 8.</li>
+      <li>The handbook, <code>frontend-and-automation.html</code>: the version guard, the holds and the restore of the sign-in after a move.</li>
+      <li>The handbook, <code>workflow-catalog.html</code>: the build stamp and the stamp check of the job <code>build</code>.</li>
+    </ul>
+  </section>
+
+  <section>
+    <p class="kicker">Section 12</p>
+    <h2>Each issue that I know, with a number</h2>
+    <div class="tablewrap"><table>
+      <thead><tr><th>No.</th><th>Issue</th><th>Where it goes</th></tr></thead>
+      <tbody>
+        <tr><td>I1</td><td>My advice of this morning was not correct: a normal reload does not repair the error in the 10 minutes after a release.</td><td>The note at the top of this page. Use a hard reload until the release of this plan.</td></tr>
+        <tr><td>I2</td><td>A page that a release reaches during an open window keeps the old release until the window closes. In that time the dashboard file of the old release is gone.</td><td>The check before the import and the move after a failed import (section 4.3). The window holds only its own data.</td></tr>
+        <tr><td>I3</td><td>A visitor loses a selection that the page does not keep in its address.</td><td>Accepted with decision D1. A release that changes the frontend occurs a few times in a week.</td></tr>
+        <tr><td>I4</td><td>The pages that are open now have no version guard. The release of this plan cannot move them.</td><td>No action. They move at their next load, and from then on each release moves them.</td></tr>
+        <tr><td>I5</td><td>VERGUARD.E2E runs on LOCAL only.</td><td>The plan for Playwright in CI.</td></tr>
+        <tr><td>I6</td><td>The Release run of the record commit <code>473bd1dd</code> had the title of the drilldown release, not the title of the record.</td><td>A separate check, not this plan. That run deployed no file.</td></tr>
+        <tr><td>I7</td><td>I did not commit the rev 1 page, <code>doc/plans/release-keeps-earlier-files-plan-2026-12-09.html</code>. It describes the option that you refused.</td><td>Deleted on 9 Dec 2026, with the signature of rev 3.</td></tr>
+        <tr><td>I8</td><td>Rev 2 made the admin sign in again after a move. You did not ask for that. You accepted it only as a last choice.</td><td>Corrected in rev 3: decision D3 and section 4.4.</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <p class="foot">page-moves-to-newest-release-plan-2026-12-09 · rev 3 · replaces rev 1 and rev 2 · branch claude/telemetry-release-1-and-rag-every-commit · signed 9 Dec 2026</p>
+</div>
+
+</body>
+</html>

@@ -1,6 +1,6 @@
 {#if open}
   <div class="modal-overlay" role="presentation" onclick={onclose}>
-    <div role="dialog" aria-modal="true" tabindex="-1" onclick={(e) => e.stopPropagation()} onkeydown={(e) => e.stopPropagation()}>
+    <div role="dialog" {@attach holdMove} aria-modal="true" tabindex="-1" onclick={(e) => e.stopPropagation()} onkeydown={(e) => e.stopPropagation()}>
       {#if view === 'list' && eventId != null}
         <EntryList eventId={eventId} {onclose} {canRemove} {eventName} {registrationOpen} tmPlace="calendar" />
       {:else}
@@ -11,6 +11,8 @@
 {/if}
 
 <script lang="ts">
+  // ADR-127: an open window holds the move to a new release (versionGuard.ts).
+  import { holdMove } from '../lib/versionGuard'
   import RegistrationForm from './RegistrationForm.svelte'
   import EntryList from './EntryList.svelte'
 

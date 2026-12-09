@@ -35,3 +35,10 @@ export async function verifyChallenge(): Promise<void> {}
 export async function signOut(): Promise<void> {
   step = 'idle'
 }
+
+// ADR-127: the real module keeps the sign-in after a move of the version guard.
+// No test of this stand-in has a move record, so the sign-in opens as before.
+export const ADMIN_TIMEOUT_MS = 59 * 60 * 1000
+export async function restoreAfterMove(): Promise<null> {
+  return null
+}

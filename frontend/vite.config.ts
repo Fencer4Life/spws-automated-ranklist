@@ -2,6 +2,7 @@
 // The reference adds Vitest's `test` block to Vite's config type (TS2769 without it).
 import { defineConfig } from 'vite'
 import { svelte } from '@sveltejs/vite-plugin-svelte'
+import { versionStamp } from './build/versionStamp.ts'
 import type { TestUserConfig } from 'vitest/config'
 
 // Node has its own Web Storage (on by default from Node 25), and reading its
@@ -24,6 +25,8 @@ const ciReporters: Pick<TestUserConfig, 'reporters'> =
 
 export default defineConfig({
   plugins: [
+    // The build stamp (ADR-127): __SPWS_BUILD__ in the bundle, and version.json at the top of dist/.
+    versionStamp({ writeFile: true }),
     svelte({
       compilerOptions: {
         customElement: true,

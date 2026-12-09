@@ -1,4 +1,5 @@
 import { getClient } from './api'
+import { MOVE_RECORD_LIFE_MS, type MoveRecord } from './versionGuard'
 
 export type AuthStep = 'idle' | 'sign_in' | 'mfa_enroll' | 'mfa_challenge' | 'authenticated'
 
@@ -139,4 +140,38 @@ export async function verifyChallenge(code: string) {
 export async function signOut() {
   await getClient().auth.signOut()
   reset()
+}
+
+/** The admin session ends 59 minutes after the sign-in (App.svelte runs the timer). */
+export const ADMIN_TIMEOUT_MS = 59 * 60 * 1000
+
+/**
+ * After a move of the version guard (ADR-127, section 4.4 of
+ * doc/plans/page-moves-to-newest-release-plan-2026-12-09.html), the page keeps
+ * the sign-in. The Supabase session is still in localStorage with the second
+ * factor done; only the page forgot it. Only a fresh move record of this tab
+ * allows it, so a manual reload opens the sign-in as before. The 59-minute limit
+ * counts from the first sign-in, so a move never makes the session longer.
+ */
+export async function restoreAfterMove(
+  record: MoveRecord | null,
+  now: number = Date.now(),
+): Promise<{ view: string | null; adminStart: number } | null> {
+  if (!record || record.adminStart === null) return null
+  const age = now - record.at
+  if (age < 0 || age > MOVE_RECORD_LIFE_MS) return null
+  try {
+    const { data: sessionData } = await getClient().auth.getSession()
+    if (!sessionData.session) return null
+    const { data: level, error: levelError } = await getClient().auth.mfa.getAuthenticatorAssuranceLevel()
+    if (levelError || level?.currentLevel !== 'aal2') return null
+  } catch {
+    return null
+  }
+  if (now - record.adminStart >= ADMIN_TIMEOUT_MS) {
+    await signOut()
+    return null
+  }
+  step = 'authenticated'
+  return { view: record.view, adminStart: record.adminStart }
 }

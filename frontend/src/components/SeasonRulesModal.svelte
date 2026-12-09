@@ -3,7 +3,7 @@
 <svelte:boundary onerror={() => renderError('rules')}>
 {#if open && rules && season}
   <div class="rules-overlay" role="presentation" onclick={onClose}>
-    <div class="rules-panel" {@attach telemetry('rules')} {@attach (node) => watchRead(node, 'rules')} role="dialog" aria-modal="true" aria-label={title} tabindex="-1" bind:this={dialogEl} onclick={(e) => e.stopPropagation()} onkeydown={(e) => e.stopPropagation()}>
+    <div class="rules-panel" {@attach telemetry('rules')} {@attach (node) => watchRead(node, 'rules')} role="dialog" {@attach holdMove} aria-modal="true" aria-label={title} tabindex="-1" bind:this={dialogEl} onclick={(e) => e.stopPropagation()} onkeydown={(e) => e.stopPropagation()}>
       <div class="rules-head">
         <h2 class="rules-title">{title}</h2>
         <div class="rules-actions">
@@ -96,6 +96,8 @@
 </script>
 
 <script lang="ts">
+  // ADR-127: an open window holds the move to a new release (versionGuard.ts).
+  import { holdMove } from '../lib/versionGuard'
   import { telemetry, renderError } from '../lib/telemetry/attach'
   import { watchRead } from '../lib/telemetry/read'
   // The chosen season's ranking rules: which results count and how they add up

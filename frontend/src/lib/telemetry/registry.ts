@@ -177,7 +177,8 @@ export const PUBLIC_COMPONENTS: string[] = [
 export const ADMIN_COMPONENTS: string[] = [
   'components/AdminFloatingToolbar.svelte', 'components/AdminMfaChallengeModal.svelte', 'components/AdminMfaEnrollModal.svelte',
   'components/AdminSignInModal.svelte', 'components/BirthYearReview.svelte', 'components/CreateFencerFromAliasModal.svelte',
-  'components/CreateFencerModal.svelte', 'components/DisambiguationModal.svelte', 'components/EntryEdit.svelte',
+  'components/CreateFencerModal.svelte', 'components/DashboardLoader.svelte', 'components/DisambiguationModal.svelte',
+  'components/EntryEdit.svelte',
   'components/EventImportModal.svelte', 'components/EventManager.svelte', 'components/FencerAliasManager.svelte',
   'components/FencerSearchModal.svelte', 'components/IdentityManager.svelte', 'components/IdentityProposals.svelte',
   'components/ScoreChart.svelte', 'components/ScoringConfigEditor.svelte', 'components/SeasonManager.svelte',

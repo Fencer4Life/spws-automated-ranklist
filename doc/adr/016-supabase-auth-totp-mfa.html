@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="adr-source" content="016-supabase-auth-totp-mfa.md">
-<meta name="adr-source-sha256" content="917333ab41c0c727b3a23f0aac04a114c7c9a3730b9dc6f802c7b309071938d8">
+<meta name="adr-source-sha256" content="5cf6fac1b830db7db9d9b7064cdec0e79f58dcd6e7b7e74d78debb8b052d1ece">
 <title>ADR-016 · Supabase Auth with TOTP MFA for Admin Access</title>
 <link rel="stylesheet" href="assets/adr.css">
 </head>
 <body><div class="page">
 <header class="mast">
   <div><p class="eyebrow">Architecture Decision Record · 016</p><h1>Supabase Auth with TOTP MFA for Admin Access</h1><p class="dek">Official architecture decision record for the SPWS Automated Ranklist System.</p></div>
-  <aside class="facts" aria-label="Decision metadata"><dl><div><dt>Status</dt><dd class="accepted">Accepted</dd></div><div><dt>Date</dt><dd class="">2026-03-26 (M9)</dd></div><div><dt>Source</dt><dd class=""><code>016-supabase-auth-totp-mfa.md</code></dd></div><div><dt>Length</dt><dd class="">141 lines</dd></div></dl></aside>
+  <aside class="facts" aria-label="Decision metadata"><dl><div><dt>Status</dt><dd class="accepted">Accepted</dd></div><div><dt>Date</dt><dd class="">2026-03-26 (M9)</dd></div><div><dt>Source</dt><dd class=""><code>016-supabase-auth-totp-mfa.md</code></dd></div><div><dt>Length</dt><dd class="">142 lines</dd></div></dl></aside>
   <div class="source-note"><p><strong>Status:</strong> Accepted
 <strong>Date:</strong> 2026-03-26 (M9)
 <strong>Supersedes:</strong> <a href="004-single-admin-account.html">ADR-004</a> (Single Admin Account for POC)</p>
@@ -45,6 +45,7 @@
 <li><strong>Client-side inactivity timer:</strong> 59 minutes — fires <code>signOut()</code> before JWT expires</li>
 <li><strong>No refresh token logic</strong> — the 59-min timeout always fires first, keeping implementation simple</li>
 <li><strong>&quot;Wyloguj&quot; button:</strong> calls <code>supabase.auth.signOut()</code> → JWT destroyed → sign-in modal reappears</li>
+<li><strong>Amended 2026-12-09 by <a href="127-each-page-moves-itself-to-the-newest-release.html">ADR-127</a>:</strong> after the version guard moves the page to a new release, the page keeps the sign-in. It needs a move record of the last 60 seconds and a session of level <code>aal2</code>. The 59-minute timer continues from the first sign-in, so a move never makes the session longer. A manual reload opens the sign-in as before.</li>
 </ul>
 <h3 id="multi-admin-support">Multi-Admin Support</h3>
 <ul>
@@ -175,5 +176,5 @@ await supabase.auth.signOut()
 </section></main>
 </div>
 <nav class="pager" aria-label="ADR navigation"><a class="previous" href="015-m8-ui-design-decisions.html">← ADR-015: M8 UI Design Decisions</a><a class="registry" href="index.html">ADR registry</a><a class="next" href="017-season-configurable-evf-toggle.html">→ ADR-017: Season-Configurable EVF Toggle</a></nav>
-<footer class="foot">Generated from <code>016-supabase-auth-totp-mfa.md</code> · source SHA-256 <code>917333ab41c0c727b3a23f0aac04a114c7c9a3730b9dc6f802c7b309071938d8</code></footer>
+<footer class="foot">Generated from <code>016-supabase-auth-totp-mfa.md</code> · source SHA-256 <code>5cf6fac1b830db7db9d9b7064cdec0e79f58dcd6e7b7e74d78debb8b052d1ece</code></footer>
 </div></body></html>

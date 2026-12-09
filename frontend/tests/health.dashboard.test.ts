@@ -18,6 +18,9 @@ import SystemTab from '../src/components/health/SystemTab.svelte'
 import DatabaseTab from '../src/components/health/DatabaseTab.svelte'
 import HealthDashboard from '../src/components/health/HealthDashboard.svelte'
 import Sidebar from '../src/components/Sidebar.svelte'
+import DashboardLoader from '../src/components/DashboardLoader.svelte'
+import FakeDashboard from './helpers/FakeDashboard.svelte'
+import type { CheckResult, MoveResult } from '../src/lib/versionGuard'
 import { healthTabs } from '../src/lib/health/tabs'
 import { parseReport, type Filters, type RawReport } from '../src/lib/health/slice'
 import type { HealthData } from '../src/lib/health/database'
@@ -458,5 +461,103 @@ describe('the shell and the admin view', () => {
     for (const c of ['HealthDashboard', 'TabStrip', 'FilterRow', 'LineChart', 'ColumnChart', 'SystemTab', 'DatabaseTab']) {
       expect(ADMIN_COMPONENTS).toContain(`components/health/${c}.svelte`)
     }
+  })
+})
+
+// VERGUARD.10 — the admin page and the dashboard file (ADR-127; plan
+// doc/plans/page-moves-to-newest-release-plan-2026-12-09.html, section 4.3).
+// Before the import of the dashboard file the page asks the version guard for a
+// check. When the import fails, it asks for a move. When the guard stops the move,
+// the page shows T2, the button T3 and the error. DashboardLoader.svelte holds
+// these steps; App.svelte gives it the dynamic import.
+describe('VERGUARD.10 the dashboard loader', () => {
+  function fakeGuard(check: CheckResult, after: MoveResult = 'moved') {
+    return {
+      check: vi.fn(async (): Promise<CheckResult> => check),
+      moveAfterFailure: vi.fn(async (): Promise<MoveResult> => after),
+      move: vi.fn(async (_options?: { force?: boolean }): Promise<MoveResult> => 'moved'),
+    }
+  }
+  const good = () => vi.fn(async () => ({ default: FakeDashboard }))
+  const broken = () => vi.fn(async (): Promise<{ default: typeof FakeDashboard }> => {
+    throw new TypeError('Failed to fetch dynamically imported module: https://x/assets/HealthDashboard-OLD.js')
+  })
+
+  it('checks the version first, then imports the dashboard file of the same build', async () => {
+    const guard = fakeGuard('same')
+    const load = good()
+    const { container } = render(DashboardLoader, { props: { load, env: 'PROD', seasonStart: '2026-09-01', guard } })
+    await waitFor(() => expect(container.querySelector('.fake-dash')?.textContent).toBe('PROD 2026-09-01'))
+    expect(guard.check.mock.invocationCallOrder[0]).toBeLessThan(load.mock.invocationCallOrder[0])
+    expect(guard.moveAfterFailure).not.toHaveBeenCalled()
+  })
+
+  it('does not import when the check moves the page, and shows T1', async () => {
+    const guard = fakeGuard('moved')
+    const load = good()
+    const { container } = render(DashboardLoader, { props: { load, env: 'PROD', seasonStart: null, guard } })
+    await waitFor(() => expect(container.textContent).toContain('Loading the new version of the application…'))
+    expect(load).not.toHaveBeenCalled()
+  })
+
+  it('asks for a move when the import fails, and shows T1 while the page moves', async () => {
+    const guard = fakeGuard('same', 'moved')
+    const { container } = render(DashboardLoader, { props: { load: broken(), env: 'PROD', seasonStart: null, guard } })
+    await waitFor(() => expect(container.textContent).toContain('Loading the new version of the application…'))
+    expect(guard.moveAfterFailure).toHaveBeenCalledTimes(1)
+  })
+
+  it('a stopped move shows the text of today, T2, the button T3 and the error; the button moves with no limit', async () => {
+    const guard = fakeGuard('same', 'stopped')
+    const { container } = render(DashboardLoader, { props: { load: broken(), env: 'PROD', seasonStart: null, guard } })
+    await waitFor(() => expect(container.querySelector('[role="alert"]')).not.toBeNull())
+    const alert = container.querySelector('[role="alert"]') as HTMLElement
+    expect(alert.textContent).toContain('The Health dashboard did not load.')
+    expect(alert.textContent).toContain('A new version of the application is on the server. It did not load.')
+    expect(alert.textContent).toContain('HealthDashboard-OLD.js')
+    const button = alert.querySelector('button') as HTMLButtonElement
+    expect(button.textContent).toBe('Load the new version')
+    expect(button.getAttribute('data-tm-skip')).toBe('admin')
+    await fireEvent.click(button)
+    expect(guard.move).toHaveBeenCalledWith({ force: true })
+  })
+
+  it('with the stamp dev (LOCAL) a failed import shows only the text of today and the error', async () => {
+    const guard = fakeGuard('off', 'off')
+    const { container } = render(DashboardLoader, { props: { load: broken(), env: 'CERT', seasonStart: null, guard } })
+    await waitFor(() => expect(container.querySelector('[role="alert"]')).not.toBeNull())
+    expect(container.textContent).toContain('The Health dashboard did not load.')
+    expect(container.textContent).not.toContain('A new version')
+    expect(container.querySelector('[role="alert"] button')).toBeNull()
+  })
+
+  it('the three texts are in Polish and in English', async () => {
+    const plText = pl as Record<string, string>
+    const enText = en as Record<string, string>
+    expect([plText.version_moving, plText.version_move_failed, plText.version_move_button]).toEqual([
+      'Wczytywanie nowej wersji aplikacji…',
+      'Na serwerze jest nowa wersja aplikacji. Nie udało się jej wczytać.',
+      'Wczytaj nową wersję',
+    ])
+    expect([enText.version_moving, enText.version_move_failed, enText.version_move_button]).toEqual([
+      'Loading the new version of the application…',
+      'A new version of the application is on the server. It did not load.',
+      'Load the new version',
+    ])
+    setLocale('pl')
+    try {
+      const guard = fakeGuard('same', 'stopped')
+      const { container } = render(DashboardLoader, { props: { load: broken(), env: 'PROD', seasonStart: null, guard } })
+      await waitFor(() => expect(container.querySelector('[role="alert"] button')?.textContent).toBe('Wczytaj nową wersję'))
+    } finally {
+      setLocale('en')
+    }
+  })
+
+  it('App.svelte gives the loader the dynamic import, and the loader is an admin component outside components/health', () => {
+    const app = readFileSync(join(__dirname, '..', 'src', 'App.svelte'), 'utf8')
+    expect(app).toMatch(/<DashboardLoader[\s\S]*?load=\{\(\) => import\('\.\/components\/health\/HealthDashboard\.svelte'\)\}/)
+    expect(app).not.toMatch(/\{#await import\('\.\/components\/health/)
+    expect(ADMIN_COMPONENTS).toContain('components/DashboardLoader.svelte')
   })
 })

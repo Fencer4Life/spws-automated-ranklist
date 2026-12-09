@@ -177,12 +177,18 @@ jobs:
             sed -i 's|data-supabase-prod-key="[^"]*"|data-supabase-prod-key="${{ secrets.SUPABASE_PROD_ANON_KEY }}"|' "$page"
           done
 
+      # SPWS_BUILD: the build stamp of each page (ADR-127). The version guard of a
+      # page compares it with version.json and moves the page to the newest release.
       - name: Build frontend
         working-directory: frontend
+        env:
+          SPWS_BUILD: ${{ github.sha }}
         run: npx vite build --base ./
 
       - name: Build + merge register.html (CE bundle)
         working-directory: frontend
+        env:
+          SPWS_BUILD: ${{ github.sha }}
         run: |
           npx vite build --config vite.config.ce.ts --base ./
           cp dist-ce/register.html dist/register.html
@@ -230,6 +236,25 @@ jobs:
           if ls frontend/dist/assets/ | grep -qE '^main\.ce-[A-Za-z0-9_-]+\.js$'; then
             echo "::error::a content-hashed main.ce-<hash>.js was emitted alongside the stable name — the embed would load a stale bundle."
             ls -1 frontend/dist/assets/
+            exit 1
+          fi
+
+      # ADR-127: each open page reads version.json and moves itself to the newest
+      # release when the stamp differs from its own. A wrong stamp would move a
+      # page again and again, or never, so the release stops here before the deploy.
+      - name: Verify the build stamp
+        env:
+          SHA: ${{ github.sha }}
+        run: |
+          test -f frontend/dist/version.json \
+            || { echo "::error::frontend/dist/version.json is missing. The version guard of each page reads it (ADR-127)."; exit 1; }
+          grep -qF "\"build\":\"${SHA}\"" frontend/dist/version.json \
+            || { echo "::error::version.json does not hold the commit ${SHA}."; cat frontend/dist/version.json; exit 1; }
+          grep -qF "${SHA}" frontend/dist/assets/main.ce.js \
+            || { echo "::error::main.ce.js does not hold the build stamp ${SHA}."; exit 1; }
+          app=$(grep -oE 'assets/index-[A-Za-z0-9_-]+\.js' frontend/dist/index.html | head -n 1 || true)
+          if [ -z "$app" ] || ! grep -qF "${SHA}" "frontend/dist/${app}"; then
+            echo "::error::the github.io app (${app:-no index-*.js}) does not hold the build stamp ${SHA}."
             exit 1
           fi
 
