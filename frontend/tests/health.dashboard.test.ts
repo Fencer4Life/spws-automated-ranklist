@@ -22,7 +22,7 @@ import { healthTabs } from '../src/lib/health/tabs'
 import { parseReport, type Filters, type RawReport } from '../src/lib/health/slice'
 import type { HealthData } from '../src/lib/health/database'
 import type { AppView } from '../src/lib/types'
-import { ADMIN_COMPONENTS } from '../src/lib/telemetry/registry'
+import { ADMIN_COMPONENTS, FORMS } from '../src/lib/telemetry/registry'
 import pl from '../src/lib/locales/pl.json'
 import en from '../src/lib/locales/en.json'
 
@@ -97,12 +97,13 @@ describe('the tab strip (mock rev 4: one strip, two lines, the selected tab in v
     const { container } = render(TabStrip, { props: { tabs: healthTabs(), selected: 'database', onselect } })
     const strip = container.querySelector('[role="tablist"]') as HTMLElement
     const tabs = [...strip.querySelectorAll('[role="tab"]')] as HTMLElement[]
-    expect(tabs).toHaveLength(11)
+    const total = healthTabs().length
+    expect(tabs).toHaveLength(total)
     expect(tabs.every((b) => b.querySelectorAll('br').length === 1)).toBe(true)
     expect(tabs.filter((b) => b.getAttribute('aria-selected') === 'true').map((b) => b.textContent)).toEqual(['Databaselimits'])
     expect(tabs[1].classList.contains('on')).toBe(true)
-    expect(container.querySelector('.where')?.textContent).toBe('Tab 2 of 11: Database limits')
-    await fireEvent.click(tabs[4])
+    expect(container.querySelector('.where')?.textContent).toBe(`Tab 2 of ${total}: Database limits`)
+    await fireEvent.click(tabs[healthTabs().findIndex((t) => t.id === 'registration')])
     expect(onselect).toHaveBeenCalledWith('registration')
   })
 
@@ -110,7 +111,12 @@ describe('the tab strip (mock rev 4: one strip, two lines, the selected tab in v
     const { container } = render(TabStrip, { props: { tabs: healthTabs(), selected: 'system', onselect: vi.fn() } })
     const kids = [...(container.querySelector('[role="tablist"]') as HTMLElement).children]
     const seps = kids.map((k, i) => (k.classList.contains('sep') ? i : -1)).filter((i) => i >= 0)
-    expect(seps).toEqual([2, 9]) // after System and Database, and after the six forms
+    // after System and Database, and after the group of the forms: the six forms and the
+    // drilldown modal, which stands in the group of its opener form (decision D4 of 9 Dec 2026)
+    const health = healthTabs().filter((t) => t.kind === 'health').length
+    const forms = healthTabs().filter((t) => t.kind === 'form').length
+    expect(seps).toEqual([health, health + 1 + forms])
+    expect(forms).toBe(7)
     // jsdom has no layout: the strip fits, so the two arrows are hidden
     expect([...container.querySelectorAll('.tnav')].map((b) => b.classList.contains('hide'))).toEqual([true, true])
     expect(container.querySelector('.tnav.l')?.getAttribute('aria-label')).toBe('Earlier tabs')
@@ -251,11 +257,13 @@ describe('the tab System', () => {
 
     // the legend has one name for each form of the Form registry
     const legend = [...container.querySelectorAll('.legend button')] as HTMLElement[]
-    expect(legend).toHaveLength(9)
-    expect(container.querySelectorAll('svg')[0].querySelectorAll('path.series')).toHaveLength(9)
-    await fireEvent.click(legend[1]) // the calendar
-    expect(legend[1].classList.contains('off')).toBe(true)
-    expect(container.querySelectorAll('svg')[0].querySelectorAll('path.series')).toHaveLength(8)
+    const forms = FORMS.length
+    expect(legend).toHaveLength(forms)
+    expect(container.querySelectorAll('svg')[0].querySelectorAll('path.series')).toHaveLength(forms)
+    const calendar = FORMS.findIndex((f) => f.id === 'calendar')
+    await fireEvent.click(legend[calendar])
+    expect(legend[calendar].classList.contains('off')).toBe(true)
+    expect(container.querySelectorAll('svg')[0].querySelectorAll('path.series')).toHaveLength(forms - 1)
     expect(tileText(container, 'Views')).toBe('28')
 
     await fireEvent.click(container.querySelector('.linkbtn') as HTMLElement)
@@ -367,8 +375,9 @@ describe('the shell and the admin view', () => {
     expect(l.report).toHaveBeenCalledWith('2026-06-17', '2026-12-13')
     expect(l.health).toHaveBeenCalledWith('2026-09-15', '2026-12-13')
     // release 5: one tab for each form of the Form registry
-    expect([...container.querySelectorAll('[role="tab"]')]).toHaveLength(11)
-    expect(container.querySelector('.where')?.textContent).toBe('Tab 1 of 11: System health')
+    const total = healthTabs().length
+    expect([...container.querySelectorAll('[role="tab"]')]).toHaveLength(total)
+    expect(container.querySelector('.where')?.textContent).toBe(`Tab 1 of ${total}: System health`)
     expect(container.querySelector('.sec')?.textContent).toContain('1 · Traffic of the public forms')
 
     await fireEvent.click(container.querySelectorAll('[role="tab"]')[1])
@@ -394,10 +403,10 @@ describe('the shell and the admin view', () => {
       await waitFor(() => expect(container.querySelector('.tiles')).not.toBeNull())
       const text = () => container.textContent ?? ''
       expect([...container.querySelectorAll('[role="tab"]')].map((b) => b.textContent)).toEqual([
-        'Systemstan', 'Baza danychlimity', 'Rankingformularz', 'Kalendarzformularz', 'Formularzzgłoszenia', 'Listazgłoszonych',
+        'Systemstan', 'Baza danychlimity', 'Rankingformatka', 'Kartawyników', 'Kalendarzformatka', 'Formularzzgłoszenia', 'Listazgłoszonych',
         'EksportFTL', 'Raportwpływów', 'Kalkulatorpunktów', 'Tabelapunktacji', 'Regułysezonu',
       ])
-      expect(container.querySelector('.where')?.textContent).toBe('Karta 1 z 11: System stan')
+      expect(container.querySelector('.where')?.textContent).toBe(`Karta 1 z ${healthTabs().length}: System stan`)
       expect([...container.querySelectorAll('.filters .lbl')].map((x) => x.textContent)).toEqual(['Okres', 'Od', 'Do', 'Grupuj', 'Dni', 'Godziny', 'Urządzenie'])
       expect([...container.querySelectorAll('.tiles .k')].map((k) => k.textContent)).toContain('Odsłony')
       expect(container.querySelector('.sec')?.textContent).toBe('1 · Ruch na formularzach publicznych · 15 wrz 2026 – 13 gru 2026')

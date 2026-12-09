@@ -18,6 +18,7 @@ import { mkdirSync, readFileSync, rmSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { exampleData } from './example.mjs'
 import { buildHarness, serveHarness, giveData, ORIGIN } from './serve.mjs'
+import { FORMS } from '../../src/lib/telemetry/registry.ts'
 
 const [source, out, prefix = '', language = 'pl'] = process.argv.slice(2)
 if (!source || !out) {
@@ -28,8 +29,10 @@ const SIZES = { desktop: { width: 1280, height: 900 }, phone: { width: 375, heig
 const data = source === 'example' ? exampleData() : JSON.parse(readFileSync(source, 'utf8'))
 const dist = await buildHarness(process.env.SIDEBAR ? resolve(process.env.SIDEBAR) : undefined)
 
-// The nine form tabs follow System and Database in the strip (lib/health/tabs.ts).
-const FORM_TABS = ['ranklist', 'calendar', 'registration', 'entrylist', 'ftl', 'revenue', 'calculator', 'table', 'rules']
+// The form tabs follow System and Database in the strip, in the order of the Form
+// registry (lib/health/tabs.ts). The list comes from the registry, so a new form gets
+// its picture with no change here (the guide of doc/claude/ui-telemetry.md).
+const FORM_TABS = FORMS.map((f) => f.id)
 
 /** Each picture: a name, the data of the page, the tab, and the clicks before the picture. */
 const ALL = [

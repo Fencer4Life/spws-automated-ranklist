@@ -4,7 +4,10 @@
      The frame has the origin of the dashboard (srcdoc), so this component reads
      the place of each element itself (lib/health/heatmap.ts). The frame is
      inert: the admin cannot click the form, and the form sends no count.
-     ADR-126, release 5. Tests: HFORM.21–22, e2e/health-heatmap.spec.ts. -->
+     A window (rule R9) takes the frame of its opener form: when the page is
+     still, the heat map clicks the opener, and then reads only the places inside
+     the root of the window. ADR-126, release 5; the drilldown plan of 9 Dec 2026.
+     Tests: HFORM.21–22, HFORM.26, e2e/health-heatmap.spec.ts. -->
 <svelte:window bind:innerWidth />
 <div class="heatwrap">
   <div class="card">
@@ -107,7 +110,7 @@
   import { ht, fmt, f1 } from '../../lib/health/text'
   import { heatNotes, elementKind, type ElementRow } from '../../lib/health/forms'
   import {
-    FRAMES, PHONE_WIDTH, DESKTOP_WIDTH, FRAME_HEIGHT, RAMP_USE, RAMP_CONF, measure, contentBottom, heatBoxes, sketchPlaces, elementDoc, pageDoc, frameBase,
+    frameOf, findNamed, scopeBottom, PHONE_WIDTH, DESKTOP_WIDTH, FRAME_HEIGHT, RAMP_USE, RAMP_CONF, measure, contentBottom, heatBoxes, sketchPlaces, elementDoc, pageDoc, frameBase,
     type Metric, type Place,
   } from '../../lib/health/heatmap'
   import { formName } from '../../lib/health/tabs'
@@ -146,7 +149,7 @@
   let tip: { x: number; y: number; name: string } | null = $state(null)
   let timer: ReturnType<typeof setTimeout> | undefined
 
-  const frame = $derived(FRAMES[form] ?? null)
+  const frame = $derived(frameOf(form))
   let innerWidth = $state(1024)
   // A narrow screen (the breakpoint of the dashboard) shows the phone layout of the form, as the filter Phone does.
   const width = $derived(device === 'phone' || (device !== 'desktop' && innerWidth < 700) ? PHONE_WIDTH : DESKTOP_WIDTH)
@@ -194,20 +197,36 @@
     }
   })
 
-  /** Read the places until two reads give the same count, or the wait ends. */
+  /**
+   * Read the places until two reads give the same count, or the wait ends. For a
+   * window: first the page until it is still, then one click on the opener, then
+   * the places inside the root of the window only.
+   */
   function start() {
     clearTimeout(timer)
     const began = Date.now()
     let last = -1
+    let opened = !frame?.open
     const tick = () => {
       const doc = frameEl?.contentDocument
-      const found = doc ? measure(doc, width) : []
+      const found = doc ? measure(doc, width, opened ? frame?.scope : undefined) : []
       if (found.length && found.length === last) {
-        places = found
-        frameHeight = doc ? contentBottom(doc) + 16 : LOADING_HEIGHT
-        status = 'ready'
-        onplaces?.(found)
-        return
+        if (!opened) {
+          const opener = doc ? findNamed(doc, frame!.open!) : null
+          if (opener) {
+            opener.click()
+            opened = true
+            last = -1
+            timer = setTimeout(tick, POLL_MS)
+            return
+          }
+        } else {
+          places = found
+          frameHeight = doc ? (frame?.scope ? scopeBottom(doc, frame.scope) : contentBottom(doc)) + 16 : LOADING_HEIGHT
+          status = 'ready'
+          onplaces?.(found)
+          return
+        }
       }
       last = found.length
       if (Date.now() - began > WAIT_MS) {

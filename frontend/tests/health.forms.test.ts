@@ -10,14 +10,14 @@ import { tick } from 'svelte'
 import { setLocale } from '../src/lib/locale.svelte'
 import { parseReport, type Filters, type RawReport } from '../src/lib/health/slice'
 import {
-  elementRows, elementNames, stepNames, formTiles, formViews, placeRows, registrationFunnel, heatNotes, elementKind,
+  elementRows, elementNames, stepNames, formTiles, formViews, placeRows, registrationFunnel, heatNotes, elementKind, openerRate,
 } from '../src/lib/health/forms'
 import {
-  measure, contentBottom, heatBoxes, sketchPlaces, elementDoc, pageDoc, frameBase, FRAMES, RAMP_USE, RAMP_CONF, PHONE_WIDTH, DESKTOP_WIDTH,
-  type Place,
+  measure, contentBottom, heatBoxes, sketchPlaces, elementDoc, pageDoc, frameBase, frameOf, findNamed, scopeBottom, FRAMES, RAMP_USE, RAMP_CONF,
+  PHONE_WIDTH, DESKTOP_WIDTH, type Place,
 } from '../src/lib/health/heatmap'
 import { FORMS } from '../src/lib/telemetry/registry'
-import { healthTabs, RELEASED_TABS } from '../src/lib/health/tabs'
+import { healthTabs, RELEASED_TABS, tabLabel, formName } from '../src/lib/health/tabs'
 import FormTab from '../src/components/health/FormTab.svelte'
 import ElementTable from '../src/components/health/ElementTable.svelte'
 import HeatMap from '../src/components/health/HeatMap.svelte'
@@ -393,28 +393,113 @@ describe('the shell with the form tabs', () => {
 
   it('HFORM.24 the strip has each tab of the Form registry; a form tab draws its form, the filter Opened from has the places of the form, and a new tab reads nothing again', async () => {
     expect(RELEASED_TABS.map((t) => t.id)).toEqual(healthTabs().map((t) => t.id))
-    expect(RELEASED_TABS).toHaveLength(11)
+    // The number of tabs comes from the Form registry: two health tabs and one tab for each form.
+    const total = FORMS.length + 2
+    expect(RELEASED_TABS).toHaveLength(total)
     const l = load()
     const { container } = render(HealthDashboard, { props: { env: 'PROD', seasonStart: '2026-09-01', today: '2026-12-13', load: l } })
     await waitFor(() => expect(container.querySelector('.tiles')).not.toBeNull())
     const reads = l.report.mock.calls.length
     const tabs = () => [...container.querySelectorAll('[role="tab"]')] as HTMLElement[]
-    expect(tabs()).toHaveLength(11)
-    await fireEvent.click(tabs()[4]) // Registration
+    expect(tabs()).toHaveLength(total)
+    const at = (id: string) => healthTabs().findIndex((t) => t.id === id)
+    await fireEvent.click(tabs()[at('registration')])
     await tick()
-    expect(container.querySelector('.where')?.textContent).toBe('Tab 5 of 11: Registration form')
+    expect(container.querySelector('.where')?.textContent).toBe(`Tab ${at('registration') + 1} of ${total}: Registration form`)
     expect(container.querySelector('.sec')?.textContent).toContain('1 · Registration ·')
     const places = [...container.querySelectorAll('.seg[data-k="place"] button')].map((b) => b.textContent)
     expect(places).toEqual(['All', 'Calendar window', 'Own page'])
     await fireEvent.click(container.querySelectorAll('.seg[data-k="place"] button')[2] as HTMLElement)
     expect(container.querySelector('.tile .v')?.textContent).toBe('20')
     // a tab with one place: the filter is gone, and its value goes back to All
-    await fireEvent.click(tabs()[2]) // Ranklist
+    await fireEvent.click(tabs()[at('ranklist')])
     await tick()
     expect(container.querySelector('.seg[data-k="place"]')).toBeNull()
-    await fireEvent.click(tabs()[4])
+    await fireEvent.click(tabs()[at('registration')])
     await tick()
     expect(container.querySelector('.seg[data-k="place"] button.on')?.textContent).toBe('All')
     expect(l.report.mock.calls.length).toBe(reads)
+  })
+})
+
+// HFORM.25–HFORM.27 — a window of the Form registry: the drilldown modal (plan
+// doc/plans/telemetry-drilldown-modal-form-plan-2026-12-09.html, signed 9 Dec 2026).
+// Each row is invented.
+describe('a window: the tab of the drilldown modal', () => {
+  // names: 1 form ranklist, 2 form drilldown, 10 place page, 13 place ranklist, 60 the opener, 61 close
+  const WIN: RawReport = {
+    names: [
+      [1, 'form', '', 'ranklist'], [2, 'form', '', 'drilldown'], [10, 'place', '', 'page'], [13, 'place', '', 'ranklist'],
+      [60, 'element', 'ranklist', 'row-open-drilldown'], [61, 'element', 'drilldown', 'close'],
+    ],
+    views: [
+      view('2026-12-07', 10, 1, 10, 1, 150), // ranklist: 150 views on a phone
+      view('2026-12-08', 20, 1, 10, 2, 50), //  and 50 on a desktop
+      view('2026-12-07', 10, 2, 13, 1, 60), //  drilldown: 60 views
+    ],
+    counts: [
+      count('2026-12-07', 60, 10, 1, 1, 45), // the opener: 45 uses on a phone
+      count('2026-12-08', 60, 10, 1, 2, 15), //  and 15 on a desktop
+      count('2026-12-07', 61, 13, 1, 1, 40), // close
+    ],
+    size: { bytes: 1, limit_kb: 10000, keep_days: 62, names: 6, view_rows: 3, count_rows: 3 },
+  }
+  const report = parseReport(WIN)
+
+  it('HFORM.25 the sentence of the opener: the uses of the opener for each 100 views of the opener form; no number with no view', () => {
+    expect(openerRate(report, 'drilldown', DAYS, F)).toEqual({ form: 'ranklist', rate: 30 }) // 60 opens for 200 views
+    expect(openerRate(report, 'drilldown', DAYS, { ...F, device: 'phone' })).toEqual({ form: 'ranklist', rate: 30 }) // 45 / 150
+    expect(openerRate(report, 'drilldown', DAYS, { ...F, device: 'desktop' })).toEqual({ form: 'ranklist', rate: 30 }) // 15 / 50
+    expect(openerRate(report, 'drilldown', BEFORE, F)).toEqual({ form: 'ranklist', rate: null })
+    expect(openerRate(report, 'ranklist', DAYS, F)).toBeNull() // a form with no opener
+    const { container } = render(FormTab, { props: { form: 'drilldown', report, filters: F } })
+    expect(container.querySelector('.opener')?.textContent).toBe('Opened from Ranklist. Opens for each 100 views of that form: 30.0')
+    const none = render(FormTab, { props: { form: 'ranklist', report, filters: F } })
+    expect(none.container.querySelector('.opener')).toBeNull()
+  })
+
+  it('HFORM.26 the frame of a window: the frame of its opener form and a click on the opener; the read takes only the places inside the root of the window', () => {
+    expect(frameOf('drilldown')).toEqual({ ...FRAMES.ranklist, open: 'row-open-drilldown', scope: 'drilldown' })
+    expect(frameOf('ranklist')).toEqual(FRAMES.ranklist)
+    expect(frameOf('registration')).toBeNull()
+    // A page with a row that opens the window, and the window with its root mark, inside a shadow root.
+    const host = document.createElement('div')
+    document.body.appendChild(host)
+    const shadow = host.attachShadow({ mode: 'open' })
+    shadow.innerHTML =
+      '<table><tr data-tm="row-open-drilldown"><td>A</td></tr></table>' +
+      '<div role="dialog" data-tm-form="drilldown"><button data-tm="close">x</button><a data-tm="tournament-link" href="#">t</a></div>'
+    const rect = vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(
+      () => ({ top: 5, bottom: 25, left: 5, right: 105, width: 100, height: 20, x: 5, y: 5, toJSON: () => ({}) }) as DOMRect,
+    )
+    try {
+      expect(measure(document, 375).map((p) => p.name).sort()).toEqual(['close', 'row-open-drilldown', 'tournament-link'])
+      expect(measure(document, 375, 'drilldown').map((p) => p.name).sort()).toEqual(['close', 'tournament-link'])
+      expect(findNamed(document, 'row-open-drilldown')?.tagName).toBe('TR')
+      expect(findNamed(document, 'no-such-control')).toBeNull()
+      expect(scopeBottom(document, 'drilldown')).toBe(25)
+    } finally {
+      rect.mockRestore()
+      host.remove()
+    }
+  })
+
+  it('HFORM.27 the tab of a window stands after the tab of its opener form, in its group; its texts exist in Polish and in English', () => {
+    const tabs = healthTabs()
+    const i = tabs.findIndex((t) => t.id === 'ranklist')
+    expect(tabs[i + 1]).toMatchObject({ id: 'drilldown', kind: tabs[i].kind })
+    const drilldown = tabs[i + 1]
+    expect(tabLabel(drilldown)).toEqual(['Drilldown', 'modal'])
+    expect(formName('drilldown')).toBe('Drilldown modal')
+    setLocale('pl')
+    try {
+      expect(tabLabel(drilldown)).toEqual(['Karta', 'wyników'])
+      expect(formName('drilldown')).toBe('Karta wyników')
+      const { container } = render(FormTab, { props: { form: 'drilldown', report, filters: F } })
+      expect(container.querySelector('.opener')?.textContent).toBe('Otwierane z: Ranking. Otwarcia na 100 odsłon tego formularza: 30,0')
+      expect(container.textContent).not.toMatch(/health_[a-z]/)
+    } finally {
+      setLocale('en')
+    }
   })
 })

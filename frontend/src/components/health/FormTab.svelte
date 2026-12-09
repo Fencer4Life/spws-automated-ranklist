@@ -3,8 +3,9 @@
      the views over time, the average hour, the places (a form that opens in
      more than one place, decision F1 A), the steps of the registration, the
      heat map and the table of UI elements. One tab for each entry of the Form
-     registry: a new form needs no code here. ADR-126, release 5.
-     Tests: HFORM.16–19, HFORM.23–24. -->
+     registry: a new form needs no code here. A window (a form with an opener,
+     rule R9) also gets the sentence of its opener. ADR-126, release 5; the
+     drilldown plan of 9 Dec 2026. Tests: HFORM.16–19, HFORM.23–25. -->
 <div class="sec">{title}</div>
 <div class="tiles">
   <div class="tile">
@@ -28,6 +29,13 @@
   </div>
   <div class="tile"><div class="k">{ht('ft_render_errors')}</div><div class="v">{fmt(tiles.renderErrors)}</div><div class="s">{ht('ft_render_errors_sub')}</div></div>
 </div>
+
+{#if opener}
+  <!-- A window of the Form registry (rule R9): how much of the use of its opener form goes into it. -->
+  <div class="note opener">{opener.rate === null
+    ? ht('opener_none', { form: formName(opener.form) })
+    : ht('opener_rate', { form: formName(opener.form), n: f1(opener.rate) })}</div>
+{/if}
 
 {#if tiles.views < 30}
   <div class="note few"><p>{ht('few_views', { n: fmt(tiles.views) })}</p></div>
@@ -110,7 +118,7 @@
   import ElementTable from './ElementTable.svelte'
   import { ht, fmt, f1 } from '../../lib/health/text'
   import { addDays, buckets, byHour, dayList, deviceLabel, periodText, unitLabel, viewCells, type Filters, type Report } from '../../lib/health/slice'
-  import { elementNames, elementRows, formTiles, placeRows, registrationFunnel } from '../../lib/health/forms'
+  import { elementNames, elementRows, formTiles, openerRate, placeRows, registrationFunnel } from '../../lib/health/forms'
   import { formColor, formName } from '../../lib/health/tabs'
   import { FORMS } from '../../lib/telemetry/registry'
 
@@ -140,6 +148,7 @@
   const rows = $derived(elementRows(report, form, names, days, before, filters))
   const placeTable = $derived(placeRows(report, form, places, days, filters))
   const funnel = $derived(form === 'registration' ? registrationFunnel(report, days, filters) : null)
+  const opener = $derived(openerRate(report, form, days, filters))
   const cells = $derived(viewCells(report.views))
   const series = $derived(buckets(days, filters, (day, hour) => cells.get(form, day, hour, filters.device, filters.place)))
   const hourCols = $derived(
@@ -155,6 +164,7 @@
 <style>
   .note { border-left: 4px solid var(--h-accent); background: var(--h-surface); padding: 2px 16px; margin: 0 0 14px; border-radius: 0 8px 8px 0; }
   .note.few { border-left-color: var(--h-warn); }
+  .note.opener { padding: 10px 16px; }
   .funnel { display: flex; flex-wrap: wrap; align-items: stretch; margin: 6px 0 4px; }
   .stp { border: 1px solid var(--h-line); border-radius: 10px; padding: 8px 12px; min-width: 128px; }
   .stp .num { font-size: 22px; font-weight: 700; font-variant-numeric: tabular-nums; }

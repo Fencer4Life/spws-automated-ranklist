@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1050 844" role="img" aria-label="Sequence diagram: the admin selects the tab Drilldown. The Health dashboard draws the ranklist with example data in a frame, reads the places until two reads agree, clicks the opener of the modal, and reads the places inside the root of the form drilldown. The frame sends no count" style="width:100%;height:auto;color:var(--ink,#0f1319)">
+  <defs>
+    <marker id="dd2-call" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="10" refX="10" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--accent,#12467e)"/></marker>
+    <marker id="dd2-open" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M1,1 L10,6 L1,11" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6"/></marker>
+    <marker id="dd2-call-r" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="10" refX="10" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--danger,#9e2418)"/></marker>
+    <marker id="dd2-open-r" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M1,1 L10,6 L1,11" fill="none" stroke="var(--danger,#9e2418)" stroke-width="1.6"/></marker>
+  </defs>
+  <rect x="4" y="4" width="1042" height="836" rx="6" fill="none" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4"/>
+  <path d="M4 4 h512 v15 l-8 8 H4 z" fill="var(--accent-soft,#dbe7f5)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4"/>
+  <text x="14" y="21" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="11.5" font-weight="700" fill="var(--accent,#12467e)">sd The heat map of the tab Drilldown opens the modal in the frame</text>
+  <rect x="816" y="36" width="168" height="736" rx="10" fill="var(--accent-soft,#dbe7f5)" fill-opacity="0.45" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.2" stroke-dasharray="3 4"/>
+  <text x="900" y="52" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="10.5" font-weight="700" letter-spacing="1" fill="var(--accent,#12467e)">GITHUB PAGES</text>
+  <path d="M80 138 L80 766" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <path d="M330 118 L330 766" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <path d="M620 118 L620 766" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <path d="M900 138 L900 766" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="80" cy="70" r="6.5" fill="var(--surface,#fff)"/><path d="M80 76.5 V90 M69 81 H91 M80 90 L71 102 M80 90 L89 102"/></g>
+  <text x="80" y="119" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">Admin</text>
+  <text x="80" y="134" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">signed in</text>
+  <rect x="254" y="68" width="152" height="50" rx="8" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.6"/>
+  <text x="330" y="89" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">Health dashboard</text>
+  <text x="330" y="106" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">HeatMap.svelte</text>
+  <rect x="544" y="68" width="152" height="50" rx="8" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.6"/>
+  <text x="620" y="89" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">Frame</text>
+  <text x="620" y="106" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">spws-ranklist demo</text>
+  <g fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.6"><path d="M874 71 v24 a26 7 0 0 0 52 0 v-24"/><ellipse cx="900" cy="71" rx="26" ry="7"/></g>
+  <text x="900" y="119" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">Published files</text>
+  <text x="900" y="134" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">main.ce.js</text>
+  <rect x="325" y="180" width="10" height="576" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <rect x="615" y="214" width="10" height="542" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <rect x="242" y="340" width="466" height="102" rx="3" fill="none" stroke="var(--muted,#414b59)" stroke-width="1.2"/>
+  <path d="M242 340 h52 v12 l-7 7 H242 z" fill="var(--accent-soft,#dbe7f5)" stroke="var(--muted,#414b59)" stroke-width="1.2"/>
+  <text x="250" y="354" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="11" font-weight="700" fill="var(--accent,#12467e)">loop</text>
+  <rect x="297" y="341" width="156" height="18" rx="3" fill="var(--surface,#fff)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1"/>
+  <text x="302" y="354" font-family="system-ui,sans-serif" font-size="11.5" font-style="italic" fill="currentColor">[until two reads agree]</text>
+  <rect x="242" y="574" width="466" height="116" rx="3" fill="none" stroke="var(--muted,#414b59)" stroke-width="1.2"/>
+  <path d="M242 574 h52 v12 l-7 7 H242 z" fill="var(--accent-soft,#dbe7f5)" stroke="var(--muted,#414b59)" stroke-width="1.2"/>
+  <text x="250" y="588" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="11" font-weight="700" fill="var(--accent,#12467e)">loop</text>
+  <rect x="297" y="575" width="156" height="18" rx="3" fill="var(--surface,#fff)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1"/>
+  <text x="302" y="588" font-family="system-ui,sans-serif" font-size="11.5" font-style="italic" fill="currentColor">[until two reads agree]</text>
+  <path d="M80 180 L325 180" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#dd2-open)"/>
+  <text x="205" y="174" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">1 · select the tab Drilldown</text>
+  <path d="M335 214 L615 214" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#dd2-call)"/>
+  <text x="475" y="208" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">2 · draw the ranklist with demo</text>
+  <path d="M625 248 L900 248" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#dd2-call)"/>
+  <text x="760" y="242" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">3 · read main.ce.js</text>
+  <path d="M900 282 L625 282" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#dd2-open)"/>
+  <text x="760" y="276" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">the bundle</text>
+  <path d="M625 302 h30 v24 h-30" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#dd2-call)"/>
+  <text x="665" y="317" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">4 · draw the example ranklist</text>
+  <path d="M335 392 L615 392" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#dd2-call)"/>
+  <text x="475" y="386" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">5 · read the places</text>
+  <path d="M615 426 L335 426" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#dd2-open)"/>
+  <text x="475" y="420" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">the places of the ranklist</text>
+  <path d="M335 494 L615 494" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#dd2-call)"/>
+  <text x="475" y="474" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">6 · click the opener:</text>
+  <text x="475" y="488" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">the first row-open-drilldown</text>
+  <path d="M625 514 h30 v46 h-30" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#dd2-call)"/>
+  <text x="665" y="526" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">7 · open the modal with</text>
+  <text x="665" y="540" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">example scores,</text>
+  <text x="665" y="554" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">and send no count</text>
+  <path d="M335 640 L615 640" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#dd2-call)"/>
+  <text x="475" y="620" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">8 · read the places inside</text>
+  <text x="475" y="634" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">the root of the form drilldown</text>
+  <path d="M615 674 L335 674" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#dd2-open)"/>
+  <text x="475" y="668" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">the places of the modal</text>
+  <path d="M335 714 h30 v32 h-30" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#dd2-call)"/>
+  <text x="375" y="726" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">9 · draw a box on</text>
+  <text x="375" y="740" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">each UI element</text>
+  <path d="M12 776 H1038" stroke="var(--line-strong,#b3bdcc)" stroke-width="1" fill="none"/>
+  <path d="M20 796 H52" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#dd2-call)"/>
+  <text x="60" y="800" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">call: the sender waits</text>
+  <path d="M220 796 H252" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#dd2-open)"/>
+  <text x="260" y="800" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">message: the sender does not wait</text>
+  <path d="M489 796 H521" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#dd2-open)"/>
+  <text x="529" y="800" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">answer</text>
+  <rect x="600" y="788" width="9" height="16" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <text x="628" y="800" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">a participant at work</text>
+  <g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="798" cy="790" r="3.2"/><path d="M798 793.2 V799 M793 795.5 H803 M798 799 L794 804 M798 799 L802 804"/></g>
+  <text x="822" y="800" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">person</text>
+  <rect x="22" y="813" width="28" height="14" rx="3" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.4"/>
+  <text x="60" y="824" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">part of our system</text>
+  <g fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"><path d="M201 815 v9 a10 3 0 0 0 20 0 v-9"/><ellipse cx="211" cy="815" rx="10" ry="3"/></g>
+  <text x="235" y="824" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">data store</text>
+  <rect x="321" y="813" width="28" height="14" rx="4" fill="var(--accent-soft,#dbe7f5)" fill-opacity="0.6" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.2" stroke-dasharray="3 4"/>
+  <text x="359" y="824" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">environment or platform</text>
+</svg>

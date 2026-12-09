@@ -4,23 +4,34 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="adr-source" content="126-telemetry-anonymous-counts-form-registry-health-dashboard.md">
-<meta name="adr-source-sha256" content="76999cdb66452cc2faa154111e0c8b7494b533aeb553109c7f1066f2171e3f2c">
+<meta name="adr-source-sha256" content="5f96f39879e53a75111b62f2dc585ad23ef8c23ebff378babc12170a43d59d69">
 <title>ADR-126 · Telemetry — Anonymous Counts, a Form Registry and the Health Dashboard</title>
 <link rel="stylesheet" href="assets/adr.css">
 </head>
 <body><div class="page">
 <header class="mast">
   <div><p class="eyebrow">Architecture Decision Record · 126</p><h1>Telemetry — Anonymous Counts, a Form Registry and the Health Dashboard</h1><p class="dek">Official architecture decision record for the SPWS Automated Ranklist System.</p></div>
-  <aside class="facts" aria-label="Decision metadata"><dl><div><dt>Status</dt><dd class="accepted">Accepted (signed 2026-12-08). Release 1 (the database objects, main 2ee392ec, Release run 48117412637) and release 2 (the daily Health snapshot, main 0b52f292, Release run 48125458453) are on CERT and PROD since 2026-12-08. Release 3 (the Telemetry module, the names and the gate, main 1e3791b1, Release run 48154845292) is on CERT and PROD since 2026-12-08 (the amendment of release 3). The first counts of real visitors arrived on PROD on the same day. Release 4 (the Health dashboard with the tabs System and Database, main 215e3508, Release run 48259641140) is on CERT and PROD since 2026-12-09 (the amendment of release 4, signed by the user in chat on 2026-12-08: &quot;Sign it&quot;). Release 5 (one tab for each public form, with a heat map and a table of UI elements) is on CERT and PROD since 2026-12-09, in the same merge (the amendment of release 5, signed by the user in chat on 2026-12-09: &quot;Sign it&quot;). The user signed the plan rev 2 in chat on 2026-12-08: &quot;Sign as recommended&quot;. The user approved rev 4, mock rev 5, F1 A and R0 A on the same day: &quot;Approve, F1 A, R0 A&quot;. The user signed this text on the same day: &quot;Sign ADR-126&quot;.</dd></div><div><dt>Date</dt><dd class="">2026-12-08</dd></div><div><dt>Source</dt><dd class=""><code>126-telemetry-anonymous-counts-form-registry-health-dashboard.md</code></dd></div><div><dt>Length</dt><dd class="">301 lines</dd></div></dl></aside>
-  <div class="source-note"><p><strong>Status:</strong> Accepted (signed 2026-12-08). Release 1 (the database objects, main 2ee392ec, Release run 48117412637) and release 2 (the daily Health snapshot, main 0b52f292, Release run 48125458453) are on CERT and PROD since 2026-12-08. Release 3 (the Telemetry module, the names and the gate, main 1e3791b1, Release run 48154845292) is on CERT and PROD since 2026-12-08 (the amendment of release 3). The first counts of real visitors arrived on PROD on the same day. Release 4 (the Health dashboard with the tabs System and Database, main 215e3508, Release run 48259641140) is on CERT and PROD since 2026-12-09 (the amendment of release 4, signed by the user in chat on 2026-12-08: &quot;Sign it&quot;). Release 5 (one tab for each public form, with a heat map and a table of UI elements) is on CERT and PROD since 2026-12-09, in the same merge (the amendment of release 5, signed by the user in chat on 2026-12-09: &quot;Sign it&quot;). The user signed the plan rev 2 in chat on 2026-12-08: &quot;Sign as recommended&quot;. The user approved rev 4, mock rev 5, F1 A and R0 A on the same day: &quot;Approve, F1 A, R0 A&quot;. The user signed this text on the same day: &quot;Sign ADR-126&quot;.</p>
+  <aside class="facts" aria-label="Decision metadata"><dl><div><dt>Status</dt><dd class="accepted">Accepted (signed 2026-12-08). Releases 1 to 5 are on CERT and PROD. The user signed the amendment of 2026-12-09 (the drilldown modal as the form <code>drilldown</code>, and rule R9) on the same day. Its code is committed, and it is not on CERT or PROD.</dd></div><div><dt>Date</dt><dd class="">2026-12-08</dd></div><div><dt>Source</dt><dd class=""><code>126-telemetry-anonymous-counts-form-registry-health-dashboard.md</code></dd></div><div><dt>Length</dt><dd class="">391 lines</dd></div></dl></aside>
+  <div class="source-note"><p><strong>Status:</strong> Accepted (signed 2026-12-08). Releases 1 to 5 are on CERT and PROD. The user signed the amendment of 2026-12-09 (the drilldown modal as the form <code>drilldown</code>, and rule R9) on the same day. Its code is committed, and it is not on CERT or PROD.</p>
 <p><strong>Date:</strong> 2026-12-08</p>
 <p><strong>Amends:</strong> <a href="083-server-enforced-authorization.html">ADR-083</a> §4 (one more function in the visitor allowlist), <a href="078-gdpr-data-handling.html">ADR-078</a> §1 (a count is not personal data), <a href="125-audit-log-records-changes-and-moves-old-rows-to-files.html">ADR-125</a> §8 (the Health snapshot reads <code>fn_size_report</code> and keeps the history, and the configuration row holds the telemetry limit), <a href="102-published-pages-share-one-scoring-module.html">ADR-102</a> §1 (the generator writes a second block into the two published pages).</p>
 <p><strong>Relates to:</strong> ADR-016 (the admin sign-in), ADR-072 (the scheduler is GitHub Actions), ADR-084 (the error boundary of the calendar), ADR-085 and ADR-092 (the two plain pages), ADR-090 (the WordPress embed and its copies), ADR-109 (a migration ships one release before the code that needs it).</p>
 <p><strong>Source:</strong> <code>doc/plans/telemetry-implementation-plan-2026-12-08.html</code> (rev 4), <code>doc/plans/telemetry-dashboard-mock-2026-12-08.html</code> (rev 5), <code>doc/plans/telemetry-health-dashboard-brainstorm-2026-12-08.html</code> (rev 2)</p>
+<p><strong>The record of the signatures and the releases:</strong></p>
+<ul>
+<li>The user signed the plan rev 2 in chat on 2026-12-08: &quot;Sign as recommended&quot;.</li>
+<li>The user approved rev 4, mock rev 5, F1 A and R0 A on the same day: &quot;Approve, F1 A, R0 A&quot;.</li>
+<li>The user signed this text on the same day: &quot;Sign ADR-126&quot;.</li>
+<li>Release 1 (the database objects, main 2ee392ec, Release run 48117412637) is on CERT and PROD since 2026-12-08.</li>
+<li>Release 2 (the daily Health snapshot, main 0b52f292, Release run 48125458453) is on CERT and PROD since 2026-12-08.</li>
+<li>Release 3 (the Telemetry module, the names and the gate, main 1e3791b1, Release run 48154845292) is on CERT and PROD since 2026-12-08 (the amendment of release 3). The first counts of real visitors arrived on PROD on the same day.</li>
+<li>Release 4 (the Health dashboard with the tabs System and Database, main 215e3508, Release run 48259641140) is on CERT and PROD since 2026-12-09. The user signed the amendment of release 4 in chat on 2026-12-08: &quot;Sign it&quot;.</li>
+<li>Release 5 (one tab for each public form, with a heat map and a table of UI elements) is on CERT and PROD since 2026-12-09, in the same merge. The user signed the amendment of release 5 in chat on 2026-12-09: &quot;Sign it&quot;.</li>
+</ul>
 </div>
 </header>
 <div class="layout">
-  <nav class="toc" aria-label="Contents"><p class="kicker">On this record</p><ol><li class="depth-2"><a href="#context">Context</a></li><li class="depth-3"><a href="#1-what-was-not-there">1 · What was not there</a></li><li class="depth-3"><a href="#2-what-the-user-added-during-the-planning">2 · What the user added during the planning</a></li><li class="depth-3"><a href="#3-what-the-code-and-release-0-showed">3 · What the code and release 0 showed</a></li><li class="depth-2"><a href="#decision">Decision</a></li><li class="depth-3"><a href="#1-counts-not-events">1 · Counts, not events</a></li><li class="depth-3"><a href="#2-two-kinds-of-rows-62-days-in-the-database-older-days-in-files">2 · Two kinds of rows, 62 days in the database, older days in files</a></li><li class="depth-3"><a href="#3-the-place-of-a-form">3 · The place of a form</a></li><li class="depth-3"><a href="#4-how-the-browser-collects">4 · How the browser collects</a></li><li class="depth-3"><a href="#5-a-hard-limit-of-10-mb">5 · A hard limit of 10 MB</a></li><li class="depth-3"><a href="#6-the-health-snapshot-and-the-health-dashboard">6 · The Health snapshot and the Health dashboard</a></li><li class="depth-3"><a href="#7-the-rule-for-each-ui-form">7 · The rule for each UI form</a></li><li class="depth-2"><a href="#the-design-in-pictures">The design in pictures</a></li><li class="depth-3"><a href="#flow-which-part-gives-its-output-to-which-part">Flow: which part gives its output to which part</a></li><li class="depth-3"><a href="#sequence-a-visitor-uses-a-form">Sequence: a visitor uses a form</a></li><li class="depth-3"><a href="#sequence-the-health-snapshot-and-the-admin-reads-the-dashboard">Sequence: the Health snapshot, and the admin reads the dashboard</a></li><li class="depth-3"><a href="#flow-what-a-new-form-needs-decision-7">Flow: what a new form needs (decision 7)</a></li><li class="depth-3"><a href="#the-approved-mock-of-the-health-dashboard">The approved mock of the Health dashboard</a></li><li class="depth-2"><a href="#alternatives-considered">Alternatives considered</a></li><li class="depth-2"><a href="#consequences">Consequences</a></li><li class="depth-2"><a href="#amendment-2026-12-08-release-3-the-names-the-gate-and-three-corrections">Amendment 2026-12-08 — release 3: the names, the gate and three corrections</a></li><li class="depth-3"><a href="#what-release-3-decides-inside-the-rules-r1-to-r8">What release 3 decides inside the rules R1 to R8</a></li><li class="depth-3"><a href="#three-corrections-of-the-text-above">Three corrections of the text above</a></li><li class="depth-3"><a href="#what-release-3-measured">What release 3 measured</a></li><li class="depth-3"><a href="#what-stays-open-after-release-3">What stays open after release 3</a></li><li class="depth-2"><a href="#amendment-2026-12-08-release-4-the-health-dashboard-the-tabs-system-and-database">Amendment 2026-12-08 — release 4: the Health dashboard, the tabs System and Database</a></li><li class="depth-3"><a href="#what-release-4-builds">What release 4 builds</a></li><li class="depth-3"><a href="#what-release-4-decides-inside-the-signed-design">What release 4 decides inside the signed design</a></li><li class="depth-3"><a href="#the-design-in-pictures-2">The design in pictures</a></li><li class="depth-3"><a href="#what-release-4-measured">What release 4 measured</a></li><li class="depth-3"><a href="#what-stays-open-after-release-4">What stays open after release 4</a></li><li class="depth-2"><a href="#amendment-2026-12-08-release-5-the-form-tabs-the-heat-map-and-the-table-of-ui-elements">Amendment 2026-12-08 — release 5: the form tabs, the heat map and the table of UI elements</a></li><li class="depth-3"><a href="#what-release-5-builds">What release 5 builds</a></li><li class="depth-3"><a href="#what-release-5-decides-inside-the-signed-design">What release 5 decides inside the signed design</a></li><li class="depth-3"><a href="#the-design-in-pictures-3">The design in pictures</a></li><li class="depth-3"><a href="#what-release-5-measured">What release 5 measured</a></li><li class="depth-3"><a href="#what-stays-open-after-release-5">What stays open after release 5</a></li><li class="depth-2"><a href="#open-items">Open items</a></li></ol></nav>
+  <nav class="toc" aria-label="Contents"><p class="kicker">On this record</p><ol><li class="depth-2"><a href="#context">Context</a></li><li class="depth-3"><a href="#1-what-was-not-there">1 · What was not there</a></li><li class="depth-3"><a href="#2-what-the-user-added-during-the-planning">2 · What the user added during the planning</a></li><li class="depth-3"><a href="#3-what-the-code-and-release-0-showed">3 · What the code and release 0 showed</a></li><li class="depth-2"><a href="#decision">Decision</a></li><li class="depth-3"><a href="#1-counts-not-events">1 · Counts, not events</a></li><li class="depth-3"><a href="#2-two-kinds-of-rows-62-days-in-the-database-older-days-in-files">2 · Two kinds of rows, 62 days in the database, older days in files</a></li><li class="depth-3"><a href="#3-the-place-of-a-form">3 · The place of a form</a></li><li class="depth-3"><a href="#4-how-the-browser-collects">4 · How the browser collects</a></li><li class="depth-3"><a href="#5-a-hard-limit-of-10-mb">5 · A hard limit of 10 MB</a></li><li class="depth-3"><a href="#6-the-health-snapshot-and-the-health-dashboard">6 · The Health snapshot and the Health dashboard</a></li><li class="depth-3"><a href="#7-the-rule-for-each-ui-form">7 · The rule for each UI form</a></li><li class="depth-2"><a href="#the-design-in-pictures">The design in pictures</a></li><li class="depth-3"><a href="#flow-which-part-gives-its-output-to-which-part">Flow: which part gives its output to which part</a></li><li class="depth-3"><a href="#sequence-a-visitor-uses-a-form">Sequence: a visitor uses a form</a></li><li class="depth-3"><a href="#sequence-the-health-snapshot-and-the-admin-reads-the-dashboard">Sequence: the Health snapshot, and the admin reads the dashboard</a></li><li class="depth-3"><a href="#flow-what-a-new-form-needs-decision-7">Flow: what a new form needs (decision 7)</a></li><li class="depth-3"><a href="#the-approved-mock-of-the-health-dashboard">The approved mock of the Health dashboard</a></li><li class="depth-2"><a href="#alternatives-considered">Alternatives considered</a></li><li class="depth-2"><a href="#consequences">Consequences</a></li><li class="depth-2"><a href="#amendment-2026-12-08-release-3-the-names-the-gate-and-three-corrections">Amendment 2026-12-08 — release 3: the names, the gate and three corrections</a></li><li class="depth-3"><a href="#what-release-3-decides-inside-the-rules-r1-to-r8">What release 3 decides inside the rules R1 to R8</a></li><li class="depth-3"><a href="#three-corrections-of-the-text-above">Three corrections of the text above</a></li><li class="depth-3"><a href="#what-release-3-measured">What release 3 measured</a></li><li class="depth-3"><a href="#what-stays-open-after-release-3">What stays open after release 3</a></li><li class="depth-2"><a href="#amendment-2026-12-08-release-4-the-health-dashboard-the-tabs-system-and-database">Amendment 2026-12-08 — release 4: the Health dashboard, the tabs System and Database</a></li><li class="depth-3"><a href="#what-release-4-builds">What release 4 builds</a></li><li class="depth-3"><a href="#what-release-4-decides-inside-the-signed-design">What release 4 decides inside the signed design</a></li><li class="depth-3"><a href="#the-design-in-pictures-2">The design in pictures</a></li><li class="depth-3"><a href="#what-release-4-measured">What release 4 measured</a></li><li class="depth-3"><a href="#what-stays-open-after-release-4">What stays open after release 4</a></li><li class="depth-2"><a href="#amendment-2026-12-08-release-5-the-form-tabs-the-heat-map-and-the-table-of-ui-elements">Amendment 2026-12-08 — release 5: the form tabs, the heat map and the table of UI elements</a></li><li class="depth-3"><a href="#what-release-5-builds">What release 5 builds</a></li><li class="depth-3"><a href="#what-release-5-decides-inside-the-signed-design">What release 5 decides inside the signed design</a></li><li class="depth-3"><a href="#the-design-in-pictures-3">The design in pictures</a></li><li class="depth-3"><a href="#what-release-5-measured">What release 5 measured</a></li><li class="depth-3"><a href="#what-stays-open-after-release-5">What stays open after release 5</a></li><li class="depth-2"><a href="#amendment-2026-12-09-the-drilldown-modal-a-form-of-its-own-and-rule-r9">Amendment 2026-12-09 — the drilldown modal: a form of its own, and rule R9</a></li><li class="depth-3"><a href="#why-this-amendment">Why this amendment</a></li><li class="depth-3"><a href="#what-this-amendment-decides">What this amendment decides</a></li><li class="depth-3"><a href="#the-design-in-pictures-4">The design in pictures</a></li><li class="depth-3"><a href="#what-this-amendment-measured">What this amendment measured</a></li><li class="depth-3"><a href="#what-stays-open-after-this-amendment">What stays open after this amendment</a></li><li class="depth-2"><a href="#open-items">Open items</a></li></ol></nav>
   <main><section class="section-card adr-section context"><p class="kicker">context</p><h2 id="context">Context</h2>
 <h3 id="1-what-was-not-there">1 · What was not there</h3>
 <p>On 8 Dec 2026 the system had no telemetry. No part counted the use of a public form, and no screen showed the health of the system. The documentation index had one hit for the word, a side remark in ADR-038.</p>
@@ -316,6 +327,133 @@
 <li>The Playwright tests are not in CI or in the preflight. HFORM.E2E runs with <code>npx playwright test</code>.</li>
 </ul>
 </section>
+<section class="section-card adr-section detail"><p class="kicker">Decision record</p><h2 id="amendment-2026-12-09-the-drilldown-modal-a-form-of-its-own-and-rule-r9">Amendment 2026-12-09 — the drilldown modal: a form of its own, and rule R9</h2>
+<p><strong>Status of this amendment:</strong> Accepted. The user signed this amendment in chat on 2026-12-09: <q>Approve, sign, commit</q>. The plan is <code>doc/plans/telemetry-drilldown-modal-form-plan-2026-12-09.html</code> (rev 2). The user signed the plan in chat on 2026-12-09: <q>D4 Karta wyników and yes its tab position follows right after the ranklist tab / I sign all the rest of D1-D6 as recommended</q>. The user approved the sheet <code>doc/plans/telemetry-drilldown-modal-sheet-2026-12-09.html</code> (rev 2, items S1 to S4) with the same words. The branch <code>claude/telemetry-release-1-and-rag-every-commit</code> holds the code, and the code is not on CERT or PROD.</p>
+<h3 id="why-this-amendment">Why this amendment</h3>
+<p>The drilldown modal (<code>DrilldownModal.svelte</code>) shows the results of one fencer. A visitor opens it from the row of a fencer in the ranklist. Releases 3 to 5 recorded the modal as a part of the form <code>ranklist</code>, with three names: <code>drilldown-close</code>, <code>drilldown-export-ods</code> and <code>drilldown-tournament-link</code>. Thus the telemetry had no view of the modal, no read of the modal, and no tab for the modal. A click on the switch Ranking / PPW in the modal added to the count of the switch of the page.</p>
+<p>The error has one cause. Rule R1 says that each form has an entry in the Form registry. No rule says what a form is. The list of forms came from the seven custom elements and the two plain pages. The gate <code>TMGATE.01</code> checks each custom element, and it did not check a window.</p>
+<p>A check of each public component found one more window, the registration window of the calendar (<code>RegistrationModal.svelte</code>). It holds the form <code>registration</code>, and that is correct. The season rules window is the form <code>rules</code>. The drilldown modal is the only public window with no form.</p>
+<h3 id="what-this-amendment-decides">What this amendment decides</h3>
+<ol>
+<li>
+<p><strong>Rule R9: each public window is a form.</strong> An element with <code>role=&quot;dialog&quot;</code> or <code>role=&quot;alertdialog&quot;</code> in a public component is one of these three:</p>
+<ul>
+<li>the root of a form: the same element has <code>{@attach telemetry(form, place)}</code>.</li>
+<li>the frame of a form, recorded in <code>WINDOW_FORMS</code> of the Form registry: the window file uses the root component of that form (today <code>RegistrationModal.svelte</code> → <code>registration</code>).</li>
+<li>a window for the admin only, with <code>data-tm-skip</code>.</li>
+</ul>
+<p>The gate <code>TMGATE.09</code> fails on each other window. The table of rule 7 gets this line:</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>No.</th>
+<th>Rule</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>R9</td>
+<td>Each public window (<code>role=&quot;dialog&quot;</code> or <code>role=&quot;alertdialog&quot;</code>) is the root of a form, the frame of a form in <code>WINDOW_FORMS</code>, or for the admin only.</td>
+</tr>
+</tbody>
+</table></div>
+</li>
+<li>
+<p><strong>The form <code>drilldown</code></strong> (decision D1 to D4 of the plan). The Form registry gets one entry, directly after <code>ranklist</code>:</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>id</td>
+<td><code>drilldown</code></td>
+</tr>
+<tr>
+<td>Tab label</td>
+<td>Drilldown modal. In Polish: Karta wyników (the words of the user, decision D4)</td>
+</tr>
+<tr>
+<td>Kind</td>
+<td>informational</td>
+</tr>
+<tr>
+<td>Root</td>
+<td><code>components/DrilldownModal.svelte</code></td>
+</tr>
+<tr>
+<td>Places</td>
+<td><code>ranklist</code> (decision D2)</td>
+</tr>
+<tr>
+<td>Opener</td>
+<td>the control <code>row-open-drilldown</code> of the form <code>ranklist</code></td>
+</tr>
+<tr>
+<td>Extra names</td>
+<td><code>read-half</code>, <code>read-end</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>The names of the form are <code>chart-row</code>, <code>close</code>, <code>export-ods</code>, <code>lang-toggle</code>, <code>read-end</code>, <code>read-half</code>, <code>result-row</code>, <code>tournament-link</code> and <code>view-switch</code>. The rows of the chart and the rows of the results have no action, but a visitor clicks them. They count as areas (decision D3). The form <code>ranklist</code> records <code>drilldown-close</code>, <code>drilldown-export-ods</code> and <code>drilldown-tournament-link</code> as retired names (rule R6).</p>
+</li>
+<li>
+<p><strong>The field <code>opener</code>.</strong> A control of a different form can open a form. Then the Form registry gives that form the field <code>opener</code>. It holds the opener form and the name of the control. The dashboard uses it three times:</p>
+<ul>
+<li>The tab of the window stands with the tabs of the kind of its opener form, directly after the tab of the opener form.</li>
+<li>The tab gives the opens for each 100 views of the opener form.</li>
+<li>The heat map shows the opener form in its frame, clicks the opener, and measures the controls of the window only.</li>
+</ul>
+</li>
+<li>
+<p><strong>The attachment marks its root.</strong> The attachment <code>telemetry(form, place)</code> writes the attribute <code>data-tm-form</code> on its root, before the check of the browser signal Do Not Track. It removes the attribute at the end. The heat map uses the attribute to find the window in the frame. The attribute holds the id of the form only, and no data of a visitor.</p>
+</li>
+<li>
+<p><strong>A shared component gives each of its names to each form that lists it.</strong> <code>OdsButton.svelte</code> gets its name from its caller: <code>export-ods</code> in the modal, <code>export-ods-list</code> in the ranklist. A form lists the names of a different caller in the new field <code>exclude</code>. Thus <code>ranklist</code> excludes <code>export-ods</code>, and <code>drilldown</code> excludes <code>export-ods-list</code>.</p>
+</li>
+<li>
+<p><strong>The counts in the database stay where they are</strong> (decision D6). The counts of the three old names before the release stay on the tab Ranklist. The days before the release have no view of the modal. The opens of those days are the uses of <code>row-open-drilldown</code>.</p>
+</li>
+<li>
+<p><strong>The guide.</strong> <code>doc/claude/ui-telemetry.md</code> has the procedure <q>Guide: adding a new UI form with built-in telemetry</q>. Part A is the test &quot;Is it a form?&quot;. Part B gives the steps from the registry entry to the LOCAL proof. Part C lists what the dashboard draws with no code of its own. The skill <code>ui-telemetry</code> points to the guide.</p>
+</li>
+</ol>
+<h3 id="the-design-in-pictures-4">The design in pictures</h3>
+<p><img src="../assets/diagrams/telemetry-drilldown-flow.svg" alt="Flow diagram: the ranklist form opens the drilldown modal. Each of the two forms gives its counts to the Telemetry module, which writes them through fn_telemetry_record. The Form registry gives the tab of the dashboard and the field opener." /></p>
+<p><img src="../assets/diagrams/telemetry-drilldown-visit-sequence.svg" alt="Sequence diagram: a visitor opens the drilldown modal from the row of a fencer. The ranklist form counts the use of row-open-drilldown. The modal counts its view, its controls, its read marks and its read of the scores on the form drilldown." /></p>
+<p><img src="../assets/diagrams/telemetry-drilldown-tab-sequence.svg" alt="Sequence diagram: the admin opens the tab Drilldown modal. The heat map shows the ranklist in the frame, clicks the opener, and measures the controls inside the modal only." /></p>
+<h3 id="what-this-amendment-measured">What this amendment measured</h3>
+<ul>
+<li>
+<p>The Telemetry module is 2,747 bytes compressed. The limit is 3,072 bytes (TMPERF.06).</p>
+</li>
+<li>
+<p>The Form registry has 10 forms and 167 names. The limit of the database is 40 forms.</p>
+</li>
+<li>
+<p>The LOCAL proof opened the modal one time in a real browser. These counts came:</p>
+<ul>
+<li>one use of <code>row-open-drilldown</code> on <code>ranklist</code></li>
+<li>one view of <code>drilldown</code></li>
+<li>one use of <code>close</code> on <code>drilldown</code></li>
+<li>one request on <code>drilldown</code></li>
+</ul>
+<p>The old name <code>drilldown-close</code> counted nothing.</p>
+</li>
+<li>
+<p>The pixel comparison of the public forms, before and after, found 0 different pixels in each form but the ranklist with the modal open. There, the name of the example tournament is a link now, because the example data got a results address.</p>
+</li>
+</ul>
+<h3 id="what-stays-open-after-this-amendment">What stays open after this amendment</h3>
+<ul>
+<li>The Playwright tests do not run in CI. The test HFORM.E2E2 runs on LOCAL only.</li>
+<li>On a tall screen, the short results of a fencer show completely at the open. Then <code>read-half</code> and <code>read-end</code> count at the open. The window of the season rules has the same property.</li>
+<li>The nine colours of the traffic chart do not pass the check for colour blindness for each pair. The tenth colour, <code>#b5179e</code>, makes no pair worse. A new palette is a separate decision.</li>
+</ul>
+</section>
 <section class="section-card adr-section detail"><p class="kicker">Decision record</p><h2 id="open-items">Open items</h2>
 <ol>
 <li><strong>The second factor for the two dashboard functions.</strong> They check the role <code>authenticated</code>, as each admin function in the database does today. They give counts and sizes, and no personal data. Recommendation: keep the pattern of today.</li>
@@ -325,5 +463,5 @@
 </section></main>
 </div>
 <nav class="pager" aria-label="ADR navigation"><a class="previous" href="125-audit-log-records-changes-and-moves-old-rows-to-files.html">← ADR-125: The Audit Log Records Changes, Old Machine Rows Move to Files, and a Daily Check Measures the Size</a><a class="registry" href="index.html">ADR registry</a><span class="next"></span></nav>
-<footer class="foot">Generated from <code>126-telemetry-anonymous-counts-form-registry-health-dashboard.md</code> · source SHA-256 <code>76999cdb66452cc2faa154111e0c8b7494b533aeb553109c7f1066f2171e3f2c</code></footer>
+<footer class="foot">Generated from <code>126-telemetry-anonymous-counts-form-registry-health-dashboard.md</code> · source SHA-256 <code>5f96f39879e53a75111b62f2dc585ad23ef8c23ebff378babc12170a43d59d69</code></footer>
 </div></body></html>

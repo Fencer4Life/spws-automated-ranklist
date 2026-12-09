@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The drilldown modal as a form: the sheet before the commit</title>
+<style>
+  :root{
+    --bg:#e8ecf3; --surface:#ffffff; --surface-2:#dce2ec;
+    --ink:#0f1319; --muted:#414b59; --faint:#6b7482;
+    --line:#c9d1dc; --line-strong:#b3bdcc;
+    --accent:#12467e; --accent-ink:#0d3763; --accent-soft:#dbe7f5;
+    --danger:#9e2418; --danger-soft:#f7ddd9;
+    --good:#0f5f37; --good-soft:#d8eede;
+    --warn:#7a4d02; --warn-soft:#f4e6c8;
+    --serif:"Iowan Old Style","Charter","Palatino Linotype",Palatino,Georgia,serif;
+    --sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,"Cascadia Code",Consolas,monospace;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --bg:#12151b; --surface:#1b2029; --surface-2:#232935;
+      --ink:#f1f4f8; --muted:#aeb8c6; --faint:#7c8797;
+      --line:#2c333f; --line-strong:#3c4552;
+      --accent:#8cbdec; --accent-ink:#a9d0f5; --accent-soft:#1a2a3c;
+      --danger:#f59a90; --danger-soft:#331d1a;
+      --good:#6cdc98; --good-soft:#15271b;
+      --warn:#e6bd6f; --warn-soft:#282011;
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#12151b; --surface:#1b2029; --surface-2:#232935;
+    --ink:#f1f4f8; --muted:#aeb8c6; --faint:#7c8797;
+    --line:#2c333f; --line-strong:#3c4552;
+    --accent:#8cbdec; --accent-ink:#a9d0f5; --accent-soft:#1a2a3c;
+    --danger:#f59a90; --danger-soft:#331d1a;
+    --good:#6cdc98; --good-soft:#15271b;
+    --warn:#e6bd6f; --warn-soft:#282011;
+  }
+  :root[data-theme="light"]{
+    --bg:#e8ecf3; --surface:#ffffff; --surface-2:#dce2ec;
+    --ink:#0f1319; --muted:#414b59; --faint:#6b7482;
+    --line:#c9d1dc; --line-strong:#b3bdcc;
+    --accent:#12467e; --accent-ink:#0d3763; --accent-soft:#dbe7f5;
+    --danger:#9e2418; --danger-soft:#f7ddd9;
+    --good:#0f5f37; --good-soft:#d8eede;
+    --warn:#7a4d02; --warn-soft:#f4e6c8;
+  }
+
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:20px;line-height:1.62;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:56rem;margin:0 auto;padding:60px 30px 110px}
+  code,.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+  code{background:var(--surface-2);color:var(--ink);padding:.1em .4em;border-radius:5px;font-size:.82em;font-weight:600;border:1px solid var(--line)}
+  a{color:var(--accent)}
+  a:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:2px}
+
+  .eyebrow{font-family:var(--mono);font-size:14px;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);margin:0 0 16px;font-weight:700}
+  h1{font-family:var(--serif);font-weight:700;font-size:clamp(38px,6vw,56px);line-height:1.06;letter-spacing:-.015em;margin:0 0 20px;text-wrap:balance;max-width:19ch;color:var(--ink)}
+  .dek{font-size:23px;line-height:1.5;color:var(--muted);margin:0 0 28px;max-width:56ch}
+  .dek b{color:var(--ink);font-weight:700}
+  .meta{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 8px}
+  .pill{display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);font-size:14px;letter-spacing:.02em;font-weight:600;padding:7px 13px;border-radius:7px;border:1px solid var(--line-strong);background:var(--surface);color:var(--muted)}
+  .pill .dot{width:8px;height:8px;border-radius:50%;background:var(--accent)}
+  .pill.warn .dot{background:var(--warn)}
+  .pill.danger .dot{background:var(--danger)}
+
+  .rule{height:2px;background:var(--line);border:0;margin:48px 0}
+  section{margin-top:52px}
+  .kicker{font-family:var(--mono);font-size:14px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:700;margin:0 0 10px}
+  h2{font-family:var(--serif);font-weight:700;font-size:33px;line-height:1.14;letter-spacing:-.012em;margin:0 0 18px;text-wrap:balance;color:var(--ink)}
+  h3{font-size:20px;font-weight:800;margin:26px 0 10px;letter-spacing:.005em;color:var(--ink)}
+  p{margin:0 0 16px;max-width:64ch}
+  ul,ol{margin:0 0 16px;padding-left:1.4em;max-width:64ch}
+  li{margin:9px 0}
+  li::marker{color:var(--accent)}
+  strong{font-weight:700;color:var(--ink)}
+  em{font-style:italic;color:var(--ink)}
+
+  .note{border:1px solid var(--line);border-left-width:5px;border-radius:10px;background:var(--surface);padding:18px 22px;margin:20px 0;max-width:none}
+  .note>:last-child{margin-bottom:0}
+  .note .lede{font-weight:800;font-size:19px;margin:0 0 8px;display:flex;align-items:center;gap:11px}
+  .note p{max-width:62ch}
+  .note.danger{border-left-color:var(--danger);background:var(--danger-soft)}
+  .note.danger .lede{color:var(--danger)}
+  .note.good{border-left-color:var(--good);background:var(--good-soft)}
+  .note.good .lede{color:var(--good)}
+  .note.warn{border-left-color:var(--warn);background:var(--warn-soft)}
+  .note.warn .lede{color:var(--warn)}
+  .note.accent{border-left-color:var(--accent);background:var(--accent-soft)}
+  .note.accent .lede{color:var(--accent-ink)}
+  .tick{font-family:var(--mono);font-weight:800;font-size:17px}
+
+  .op{margin:22px 0}
+  .op-tag{display:inline-block;font-family:var(--mono);font-size:14px;font-weight:800;letter-spacing:.09em;padding:5px 12px;border-radius:6px;margin-bottom:2px;background:var(--surface-2);border:1px solid var(--line);color:var(--muted)}
+  .op-tag.c{color:var(--good);background:var(--good-soft);border-color:transparent}
+  .op-tag.u{color:var(--accent);background:var(--accent-soft);border-color:transparent}
+  .op-tag.d{color:var(--danger);background:var(--danger-soft);border-color:transparent}
+  .op .set{font-family:var(--mono);font-size:16px;color:var(--faint);margin-left:10px}
+
+  .tablewrap{overflow-x:auto;margin:18px 0;border:1px solid var(--line);border-radius:10px}
+  table{border-collapse:collapse;width:100%;font-size:17px;min-width:560px}
+  th,td{text-align:left;vertical-align:top;padding:13px 16px;border-bottom:1px solid var(--line)}
+  tr:last-child td{border-bottom:0}
+  thead th{background:var(--surface-2);font-family:var(--mono);font-size:13px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:700}
+  tbody tr:hover{background:var(--surface-2)}
+  td code{background:transparent;border:0;padding:0;font-size:.9em;color:var(--muted)}
+  .chip{font-family:var(--mono);font-size:13px;font-weight:800;letter-spacing:.03em;padding:3px 9px;border-radius:6px;white-space:nowrap}
+  .chip.over{color:var(--danger);background:var(--danger-soft)}
+  .chip.fill{color:var(--accent);background:var(--accent-soft)}
+  .chip.never{color:var(--good);background:var(--good-soft)}
+  .chip.warn{color:var(--warn);background:var(--warn-soft)}
+  .chip.plain{color:var(--muted);background:var(--surface-2);border:1px solid var(--line)}
+  .strike{text-decoration:line-through;color:var(--faint)}
+
+  pre.trace{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-left:5px solid var(--warn);border-radius:10px;padding:16px 20px;margin:18px 0;font-family:var(--mono);font-size:15px;line-height:1.7;color:var(--ink)}
+  pre.trace b{color:var(--danger)}
+
+  ol.steps{counter-reset:step;list-style:none;padding-left:0;max-width:64ch}
+  ol.steps>li{position:relative;padding-left:48px;margin:15px 0;min-height:32px}
+  ol.steps>li::before{counter-increment:step;content:counter(step);position:absolute;left:0;top:-2px;width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:16px;font-weight:800;background:var(--accent);color:#fff;border:0}
+  .foot{margin-top:60px;padding-top:24px;border-top:2px solid var(--line);font-size:15px;color:var(--faint);font-family:var(--mono)}
+  .diagram{position:relative;left:50%;transform:translateX(-50%);width:min(1160px,calc(100vw - 40px));box-sizing:border-box;overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--surface);padding:12px;margin:18px 0}
+  .diagram svg{display:block;min-width:760px;width:100%;height:auto;margin:0}
+  pre{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px;font-size:15px;line-height:1.5}
+  td.q{font-style:italic}
+  .pair{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:18px 0}
+  .pair.wide{position:relative;left:50%;transform:translateX(-50%);width:min(1160px,calc(100vw - 40px))}
+  .pair figure{margin:0}
+  .pair figcaption{font-family:var(--mono);font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0 0 6px}
+  .shot{border:1px solid var(--line);border-radius:10px;overflow:auto;max-height:820px;background:var(--surface)}
+  .shot img{display:block;width:100%;height:auto}
+  @media (max-width:760px){.pair{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<p class="eyebrow">SPWS · Telemetry · ADR-126 amendment of 9 Dec 2026</p>
+<h1>The drilldown modal as a form: the sheet before the commit</h1>
+<p class="dek">The code of the signed plan is <b>built and tested on LOCAL</b>, and you approved this sheet. This sheet shows the new tab, the public forms before and after, and the LOCAL proof. <b>The next step is the commit.</b></p>
+<div class="meta"><span class="pill"><span class="dot"></span>branch claude/telemetry-release-1-and-rag-every-commit</span><span class="pill"><span class="dot"></span>approved 9 Dec 2026</span><span class="pill warn"><span class="dot"></span>not on CERT or PROD</span></div>
+<hr class="rule">
+
+<section id="approve">
+<p class="kicker">Section 1</p>
+<h2>What you approved</h2>
+<div class="note good"><p class="lede">Approved and signed on 9 Dec 2026</p><p>You wrote in chat: <q>Approve, sign, commit</q>. That approves S1, S2 and S4, and signs the ADR text of S3.</p></div>
+<div class="tablewrap"><table><thead><tr><th>No.</th><th>What</th><th>My recommendation</th><th>Section</th></tr></thead><tbody>
+<tr><td>S1</td><td>The new tab <q>Karta wyników</q> (<q>Drilldown modal</q> in English): Polish and English, a desktop and a phone.</td><td>Approve.</td><td>3</td></tr>
+<tr><td>S2</td><td>The public forms before and after. Only the drilldown modal of the example data changes: the name of one tournament is a link now.</td><td>Approve.</td><td>4</td></tr>
+<tr><td>S3</td><td>The text of the ADR-126 amendment of 9 Dec 2026: rule R9, the form <code>drilldown</code>, the field <code>opener</code>. You signed it: its status is Accepted.</td><td>Sign it.</td><td>7</td></tr>
+<tr><td>S4</td><td>Your change of 9 Dec 2026: the tabs <q>Ranking formatka</q> and <q>Kalendarz formatka</q>. The other texts keep the word <q>formularz</q>, for example <q>formularze publiczne</q>.</td><td>Approve.</td><td>2, 3</td></tr>
+</tbody></table></div>
+<div class="note accent"><p class="lede">Next</p><p>I commit. Then I give you the command for the branch description, and I wait for <q>push</q>.</p></div>
+</section>
+
+<section id="names">
+<p class="kicker">Section 2</p>
+<h2>The names and the texts</h2>
+<p>You signed the names with decision D1 of the plan. This table shows them as the code has them now (<code>names.generated.ts</code>: 10 forms, 167 names).</p>
+<div class="tablewrap"><table><thead><tr><th>Form</th><th>Name</th><th>Kind</th><th>Change</th></tr></thead><tbody>
+<tr><td>drilldown</td><td><code>close</code></td><td>button</td><td>new. It was <code>drilldown-close</code> of the ranklist</td></tr>
+<tr><td>drilldown</td><td><code>export-ods</code></td><td>button</td><td>new. It was <code>drilldown-export-ods</code> of the ranklist</td></tr>
+<tr><td>drilldown</td><td><code>tournament-link</code></td><td>link</td><td>new. It was <code>drilldown-tournament-link</code> of the ranklist</td></tr>
+<tr><td>drilldown</td><td><code>view-switch</code></td><td>button</td><td>new in this form. The switch of the page keeps its own count on <code>ranklist</code></td></tr>
+<tr><td>drilldown</td><td><code>lang-toggle</code></td><td>button</td><td>new in this form. The flags of the page keep their own count on <code>ranklist</code></td></tr>
+<tr><td>drilldown</td><td><code>chart-row</code></td><td>area</td><td>new (decision D3)</td></tr>
+<tr><td>drilldown</td><td><code>result-row</code></td><td>area</td><td>new (decision D3)</td></tr>
+<tr><td>drilldown</td><td><code>read-half</code>, <code>read-end</code></td><td>read</td><td>new</td></tr>
+<tr><td>ranklist</td><td><code>drilldown-close</code>, <code>drilldown-export-ods</code>, <code>drilldown-tournament-link</code></td><td></td><td>retired (rule R6). Their old counts stay on the tab Ranklist (decision D6)</td></tr>
+</tbody></table></div>
+<div class="tablewrap"><table><thead><tr><th>Text key</th><th>Polish</th><th>English</th></tr></thead><tbody>
+<tr><td><code>form_drilldown</code></td><td>Karta wyników</td><td>Drilldown modal</td></tr>
+<tr><td><code>tab_drilldown_1</code>, <code>_2</code></td><td>Karta / wyników</td><td>Drilldown / modal</td></tr>
+<tr><td><code>place_ranklist</code></td><td>Ranking</td><td>Ranklist</td></tr>
+<tr><td><code>tab_ranklist_2</code></td><td>formatka (it was formularz: your change of 9 Dec 2026)</td><td>form</td></tr>
+<tr><td><code>tab_calendar_2</code></td><td>formatka (it was formularz: your change of 9 Dec 2026)</td><td>form</td></tr>
+<tr><td><code>opener_rate</code></td><td>Otwierane z: {form}. Otwarcia na 100 odsłon tego formularza: {n}</td><td>Opened from {form}. Opens for each 100 views of that form: {n}</td></tr>
+<tr><td><code>opener_none</code></td><td>Otwierane z: {form}. Ten formularz nie ma odsłon w tym okresie.</td><td>Opened from {form}. That form has no views in the period.</td></tr>
+</tbody></table></div>
+</section>
+
+<section id="tab">
+<p class="kicker">Section 3 · S1</p>
+<h2>The new tab</h2>
+<p>The example data has a formula for each number, as in the approved mock. No number is a measured number. The tab stands directly after the tab Ranklist, in the same group, with no separator (decision D4). The note under the tiles gives the opens for each 100 views of the ranklist. The heat map shows the ranklist, opens the modal in the frame, and puts a box on each control of the modal.</p>
+<div class="pair wide"><figure><figcaption>Polish · desktop</figcaption><div class="shot"><a href="telemetry-drilldown-sheet-pictures-2026-12-09/pl-form-drilldown-desktop.png"><img loading="lazy" src="telemetry-drilldown-sheet-pictures-2026-12-09/pl-form-drilldown-desktop.png" alt="The tab Karta wyników, Polish · desktop"></a></div></figure><figure><figcaption>Polish · phone</figcaption><div class="shot"><a href="telemetry-drilldown-sheet-pictures-2026-12-09/pl-form-drilldown-phone.png"><img loading="lazy" src="telemetry-drilldown-sheet-pictures-2026-12-09/pl-form-drilldown-phone.png" alt="The tab Karta wyników, Polish · phone"></a></div></figure></div>
+<div class="pair wide"><figure><figcaption>English · desktop</figcaption><div class="shot"><a href="telemetry-drilldown-sheet-pictures-2026-12-09/en-form-drilldown-desktop.png"><img loading="lazy" src="telemetry-drilldown-sheet-pictures-2026-12-09/en-form-drilldown-desktop.png" alt="The tab Drilldown modal, English · desktop"></a></div></figure><figure><figcaption>English · phone</figcaption><div class="shot"><a href="telemetry-drilldown-sheet-pictures-2026-12-09/en-form-drilldown-phone.png"><img loading="lazy" src="telemetry-drilldown-sheet-pictures-2026-12-09/en-form-drilldown-phone.png" alt="The tab Drilldown modal, English · phone"></a></div></figure></div>
+<p>The tab System gets the tenth line, <q>Drilldown modal</q>, with the colour <code>#b5179e</code> (issue M4). The tab Ranklist loses the three old names from its table.</p>
+<div class="pair wide"><figure><figcaption>System · English · desktop</figcaption><div class="shot"><a href="telemetry-drilldown-sheet-pictures-2026-12-09/en-system-desktop.png"><img loading="lazy" src="telemetry-drilldown-sheet-pictures-2026-12-09/en-system-desktop.png" alt="The tab System, System · English · desktop"></a></div></figure><figure><figcaption>System · Polish · phone</figcaption><div class="shot"><a href="telemetry-drilldown-sheet-pictures-2026-12-09/pl-system-phone.png"><img loading="lazy" src="telemetry-drilldown-sheet-pictures-2026-12-09/pl-system-phone.png" alt="The tab System, System · Polish · phone"></a></div></figure></div>
+<div class="pair wide"><figure><figcaption>Ranklist · Polish · desktop</figcaption><div class="shot"><a href="telemetry-drilldown-sheet-pictures-2026-12-09/pl-form-ranklist-desktop.png"><img loading="lazy" src="telemetry-drilldown-sheet-pictures-2026-12-09/pl-form-ranklist-desktop.png" alt="The tab Ranklist, Ranklist · Polish · desktop"></a></div></figure><figure><figcaption>Ranklist · English · phone</figcaption><div class="shot"><a href="telemetry-drilldown-sheet-pictures-2026-12-09/en-form-ranklist-phone.png"><img loading="lazy" src="telemetry-drilldown-sheet-pictures-2026-12-09/en-form-ranklist-phone.png" alt="The tab Ranklist, Ranklist · English · phone"></a></div></figure></div>
+</section>
+
+<section id="pixels">
+<p class="kicker">Section 4 · S2</p>
+<h2>The public forms before and after</h2>
+<p>I built the public bundle before and after the change. Then I compared each public form pixel by pixel, at 375 px and at 1280 px.</p>
+<div class="note good"><p class="lede">0 different pixels in each public form but one</p><p>The ranklist with the drilldown modal open has 818 different pixels on a desktop and 937 on a phone. Each one is in one box: the example tournament <q>Grand Prix Warszawy</q> is a blue link now. One demo score got a results address (<code>mock-data.ts</code>), so that the heat map can show <code>tournament-link</code> (rule R8). Real data does not change.</p></div>
+<p>The two plain pages (the points calculator and the points table) and their four copies change in one line each: the generated block of the page script. The page script now writes the attribute <code>data-tm-form</code> on its root. An attribute draws nothing.</p>
+<div class="pair"><figure><figcaption>Before · desktop</figcaption><div class="shot"><a href="telemetry-drilldown-sheet-pictures-2026-12-09/modal-before-desk.png"><img loading="lazy" src="telemetry-drilldown-sheet-pictures-2026-12-09/modal-before-desk.png" alt="The tournament row of the drilldown modal, Before · desktop"></a></div></figure><figure><figcaption>After · desktop</figcaption><div class="shot"><a href="telemetry-drilldown-sheet-pictures-2026-12-09/modal-after-desk.png"><img loading="lazy" src="telemetry-drilldown-sheet-pictures-2026-12-09/modal-after-desk.png" alt="The tournament row of the drilldown modal, After · desktop"></a></div></figure></div>
+<div class="pair"><figure><figcaption>Before · phone</figcaption><div class="shot"><a href="telemetry-drilldown-sheet-pictures-2026-12-09/modal-before-phone.png"><img loading="lazy" src="telemetry-drilldown-sheet-pictures-2026-12-09/modal-before-phone.png" alt="The tournament card of the drilldown modal, Before · phone"></a></div></figure><figure><figcaption>After · phone</figcaption><div class="shot"><a href="telemetry-drilldown-sheet-pictures-2026-12-09/modal-after-phone.png"><img loading="lazy" src="telemetry-drilldown-sheet-pictures-2026-12-09/modal-after-phone.png" alt="The tournament card of the drilldown modal, After · phone"></a></div></figure></div>
+</section>
+
+<section id="proof">
+<p class="kicker">Section 5</p>
+<h2>The LOCAL proof</h2>
+<p><code>frontend/scripts/telemetry/local-proof.mjs</code> opened the real ranklist in a browser against the LOCAL database, on 2026-12-09. It opened the modal one time and closed it. It wrote LOCAL counts only.</p>
+<div class="tablewrap"><table><thead><tr><th>Count on LOCAL</th><th>Before</th><th>After</th></tr></thead><tbody>
+<tr><td><code>row-open-drilldown</code> on <code>ranklist</code> (the opener)</td><td>0</td><td>1</td></tr>
+<tr><td>views of <code>drilldown</code></td><td>0</td><td>1</td></tr>
+<tr><td><code>close</code> on <code>drilldown</code></td><td>0</td><td>1</td></tr>
+<tr><td>requests on <code>drilldown</code></td><td>0</td><td>1</td></tr>
+<tr><td>the old name <code>drilldown-close</code></td><td>0</td><td>0</td></tr>
+</tbody></table></div>
+<p>The guard G8 (the time of a click with and without the module): median 9.2 ms with the module and 9.2 ms without it, 180 clicks each.</p>
+</section>
+
+<section id="tests">
+<p class="kicker">Section 6</p>
+<h2>The tests</h2>
+<div class="tablewrap"><table><thead><tr><th>Check</th><th>Result</th></tr></thead><tbody>
+<tr><td>Vitest</td><td>1838 pass. New: TM.47 to TM.51, TMGATE.01o, 01om, 09, 09m, HFORM.25 to 27</td></tr>
+<tr><td>Playwright</td><td>65 pass. New: HFORM.E2E2 at 375 px and at 1280 px</td></tr>
+<tr><td>svelte-check</td><td>0 errors</td></tr>
+<tr><td>The names file</td><td>current</td></tr>
+<tr><td>The Telemetry module</td><td>2,747 bytes compressed. The limit is 3,072 bytes (TMPERF.06)</td></tr>
+<tr><td>The preflight</td><td>Section 8 gives its result</td></tr>
+</tbody></table></div>
+</section>
+
+<section id="adr">
+<p class="kicker">Section 7 · S3</p>
+<h2>The ADR text that you sign</h2>
+<p>The amendment is the section <q>Amendment 2026-12-09 — the drilldown modal: a form of its own, and rule R9</q> of <a href="../adr/126-telemetry-anonymous-counts-form-registry-health-dashboard.html">ADR-126</a>. It has the three diagrams of the plan. The same change updates these documents:</p>
+<ul>
+<li>the specification, Appendix C: the entry of ADR-126</li>
+<li>the RTM: FR-190 and FR-192, and six new rows of tests</li>
+<li>the handbook: <code>frontend-and-automation.html</code> (rule R9, the registry, the heat map, a diagram) and <code>product-surfaces.html</code> (the tab)</li>
+<li>the guide in <code>doc/claude/ui-telemetry.md</code> and the skill <code>ui-telemetry</code>.</li>
+</ul>
+<p>Two script changes came from the guide itself. <code>scripts/health/pictures.mjs</code> reads the list of forms from the Form registry. <code>scripts/health/example.mjs</code> stops if a form has no example line. Thus the next form cannot miss its pictures.</p>
+</section>
+
+<section id="preflight">
+<p class="kicker">Section 8</p>
+<h2>The preflight</h2>
+<div class="note good" id="preflight-result"><p class="lede">Exit 0 on 9 Dec 2026</p><p>Each gate passes: Vitest 1838, pytest, pgTAP, svelte-check, postgrestools, the ADR and document renderers, the published pages, and the graph and the RAG. Then Playwright: 65 pass. The branch was at origin/main.</p></div>
+</section>
+
+<section id="issues">
+<p class="kicker">Section 9</p>
+<h2>Each issue that I know, with a number</h2>
+<div class="tablewrap"><table><thead><tr><th>No.</th><th>Issue</th><th>Where it goes</th></tr></thead><tbody>
+<tr><td>M1</td><td>The modal has no view count for the days before the release.</td><td>Decision D6. The data cannot be made later.</td></tr>
+<tr><td>M2</td><td>On a tall screen, short results show completely at the open. Then the read marks count at the open.</td><td>The tab shows the phone and the desktop apart.</td></tr>
+<tr><td>M3</td><td>A request counts on the form on top. The switch of the modal reads the ranklist again, and that read counts on <code>drilldown</code>.</td><td>The guide says it.</td></tr>
+<tr><td>M4</td><td>The nine colours of the traffic chart fail the check for each pair. The tenth colour makes no pair worse.</td><td>A new palette is a separate decision.</td></tr>
+<tr><td>M5</td><td>The tile Views of the tab System adds the opens of the modal. The number grows on the day of the release.</td><td>This sheet says it. The views of the ranklist do not change.</td></tr>
+<tr><td>M6</td><td>I could not read the counts of PROD in this session.</td><td>After the release, I check the tab on PROD with you.</td></tr>
+<tr><td>M7</td><td>The Playwright tests do not run in CI.</td><td>Your next plan (K2).</td></tr>
+<tr><td>M8</td><td>The issues K1 to K6 of the release 5 sheet are open.</td><td>Your next plan.</td></tr>
+<tr><td>M9</td><td>The RTM row of HDASH.35 says Built, and the fix is on PROD.</td><td>The record of this release corrects it.</td></tr>
+<tr><td>M10</td><td>The documentation search gave an error in this session.</td><td>A separate repair.</td></tr>
+<tr><td>N1</td><td>The heat map shows each form in Polish, also on the English dashboard. This was so in release 5, for each tab.</td><td>Not changed: you asked for the drilldown modal only. Recommendation: one line in the K plan.</td></tr>
+<tr><td>N3</td><td>The dashboard on PROD gave the error <q>Failed to fetch dynamically imported module</q> on 9 Dec 2026. The release of 09:07 UTC replaced the whole github.io site. The old dashboard file <code>HealthDashboard-3zbNpBRs.js</code> is gone (404). The new <code>main.ce.js</code> asks for <code>HealthDashboard-BZWWLx5q.js</code>, which is there (200). A page that was open before a release, or a <code>main.ce.js</code> in the browser cache (10 minutes), asks for the deleted name.</td><td>A reload of the page repairs it now. The defect comes back at each release. Recommendation: a small plan. When the import fails, the dashboard shows <q>A new version is on the server</q> and a button that reloads the page. The release also keeps the dashboard files of the previous release.</td></tr>
+<tr><td>N2</td><td>The older prose of the RTM and of the two handbook pages has errors of the STE checker (223, 39 and 62). The new text adds none.</td><td>Not changed here. Recommendation: a separate pass of those pages.</td></tr>
+</tbody></table></div>
+</section>
+
+<p class="foot">telemetry-drilldown-modal-sheet-2026-12-09 · rev 3 · plan <a href="telemetry-drilldown-modal-form-plan-2026-12-09.html">telemetry-drilldown-modal-form-plan-2026-12-09.html</a> (rev 2, signed 9 Dec 2026) · approved 9 Dec 2026</p>
+</div>
+</body>
+</html>

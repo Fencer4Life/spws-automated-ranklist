@@ -114,13 +114,24 @@ export function resetTelemetry(): void {
 /**
  * The Svelte attachment: {@attach telemetry('ranklist', 'wordpress')}.
  * It counts one view of the form, and listens on the root of the form only.
+ * It marks the root with data-tm-form: the heat map of a window reads only the
+ * places inside the root of that window (TM.47). The mark is not a count, so it
+ * is there also in a browser that gets no counts.
  */
 export function telemetry(form: string, place = 'page') {
   return (root: HTMLElement): (() => void) | void => {
+    const unmark = () => {
+      try {
+        root.removeAttribute('data-tm-form')
+      } catch {
+        /* G2 */
+      }
+    }
     try {
+      root.setAttribute('data-tm-form', form)
       // The client can come after the form: App mounts, then calls initClient. So the
       // attachment always starts, and each send checks the client and the admin session.
-      if (optedOut()) return
+      if (optedOut()) return unmark
       watchSpeed()
       const counts = new Counts(form, place, deviceOf(window.innerWidth))
       const rules = new ClickRules()
@@ -190,9 +201,11 @@ export function telemetry(form: string, place = 'page') {
         } catch {
           /* G2 */
         }
+        unmark()
       }
     } catch {
       /* G2 */
+      return unmark
     }
   }
 }

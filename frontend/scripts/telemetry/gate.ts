@@ -1,7 +1,9 @@
-// The gate of the eight rules R1–R8 of ADR-126, as plain functions. Each function
+// The gate of the nine rules R1–R9 of ADR-126, as plain functions. Each function
 // gives the list of the problems that it finds; an empty list means the rule holds.
-// tests/telemetry.gate.test.ts runs them on the real code (TMGATE.01–08) and on
+// tests/telemetry.gate.test.ts runs them on the real code (TMGATE.01–09) and on
 // changed copies (the mutation tests). The names generator uses checkGone.
+// Rule R9 and the opener: plan doc/plans/telemetry-drilldown-modal-form-plan-2026-12-09.html,
+// signed 9 Dec 2026.
 import { NAME_PATTERN, namesOfForm } from './scan.ts'
 import type { FileScan } from './scan.ts'
 
@@ -18,10 +20,12 @@ export interface Registry {
     example: string
     renames?: Record<string, string>
     retired?: string[]
+    opener?: { form: string; name: string }
   }[]
   PUBLIC_COMPONENTS: string[]
   ADMIN_COMPONENTS: string[]
   ELEMENT_FORMS: Record<string, string[]>
+  WINDOW_FORMS: Record<string, string>
 }
 
 type Project = Map<string, FileScan>
@@ -43,6 +47,43 @@ export function checkRegistry(project: Project, reg: Registry): string[] {
     if (f.kind !== 'form' && f.kind !== 'informational') out.push(`the form ${f.id} has the kind ${f.kind}`)
     if (!f.places.length || !f.places.every((p) => NAME_PATTERN.test(p))) out.push(`the form ${f.id} needs valid places`)
     for (const c of f.components) if (!project.has(c)) out.push(`the form ${f.id} lists ${c}, which does not exist`)
+    if (f.opener) {
+      // The opener is a real control of a real form: the dashboard clicks it to open the window.
+      const from = reg.FORMS.find((x) => x.id === f.opener!.form)
+      if (!from) out.push(`the opener form ${f.opener.form} of the form ${f.id} is not in FORMS`)
+      else if (!namesOfForm(from, project).has(f.opener.name)) {
+        out.push(`the opener ${f.opener.name} of the form ${f.id} is not a control of the form ${f.opener.form}`)
+      }
+    }
+  }
+  return out
+}
+
+/**
+ * R9: each window of a public component (role dialog or alertdialog) is the root
+ * of a form, a frame around a form that WINDOW_FORMS records, or for the admin only.
+ */
+export function checkWindows(project: Project, reg: Registry): string[] {
+  const out: string[] = []
+  for (const file of reg.PUBLIC_COMPONENTS) {
+    const scan = project.get(file)
+    if (!scan) continue
+    const framed = reg.WINDOW_FORMS[file]
+    for (const w of scan.windows) {
+      if (w.attaches || w.skip?.trim() || framed) continue
+      out.push(`${file}:${w.line}: the window is not the root of a form (rule R9)`)
+    }
+  }
+  for (const [file, id] of Object.entries(reg.WINDOW_FORMS)) {
+    const form = reg.FORMS.find((f) => f.id === id)
+    const scan = project.get(file)
+    if (!form) {
+      out.push(`${file}: the window frame names the form ${id}, which is not in FORMS`)
+      continue
+    }
+    const root = (form.root.split('/').pop() ?? '').replace(/\.svelte$/, '')
+    if (!scan?.windows.length) out.push(`${file}: the window frame has no window`)
+    if (!scan?.uses.includes(root)) out.push(`${file}: the window frame names the form ${id}, but the file does not hold ${root}`)
   }
   return out
 }

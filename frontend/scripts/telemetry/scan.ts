@@ -1,6 +1,6 @@
 // The scanner of the telemetry names: it reads each Svelte component with the
-// parser of the Svelte compiler and lists each control, each area and each name.
-// The names generator (names.ts) and the gate (TMGATE.01–08) use it.
+// parser of the Svelte compiler and lists each control, each area, each name and
+// each window. The names generator (names.ts) and the gate (TMGATE.01–09) use it.
 // It is outside src/, so it never goes into the public bundle (guard G5).
 // ADR-126 (signed 2026-12-08), plan telemetry-implementation-plan rev 4, release 3;
 // the design: doc/plans/telemetry-names-proposal-2026-12-08.html rev 3 (signed).
@@ -49,6 +49,10 @@ export interface FileScan {
   boundary: boolean
   /** The tag of the custom element, if the file is one. */
   element?: string
+  /** Each window: an element with role dialog or alertdialog (rule R9). */
+  windows: { line: number; attaches: boolean; skip?: string }[]
+  /** Each component that the file uses, by its name: `RegistrationForm`. */
+  uses: string[]
 }
 
 type Node = {
@@ -126,11 +130,21 @@ export function scanSource(source: string, file: string): FileScan {
     attaches: /\{@attach\s+telemetry\(/.test(source),
     boundary: /<svelte:boundary\b/.test(source),
     element: /customElement=\{\{\s*tag:\s*'([a-z-]+)'/.exec(source)?.[1],
+    windows: [],
+    uses: [],
   }
 
   const walk = (nodes: Node[] | undefined, inEach: boolean) => {
     for (const node of nodes ?? []) {
       if (node.type === 'RegularElement') {
+        const role = fixed(attr(node, 'role'))
+        if (role === 'dialog' || role === 'alertdialog') {
+          scan.windows.push({
+            line: lineOf(source, node.start),
+            attaches: (node.attributes ?? []).some((a) => a.type === 'AttachTag' && /\btelemetry\(/.test(source.slice(a.start, a.end))),
+            skip: fixed(attr(node, 'data-tm-skip')) ?? undefined,
+          })
+        }
         const tm = attr(node, 'data-tm')
         const area = fixed(attr(node, 'data-tm-kind')) === 'area'
         const kind = area ? 'area' : controlKind(node)
@@ -148,6 +162,7 @@ export function scanSource(source: string, file: string): FileScan {
           })
         }
       } else if (node.type === 'Component') {
+        if (node.name && !scan.uses.includes(node.name)) scan.uses.push(node.name)
         const tm = attr(node, 'tm')
         if (tm) {
           const text = fixed(tm)

@@ -7,9 +7,10 @@
 // together in Ranking mode; EVF/FIE and PZSz result bars are colored
 // separately (no new subtotal).
 
-import { describe, it, expect, vi, beforeEach } from 'vitest'
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { render, fireEvent } from '@testing-library/svelte'
 import DrilldownModal from '../src/components/DrilldownModal.svelte'
+import { telemetry, configureTelemetry, resetTelemetry } from '../src/lib/telemetry/attach'
 import type { ScoreRow, DrilldownContext, RankingRules } from '../src/lib/types'
 import { setLocale } from '../src/lib/locale.svelte'
 import { exportDrilldown } from '../src/lib/export'
@@ -1188,5 +1189,125 @@ describe('DrilldownModal — sections by tournament type', () => {
     for (const type of ALL_TYPES) {
       expect([isDomestic(type), isInternational(type)].filter(Boolean)).toHaveLength(1)
     }
+  })
+})
+
+// TM.48–TM.50 — the drilldown modal is its own telemetry form `drilldown`, at the
+// place `ranklist` (ADR-126, plan doc/plans/telemetry-drilldown-modal-form-plan-2026-12-09.html,
+// signed 9 Dec 2026, D1 A, D2 A, D3 A). The data is invented.
+describe('DrilldownModal — the telemetry form drilldown', () => {
+  type Sent = { form: string; place: string; views?: number; items?: { n: string; a: string; c: number }[] }
+  let sent: Sent[] = []
+  let observed: { el: Element; cb: IntersectionObserverCallback; io: unknown }[] = []
+  class FakeObserver {
+    constructor(private cb: IntersectionObserverCallback) {}
+    observe(el: Element) {
+      observed.push({ el, cb: this.cb, io: this })
+    }
+    unobserve(el: Element) {
+      observed = observed.filter((o) => o.el !== el)
+    }
+    disconnect() {
+      observed = observed.filter((o) => o.io !== this)
+    }
+  }
+  const show = (el: Element) => {
+    for (const o of observed.filter((x) => x.el === el)) {
+      o.cb([{ isIntersecting: true, target: el } as IntersectionObserverEntry], o.io as IntersectionObserver)
+    }
+  }
+  const items = (form: string) => sent.filter((b) => b.form === form).flatMap((b) => b.items ?? [])
+  const hide = () => {
+    Object.defineProperty(document, 'visibilityState', { value: 'hidden', configurable: true })
+    document.dispatchEvent(new Event('visibilitychange'))
+    Object.defineProperty(document, 'visibilityState', { value: 'visible', configurable: true })
+  }
+  const SCORES = [
+    makeScore({ id_result: 1, enum_type: 'PPW', url_results: 'https://example.org/results/1' }),
+    makeScore({ id_result: 2, id_tournament: 11, enum_type: 'PPW', num_final_score: 60 }),
+  ]
+
+  beforeEach(() => {
+    sent = []
+    observed = []
+    vi.stubGlobal('IntersectionObserver', FakeObserver)
+    // jsdom has no layout: each element gets a height, so the read marks find a middle and an end.
+    vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(
+      () => ({ top: 0, bottom: 10, left: 0, right: 10, width: 10, height: 10, x: 0, y: 0, toJSON: () => ({}) }) as DOMRect,
+    )
+    configureTelemetry({
+      url: 'https://x.supabase.co',
+      key: 'k',
+      fetch: (_u: string, init: RequestInit) => {
+        sent.push(JSON.parse(String(init.body)).p_body)
+        return Promise.resolve(new Response('', { status: 204 }))
+      },
+      idle: (fn: () => void) => fn(),
+    })
+  })
+  afterEach(() => {
+    resetTelemetry()
+    vi.unstubAllGlobals()
+    vi.restoreAllMocks()
+  })
+
+  it('TM.48 an open of the modal counts one view of drilldown at the place ranklist; a second open counts a second view', async () => {
+    const { container, rerender } = render(DrilldownModal, { props: { open: true, fencerName: 'TEST User', scores: SCORES, mode: 'PPW' } })
+    expect(container.querySelector('[role="dialog"]')?.getAttribute('data-tm-form')).toBe('drilldown')
+    await rerender({ open: false })
+    await rerender({ open: true })
+    hide()
+    const mine = sent.filter((b) => b.form === 'drilldown')
+    expect(mine.reduce((n, b) => n + (b.views ?? 0), 0)).toBe(2)
+    expect(mine.every((b) => b.place === 'ranklist')).toBe(true)
+  })
+
+  it('TM.49 a click on close, export-ods, view-switch, lang-toggle and a results link counts on drilldown, and adds nothing to the ranklist', async () => {
+    const page = document.createElement('div')
+    document.body.appendChild(page)
+    const stopPage = telemetry('ranklist')(page)
+    const { container } = render(DrilldownModal, {
+      target: page,
+      props: { open: true, fencerName: 'TEST User', scores: SCORES, mode: 'RANKING', showEvfToggle: true, onclose: () => {} },
+    })
+    const dialog = container.querySelector('[role="dialog"]') as HTMLElement
+    for (const name of ['export-ods', 'view-switch', 'lang-toggle', 'tournament-link', 'close']) {
+      const el = dialog.querySelector(`[data-tm="${name}"]`) as HTMLElement
+      expect(el, name).not.toBeNull()
+      el.addEventListener('click', (e) => e.preventDefault(), { once: true })
+      await fireEvent.click(el.querySelector('button') ?? el)
+    }
+    hide()
+    stopPage?.()
+    expect(items('drilldown').map((i) => i.n).sort()).toEqual(['close', 'export-ods', 'lang-toggle', 'tournament-link', 'view-switch'])
+    expect(items('ranklist')).toEqual([])
+  })
+
+  it('TM.49b a bar of the chart and a tournament row are parts with no action (decision D3 A)', () => {
+    const { container } = render(DrilldownModal, { props: { open: true, fencerName: 'TEST User', scores: SCORES, mode: 'PPW' } })
+    const dialog = container.querySelector('[role="dialog"]') as HTMLElement
+    for (const name of ['chart-row', 'result-row']) {
+      const el = dialog.querySelector(`[data-tm="${name}"]`) as HTMLElement
+      expect(el, name).not.toBeNull()
+      expect(el.getAttribute('data-tm-kind')).toBe('area')
+    }
+  })
+
+  it('TM.50 the read marks count one time for each view, after the scores show; a modal with no result has no read mark', async () => {
+    const { rerender } = render(DrilldownModal, { props: { open: true, fencerName: 'TEST User', scores: [], loading: true, mode: 'PPW' } })
+    expect(observed).toEqual([])
+    await rerender({ loading: false })
+    expect(observed).toEqual([]) // no result: no read mark
+    await rerender({ scores: SCORES })
+    expect(observed).toHaveLength(2)
+    const [half, end] = observed.map((o) => o.el)
+    show(half)
+    show(half)
+    show(end)
+    hide()
+    expect(items('drilldown').filter((i) => i.n.startsWith('read-'))).toEqual([
+      { n: 'read-half', a: 'use', c: 1 },
+      { n: 'read-end', a: 'use', c: 1 },
+    ])
   })
 })

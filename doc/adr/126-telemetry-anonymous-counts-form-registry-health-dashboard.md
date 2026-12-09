@@ -1,6 +1,6 @@
 # ADR-126: Telemetry — Anonymous Counts, a Form Registry and the Health Dashboard
 
-**Status:** Accepted (signed 2026-12-08). Release 1 (the database objects, main 2ee392ec, Release run 48117412637) and release 2 (the daily Health snapshot, main 0b52f292, Release run 48125458453) are on CERT and PROD since 2026-12-08. Release 3 (the Telemetry module, the names and the gate, main 1e3791b1, Release run 48154845292) is on CERT and PROD since 2026-12-08 (the amendment of release 3). The first counts of real visitors arrived on PROD on the same day. Release 4 (the Health dashboard with the tabs System and Database, main 215e3508, Release run 48259641140) is on CERT and PROD since 2026-12-09 (the amendment of release 4, signed by the user in chat on 2026-12-08: "Sign it"). Release 5 (one tab for each public form, with a heat map and a table of UI elements) is on CERT and PROD since 2026-12-09, in the same merge (the amendment of release 5, signed by the user in chat on 2026-12-09: "Sign it"). The user signed the plan rev 2 in chat on 2026-12-08: "Sign as recommended". The user approved rev 4, mock rev 5, F1 A and R0 A on the same day: "Approve, F1 A, R0 A". The user signed this text on the same day: "Sign ADR-126".
+**Status:** Accepted (signed 2026-12-08). Releases 1 to 5 are on CERT and PROD. The user signed the amendment of 2026-12-09 (the drilldown modal as the form `drilldown`, and rule R9) on the same day. Its code is committed, and it is not on CERT or PROD.
 
 **Date:** 2026-12-08
 
@@ -9,6 +9,17 @@
 **Relates to:** ADR-016 (the admin sign-in), ADR-072 (the scheduler is GitHub Actions), ADR-084 (the error boundary of the calendar), ADR-085 and ADR-092 (the two plain pages), ADR-090 (the WordPress embed and its copies), ADR-109 (a migration ships one release before the code that needs it).
 
 **Source:** `doc/plans/telemetry-implementation-plan-2026-12-08.html` (rev 4), `doc/plans/telemetry-dashboard-mock-2026-12-08.html` (rev 5), `doc/plans/telemetry-health-dashboard-brainstorm-2026-12-08.html` (rev 2)
+
+**The record of the signatures and the releases:**
+
+- The user signed the plan rev 2 in chat on 2026-12-08: "Sign as recommended".
+- The user approved rev 4, mock rev 5, F1 A and R0 A on the same day: "Approve, F1 A, R0 A".
+- The user signed this text on the same day: "Sign ADR-126".
+- Release 1 (the database objects, main 2ee392ec, Release run 48117412637) is on CERT and PROD since 2026-12-08.
+- Release 2 (the daily Health snapshot, main 0b52f292, Release run 48125458453) is on CERT and PROD since 2026-12-08.
+- Release 3 (the Telemetry module, the names and the gate, main 1e3791b1, Release run 48154845292) is on CERT and PROD since 2026-12-08 (the amendment of release 3). The first counts of real visitors arrived on PROD on the same day.
+- Release 4 (the Health dashboard with the tabs System and Database, main 215e3508, Release run 48259641140) is on CERT and PROD since 2026-12-09. The user signed the amendment of release 4 in chat on 2026-12-08: "Sign it".
+- Release 5 (one tab for each public form, with a heat map and a table of UI elements) is on CERT and PROD since 2026-12-09, in the same merge. The user signed the amendment of release 5 in chat on 2026-12-09: "Sign it".
 
 ## Context
 
@@ -293,6 +304,85 @@ The user signed this amendment in chat on 2026-12-08: "Sign and commit". Release
 - Five forms need example data in their demo, so that the heat map shows the real form (rule R8).
 - The read of the older days from the files of the private bucket is not built. The first day in a file is 8 Feb 2027.
 - The Playwright tests are not in CI or in the preflight. HFORM.E2E runs with `npx playwright test`.
+
+## Amendment 2026-12-09 — the drilldown modal: a form of its own, and rule R9
+
+**Status of this amendment:** Accepted. The user signed this amendment in chat on 2026-12-09: <q>Approve, sign, commit</q>. The plan is `doc/plans/telemetry-drilldown-modal-form-plan-2026-12-09.html` (rev 2). The user signed the plan in chat on 2026-12-09: <q>D4 Karta wyników and yes its tab position follows right after the ranklist tab / I sign all the rest of D1-D6 as recommended</q>. The user approved the sheet `doc/plans/telemetry-drilldown-modal-sheet-2026-12-09.html` (rev 2, items S1 to S4) with the same words. The branch `claude/telemetry-release-1-and-rag-every-commit` holds the code, and the code is not on CERT or PROD.
+
+### Why this amendment
+
+The drilldown modal (`DrilldownModal.svelte`) shows the results of one fencer. A visitor opens it from the row of a fencer in the ranklist. Releases 3 to 5 recorded the modal as a part of the form `ranklist`, with three names: `drilldown-close`, `drilldown-export-ods` and `drilldown-tournament-link`. Thus the telemetry had no view of the modal, no read of the modal, and no tab for the modal. A click on the switch Ranking / PPW in the modal added to the count of the switch of the page.
+
+The error has one cause. Rule R1 says that each form has an entry in the Form registry. No rule says what a form is. The list of forms came from the seven custom elements and the two plain pages. The gate `TMGATE.01` checks each custom element, and it did not check a window.
+
+A check of each public component found one more window, the registration window of the calendar (`RegistrationModal.svelte`). It holds the form `registration`, and that is correct. The season rules window is the form `rules`. The drilldown modal is the only public window with no form.
+
+### What this amendment decides
+
+1. **Rule R9: each public window is a form.** An element with `role="dialog"` or `role="alertdialog"` in a public component is one of these three:
+   - the root of a form: the same element has `{@attach telemetry(form, place)}`.
+   - the frame of a form, recorded in `WINDOW_FORMS` of the Form registry: the window file uses the root component of that form (today `RegistrationModal.svelte` → `registration`).
+   - a window for the admin only, with `data-tm-skip`.
+
+   The gate `TMGATE.09` fails on each other window. The table of rule 7 gets this line:
+
+   | No. | Rule |
+   | --- | --- |
+   | R9 | Each public window (`role="dialog"` or `role="alertdialog"`) is the root of a form, the frame of a form in `WINDOW_FORMS`, or for the admin only. |
+
+2. **The form `drilldown`** (decision D1 to D4 of the plan). The Form registry gets one entry, directly after `ranklist`:
+
+   | Field | Value |
+   | --- | --- |
+   | id | `drilldown` |
+   | Tab label | Drilldown modal. In Polish: Karta wyników (the words of the user, decision D4) |
+   | Kind | informational |
+   | Root | `components/DrilldownModal.svelte` |
+   | Places | `ranklist` (decision D2) |
+   | Opener | the control `row-open-drilldown` of the form `ranklist` |
+   | Extra names | `read-half`, `read-end` |
+
+   The names of the form are `chart-row`, `close`, `export-ods`, `lang-toggle`, `read-end`, `read-half`, `result-row`, `tournament-link` and `view-switch`. The rows of the chart and the rows of the results have no action, but a visitor clicks them. They count as areas (decision D3). The form `ranklist` records `drilldown-close`, `drilldown-export-ods` and `drilldown-tournament-link` as retired names (rule R6).
+
+3. **The field `opener`.** A control of a different form can open a form. Then the Form registry gives that form the field `opener`. It holds the opener form and the name of the control. The dashboard uses it three times:
+   - The tab of the window stands with the tabs of the kind of its opener form, directly after the tab of the opener form.
+   - The tab gives the opens for each 100 views of the opener form.
+   - The heat map shows the opener form in its frame, clicks the opener, and measures the controls of the window only.
+
+4. **The attachment marks its root.** The attachment `telemetry(form, place)` writes the attribute `data-tm-form` on its root, before the check of the browser signal Do Not Track. It removes the attribute at the end. The heat map uses the attribute to find the window in the frame. The attribute holds the id of the form only, and no data of a visitor.
+
+5. **A shared component gives each of its names to each form that lists it.** `OdsButton.svelte` gets its name from its caller: `export-ods` in the modal, `export-ods-list` in the ranklist. A form lists the names of a different caller in the new field `exclude`. Thus `ranklist` excludes `export-ods`, and `drilldown` excludes `export-ods-list`.
+
+6. **The counts in the database stay where they are** (decision D6). The counts of the three old names before the release stay on the tab Ranklist. The days before the release have no view of the modal. The opens of those days are the uses of `row-open-drilldown`.
+
+7. **The guide.** `doc/claude/ui-telemetry.md` has the procedure <q>Guide: adding a new UI form with built-in telemetry</q>. Part A is the test "Is it a form?". Part B gives the steps from the registry entry to the LOCAL proof. Part C lists what the dashboard draws with no code of its own. The skill `ui-telemetry` points to the guide.
+
+### The design in pictures
+
+![Flow diagram: the ranklist form opens the drilldown modal. Each of the two forms gives its counts to the Telemetry module, which writes them through fn_telemetry_record. The Form registry gives the tab of the dashboard and the field opener.](../assets/diagrams/telemetry-drilldown-flow.svg)
+
+![Sequence diagram: a visitor opens the drilldown modal from the row of a fencer. The ranklist form counts the use of row-open-drilldown. The modal counts its view, its controls, its read marks and its read of the scores on the form drilldown.](../assets/diagrams/telemetry-drilldown-visit-sequence.svg)
+
+![Sequence diagram: the admin opens the tab Drilldown modal. The heat map shows the ranklist in the frame, clicks the opener, and measures the controls inside the modal only.](../assets/diagrams/telemetry-drilldown-tab-sequence.svg)
+
+### What this amendment measured
+
+- The Telemetry module is 2,747 bytes compressed. The limit is 3,072 bytes (TMPERF.06).
+- The Form registry has 10 forms and 167 names. The limit of the database is 40 forms.
+- The LOCAL proof opened the modal one time in a real browser. These counts came:
+  - one use of `row-open-drilldown` on `ranklist`
+  - one view of `drilldown`
+  - one use of `close` on `drilldown`
+  - one request on `drilldown`
+
+  The old name `drilldown-close` counted nothing.
+- The pixel comparison of the public forms, before and after, found 0 different pixels in each form but the ranklist with the modal open. There, the name of the example tournament is a link now, because the example data got a results address.
+
+### What stays open after this amendment
+
+- The Playwright tests do not run in CI. The test HFORM.E2E2 runs on LOCAL only.
+- On a tall screen, the short results of a fencer show completely at the open. Then `read-half` and `read-end` count at the open. The window of the season rules has the same property.
+- The nine colours of the traffic chart do not pass the check for colour blindness for each pair. The tenth colour, `#b5179e`, makes no pair worse. A new palette is a separate decision.
 
 ## Open items
 

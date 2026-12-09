@@ -1,8 +1,12 @@
 <svelte:window onkeydowncapture={onWindowKeydown} />
 
+<!-- Telemetry (ADR-126; plan doc/plans/telemetry-drilldown-modal-form-plan-2026-12-09.html,
+     signed 9 Dec 2026): the modal is the form `drilldown` at the place `ranklist`. Its root
+     counts one view for each open; the opener is `row-open-drilldown` of the ranklist. -->
+<svelte:boundary onerror={() => renderError('drilldown')}>
 {#if open}
   <div class="modal-overlay" role="presentation" onclick={onClose}>
-    <div class="modal-content" role="dialog" aria-modal="true" aria-label={fencerName} tabindex="-1" bind:this={dialogEl} onclick={(e) => e.stopPropagation()} onkeydown={(e) => e.stopPropagation()}>
+    <div class="modal-content" {@attach telemetry('drilldown', 'ranklist')} role="dialog" aria-modal="true" aria-label={fencerName} tabindex="-1" bind:this={dialogEl} onclick={(e) => e.stopPropagation()} onkeydown={(e) => e.stopPropagation()}>
       <!-- UX proposal A (doc/mockups/ranklist-controls-ux-2026-10-01.html):
            the frame (language, close) in the top-right corner; under the name
            the headline — place and total, said once — with the view switch and
@@ -18,7 +22,7 @@
           </div>
           <div class="modal-actions">
             <LangToggle />
-            <button data-tm="drilldown-close" type="button" class="btn-close" aria-label={t('close')} title={t('close_esc')} onclick={onClose}>
+            <button data-tm="close" type="button" class="btn-close" aria-label={t('close')} title={t('close_esc')} onclick={onClose}>
               <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M5 5l10 10M15 5 5 15" /></svg>
             </button>
           </div>
@@ -43,7 +47,7 @@
             {#if showEvfToggle}
               <ViewSwitch {mode} onchange={setMode} />
             {/if}
-            <OdsButton tm="drilldown-export-ods" title={t(gender === 'F' ? 'ods_tip_drilldown_F' : 'ods_tip_drilldown')} onclick={handleExport} />
+            <OdsButton tm="export-ods" title={t(gender === 'F' ? 'ods_tip_drilldown_F' : 'ods_tip_drilldown')} onclick={handleExport} />
           </div>
         </div>
       </div>
@@ -98,7 +102,8 @@
           </div>
         </div>
 
-        <div class="table-section">
+        <!-- The read marks: the middle and the end of the whole modal, once for each view, after the results show. -->
+        <div class="table-section" {@attach (node) => watchRead((node.closest('[role="dialog"]') as HTMLElement | null) ?? node, 'drilldown')}>
           <h3>{t('domestic_tournaments')}</h3>
           <div class="table-panel">
             {@render tournamentTable(domesticScores)}
@@ -128,10 +133,11 @@
     </div>
   </div>
 {/if}
+</svelte:boundary>
 
 {#snippet chartRow(s: ScoreRow, pool: 'domestic' | 'international')}
   {@const carried = !!s.bool_carried_over}
-  <div class="chart-row" class:carried-row={carried} class:not-counted={!counted.ids.has(s.id_result)} title={s.txt_tournament_code}>
+  <div data-tm="chart-row" data-tm-kind="area" class="chart-row" class:carried-row={carried} class:not-counted={!counted.ids.has(s.id_result)} title={s.txt_tournament_code}>
     <span class="chart-value">{fmt(s.num_final_score)}</span>
     <div class="chart-bar-bg">
       <div
@@ -149,7 +155,7 @@
 
 {#snippet tournamentName(s: ScoreRow)}
   {#if s.url_results}
-    <a data-tm="drilldown-tournament-link" class="tournament-name" href={s.url_results} target="_blank" rel="noopener" title={s.txt_tournament_code}>{shortTournamentName(s)}</a>
+    <a data-tm="tournament-link" class="tournament-name" href={s.url_results} target="_blank" rel="noopener" title={s.txt_tournament_code}>{shortTournamentName(s)}</a>
   {:else}
     <span class="tournament-name" title={s.txt_tournament_code}>{shortTournamentName(s)}</span>
   {/if}
@@ -171,7 +177,7 @@
     <tbody>
       {#each rows as s (s.id_result)}
         {@const note = joinedNote(s)}
-        <tr class:carried-row={s.bool_carried_over} class:not-counted={!counted.ids.has(s.id_result)}>
+        <tr data-tm="result-row" data-tm-kind="area" class:carried-row={s.bool_carried_over} class:not-counted={!counted.ids.has(s.id_result)}>
           <td>
             {@render tournamentName(s)}
             {#if s.txt_location}
@@ -200,7 +206,7 @@
   <div class="card-list">
     {#each rows as s (s.id_result)}
       {@const note = joinedNote(s)}
-      <div class="result-card" class:carried={s.bool_carried_over} class:not-counted={!counted.ids.has(s.id_result)}>
+      <div data-tm="result-row" data-tm-kind="area" class="result-card" class:carried={s.bool_carried_over} class:not-counted={!counted.ids.has(s.id_result)}>
         <div class="card-top">
           <span class="card-tournament">{@render tournamentName(s)}</span>
           <span class="card-points">{fmt(s.num_final_score)} {marker(s)}</span>
@@ -240,6 +246,8 @@
   import LangToggle from './LangToggle.svelte'
   import ViewSwitch from './ViewSwitch.svelte'
   import OdsButton from './OdsButton.svelte'
+  import { telemetry, renderError } from '../lib/telemetry/attach'
+  import { watchRead } from '../lib/telemetry/read'
 
   let {
     open = false,

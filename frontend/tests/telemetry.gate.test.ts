@@ -11,7 +11,7 @@ import { TELEMETRY_NAMES } from '../src/lib/telemetry/names.generated'
 import { scanProject, scanSource } from '../scripts/telemetry/scan'
 import type { FileScan } from '../scripts/telemetry/scan'
 import {
-  checkControls, checkExamples, checkFixed, checkGone, checkLists, checkNames, checkRegistry, checkRoots, currentNames,
+  checkControls, checkExamples, checkFixed, checkGone, checkLists, checkNames, checkRegistry, checkRoots, checkWindows, currentNames,
 } from '../scripts/telemetry/gate'
 import type { Registry } from '../scripts/telemetry/gate'
 import { render } from '../scripts/telemetry/names'
@@ -112,5 +112,43 @@ describe('the gate of the telemetry rules', () => {
     r.FORMS.find((f) => f.id === 'ftl')!.example = ''
     expect(checkExamples(project, r, readPage, readElement).join()).toContain('the form ftl has no example data')
     expect(checkExamples(project, reg, readPage, () => '<p>no attribute</p>').join()).toContain('no element of it has the attribute demo')
+  })
+
+  // Plan doc/plans/telemetry-drilldown-modal-form-plan-2026-12-09.html (signed 9 Dec 2026): a window
+  // has an opener, a control of the form that opens it; the dashboard opens the window with it.
+  it('TMGATE.01o the drilldown modal is the form drilldown, and its opener is a real control of the ranklist', () => {
+    const drilldown = reg.FORMS.find((f) => f.id === 'drilldown')
+    expect(drilldown).toMatchObject({ root: 'components/DrilldownModal.svelte', places: ['ranklist'], opener: { form: 'ranklist', name: 'row-open-drilldown' } })
+    expect(reg.FORMS.findIndex((f) => f.id === 'drilldown')).toBe(reg.FORMS.findIndex((f) => f.id === 'ranklist') + 1)
+    expect(reg.FORMS.find((f) => f.id === 'ranklist')!.components).not.toContain('components/DrilldownModal.svelte')
+    expect(reg.FORMS.find((f) => f.id === 'ranklist')!.retired).toEqual(['drilldown-close', 'drilldown-export-ods', 'drilldown-tournament-link'])
+    expect(Object.keys(TELEMETRY_NAMES.drilldown).sort()).toEqual([
+      'chart-row', 'close', 'export-ods', 'lang-toggle', 'read-end', 'read-half', 'result-row', 'tournament-link', 'view-switch',
+    ])
+  })
+  it('TMGATE.01om an opener that names no control of its form fails, and an opener form that does not exist fails', () => {
+    const r = clone()
+    r.FORMS.find((f) => f.id === 'drilldown')!.opener = { form: 'ranklist', name: 'no-such-control' }
+    expect(checkRegistry(project, r).join()).toContain('the opener no-such-control of the form drilldown is not a control of the form ranklist')
+    const s = clone()
+    s.FORMS.find((f) => f.id === 'drilldown')!.opener = { form: 'hall', name: 'row-open-drilldown' }
+    expect(checkRegistry(project, s).join()).toContain('the opener form hall of the form drilldown is not in FORMS')
+  })
+
+  it('TMGATE.09 R9: each window of a public component is the root of a form, a frame around a form, or for the admin only', () => {
+    expect(checkWindows(project, reg)).toEqual([])
+  })
+  it('TMGATE.09m a new window with no form fails; a frame record of a form that the file does not hold fails', () => {
+    const r = clone()
+    r.PUBLIC_COMPONENTS.push('components/HallModal.svelte')
+    const p = withFile('components/HallModal.svelte', '<div role="dialog" aria-modal="true"><button data-tm="close">x</button></div>')
+    expect(checkWindows(p, r).join()).toContain('HallModal.svelte:1: the window is not the root of a form (rule R9)')
+    // The same window for the admin only passes.
+    const q = withFile('components/HallModal.svelte', '<div role="alertdialog" data-tm-skip="admin"><button data-tm-skip="admin">x</button></div>')
+    expect(checkWindows(q, r)).toEqual([])
+    // A frame record that names a form whose root the file does not hold fails.
+    const s = clone()
+    s.WINDOW_FORMS['components/RegistrationModal.svelte'] = 'ftl'
+    expect(checkWindows(project, s).join()).toContain('RegistrationModal.svelte: the window frame names the form ftl, but the file does not hold FtlExport')
   })
 })

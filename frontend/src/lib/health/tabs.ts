@@ -13,10 +13,14 @@ export interface HealthTab {
 }
 
 export function healthTabs(): HealthTab[] {
+  // A window (a form with an opener, rule R9) is in the group of its opener form:
+  // the strip draws a separator only between two groups, and the window stands
+  // directly after the opener form in the Form registry (decision D4 of 9 Dec 2026).
+  const kindOf = (id: string) => FORMS.find((f) => f.id === id)?.kind
   return [
     { id: 'system', label: ['System', 'health'], kind: 'health' },
     { id: 'database', label: ['Database', 'limits'], kind: 'health' },
-    ...FORMS.map((f): HealthTab => ({ id: f.id, label: f.label, kind: f.kind })),
+    ...FORMS.map((f): HealthTab => ({ id: f.id, label: f.label, kind: (f.opener && kindOf(f.opener.form)) || f.kind })),
   ]
 }
 
@@ -50,6 +54,9 @@ const COLORS: Record<string, string> = {
   calculator: '#6a4ce2',
   table: '#ec4647',
   rules: '#5b6470',
+  // The drilldown modal (9 Dec 2026): it passes its own palette checks and makes no
+  // pair of the nine colours worse (issue M4 of the drilldown plan).
+  drilldown: '#b5179e',
 }
 
 /** A form with no colour here (a new entry of the registry) gets the neutral colour. */
