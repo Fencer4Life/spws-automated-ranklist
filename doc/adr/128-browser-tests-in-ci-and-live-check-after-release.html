@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="adr-source" content="128-browser-tests-in-ci-and-live-check-after-release.md">
+<meta name="adr-source-sha256" content="5c0d0192e3f320cacb775a135e29017700ef00f858a8d135f2198b48607e4e28">
+<title>ADR-128 · Browser Tests in CI and a Live Check of the Public Pages After a Release</title>
+<link rel="stylesheet" href="assets/adr.css">
+</head>
+<body><div class="page">
+<header class="mast">
+  <div><p class="eyebrow">Architecture Decision Record · 128</p><h1>Browser Tests in CI and a Live Check of the Public Pages After a Release</h1><p class="dek">Official architecture decision record for the SPWS Automated Ranklist System.</p></div>
+  <aside class="facts" aria-label="Decision metadata"><dl><div><dt>Status</dt><dd class="accepted">Accepted (proposed and accepted 2026-12-09). The user signed the plan <code>doc/plans/playwright-in-ci-brainstorm-2026-12-09.html</code> rev 5 in chat on 2026-12-09: <q>I sign off the plan. proceed</q>. The user approved the sheet <code>doc/plans/playwright-in-ci-sheet-2026-12-09.html</code> (A1 to A4) and signed this text on the same day: <q>Approve, sign, commit</q>. Not released yet.</dd></div><div><dt>Date</dt><dd class="">2026-12-09</dd></div><div><dt>Source</dt><dd class=""><code>128-browser-tests-in-ci-and-live-check-after-release.md</code></dd></div><div><dt>Length</dt><dd class="">142 lines</dd></div></dl></aside>
+  <div class="source-note"><p><strong>Status:</strong> Accepted (proposed and accepted 2026-12-09). The user signed the plan <code>doc/plans/playwright-in-ci-brainstorm-2026-12-09.html</code> rev 5 in chat on 2026-12-09: <q>I sign off the plan. proceed</q>. The user approved the sheet <code>doc/plans/playwright-in-ci-sheet-2026-12-09.html</code> (A1 to A4) and signed this text on the same day: <q>Approve, sign, commit</q>. Not released yet.</p>
+<p><strong>Date:</strong> 2026-12-09</p>
+<p><strong>Amends:</strong> <a href="011-artifact-release-pipeline.html">ADR-011</a> (the Release workflow: <code>deploy-prod</code> also needs the job <code>live-check</code>, and the new job <code>live-check-after-prod</code> runs after it), <a href="127-each-page-moves-itself-to-the-newest-release.html">ADR-127</a> §1 (the build stamp is the commit that the job <code>build</code> checked out, issue I13) and its Consequences (VERGUARD.E2E runs in CI now).</p>
+<p><strong>Relates to:</strong> <a href="126-telemetry-anonymous-counts-form-registry-health-dashboard.html">ADR-126</a> rule G2 (the page ignores a lost telemetry request) and HFORM.E2E (in CI now), <a href="109-environments-split-by-host.html">ADR-109</a> (github.io is CERT, WordPress is PROD), <a href="079-event-self-registration-identity.html">ADR-079</a> (<code>register.html</code> on github.io reads PROD), <a href="094-release-docs-only-skip.html">ADR-094</a> (the Release range starts at the last PROD deploy), <a href="090-prod-surface-as-wordpress-menu-item.html">ADR-090</a> §6 (<code>main.ce.js</code> keeps its stable name).</p>
+<p><strong>Source:</strong> <code>doc/plans/playwright-in-ci-brainstorm-2026-12-09.html</code> (rev 5, signed 2026-12-09)</p>
+</div>
+</header>
+<div class="layout">
+  <nav class="toc" aria-label="Contents"><p class="kicker">On this record</p><ol><li class="depth-2"><a href="#context">Context</a></li><li class="depth-2"><a href="#decision">Decision</a></li><li class="depth-3"><a href="#1-the-browser-tests-are-a-ci-job-for-each-browser">1 · The browser tests are a CI job for each browser</a></li><li class="depth-3"><a href="#2-the-full-preflight-runs-the-same-tests">2 · The full preflight runs the same tests</a></li><li class="depth-3"><a href="#3-three-new-tests-close-known-gaps">3 · Three new tests close known gaps</a></li><li class="depth-3"><a href="#4-a-live-check-reads-the-public-pages-after-a-release">4 · A live check reads the public pages after a release</a></li><li class="depth-3"><a href="#5-the-live-check-sends-no-telemetry-count">5 · The live check sends no telemetry count</a></li><li class="depth-3"><a href="#6-the-build-stamp-is-the-built-commit-i13">6 · The build stamp is the built commit (I13)</a></li><li class="depth-3"><a href="#7-a-finding-of-webkit-the-tab-strip-of-the-health-dashboard">7 · A finding of WebKit: the tab strip of the Health dashboard</a></li><li class="depth-3"><a href="#8-the-diagrams">8 · The diagrams</a></li><li class="depth-2"><a href="#alternatives-considered">Alternatives considered</a></li><li class="depth-2"><a href="#consequences">Consequences</a></li></ol></nav>
+  <main><section class="section-card adr-section context"><p class="kicker">context</p><h2 id="context">Context</h2>
+<p>The project had 70 browser tests (Playwright) in 6 files in <code>frontend/e2e/</code>. No gate ran them: not CI, not the preflight. Four defects of this project showed only in a browser. The last one was on PROD on 9 Dec 2026. An old <code>main.ce.js</code> from the browser cache asked for a dashboard file of an earlier release, and that file was gone (ADR-127). Vitest runs in jsdom, which has no layout, no real cache and no real network.</p>
+<p>Three things differ between the built files and the live sites. They are the WordPress page body, the database keys, and the load of <code>main.ce.js</code> across origins. No test read the live pages after a release.</p>
+<p>Two defects came out of the research for this decision:</p>
+<ul>
+<li><strong>I13.</strong> The job <code>build</code> of <code>release.yml</code> checks out the newest <code>main</code> and records that commit in <code>steps.head.outputs.sha</code>. <code>deploy-cert</code> and <code>deploy-prod</code> deploy that commit. But the build stamp of ADR-127 was <code>github.sha</code>, the commit that started the run. When <code>main</code> moved between the CI run and the Release, the stamp named an older commit than the files.</li>
+<li><strong>I14.</strong> A red CI job sends no Telegram message. Only the job &quot;Override files&quot; sends one.</li>
+</ul>
+<p>Measured on 9 Dec 2026 (CI run 48398512772, Release run 48398958391): pytest 117–136 s, pgTAP 92–105 s, Vitest 66–89 s. The Release: build 94 s, deploy-pages 9 s, deploy-cert 53 s, deploy-prod 61 s. The repository is public, so the runner minutes are free.</p>
+</section>
+<section class="section-card adr-section decision"><p class="kicker">decision</p><h2 id="decision">Decision</h2>
+<h3 id="1-the-browser-tests-are-a-ci-job-for-each-browser">1 · The browser tests are a CI job for each browser</h3>
+<p><code>ci.yml</code> has the job <code>test-browser</code>, a matrix of <code>chromium</code> and <code>webkit</code> with <code>fail-fast: false</code>. WebKit is the engine of Safari on each iPhone. Each job:</p>
+<ol>
+<li>It installs the dependencies (<code>npm ci</code>).</li>
+<li>It restores the browser files from the runner cache (<code>~/.cache/ms-playwright</code>). The key holds the browser and the lock file.</li>
+<li>It installs the browser and its system libraries (<code>npx playwright install --with-deps</code>).</li>
+<li>It runs <code>npx playwright test --project=&lt;browser&gt;</code>. The config builds the bundle and starts the preview server.</li>
+<li>It keeps the report of a red run for 7 days.</li>
+<li>If it failed, it sends a Telegram message (I14).</li>
+<li>It writes its section of the run summary, with each failed test by name (<code>scripts/ci_summary.py</code>).</li>
+</ol>
+<p>A red job fails CI, and the Release starts only after a green CI. The jobs run at the same time as the other CI jobs. They run at each push, also for a push of documents only. The Release deploys the range since the last PROD deploy (ADR-094). Thus a skip in CI can put an untested commit into a later release.</p>
+<p><code>frontend/playwright.config.ts</code> has the projects <code>chromium</code> and <code>webkit</code>. In CI it has one retry with a trace, 4 workers, a JUnit file and an HTML report. CI never uses a server that was there before the job.</p>
+<h3 id="2-the-full-preflight-runs-the-same-tests">2 · The full preflight runs the same tests</h3>
+<p><code>scripts/preflight.sh</code> has the gate &quot;playwright chromium + webkit (CI)&quot;. <code>--fast</code> skips it, as it skips pgTAP.</p>
+<h3 id="3-three-new-tests-close-known-gaps">3 · Three new tests close known gaps</h3>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>Test</th>
+<th>What it proves</th>
+<th>File</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>N1</td>
+<td>Two real builds of <code>main.ce.js</code> with two build stamps, served with <code>max-age=600</code>. An open page moves to the second build (N1.1). An open drilldown window holds the move until it closes (N1.2).</td>
+<td><code>frontend/e2e/version-move-real-bundle.spec.ts</code></td>
+</tr>
+<tr>
+<td>N2</td>
+<td>The registration form in the real bundle, with a stub in place of the database. The test types an entry, sends it and sees the payment step with its styles. The test fails on a request that has no stub.</td>
+<td><code>frontend/e2e/registration-form.spec.ts</code></td>
+</tr>
+<tr>
+<td>N3</td>
+<td>A click on a fencer of the ranklist opens the drilldown window. The close button, the Escape key and a click outside close it.</td>
+<td><code>frontend/e2e/ranklist-drilldown.spec.ts</code></td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="4-a-live-check-reads-the-public-pages-after-a-release">4 · A live check reads the public pages after a release</h3>
+<p><code>frontend/playwright.live.config.ts</code> and <code>frontend/live/public-pages.live.spec.ts</code> open the live sites. The check only reads. It never sends a form.</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>Page</th>
+<th>Database</th>
+<th>Shows</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>github.io app</td>
+<td>CERT</td>
+<td>the rows of the ranklist</td>
+</tr>
+<tr>
+<td>github.io calculator and scoring table</td>
+<td>CERT</td>
+<td>the rows of the table</td>
+</tr>
+<tr>
+<td>github.io <code>register.html</code></td>
+<td>PROD</td>
+<td>the registration element</td>
+</tr>
+<tr>
+<td><code>/ranking/</code>, <code>/znajdz-zawody/</code></td>
+<td>PROD</td>
+<td>the rows of the ranklist, the event cards</td>
+</tr>
+<tr>
+<td><code>/kalkulator-punktow/</code>, <code>/tabela-punktacji/</code></td>
+<td>PROD</td>
+<td>the rows of the framed table</td>
+</tr>
+</tbody>
+</table></div>
+<p>For each page the check proves (LIVE.01–05):</p>
+<ol>
+<li>github.io serves the release: <code>version.json</code> and <code>main.ce.js</code> hold <code>LIVE_SHA</code>. The CDN can serve the old file for a short time. Thus the check asks again for up to 5 minutes.</li>
+<li>The page answers 200, and its data arrives.</li>
+<li>A script of the page holds the build stamp. The page loads one time, thus the version guard does not move it.</li>
+<li>Each telemetry request stops in the browser (section 5).</li>
+<li>The browser reports no error.</li>
+</ol>
+<p><strong>Check 1</strong> (<code>live-check</code>, a matrix of both browsers) runs after <code>deploy-pages</code> and <code>deploy-cert</code> on the CERT and PROD pages. At that moment the PROD pages already load the new <code>main.ce.js</code>. <code>deploy-prod</code> needs check 1, so a red check 1 stops the PROD deploy and sends a Telegram message.</p>
+<p><strong>Check 2</strong> (<code>live-check-after-prod</code>) runs after <code>deploy-prod</code> on the PROD pages, now with the new PROD database. It can stop nothing more, so a red check 2 sends a Telegram message at once.</p>
+<p>Both jobs check out the commit of the release (<code>needs.build.outputs.sha</code>). They hold no credential but the Telegram secrets, and they need no approval.</p>
+<h3 id="5-the-live-check-sends-no-telemetry-count">5 · The live check sends no telemetry count</h3>
+<p>The user's rule of 9 Dec 2026: <q>lets not disturb PROD telemetry</q>. The page posts its counts to <code>/rest/v1/rpc/fn_telemetry_record</code> on <code>pagehide</code>, on a hidden tab and every 30 s. <code>frontend/live/telemetry-block.ts</code> puts a route on the browser context. Thus the route also stops the keepalive request of a page that closes. The page ignores the lost request (ADR-126, G2).</p>
+<p>The check leaves each page to force the send. On a page with telemetry, the check fails if the guard stopped no request. On each page, the check fails if a telemetry request got a response.</p>
+<p>The proof on CERT, 9 Dec 2026: the CERT app sends its counts to the CERT host, and CERT lets the anon role call <code>fn_telemetry_record</code>. The sums of <code>tbl_telemetry_view.int_views</code> and <code>tbl_telemetry_count.int_count</code> were 0 before and 0 after 18 runs of the CERT pages.</p>
+<h3 id="6-the-build-stamp-is-the-built-commit-i13">6 · The build stamp is the built commit (I13)</h3>
+<p>The two build steps get <code>SPWS_BUILD: ${{ steps.head.outputs.sha }}</code>, and the step &quot;Verify the build stamp&quot; compares with the same value. <code>release.yml</code> has no <code>github.sha</code> in the job <code>build</code>. The live check compares with <code>needs.build.outputs.sha</code>, the same commit.</p>
+<h3 id="7-a-finding-of-webkit-the-tab-strip-of-the-health-dashboard">7 · A finding of WebKit: the tab strip of the Health dashboard</h3>
+<p>HFORM.E2E failed in WebKit in 3 of 45 runs. The test taps the arrow › and then the last tab. The tab strip set its position at once. But WebKit went on with the smooth move of the arrow, and the selected tab ended out of view. With a wait after the arrow, 45 of 45 runs passed. Thus the defect is in the tab strip, and an admin with an iPhone can meet it.</p>
+<p><code>scrollTo</code> with <code>behavior: 'instant'</code> did not stop the smooth move in WebKit (14 of 180 runs failed). The fix: after a selection, the strip keeps the selected tab in its centre for 700 ms. Each scroll event in that time puts the tab back, and a tap on an arrow ends that time at once. After the fix, 180 of 180 runs passed in WebKit. HDASH.20b (Vitest) proves the rule.</p>
+<h3 id="8-the-diagrams">8 · The diagrams</h3>
+<p><img src="../assets/diagrams/browser-tests-ci-flow.svg" alt="Flow diagram: on LOCAL the preflight gives its result to the push. A push to main starts the CI jobs and the two jobs Browser tests. Each job gives its result to the Release gate. The Release writes the published pages, and the live check reads them." /></p>
+<p><img src="../assets/diagrams/browser-tests-ci-sequence.svg" alt="Sequence diagram: a push to main starts the job Browser tests for each browser. The job builds main.ce.js, starts the preview server and runs the 77 tests. The job writes its section of the run summary. If a test fails, the job sends a Telegram message and the Release does not start." /></p>
+<p><img src="../assets/diagrams/browser-tests-live-check-sequence.svg" alt="Sequence diagram: after deploy-pages and deploy-cert, the Release starts live check 1. The browser opens each public page, checks the rows, the stamp and the errors, and stops the telemetry request. If each page passed, deploy-prod can start. If a page failed, a Telegram message goes out and PROD is not deployed. After deploy-prod, check 2 does the same on the PROD pages." /></p>
+</section>
+<section class="section-card adr-section alternatives"><p class="kicker">alternatives</p><h2 id="alternatives-considered">Alternatives considered</h2>
+<ol>
+<li><strong>A workflow of its own, and the Release waits for it before <code>deploy-pages</code>.</strong> Rejected. It saves about one minute of the Release, but it puts new gate code into the release path. A defect of that code can deploy a commit with red browser tests and give no sign. A CI job cannot: the Release starts only after a green CI.</li>
+<li><strong>A workflow that only reports.</strong> Rejected. <code>deploy-pages</code> has no PROD gate, so a broken screen reaches the WordPress pages at once.</li>
+<li><strong>Chromium only.</strong> Rejected by the user: both browsers now. All 70 tests that existed passed in WebKit on LOCAL, so WebKit adds no known failure.</li>
+<li><strong>No CI run for a push of documents only.</strong> Rejected. The Release deploys a range of commits (ADR-094), and a skipped commit can be part of a later release.</li>
+<li><strong>A live check that only sends a message.</strong> Rejected by the user's rule <q>QUALITY FIRST</q>: a red check 1 on CERT or on PROD stops the PROD deploy.</li>
+<li><strong>A live check on CERT only.</strong> Rejected by the user: the PROD pages are in the check, and the telemetry guard keeps the PROD counts clean.</li>
+</ol>
+</section>
+<section class="section-card adr-section consequences"><p class="kicker">consequences</p><h2 id="consequences">Consequences</h2>
+<ul>
+<li>New files: <code>frontend/e2e/version-move-real-bundle.spec.ts</code>, <code>frontend/e2e/registration-form.spec.ts</code>, <code>frontend/e2e/ranklist-drilldown.spec.ts</code>, <code>frontend/playwright.live.config.ts</code>, <code>frontend/live/public-pages.live.spec.ts</code>, <code>frontend/live/telemetry-block.ts</code>, <code>frontend/scripts/health/serve.d.mts</code>, <code>frontend/scripts/health/example.d.mts</code>, <code>python/tests/test_browser_tests_in_ci.py</code>, three diagrams.</li>
+<li>Changed: <code>ci.yml</code> (the job <code>test-browser</code>), <code>release.yml</code> (the two live-check jobs, <code>deploy-prod</code> needs <code>live-check</code>, the stamp of I13), <code>frontend/playwright.config.ts</code>, <code>frontend/tsconfig.json</code> (svelte-check reads <code>e2e/</code>, <code>live/</code> and the two Playwright configs), <code>frontend/vite.config.ts</code> (Vitest skips <code>live/</code>), <code>scripts/preflight.sh</code>, <code>scripts/ci_summary.py</code> (<code>--junit-label</code>, the wall time of a Playwright run), <code>.gitignore</code>, <code>frontend/src/components/health/TabStrip.svelte</code> (section 7), <code>python/tests/test_release_docs_only_gate.py</code> (the new <code>needs:</code> lines).</li>
+<li>The browser tests: 77 tests in 9 files, in each browser: 154 runs, 59 s on LOCAL.</li>
+<li>The workflow actions <code>actions/cache</code> v6 and <code>actions/upload-artifact</code> v7 run on Node 24 (WFNODE.01).</li>
+</ul>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>Test IDs</th>
+<th>What they prove</th>
+<th>Layer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>PWCI.01–02</td>
+<td>The CI job for each browser, its alert and its summary</td>
+<td>pytest</td>
+</tr>
+<tr>
+<td>PWCI.03</td>
+<td>The projects, the retry, the trace and the JUnit file of the config</td>
+<td>pytest</td>
+</tr>
+<tr>
+<td>PWCI.04</td>
+<td>The full preflight runs both browsers, and <code>--fast</code> skips them</td>
+<td>pytest</td>
+</tr>
+<tr>
+<td>PWCI.05</td>
+<td>The build stamp is the built commit (I13)</td>
+<td>pytest</td>
+</tr>
+<tr>
+<td>PWCI.06–08</td>
+<td>Check 1 before <code>deploy-prod</code>, check 2 after it, no credential, no write</td>
+<td>pytest</td>
+</tr>
+<tr>
+<td>PWCI.09</td>
+<td>The live config opens only the live sites, and the guard stops the telemetry</td>
+<td>pytest</td>
+</tr>
+<tr>
+<td>CISUM.09</td>
+<td>The summary names Playwright and gives the wall time of the run</td>
+<td>pytest</td>
+</tr>
+<tr>
+<td>HDASH.20b</td>
+<td>The tab strip keeps the selected tab in view after a smooth move (section 7)</td>
+<td>Vitest</td>
+</tr>
+<tr>
+<td>N1.1–N1.2, N2.1, N3.1–N3.4</td>
+<td>Section 3</td>
+<td>Playwright</td>
+</tr>
+<tr>
+<td>LIVE.01–05</td>
+<td>Section 4</td>
+<td>Playwright, live</td>
+</tr>
+</tbody>
+</table></div>
+<p>Not fixed, recorded:</p>
+<ul>
+<li><code>main.ce.js</code> is above the size budget of 1,300 kB, and the build warns (I9, ADR-127).</li>
+<li>N1 does not open the Health dashboard after a move: that needs an admin session with a second factor. VERGUARD.10 (Vitest) and VERGUARD.E2E (a small test bundle) keep that path.</li>
+<li>No <code>actionlint</code> check of the workflow files: LOCAL does not have the tool. The workflow tests read the YAML.</li>
+<li>The time that the new jobs add to CI and to the Release is measured on the first run after the push.</li>
+</ul>
+</section></main>
+</div>
+<nav class="pager" aria-label="ADR navigation"><a class="previous" href="127-each-page-moves-itself-to-the-newest-release.html">← ADR-127: Each Page Moves Itself to the Newest Release</a><a class="registry" href="index.html">ADR registry</a><span class="next"></span></nav>
+<footer class="foot">Generated from <code>128-browser-tests-in-ci-and-live-check-after-release.md</code> · source SHA-256 <code>5c0d0192e3f320cacb775a135e29017700ef00f858a8d135f2198b48607e4e28</code></footer>
+</div></body></html>

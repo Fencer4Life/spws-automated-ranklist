@@ -76,6 +76,9 @@ NODE24_FROM = {
     "actions/checkout": 5,
     "actions/setup-node": 5,
     "actions/setup-python": 6,
+    # Read from each action.yml (runs.using) on 9 Dec 2026: cache v5, upload-artifact v6.
+    "actions/cache": 5,
+    "actions/upload-artifact": 6,
     "actions/configure-pages": 6,
     "actions/upload-pages-artifact": 5,
     "actions/deploy-pages": 5,

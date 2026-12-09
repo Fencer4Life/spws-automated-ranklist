@@ -18,6 +18,9 @@ build/
 .svelte2tsx-language-server-files/
 .vite/
 test-results/
+# Playwright output of a CI run (PWCI.02-03): the report and the junit file.
+playwright-report/
+playwright-junit.xml
 ~$*.xlsx
 ~$*.xls
 *.xlsx.tmp
@@ -72,3 +75,4 @@ doc/plans/telemetry-dashboard-pictures-*/
 doc/plans/telemetry-release-5-pictures-*/
 doc/plans/telemetry-drilldown-sheet-pictures-*/
 doc/plans/version-guard-sheet-pictures-*/
+doc/plans/playwright-in-ci-sheet-pictures-*/

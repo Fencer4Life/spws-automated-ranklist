@@ -1,0 +1,112 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 998" role="img" aria-label="Sequence diagram: after deploy-pages and deploy-cert, the Release starts live check 1. The live check opens each public page of CERT and PROD in a browser. Each page reads its rows from the database and loads the bundle with the build stamp. When the browser leaves the page, the page posts its telemetry counts, and the browser stops the request. If all pages pass, deploy-prod can start. If a page fails, the live check sends a Telegram message and PROD is not deployed. After deploy-prod, live check 2 does the same steps on the PROD pages only, and a red check sends a Telegram message." style="width:100%;height:auto;color:var(--ink,#0f1319)">
+  <defs>
+    <marker id="plc-call" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="10" refX="10" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--accent,#12467e)"/></marker>
+    <marker id="plc-open" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M1,1 L10,6 L1,11" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6"/></marker>
+    <marker id="plc-call-r" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="10" refX="10" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--danger,#9e2418)"/></marker>
+    <marker id="plc-open-r" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M1,1 L10,6 L1,11" fill="none" stroke="var(--danger,#9e2418)" stroke-width="1.6"/></marker>
+  </defs>
+  <rect x="4" y="4" width="1112" height="990" rx="6" fill="none" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4"/>
+  <path d="M4 4 h263 v15 l-8 8 H4 z" fill="var(--accent-soft,#dbe7f5)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4"/>
+  <text x="14" y="21" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="11.5" font-weight="700" fill="var(--accent,#12467e)">sd The live check of one release</text>
+  <rect x="26" y="36" width="548" height="890" rx="10" fill="var(--accent-soft,#dbe7f5)" fill-opacity="0.45" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.2" stroke-dasharray="3 4"/>
+  <text x="300" y="52" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="10.5" font-weight="700" letter-spacing="1" fill="var(--accent,#12467e)">GITHUB ACTIONS</text>
+  <path d="M110 118 L110 920" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <path d="M300 118 L300 920" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <path d="M490 118 L490 920" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <path d="M690 118 L690 920" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <path d="M870 138 L870 920" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <path d="M1030 118 L1030 920" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <rect x="34" y="68" width="152" height="50" rx="8" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.6"/>
+  <text x="110" y="89" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">Release</text>
+  <text x="110" y="106" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">release.yml</text>
+  <rect x="224" y="68" width="152" height="50" rx="8" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.6"/>
+  <text x="300" y="89" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">Live check</text>
+  <text x="300" y="106" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">one job for each browser</text>
+  <rect x="414" y="68" width="152" height="50" rx="8" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.6"/>
+  <text x="490" y="89" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">Browser</text>
+  <text x="490" y="106" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">Chromium, WebKit</text>
+  <rect x="614" y="68" width="152" height="50" rx="8" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.6"/>
+  <text x="690" y="89" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">Public page</text>
+  <text x="690" y="106" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">github.io, WordPress</text>
+  <g fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.6"><path d="M844 71 v24 a26 7 0 0 0 52 0 v-24"/><ellipse cx="870" cy="71" rx="26" ry="7"/></g>
+  <text x="870" y="119" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">Database</text>
+  <text x="870" y="134" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">CERT, PROD (Supabase)</text>
+  <rect x="954" y="68" width="152" height="50" rx="2" fill="var(--bg,#fff)" stroke="var(--muted,#414b59)" stroke-width="1.5" stroke-dasharray="6 3"/>
+  <text x="1030" y="81" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10" font-style="italic" fill="var(--muted,#414b59)">«external system»</text>
+  <text x="1030" y="96" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">Telegram</text>
+  <text x="1030" y="111" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11" fill="var(--muted,#414b59)">the admin chat</text>
+  <rect x="105" y="180" width="10" height="730" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <rect x="485" y="248" width="10" height="360" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <rect x="402" y="262" width="556" height="308" rx="3" fill="none" stroke="var(--muted,#414b59)" stroke-width="1.2"/>
+  <path d="M402 262 h52 v12 l-7 7 H402 z" fill="var(--accent-soft,#dbe7f5)" stroke="var(--muted,#414b59)" stroke-width="1.2"/>
+  <text x="410" y="276" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="11" font-weight="700" fill="var(--accent,#12467e)">loop</text>
+  <rect x="457" y="263" width="231" height="18" rx="3" fill="var(--surface,#fff)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1"/>
+  <text x="462" y="276" font-family="system-ui,sans-serif" font-size="11.5" font-style="italic" fill="currentColor">[each public page of CERT and PROD]</text>
+  <rect x="22" y="622" width="1088" height="182" rx="3" fill="none" stroke="var(--muted,#414b59)" stroke-width="1.2"/>
+  <path d="M22 622 h44 v12 l-7 7 H22 z" fill="var(--accent-soft,#dbe7f5)" stroke="var(--muted,#414b59)" stroke-width="1.2"/>
+  <text x="30" y="636" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="11" font-weight="700" fill="var(--accent,#12467e)">alt</text>
+  <rect x="69" y="623" width="125" height="18" rx="3" fill="var(--surface,#fff)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1"/>
+  <text x="74" y="636" font-family="system-ui,sans-serif" font-size="11.5" font-style="italic" fill="currentColor">[each page passed]</text>
+  <path d="M22 690 H1110" stroke="var(--muted,#414b59)" stroke-width="1.2" stroke-dasharray="7 4" fill="none"/>
+  <rect x="27" y="693" width="106" height="18" rx="3" fill="var(--surface,#fff)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1"/>
+  <text x="32" y="706" font-family="system-ui,sans-serif" font-size="11.5" font-style="italic" fill="currentColor">[a page failed]</text>
+  <rect x="22" y="862" width="1088" height="34" rx="3" fill="none" stroke="var(--muted,#414b59)" stroke-width="1.2"/>
+  <path d="M22 862 h44 v12 l-7 7 H22 z" fill="var(--accent-soft,#dbe7f5)" stroke="var(--muted,#414b59)" stroke-width="1.2"/>
+  <text x="30" y="876" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="11" font-weight="700" fill="var(--accent,#12467e)">ref</text>
+  <rect x="69" y="863" width="444" height="18" rx="3" fill="var(--surface,#fff)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1"/>
+  <text x="74" y="876" font-family="system-ui,sans-serif" font-size="11.5" font-style="italic" fill="currentColor">Check 2: steps 2 to 7, the PROD pages only, a Telegram message if red</text>
+  <circle cx="60" cy="180" r="5" fill="var(--accent,#12467e)"/>
+  <path d="M65 180 L105 180" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#plc-open)"/>
+  <text x="98" y="174" text-anchor="end" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">CERT done</text>
+  <path d="M115 214 L300 214" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#plc-open)"/>
+  <text x="205" y="208" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">1 · start check 1</text>
+  <path d="M300 248 L485 248" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#plc-call)"/>
+  <text x="395" y="242" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">2 · open each page</text>
+  <path d="M495 314 L690 314" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#plc-call)"/>
+  <text x="590" y="308" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">3 · load the page</text>
+  <path d="M690 348 L870 348" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#plc-call)"/>
+  <text x="780" y="342" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">4 · read the rows</text>
+  <path d="M870 382 L690 382" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#plc-open)"/>
+  <text x="780" y="376" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">the rows</text>
+  <path d="M690 416 L495 416" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#plc-open)"/>
+  <text x="590" y="410" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">rows, bundle with the stamp</text>
+  <path d="M495 436 h30 v32 h-30" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#plc-call)"/>
+  <text x="535" y="448" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">5 · check rows,</text>
+  <text x="535" y="462" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">stamp, errors</text>
+  <path d="M690 502 L495 502" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#plc-open)"/>
+  <text x="590" y="496" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">6 · post the counts</text>
+  <path d="M495 522 h30 v32 h-30" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#plc-call)"/>
+  <text x="535" y="534" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">7 · stop the</text>
+  <text x="535" y="548" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">telemetry request</text>
+  <path d="M485 608 L300 608" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#plc-open)"/>
+  <text x="395" y="602" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">passed and failed pages</text>
+  <path d="M300 674 L115 674" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#plc-open)"/>
+  <text x="205" y="668" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">8 · deploy-prod can start</text>
+  <path d="M300 738 L1030 738" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#plc-open)"/>
+  <text x="395" y="732" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">9 · check 1 FAILED</text>
+  <path d="M126 754 h84 l10 10 v30 h-94 z" fill="var(--warn-soft,#f4e6c8)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.1"/>
+  <text x="136" y="770" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">PROD is not</text>
+  <text x="136" y="784" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">deployed</text>
+  <path d="M12 834 H1108 M12 838 H1108" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.2" fill="none"/>
+  <rect x="470" y="825" width="179" height="22" rx="4" fill="var(--surface,#fff)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.2"/>
+  <text x="560" y="840" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="12" font-weight="700" letter-spacing="1.5" fill="var(--accent,#12467e)">AFTER DEPLOY-PROD</text>
+  <path d="M12 930 H1108" stroke="var(--line-strong,#b3bdcc)" stroke-width="1" fill="none"/>
+  <path d="M20 950 H52" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#plc-call)"/>
+  <text x="60" y="954" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">call: the sender waits</text>
+  <path d="M220 950 H252" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#plc-open)"/>
+  <text x="260" y="954" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">message: the sender does not wait</text>
+  <path d="M489 950 H521" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#plc-open)"/>
+  <text x="529" y="954" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">answer</text>
+  <circle cx="593" cy="950" r="4.5" fill="var(--accent,#12467e)"/><path d="M598 950 H620" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#plc-open)"/>
+  <text x="628" y="954" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">trigger from outside the diagram</text>
+  <rect x="863" y="942" width="9" height="16" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <text x="891" y="954" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">a participant at work</text>
+  <rect x="22" y="967" width="28" height="14" rx="3" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.4"/>
+  <text x="60" y="978" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">part of our system</text>
+  <g fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"><path d="M201 969 v9 a10 3 0 0 0 20 0 v-9"/><ellipse cx="211" cy="969" rx="10" ry="3"/></g>
+  <text x="235" y="978" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">data store</text>
+  <rect x="321" y="967" width="28" height="14" rx="1" fill="var(--bg,#fff)" stroke="var(--muted,#414b59)" stroke-width="1.3" stroke-dasharray="5 3"/>
+  <text x="359" y="978" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">system of a different party</text>
+  <rect x="553" y="967" width="28" height="14" rx="4" fill="var(--accent-soft,#dbe7f5)" fill-opacity="0.6" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.2" stroke-dasharray="3 4"/>
+  <text x="591" y="978" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">environment or platform</text>
+</svg>

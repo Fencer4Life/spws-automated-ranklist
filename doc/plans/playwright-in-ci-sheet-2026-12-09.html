@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Browser tests in CI and the live check: the sheet before the commit</title>
+<style>
+  :root{
+    --bg:#e8ecf3; --surface:#ffffff; --surface-2:#dce2ec;
+    --ink:#0f1319; --muted:#414b59; --faint:#6b7482;
+    --line:#c9d1dc; --line-strong:#b3bdcc;
+    --accent:#12467e; --accent-ink:#0d3763; --accent-soft:#dbe7f5;
+    --danger:#9e2418; --danger-soft:#f7ddd9;
+    --good:#0f5f37; --good-soft:#d8eede;
+    --warn:#7a4d02; --warn-soft:#f4e6c8;
+    --serif:"Iowan Old Style","Charter","Palatino Linotype",Palatino,Georgia,serif;
+    --sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,"Cascadia Code",Consolas,monospace;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --bg:#12151b; --surface:#1b2029; --surface-2:#232935;
+      --ink:#f1f4f8; --muted:#aeb8c6; --faint:#7c8797;
+      --line:#2c333f; --line-strong:#3c4552;
+      --accent:#8cbdec; --accent-ink:#a9d0f5; --accent-soft:#1a2a3c;
+      --danger:#f59a90; --danger-soft:#331d1a;
+      --good:#6cdc98; --good-soft:#15271b;
+      --warn:#e6bd6f; --warn-soft:#282011;
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#12151b; --surface:#1b2029; --surface-2:#232935;
+    --ink:#f1f4f8; --muted:#aeb8c6; --faint:#7c8797;
+    --line:#2c333f; --line-strong:#3c4552;
+    --accent:#8cbdec; --accent-ink:#a9d0f5; --accent-soft:#1a2a3c;
+    --danger:#f59a90; --danger-soft:#331d1a;
+    --good:#6cdc98; --good-soft:#15271b;
+    --warn:#e6bd6f; --warn-soft:#282011;
+  }
+  :root[data-theme="light"]{
+    --bg:#e8ecf3; --surface:#ffffff; --surface-2:#dce2ec;
+    --ink:#0f1319; --muted:#414b59; --faint:#6b7482;
+    --line:#c9d1dc; --line-strong:#b3bdcc;
+    --accent:#12467e; --accent-ink:#0d3763; --accent-soft:#dbe7f5;
+    --danger:#9e2418; --danger-soft:#f7ddd9;
+    --good:#0f5f37; --good-soft:#d8eede;
+    --warn:#7a4d02; --warn-soft:#f4e6c8;
+  }
+
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:20px;line-height:1.62;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:56rem;margin:0 auto;padding:60px 30px 110px}
+  code,.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+  code{background:var(--surface-2);color:var(--ink);padding:.1em .4em;border-radius:5px;font-size:.82em;font-weight:600;border:1px solid var(--line)}
+  a{color:var(--accent)}
+  a:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:2px}
+
+  .eyebrow{font-family:var(--mono);font-size:14px;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);margin:0 0 16px;font-weight:700}
+  h1{font-family:var(--serif);font-weight:700;font-size:clamp(38px,6vw,56px);line-height:1.06;letter-spacing:-.015em;margin:0 0 20px;text-wrap:balance;max-width:19ch;color:var(--ink)}
+  .dek{font-size:23px;line-height:1.5;color:var(--muted);margin:0 0 28px;max-width:56ch}
+  .dek b{color:var(--ink);font-weight:700}
+  .meta{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 8px}
+  .pill{display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);font-size:14px;letter-spacing:.02em;font-weight:600;padding:7px 13px;border-radius:7px;border:1px solid var(--line-strong);background:var(--surface);color:var(--muted)}
+  .pill .dot{width:8px;height:8px;border-radius:50%;background:var(--accent)}
+  .pill.warn .dot{background:var(--warn)}
+  .pill.danger .dot{background:var(--danger)}
+
+  .rule{height:2px;background:var(--line);border:0;margin:48px 0}
+  section{margin-top:52px}
+  .kicker{font-family:var(--mono);font-size:14px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:700;margin:0 0 10px}
+  h2{font-family:var(--serif);font-weight:700;font-size:33px;line-height:1.14;letter-spacing:-.012em;margin:0 0 18px;text-wrap:balance;color:var(--ink)}
+  h3{font-size:20px;font-weight:800;margin:26px 0 10px;letter-spacing:.005em;color:var(--ink)}
+  p{margin:0 0 16px;max-width:64ch}
+  ul,ol{margin:0 0 16px;padding-left:1.4em;max-width:64ch}
+  li{margin:9px 0}
+  li::marker{color:var(--accent)}
+  strong{font-weight:700;color:var(--ink)}
+  em{font-style:italic;color:var(--ink)}
+
+  .note{border:1px solid var(--line);border-left-width:5px;border-radius:10px;background:var(--surface);padding:18px 22px;margin:20px 0;max-width:none}
+  .note>:last-child{margin-bottom:0}
+  .note .lede{font-weight:800;font-size:19px;margin:0 0 8px;display:flex;align-items:center;gap:11px}
+  .note p{max-width:62ch}
+  .note.danger{border-left-color:var(--danger);background:var(--danger-soft)}
+  .note.danger .lede{color:var(--danger)}
+  .note.good{border-left-color:var(--good);background:var(--good-soft)}
+  .note.good .lede{color:var(--good)}
+  .note.warn{border-left-color:var(--warn);background:var(--warn-soft)}
+  .note.warn .lede{color:var(--warn)}
+  .note.accent{border-left-color:var(--accent);background:var(--accent-soft)}
+  .note.accent .lede{color:var(--accent-ink)}
+  .tick{font-family:var(--mono);font-weight:800;font-size:17px}
+
+  .op{margin:22px 0}
+  .op-tag{display:inline-block;font-family:var(--mono);font-size:14px;font-weight:800;letter-spacing:.09em;padding:5px 12px;border-radius:6px;margin-bottom:2px;background:var(--surface-2);border:1px solid var(--line);color:var(--muted)}
+  .op-tag.c{color:var(--good);background:var(--good-soft);border-color:transparent}
+  .op-tag.u{color:var(--accent);background:var(--accent-soft);border-color:transparent}
+  .op-tag.d{color:var(--danger);background:var(--danger-soft);border-color:transparent}
+  .op .set{font-family:var(--mono);font-size:16px;color:var(--faint);margin-left:10px}
+
+  .tablewrap{overflow-x:auto;margin:18px 0;border:1px solid var(--line);border-radius:10px}
+  table{border-collapse:collapse;width:100%;font-size:17px;min-width:560px}
+  th,td{text-align:left;vertical-align:top;padding:13px 16px;border-bottom:1px solid var(--line)}
+  tr:last-child td{border-bottom:0}
+  thead th{background:var(--surface-2);font-family:var(--mono);font-size:13px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:700}
+  tbody tr:hover{background:var(--surface-2)}
+  td code{background:transparent;border:0;padding:0;font-size:.9em;color:var(--muted)}
+  .chip{font-family:var(--mono);font-size:13px;font-weight:800;letter-spacing:.03em;padding:3px 9px;border-radius:6px;white-space:nowrap}
+  .chip.over{color:var(--danger);background:var(--danger-soft)}
+  .chip.fill{color:var(--accent);background:var(--accent-soft)}
+  .chip.never{color:var(--good);background:var(--good-soft)}
+  .chip.warn{color:var(--warn);background:var(--warn-soft)}
+  .chip.plain{color:var(--muted);background:var(--surface-2);border:1px solid var(--line)}
+  .strike{text-decoration:line-through;color:var(--faint)}
+
+  pre.trace{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-left:5px solid var(--warn);border-radius:10px;padding:16px 20px;margin:18px 0;font-family:var(--mono);font-size:15px;line-height:1.7;color:var(--ink)}
+  pre.trace b{color:var(--danger)}
+
+  ol.steps{counter-reset:step;list-style:none;padding-left:0;max-width:64ch}
+  ol.steps>li{position:relative;padding-left:48px;margin:15px 0;min-height:32px}
+  ol.steps>li::before{counter-increment:step;content:counter(step);position:absolute;left:0;top:-2px;width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:16px;font-weight:800;background:var(--accent);color:#fff;border:0}
+  .foot{margin-top:60px;padding-top:24px;border-top:2px solid var(--line);font-size:15px;color:var(--faint);font-family:var(--mono)}
+  .diagram{position:relative;left:50%;transform:translateX(-50%);width:min(1160px,calc(100vw - 40px));box-sizing:border-box;overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--surface);padding:12px;margin:18px 0}
+  .diagram svg{display:block;min-width:760px;width:100%;height:auto;margin:0}
+  pre{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px;font-size:15px;line-height:1.5}
+  td.q{font-style:italic}
+  .pair{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:18px 0}
+  .pair.wide{position:relative;left:50%;transform:translateX(-50%);width:min(1160px,calc(100vw - 40px))}
+  .pair figure{margin:0}
+  .pair figcaption{font-family:var(--mono);font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0 0 6px}
+  .shot{border:1px solid var(--line);border-radius:10px;overflow:auto;max-height:820px;background:var(--surface)}
+  .shot img{display:block;width:100%;height:auto}
+  @media (max-width:760px){.pair{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+<p class="eyebrow">Release · Playwright in CI · ADR-128 · sheet · 9 Dec 2026</p>
+<h1>Browser tests in CI and the live check: the sheet before the commit</h1>
+<p class="dek">The code of the signed plan (rev 5) is <b>built and tested on LOCAL</b>. The full preflight ends with exit 0, with the new browser gate. This sheet shows what I built and one defect that WebKit found, with its fix. It also gives the differences from the plan, the proof and the text of ADR-128. <b>You approved the sheet and signed ADR-128 on 9 Dec 2026: <q>Approve, sign, commit</q>.</b></p>
+<div class="meta"><span class="pill"><span class="dot"></span>branch claude/telemetry-release-1-and-rag-every-commit</span><span class="pill good"><span class="dot"></span>approved and signed 9 Dec 2026</span><span class="pill good"><span class="dot"></span>preflight exit 0 (26 of 26 gates)</span></div>
+<hr class="rule">
+
+<section id="approve">
+<p class="kicker">Section 1</p>
+<h2>What you approve and sign</h2>
+<div class="tablewrap"><table><thead><tr><th>No.</th><th>What</th><th>My recommendation</th><th>Section</th></tr></thead><tbody>
+<tr><td>A1</td><td>The browser tests in CI (two jobs), the preflight gate and the new tests N1 to N3. The live check before and after the PROD deploy.</td><td>Approve.</td><td>2, 6</td></tr>
+<tr><td>A2</td><td>The fix of the tab strip of the Health dashboard: a defect of Safari that the new WebKit project found. It is a change of a screen, so it needs your approval.</td><td>Approve.</td><td>3</td></tr>
+<tr><td>A3</td><td>Five ways in which the code differs from the plan, each with its reason.</td><td>Approve.</td><td>5</td></tr>
+<tr><td>A4</td><td>The text of <a href="../adr/128-browser-tests-in-ci-and-live-check-after-release.html">ADR-128</a>, and its amendments of ADR-011 and ADR-127. Their status is Accepted.</td><td>Sign it.</td><td>7</td></tr>
+</tbody></table></div>
+<div class="note good"><p class="lede">Approved and signed on 9 Dec 2026</p><p>You wrote in chat: <q>Approve, sign, commit</q>. That approves A1 to A3 and signs ADR-128 and its amendments of ADR-011 and ADR-127 (A4). Their status is Accepted.</p></div>
+</section>
+
+<section id="built">
+<p class="kicker">Section 2</p>
+<h2>What I built</h2>
+<ul>
+<li><b>Two CI jobs.</b> <code>ci.yml</code> has the job <code>test-browser</code>, one job for Chromium and one for WebKit, at the same time as the other jobs. Each job caches the browser files and keeps the report of a red run for 7 days. On a failure it sends a Telegram message (I14). It writes its section of the run summary, with each failed test by name.</li>
+<li><b>The config.</b> <code>playwright.config.ts</code>: the projects <code>chromium</code> and <code>webkit</code>, one retry in CI with a trace, 4 workers in CI, a JUnit file. CI always starts its own preview server.</li>
+<li><b>The preflight gate.</b> &ldquo;playwright chromium + webkit (CI)&rdquo; in the full run. <code>--fast</code> skips it.</li>
+<li><b>Three new tests.</b> N1: two real builds of <code>main.ce.js</code>, a move to the second build past <code>max-age=600</code>, and the hold of the drilldown window. N2: the registration form in the real bundle with a stub in place of the database, up to the styled payment step. N3: the drilldown window opens, and three ways close it.</li>
+<li><b>The live check.</b> <code>playwright.live.config.ts</code> and <code>frontend/live/</code>. Check 1 (<code>live-check</code>) after <code>deploy-pages</code> and <code>deploy-cert</code>, on 8 pages of CERT and PROD. <code>deploy-prod</code> needs it. Check 2 (<code>live-check-after-prod</code>) after <code>deploy-prod</code>, on the 5 PROD pages, with a Telegram message if it is red.</li>
+<li><b>No PROD telemetry.</b> A route on the browser context stops each request to <code>fn_telemetry_record</code>. The check leaves each page to force the send, and it fails if a request gets through.</li>
+<li><b>I13.</b> The build stamp is the commit that the job <code>build</code> checked out, not <code>github.sha</code>.</li>
+<li><b>Quality items on the way.</b> svelte-check now reads <code>e2e/</code>, <code>live/</code> and the two Playwright configs (two type declarations added for the heat-map helpers). Vitest skips <code>live/</code>. The run summary names Playwright and gives the wall time of the run (CISUM.09).</li>
+<li><b>The CI/CD page (your request of 9 Dec 2026).</b> The new handbook page <a href="../handbook/operations/ci-cd-pipeline.html">How CI and the Release work</a> has nine pictures. They show the path of a change, the data of each page, the gates and the two job graphs. They also show the release gate, one release in sequence, its timeline and the ends of a run.</li>
+<li><b>The documents.</b> ADR-128 with three diagrams, the amendments of ADR-011 and ADR-127, NFR-21 and its RTM section, HDASH.20b, Appendix C, two handbook pages and <code>doc/claude/testing.md</code>.</li>
+</ul>
+</section>
+
+<section id="pictures">
+<p class="kicker">Section 3</p>
+<h2>The one screen that changes: the tab strip in Safari</h2>
+<p>HFORM.E2E failed in WebKit in 3 of 45 runs. The admin taps &rsaquo; and then a tab while the strip still moves. The strip centres the selected tab, but Safari goes on with the smooth move of the arrow. The selected tab ends out of view. With a wait after the arrow, 45 of 45 runs passed, so the defect is in the tab strip.</p>
+<p>The fix: after a selection, the strip keeps the selected tab in its centre for 700 ms. A tap on an arrow ends that time at once. <code>scrollTo</code> with <code>'instant'</code> did not stop the move in WebKit (14 of 180 runs failed). With the fix, 180 of 180 runs passed. Chromium did not have the defect, and the screen looks the same in each other case.</p>
+<h3>WebKit · phone, 375 px · after &rsaquo; and a tap on the last tab</h3>
+<div class="pair"><figure><figcaption>Before: &ldquo;Tab 12 of 12: Season rules&rdquo; is selected, but out of view</figcaption><div class="shot"><a href="playwright-in-ci-sheet-pictures-2026-12-09/before-webkit-phone.png"><img loading="lazy" src="playwright-in-ci-sheet-pictures-2026-12-09/before-webkit-phone.png" alt="Before: the selected tab Season rules is out of view"></a></div></figure><figure><figcaption>After: the selected tab is in the centre</figcaption><div class="shot"><a href="playwright-in-ci-sheet-pictures-2026-12-09/after-webkit-phone.png"><img loading="lazy" src="playwright-in-ci-sheet-pictures-2026-12-09/after-webkit-phone.png" alt="After: the selected tab Season rules is in view"></a></div></figure></div>
+<p>I took the pictures in WebKit from the test page of the Health dashboard with the example data (<code>scripts/health/serve.mjs</code>). The before picture uses <code>TabStrip.svelte</code> of main.</p>
+</section>
+
+<section id="same">
+<p class="kicker">Section 4</p>
+<h2>What does not change</h2>
+<ul>
+<li>The public pages: no new element, no new text, no new telemetry name. No migration.</li>
+<li>The Release takes longer only before the PROD approval: check 1 runs after <code>deploy-cert</code>, at the same time for both browsers. The time of the first run after the push is the measure.</li>
+<li>A push of documents only still builds nothing in the Release (ADR-094). CI runs the browser tests at each push, as the plan says (P6).</li>
+</ul>
+</section>
+
+<section id="differ">
+<p class="kicker">Section 5</p>
+<h2>Where the code differs from the plan</h2>
+<div class="tablewrap"><table><thead><tr><th>No.</th><th>The plan</th><th>The code</th><th>The reason</th></tr></thead><tbody>
+<tr><td>C1</td><td>N1: an open admin page opens the dashboard after the second build.</td><td>N1 moves an open public page to the second build, and N1.2 proves the hold of the drilldown window in the real bundle.</td><td>The dashboard needs an admin session with a second factor. VERGUARD.10 (Vitest) and VERGUARD.E2E keep the dashboard path. N1.2 is new: a mutation without <code>holdMove</code> made it red.</td></tr>
+<tr><td>C2</td><td>The live check: the page shows rows.</td><td>Also: the page loads one time (no move by the guard), and github.io must serve the new <code>version.json</code> and <code>main.ce.js</code> within 5 minutes.</td><td>A loop of moves on a live page is the worst case of ADR-127, and the CDN can lag after a deploy.</td></tr>
+<tr><td>C3</td><td>The pages of the live check: not listed.</td><td>8 pages: the github.io app, calculator, scoring table and <code>register.html</code>, and the 4 public WordPress pages.</td><td><code>register.html</code> on github.io reads PROD (ADR-079), so check 2 reads it too. The FTL export page is protected and stays out.</td></tr>
+<tr><td>C4</td><td>The tab strip: not in the plan.</td><td>The fix of section 3, with HDASH.20b.</td><td>The new WebKit project found a real defect. Quality first: a flaky test gets a repair, not a retry.</td></tr>
+<tr><td>C5</td><td>The CERT proof: zero new rows.</td><td>The sums of the counters, 0 before and 0 after 18 runs, plus a positive control without a write.</td><td>CERT had no telemetry row at all, so a zero alone proves little. The control: the CERT app sends to the CERT host, and CERT lets anon call the function.</td></tr>
+</tbody></table></div>
+</section>
+
+<section id="proof">
+<p class="kicker">Section 6</p>
+<h2>The proof</h2>
+<div class="tablewrap"><table><thead><tr><th>Check</th><th>Result</th></tr></thead><tbody>
+<tr><td>Full preflight</td><td>exit 0, 26 of 26 gates, with &ldquo;playwright chromium + webkit (CI)&rdquo;</td></tr>
+<tr><td>Browser tests, CI mode, both browsers</td><td>154 passed (77 in each browser) in 59 s on LOCAL</td></tr>
+<tr><td>Live check against the live sites</td><td>16 of 16 passed (8 pages, 2 browsers) in 16 s</td></tr>
+<tr><td>Workflow tests PWCI.01&ndash;09, CISUM.09, VERSTAMP.02</td><td>All pass. RED first: 11 failed before the change.</td></tr>
+<tr><td>N2 mutation: one stub removed</td><td>red, and the message names the request</td></tr>
+<tr><td>N1.2 mutation: no <code>holdMove</code> on the drilldown window</td><td>red: &ldquo;the page stays while the window is open&rdquo;</td></tr>
+<tr><td>HDASH.20b on the old tab strip</td><td>Red (expected 70 to be 1040). Green on the new one.</td></tr>
+<tr><td>HFORM.E2E in WebKit, 180 runs</td><td>180 passed (before the fix: 3 of 45 failed)</td></tr>
+<tr><td>CERT telemetry during 18 live runs</td><td>0 before, 0 after</td></tr>
+<tr><td>svelte-check with <code>e2e/</code> and <code>live/</code></td><td>658 files, 0 errors, 0 warnings</td></tr>
+</tbody></table></div>
+</section>
+
+<section id="adr">
+<p class="kicker">Section 7</p>
+<h2>ADR-128 and its two amendments</h2>
+<p>Read <a href="../adr/128-browser-tests-in-ci-and-live-check-after-release.html">ADR-128</a>. It amends <a href="../adr/011-artifact-release-pipeline.html">ADR-011</a> (<code>deploy-prod</code> needs the live check) and <a href="../adr/127-each-page-moves-itself-to-the-newest-release.html">ADR-127</a> (the stamp is the built commit, and VERGUARD.E2E runs in CI). Each has the status Accepted.</p>
+</section>
+
+<section id="issues">
+<p class="kicker">Section 8</p>
+<h2>Each issue that I know, with a number</h2>
+<div class="tablewrap"><table><thead><tr><th>No.</th><th>Issue</th><th>Where it goes</th></tr></thead><tbody>
+<tr><td>I9</td><td><code>main.ce.js</code> is above the size budget of 1,300 kB, and the build warns.</td><td>Open, its own decision (ADR-127).</td></tr>
+<tr><td>I12</td><td>The source read again has no retry on a 502.</td><td>Open.</td></tr>
+<tr><td>I13</td><td>The build stamp named the commit that started the run.</td><td>Fixed here (PWCI.05).</td></tr>
+<tr><td>I14</td><td>A red CI job sent no Telegram message.</td><td>Fixed here for the browser jobs. The other CI jobs still send none: a follow-up.</td></tr>
+<tr><td>I15</td><td>No <code>actionlint</code> on LOCAL.</td><td>The workflow tests read the YAML. Installing the tool needs your word.</td></tr>
+<tr><td>I16</td><td>The time that the jobs add to CI and the Release.</td><td>Measured on the first run after the push.</td></tr>
+</tbody></table></div>
+</section>
+</div>
+</body>
+</html>

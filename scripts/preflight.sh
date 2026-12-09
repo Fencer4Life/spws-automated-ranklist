@@ -102,7 +102,12 @@ gate "postgrestools (CI)"             bash scripts/check-postgrestools.sh
 if [[ $FAST -eq 1 ]]; then
   RESULTS+=("SKIP  supabase test db (CI) — --fast")
   RESULTS+=("SKIP  pgTAP plans all ran (CI) — --fast")
+  RESULTS+=("SKIP  playwright chromium + webkit (CI) — --fast")
 else
+  # test-browser: the browser tests in both browsers of CI's matrix. The config
+  # builds the bundle and starts its own preview server; about 2 minutes (PWCI.04,
+  # P2 A of doc/plans/playwright-in-ci-brainstorm-2026-12-09.html).
+  gate "playwright chromium + webkit (CI)" bash -c 'cd frontend && npx playwright test --project=chromium --project=webkit'
   # Its output is kept for the plan check below, as CI's pgTAP job keeps pgtap.out.
   PGTAP_OUT="$(mktemp)"
   gate "supabase test db (CI)"        bash -c 'set -o pipefail; supabase test db 2>&1 | tee "$1"' _ "$PGTAP_OUT"

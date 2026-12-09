@@ -410,7 +410,10 @@ def test_deploy_jobs_inherit_the_gate_through_build() -> None:
     workflow = (ROOT / ".github/workflows/release.yml").read_text()
 
     assert "needs: build" in workflow
-    assert "needs: [build, deploy-cert, deploy-pages]" in workflow
+    # ADR-128: deploy-prod also needs the live check, which itself needs build.
+    assert "needs: [build, deploy-cert, deploy-pages, live-check]" in workflow
+    assert "needs: [build, deploy-pages, deploy-cert]" in workflow
+    assert "needs: [build, deploy-prod]" in workflow
 
 
 # ─── Every deploy records its commit (ADR-094 amendment 2026-10-24) ──────────
