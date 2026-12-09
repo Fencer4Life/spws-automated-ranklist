@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="doc-source" content="Project Specification. SPWS Automated Ranklist System.md">
-<meta name="doc-source-sha256" content="49f6c28168388d18c111fdf6ef93644e4efa60e7058933e58768e09a3ae6a924">
+<meta name="doc-source-sha256" content="e8a080697897a7f30a595eaf8dd4a5fb853a9e09051800c5d6fdc3fd1248b0ef">
 <title>Project Specification: SPWS Automated Ranklist System · SPWS</title>
 <link rel="stylesheet" href="adr/assets/adr.css">
 </head>
@@ -3034,7 +3034,7 @@ Season folder naming: <code>{start_year}_{end_year_short}</code> (e.g. <code>202
 </tr>
 <tr>
 <td><a href="adr/127-each-page-moves-itself-to-the-newest-release.html">ADR-127</a></td>
-<td><strong>Accepted</strong> (proposed and accepted 2026-12-09. The user signed the plan <code>doc/plans/page-moves-to-newest-release-plan-2026-12-09.html</code> rev 3 in chat on 2026-12-09: &quot;Sign as recommended&quot;, approved the sheet <code>doc/plans/version-guard-sheet-2026-12-09.html</code> and signed the text on the same day: &quot;Approve, sign, commit&quot;. Built on LOCAL). <strong>Each page moves itself to the newest release.</strong> On 9 Dec 2026 an old <code>main.ce.js</code> asked for a dashboard file that the release had deleted. Each release writes its commit SHA into each bundle and into <code>version.json</code>, and a check stops a wrong stamp. The version guard (<code>frontend/src/lib/versionGuard.ts</code>) reads <code>version.json</code> at the start, on a visible tab, every 5 minutes, before the dashboard and after a failed import, refreshes the cached files and reloads the page. Each window and a typed registration form hold the move. No second move to the same build within 2 minutes. After a move the admin stays signed in on the same view, and the 59-minute limit counts from the first sign-in. The files of two releases never mix: the user refused kept old files and a dashboard file with a stable name. Four diagrams in <code>doc/assets/diagrams/</code>. <strong>Amends</strong> ADR-016 (session management). NFR-20.</td>
+<td><strong>Accepted</strong> (proposed and accepted 2026-12-09. The user signed the plan <code>doc/plans/page-moves-to-newest-release-plan-2026-12-09.html</code> rev 3 in chat on 2026-12-09: &quot;Sign as recommended&quot;, approved the sheet <code>doc/plans/version-guard-sheet-2026-12-09.html</code> and signed the text on the same day: &quot;Approve, sign, commit&quot;. On CERT and PROD 2026-12-09, main 337c8125, Release run 48398958391). <strong>Each page moves itself to the newest release.</strong> On 9 Dec 2026 an old <code>main.ce.js</code> asked for a dashboard file that the release had deleted. Each release writes its commit SHA into each bundle and into <code>version.json</code>, and a check stops a wrong stamp. The version guard (<code>frontend/src/lib/versionGuard.ts</code>) reads <code>version.json</code> at the start, on a visible tab, every 5 minutes, before the dashboard and after a failed import, refreshes the cached files and reloads the page. Each window and a typed registration form hold the move. No second move to the same build within 2 minutes. After a move the admin stays signed in on the same view, and the 59-minute limit counts from the first sign-in. The files of two releases never mix: the user refused kept old files and a dashboard file with a stable name. Four diagrams in <code>doc/assets/diagrams/</code>. <strong>Amends</strong> ADR-016 (session management). NFR-20.</td>
 <td>ADR-007, ADR-016, ADR-083, ADR-090, ADR-094, ADR-109, ADR-126</td>
 </tr>
 <tr>
@@ -3161,5 +3161,5 @@ Season folder naming: <code>{start_year}_{end_year_short}</code> (e.g. <code>202
 </section></main>
 </div>
 <nav class="pager" aria-label="Documentation navigation"><a class="registry" href="handbook/index.html">← Current handbook</a><a class="next" href="adr/index.html">ADR registry →</a></nav>
-<footer class="foot">Generated from <code>Project Specification. SPWS Automated Ranklist System.md</code> · source SHA-256 <code>49f6c28168388d18c111fdf6ef93644e4efa60e7058933e58768e09a3ae6a924</code></footer>
+<footer class="foot">Generated from <code>Project Specification. SPWS Automated Ranklist System.md</code> · source SHA-256 <code>e8a080697897a7f30a595eaf8dd4a5fb853a9e09051800c5d6fdc3fd1248b0ef</code></footer>
 </div></body></html>

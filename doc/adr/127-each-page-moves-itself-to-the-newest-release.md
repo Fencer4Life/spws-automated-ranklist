@@ -1,6 +1,6 @@
 # ADR-127: Each Page Moves Itself to the Newest Release
 
-**Status:** Accepted (proposed and accepted 2026-12-09). The user signed the plan in chat on 2026-12-09: <q>Sign as recommended</q>. The user approved the sheet `doc/plans/version-guard-sheet-2026-12-09.html` (S1 to S5) and signed this text on the same day: <q>Approve, sign, commit</q>. Built and tested on LOCAL. It is not on CERT or PROD yet.
+**Status:** Accepted (proposed and accepted 2026-12-09). The user signed the plan in chat on 2026-12-09: <q>Sign as recommended</q>. The user approved the sheet `doc/plans/version-guard-sheet-2026-12-09.html` (S1 to S5) and signed this text on the same day: <q>Approve, sign, commit</q>. It is on CERT and PROD since 2026-12-09 (main 337c8125, Release run 48398958391). On github.io, `version.json` and both bundles hold the stamp 337c8125.
 
 **Date:** 2026-12-09
 

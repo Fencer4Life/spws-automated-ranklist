@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="doc-source" content="requirements-traceability-matrix.md">
-<meta name="doc-source-sha256" content="d1213ade84825f5b2aed4ceed25ec37536800f551ea631f85c44050d0bb20839">
+<meta name="doc-source-sha256" content="70071b04f03149bbf1a98adbddb3e23c90c25c17ff9d9c651ec1f0c020139c77">
 <title>Requirements Traceability Matrix (RTM) · SPWS</title>
 <link rel="stylesheet" href="adr/assets/adr.css">
 </head>
@@ -1336,7 +1336,7 @@
 <td><strong>Each page runs one whole release.</strong> The user's rule of 9 Dec 2026: &quot;i want to enforce upgrade to the newest version&quot;. Each release writes its commit SHA into each bundle and into <code>version.json</code>, and a check stops a release with a wrong stamp.<br>The version guard of each page reads <code>version.json</code> at the start, when the tab is visible again, every 5 minutes, before the dashboard and after a failed import. If the build differs, it refreshes the cached files and reloads the page. An open window and a typed registration form hold the move.<br>No second move to the same build within 2 minutes. After a move the admin stays signed in, on the same view. The 59-minute limit counts from the first sign-in. The files of two releases never mix.</td>
 <td>ADR-127, ADR-016</td>
 <td>VERSTAMP.01–02, VERGUARD.01–12, VERGUARD.E2E</td>
-<td>Built on LOCAL 2026-12-09, not released</td>
+<td><strong>Released</strong> to CERT and PROD 2026-12-09 (ADR-127, main 337c8125, Release run 48398958391)</td>
 </tr>
 </tbody>
 </table></div>
@@ -9878,49 +9878,49 @@
 <td>The plugin puts <code>SPWS_BUILD</code> into each bundle as <code>__SPWS_BUILD__</code>, and the app build writes <code>version.json</code>. No value gives <code>dev</code> and no file. A value that is not a SHA stops the build. Both Vite configurations hold the plugin.</td>
 <td>Vitest</td>
 <td><code>frontend/tests/versionStamp.test.ts</code></td>
-<td>Built on LOCAL 2026-12-09, not released</td>
+<td><strong>Released</strong> to CERT and PROD 2026-12-09 (ADR-127, main 337c8125, Release run 48398958391)</td>
 </tr>
 <tr>
 <td>VERSTAMP.02</td>
 <td><code>release.yml</code> gives <code>SPWS_BUILD</code> to the two build steps. &quot;Verify the build stamp&quot; runs after the CE merge and before <code>configure-pages</code>, and stops a release whose <code>version.json</code>, <code>main.ce.js</code> or github.io app does not hold the SHA.</td>
 <td>pytest</td>
 <td><code>python/tests/test_release_build_stamp.py</code></td>
-<td>Built on LOCAL 2026-12-09, not released</td>
+<td><strong>Released</strong> to CERT and PROD 2026-12-09 (ADR-127, main 337c8125, Release run 48398958391)</td>
 </tr>
 <tr>
 <td>VERGUARD.01–08</td>
 <td>The same build does nothing. A different build refreshes the bundle file and the page with <code>cache: 'reload'</code>, writes the move record and reloads. A hold delays the move. The read of <code>version.json</code> passes every cache. A failed read does nothing. The stamp <code>dev</code> switches the guard off. No second move to the same build within 2 minutes, and the button has no limit. The checks: the start, a visible tab, every 5 minutes. One guard for each page.</td>
 <td>Vitest</td>
 <td><code>frontend/tests/versionGuard.test.ts</code></td>
-<td>Built on LOCAL 2026-12-09, not released</td>
+<td><strong>Released</strong> to CERT and PROD 2026-12-09 (ADR-127, main 337c8125, Release run 48398958391)</td>
 </tr>
 <tr>
 <td>VERGUARD.09</td>
 <td>Each of the 13 windows holds the move through <code>{@attach holdMove}</code> on its dialog element. The registration form holds from the first typed character until it sends the entry.</td>
 <td>Vitest</td>
 <td><code>frontend/tests/versionGuard.holds.test.ts</code></td>
-<td>Built on LOCAL 2026-12-09, not released</td>
+<td><strong>Released</strong> to CERT and PROD 2026-12-09 (ADR-127, main 337c8125, Release run 48398958391)</td>
 </tr>
 <tr>
 <td>VERGUARD.10</td>
 <td><code>DashboardLoader.svelte</code> checks the version before the dashboard import, asks for a move after a failed import, and shows the texts and the button when the guard stops the move. <code>App.svelte</code> gives it the dynamic import.</td>
 <td>Vitest</td>
 <td><code>frontend/tests/health.dashboard.test.ts</code></td>
-<td>Built on LOCAL 2026-12-09, not released</td>
+<td><strong>Released</strong> to CERT and PROD 2026-12-09 (ADR-127, main 337c8125, Release run 48398958391)</td>
 </tr>
 <tr>
 <td>VERGUARD.11–12</td>
 <td>A fresh move record and a session of level <code>aal2</code> keep the sign-in, the view and the start of the session. In each other case the sign-in opens as before. The page reads a move record one time.</td>
 <td>Vitest</td>
 <td><code>frontend/tests/admin-auth.restore.test.ts</code></td>
-<td>Built on LOCAL 2026-12-09, not released</td>
+<td><strong>Released</strong> to CERT and PROD 2026-12-09 (ADR-127, main 337c8125, Release run 48398958391)</td>
 </tr>
 <tr>
 <td>VERGUARD.E2E</td>
 <td>In Chromium with <code>max-age=600</code>: the move past the cache, the move record over the reload, the visible tab, the hold, the failed import and the 2-minute limit.</td>
 <td>Playwright</td>
 <td><code>frontend/e2e/version-guard.spec.ts</code></td>
-<td>Built on LOCAL 2026-12-09, not released (LOCAL only)</td>
+<td><strong>Released</strong> to CERT and PROD 2026-12-09 (ADR-127, main 337c8125, Release run 48398958391). The test runs on LOCAL only.</td>
 </tr>
 </tbody>
 </table></div>
@@ -9935,5 +9935,5 @@
 </section></main>
 </div>
 <nav class="pager" aria-label="Documentation navigation"><a class="registry" href="handbook/index.html">← Current handbook</a><a class="next" href="adr/index.html">ADR registry →</a></nav>
-<footer class="foot">Generated from <code>requirements-traceability-matrix.md</code> · source SHA-256 <code>d1213ade84825f5b2aed4ceed25ec37536800f551ea631f85c44050d0bb20839</code></footer>
+<footer class="foot">Generated from <code>requirements-traceability-matrix.md</code> · source SHA-256 <code>70071b04f03149bbf1a98adbddb3e23c90c25c17ff9d9c651ec1f0c020139c77</code></footer>
 </div></body></html>
