@@ -60,7 +60,7 @@ Telegram ──Apps Script bot────────────────�
 <li>The names generator refuses to drop a name with no record in <code>renames</code> or <code>retired</code> of the Form registry.</li>
 </ul>
 <h3>The Health dashboard in the code</h3>
-<p>The admin menu has the entry <q>Stan systemu</q> (<q>Health</q> in English). It opens the view <code>admin_health</code> of <code>App.svelte</code>. The dashboard on github.io shows CERT, and the dashboard on <code>weteraniszermierki.pl/ranking/?admin=1</code> shows PROD.</p>
+<p>The admin menu has the entry <q>Stan systemu</q> (<q>Health</q> in English). It opens the view <code>admin_health</code> of <code>App.svelte</code>. The dashboard on github.io shows CERT, and the dashboard on <code>weteraniszermierki.pl/ranking/?admin=1</code> shows PROD. Releases 4 and 5 of the plan built it, and it is on CERT and PROD since 9 Dec 2026 (main <code>215e3508</code>).</p>
 <table><thead><tr><th>File</th><th>What it does</th></tr></thead><tbody>
 <tr><td><code>components/health/HealthDashboard.svelte</code></td><td>The shell: the tab strip, the filter row and the selected tab. It reads <code>fn_health_dashboard</code> and <code>fn_telemetry_report</code> at the same time, and reads again for a new period and for the button <q>Measure now</q>.</td></tr>
 <tr><td><code>TabStrip.svelte</code>, <code>FilterRow.svelte</code></td><td>One strip of tabs with two lines each, and the one filter row that slices each chart and each table.</td></tr>
