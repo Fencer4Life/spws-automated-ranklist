@@ -6,15 +6,6 @@ export const TELEMETRY_NAMES: Record<string, Record<string, string[]>> = {
     "column-title": [
       "components/RanklistTable.svelte:3"
     ],
-    "drilldown-close": [
-      "components/DrilldownModal.svelte:21"
-    ],
-    "drilldown-export-ods": [
-      "components/DrilldownModal.svelte:46"
-    ],
-    "drilldown-tournament-link": [
-      "components/DrilldownModal.svelte:152"
-    ],
     "error-dismiss": [
       "App.svelte:291"
     ],
@@ -74,6 +65,36 @@ export const TELEMETRY_NAMES: Record<string, Record<string, string[]>> = {
     ],
     "test-ribbon": [
       "App.svelte:7"
+    ],
+    "view-switch": [
+      "components/ViewSwitch.svelte:3"
+    ]
+  },
+  "drilldown": {
+    "chart-row": [
+      "components/DrilldownModal.svelte:140"
+    ],
+    "close": [
+      "components/DrilldownModal.svelte:25"
+    ],
+    "export-ods": [
+      "components/DrilldownModal.svelte:50"
+    ],
+    "lang-toggle": [
+      "components/LangToggle.svelte:3"
+    ],
+    "read-end": [
+      "components/DrilldownModal.svelte"
+    ],
+    "read-half": [
+      "components/DrilldownModal.svelte"
+    ],
+    "result-row": [
+      "components/DrilldownModal.svelte:180",
+      "components/DrilldownModal.svelte:209"
+    ],
+    "tournament-link": [
+      "components/DrilldownModal.svelte:158"
     ],
     "view-switch": [
       "components/ViewSwitch.svelte:3"

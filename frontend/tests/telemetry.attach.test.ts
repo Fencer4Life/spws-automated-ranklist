@@ -233,6 +233,48 @@ describe('the attachment', () => {
     stop?.()
   })
 
+  it('TM.47 the attachment marks its root with data-tm-form, also in a browser with Do Not Track, and removes the mark at the end', () => {
+    const root = form('<button data-tm="close">x</button>')
+    const stop = telemetry('drilldown', 'ranklist')(root)
+    expect(root.getAttribute('data-tm-form')).toBe('drilldown')
+    stop?.()
+    expect(root.hasAttribute('data-tm-form')).toBe(false)
+    // The heat map finds the root of a window by this mark, so the mark does not depend on the counts.
+    sent = []
+    Object.defineProperty(navigator, 'doNotTrack', { value: '1', configurable: true })
+    try {
+      const other = form('<button data-tm="close">x</button>')
+      const stopOther = telemetry('drilldown', 'ranklist')(other)
+      expect(other.getAttribute('data-tm-form')).toBe('drilldown')
+      stopOther?.()
+      expect(other.hasAttribute('data-tm-form')).toBe(false)
+      expect(sent).toEqual([])
+    } finally {
+      delete (navigator as unknown as Record<string, unknown>).doNotTrack
+    }
+  })
+
+  it('TM.51 a window inside a form: the read that it waits for and its render error count on the window', async () => {
+    const outer = form('<div id="modal"></div>')
+    const stopOuter = telemetry('ranklist')(outer)
+    // The ranklist starts the read of the scores; the window attaches before the answer arrives.
+    let answer: (r: Response) => void = () => {}
+    const pending = telemetryFetch(() => new Promise<Response>((resolve) => (answer = resolve)))('https://x.supabase.co/rest/v1/rpc/fn_fencer_scores_rolling', {})
+    const stopInner = telemetry('drilldown', 'ranklist')(outer.querySelector('#modal') as HTMLElement)
+    answer(new Response('[]', { status: 200 }))
+    await pending
+    renderError('drilldown')
+    stopInner?.()
+    stopOuter?.()
+    const items = (f: string) => sent.filter((b) => b.form === f).flatMap((b) => b.items ?? [])
+    expect(sent.find((b) => b.form === 'drilldown')).toMatchObject({ place: 'ranklist', views: 1 })
+    expect(items('drilldown')).toEqual([
+      { n: 'rpc-fn-fencer-scores-rolling', a: 'request', c: 1, ms: expect.any(Number), b: 0 },
+      { n: 'render-error', a: 'error', c: 1 },
+    ])
+    expect(items('ranklist')).toEqual([])
+  })
+
   it('TM.36 a form step counts on the open form (the registration steps)', () => {
     const root = form('<div></div>')
     const stop = telemetry('registration', 'register-page')(root)

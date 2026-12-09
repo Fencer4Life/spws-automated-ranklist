@@ -167,6 +167,22 @@ export function formTiles(report: Report, form: string, days: string[], before: 
   }
 }
 
+/**
+ * The sentence of the opener of a window (rule R9): the uses of the opener for
+ * each 100 views of the opener form, in the days, with the filters Days and
+ * Device. A count of a UI element has no hour, so the views ignore the filter
+ * Hours. The filter Opened from belongs to the window, so the opener form takes
+ * each place. Null for a form with no opener; the rate is null with no view.
+ */
+export function openerRate(report: Report, form: string, days: string[], f: Slice): { form: string; rate: number | null } | null {
+  const opener = FORMS.find((x) => x.id === form)?.opener
+  if (!opener) return null
+  const views = formViews(report, opener.form, days, f, { hours: false, place: 'all' })
+  if (!views) return { form: opener.form, rate: null }
+  const uses = countSum(report, opener.form, days, f, (n, a) => n === opener.name && a === 'use', { place: 'all' })
+  return { form: opener.form, rate: per100(uses, views) }
+}
+
 export interface PlaceRow {
   place: string
   views: number

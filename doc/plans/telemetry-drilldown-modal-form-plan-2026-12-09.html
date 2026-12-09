@@ -1,0 +1,766 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Plan: the drilldown modal gets its own telemetry form and its own dashboard tab</title>
+<style>
+  :root{
+    --bg:#e8ecf3; --surface:#ffffff; --surface-2:#dce2ec;
+    --ink:#0f1319; --muted:#414b59; --faint:#6b7482;
+    --line:#c9d1dc; --line-strong:#b3bdcc;
+    --accent:#12467e; --accent-ink:#0d3763; --accent-soft:#dbe7f5;
+    --danger:#9e2418; --danger-soft:#f7ddd9;
+    --good:#0f5f37; --good-soft:#d8eede;
+    --warn:#7a4d02; --warn-soft:#f4e6c8;
+    --serif:"Iowan Old Style","Charter","Palatino Linotype",Palatino,Georgia,serif;
+    --sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,"Cascadia Code",Consolas,monospace;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --bg:#12151b; --surface:#1b2029; --surface-2:#232935;
+      --ink:#f1f4f8; --muted:#aeb8c6; --faint:#7c8797;
+      --line:#2c333f; --line-strong:#3c4552;
+      --accent:#8cbdec; --accent-ink:#a9d0f5; --accent-soft:#1a2a3c;
+      --danger:#f59a90; --danger-soft:#331d1a;
+      --good:#6cdc98; --good-soft:#15271b;
+      --warn:#e6bd6f; --warn-soft:#282011;
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#12151b; --surface:#1b2029; --surface-2:#232935;
+    --ink:#f1f4f8; --muted:#aeb8c6; --faint:#7c8797;
+    --line:#2c333f; --line-strong:#3c4552;
+    --accent:#8cbdec; --accent-ink:#a9d0f5; --accent-soft:#1a2a3c;
+    --danger:#f59a90; --danger-soft:#331d1a;
+    --good:#6cdc98; --good-soft:#15271b;
+    --warn:#e6bd6f; --warn-soft:#282011;
+  }
+  :root[data-theme="light"]{
+    --bg:#e8ecf3; --surface:#ffffff; --surface-2:#dce2ec;
+    --ink:#0f1319; --muted:#414b59; --faint:#6b7482;
+    --line:#c9d1dc; --line-strong:#b3bdcc;
+    --accent:#12467e; --accent-ink:#0d3763; --accent-soft:#dbe7f5;
+    --danger:#9e2418; --danger-soft:#f7ddd9;
+    --good:#0f5f37; --good-soft:#d8eede;
+    --warn:#7a4d02; --warn-soft:#f4e6c8;
+  }
+
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:20px;line-height:1.62;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:56rem;margin:0 auto;padding:60px 30px 110px}
+  code,.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+  code{background:var(--surface-2);color:var(--ink);padding:.1em .4em;border-radius:5px;font-size:.82em;font-weight:600;border:1px solid var(--line)}
+  a{color:var(--accent)}
+  a:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:2px}
+
+  .eyebrow{font-family:var(--mono);font-size:14px;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);margin:0 0 16px;font-weight:700}
+  h1{font-family:var(--serif);font-weight:700;font-size:clamp(38px,6vw,56px);line-height:1.06;letter-spacing:-.015em;margin:0 0 20px;text-wrap:balance;max-width:19ch;color:var(--ink)}
+  .dek{font-size:23px;line-height:1.5;color:var(--muted);margin:0 0 28px;max-width:56ch}
+  .dek b{color:var(--ink);font-weight:700}
+  .meta{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 8px}
+  .pill{display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);font-size:14px;letter-spacing:.02em;font-weight:600;padding:7px 13px;border-radius:7px;border:1px solid var(--line-strong);background:var(--surface);color:var(--muted)}
+  .pill .dot{width:8px;height:8px;border-radius:50%;background:var(--accent)}
+  .pill.warn .dot{background:var(--warn)}
+  .pill.danger .dot{background:var(--danger)}
+
+  .rule{height:2px;background:var(--line);border:0;margin:48px 0}
+  section{margin-top:52px}
+  .kicker{font-family:var(--mono);font-size:14px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:700;margin:0 0 10px}
+  h2{font-family:var(--serif);font-weight:700;font-size:33px;line-height:1.14;letter-spacing:-.012em;margin:0 0 18px;text-wrap:balance;color:var(--ink)}
+  h3{font-size:20px;font-weight:800;margin:26px 0 10px;letter-spacing:.005em;color:var(--ink)}
+  p{margin:0 0 16px;max-width:64ch}
+  ul,ol{margin:0 0 16px;padding-left:1.4em;max-width:64ch}
+  li{margin:9px 0}
+  li::marker{color:var(--accent)}
+  strong{font-weight:700;color:var(--ink)}
+  em{font-style:italic;color:var(--ink)}
+
+  .note{border:1px solid var(--line);border-left-width:5px;border-radius:10px;background:var(--surface);padding:18px 22px;margin:20px 0;max-width:none}
+  .note>:last-child{margin-bottom:0}
+  .note .lede{font-weight:800;font-size:19px;margin:0 0 8px;display:flex;align-items:center;gap:11px}
+  .note p{max-width:62ch}
+  .note.danger{border-left-color:var(--danger);background:var(--danger-soft)}
+  .note.danger .lede{color:var(--danger)}
+  .note.good{border-left-color:var(--good);background:var(--good-soft)}
+  .note.good .lede{color:var(--good)}
+  .note.warn{border-left-color:var(--warn);background:var(--warn-soft)}
+  .note.warn .lede{color:var(--warn)}
+  .note.accent{border-left-color:var(--accent);background:var(--accent-soft)}
+  .note.accent .lede{color:var(--accent-ink)}
+  .tick{font-family:var(--mono);font-weight:800;font-size:17px}
+
+  .op{margin:22px 0}
+  .op-tag{display:inline-block;font-family:var(--mono);font-size:14px;font-weight:800;letter-spacing:.09em;padding:5px 12px;border-radius:6px;margin-bottom:2px;background:var(--surface-2);border:1px solid var(--line);color:var(--muted)}
+  .op-tag.c{color:var(--good);background:var(--good-soft);border-color:transparent}
+  .op-tag.u{color:var(--accent);background:var(--accent-soft);border-color:transparent}
+  .op-tag.d{color:var(--danger);background:var(--danger-soft);border-color:transparent}
+  .op .set{font-family:var(--mono);font-size:16px;color:var(--faint);margin-left:10px}
+
+  .tablewrap{overflow-x:auto;margin:18px 0;border:1px solid var(--line);border-radius:10px}
+  table{border-collapse:collapse;width:100%;font-size:17px;min-width:560px}
+  th,td{text-align:left;vertical-align:top;padding:13px 16px;border-bottom:1px solid var(--line)}
+  tr:last-child td{border-bottom:0}
+  thead th{background:var(--surface-2);font-family:var(--mono);font-size:13px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:700}
+  tbody tr:hover{background:var(--surface-2)}
+  td code{background:transparent;border:0;padding:0;font-size:.9em;color:var(--muted)}
+  .chip{font-family:var(--mono);font-size:13px;font-weight:800;letter-spacing:.03em;padding:3px 9px;border-radius:6px;white-space:nowrap}
+  .chip.over{color:var(--danger);background:var(--danger-soft)}
+  .chip.fill{color:var(--accent);background:var(--accent-soft)}
+  .chip.never{color:var(--good);background:var(--good-soft)}
+  .chip.warn{color:var(--warn);background:var(--warn-soft)}
+  .chip.plain{color:var(--muted);background:var(--surface-2);border:1px solid var(--line)}
+  .strike{text-decoration:line-through;color:var(--faint)}
+
+  pre.trace{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-left:5px solid var(--warn);border-radius:10px;padding:16px 20px;margin:18px 0;font-family:var(--mono);font-size:15px;line-height:1.7;color:var(--ink)}
+  pre.trace b{color:var(--danger)}
+
+  ol.steps{counter-reset:step;list-style:none;padding-left:0;max-width:64ch}
+  ol.steps>li{position:relative;padding-left:48px;margin:15px 0;min-height:32px}
+  ol.steps>li::before{counter-increment:step;content:counter(step);position:absolute;left:0;top:-2px;width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:16px;font-weight:800;background:var(--accent);color:#fff;border:0}
+  .foot{margin-top:60px;padding-top:24px;border-top:2px solid var(--line);font-size:15px;color:var(--faint);font-family:var(--mono)}
+  .diagram{position:relative;left:50%;transform:translateX(-50%);width:min(1160px,calc(100vw - 40px));box-sizing:border-box;overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--surface);padding:12px;margin:18px 0}
+  .diagram svg{display:block;min-width:760px;width:100%;height:auto;margin:0}
+  pre{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px;font-size:15px;line-height:1.5}
+  td.q{font-style:italic}
+</style>
+<style>q{quotes:"\201C" "\201D"}</style>
+<div class="wrap">
+
+  <p class="eyebrow">Telemetry · ADR-126 · the drilldown modal · plan · rev 2 · signed 9 Dec 2026</p>
+  <h1>The drilldown modal gets its own telemetry form and its own dashboard tab</h1>
+  <p class="dek">The drilldown modal has no form in the telemetry: no views, no tab and no heat map. Its clicks count as clicks of the ranklist. This page says how I missed it, and it is the plan to correct it. It also has the guide for each new UI form. <b>You signed the plan and the six decisions on 9 Dec 2026. For D4, you gave the Polish label <q lang="pl">Karta wyników</q>.</b></p>
+  <div class="meta">
+    <span class="pill good"><span class="dot"></span>Plan: signed 9 Dec 2026</span>
+    <span class="pill good"><span class="dot"></span>Highest priority</span>
+    <span class="pill good">No migration</span>
+    <span class="pill good">3 browser proofs done</span>
+    <span class="pill">Not in this plan: Playwright in CI, K1 to K6</span>
+  </div>
+
+  <hr class="rule">
+
+  <section>
+    <p class="kicker">Read this first</p>
+    <h2>What you sign</h2>
+    <ul>
+      <li><b>The solution</b> of sections 4 to 7: the drilldown modal becomes the form <code>drilldown</code>. It gets its own views, names, tab and heat map.</li>
+      <li><b>The new rule R9</b> of section 4.6, with a gate: each public window is a form. This rule makes the same error impossible.</li>
+      <li><b>The guide</b> of section 9: <q>Guide: adding a new UI form with built-in telemetry</q>.</li>
+      <li><b>The tests and the steps</b> of section 10.</li>
+      <li><b>The six decisions</b> of the table below. You signed D1, D2, D3, D5 and D6 as I recommended, and you gave your own label for D4.</li>
+    </ul>
+    <div class="tablewrap"><table>
+      <thead><tr><th>No.</th><th>Decision</th><th>Signed on 9 Dec 2026</th><th>Section</th></tr></thead>
+      <tbody>
+        <tr><td>D1</td><td>The names of the form <code>drilldown</code></td><td><span class="chip never">A</span> The names of the table in section 4.2.</td><td>8</td></tr>
+        <tr><td>D2</td><td>The place of the form</td><td><span class="chip never">A</span> The new place <code>ranklist</code>.</td><td>8</td></tr>
+        <tr><td>D3</td><td>Two parts with no action that a visitor can click</td><td><span class="chip never">A</span> Count them: <code>chart-row</code> and <code>result-row</code>.</td><td>8</td></tr>
+        <tr><td>D4</td><td>The label and the position of the tab</td><td><span class="chip never">your words</span> <q>Drilldown modal</q>, in Polish <q lang="pl">Karta wyników</q>, directly after the tab Ranklist.</td><td>8</td></tr>
+        <tr><td>D5</td><td>The rule R9 and its gate</td><td><span class="chip never">A</span> Add the rule to ADR-126, and add the gate TMGATE.09.</td><td>8</td></tr>
+        <tr><td>D6</td><td>The counts that are in the database now</td><td><span class="chip never">A</span> Leave them on the tab Ranklist. Move no data.</td><td>8</td></tr>
+      </tbody>
+    </table></div>
+    <div class="note warn">
+      <p><b>Your scope.</b> You wrote that the remaining work is out of scope for this plan. Thus this page has no plan for Playwright in CI, and none for the issues K1 to K6. They stay open, and section 13 lists them.</p>
+    </div>
+  </section>
+
+  <section>
+    <p class="kicker">Section 1</p>
+    <h2>The names that this page uses</h2>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Name</th><th>Definition</th><th>Source</th></tr></thead>
+      <tbody>
+        <tr><td>Drilldown modal</td><td>The window that <code>DrilldownModal.svelte</code> draws when a visitor selects the row of a fencer in the ranklist. It shows the results of that fencer.</td><td>Your words of 9 Dec 2026. The code. The handbook calls it <q>fencer drilldown</q>.</td></tr>
+        <tr><td>Form</td><td>One entry of the Form registry (<code>frontend/src/lib/telemetry/registry.ts</code>). The dashboard draws one tab for each form.</td><td>ADR-126, rule R1.</td></tr>
+        <tr><td>Root of a form</td><td>The element that has <code>{@attach telemetry(form, place)}</code>. The Telemetry module counts one view when the root shows.</td><td><code>attach.ts</code>.</td></tr>
+        <tr><td>Place</td><td>Where a form opens. A count has the form and the place.</td><td>Decision F1 A of the telemetry plan.</td></tr>
+        <tr><td>Window</td><td>An element with <code>role="dialog"</code> or <code>role="alertdialog"</code> in a public component.</td><td>The code: four public components have one.</td></tr>
+        <tr><td>Opener</td><td>The control of a form that opens a window. For the drilldown modal, the opener is <code>row-open-drilldown</code> of the form <code>ranklist</code>.</td><td><b>New in this plan.</b> You sign the name with the plan.</td></tr>
+        <tr><td>Guide</td><td><q>Guide: adding a new UI form with built-in telemetry</q>, in <code>doc/claude/ui-telemetry.md</code>.</td><td>Your words of 9 Dec 2026.</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section>
+    <p class="kicker">Section 2 · your question: how did we miss it?</p>
+    <h2>How I missed the drilldown modal</h2>
+    <p>The error is mine. I made the list of forms, and I did not put the drilldown modal on it. These are the four causes, each from the code or from the signed pages.</p>
+    <ol class="steps">
+      <li><b>No rule says what a form is.</b> Rule R1 of ADR-126 says that each form is in the Form registry. It does not say which things are forms. I made the list from the seven custom elements and the two plain pages. The gate TMGATE.01 checks each custom element. It does not check a window.</li>
+      <li><b>The mock had a tab for the season rules window, and none for the drilldown modal.</b> The season rules window became the form <code>rules</code>, with counts of how far a visitor reads it. I did not ask the same question for the drilldown modal.</li>
+      <li><b>I recorded the modal as a part of the ranklist.</b> The names page that you signed on 8 Dec uses <code>drilldown-close</code> as its example of <q>a part inside a form</q>. I did not ask you whether the modal is a part or a form. I must ask, and I did not.</li>
+      <li><b>I counted controls, and the modal has few.</b> The modal has 3 of the 24 names of the ranklist. In a list of names it looks small. But a visitor reads the modal, and the telemetry had no count for that.</li>
+    </ol>
+
+    <h3>What is true today</h3>
+    <p>I proved each line in a real browser, on the build of this branch, with the example data.</p>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Question</th><th>Today</th></tr></thead>
+      <tbody>
+        <tr><td>Does a click in the modal count?</td><td>Yes, but on the form <code>ranklist</code>. A listener on the ranklist root saw <code>drilldown-export-ods</code>, <code>view-switch</code> and <code>drilldown-close</code>.</td></tr>
+        <tr><td>How many times did visitors open the modal?</td><td>Only the uses of <code>row-open-drilldown</code> tell that. The modal has no view count.</td></tr>
+        <tr><td>Does the switch Ranking / PPW in the modal have its own count?</td><td>No. It has the name <code>view-switch</code>, the same as the switch of the page. The two add into one number. The language flags have the same problem.</td></tr>
+        <tr><td>How far does a visitor read the modal?</td><td>Not known. The modal has no read marks.</td></tr>
+        <tr><td>Does the dashboard have a tab for the modal?</td><td>No.</td></tr>
+        <tr><td>Does the heat map show the modal?</td><td>No. The frame shows the ranklist with the modal closed.</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section>
+    <p class="kicker">Section 3 · the same check for the whole public site</p>
+    <h2>The drilldown modal is the only public window with no form</h2>
+    <p>You named one window. I checked each public component, because one miss can have a second one.</p>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Window or list</th><th>File</th><th>Its form</th><th>State</th></tr></thead>
+      <tbody>
+        <tr><td>Season rules window</td><td><code>SeasonRulesModal.svelte</code></td><td><code>rules</code></td><td><span class="chip never">correct</span></td></tr>
+        <tr><td>Registration window of the calendar</td><td><code>RegistrationModal.svelte</code></td><td>It holds the form <code>registration</code>, place <code>calendar</code>.</td><td><span class="chip never">correct</span></td></tr>
+        <tr><td>Question <q>remove this entry?</q></td><td><code>EntryList.svelte</code></td><td>Only a signed-in admin sees it (<code>data-tm-skip="admin"</code>).</td><td><span class="chip never">correct</span></td></tr>
+        <tr><td>Country list, name suggestions</td><td><code>CountryPicker.svelte</code>, <code>NameSuggest.svelte</code></td><td>Lists inside the form <code>registration</code>. They are not windows.</td><td><span class="chip never">correct</span></td></tr>
+        <tr><td><b>Drilldown modal</b></td><td><code>DrilldownModal.svelte</code></td><td><b>None</b></td><td><span class="chip over">the miss</span></td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section>
+    <p class="kicker">Section 4</p>
+    <h2>The solution</h2>
+
+    <h3>4.1 · The drilldown modal becomes the form <code>drilldown</code></h3>
+    <p>The Form registry gets one new entry, directly after <code>ranklist</code>. The entry <code>ranklist</code> loses the component <code>DrilldownModal.svelte</code>, and it records the three old names as retired (rule R6).</p>
+<pre>{
+  id: 'drilldown',
+  label: ['Drilldown', 'modal'],
+  kind: 'informational',
+  root: 'components/DrilldownModal.svelte',
+  components: ['components/DrilldownModal.svelte', 'components/ViewSwitch.svelte',
+               'components/LangToggle.svelte', 'components/OdsButton.svelte'],
+  extra: ['read-half', 'read-end'],
+  places: ['ranklist'],
+  example: 'demo',
+  opener: { form: 'ranklist', name: 'row-open-drilldown' },   // new field
+}</pre>
+    <ul>
+      <li>The root of the modal gets <code>{@attach telemetry('drilldown', 'ranklist')}</code> and a <code>&lt;svelte:boundary&gt;</code> that counts a render error.</li>
+      <li>Each open of the modal counts <b>one view</b> of the form <code>drilldown</code>. The close ends the view.</li>
+      <li>A click in the modal counts on <code>drilldown</code> only. The module has this rule already: a form inside a form counts on the inner form (tests TM.25 to TM.40).</li>
+      <li>The read of the scores counts on <code>drilldown</code>. The module counts a request on the form that opened last.</li>
+      <li>The database needs no change. It makes the name of a form at the first count. The limit is 40 forms, and this is form 10.</li>
+    </ul>
+
+    <h3>4.2 · The names</h3>
+    <p>A name does not repeat its form (rule 2 of the names). Thus <code>drilldown-close</code> becomes <code>close</code> in the form <code>drilldown</code>. The two shared controls keep their names, and the form now tells them from the controls of the page.</p>
+    <div class="tablewrap"><table>
+      <thead><tr><th>What the visitor does</th><th>Today, on the form <code>ranklist</code></th><th>After, on the form <code>drilldown</code></th><th>File and line</th></tr></thead>
+      <tbody>
+        <tr><td>Selects the row of a fencer</td><td><code>row-open-drilldown</code></td><td>No change. It stays on <code>ranklist</code>. It is the opener.</td><td><code>RanklistTable.svelte:21</code>, <code>:29</code></td></tr>
+        <tr><td>Closes the modal with the button</td><td><code>drilldown-close</code></td><td><code>close</code></td><td><code>DrilldownModal.svelte:21</code></td></tr>
+        <tr><td>Exports the results as .ods</td><td><code>drilldown-export-ods</code></td><td><code>export-ods</code></td><td><code>DrilldownModal.svelte:46</code></td></tr>
+        <tr><td>Opens the results of a tournament</td><td><code>drilldown-tournament-link</code></td><td><code>tournament-link</code></td><td><code>DrilldownModal.svelte:152</code></td></tr>
+        <tr><td>Uses the switch Ranking / PPW</td><td><code>view-switch</code>, added to the switch of the page</td><td><code>view-switch</code></td><td><code>ViewSwitch.svelte:3</code></td></tr>
+        <tr><td>Changes the language</td><td><code>lang-toggle</code>, added to the flags of the page</td><td><code>lang-toggle</code></td><td><code>LangToggle.svelte:3</code></td></tr>
+        <tr><td>Sees the middle of the results</td><td>No count</td><td><code>read-half</code> (new)</td><td>A mark, no control</td></tr>
+        <tr><td>Sees the end of the results</td><td>No count</td><td><code>read-end</code> (new)</td><td>A mark, no control</td></tr>
+        <tr><td>Clicks a bar of the points chart (decision D3)</td><td>No count</td><td><code>chart-row</code> (new, an area)</td><td><code>DrilldownModal.svelte:134</code></td></tr>
+        <tr><td>Clicks a row or a card of a tournament (decision D3)</td><td>No count</td><td><code>result-row</code> (new, an area)</td><td><code>DrilldownModal.svelte:174</code> and the cards</td></tr>
+      </tbody>
+    </table></div>
+    <p>The module also counts these with no name in the code: the views, each request to the database, and a render error. A close with the key Esc or with a click outside the modal has no name. Each view ends one time, so the views give the number of closes.</p>
+
+    <h3>4.3 · What the tab Drilldown shows</h3>
+    <p>The dashboard draws the tab from the Form registry. I write no dashboard code for the tab itself. Three small parts are new, and each one works for each future window.</p>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Part of the tab</th><th>What it tells you</th><th>New code?</th></tr></thead>
+      <tbody>
+        <tr><td>The tiles</td><td>How many times visitors opened the modal, the change against the period before, the share on a phone, the errors.</td><td>No</td></tr>
+        <tr><td><b>The sentence of the opener</b></td><td><q>Opened from Ranklist: 34.2 opens for each 100 views of the ranklist.</q> The number 34.2 is an example. The real number says how much of the ranklist use goes into the modal.</td><td>Yes: the field <code>opener</code> and one function</td></tr>
+        <tr><td>The chart of the views and the chart of the hours</td><td>When visitors open the modal.</td><td>No</td></tr>
+        <tr><td><b>The heat map of the open modal</b></td><td>Which control visitors use, on a phone layout and on a desktop layout.</td><td>Yes: section 4.4</td></tr>
+        <tr><td>The table of UI elements</td><td>One row for each name of section 4.2: the uses, the uses for each 100 views, the clicks with no action, the flags.</td><td>No</td></tr>
+        <tr><td><b>The position in the tab strip</b></td><td>The tab stands directly after the tab Ranklist, with no separator (decision D4).</td><td>Yes: the strip uses the kind of the opener form</td></tr>
+        <tr><td>The tab System</td><td>The traffic chart gets one more line, <q>Drilldown modal</q>. The tile Views adds the opens of the modal, as it adds the views of the season rules window today.</td><td>One colour and the texts</td></tr>
+      </tbody>
+    </table></div>
+
+    <h3>4.4 · The heat map shows the modal open</h3>
+    <p>The frame of the heat map shows a form with its example data. The example data of the ranklist has scores for the modal already (<code>MOCK_SCORES</code>). The frame only has to open the modal.</p>
+    <ul>
+      <li>The dashboard draws <code>&lt;spws-ranklist demo&gt;</code> in the frame, as it does for the tab Ranklist.</li>
+      <li>Then the dashboard clicks the opener in the frame: the first <code>row-open-drilldown</code>. The frame has the origin of the dashboard, so a script click is possible. With <code>demo</code> the element starts no database client, so it sends no count.</li>
+      <li>The dashboard reads only the places inside the root of the form <code>drilldown</code>. For this, the attachment writes <code>data-tm-form="drilldown"</code> on its root. That is one line in the Telemetry module. The module has 2,710 bytes compressed, and its limit is 3,072.</li>
+      <li>One example score gets a results address, so that <code>tournament-link</code> shows in the picture (rule R8).</li>
+    </ul>
+    <div class="note good">
+      <p><b>Proven in a real browser on 9 Dec 2026.</b> A script click on the first row opened the modal at 375 pixels and at 1,024 pixels. The read found <code>close</code>, <code>export-ods</code>, <code>view-switch</code> and <code>lang-toggle</code> with their sizes. Only the results link was absent, because no example score has an address.</p>
+    </div>
+
+    <h3>4.5 · No pixel of the public site changes</h3>
+    <p>The public change is attributes only: the attachment, the boundary, the names, the read marks. The modal looks the same. The pixel comparison of the guide must show zero different pixels for the ranklist and for the modal with real data. The modal of the example data gets one link more, and I show that picture in the sheet.</p>
+
+    <h3>4.6 · The new rule R9: each public window is a form</h3>
+    <p>Rules R1 to R8 could not find this error. Rule R9 can.</p>
+    <div class="note accent">
+      <p class="lede"><span class="tick">R9</span> A window of a public component is the root of a form</p>
+      <p>An element with <code>role="dialog"</code> or <code>role="alertdialog"</code> in a public component must be one of these three:</p>
+      <ul>
+        <li>the root of a form: the same element has the attachment,</li>
+        <li>a frame around a form: the Form registry lists the component and the form that it holds,</li>
+        <li>a window for the admin only: the element has <code>data-tm-skip="admin"</code>.</li>
+      </ul>
+      <p>The gate TMGATE.09 reads each public component and fails for a window that is none of the three. The test TMGATE.09m changes a copy of the code and proves that the gate fails. A form with an opener must name a real control of the opener form (TMGATE.01).</p>
+    </div>
+  </section>
+
+  <section>
+    <p class="kicker">Section 5 · the structure</p>
+    <h2>Which part gives its output to which part</h2>
+    <p>The diagram shows the parts after this plan. The two boxes with a thick border are new: the modal as a root, and its tab.</p>
+    <div class="diagram"><svg viewBox="0 0 1110 384" role="img" aria-label="Flow diagram: the drilldown modal as its own form. The ranklist form opens the drilldown modal. Each of the two forms gives its counts to the Telemetry module, which writes them through fn_telemetry_record to the telemetry tables. The Form registry gives its entry to the gate TMGATE and to the tab Drilldown. fn_telemetry_report gives the report to the tab. GitHub Pages gives the bundle to the frame, heatmap.ts opens the modal in the frame and reads the places, and the heat map draws the open modal with boxes">
+<defs><marker id="ddf-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" fill="var(--accent,#12467e)"/></marker></defs>
+<text x="20" y="22" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="12.5" font-weight="700" letter-spacing="1" fill="var(--muted,#414b59)">IN THE BROWSER OF A VISITOR</text>
+<rect x="20" y="34" width="190" height="56" rx="8" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.5"/><text x="115.0" y="58" text-anchor="middle" font-family="system-ui,sans-serif" font-size="15" font-weight="700" fill="var(--ink,#0f1319)">Ranklist form</text><text x="115.0" y="77" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12.5" fill="var(--muted,#414b59)">root: App.svelte</text>
+<rect x="240" y="34" width="190" height="56" rx="8" fill="var(--accent-soft,#dbe7f5)" stroke="var(--accent,#12467e)" stroke-width="2.4"/><text x="335.0" y="58" text-anchor="middle" font-family="system-ui,sans-serif" font-size="15" font-weight="700" fill="var(--ink,#0f1319)">Drilldown modal</text><text x="335.0" y="77" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12.5" fill="var(--muted,#414b59)">root: DrilldownModal.svelte</text>
+<rect x="460" y="34" width="190" height="56" rx="8" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.5"/><text x="555.0" y="58" text-anchor="middle" font-family="system-ui,sans-serif" font-size="15" font-weight="700" fill="var(--ink,#0f1319)">Telemetry module</text><text x="555.0" y="77" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12.5" fill="var(--muted,#414b59)">one count set for each form</text>
+<rect x="680" y="34" width="190" height="56" rx="8" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.5"/><text x="775.0" y="58" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="13.5" font-weight="700" fill="var(--ink,#0f1319)">fn_telemetry_record</text><text x="775.0" y="77" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12.5" fill="var(--muted,#414b59)">counts, no visitor</text>
+<rect x="900" y="34" width="190" height="56" rx="8" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.5"/><text x="995.0" y="58" text-anchor="middle" font-family="system-ui,sans-serif" font-size="15" font-weight="700" fill="var(--ink,#0f1319)">Telemetry tables</text><text x="995.0" y="77" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12.5" fill="var(--muted,#414b59)">views, counts, names</text>
+<polyline points="210,62 238,62" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#ddf-arrow)"/>
+<polyline points="430,62 458,62" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#ddf-arrow)"/>
+<polyline points="650,62 678,62" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#ddf-arrow)"/>
+<polyline points="870,62 898,62" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#ddf-arrow)"/>
+<polyline points="115,90 115,116 520,116 520,92" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#ddf-arrow)"/><rect x="213.8" y="109" width="208.4" height="17" fill="var(--surface,#fff)"/><text x="318" y="121" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="var(--muted,#414b59)">the counts of the form ranklist</text>
+<text x="20" y="160" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="12.5" font-weight="700" letter-spacing="1" fill="var(--muted,#414b59)">THE RULES AND THE DASHBOARD</text>
+<rect x="20" y="172" width="190" height="56" rx="8" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.5"/><text x="115.0" y="196" text-anchor="middle" font-family="system-ui,sans-serif" font-size="15" font-weight="700" fill="var(--ink,#0f1319)">Form registry</text><text x="115.0" y="215" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12.5" fill="var(--muted,#414b59)">the entry drilldown</text>
+<rect x="240" y="172" width="190" height="56" rx="8" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.5"/><text x="335.0" y="196" text-anchor="middle" font-family="system-ui,sans-serif" font-size="15" font-weight="700" fill="var(--ink,#0f1319)">Gate TMGATE</text><text x="335.0" y="215" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12.5" fill="var(--muted,#414b59)">rules R1 to R9</text>
+<rect x="460" y="172" width="190" height="56" rx="8" fill="var(--accent-soft,#dbe7f5)" stroke="var(--accent,#12467e)" stroke-width="2.4"/><text x="555.0" y="196" text-anchor="middle" font-family="system-ui,sans-serif" font-size="15" font-weight="700" fill="var(--ink,#0f1319)">Tab Drilldown</text><text x="555.0" y="215" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12.5" fill="var(--muted,#414b59)">FormTab.svelte</text>
+<rect x="900" y="172" width="190" height="56" rx="8" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.5"/><text x="995.0" y="196" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="13.5" font-weight="700" fill="var(--ink,#0f1319)">fn_telemetry_report</text><text x="995.0" y="215" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12.5" fill="var(--muted,#414b59)">admin only</text>
+<polyline points="210,200 238,200" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#ddf-arrow)"/>
+<polyline points="995,90 995,170" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#ddf-arrow)"/><rect x="1013.0" y="122" width="74.0" height="17" fill="var(--surface,#fff)"/><text x="1050" y="134" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="var(--muted,#414b59)">the counts</text>
+<polyline points="900,200 652,200" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#ddf-arrow)"/><rect x="738.0" y="182" width="74.0" height="17" fill="var(--surface,#fff)"/><text x="775" y="194" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="var(--muted,#414b59)">the report</text>
+<polyline points="115,228 115,254 520,254 520,230" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#ddf-arrow)"/><rect x="217.0" y="247" width="202.0" height="17" fill="var(--surface,#fff)"/><text x="318" y="259" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="var(--muted,#414b59)">the tab, the names, the opener</text>
+<text x="20" y="300" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="12.5" font-weight="700" letter-spacing="1" fill="var(--muted,#414b59)">THE HEAT MAP · IN THE BROWSER OF THE ADMIN</text>
+<rect x="20" y="312" width="190" height="56" rx="8" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.5" stroke-dasharray="6 4"/><text x="115.0" y="336" text-anchor="middle" font-family="system-ui,sans-serif" font-size="15" font-weight="700" fill="var(--ink,#0f1319)">GitHub Pages</text><text x="115.0" y="355" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12.5" fill="var(--muted,#414b59)">main.ce.js</text>
+<rect x="240" y="312" width="190" height="56" rx="8" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.5"/><text x="335.0" y="336" text-anchor="middle" font-family="system-ui,sans-serif" font-size="15" font-weight="700" fill="var(--ink,#0f1319)">Frame</text><text x="335.0" y="355" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12.5" fill="var(--muted,#414b59)">ranklist with demo data</text>
+<rect x="460" y="312" width="190" height="56" rx="8" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.5"/><text x="555.0" y="336" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="13.5" font-weight="700" fill="var(--ink,#0f1319)">heatmap.ts</text><text x="555.0" y="355" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12.5" fill="var(--muted,#414b59)">opens the modal, reads places</text>
+<rect x="680" y="312" width="190" height="56" rx="8" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.5"/><text x="775.0" y="336" text-anchor="middle" font-family="system-ui,sans-serif" font-size="15" font-weight="700" fill="var(--ink,#0f1319)">Heat map</text><text x="775.0" y="355" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12.5" fill="var(--muted,#414b59)">the open modal with boxes</text>
+<polyline points="210,340 238,340" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#ddf-arrow)"/>
+<polyline points="430,340 458,340" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#ddf-arrow)"/>
+<polyline points="650,340 678,340" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#ddf-arrow)"/>
+<polyline points="610,228 610,268 775,268 775,310" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#ddf-arrow)"/><rect x="669.4" y="261" width="61.2" height="17" fill="var(--surface,#fff)"/><text x="700" y="273" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="var(--muted,#414b59)">the rows</text>
+</svg></div>
+    <div class="tablewrap"><table>
+      <thead><tr><th>From</th><th>To</th><th>What goes there</th></tr></thead>
+      <tbody>
+        <tr><td>Ranklist form</td><td>Drilldown modal</td><td>The ranklist opens the modal when a visitor selects a row.</td></tr>
+        <tr><td>Ranklist form, Drilldown modal</td><td>Telemetry module</td><td>Each root gives its own views and uses. The modal no longer adds to the ranklist.</td></tr>
+        <tr><td>Telemetry module</td><td><code>fn_telemetry_record</code>, then the telemetry tables</td><td>The counts of each form, with the place and the device. No visitor data.</td></tr>
+        <tr><td>Form registry</td><td>Gate TMGATE</td><td>The entry <code>drilldown</code>. The gate checks rules R1 to R9.</td></tr>
+        <tr><td>Form registry</td><td>Tab Drilldown</td><td>The tab label, the names of the code, the opener.</td></tr>
+        <tr><td>Telemetry tables</td><td><code>fn_telemetry_report</code>, then the tab</td><td>The counts of the period, in one read for all tabs.</td></tr>
+        <tr><td>GitHub Pages, Frame, <code>heatmap.ts</code></td><td>Heat map</td><td>The bundle, the open modal in the frame, the place of each control.</td></tr>
+        <tr><td>Tab Drilldown</td><td>Heat map</td><td>The rows of the UI elements, for the colours.</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section>
+    <p class="kicker">Section 6 · the behaviour on the public site</p>
+    <h2>A visitor opens the drilldown modal and uses it</h2>
+    <p>The flow diagram does not show the sequence. This diagram shows which count goes to which form, and when.</p>
+    <div class="diagram"><svg viewBox="0 0 1050 786" role="img" aria-label="Sequence diagram: a visitor selects the row of a fencer. The ranklist form counts the use of the row and opens the drilldown modal. The modal attaches as the form drilldown and counts one view. The read of the scores, each use of a control and the read marks count on the form drilldown. At the close, the Telemetry module writes the counts to the database" style="width:100%;height:auto;color:var(--ink,#0f1319)">
+  <defs>
+    <marker id="dd1-call" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="10" refX="10" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--accent,#12467e)"/></marker>
+    <marker id="dd1-open" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M1,1 L10,6 L1,11" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6"/></marker>
+    <marker id="dd1-call-r" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="10" refX="10" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--danger,#9e2418)"/></marker>
+    <marker id="dd1-open-r" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M1,1 L10,6 L1,11" fill="none" stroke="var(--danger,#9e2418)" stroke-width="1.6"/></marker>
+  </defs>
+  <rect x="4" y="4" width="1042" height="778" rx="6" fill="none" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4"/>
+  <path d="M4 4 h534 v15 l-8 8 H4 z" fill="var(--accent-soft,#dbe7f5)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4"/>
+  <text x="14" y="21" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="11.5" font-weight="700" fill="var(--accent,#12467e)">sd A visitor opens the drilldown modal and uses it (after this plan)</text>
+  <path d="M70 120 L70 708" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <path d="M250 100 L250 708" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <path d="M450 100 L450 708" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <path d="M655 100 L655 708" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <path d="M850 120 L850 708" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="70" cy="52" r="6.5" fill="var(--surface,#fff)"/><path d="M70 58.5 V72 M59 63 H81 M70 72 L61 84 M70 72 L79 84"/></g>
+  <text x="70" y="101" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">Visitor</text>
+  <text x="70" y="116" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">a person</text>
+  <rect x="174" y="50" width="152" height="50" rx="8" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.6"/>
+  <text x="250" y="71" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">Ranklist form</text>
+  <text x="250" y="88" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">App.svelte</text>
+  <rect x="374" y="50" width="152" height="50" rx="8" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.6"/>
+  <text x="450" y="71" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">Drilldown modal</text>
+  <text x="450" y="88" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">DrilldownModal.svelte</text>
+  <rect x="579" y="50" width="152" height="50" rx="8" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.6"/>
+  <text x="655" y="71" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">Telemetry module</text>
+  <text x="655" y="88" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">attach.ts</text>
+  <g fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.6"><path d="M824 53 v24 a26 7 0 0 0 52 0 v-24"/><ellipse cx="850" cy="53" rx="26" ry="7"/></g>
+  <text x="850" y="101" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">Database</text>
+  <text x="850" y="116" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">telemetry tables</text>
+  <rect x="245" y="162" width="10" height="536" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <rect x="445" y="244" width="10" height="346" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <rect x="650" y="292" width="10" height="346" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <path d="M70 162 L245 162" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#dd1-open)"/>
+  <text x="160" y="156" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">1 · select a fencer row</text>
+  <path d="M255 210 L655 210" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#dd1-call)"/>
+  <text x="350" y="190" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">2 · use row-open-drilldown</text>
+  <text x="350" y="204" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">on the form ranklist</text>
+  <path d="M255 244 L445 244" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#dd1-call)"/>
+  <text x="350" y="238" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">3 · open the modal</text>
+  <path d="M455 292 L650 292" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#dd1-call)"/>
+  <text x="552" y="272" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">4 · attach drilldown:</text>
+  <text x="552" y="286" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">one view, place ranklist</text>
+  <path d="M255 326 L850 326" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#dd1-call)"/>
+  <text x="350" y="320" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">5 · read the scores</text>
+  <path d="M850 360 L255 360" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#dd1-open)"/>
+  <text x="752" y="354" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">the scores</text>
+  <path d="M660 380 h30 v46 h-30" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#dd1-call)"/>
+  <text x="700" y="392" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">6 · count the read</text>
+  <text x="700" y="406" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">on the top form:</text>
+  <text x="700" y="420" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">drilldown</text>
+  <path d="M70 474 L445 474" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#dd1-open)"/>
+  <text x="160" y="454" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">7 · use a control,</text>
+  <text x="160" y="468" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">read to the end</text>
+  <path d="M455 522 L650 522" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#dd1-call)"/>
+  <text x="552" y="502" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">8 · use export-ods,</text>
+  <text x="552" y="516" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">read-half, read-end</text>
+  <path d="M70 556 L445 556" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#dd1-open)"/>
+  <text x="160" y="550" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">9 · close the modal</text>
+  <path d="M455 590 L650 590" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#dd1-call)"/>
+  <text x="552" y="584" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">10 · end the view</text>
+  <path d="M660 638 L850 638" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#dd1-open)"/>
+  <text x="752" y="618" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">11 · write the counts</text>
+  <text x="752" y="632" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">of the form drilldown</text>
+  <path d="M866 654 h156 l10 10 v30 h-166 z" fill="var(--warn-soft,#f4e6c8)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.1"/>
+  <text x="876" y="670" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">The form drilldown has</text>
+  <text x="876" y="684" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">its views and uses now</text>
+  <path d="M12 718 H1038" stroke="var(--line-strong,#b3bdcc)" stroke-width="1" fill="none"/>
+  <path d="M20 738 H52" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#dd1-call)"/>
+  <text x="60" y="742" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">call: the sender waits</text>
+  <path d="M220 738 H252" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#dd1-open)"/>
+  <text x="260" y="742" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">message: the sender does not wait</text>
+  <path d="M489 738 H521" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#dd1-open)"/>
+  <text x="529" y="742" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">answer</text>
+  <rect x="600" y="730" width="9" height="16" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <text x="628" y="742" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">a participant at work</text>
+  <g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="798" cy="732" r="3.2"/><path d="M798 735.2 V741 M793 737.5 H803 M798 741 L794 746 M798 741 L802 746"/></g>
+  <text x="822" y="742" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">person</text>
+  <rect x="22" y="755" width="28" height="14" rx="3" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.4"/>
+  <text x="60" y="766" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">part of our system</text>
+  <g fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"><path d="M201 757 v9 a10 3 0 0 0 20 0 v-9"/><ellipse cx="211" cy="757" rx="10" ry="3"/></g>
+  <text x="235" y="766" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">data store</text>
+</svg>
+</div>
+    <ul>
+      <li><b>Message 2</b> counts on the ranklist. It is the opener, and section 4.3 divides it by the views of the ranklist.</li>
+      <li><b>Message 4</b> is new. Today the modal does not attach, and it has no view.</li>
+      <li><b>Message 6:</b> the module counts a request on the form that opened last. When the scores arrive, that form is <code>drilldown</code>.</li>
+      <li><b>Message 8</b> counts on <code>drilldown</code>. Today these uses count on the ranklist, and the read marks do not exist.</li>
+      <li><b>Message 11</b> writes with <code>fn_telemetry_record</code>, the function that each form uses. The function gets counts only.</li>
+    </ul>
+  </section>
+
+  <section>
+    <p class="kicker">Section 7 · the behaviour in the dashboard</p>
+    <h2>The heat map of the tab Drilldown opens the modal in the frame</h2>
+    <p>This diagram shows the one new behaviour of the dashboard: message 6 and message 8. The other messages exist today for the tab Ranklist.</p>
+    <div class="diagram"><svg viewBox="0 0 1050 844" role="img" aria-label="Sequence diagram: the admin selects the tab Drilldown. The Health dashboard draws the ranklist with example data in a frame, reads the places until two reads agree, clicks the opener of the modal, and reads the places inside the root of the form drilldown. The frame sends no count" style="width:100%;height:auto;color:var(--ink,#0f1319)">
+  <defs>
+    <marker id="dd2-call" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="10" refX="10" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--accent,#12467e)"/></marker>
+    <marker id="dd2-open" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M1,1 L10,6 L1,11" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6"/></marker>
+    <marker id="dd2-call-r" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="10" refX="10" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--danger,#9e2418)"/></marker>
+    <marker id="dd2-open-r" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M1,1 L10,6 L1,11" fill="none" stroke="var(--danger,#9e2418)" stroke-width="1.6"/></marker>
+  </defs>
+  <rect x="4" y="4" width="1042" height="836" rx="6" fill="none" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4"/>
+  <path d="M4 4 h512 v15 l-8 8 H4 z" fill="var(--accent-soft,#dbe7f5)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4"/>
+  <text x="14" y="21" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="11.5" font-weight="700" fill="var(--accent,#12467e)">sd The heat map of the tab Drilldown opens the modal in the frame</text>
+  <rect x="816" y="36" width="168" height="736" rx="10" fill="var(--accent-soft,#dbe7f5)" fill-opacity="0.45" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.2" stroke-dasharray="3 4"/>
+  <text x="900" y="52" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="10.5" font-weight="700" letter-spacing="1" fill="var(--accent,#12467e)">GITHUB PAGES</text>
+  <path d="M80 138 L80 766" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <path d="M330 118 L330 766" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <path d="M620 118 L620 766" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <path d="M900 138 L900 766" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="80" cy="70" r="6.5" fill="var(--surface,#fff)"/><path d="M80 76.5 V90 M69 81 H91 M80 90 L71 102 M80 90 L89 102"/></g>
+  <text x="80" y="119" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">Admin</text>
+  <text x="80" y="134" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">signed in</text>
+  <rect x="254" y="68" width="152" height="50" rx="8" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.6"/>
+  <text x="330" y="89" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">Health dashboard</text>
+  <text x="330" y="106" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">HeatMap.svelte</text>
+  <rect x="544" y="68" width="152" height="50" rx="8" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.6"/>
+  <text x="620" y="89" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">Frame</text>
+  <text x="620" y="106" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">spws-ranklist demo</text>
+  <g fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.6"><path d="M874 71 v24 a26 7 0 0 0 52 0 v-24"/><ellipse cx="900" cy="71" rx="26" ry="7"/></g>
+  <text x="900" y="119" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">Published files</text>
+  <text x="900" y="134" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">main.ce.js</text>
+  <rect x="325" y="180" width="10" height="576" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <rect x="615" y="214" width="10" height="542" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <rect x="242" y="340" width="466" height="102" rx="3" fill="none" stroke="var(--muted,#414b59)" stroke-width="1.2"/>
+  <path d="M242 340 h52 v12 l-7 7 H242 z" fill="var(--accent-soft,#dbe7f5)" stroke="var(--muted,#414b59)" stroke-width="1.2"/>
+  <text x="250" y="354" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="11" font-weight="700" fill="var(--accent,#12467e)">loop</text>
+  <rect x="297" y="341" width="156" height="18" rx="3" fill="var(--surface,#fff)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1"/>
+  <text x="302" y="354" font-family="system-ui,sans-serif" font-size="11.5" font-style="italic" fill="currentColor">[until two reads agree]</text>
+  <rect x="242" y="574" width="466" height="116" rx="3" fill="none" stroke="var(--muted,#414b59)" stroke-width="1.2"/>
+  <path d="M242 574 h52 v12 l-7 7 H242 z" fill="var(--accent-soft,#dbe7f5)" stroke="var(--muted,#414b59)" stroke-width="1.2"/>
+  <text x="250" y="588" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="11" font-weight="700" fill="var(--accent,#12467e)">loop</text>
+  <rect x="297" y="575" width="156" height="18" rx="3" fill="var(--surface,#fff)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1"/>
+  <text x="302" y="588" font-family="system-ui,sans-serif" font-size="11.5" font-style="italic" fill="currentColor">[until two reads agree]</text>
+  <path d="M80 180 L325 180" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#dd2-open)"/>
+  <text x="205" y="174" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">1 · select the tab Drilldown</text>
+  <path d="M335 214 L615 214" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#dd2-call)"/>
+  <text x="475" y="208" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">2 · draw the ranklist with demo</text>
+  <path d="M625 248 L900 248" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#dd2-call)"/>
+  <text x="760" y="242" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">3 · read main.ce.js</text>
+  <path d="M900 282 L625 282" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#dd2-open)"/>
+  <text x="760" y="276" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">the bundle</text>
+  <path d="M625 302 h30 v24 h-30" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#dd2-call)"/>
+  <text x="665" y="317" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">4 · draw the example ranklist</text>
+  <path d="M335 392 L615 392" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#dd2-call)"/>
+  <text x="475" y="386" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">5 · read the places</text>
+  <path d="M615 426 L335 426" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#dd2-open)"/>
+  <text x="475" y="420" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">the places of the ranklist</text>
+  <path d="M335 494 L615 494" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#dd2-call)"/>
+  <text x="475" y="474" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">6 · click the opener:</text>
+  <text x="475" y="488" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">the first row-open-drilldown</text>
+  <path d="M625 514 h30 v46 h-30" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#dd2-call)"/>
+  <text x="665" y="526" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">7 · open the modal with</text>
+  <text x="665" y="540" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">example scores,</text>
+  <text x="665" y="554" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">and send no count</text>
+  <path d="M335 640 L615 640" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#dd2-call)"/>
+  <text x="475" y="620" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">8 · read the places inside</text>
+  <text x="475" y="634" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">the root of the form drilldown</text>
+  <path d="M615 674 L335 674" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#dd2-open)"/>
+  <text x="475" y="668" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">the places of the modal</text>
+  <path d="M335 714 h30 v32 h-30" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#dd2-call)"/>
+  <text x="375" y="726" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">9 · draw a box on</text>
+  <text x="375" y="740" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">each UI element</text>
+  <path d="M12 776 H1038" stroke="var(--line-strong,#b3bdcc)" stroke-width="1" fill="none"/>
+  <path d="M20 796 H52" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#dd2-call)"/>
+  <text x="60" y="800" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">call: the sender waits</text>
+  <path d="M220 796 H252" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#dd2-open)"/>
+  <text x="260" y="800" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">message: the sender does not wait</text>
+  <path d="M489 796 H521" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#dd2-open)"/>
+  <text x="529" y="800" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">answer</text>
+  <rect x="600" y="788" width="9" height="16" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <text x="628" y="800" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">a participant at work</text>
+  <g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="798" cy="790" r="3.2"/><path d="M798 793.2 V799 M793 795.5 H803 M798 799 L794 804 M798 799 L802 804"/></g>
+  <text x="822" y="800" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">person</text>
+  <rect x="22" y="813" width="28" height="14" rx="3" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.4"/>
+  <text x="60" y="824" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">part of our system</text>
+  <g fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"><path d="M201 815 v9 a10 3 0 0 0 20 0 v-9"/><ellipse cx="211" cy="815" rx="10" ry="3"/></g>
+  <text x="235" y="824" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">data store</text>
+  <rect x="321" y="813" width="28" height="14" rx="4" fill="var(--accent-soft,#dbe7f5)" fill-opacity="0.6" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.2" stroke-dasharray="3 4"/>
+  <text x="359" y="824" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">environment or platform</text>
+</svg>
+</div>
+    <p>If the opener does not show, or the modal does not open in 8 seconds, the tab shows the sketch. The sketch has one box for each UI element. That is the rule of each form tab today.</p>
+  </section>
+
+  <section>
+    <p class="kicker">Section 8 · signed on 9 Dec 2026</p>
+    <h2>The six decisions</h2>
+    <div class="note good">
+      <p><b>Signed.</b> You wrote on 9 Dec 2026: <q class="verbatim">I sign all the rest of D1-D6 as recommended</q>. Each block below keeps its options, so that the record shows what you selected.</p>
+    </div>
+
+    <div class="note accent">
+      <p class="lede"><span class="tick">D1</span> The names of the form <code>drilldown</code></p>
+      <p><b>A (recommended):</b> the names of section 4.2: <code>close</code>, <code>export-ods</code>, <code>tournament-link</code>, <code>view-switch</code>, <code>lang-toggle</code>, <code>read-half</code>, <code>read-end</code>, and the id <code>drilldown</code> for the form. They follow the eight rules of a name that you signed. <code>close</code>, <code>read-half</code> and <code>read-end</code> are the names of the season rules window, for the same functions.</p>
+      <p><b>B:</b> you change a name. Tell me the name.</p>
+    </div>
+
+    <div class="note accent">
+      <p class="lede"><span class="tick">D2</span> The place of the form</p>
+      <p><b>A (recommended):</b> the new place <code>ranklist</code>. The place says where the form opens, and the modal opens from the ranklist. If a second page opens the modal later, the tab gets the filter <q>Opened from</q> with no new code. The dashboard text is <q>Ranklist</q>, in Polish <q lang="pl">Ranking</q>.</p>
+      <p><b>B:</b> the place <code>page</code>, as the season rules window has. It needs no new name. But <code>page</code> means <q>own page</q>, and the modal has no page of its own.</p>
+    </div>
+
+    <div class="note accent">
+      <p class="lede"><span class="tick">D3</span> Two parts with no action that a visitor can click</p>
+      <p>A visitor reads the modal. A click on a bar of the chart, or on a row of a tournament, does nothing today. If visitors click there often, they expect something, for example the bouts of that tournament.</p>
+      <p><b>A (recommended):</b> count these clicks as clicks with no action: <code>chart-row</code> and <code>result-row</code>. The cost is two attributes. The table of UI elements then shows the signal <q>Confusion</q> for them.</p>
+      <p><b>B:</b> do not count them. The tab shows the controls and the read marks only.</p>
+    </div>
+
+    <div class="note accent">
+      <p class="lede"><span class="tick">D4</span> The label and the position of the tab</p>
+      <p><b>The label in English:</b> <q>Drilldown / modal</q> on the two lines of the tab, and <q>Drilldown modal</q> in a legend.</p>
+      <p><b>The label in Polish.</b> The public site has no Polish name for the modal: its title is the name of the fencer. I must not invent the name, so you select it.</p>
+      <ul>
+        <li><b>A (recommended):</b> <q lang="pl">Wyniki / zawodnika</q>. It says what the modal shows.</li>
+        <li><b>B:</b> <q lang="pl">Szczegóły / zawodnika</q>.</li>
+        <li><b>C:</b> <q lang="pl">Drilldown / okno</q>.</li>
+      </ul>
+      <p><b>The position, A (recommended):</b> directly after the tab Ranklist, with no separator between the two. <b>B:</b> at the end of the strip, next to the tab Season rules.</p>
+      <p><b>Your answer of 9 Dec 2026:</b> <q class="verbatim">D4 Karta wyników and yes its tab position follows right after the ranklist tab</q>. The two lines of the tab are <q lang="pl">Karta / wyników</q>.</p>
+    </div>
+
+    <div class="note accent">
+      <p class="lede"><span class="tick">D5</span> The rule R9 and its gate</p>
+      <p><b>A (recommended):</b> add rule R9 of section 4.6 to ADR-126 as an amendment, and add the gate TMGATE.09 to the preflight and to CI. Then a new public window with no form stops the commit.</p>
+      <p><b>B:</b> write the rule in the guide only, with no gate. Then the rule depends on the person or the agent who reads the guide. That is how I missed the modal.</p>
+    </div>
+
+    <div class="note accent">
+      <p class="lede"><span class="tick">D6</span> The counts that are in the database now</p>
+      <p>Since 8 Dec 2026, PROD counts <code>drilldown-close</code>, <code>drilldown-export-ods</code> and <code>drilldown-tournament-link</code> on the form <code>ranklist</code>. I could not read the numbers in this session (issue M6).</p>
+      <p><b>A (recommended):</b> leave them. The tab Ranklist shows them as retired names for those days. The tab Drilldown starts on the day of the release. For the days before, <code>row-open-drilldown</code> on the tab Ranklist gives the number of opens.</p>
+      <p><b>B:</b> a migration moves the old counts to the form <code>drilldown</code>. But the modal has no views for those days. Each rate <q>for each 100 views</q> would be wrong, and a migration would touch CERT and PROD for a few days of data.</p>
+    </div>
+  </section>
+
+  <section>
+    <p class="kicker">Section 9 · your words: a guide, so that I do this correctly the next time</p>
+    <h2>Guide: adding a new UI form with built-in telemetry</h2>
+    <p>The guide replaces the seven steps <q>A new form</q> in <code>doc/claude/ui-telemetry.md</code>. The skill <code>ui-telemetry</code> gets its short form. I write the guide while I build this plan. I do each step for the drilldown modal, and I correct the step if it is not sufficient. You read the final text in the release sheet. This is the draft.</p>
+
+    <h3>Part A · Is it a form?</h3>
+    <p>Do this test first, for each new thing that a visitor sees. The old steps had no such test.</p>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Question</th><th>If the answer is yes</th></tr></thead>
+      <tbody>
+        <tr><td>Is it a custom element or a plain page?</td><td>It is a form.</td></tr>
+        <tr><td>Is it a window (<code>role="dialog"</code>) that a visitor can open?</td><td>It is a form (rule R9).</td></tr>
+        <tr><td>Does it read its own data, or does it have its own steps?</td><td>It is a form.</td></tr>
+        <tr><td>Does a visitor read it or work in it as one unit?</td><td>Ask the user. Do not decide alone.</td></tr>
+      </tbody>
+    </table></div>
+    <p>If each answer is no, the thing is a part of a form. Its names start with the name of the part.</p>
+
+    <h3>Part B · The steps</h3>
+    <ol class="steps">
+      <li><b>List the names.</b> List each control, each part with no action that a visitor can click, and each read mark. Give each one a name by the eight rules.</li>
+      <li><b>Get the signature.</b> Show the user the list: the control, the name, the file and the line. The user signs the names in chat.</li>
+      <li><b>Write the tests first.</b> Add the form to the tests of the gate and of the module. They must fail.</li>
+      <li><b>Add the entry to <code>FORMS</code>.</b> It has the id, the label, the kind, the root, the components, the extra names and the places.</li>
+      <li><b>For a window, add the opener.</b> The field <code>opener</code> names the form and the control that opens the window.</li>
+      <li><b>Add the form to <code>ELEMENT_FORMS</code>.</b> Each custom element that shows the form lists it.</li>
+      <li><b>Attach the root.</b> Put <code>{@attach telemetry('id', 'place')}</code> and <code>&lt;svelte:boundary onerror={() =&gt; renderError('id')}&gt;</code> on the root.</li>
+      <li><b>Name each control.</b> Add <code>data-tm</code>. A part with no action gets <code>data-tm-kind="area"</code>. A control for the admin gets <code>data-tm-skip="admin"</code>.</li>
+      <li><b>Add the read marks.</b> If a visitor reads the form, attach <code>watchRead</code> to the content, and add <code>read-half</code> and <code>read-end</code> to <code>extra</code>.</li>
+      <li><b>Record each moved name.</b> A name that leaves a form goes into <code>retired</code> or <code>renames</code> of that form.</li>
+      <li><b>Put each component in one list.</b> The lists are <code>PUBLIC_COMPONENTS</code> and <code>ADMIN_COMPONENTS</code>.</li>
+      <li><b>Give the example data.</b> The attribute <code>demo</code> must draw each control of the form. For a window, the opener must open it with example data.</li>
+      <li><b>Add the dashboard texts.</b> Add <code>tab_id_1</code>, <code>tab_id_2</code> and <code>form_id</code> in English and in Polish, and <code>place_name</code> for a new place.</li>
+      <li><b>Give the form a colour.</b> Add it in <code>tabs.ts</code>, and run the palette check.</li>
+      <li><b>Run the generator.</b> <code>node scripts/telemetry/names.ts</code> in <code>frontend/</code>.</li>
+      <li><b>Run the gate.</b> <code>npx vitest run tests/telemetry.gate.test.ts</code>. Rules R1 to R9 must pass.</li>
+      <li><b>Prove it on LOCAL.</b> Run <code>local-proof.mjs</code>: a view and a use of the new form must arrive in the LOCAL database.</li>
+      <li><b>Compare the pixels.</b> The result must be zero different pixels, or only the pixels that the user asked for.</li>
+      <li><b>Take the pictures of the tab.</b> Polish and English, a phone and a desktop. Put them in the before and after sheet for the user.</li>
+      <li><b>Update the documents.</b> The handbook table of the forms, the RTM rows of the new tests, and the names page. Change ADR-126 only if a rule changes.</li>
+      <li><b>After the release, read the first counts.</b> Open the new tab on CERT and on PROD.</li>
+    </ol>
+
+    <h3>Part C · What you do not write</h3>
+    <ul>
+      <li>No dashboard code for the tab. The dashboard draws it from the Form registry.</li>
+      <li>No migration. The database makes the name of a form at the first count.</li>
+      <li>No test with a fixed number of tabs. Section 10 changes the five tests that have one today.</li>
+    </ul>
+  </section>
+
+  <section>
+    <p class="kicker">Section 10</p>
+    <h2>The tests come first, then the code</h2>
+    <p>Each test is new or changed, and each one fails before its code exists. The data in each test is invented.</p>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Test</th><th>What it proves</th><th>File</th></tr></thead>
+      <tbody>
+        <tr><td>TM.47</td><td>The attachment writes <code>data-tm-form</code> on its root, and removes it when the form closes.</td><td><code>tests/telemetry.attach.test.ts</code></td></tr>
+        <tr><td>TM.48</td><td>An open of the modal counts one view of <code>drilldown</code> at the place <code>ranklist</code>. A second open counts a second view.</td><td><code>tests/DrilldownModal.test.ts</code></td></tr>
+        <tr><td>TM.49</td><td>A click on <code>close</code>, <code>export-ods</code>, <code>view-switch</code> or <code>lang-toggle</code> in the modal counts on <code>drilldown</code>, and adds nothing to <code>ranklist</code>.</td><td><code>tests/DrilldownModal.test.ts</code></td></tr>
+        <tr><td>TM.50</td><td>The read marks count one time for each view, after the scores show. A modal with no result has no read mark.</td><td><code>tests/DrilldownModal.test.ts</code></td></tr>
+        <tr><td>TM.51</td><td>The request of the scores counts on <code>drilldown</code>. A render error of the modal counts on <code>drilldown</code>.</td><td><code>tests/telemetry.attach.test.ts</code></td></tr>
+        <tr><td>TMGATE.01, .02, .06, .08</td><td>The entry <code>drilldown</code> is complete, its opener is a real control, the three old names are retired, and the example data draws each control.</td><td><code>tests/telemetry.gate.test.ts</code></td></tr>
+        <tr><td>TMGATE.09, .09m</td><td>Rule R9: each public window is a form, holds a form, or is for the admin. A copy with a new window fails.</td><td><code>tests/telemetry.gate.test.ts</code></td></tr>
+        <tr><td>HDASH.19, .29, .33, HFORM.24, HFORM.E2E</td><td>The number of tabs and each tab position come from the Form registry. No test has the number 11.</td><td><code>tests/health.*.test.ts</code></td></tr>
+        <tr><td>HFORM.25</td><td>The sentence of the opener: the uses of the opener for each 100 views of the opener form. With no view, the tab shows no number.</td><td><code>tests/health.forms.test.ts</code></td></tr>
+        <tr><td>HFORM.26</td><td>The read of the places takes only the names inside the root of one form. The frame of a window clicks the opener first.</td><td><code>tests/health.forms.test.ts</code></td></tr>
+        <tr><td>HFORM.27</td><td>The tab of a window stands after the tab of its opener form with no separator. The texts of the tab exist in Polish and in English.</td><td><code>tests/health.dashboard.test.ts</code></td></tr>
+        <tr><td>HFORM.E2E2</td><td>In a real browser, the tab Drilldown draws the open modal. Each box is on its control within 3 pixels, on a phone and on a desktop.</td><td><code>e2e/health-heatmap.spec.ts</code> (LOCAL)</td></tr>
+      </tbody>
+    </table></div>
+
+    <h3>The steps of the work</h3>
+    <ol class="steps">
+      <li><b>You sign</b> this plan and the decisions D1 to D6.</li>
+      <li><b>I draft the amendment of ADR-126</b> (rule R9, the form <code>drilldown</code>, the field <code>opener</code>). You sign its text.</li>
+      <li><b>I write the tests</b> of the table. Each one fails.</li>
+      <li><b>The module:</b> the attachment writes <code>data-tm-form</code>.</li>
+      <li><b>The form:</b> the registry entry, the root of the modal, the names, the read marks and one example address.</li>
+      <li><b>The dashboard:</b> the opener sentence, the frame of a window, the strip, the texts, the colour.</li>
+      <li><b>The gate:</b> TMGATE.09.</li>
+      <li><b>The guide:</b> the final text, and the short form in the skill.</li>
+      <li><b>The proofs:</b> Vitest, <code>svelte-check</code>, the Playwright test, the proof on LOCAL, the pixel comparison, the preflight.</li>
+      <li><b>The sheet:</b> the pictures of the new tab and of the strip, before and after. You approve it.</li>
+      <li><b>The documents:</b> ADR-126, the specification, the RTM, the handbook.</li>
+      <li><b>You say commit</b>, and you say push. Then I check CI, the Release run, CERT and PROD.</li>
+      <li><b>On PROD,</b> I ask you to open one drilldown modal. Then the tab Drilldown shows its first view.</li>
+    </ol>
+  </section>
+
+  <section>
+    <p class="kicker">Section 11</p>
+    <h2>The files</h2>
+    <div class="tablewrap"><table>
+      <thead><tr><th>File</th><th>Change</th></tr></thead>
+      <tbody>
+        <tr><td><code>frontend/src/lib/telemetry/registry.ts</code></td><td>The entry <code>drilldown</code>, the field <code>opener</code>, the retired names of <code>ranklist</code>, <code>ELEMENT_FORMS</code>, the list for rule R9.</td></tr>
+        <tr><td><code>frontend/src/lib/telemetry/attach.ts</code></td><td>One line: <code>data-tm-form</code> on the root.</td></tr>
+        <tr><td><code>frontend/src/components/DrilldownModal.svelte</code></td><td>The attachment, the boundary, the names, the read marks, the two areas (D3). No change of the look.</td></tr>
+        <tr><td><code>frontend/src/lib/mock-data.ts</code></td><td>One example score gets a results address.</td></tr>
+        <tr><td><code>frontend/src/lib/telemetry/names.generated.ts</code></td><td>Generated again.</td></tr>
+        <tr><td><code>frontend/src/lib/health/tabs.ts</code>, <code>forms.ts</code>, <code>heatmap.ts</code></td><td>The strip group and the colour, the rate of the opener, the frame of a window and the read inside one root.</td></tr>
+        <tr><td><code>frontend/src/components/health/FormTab.svelte</code>, <code>HeatMap.svelte</code></td><td>The sentence of the opener. The click on the opener in the frame.</td></tr>
+        <tr><td><code>frontend/src/lib/health/locales/en.json</code>, <code>pl.json</code></td><td>The texts of the tab, of the place and of the opener sentence.</td></tr>
+        <tr><td><code>frontend/tests/*</code>, <code>frontend/e2e/health-heatmap.spec.ts</code></td><td>The tests of section 10.</td></tr>
+        <tr><td><code>doc/claude/ui-telemetry.md</code>, <code>.claude/skills/ui-telemetry/SKILL.md</code></td><td>The guide of section 9.</td></tr>
+      </tbody>
+    </table></div>
+    <p>No migration, no workflow, no secret, no change of the bot.</p>
+  </section>
+
+  <section>
+    <p class="kicker">Section 12</p>
+    <h2>The documents</h2>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Document</th><th>Change</th><th>Who signs</th></tr></thead>
+      <tbody>
+        <tr><td>ADR-126</td><td>An amendment: rule R9, the form <code>drilldown</code>, the field <code>opener</code>, the attribute <code>data-tm-form</code>. With the two sequence diagrams of this page.</td><td>You</td></tr>
+        <tr><td>Specification, Appendix C</td><td>The ADR-126 entry names the amendment.</td><td>—</td></tr>
+        <tr><td>RTM</td><td>FR-192 gets rule R9. FR-190 gets the tab. New rows for the tests of section 10.</td><td>—</td></tr>
+        <tr><td>Handbook: frontend page, product page</td><td>The table of the forms gets <code>drilldown</code>. The product page says what the tab shows.</td><td>—</td></tr>
+        <tr><td>The guide and the skill</td><td>Section 9.</td><td>You read it in the sheet</td></tr>
+        <tr><td>The names</td><td>The names of section 4.2.</td><td>You, with D1</td></tr>
+        <tr><td>The release sheet</td><td>The pictures before and after.</td><td>You</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section>
+    <p class="kicker">Section 13</p>
+    <h2>Each issue that I know, with a number</h2>
+    <div class="tablewrap"><table>
+      <thead><tr><th>No.</th><th>Issue</th><th>Where it goes</th></tr></thead>
+      <tbody>
+        <tr><td>M1</td><td>The modal has no view count for the days before the release. Only the opens are known, from <code>row-open-drilldown</code>.</td><td>Decision D6. The data cannot be made later.</td></tr>
+        <tr><td>M2</td><td>On a tall screen, short results show completely at once. Then <code>read-half</code> and <code>read-end</code> count at the open. The season rules window has the same property.</td><td>The tab shows the phone and the desktop apart. On a phone the marks are exact.</td></tr>
+        <tr><td>M3</td><td>A request counts on the form that opened last. The switch of the modal reads the ranklist again, and that read counts on <code>drilldown</code>.</td><td>It is correct for the cause of the read. The guide says it.</td></tr>
+        <tr><td>M4</td><td>The traffic chart gets line 10. The nine colours of the approved mock do not pass the check for each pair already. A tenth colour cannot repair that.</td><td>The legend and the table carry the name of each line. I use <code>#b5179e</code>: it passes its own checks and makes no pair worse. A new palette is a separate decision.</td></tr>
+        <tr><td>M5</td><td>The tile Views of the tab System adds the opens of the modal. The number of the tile grows on the day of the release.</td><td>The sheet says it. The views of the ranklist do not change.</td></tr>
+        <tr><td>M6</td><td>I could not read the counts of PROD in this session: the session refused the read. I used the browser proof on LOCAL.</td><td>After the release, I check the tab on PROD with you.</td></tr>
+        <tr><td>M7</td><td>The Playwright tests do not run in CI. HFORM.E2E2 runs on LOCAL only.</td><td>Out of this plan, by your word (K2).</td></tr>
+        <tr><td>M8</td><td>The issues K1 to K6 of the release 5 sheet are open.</td><td>Out of this plan, by your word. You said that we repair all six.</td></tr>
+        <tr><td>M9</td><td>The RTM row of HDASH.35 says <q>Built</q>, and the fix is on PROD.</td><td>The record of this release corrects it.</td></tr>
+        <tr><td>M10</td><td>The documentation search (<code>mcp__spws-docs__search</code>) gave an error in this session. I read the canonical pages directly.</td><td>A separate repair.</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <p class="foot">telemetry-drilldown-modal-form-plan-2026-12-09 · rev 2 · branch claude/telemetry-release-1-and-rag-every-commit · signed 9 Dec 2026 · nothing committed</p>
+</div>
+
+</html>

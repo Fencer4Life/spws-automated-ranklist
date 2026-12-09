@@ -90,7 +90,9 @@ function makeScore(overrides: Partial<ScoreRow>): ScoreRow {
 // Domestic: 420+45=465, International: 310+180=490, Grand Total: 955
 export const MOCK_SCORES: Record<number, ScoreRow[]> = {
   1: [
-    makeScore({ id_result: 1,  id_tournament: 1,  txt_tournament_code: 'VW-PPW1', txt_tournament_name: 'Grand Prix Warszawy',  dt_tournament: '2024-09-28', int_place: 1, int_participant_count: 32, num_final_score: 120 }),
+    // One example results address, so that the heat map of the drilldown modal shows its results link
+    // (rule R8; plan telemetry-drilldown-modal-form-plan-2026-12-09). example.org is reserved for examples.
+    makeScore({ id_result: 1,  id_tournament: 1,  txt_tournament_code: 'VW-PPW1', txt_tournament_name: 'Grand Prix Warszawy',  dt_tournament: '2024-09-28', int_place: 1, int_participant_count: 32, num_final_score: 120, url_results: 'https://example.org/results/vw-ppw1' }),
     makeScore({ id_result: 2,  id_tournament: 2,  txt_tournament_code: 'VW-PPW2', txt_tournament_name: 'Memoriał Krakowski',   dt_tournament: '2024-11-16', int_place: 2, int_participant_count: 28, num_final_score: 105 }),
     makeScore({ id_result: 3,  id_tournament: 3,  txt_tournament_code: 'VW-PPW3', txt_tournament_name: 'Turniej Gdański',      dt_tournament: '2025-01-18', int_place: 3, int_participant_count: 24, num_final_score: 95 }),
     makeScore({ id_result: 4,  id_tournament: 4,  txt_tournament_code: 'VW-PPW4', txt_tournament_name: 'Puchar Poznania',      dt_tournament: '2025-02-22', int_place: 2, int_participant_count: 26, num_final_score: 100 }),

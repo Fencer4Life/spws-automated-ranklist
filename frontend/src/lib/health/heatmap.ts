@@ -14,6 +14,7 @@
 // ranklist; the probe of release 5 found the calendar and the two plain pages.
 
 import type { ElementRow } from './forms'
+import { FORMS } from '../telemetry/registry'
 
 export type PlaceKind = 'button' | 'select' | 'input' | 'link' | 'area' | 'other'
 
@@ -56,29 +57,59 @@ function kindOf(el: Element): PlaceKind {
   return 'other'
 }
 
+/** Each element of the document and of each open shadow root, in the sequence of the page. */
+function* everyElement(root: Document | ShadowRoot | Element): Generator<Element> {
+  for (const el of root.querySelectorAll('*')) {
+    yield el
+    if (el.shadowRoot) yield* everyElement(el.shadowRoot)
+  }
+}
+
+/** The roots of one form: each element that the Telemetry module marked with data-tm-form. */
+function scopeRoots(doc: Document, scope: string): Element[] {
+  return [...everyElement(doc)].filter((el) => el.getAttribute('data-tm-form') === scope)
+}
+
 /**
  * Each element with a data-tm name, in the document and in each open shadow
  * root, in the sequence of the page. An element with no size, out of the width
- * of the frame (a closed menu), or not visible, is not on the picture.
+ * of the frame (a closed menu), or not visible, is not on the picture. With a
+ * scope, only the elements inside the root of that form: the window of a tab
+ * (rule R9), and not the page behind it.
  */
-export function measure(doc: Document, width: number): Place[] {
+export function measure(doc: Document, width: number, scope?: string): Place[] {
   const out: Place[] = []
   const sx = doc.defaultView?.scrollX ?? 0
   const sy = doc.defaultView?.scrollY ?? 0
-  const walk = (root: Document | ShadowRoot) => {
-    for (const el of root.querySelectorAll('*')) {
+  const roots = scope ? scopeRoots(doc, scope) : [doc]
+  for (const root of roots) {
+    for (const el of everyElement(root)) {
       const name = (el as HTMLElement).dataset?.tm
-      if (name) {
-        const r = el.getBoundingClientRect()
-        if (r.width >= 2 && r.height >= 2 && r.right > 0 && r.left < width && visible(el)) {
-          out.push({ name, x: r.left + sx, y: r.top + sy, w: r.width, h: r.height, kind: kindOf(el) })
-        }
+      if (!name) continue
+      const r = el.getBoundingClientRect()
+      if (r.width >= 2 && r.height >= 2 && r.right > 0 && r.left < width && visible(el)) {
+        out.push({ name, x: r.left + sx, y: r.top + sy, w: r.width, h: r.height, kind: kindOf(el) })
       }
-      if (el.shadowRoot) walk(el.shadowRoot)
     }
   }
-  walk(doc)
   return out
+}
+
+/** The first element with this data-tm name, in the document and in each open shadow root. */
+export function findNamed(doc: Document, name: string): HTMLElement | null {
+  for (const el of everyElement(doc)) if ((el as HTMLElement).dataset?.tm === name) return el as HTMLElement
+  return null
+}
+
+/**
+ * The lowest edge of the roots of one form, in the pixels of the frame. A window
+ * stands in a layer with position fixed, so contentBottom does not see it.
+ */
+export function scopeBottom(doc: Document, scope: string): number {
+  const sy = doc.defaultView?.scrollY ?? 0
+  let bottom = 0
+  for (const el of scopeRoots(doc, scope)) bottom = Math.max(bottom, el.getBoundingClientRect().bottom + sy)
+  return Math.ceil(bottom)
 }
 
 /**
@@ -104,7 +135,9 @@ export function contentBottom(doc: Document): number {
   return Math.ceil(bottom)
 }
 
-export type Frame = { kind: 'element'; tag: string } | { kind: 'page'; file: string }
+export type Frame =
+  | { kind: 'element'; tag: string; open?: string; scope?: string }
+  | { kind: 'page'; file: string; open?: string; scope?: string }
 
 /** The forms whose example data shows the controls (the probe of release 5). Each other form gets the sketch. */
 export const FRAMES: Record<string, Frame> = {
@@ -112,6 +145,18 @@ export const FRAMES: Record<string, Frame> = {
   calendar: { kind: 'element', tag: 'spws-calendar' },
   calculator: { kind: 'page', file: 'kalkulator-punktow.html' },
   table: { kind: 'page', file: 'tabela-punktacji.html' },
+}
+
+/**
+ * The frame of a tab. A window of the Form registry (a form with an opener, rule
+ * R9) takes the frame of its opener form; the heat map clicks the opener and then
+ * reads only the places inside the root of the window. Null: the tab shows the sketch.
+ */
+export function frameOf(form: string): Frame | null {
+  if (FRAMES[form]) return FRAMES[form]
+  const opener = FORMS.find((f) => f.id === form)?.opener
+  const base = opener ? FRAMES[opener.form] : undefined
+  return opener && base ? { ...base, open: opener.name, scope: form } : null
 }
 
 /** The folder of the published files: the asset base of the WordPress pages, or the folder of this page. */

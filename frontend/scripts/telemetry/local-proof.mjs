@@ -1,5 +1,7 @@
-// Two proofs on LOCAL, in a real browser, with the real database:
+// Three proofs on LOCAL, in a real browser, with the real database:
 //   1. a choice in the ranklist adds 1 to its count in tbl_telemetry_count;
+//   1b. the drilldown modal (a window, rule R9): its opener adds 1 on the ranklist,
+//      its open adds 1 view of the form drilldown, its close and its read count there;
 //   2. guard G8: the time from a click to the next paint, with the Telemetry
 //      module and with no module.
 // Use: node scripts/telemetry/local-proof.mjs <dist with the module> <dist with no module> <out.json>
@@ -27,12 +29,16 @@ function sql(query) {
   return execFileSync('docker', ['exec', 'supabase_db_SPWSranklist', 'psql', '-U', 'postgres', '-At', '-c', query], { encoding: 'utf8' }).trim()
 }
 const TODAY = "(now() AT TIME ZONE 'Europe/Warsaw')::date"
-const countOf = (name) => Number(sql(
+// action: 1 use, 6 request. The form and the names are fixed text of this script.
+const countOf = (name, form = 'ranklist', action = 1) => Number(sql(
   `SELECT coalesce(sum(c.int_count), 0) FROM tbl_telemetry_count c JOIN tbl_telemetry_name n ON n.id_name = c.id_name ` +
-  `WHERE n.txt_form = 'ranklist' AND n.txt_name = '${name}' AND c.int_action = 1 AND c.dt_day = ${TODAY}`))
-const viewsOf = () => Number(sql(
+  `WHERE n.txt_form = '${form}' AND n.txt_name = '${name}' AND c.int_action = ${action} AND c.dt_day = ${TODAY}`))
+const requestsOf = (form) => Number(sql(
+  `SELECT coalesce(sum(c.int_count), 0) FROM tbl_telemetry_count c JOIN tbl_telemetry_name n ON n.id_name = c.id_name ` +
+  `WHERE n.txt_form = '${form}' AND c.int_action = 6 AND c.dt_day = ${TODAY}`))
+const viewsOf = (form = 'ranklist') => Number(sql(
   `SELECT coalesce(sum(v.int_views), 0) FROM tbl_telemetry_view v JOIN tbl_telemetry_name n ON n.id_name = v.id_form ` +
-  `WHERE n.txt_name = 'ranklist' AND v.dt_day = ${TODAY}`))
+  `WHERE n.txt_name = '${form}' AND v.dt_day = ${TODAY}`))
 
 async function open(browser, dist) {
   const page = await browser.newPage({ viewport: { width: 1280, height: 900 } })
@@ -97,6 +103,39 @@ await first.page.close()
 const after = { use: countOf('filter-weapon'), views: viewsOf() }
 const count = { before, after, responses: first.telemetry, ok: after.use === before.use + 1 && after.views === before.views + 1 }
 
+// 1b · a window (rule R9): the drilldown modal counts on its own form, and its opener on the ranklist
+// (plan doc/plans/telemetry-drilldown-modal-form-plan-2026-12-09.html, signed 9 Dec 2026).
+const windowNow = () => ({
+  opener: countOf('row-open-drilldown'),
+  views: viewsOf('drilldown'),
+  close: countOf('close', 'drilldown'),
+  requests: requestsOf('drilldown'),
+  oldClose: countOf('drilldown-close'),
+})
+const windowBefore = windowNow()
+const second = await open(browser, withModule)
+await second.page.locator('spws-ranklist [data-tm="row-open-drilldown"]:visible').first().click()
+const dialog = second.page.locator('spws-ranklist [data-tm-form="drilldown"]')
+await dialog.waitFor({ timeout: 10000 })
+await dialog.locator('.table-section, .empty').first().waitFor({ timeout: 10000 })
+await dialog.locator('[data-tm="close"]').click()
+await second.page.waitForTimeout(500)
+await second.page.evaluate(() => window.dispatchEvent(new Event('pagehide')))
+await second.page.waitForTimeout(1500)
+await second.page.close()
+const windowAfter = windowNow()
+const drilldown = {
+  before: windowBefore,
+  after: windowAfter,
+  responses: second.telemetry,
+  ok:
+    windowAfter.opener === windowBefore.opener + 1 &&
+    windowAfter.views === windowBefore.views + 1 &&
+    windowAfter.close === windowBefore.close + 1 &&
+    windowAfter.requests > windowBefore.requests &&
+    windowAfter.oldClose === windowBefore.oldClose,
+}
+
 // 2 · guard G8: three rounds for each build, one after the other
 const times = { with: [], without: [] }
 for (let round = 0; round < 3; round++) {
@@ -109,7 +148,7 @@ for (let round = 0; round < 3; round++) {
 }
 await browser.close()
 
-const result = { day: new Date().toISOString().slice(0, 10), count, g8: { with: stats(times.with), without: stats(times.without) } }
+const result = { day: new Date().toISOString().slice(0, 10), count, drilldown, g8: { with: stats(times.with), without: stats(times.without) } }
 writeFileSync(outFile, JSON.stringify(result, null, 2))
 console.log(JSON.stringify(result, null, 2))
-process.exit(count.ok ? 0 : 1)
+process.exit(count.ok && drilldown.ok ? 0 : 1)

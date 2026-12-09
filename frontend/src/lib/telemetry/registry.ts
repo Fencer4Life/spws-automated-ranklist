@@ -38,6 +38,13 @@ export interface FormEntry {
   renames?: Record<string, string>
   /** Rule R6: the name of a control that is gone. Its history stays on the dashboard. */
   retired?: string[]
+  /**
+   * A window: the form and the control that open it. The tab of the window stands
+   * after the tab of that form, the tab tells the opens for each 100 views of that
+   * form, and the heat map clicks the control to open the window (rule R9; plan
+   * doc/plans/telemetry-drilldown-modal-form-plan-2026-12-09.html, signed 9 Dec 2026).
+   */
+  opener?: { form: string; name: string }
 }
 
 const SHELL = ['App.svelte', 'components/ViewSwitch.svelte', 'components/LangToggle.svelte', 'components/Sidebar.svelte', 'components/SiteBar.svelte']
@@ -48,9 +55,27 @@ export const FORMS: FormEntry[] = [
     label: ['Ranklist', 'form'],
     kind: 'form',
     root: 'App.svelte',
-    components: [...SHELL, 'components/FilterBar.svelte', 'components/RanklistTable.svelte', 'components/DrilldownModal.svelte', 'components/OdsButton.svelte'],
+    components: [...SHELL, 'components/FilterBar.svelte', 'components/RanklistTable.svelte', 'components/OdsButton.svelte'],
+    // export-ods is the export of the drilldown modal, a form of its own.
+    exclude: ['export-ods'],
     places: ['page'],
     example: 'demo',
+    // The three controls of the drilldown modal count on the form drilldown since
+    // 9 Dec 2026. Their counts before that day stay on this tab (decision D6 A).
+    retired: ['drilldown-close', 'drilldown-export-ods', 'drilldown-tournament-link'],
+  },
+  {
+    id: 'drilldown',
+    label: ['Drilldown', 'modal'],
+    kind: 'informational',
+    root: 'components/DrilldownModal.svelte',
+    components: ['components/DrilldownModal.svelte', 'components/ViewSwitch.svelte', 'components/LangToggle.svelte', 'components/OdsButton.svelte'],
+    // export-ods-list is the export of the ranklist.
+    exclude: ['export-ods-list'],
+    extra: ['read-half', 'read-end'],
+    places: ['ranklist'],
+    example: 'demo',
+    opener: { form: 'ranklist', name: 'row-open-drilldown' },
   },
   {
     id: 'calendar',
@@ -164,9 +189,17 @@ export const ADMIN_COMPONENTS: string[] = [
   'components/health/TabStrip.svelte',
 ]
 
+/**
+ * Rule R9: a window of a public component that is not the root of a form, but a
+ * frame around one. The component and the form whose root it holds (TMGATE.09).
+ */
+export const WINDOW_FORMS: Record<string, string> = {
+  'components/RegistrationModal.svelte': 'registration',
+}
+
 /** The custom elements and the form that each one shows (rule R1, TMGATE.01). */
 export const ELEMENT_FORMS: Record<string, string[]> = {
-  'spws-ranklist': ['ranklist', 'rules'],
+  'spws-ranklist': ['ranklist', 'drilldown', 'rules'],
   'spws-calendar': ['calendar'],
   'spws-registration': ['registration'],
   'spws-entry-list': ['entrylist'],

@@ -37,6 +37,7 @@ Telegram ──Apps Script bot────────────────�
 <tr><td>R6</td><td>A redesign keeps the name of each control that keeps its function. A changed name is recorded in the Form registry.</td></tr>
 <tr><td>R7</td><td>An admin component has no telemetry.</td></tr>
 <tr><td>R8</td><td>A form has example data, so that the heat map can draw it.</td></tr>
+<tr><td>R9</td><td>Each public window (<code>role="dialog"</code> or <code>role="alertdialog"</code>) is the root of a form, the frame of a form in <code>WINDOW_FORMS</code>, or for the admin only. The gate <code>TMGATE.09</code> checks it (the ADR-126 amendment of 9 Dec 2026).</td></tr>
 </tbody></table></div>
 <figure class="diagram"><img src="../../assets/diagrams/telemetry-new-form.svg" alt="Flow diagram: the four things that a new form needs, the gate, and what the dashboard then draws"><figcaption>A new form needs four things. The dashboard then draws its tab with no dashboard code.</figcaption></figure>
 <h3>The Telemetry module in the code</h3>
@@ -45,7 +46,7 @@ Telegram ──Apps Script bot────────────────�
 <tr><td><code>core.ts</code></td><td>The counts of one form between two sends, the click rules (use, dead, rage, skip), and the send to <code>fn_telemetry_record</code>.</td></tr>
 <tr><td><code>attach.ts</code></td><td>The attachment <code>telemetry(form, place)</code>, the step count, the render-error count, and the fetch wrapper. <code>initClient()</code> starts it.</td></tr>
 <tr><td><code>read.ts</code></td><td>The counts <code>read-half</code> and <code>read-end</code> of a page of text.</td></tr>
-<tr><td><code>registry.ts</code></td><td>The Form registry: nine forms, the public list and the admin list of components.</td></tr>
+<tr><td><code>registry.ts</code></td><td>The Form registry: ten forms, the public list and the admin list of components. <code>WINDOW_FORMS</code> records each window that is the frame of a form. The field <code>opener</code> of a form names the control of a different form that opens it.</td></tr>
 <tr><td><code>pages.ts</code>, <code>page.ts</code></td><td>The names and the page script of the two plain pages. <code>frontend/scripts/build-scoring-pages.mjs</code> writes the script between the markers <code>SPWS-TELEMETRY</code>.</td></tr>
 <tr><td><code>names.generated.ts</code></td><td>Each telemetry name of each form, with each place of the name. <code>node scripts/telemetry/names.ts</code> writes it.</td></tr>
 </tbody></table>
@@ -53,10 +54,12 @@ Telegram ──Apps Script bot────────────────�
 <ul>
 <li>The identity of a control is the pair of its form and its name. The form comes from the attachment on the root, and the name from the control. A name does not repeat the form.</li>
 <li>A name is fixed text. The gate also accepts <code>data-tm={x.kind}</code> with a fixed <code>kind</code> in the file, and <code>data-tm={tm}</code> with a fixed <code>tm</code> at each caller.</li>
-<li>A form inside a form counts on the inner form only.</li>
+<li>A form inside a form counts on the inner form only. A request counts on the form on top when the answer comes.</li>
+<li>The attachment writes <code>data-tm-form</code> on the root of its form, and removes it at the end. The heat map finds a window in its frame with it.</li>
+<li>The drilldown modal is the form <code>drilldown</code>, with the place <code>ranklist</code>. Its opener is <code>row-open-drilldown</code> of the form <code>ranklist</code>.</li>
 <li>An admin session sends nothing. A browser that sends Do Not Track or Global Privacy Control gets no counts.</li>
 <li>The module never stops an event, never reads a typed value, and never lets its own error reach a form.</li>
-<li>The module is at most 3,072 bytes compressed (it is 2,688 bytes).</li>
+<li>The module is at most 3,072 bytes compressed (it is 2,747 bytes).</li>
 <li>The names generator refuses to drop a name with no record in <code>renames</code> or <code>retired</code> of the Form registry.</li>
 </ul>
 <h3>The Health dashboard in the code</h3>
@@ -66,8 +69,8 @@ Telegram ──Apps Script bot────────────────�
 <tr><td><code>TabStrip.svelte</code>, <code>FilterRow.svelte</code></td><td>One strip of tabs with two lines each, and the one filter row that slices each chart and each table.</td></tr>
 <tr><td><code>LineChart.svelte</code>, <code>ColumnChart.svelte</code></td><td>The two charts of the mock, as SVG, with the values at the pointer.</td></tr>
 <tr><td><code>SystemTab.svelte</code></td><td>The traffic of the public forms, the scheduled work, the data flow and the errors, and the secrets that expire. The admin writes the date of a secret here.</td></tr>
-<tr><td><code>FormTab.svelte</code></td><td>One tab for each form of the Form registry: six tiles, the views over time, the average hour, the places of a form that opens in more than one place, and the steps of the registration.</td></tr>
-<tr><td><code>HeatMap.svelte</code></td><td>The real form with its example data in a frame, with a coloured box on each control, or a sketch with one box for each UI element. The switch Use / Confusion, and the sentences of the heat map.</td></tr>
+<tr><td><code>FormTab.svelte</code></td><td>One tab for each form of the Form registry: six tiles, the views over time, the average hour, the places of a form that opens in more than one place, and the steps of the registration. A window gets the opens for each 100 views of its opener form.</td></tr>
+<tr><td><code>HeatMap.svelte</code></td><td>The real form with its example data in a frame, with a coloured box on each control, or a sketch with one box for each UI element. For a window, the frame shows the opener form, clicks the opener, and measures the controls of the window only. The switch Use / Confusion, and the sentences of the heat map.</td></tr>
 <tr><td><code>ElementTable.svelte</code></td><td>The table of UI elements with the column Look at, and the text that says how to read each column.</td></tr>
 <tr><td><code>DatabaseTab.svelte</code></td><td>The Free plan limits, the size over time, the table of all limits and the largest tables.</td></tr>
 <tr><td><code>lib/health/</code></td><td>Plain functions with no DOM: <code>ticks.ts</code>, <code>slice.ts</code> (the period, the filters, the groups, the report rows), <code>flags.ts</code> (the four rules of the column Look at), <code>signals.ts</code>, <code>database.ts</code>, <code>tabs.ts</code> and <code>api.ts</code>.</td></tr>
@@ -82,13 +85,14 @@ Telegram ──Apps Script bot────────────────�
 <li>The table of UI elements and the heat map ignore the filter Hours: a count of a UI element has a day and no hour.</li>
 <li>The dashboard has the two languages of the application, and it follows the language switch with no new read of the database. Each text is in <code>lib/health/locales/</code>. The shared locale files of the application hold only the two texts that the application shows before the dashboard file arrives.</li>
 <li>In the custom-element bundle, <code>main.ce.js</code> keeps its name, and the dashboard file has a content hash in its name.</li>
-<li>The tab strip reads the Form registry. A new form gets its tab with no change of the strip.</li>
+<li>The tab strip reads the Form registry. A new form gets its tab with no change of the strip. The tab of a window stands directly after the tab of its opener form.</li>
 <li>The limit of the Free plan is for CERT and PROD together. Each Health snapshot holds the size of the other environment, and the tab Database adds the two.</li>
 <li>The dashboard is an admin component: it has no telemetry name, and an admin session sends no count.</li>
 </ul>
 <figure class="diagram"><img src="../../assets/diagrams/health-dashboard-flow.svg" alt="Flow diagram: four sources give their numbers to the Health snapshot step, which writes one row each day. fn_health_dashboard gives the rows and the numbers of this moment to the dashboard. The public forms write the counts, and fn_telemetry_report gives them to the tab System"><figcaption>Where each number of the dashboard comes from.</figcaption></figure>
 <figure class="diagram"><img src="../../assets/diagrams/health-dashboard-open-sequence.svg" alt="Sequence diagram: the admin opens the Health dashboard. The app reads the dashboard file from the site, and the dashboard reads two functions of the database at the same time"><figcaption>The admin opens the Health dashboard.</figcaption></figure>
-<p>The agent procedure for a new control, a redesign and a new form is <code>doc/claude/ui-telemetry.md</code>. The names that the user signed are in <a href="../../plans/telemetry-names-proposal-2026-12-08.html">the names page</a>.</p>
+<figure class="diagram"><img src="../../assets/diagrams/telemetry-drilldown-flow.svg" alt="Flow diagram: the ranklist form opens the drilldown modal. Each of the two forms gives its counts to the Telemetry module. The Form registry gives the tab of the dashboard and the field opener"><figcaption>The drilldown modal is a form of its own.</figcaption></figure>
+<p>The agent procedure for a new control, a redesign and a new form is <code>doc/claude/ui-telemetry.md</code>. Its section <q>Guide: adding a new UI form with built-in telemetry</q> starts with the test <q>Is it a form?</q>. The names that the user signed are in <a href="../../plans/telemetry-names-proposal-2026-12-08.html">the names page</a>.</p>
 <h3>The approved mock</h3>
 <figure class="shot"><img src="../../adr/assets/adr-126-mock-system.png" alt="The tab System of the mock: the traffic of the forms over time, by day of the week, by device and by hour"><figcaption>The tab System. A formula made all usage numbers of the mock.</figcaption></figure>
 <figure class="shot"><img src="../../adr/assets/adr-126-mock-form-registration.png" alt="The tab Registration of the mock: the places, the steps of the registration, the heat map and the table of UI elements"><figcaption>The tab Registration.</figcaption></figure>

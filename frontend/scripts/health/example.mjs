@@ -21,9 +21,17 @@ function rng(seed) {
 
 // The forms of the Form registry, with the views of an average day and the phone share.
 const FORMS = [
-  ['ranklist', 46, 0.62], ['calendar', 31, 0.66], ['registration', 9, 0.7], ['entrylist', 12, 0.58], ['ftl', 1.2, 0.1],
+  ['ranklist', 46, 0.62], ['drilldown', 17, 0.64], ['calendar', 31, 0.66], ['registration', 9, 0.7], ['entrylist', 12, 0.58], ['ftl', 1.2, 0.1],
   ['revenue', 0.8, 0.2], ['calculator', 6, 0.5], ['table', 4, 0.45], ['rules', 3, 0.55],
 ]
+// A new form of the Form registry needs its line above: the guide of doc/claude/ui-telemetry.md.
+const NO_LINE = REGISTRY.map((f) => f.id).filter((id) => !FORMS.some(([form]) => form === id))
+if (NO_LINE.length) throw new Error(`example.mjs: no example line for the form ${NO_LINE.join(', ')}`)
+/** The opener of a window opens it one time for each view of the window (field opener of the Form registry). */
+const perDayOf = (id) => FORMS.find(([form]) => form === id)?.[1] ?? 0
+const OPENER_RATE = Object.fromEntries(
+  REGISTRY.filter((f) => f.opener).map((f) => [`${f.opener.form}|${f.opener.name}`, (100 * perDayOf(f.id)) / perDayOf(f.opener.form)]),
+)
 const WEEK = [0.72, 1.1, 1.0, 0.95, 1.0, 1.05, 0.9] // Sunday to Saturday
 const HOUR = [0.3, 0.15, 0.1, 0.08, 0.08, 0.15, 0.5, 1.2, 2, 2.6, 2.8, 2.8, 3, 2.8, 2.6, 2.6, 2.8, 3.2, 3.8, 4.4, 4.6, 3.8, 2.2, 1]
 const HOUR_SUM = HOUR.reduce((a, c) => a + c, 0)
@@ -36,7 +44,7 @@ const STEPS = {
 }
 
 /** The parts with no action (data-tm-kind="area"): a click on one is a click with no action (decision C1 A). */
-const AREAS = new Set(['column-title', 'entry-row', 'event-card', 'report-card', 'pool-title', 'result-box', 'table-cell', 'premium-cell'])
+const AREAS = new Set(['column-title', 'entry-row', 'event-card', 'report-card', 'pool-title', 'result-box', 'table-cell', 'premium-cell', 'chart-row', 'result-row'])
 
 /** A fixed number from a name: the uses of an element for each 100 views, 0 for some names. */
 function rateOf(name) {
@@ -108,7 +116,7 @@ export function exampleData(today = '2026-12-08', days = 200) {
       for (const name of Object.keys(TELEMETRY_NAMES[form] ?? {})) {
         const isStep = form === 'registration' && steps.has(name)
         const area = AREAS.has(name)
-        const rate = isStep ? (STEPS[name] ?? 0) : area ? 4 : name === 'consent-send' ? 58 : rateOf(name)
+        const rate = isStep ? (STEPS[name] ?? 0) : area ? 4 : name === 'consent-send' ? 58 : (OPENER_RATE[`${form}|${name}`] ?? rateOf(name))
         if (!rate) continue
         for (const [key, n] of dayViews) {
           const [formId, place, device] = key.split('|').map(Number)
