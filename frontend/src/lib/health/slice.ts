@@ -139,9 +139,11 @@ export function buckets(days: string[], f: Pick<Filters, 'group' | 'days' | 'hou
   let cur: Point | null = null
   for (const day of days) {
     if (!dayOk(day, f.days)) continue
+    // Only the group Hour has a label for each hour: the other groups make it once a day.
+    const dayLabel = f.group === 'hour' ? '' : bucketKey(day, 0, f.group)
     for (let hour = 0; hour < 24; hour++) {
       if (!hourOk(hour, f.hours)) continue
-      const label = bucketKey(day, hour, f.group)
+      const label = f.group === 'hour' ? bucketKey(day, hour, f.group) : dayLabel
       if (!cur || cur.label !== label) {
         cur = { label, y: 0 }
         out.push(cur)
