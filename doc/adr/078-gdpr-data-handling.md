@@ -22,6 +22,8 @@
 
 The visitors get one sentence about the counts in the privacy text.
 
+Release 4 of ADR-126 (built on LOCAL 2026-12-08, a draft that waits for the sign-off of the user) puts the sentence into the consent step of the registration form, in Polish and in English (the locale key `reg_rodo_counts_note`). The sentence changes the consent text, so `CONSENT_VERSION` moves from `v1.2` to `v1.3`. A stored registration keeps its version.
+
 ## Amendment (2026-12-08, by [ADR-125](125-audit-log-records-changes-and-moves-old-rows-to-files.md) — the audit log and its files hold personal data; what an erasure request removes)
 
 §1 gains one row. §4 changes: what an erasure request removes, and what stays. The user decided it in chat on 8 Dec 2026.

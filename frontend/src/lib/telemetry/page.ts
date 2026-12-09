@@ -1,7 +1,7 @@
 // The page script of a plain HTML page (rule R2). The generator bundles this
 // file and writes it into kalkulator-punktow.html, tabela-punktacji.html and
 // their embed/ copies. It is the same Telemetry module as in the Svelte forms.
-// ADR-126 (signed 2026-12-08), plan rev 4, release 3. Tests: TM.44, TM.44b.
+// ADR-126 (signed 2026-12-08), plan rev 4, releases 3 and 5. Tests: TM.44, TM.44b, TM.44d.
 import { configureTelemetry, telemetry } from './attach'
 import { watchRead } from './read'
 import type { PageNames } from './pages'
@@ -21,6 +21,9 @@ export function start(page: PageNames & { form: string }): void {
         el.dataset.tmKind = 'area'
       }
     }
+    // The heat map of the Health dashboard shows this page in a frame, with data-tm-off
+    // on the page: the names stay for the picture, and the page counts nothing (ADR-126, release 5).
+    if (document.documentElement.hasAttribute('data-tm-off')) return
     // The database address of the page: the same element that the page reads.
     const d = document.querySelector<HTMLElement>('[data-supabase-cert-url]')?.dataset
     const url = (d?.supabaseCertUrl || d?.supabaseProdUrl || '').replace(/\/+$/, '')

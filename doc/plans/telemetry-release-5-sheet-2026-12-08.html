@@ -1,0 +1,457 @@
+<meta charset="utf-8">
+<title>Telemetry release 5: the form tabs of the Health dashboard</title>
+<style>
+  :root{
+    --bg:#e8ecf3; --surface:#ffffff; --surface-2:#dce2ec;
+    --ink:#0f1319; --muted:#414b59; --faint:#6b7482;
+    --line:#c9d1dc; --line-strong:#b3bdcc;
+    --accent:#12467e; --accent-ink:#0d3763; --accent-soft:#dbe7f5;
+    --danger:#9e2418; --danger-soft:#f7ddd9;
+    --good:#0f5f37; --good-soft:#d8eede;
+    --warn:#7a4d02; --warn-soft:#f4e6c8;
+    --serif:"Iowan Old Style","Charter","Palatino Linotype",Palatino,Georgia,serif;
+    --sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,"Cascadia Code",Consolas,monospace;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --bg:#12151b; --surface:#1b2029; --surface-2:#232935;
+      --ink:#f1f4f8; --muted:#aeb8c6; --faint:#7c8797;
+      --line:#2c333f; --line-strong:#3c4552;
+      --accent:#8cbdec; --accent-ink:#a9d0f5; --accent-soft:#1a2a3c;
+      --danger:#f59a90; --danger-soft:#331d1a;
+      --good:#6cdc98; --good-soft:#15271b;
+      --warn:#e6bd6f; --warn-soft:#282011;
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#12151b; --surface:#1b2029; --surface-2:#232935;
+    --ink:#f1f4f8; --muted:#aeb8c6; --faint:#7c8797;
+    --line:#2c333f; --line-strong:#3c4552;
+    --accent:#8cbdec; --accent-ink:#a9d0f5; --accent-soft:#1a2a3c;
+    --danger:#f59a90; --danger-soft:#331d1a;
+    --good:#6cdc98; --good-soft:#15271b;
+    --warn:#e6bd6f; --warn-soft:#282011;
+  }
+  :root[data-theme="light"]{
+    --bg:#e8ecf3; --surface:#ffffff; --surface-2:#dce2ec;
+    --ink:#0f1319; --muted:#414b59; --faint:#6b7482;
+    --line:#c9d1dc; --line-strong:#b3bdcc;
+    --accent:#12467e; --accent-ink:#0d3763; --accent-soft:#dbe7f5;
+    --danger:#9e2418; --danger-soft:#f7ddd9;
+    --good:#0f5f37; --good-soft:#d8eede;
+    --warn:#7a4d02; --warn-soft:#f4e6c8;
+  }
+
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:20px;line-height:1.62;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:56rem;margin:0 auto;padding:60px 30px 110px}
+  code,.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+  code{background:var(--surface-2);color:var(--ink);padding:.1em .4em;border-radius:5px;font-size:.82em;font-weight:600;border:1px solid var(--line)}
+  a{color:var(--accent)}
+  a:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:2px}
+
+  .eyebrow{font-family:var(--mono);font-size:14px;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);margin:0 0 16px;font-weight:700}
+  h1{font-family:var(--serif);font-weight:700;font-size:clamp(38px,6vw,56px);line-height:1.06;letter-spacing:-.015em;margin:0 0 20px;text-wrap:balance;max-width:19ch;color:var(--ink)}
+  .dek{font-size:23px;line-height:1.5;color:var(--muted);margin:0 0 28px;max-width:56ch}
+  .dek b{color:var(--ink);font-weight:700}
+  .meta{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 8px}
+  .pill{display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);font-size:14px;letter-spacing:.02em;font-weight:600;padding:7px 13px;border-radius:7px;border:1px solid var(--line-strong);background:var(--surface);color:var(--muted)}
+  .pill .dot{width:8px;height:8px;border-radius:50%;background:var(--accent)}
+  .pill.warn .dot{background:var(--warn)}
+  .pill.danger .dot{background:var(--danger)}
+
+  .rule{height:2px;background:var(--line);border:0;margin:48px 0}
+  section{margin-top:52px}
+  .kicker{font-family:var(--mono);font-size:14px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:700;margin:0 0 10px}
+  h2{font-family:var(--serif);font-weight:700;font-size:33px;line-height:1.14;letter-spacing:-.012em;margin:0 0 18px;text-wrap:balance;color:var(--ink)}
+  h3{font-size:20px;font-weight:800;margin:26px 0 10px;letter-spacing:.005em;color:var(--ink)}
+  p{margin:0 0 16px;max-width:64ch}
+  ul,ol{margin:0 0 16px;padding-left:1.4em;max-width:64ch}
+  li{margin:9px 0}
+  li::marker{color:var(--accent)}
+  strong{font-weight:700;color:var(--ink)}
+  em{font-style:italic;color:var(--ink)}
+
+  .note{border:1px solid var(--line);border-left-width:5px;border-radius:10px;background:var(--surface);padding:18px 22px;margin:20px 0;max-width:none}
+  .note>:last-child{margin-bottom:0}
+  .note .lede{font-weight:800;font-size:19px;margin:0 0 8px;display:flex;align-items:center;gap:11px}
+  .note p{max-width:62ch}
+  .note.danger{border-left-color:var(--danger);background:var(--danger-soft)}
+  .note.danger .lede{color:var(--danger)}
+  .note.good{border-left-color:var(--good);background:var(--good-soft)}
+  .note.good .lede{color:var(--good)}
+  .note.warn{border-left-color:var(--warn);background:var(--warn-soft)}
+  .note.warn .lede{color:var(--warn)}
+  .note.accent{border-left-color:var(--accent);background:var(--accent-soft)}
+  .note.accent .lede{color:var(--accent-ink)}
+  .tick{font-family:var(--mono);font-weight:800;font-size:17px}
+
+  .op{margin:22px 0}
+  .op-tag{display:inline-block;font-family:var(--mono);font-size:14px;font-weight:800;letter-spacing:.09em;padding:5px 12px;border-radius:6px;margin-bottom:2px;background:var(--surface-2);border:1px solid var(--line);color:var(--muted)}
+  .op-tag.c{color:var(--good);background:var(--good-soft);border-color:transparent}
+  .op-tag.u{color:var(--accent);background:var(--accent-soft);border-color:transparent}
+  .op-tag.d{color:var(--danger);background:var(--danger-soft);border-color:transparent}
+  .op .set{font-family:var(--mono);font-size:16px;color:var(--faint);margin-left:10px}
+
+  .tablewrap{overflow-x:auto;margin:18px 0;border:1px solid var(--line);border-radius:10px}
+  table{border-collapse:collapse;width:100%;font-size:17px;min-width:560px}
+  th,td{text-align:left;vertical-align:top;padding:13px 16px;border-bottom:1px solid var(--line)}
+  tr:last-child td{border-bottom:0}
+  thead th{background:var(--surface-2);font-family:var(--mono);font-size:13px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:700}
+  tbody tr:hover{background:var(--surface-2)}
+  td code{background:transparent;border:0;padding:0;font-size:.9em;color:var(--muted)}
+  .chip{font-family:var(--mono);font-size:13px;font-weight:800;letter-spacing:.03em;padding:3px 9px;border-radius:6px;white-space:nowrap}
+  .chip.over{color:var(--danger);background:var(--danger-soft)}
+  .chip.fill{color:var(--accent);background:var(--accent-soft)}
+  .chip.never{color:var(--good);background:var(--good-soft)}
+  .chip.warn{color:var(--warn);background:var(--warn-soft)}
+  .chip.plain{color:var(--muted);background:var(--surface-2);border:1px solid var(--line)}
+  .strike{text-decoration:line-through;color:var(--faint)}
+
+  pre.trace{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-left:5px solid var(--warn);border-radius:10px;padding:16px 20px;margin:18px 0;font-family:var(--mono);font-size:15px;line-height:1.7;color:var(--ink)}
+  pre.trace b{color:var(--danger)}
+
+  ol.steps{counter-reset:step;list-style:none;padding-left:0;max-width:64ch}
+  ol.steps>li{position:relative;padding-left:48px;margin:15px 0;min-height:32px}
+  ol.steps>li::before{counter-increment:step;content:counter(step);position:absolute;left:0;top:-2px;width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:16px;font-weight:800;background:var(--accent);color:#fff;border:0}
+  .foot{margin-top:60px;padding-top:24px;border-top:2px solid var(--line);font-size:15px;color:var(--faint);font-family:var(--mono)}
+  .pair{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:14px 0 6px}
+  .pair figure{margin:0}
+  .pair figcaption{font-family:var(--mono);font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0 0 6px}
+  .shot{max-height:560px;overflow:auto;border:1px solid var(--line-strong);border-radius:8px;background:#fff}
+  .shot img{display:block;width:100%;height:auto}
+  .wrap{max-width:74rem}
+  .shot.tall{max-height:760px}
+  .small{font-size:16px;color:var(--muted)}
+  .one{margin:14px 0 6px}
+  .one figure{margin:0}
+  .one figcaption{font-family:var(--mono);font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0 0 6px}
+  .diagram{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--surface);padding:12px;margin:18px 0}
+  .diagram svg{display:block;min-width:900px;width:100%;height:auto}
+  details{margin:10px 0}
+  summary{cursor:pointer;font-weight:700;font-size:18px;padding:8px 0}
+  td.verbatim{font-size:16px}
+</style>
+
+<div class="wrap">
+  <p class="eyebrow">Telemetry · ADR-126 · release 5 · sheet for your approval</p>
+  <h1>Release 5: one tab for each public form, with a heat map and a table</h1>
+  <p class="dek">I built release 5 of the signed plan on this branch, on top of release 4. I committed nothing and I pushed nothing. This sheet shows each form tab next to the mock. You approved the five items on 8 Dec 2026, each as I recommended. You signed the amendment of release 5 in ADR-126 on 9 Dec 2026.</p>
+  <p>
+    <span class="pill"><span class="dot"></span>24 tests HFORM green</span>
+    <span class="pill"><span class="dot"></span>Playwright test on a phone: green</span>
+    <span class="pill">1,824 frontend tests · 0 type errors</span>
+    <span class="pill"><span class="dot"></span>B1–B5 approved</span>
+    <span class="pill"><span class="dot"></span>ADR-126 amendment signed</span>
+  </p>
+
+  <section>
+    <p class="kicker">Your word</p>
+    <h2>Five items, approved on 8 Dec 2026</h2>
+    <div class="tablewrap"><table>
+      <thead><tr><th>No.</th><th>What you decide</th><th>Options</th><th>My recommendation</th><th>Your word</th></tr></thead>
+      <tbody>
+        <tr><td><b>B1</b></td><td>The nine form tabs, and the twelve points where the screen is different from the mock.</td><td>Approve, or name a change.</td><td>Approve. Each difference comes from the real data or from the real form.</td><td><span class="chip never">Approved</span> 8 Dec 2026</td></tr>
+        <tr><td><b>B2</b></td><td>The heat map of five forms is a sketch: the registration form, the entry list, the FTL export, the revenue report and the season rules. Their example data does not show their controls.</td><td><b>A:</b> the sketch now. A later release gives the five forms their example data, one form in each commit, with a before and after sheet.<br><b>B:</b> the example data of the five forms in this release.</td><td><b>A.</b> Example data changes five public components. Each change needs its own before and after sheet (rule of 7 Dec). The sketch shows the same numbers now.</td><td><span class="chip never">A</span> 8 Dec 2026</td></tr>
+        <tr><td><b>B3</b></td><td>The 171 new texts of the form tabs, in Polish and in English, in the section <q>B3</q>.</td><td>Approve, or write the key and the word.</td><td>Approve.</td><td><span class="chip never">Approved</span> 8 Dec 2026</td></tr>
+        <tr><td><b>B4</b></td><td>One line in the public page script of the two plain pages: with the attribute <code>data-tm-off</code> on the page, the script sends no count. The page shows no change.</td><td>Approve, or keep the pages as they are and show the two plain pages as a sketch.</td><td>Approve. It lets the dashboard show the real calculator and the real points table, with the data of the season.</td><td><span class="chip never">Approved</span> 8 Dec 2026</td></tr>
+        <tr><td><b>B5</b></td><td>How release 4 and release 5 go out. The two releases change the same files, and you did not want a commit of release 4 alone yet.</td><td><b>A:</b> one commit and one push with the two releases.<br><b>B:</b> two commits. I must take the release 5 lines out of shared files for the first commit, with no tool that can check it.</td><td><b>A.</b> One Release run, and one check on CERT and PROD for the two.</td><td><span class="chip never">A</span> 8 Dec 2026</td></tr>
+      </tbody>
+    </table></div>
+    <p class="small">You signed the amendment of release 5 in ADR-126 on 9 Dec 2026.</p>
+  </section>
+
+  <hr class="rule">
+  <section>
+    <p class="kicker">B1 · the form tabs</p>
+    <h2>Each form tab, in Polish, on a desktop and on a phone</h2>
+    <p>The pictures use the example data of the picture script: a formula makes each number, as in the mock. The heat map of the four forms with a frame shows the real form of this checkout. In the calculator, the message <q>Nie udało się pobrać parametrów sezonu</q> comes from the picture page, which has no database. On CERT, the frame reads the season data.</p>
+    <h3>1 · Ranklist · heat map: the real form</h3><div class="pair"><figure><figcaption>Polish · desktop, 1280 pixels</figcaption><div class="shot tall"><a href="telemetry-release-5-pictures-2026-12-08/pl-form-ranklist-desktop.png"><img loading="lazy" src="telemetry-release-5-pictures-2026-12-08/pl-form-ranklist-desktop.png" alt="Form tab Ranklist, Polish · desktop, 1280 pixels"></a></div></figure><figure><figcaption>Polish · phone, 375 pixels</figcaption><div class="shot tall"><a href="telemetry-release-5-pictures-2026-12-08/pl-form-ranklist-phone.png"><img loading="lazy" src="telemetry-release-5-pictures-2026-12-08/pl-form-ranklist-phone.png" alt="Form tab Ranklist, Polish · phone, 375 pixels"></a></div></figure></div><h3>2 · Calendar · heat map: the real form</h3><div class="pair"><figure><figcaption>Polish · desktop, 1280 pixels</figcaption><div class="shot tall"><a href="telemetry-release-5-pictures-2026-12-08/pl-form-calendar-desktop.png"><img loading="lazy" src="telemetry-release-5-pictures-2026-12-08/pl-form-calendar-desktop.png" alt="Form tab Calendar, Polish · desktop, 1280 pixels"></a></div></figure><figure><figcaption>Polish · phone, 375 pixels</figcaption><div class="shot tall"><a href="telemetry-release-5-pictures-2026-12-08/pl-form-calendar-phone.png"><img loading="lazy" src="telemetry-release-5-pictures-2026-12-08/pl-form-calendar-phone.png" alt="Form tab Calendar, Polish · phone, 375 pixels"></a></div></figure></div><h3>3 · Registration form · heat map: the sketch</h3><div class="pair"><figure><figcaption>Polish · desktop, 1280 pixels</figcaption><div class="shot tall"><a href="telemetry-release-5-pictures-2026-12-08/pl-form-registration-desktop.png"><img loading="lazy" src="telemetry-release-5-pictures-2026-12-08/pl-form-registration-desktop.png" alt="Form tab Registration form, Polish · desktop, 1280 pixels"></a></div></figure><figure><figcaption>Polish · phone, 375 pixels</figcaption><div class="shot tall"><a href="telemetry-release-5-pictures-2026-12-08/pl-form-registration-phone.png"><img loading="lazy" src="telemetry-release-5-pictures-2026-12-08/pl-form-registration-phone.png" alt="Form tab Registration form, Polish · phone, 375 pixels"></a></div></figure></div><h3>4 · Entry list · heat map: the sketch</h3><div class="pair"><figure><figcaption>Polish · desktop, 1280 pixels</figcaption><div class="shot tall"><a href="telemetry-release-5-pictures-2026-12-08/pl-form-entrylist-desktop.png"><img loading="lazy" src="telemetry-release-5-pictures-2026-12-08/pl-form-entrylist-desktop.png" alt="Form tab Entry list, Polish · desktop, 1280 pixels"></a></div></figure><figure><figcaption>Polish · phone, 375 pixels</figcaption><div class="shot tall"><a href="telemetry-release-5-pictures-2026-12-08/pl-form-entrylist-phone.png"><img loading="lazy" src="telemetry-release-5-pictures-2026-12-08/pl-form-entrylist-phone.png" alt="Form tab Entry list, Polish · phone, 375 pixels"></a></div></figure></div><h3>5 · FTL export · heat map: the sketch</h3><div class="pair"><figure><figcaption>Polish · desktop, 1280 pixels</figcaption><div class="shot tall"><a href="telemetry-release-5-pictures-2026-12-08/pl-form-ftl-desktop.png"><img loading="lazy" src="telemetry-release-5-pictures-2026-12-08/pl-form-ftl-desktop.png" alt="Form tab FTL export, Polish · desktop, 1280 pixels"></a></div></figure><figure><figcaption>Polish · phone, 375 pixels</figcaption><div class="shot tall"><a href="telemetry-release-5-pictures-2026-12-08/pl-form-ftl-phone.png"><img loading="lazy" src="telemetry-release-5-pictures-2026-12-08/pl-form-ftl-phone.png" alt="Form tab FTL export, Polish · phone, 375 pixels"></a></div></figure></div><h3>6 · Revenue report · heat map: the sketch</h3><div class="pair"><figure><figcaption>Polish · desktop, 1280 pixels</figcaption><div class="shot tall"><a href="telemetry-release-5-pictures-2026-12-08/pl-form-revenue-desktop.png"><img loading="lazy" src="telemetry-release-5-pictures-2026-12-08/pl-form-revenue-desktop.png" alt="Form tab Revenue report, Polish · desktop, 1280 pixels"></a></div></figure><figure><figcaption>Polish · phone, 375 pixels</figcaption><div class="shot tall"><a href="telemetry-release-5-pictures-2026-12-08/pl-form-revenue-phone.png"><img loading="lazy" src="telemetry-release-5-pictures-2026-12-08/pl-form-revenue-phone.png" alt="Form tab Revenue report, Polish · phone, 375 pixels"></a></div></figure></div><h3>7 · Points calculator · heat map: the real page</h3><div class="pair"><figure><figcaption>Polish · desktop, 1280 pixels</figcaption><div class="shot tall"><a href="telemetry-release-5-pictures-2026-12-08/pl-form-calculator-desktop.png"><img loading="lazy" src="telemetry-release-5-pictures-2026-12-08/pl-form-calculator-desktop.png" alt="Form tab Points calculator, Polish · desktop, 1280 pixels"></a></div></figure><figure><figcaption>Polish · phone, 375 pixels</figcaption><div class="shot tall"><a href="telemetry-release-5-pictures-2026-12-08/pl-form-calculator-phone.png"><img loading="lazy" src="telemetry-release-5-pictures-2026-12-08/pl-form-calculator-phone.png" alt="Form tab Points calculator, Polish · phone, 375 pixels"></a></div></figure></div><h3>8 · Points table · heat map: the real page</h3><div class="pair"><figure><figcaption>Polish · desktop, 1280 pixels</figcaption><div class="shot tall"><a href="telemetry-release-5-pictures-2026-12-08/pl-form-table-desktop.png"><img loading="lazy" src="telemetry-release-5-pictures-2026-12-08/pl-form-table-desktop.png" alt="Form tab Points table, Polish · desktop, 1280 pixels"></a></div></figure><figure><figcaption>Polish · phone, 375 pixels</figcaption><div class="shot tall"><a href="telemetry-release-5-pictures-2026-12-08/pl-form-table-phone.png"><img loading="lazy" src="telemetry-release-5-pictures-2026-12-08/pl-form-table-phone.png" alt="Form tab Points table, Polish · phone, 375 pixels"></a></div></figure></div><h3>9 · Season rules · heat map: the sketch</h3><div class="pair"><figure><figcaption>Polish · desktop, 1280 pixels</figcaption><div class="shot tall"><a href="telemetry-release-5-pictures-2026-12-08/pl-form-rules-desktop.png"><img loading="lazy" src="telemetry-release-5-pictures-2026-12-08/pl-form-rules-desktop.png" alt="Form tab Season rules, Polish · desktop, 1280 pixels"></a></div></figure><figure><figcaption>Polish · phone, 375 pixels</figcaption><div class="shot tall"><a href="telemetry-release-5-pictures-2026-12-08/pl-form-rules-phone.png"><img loading="lazy" src="telemetry-release-5-pictures-2026-12-08/pl-form-rules-phone.png" alt="Form tab Season rules, Polish · phone, 375 pixels"></a></div></figure></div>
+    <h3>The English screen</h3>
+    <p>The same tabs with the language switch on English:</p>
+    <ul><li><a href="telemetry-release-5-pictures-2026-12-08/en-form-ranklist-desktop.png">Ranklist, desktop</a> · <a href="telemetry-release-5-pictures-2026-12-08/en-form-ranklist-phone.png">Ranklist, phone</a></li><li><a href="telemetry-release-5-pictures-2026-12-08/en-form-calendar-desktop.png">Calendar, desktop</a> · <a href="telemetry-release-5-pictures-2026-12-08/en-form-calendar-phone.png">Calendar, phone</a></li><li><a href="telemetry-release-5-pictures-2026-12-08/en-form-registration-desktop.png">Registration form, desktop</a> · <a href="telemetry-release-5-pictures-2026-12-08/en-form-registration-phone.png">Registration form, phone</a></li><li><a href="telemetry-release-5-pictures-2026-12-08/en-form-entrylist-desktop.png">Entry list, desktop</a> · <a href="telemetry-release-5-pictures-2026-12-08/en-form-entrylist-phone.png">Entry list, phone</a></li><li><a href="telemetry-release-5-pictures-2026-12-08/en-form-ftl-desktop.png">FTL export, desktop</a> · <a href="telemetry-release-5-pictures-2026-12-08/en-form-ftl-phone.png">FTL export, phone</a></li><li><a href="telemetry-release-5-pictures-2026-12-08/en-form-revenue-desktop.png">Revenue report, desktop</a> · <a href="telemetry-release-5-pictures-2026-12-08/en-form-revenue-phone.png">Revenue report, phone</a></li><li><a href="telemetry-release-5-pictures-2026-12-08/en-form-calculator-desktop.png">Points calculator, desktop</a> · <a href="telemetry-release-5-pictures-2026-12-08/en-form-calculator-phone.png">Points calculator, phone</a></li><li><a href="telemetry-release-5-pictures-2026-12-08/en-form-table-desktop.png">Points table, desktop</a> · <a href="telemetry-release-5-pictures-2026-12-08/en-form-table-phone.png">Points table, phone</a></li><li><a href="telemetry-release-5-pictures-2026-12-08/en-form-rules-desktop.png">Season rules, desktop</a> · <a href="telemetry-release-5-pictures-2026-12-08/en-form-rules-phone.png">Season rules, phone</a></li></ul>
+  </section>
+
+  <hr class="rule">
+  <section>
+    <p class="kicker">B1 · compared with the mock</p>
+    <h2>The mock and the screen</h2>
+    <h3>The tab Ranklist</h3><div class="pair"><figure><figcaption>The mock, rev 5</figcaption><div class="shot tall"><a href="../adr/assets/adr-126-mock-form-ranklist.png"><img loading="lazy" src="../adr/assets/adr-126-mock-form-ranklist.png" alt="Tab Ranklist, The mock, rev 5"></a></div></figure><figure><figcaption>The screen, Polish</figcaption><div class="shot tall"><a href="telemetry-release-5-pictures-2026-12-08/pl-form-ranklist-desktop.png"><img loading="lazy" src="telemetry-release-5-pictures-2026-12-08/pl-form-ranklist-desktop.png" alt="Tab Ranklist, The screen, Polish"></a></div></figure></div>
+    <h3>The tab Registration</h3><div class="pair"><figure><figcaption>The mock, rev 5</figcaption><div class="shot tall"><a href="../adr/assets/adr-126-mock-form-registration.png"><img loading="lazy" src="../adr/assets/adr-126-mock-form-registration.png" alt="Tab Registration, The mock, rev 5"></a></div></figure><figure><figcaption>The screen, Polish</figcaption><div class="shot tall"><a href="telemetry-release-5-pictures-2026-12-08/pl-form-registration-desktop.png"><img loading="lazy" src="telemetry-release-5-pictures-2026-12-08/pl-form-registration-desktop.png" alt="Tab Registration, The screen, Polish"></a></div></figure></div>
+    <h3>The tab Entry list on a phone</h3><div class="pair"><figure><figcaption>The mock, rev 5</figcaption><div class="shot tall"><a href="../adr/assets/adr-126-mock-phone-entry-list.png"><img loading="lazy" src="../adr/assets/adr-126-mock-phone-entry-list.png" alt="Tab Entry list on a phone, The mock, rev 5"></a></div></figure><figure><figcaption>The screen, Polish</figcaption><div class="shot tall"><a href="telemetry-release-5-pictures-2026-12-08/pl-form-entrylist-phone.png"><img loading="lazy" src="telemetry-release-5-pictures-2026-12-08/pl-form-entrylist-phone.png" alt="Tab Entry list on a phone, The screen, Polish"></a></div></figure></div>
+    <h2>Twelve points where the screen is different from the mock</h2>
+    <div class="tablewrap"><table>
+      <thead><tr><th>No.</th><th>The mock</th><th>The screen</th><th>Why</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>The heat map is a sketch with invented places.</td><td>The real form in a frame, with a box on each control, for four forms. A sketch for five forms (B2).</td><td>Decision M1 A: the real form with example data, coloured in place.</td></tr>
+        <tr><td>2</td><td>The heat map and its sentences side by side.</td><td>The heat map at the full width, and the sentences below it.</td><td>A desktop form is 1,024 pixels wide. In a half card, its text is too small to read.</td></tr>
+        <tr><td>3</td><td>The phone layout of the heat map: the elements in one column.</td><td>The phone layout of the real form, at 375 pixels, when the filter Device is Phone or the screen is narrow.</td><td>The real form has its own phone layout.</td></tr>
+        <tr><td>4</td><td>A line below each name in the table: a description.</td><td>The name only.</td><td>The code has no description of a control. The heat map shows where the control is.</td></tr>
+        <tr><td>5</td><td>The kind of each element: button, select, input.</td><td>The kind that the frame measures. A control that the picture does not show is a <q>control</q>.</td><td>No other source has the kind.</td></tr>
+        <tr><td>6</td><td>The tiles Request errors and Render errors are examples.</td><td>The real counts of the form.</td><td>Release 3 counts them.</td></tr>
+        <tr><td>7</td><td>The tile Views with no action is a formula.</td><td>The real count of the views with no use of a control.</td><td>The view rows hold it.</td></tr>
+        <tr><td>8</td><td>The entry list: <q>Use a filter or the search</q>, in percent of the views.</td><td>The uses of a filter or of the search for each 100 views.</td><td>The counts have no visitor, so a share of the views is not possible.</td></tr>
+        <tr><td>9</td><td>The table of places follows the filter Opened from.</td><td>The table compares the places, so the filter does not apply to it. A line says so.</td><td>With the filter, the table has one row and compares nothing.</td></tr>
+        <tr><td>10</td><td>The title of a tab is the code name of the form, for example <code>spws-ranklist</code>.</td><td>The name of the form in the language of the application.</td><td>The dashboard has two languages since release 4.</td></tr>
+        <tr><td>11</td><td>Six side steps of the registration.</td><td>Seven: the entry list that opens from the form is the new row.</td><td>The code counts it as a step.</td></tr>
+        <tr><td>12</td><td>No word about the filter Hours on a form tab.</td><td>A line above the table: the table and the heat map ignore the filter Hours.</td><td>A count of a UI element has a day and no hour (decision R0 A).</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <hr class="rule">
+  <section>
+    <p class="kicker">B2 · the heat map</p>
+    <h2>Which form shows its real picture</h2>
+    <p>I opened each demo form in a real browser and counted the controls with a name. The result decides the picture of each form.</p>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Form</th><th>Named controls in the demo</th><th>Picture</th></tr></thead>
+      <tbody>
+        <tr><td>Ranklist</td><td>10</td><td>The real form</td></tr>
+        <tr><td>Calendar</td><td>5</td><td>The real form. The demo has no event card, so the card has no box.</td></tr>
+        <tr><td>Points calculator, Points table</td><td>The page itself</td><td>The real page</td></tr>
+        <tr><td>FTL export</td><td>3</td><td>The sketch</td></tr>
+        <tr><td>Registration form</td><td>1</td><td>The sketch</td></tr>
+        <tr><td>Entry list, Revenue report</td><td>0</td><td>The sketch</td></tr>
+        <tr><td>Season rules</td><td>The window does not open in the demo</td><td>The sketch</td></tr>
+      </tbody>
+    </table></div>
+    <p>Below each real picture, a line says how many UI elements of the form the picture shows. The table below the heat map has each element.</p>
+  </section>
+
+  <hr class="rule">
+  <section>
+    <p class="kicker">B3 · the texts</p>
+    <h2>The 171 new texts, English and Polish</h2>
+    <p>A word in braces, for example <code>{n}</code>, is the place of a number or of a name. The texts are in <code>frontend/src/lib/health/locales/</code>, which only the dashboard file loads.</p>
+    <details><summary>Open the table · 171 texts</summary><div class="tablewrap"><table>
+      <thead><tr><th>Key</th><th>English</th><th>Polish</th></tr></thead><tbody><tr><td><code>tab_ranklist_1</code></td><td class="verbatim">Ranklist</td><td class="verbatim" lang="pl">Ranking</td></tr><tr><td><code>tab_ranklist_2</code></td><td class="verbatim">form</td><td class="verbatim" lang="pl">formularz</td></tr><tr><td><code>tab_calendar_1</code></td><td class="verbatim">Calendar</td><td class="verbatim" lang="pl">Kalendarz</td></tr><tr><td><code>tab_calendar_2</code></td><td class="verbatim">form</td><td class="verbatim" lang="pl">formularz</td></tr><tr><td><code>tab_registration_1</code></td><td class="verbatim">Registration</td><td class="verbatim" lang="pl">Formularz</td></tr><tr><td><code>tab_registration_2</code></td><td class="verbatim">form</td><td class="verbatim" lang="pl">zgłoszenia</td></tr><tr><td><code>tab_entrylist_1</code></td><td class="verbatim">Entry</td><td class="verbatim" lang="pl">Lista</td></tr><tr><td><code>tab_entrylist_2</code></td><td class="verbatim">list</td><td class="verbatim" lang="pl">zgłoszonych</td></tr><tr><td><code>tab_ftl_1</code></td><td class="verbatim">FTL</td><td class="verbatim" lang="pl">Eksport</td></tr><tr><td><code>tab_ftl_2</code></td><td class="verbatim">export</td><td class="verbatim" lang="pl">FTL</td></tr><tr><td><code>tab_revenue_1</code></td><td class="verbatim">Revenue</td><td class="verbatim" lang="pl">Raport</td></tr><tr><td><code>tab_revenue_2</code></td><td class="verbatim">report</td><td class="verbatim" lang="pl">wpływów</td></tr><tr><td><code>tab_calculator_1</code></td><td class="verbatim">Points</td><td class="verbatim" lang="pl">Kalkulator</td></tr><tr><td><code>tab_calculator_2</code></td><td class="verbatim">calculator</td><td class="verbatim" lang="pl">punktów</td></tr><tr><td><code>tab_table_1</code></td><td class="verbatim">Points</td><td class="verbatim" lang="pl">Tabela</td></tr><tr><td><code>tab_table_2</code></td><td class="verbatim">table</td><td class="verbatim" lang="pl">punktacji</td></tr><tr><td><code>tab_rules_1</code></td><td class="verbatim">Season</td><td class="verbatim" lang="pl">Reguły</td></tr><tr><td><code>tab_rules_2</code></td><td class="verbatim">rules</td><td class="verbatim" lang="pl">sezonu</td></tr><tr><td><code>place_calendar</code></td><td class="verbatim">Calendar window</td><td class="verbatim" lang="pl">Okno kalendarza</td></tr><tr><td><code>place_page</code></td><td class="verbatim">Own page</td><td class="verbatim" lang="pl">Własna strona</td></tr><tr><td><code>place_form</code></td><td class="verbatim">From the registration form</td><td class="verbatim" lang="pl">Z formularza zgłoszenia</td></tr><tr><td><code>form_title</code></td><td class="verbatim">1 · {form} · {range}</td><td class="verbatim" lang="pl">1 · {form} · {range}</td></tr><tr><td><code>form_title_device</code></td><td class="verbatim">1 · {form} · {range} · {device} only</td><td class="verbatim" lang="pl">1 · {form} · {range} · tylko {device}</td></tr><tr><td><code>ft_views</code></td><td class="verbatim">Views</td><td class="verbatim" lang="pl">Odsłony</td></tr><tr><td><code>ft_actions</code></td><td class="verbatim">Actions in a view</td><td class="verbatim" lang="pl">Działania w odsłonie</td></tr><tr><td><code>ft_actions_sub</code></td><td class="verbatim">uses of all UI elements, divided by the views</td><td class="verbatim" lang="pl">użycia wszystkich elementów UI podzielone przez odsłony</td></tr><tr><td><code>ft_noaction</code></td><td class="verbatim">Views with no action</td><td class="verbatim" lang="pl">Odsłony bez działania</td></tr><tr><td><code>ft_noaction_sub</code></td><td class="verbatim">the visitor used no UI element</td><td class="verbatim" lang="pl">odwiedzający nie użył żadnego elementu UI</td></tr><tr><td><code>ft_phone</code></td><td class="verbatim">Phone share</td><td class="verbatim" lang="pl">Udział telefonów</td></tr><tr><td><code>ft_phone_sub</code></td><td class="verbatim">of the views of all devices</td><td class="verbatim" lang="pl">w odsłonach ze wszystkich urządzeń</td></tr><tr><td><code>ft_req_errors</code></td><td class="verbatim">Request errors</td><td class="verbatim" lang="pl">Błędy zapytań</td></tr><tr><td><code>ft_req_errors_sub</code></td><td class="verbatim">of the requests of this form</td><td class="verbatim" lang="pl">zapytań tego formularza</td></tr><tr><td><code>ft_req_errors_none</code></td><td class="verbatim">the form sent no request</td><td class="verbatim" lang="pl">formularz nie wysłał zapytania</td></tr><tr><td><code>ft_render_errors</code></td><td class="verbatim">Render errors</td><td class="verbatim" lang="pl">Błędy rysowania</td></tr><tr><td><code>ft_render_errors_sub</code></td><td class="verbatim">the form did not draw</td><td class="verbatim" lang="pl">formularz się nie narysował</td></tr><tr><td><code>few_views</code></td><td class="verbatim">Too few views. The period has {n} views of this form. With less than 30 views, a difference between two UI elements is possibly chance. Select a longer period.</td><td class="verbatim" lang="pl">Za mało odsłon. Okres ma {n} odsłon tego formularza. Przy mniej niż 30 odsłonach różnica między dwoma elementami UI może być przypadkiem. Wybierz dłuższy okres.</td></tr><tr><td><code>form_chart</code></td><td class="verbatim">Views of this form over time</td><td class="verbatim" lang="pl">Odsłony tego formularza w czasie</td></tr><tr><td><code>form_chart_sub</code></td><td class="verbatim">One dot for each {unit}, with its value. The filters above apply.</td><td class="verbatim" lang="pl">Jedna kropka to {unit}, z wartością. Filtry powyżej działają.</td></tr><tr><td><code>aria_form_views</code></td><td class="verbatim">Views of the form over time</td><td class="verbatim" lang="pl">Odsłony formularza w czasie</td></tr><tr><td><code>places_title</code></td><td class="verbatim">Where the visitors open it</td><td class="verbatim" lang="pl">Gdzie odwiedzający go otwierają</td></tr><tr><td><code>th_place</code></td><td class="verbatim">Opened from</td><td class="verbatim" lang="pl">Otwarte z</td></tr><tr><td><code>th_views</code></td><td class="verbatim">Views</td><td class="verbatim" lang="pl">Odsłony</td></tr><tr><td><code>th_share</code></td><td class="verbatim">Share</td><td class="verbatim" lang="pl">Udział</td></tr><tr><td><code>th_phone_share</code></td><td class="verbatim">Phone share</td><td class="verbatim" lang="pl">Udział telefonów</td></tr><tr><td><code>th_reach_payment</code></td><td class="verbatim">Reach the payment step</td><td class="verbatim" lang="pl">Dochodzą do kroku płatności</td></tr><tr><td><code>th_filter_uses</code></td><td class="verbatim">Filter and search uses for each 100 views</td><td class="verbatim" lang="pl">Użycia filtrów i wyszukiwania na 100 odsłon</td></tr><tr><td><code>places_note</code></td><td class="verbatim">The filter “Opened from” above shows one place in each chart and each table of this tab. This table compares the places, so the filter does not apply to it.</td><td class="verbatim" lang="pl">Filtr „Otwarte z” powyżej pokazuje jedno miejsce na każdym wykresie i w każdej tabeli tej karty. Ta tabela porównuje miejsca, więc filtr jej nie dotyczy.</td></tr><tr><td><code>steps_title</code></td><td class="verbatim">The steps of the registration · of 100 views, how many reach each step</td><td class="verbatim" lang="pl">Kroki zgłoszenia · ile ze 100 odsłon dochodzi do każdego kroku</td></tr><tr><td><code>step_views</code></td><td class="verbatim">The form opens</td><td class="verbatim" lang="pl">Formularz się otwiera</td></tr><tr><td><code>step_identity</code></td><td class="verbatim">Identity step</td><td class="verbatim" lang="pl">Krok danych osoby</td></tr><tr><td><code>step_consent</code></td><td class="verbatim">Consent step</td><td class="verbatim" lang="pl">Krok zgody</td></tr><tr><td><code>step_send</code></td><td class="verbatim">Sends</td><td class="verbatim" lang="pl">Wysyła</td></tr><tr><td><code>step_payment</code></td><td class="verbatim">Payment details shown</td><td class="verbatim" lang="pl">Dane do płatności widoczne</td></tr><tr><td><code>steps_loss</code></td><td class="verbatim">The largest loss is before “{step}”: {n} of 100 views do not continue. A red number is a loss of 10 or more.</td><td class="verbatim" lang="pl">Największa strata jest przed krokiem „{step}”: {n} ze 100 odsłon nie idzie dalej. Czerwona liczba to strata 10 lub więcej.</td></tr><tr><td><code>steps_no_loss</code></td><td class="verbatim">No step has a loss in this period.</td><td class="verbatim" lang="pl">Żaden krok nie ma straty w tym okresie.</td></tr><tr><td><code>th_side</code></td><td class="verbatim">Side step or end, from the code</td><td class="verbatim" lang="pl">Krok poboczny lub koniec, z kodu</td></tr><tr><td><code>th_of100</code></td><td class="verbatim">Of 100 views</td><td class="verbatim" lang="pl">Na 100 odsłon</td></tr><tr><td><code>th_means</code></td><td class="verbatim">What it means</td><td class="verbatim" lang="pl">Co to znaczy</td></tr><tr><td><code>side_identity_check</code></td><td class="verbatim">Identity check</td><td class="verbatim" lang="pl">Sprawdzenie tożsamości</td></tr><tr><td><code>side_identity_check_means</code></td><td class="verbatim">The names or the year of birth match another fencer, and the form asks the visitor.</td><td class="verbatim" lang="pl">Nazwisko, imię lub rok urodzenia pasują do innego szermierza i formularz pyta odwiedzającego.</td></tr><tr><td><code>side_closed</code></td><td class="verbatim">Registration closed</td><td class="verbatim" lang="pl">Zgłoszenia zamknięte</td></tr><tr><td><code>side_closed_means</code></td><td class="verbatim">The visitor came after the end of the registration.</td><td class="verbatim" lang="pl">Odwiedzający przyszedł po końcu zgłoszeń.</td></tr><tr><td><code>side_expired</code></td><td class="verbatim">Registration expired</td><td class="verbatim" lang="pl">Zgłoszenia wygasły</td></tr><tr><td><code>side_expired_means</code></td><td class="verbatim">The event is in the past.</td><td class="verbatim" lang="pl">Wydarzenie już się odbyło.</td></tr><tr><td><code>side_external</code></td><td class="verbatim">External registration</td><td class="verbatim" lang="pl">Zgłoszenia zewnętrzne</td></tr><tr><td><code>side_external_means</code></td><td class="verbatim">The organizer registers on its own site.</td><td class="verbatim" lang="pl">Organizator przyjmuje zgłoszenia na własnej stronie.</td></tr><tr><td><code>side_not_found</code></td><td class="verbatim">Event not found</td><td class="verbatim" lang="pl">Nie znaleziono wydarzenia</td></tr><tr><td><code>side_not_found_means</code></td><td class="verbatim">The link names an event that does not exist.</td><td class="verbatim" lang="pl">Link wskazuje wydarzenie, którego nie ma.</td></tr><tr><td><code>side_edit_entry</code></td><td class="verbatim">Edit my entry</td><td class="verbatim" lang="pl">Edytuj moje zgłoszenie</td></tr><tr><td><code>side_edit_entry_means</code></td><td class="verbatim">The visitor changed a sent registration.</td><td class="verbatim" lang="pl">Odwiedzający zmienił wysłane zgłoszenie.</td></tr><tr><td><code>side_entry_list</code></td><td class="verbatim">Entry list from the form</td><td class="verbatim" lang="pl">Lista zgłoszonych z formularza</td></tr><tr><td><code>side_entry_list_means</code></td><td class="verbatim">The visitor opened the entry list from the form.</td><td class="verbatim" lang="pl">Odwiedzający otworzył listę zgłoszonych z formularza.</td></tr><tr><td><code>entrylist_note_k</code></td><td class="verbatim">Not counted:</td><td class="verbatim" lang="pl">Nie liczymy:</td></tr><tr><td><code>entrylist_note</code></td><td class="verbatim">the remove and edit buttons of each row. Only a signed-in admin sees them, and the Telemetry module counts nothing in an admin session.</td><td class="verbatim" lang="pl">przycisków usuwania i edycji w każdym wierszu. Widzi je tylko zalogowany administrator, a moduł telemetrii nic nie liczy w sesji administratora.</td></tr><tr><td><code>heat_title</code></td><td class="verbatim">Heat map of the form</td><td class="verbatim" lang="pl">Mapa cieplna formularza</td></tr><tr><td><code>heat_use</code></td><td class="verbatim">Use: uses for each 100 views</td><td class="verbatim" lang="pl">Użycie: użycia na 100 odsłon</td></tr><tr><td><code>heat_conf</code></td><td class="verbatim">Confusion: signals for each 100 views</td><td class="verbatim" lang="pl">Dezorientacja: sygnały na 100 odsłon</td></tr><tr><td><code>metric_use</code></td><td class="verbatim">Use</td><td class="verbatim" lang="pl">Użycie</td></tr><tr><td><code>metric_conf</code></td><td class="verbatim">Confusion</td><td class="verbatim" lang="pl">Dezorientacja</td></tr><tr><td><code>aria_metric</code></td><td class="verbatim">The value of the heat map</td><td class="verbatim" lang="pl">Wartość mapy cieplnej</td></tr><tr><td><code>heat_frame_phone</code></td><td class="verbatim">The real form with its example data, in the phone layout. Move the pointer over a UI element.</td><td class="verbatim" lang="pl">Prawdziwy formularz z przykładowymi danymi, w układzie telefonu. Najedź wskaźnikiem na element UI.</td></tr><tr><td><code>heat_frame_desktop</code></td><td class="verbatim">The real form with its example data, in the desktop layout. Move the pointer over a UI element.</td><td class="verbatim" lang="pl">Prawdziwy formularz z przykładowymi danymi, w układzie komputera. Najedź wskaźnikiem na element UI.</td></tr><tr><td><code>heat_sketch</code></td><td class="verbatim">The example data of this form does not show its controls, so the picture is a sketch: one box for each UI element.</td><td class="verbatim" lang="pl">Przykładowe dane tego formularza nie pokazują jego kontrolek, więc obraz jest szkicem: jedno pole na każdy element UI.</td></tr><tr><td><code>heat_loading</code></td><td class="verbatim">The picture of the form loads…</td><td class="verbatim" lang="pl">Obraz formularza się wczytuje…</td></tr><tr><td><code>heat_failed</code></td><td class="verbatim">The picture of the form did not load here, so the picture is a sketch: one box for each UI element.</td><td class="verbatim" lang="pl">Obraz formularza nie wczytał się tutaj, więc obraz jest szkicem: jedno pole na każdy element UI.</td></tr><tr><td><code>heat_cover</code></td><td class="verbatim">The picture shows {n} of {total} UI elements. The table below has each one.</td><td class="verbatim" lang="pl">Obraz pokazuje {n} z {total} elementów UI. Tabela poniżej ma każdy z nich.</td></tr><tr><td><code>aria_heat</code></td><td class="verbatim">Heat map of the form {form}</td><td class="verbatim" lang="pl">Mapa cieplna formularza {form}</td></tr><tr><td><code>aria_frame</code></td><td class="verbatim">The form {form} with its example data</td><td class="verbatim" lang="pl">Formularz {form} z przykładowymi danymi</td></tr><tr><td><code>ramp_less</code></td><td class="verbatim">less</td><td class="verbatim" lang="pl">mniej</td></tr><tr><td><code>ramp_more</code></td><td class="verbatim">more</td><td class="verbatim" lang="pl">więcej</td></tr><tr><td><code>ramp_note</code></td><td class="verbatim">the number on each UI element is the value</td><td class="verbatim" lang="pl">liczba na każdym elemencie UI to wartość</td></tr><tr><td><code>tip_uses</code></td><td class="verbatim">Uses: {n} ({per100} for each 100 views)</td><td class="verbatim" lang="pl">Użycia: {n} ({per100} na 100 odsłon)</td></tr><tr><td><code>tip_devices</code></td><td class="verbatim">Phone {ph} · desktop {de} for each 100 views</td><td class="verbatim" lang="pl">Telefon {ph} · komputer {de} na 100 odsłon</td></tr><tr><td><code>tip_signals</code></td><td class="verbatim">Rage {rage} · no action {dead} · refused {invalid}</td><td class="verbatim" lang="pl">Złość {rage} · bez działania {dead} · odrzucone {invalid}</td></tr><tr><td><code>notes_title</code></td><td class="verbatim">What the heat map says</td><td class="verbatim" lang="pl">Co mówi mapa cieplna</td></tr><tr><td><code>notes_sub</code></td><td class="verbatim">The dashboard writes these sentences from the numbers.</td><td class="verbatim" lang="pl">Panel pisze te zdania na podstawie liczb.</td></tr><tr><td><code>note_most_k</code></td><td class="verbatim">Most used:</td><td class="verbatim" lang="pl">Najczęściej używany:</td></tr><tr><td><code>note_most</code></td><td class="verbatim">{n} uses for each 100 views.</td><td class="verbatim" lang="pl">{n} użyć na 100 odsłon.</td></tr><tr><td><code>note_cold_k</code></td><td class="verbatim">Almost no use:</td><td class="verbatim" lang="pl">Prawie bez użycia:</td></tr><tr><td><code>note_cold</code></td><td class="verbatim">The visitors do not need it, or they do not find it.</td><td class="verbatim" lang="pl">Odwiedzający tego nie potrzebują albo tego nie znajdują.</td></tr><tr><td><code>note_conf_k</code></td><td class="verbatim">Most signals of confusion:</td><td class="verbatim" lang="pl">Najwięcej sygnałów dezorientacji:</td></tr><tr><td><code>note_conf</code></td><td class="verbatim">{n} for each 100 views.</td><td class="verbatim" lang="pl">{n} na 100 odsłon.</td></tr><tr><td><code>note_conf_none</code></td><td class="verbatim">No UI element has 3 or more signals of confusion for each 100 views.</td><td class="verbatim" lang="pl">Żaden element UI nie ma 3 lub więcej sygnałów dezorientacji na 100 odsłon.</td></tr><tr><td><code>note_gap_k</code></td><td class="verbatim">Phone gap:</td><td class="verbatim" lang="pl">Luka na telefonie:</td></tr><tr><td><code>note_gap</code></td><td class="verbatim">Phone visitors use it less than half as much as desktop visitors.</td><td class="verbatim" lang="pl">Na telefonie używa się tego mniej niż o połowę rzadziej niż na komputerze.</td></tr><tr><td><code>note_none</code></td><td class="verbatim">The period has no use of a UI element.</td><td class="verbatim" lang="pl">Okres nie ma użycia żadnego elementu UI.</td></tr><tr><td><code>elements_title</code></td><td class="verbatim">The UI elements of the form</td><td class="verbatim" lang="pl">Elementy UI formularza</td></tr><tr><td><code>elements_hours</code></td><td class="verbatim">The table and the heat map ignore the filter “Hours”: a count of a UI element has no hour.</td><td class="verbatim" lang="pl">Tabela i mapa cieplna pomijają filtr „Godziny”: licznik elementu UI nie ma godziny.</td></tr><tr><td><code>th_element</code></td><td class="verbatim">UI element</td><td class="verbatim" lang="pl">Element UI</td></tr><tr><td><code>th_kind</code></td><td class="verbatim">Kind</td><td class="verbatim" lang="pl">Rodzaj</td></tr><tr><td><code>th_uses</code></td><td class="verbatim">Uses</td><td class="verbatim" lang="pl">Użycia</td></tr><tr><td><code>th_per100</code></td><td class="verbatim">For each 100 views</td><td class="verbatim" lang="pl">Na 100 odsłon</td></tr><tr><td><code>th_phone</code></td><td class="verbatim">Phone</td><td class="verbatim" lang="pl">Telefon</td></tr><tr><td><code>th_desktop</code></td><td class="verbatim">Desktop</td><td class="verbatim" lang="pl">Komputer</td></tr><tr><td><code>th_change</code></td><td class="verbatim">Change</td><td class="verbatim" lang="pl">Zmiana</td></tr><tr><td><code>th_rage</code></td><td class="verbatim">Rage</td><td class="verbatim" lang="pl">Złość</td></tr><tr><td><code>th_dead</code></td><td class="verbatim">No action</td><td class="verbatim" lang="pl">Bez działania</td></tr><tr><td><code>th_invalid</code></td><td class="verbatim">Refused</td><td class="verbatim" lang="pl">Odrzucone</td></tr><tr><td><code>th_look</code></td><td class="verbatim">Look at</td><td class="verbatim" lang="pl">Sprawdź</td></tr><tr><td><code>kind_button</code></td><td class="verbatim">button</td><td class="verbatim" lang="pl">przycisk</td></tr><tr><td><code>kind_select</code></td><td class="verbatim">list</td><td class="verbatim" lang="pl">lista</td></tr><tr><td><code>kind_input</code></td><td class="verbatim">field</td><td class="verbatim" lang="pl">pole</td></tr><tr><td><code>kind_link</code></td><td class="verbatim">link</td><td class="verbatim" lang="pl">link</td></tr><tr><td><code>kind_area</code></td><td class="verbatim">area</td><td class="verbatim" lang="pl">obszar</td></tr><tr><td><code>kind_read</code></td><td class="verbatim">read</td><td class="verbatim" lang="pl">czytanie</td></tr><tr><td><code>kind_step</code></td><td class="verbatim">step</td><td class="verbatim" lang="pl">krok</td></tr><tr><td><code>kind_other</code></td><td class="verbatim">control</td><td class="verbatim" lang="pl">kontrolka</td></tr><tr><td><code>kind_control</code></td><td class="verbatim">control</td><td class="verbatim" lang="pl">kontrolka</td></tr><tr><td><code>flag_conf</code></td><td class="verbatim">Confusion</td><td class="verbatim" lang="pl">Dezorientacja</td></tr><tr><td><code>flag_never</code></td><td class="verbatim">Never used</td><td class="verbatim" lang="pl">Nieużywany</td></tr><tr><td><code>flag_gap</code></td><td class="verbatim">Phone gap</td><td class="verbatim" lang="pl">Luka na telefonie</td></tr><tr><td><code>flag_core</code></td><td class="verbatim">Core</td><td class="verbatim" lang="pl">Rdzeń</td></tr><tr><td><code>how_title</code></td><td class="verbatim">How to read this table</td><td class="verbatim" lang="pl">Jak czytać tę tabelę</td></tr><tr><td><code>th_column</code></td><td class="verbatim">Column</td><td class="verbatim" lang="pl">Kolumna</td></tr><tr><td><code>th_counts</code></td><td class="verbatim">What it counts</td><td class="verbatim" lang="pl">Co liczy</td></tr><tr><td><code>th_read</code></td><td class="verbatim">How to read it</td><td class="verbatim" lang="pl">Jak to czytać</td></tr><tr><td><code>th_not</code></td><td class="verbatim">What it does not tell you</td><td class="verbatim" lang="pl">Czego nie mówi</td></tr><tr><td><code>how_uses_1</code></td><td class="verbatim">The number of clicks, changes or sends on this UI element in the period, with the filters above.</td><td class="verbatim" lang="pl">Liczba kliknięć, zmian lub wysłań tego elementu UI w okresie, z filtrami powyżej.</td></tr><tr><td><code>how_uses_2</code></td><td class="verbatim">It shows the load. It grows when the traffic grows.</td><td class="verbatim" lang="pl">Pokazuje obciążenie. Rośnie, gdy rośnie ruch.</td></tr><tr><td><code>how_uses_3</code></td><td class="verbatim">It does not show how many visitors used the UI element. One visitor can use it 10 times.</td><td class="verbatim" lang="pl">Nie pokazuje, ilu odwiedzających użyło elementu UI. Jeden odwiedzający może użyć go 10 razy.</td></tr><tr><td><code>how_kind_0</code></td><td class="verbatim">Kind “read”</td><td class="verbatim" lang="pl">Rodzaj „czytanie”</td></tr><tr><td><code>how_kind_1</code></td><td class="verbatim">The views in which the visitor scrolled to the middle or to the end of the page.</td><td class="verbatim" lang="pl">Odsłony, w których odwiedzający przewinął do połowy lub do końca strony.</td></tr><tr><td><code>how_kind_2</code></td><td class="verbatim">For a page of text, this is the use. A low number at the end says that the visitors stop before the end.</td><td class="verbatim" lang="pl">Dla strony z tekstem to jest użycie. Niska liczba na końcu mówi, że odwiedzający kończą przed końcem.</td></tr><tr><td><code>how_kind_3</code></td><td class="verbatim">It does not say that the visitor read the text.</td><td class="verbatim" lang="pl">Nie mówi, że odwiedzający przeczytał tekst.</td></tr><tr><td><code>how_per100_1</code></td><td class="verbatim">Uses, divided by the views of the form, multiplied by 100.</td><td class="verbatim" lang="pl">Użycia podzielone przez odsłony formularza, razy 100.</td></tr><tr><td><code>how_per100_2</code></td><td class="verbatim">Use this number to compare two UI elements, two periods or two devices. Above 30 is a core control. Below 1 is a control that almost no one uses.</td><td class="verbatim" lang="pl">Użyj tej liczby, aby porównać dwa elementy UI, dwa okresy lub dwa urządzenia. Powyżej 30 to kontrolka podstawowa. Poniżej 1 to kontrolka, której prawie nikt nie używa.</td></tr><tr><td><code>how_per100_3</code></td><td class="verbatim">A low number does not say why: the visitors do not need the control, or they do not see it. Look at its place in the heat map.</td><td class="verbatim" lang="pl">Niska liczba nie mówi dlaczego: odwiedzający nie potrzebują kontrolki albo jej nie widzą. Sprawdź jej miejsce na mapie cieplnej.</td></tr><tr><td><code>how_devices_0</code></td><td class="verbatim">Phone, Desktop</td><td class="verbatim" lang="pl">Telefon, Komputer</td></tr><tr><td><code>how_devices_1</code></td><td class="verbatim">The same rate, for the views on each device.</td><td class="verbatim" lang="pl">Ta sama liczba dla odsłon na każdym urządzeniu.</td></tr><tr><td><code>how_devices_2</code></td><td class="verbatim">Compare the two numbers of one row. If Phone is less than half of Desktop, the control is possibly hard to see or to touch on a phone.</td><td class="verbatim" lang="pl">Porównaj dwie liczby w jednym wierszu. Jeśli Telefon jest mniejszy niż połowa Komputera, kontrolka może być trudna do zobaczenia lub dotknięcia na telefonie.</td></tr><tr><td><code>how_devices_3</code></td><td class="verbatim">It does not prove a layout defect. Some work is desktop work, for example an export.</td><td class="verbatim" lang="pl">Nie dowodzi błędu układu. Niektóre prace robi się na komputerze, na przykład eksport.</td></tr><tr><td><code>how_change_1</code></td><td class="verbatim">Uses of this period against the period of the same length before it.</td><td class="verbatim" lang="pl">Użycia tego okresu wobec okresu tej samej długości przed nim.</td></tr><tr><td><code>how_change_2</code></td><td class="verbatim">A fall after a release is a signal that the release made the control harder to find.</td><td class="verbatim" lang="pl">Spadek po wydaniu to sygnał, że wydanie utrudniło znalezienie kontrolki.</td></tr><tr><td><code>how_change_3</code></td><td class="verbatim">A change of the traffic also changes it. Compare with the tile “Views”.</td><td class="verbatim" lang="pl">Zmiana ruchu też ją zmienia. Porównaj z kafelkiem „Odsłony”.</td></tr><tr><td><code>how_rage_1</code></td><td class="verbatim">The times that a visitor clicked this UI element 3 times or more in 1 second.</td><td class="verbatim" lang="pl">Ile razy odwiedzający kliknął ten element UI 3 lub więcej razy w 1 sekundzie.</td></tr><tr><td><code>how_rage_2</code></td><td class="verbatim">The control did not answer as the visitor expected: it is slow, or its result is not visible.</td><td class="verbatim" lang="pl">Kontrolka nie odpowiedziała tak, jak oczekiwał odwiedzający: jest wolna albo jej wynik nie jest widoczny.</td></tr><tr><td><code>how_rage_3</code></td><td class="verbatim">A control that visitors must click many times, for example the month wheel, also gets this count.</td><td class="verbatim" lang="pl">Kontrolka, którą trzeba kliknąć wiele razy, na przykład koło miesięcy, też dostaje ten licznik.</td></tr><tr><td><code>how_dead_1</code></td><td class="verbatim">Clicks on a part that looks like a control and does nothing.</td><td class="verbatim" lang="pl">Kliknięcia w część, która wygląda jak kontrolka i nic nie robi.</td></tr><tr><td><code>how_dead_2</code></td><td class="verbatim">The visitors expect a function here, for example a sort on a column title. This is a list of wishes.</td><td class="verbatim" lang="pl">Odwiedzający oczekują tu funkcji, na przykład sortowania po tytule kolumny. To lista życzeń.</td></tr><tr><td><code>how_dead_3</code></td><td class="verbatim">It does not say which function they expected.</td><td class="verbatim" lang="pl">Nie mówi, jakiej funkcji oczekiwali.</td></tr><tr><td><code>how_invalid_1</code></td><td class="verbatim">The times that a field refused the typed value.</td><td class="verbatim" lang="pl">Ile razy pole odrzuciło wpisaną wartość.</td></tr><tr><td><code>how_invalid_2</code></td><td class="verbatim">The field has an unclear label, an unclear format or a rule that is too strict.</td><td class="verbatim" lang="pl">Pole ma niejasną etykietę, niejasny format lub zbyt ścisłą regułę.</td></tr><tr><td><code>how_invalid_3</code></td><td class="verbatim">The dashboard never keeps the typed value, so it cannot show what was wrong.</td><td class="verbatim" lang="pl">Panel nigdy nie przechowuje wpisanej wartości, więc nie może pokazać, co było źle.</td></tr><tr><td><code>how_look_1</code></td><td class="verbatim">One pointer from four fixed rules, in this sequence.</td><td class="verbatim" lang="pl">Jedna wskazówka z czterech stałych reguł, w tej kolejności.</td></tr><tr><td><code>how_look_conf</code></td><td class="verbatim">3 or more signals for each 100 views.</td><td class="verbatim" lang="pl">3 lub więcej sygnałów na 100 odsłon.</td></tr><tr><td><code>how_look_never</code></td><td class="verbatim">zero uses.</td><td class="verbatim" lang="pl">zero użyć.</td></tr><tr><td><code>how_look_gap</code></td><td class="verbatim">Phone is less than half of Desktop.</td><td class="verbatim" lang="pl">Telefon jest mniejszy niż połowa Komputera.</td></tr><tr><td><code>how_look_core</code></td><td class="verbatim">30 or more uses for each 100 views.</td><td class="verbatim" lang="pl">30 lub więcej użyć na 100 odsłon.</td></tr><tr><td><code>how_look_3</code></td><td class="verbatim">It is a pointer to start with, not a decision. You decide.</td><td class="verbatim" lang="pl">To wskazówka na początek, nie decyzja. Decydujesz Ty.</td></tr><tr><td><code>how_start_k</code></td><td class="verbatim">Start here:</td><td class="verbatim" lang="pl">Zacznij tutaj:</td></tr><tr><td><code>how_start</code></td><td class="verbatim">read the rows with Confusion first, then Never used, then Phone gap. Change one thing, release it, and compare the same period length after it.</td><td class="verbatim" lang="pl">przeczytaj najpierw wiersze z Dezorientacją, potem Nieużywane, potem Lukę na telefonie. Zmień jedną rzecz, wydaj ją i porównaj okres tej samej długości po zmianie.</td></tr></tbody>
+    </table></div></details>
+  </section>
+
+  <hr class="rule">
+  <section>
+    <p class="kicker">B4 · the public page script</p>
+    <h2>One line that stops the counts in the frame</h2>
+    <p>The frame of the heat map has the origin of the dashboard. A plain page in the frame would count a view, because on WordPress the browser of the admin has no session of CERT. The dashboard writes the attribute <code>data-tm-off</code> on the page in the frame, and the page script stops before it starts the counts.</p>
+    <ul>
+      <li>The change is in <code>frontend/src/lib/telemetry/page.ts</code>. The generator writes the script into <code>kalkulator-punktow.html</code>, <code>tabela-punktacji.html</code>, their two <code>embed/</code> copies and the two copies in <code>doc/tools/</code>. Each of the six files changes in the one line of the script.</li>
+      <li>A visitor never has <code>data-tm-off</code> on the page. The counts of the two pages stay as they are.</li>
+      <li>Test TM.44d: with the attribute, the script names the controls and sends nothing.</li>
+    </ul>
+  </section>
+
+  <hr class="rule">
+  <section>
+    <p class="kicker">Design</p>
+    <h2>Where the numbers of a form tab come from</h2>
+    <p>The flow diagram shows the structure. The numbers come from the report in memory: a new tab reads nothing again. The heat map takes its places from the frame.</p>
+    <div class="diagram"><svg viewBox="0 0 1110 420" role="img" aria-label="Flow diagram: where the numbers of a form tab come from. The public forms write the counts, and fn_telemetry_report gives them to the report in memory. forms.ts counts the tiles, the places, the steps and the rows with the names of the code. The form tab gives the rows to the heat map and to the table. GitHub Pages gives the bundle or the page to the frame, heatmap.ts reads the places of the controls in the frame, and the heat map colours a box on each one">
+<defs><marker id="ft-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" fill="var(--accent,#12467e)"/></marker></defs>
+<text x="20" y="22" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="12.5" font-weight="700" letter-spacing="1" fill="var(--muted,#414b59)">THE NUMBERS · ONE READ FOR EACH PERIOD</text>
+<rect x="20" y="34" width="190" height="56" rx="8" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.5"/><text x="115.0" y="58" text-anchor="middle" font-family="system-ui,sans-serif" font-size="15" font-weight="700" fill="var(--ink,#0f1319)">Public forms</text><text x="115.0" y="77" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12.5" fill="var(--muted,#414b59)">the browser of a visitor</text>
+<rect x="240" y="34" width="190" height="56" rx="8" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.5"/><text x="335.0" y="58" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="13.5" font-weight="700" fill="var(--ink,#0f1319)">fn_telemetry_record</text><text x="335.0" y="77" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12.5" fill="var(--muted,#414b59)">counts, no visitor</text>
+<rect x="460" y="34" width="190" height="56" rx="8" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.5"/><text x="555.0" y="58" text-anchor="middle" font-family="system-ui,sans-serif" font-size="15" font-weight="700" fill="var(--ink,#0f1319)">Telemetry tables</text><text x="555.0" y="77" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12.5" fill="var(--muted,#414b59)">views, counts, names</text>
+<rect x="680" y="34" width="190" height="56" rx="8" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.5"/><text x="775.0" y="58" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="13.5" font-weight="700" fill="var(--ink,#0f1319)">fn_telemetry_report</text><text x="775.0" y="77" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12.5" fill="var(--muted,#414b59)">admin only</text>
+<rect x="900" y="34" width="190" height="56" rx="8" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.5"/><text x="995.0" y="58" text-anchor="middle" font-family="system-ui,sans-serif" font-size="15" font-weight="700" fill="var(--ink,#0f1319)">Report in memory</text><text x="995.0" y="77" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12.5" fill="var(--muted,#414b59)">parseReport</text>
+<polyline points="210,62 238,62" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#ft-arrow)"/>
+<polyline points="430,62 458,62" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#ft-arrow)"/>
+<polyline points="650,62 678,62" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#ft-arrow)"/>
+<polyline points="870,62 898,62" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#ft-arrow)"/>
+<rect x="20" y="160" width="190" height="56" rx="8" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.5"/><text x="115.0" y="184" text-anchor="middle" font-family="system-ui,sans-serif" font-size="15" font-weight="700" fill="var(--ink,#0f1319)">Names in the code</text><text x="115.0" y="203" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12.5" fill="var(--muted,#414b59)">names.generated.ts</text>
+<rect x="460" y="160" width="190" height="56" rx="8" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.5"/><text x="555.0" y="184" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="13.5" font-weight="700" fill="var(--ink,#0f1319)">forms.ts</text><text x="555.0" y="203" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12.5" fill="var(--muted,#414b59)">tiles, places, steps, rows</text>
+<rect x="900" y="160" width="190" height="56" rx="8" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.5"/><text x="995.0" y="184" text-anchor="middle" font-family="system-ui,sans-serif" font-size="15" font-weight="700" fill="var(--ink,#0f1319)">Form tab</text><text x="995.0" y="203" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12.5" fill="var(--muted,#414b59)">FormTab.svelte</text>
+<polyline points="995,90 995,120 555,120 555,158" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#ft-arrow)"/><rect x="753.0" y="113" width="74.0" height="17" fill="var(--bg,#e8ecf3)"/><text x="790" y="125" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="var(--muted,#414b59)">the report</text>
+<polyline points="210,188 458,188" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#ft-arrow)"/><rect x="282.0" y="170" width="106.0" height="17" fill="var(--bg,#e8ecf3)"/><text x="335" y="182" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="var(--muted,#414b59)">each UI element</text>
+<polyline points="650,188 898,188" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#ft-arrow)"/><rect x="734.8" y="170" width="80.4" height="17" fill="var(--bg,#e8ecf3)"/><text x="775" y="182" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="var(--muted,#414b59)">the numbers</text>
+<text x="20" y="282" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="12.5" font-weight="700" letter-spacing="1" fill="var(--muted,#414b59)">THE HEAT MAP · IN THE BROWSER OF THE ADMIN</text>
+<rect x="20" y="296" width="190" height="56" rx="8" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.5" stroke-dasharray="6 4"/><text x="115.0" y="320" text-anchor="middle" font-family="system-ui,sans-serif" font-size="15" font-weight="700" fill="var(--ink,#0f1319)">GitHub Pages</text><text x="115.0" y="339" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12.5" fill="var(--muted,#414b59)">main.ce.js, plain pages</text>
+<rect x="240" y="296" width="190" height="56" rx="8" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.5"/><text x="335.0" y="320" text-anchor="middle" font-family="system-ui,sans-serif" font-size="15" font-weight="700" fill="var(--ink,#0f1319)">Frame</text><text x="335.0" y="339" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12.5" fill="var(--muted,#414b59)">srcdoc, inert</text>
+<rect x="460" y="296" width="190" height="56" rx="8" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.5"/><text x="555.0" y="320" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="13.5" font-weight="700" fill="var(--ink,#0f1319)">heatmap.ts</text><text x="555.0" y="339" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12.5" fill="var(--muted,#414b59)">places, boxes, sketch</text>
+<rect x="680" y="296" width="190" height="56" rx="8" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.5"/><text x="775.0" y="320" text-anchor="middle" font-family="system-ui,sans-serif" font-size="15" font-weight="700" fill="var(--ink,#0f1319)">Heat map</text><text x="775.0" y="339" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12.5" fill="var(--muted,#414b59)">HeatMap.svelte</text>
+<rect x="900" y="296" width="190" height="56" rx="8" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.5"/><text x="995.0" y="320" text-anchor="middle" font-family="system-ui,sans-serif" font-size="15" font-weight="700" fill="var(--ink,#0f1319)">Table</text><text x="995.0" y="339" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12.5" fill="var(--muted,#414b59)">ElementTable.svelte</text>
+<polyline points="210,324 238,324" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#ft-arrow)"/>
+<polyline points="430,324 458,324" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#ft-arrow)"/><rect x="518.0" y="276" width="74.0" height="17" fill="var(--bg,#e8ecf3)"/><text x="555" y="288" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="var(--muted,#414b59)">the places</text>
+<polyline points="650,324 678,324" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#ft-arrow)"/><rect x="741.2" y="276" width="67.6" height="17" fill="var(--bg,#e8ecf3)"/><text x="775" y="288" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="var(--muted,#414b59)">the boxes</text>
+<polyline points="995,216 995,294" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#ft-arrow)"/><rect x="1022.2" y="250" width="35.6" height="17" fill="var(--bg,#e8ecf3)"/><text x="1040" y="262" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="var(--muted,#414b59)">rows</text>
+<polyline points="930,216 930,256 845,256 845,294" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#ft-arrow)"/><rect x="854.8" y="238" width="80.4" height="17" fill="var(--bg,#e8ecf3)"/><text x="895" y="250" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="var(--muted,#414b59)">rows, names</text>
+</svg></div>
+    <h2>Who calls whom, when you open a form tab</h2>
+    <p>The sequence diagram shows the behaviour. The frame reads the published bundle or the page from the site. The heat map reads the places until two reads agree, then colours the boxes.</p>
+    <div class="diagram"><svg viewBox="0 0 1100 926" role="img" aria-label="Sequence diagram: the admin opens a form tab. The form tab counts its numbers from the report in memory. The heat map puts the real form into a frame of the same origin, reads the place of each control, and colours a box on each one. A form with no frame gets the sketch" style="width:100%;height:auto;color:var(--ink,#0f1319)">
+  <defs>
+    <marker id="hm-call" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="10" refX="10" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--accent,#12467e)"/></marker>
+    <marker id="hm-open" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M1,1 L10,6 L1,11" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6"/></marker>
+    <marker id="hm-call-r" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="10" refX="10" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--danger,#9e2418)"/></marker>
+    <marker id="hm-open-r" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M1,1 L10,6 L1,11" fill="none" stroke="var(--danger,#9e2418)" stroke-width="1.6"/></marker>
+  </defs>
+  <rect x="4" y="4" width="1092" height="918" rx="6" fill="none" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4"/>
+  <path d="M4 4 h241 v15 l-8 8 H4 z" fill="var(--accent-soft,#dbe7f5)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4"/>
+  <text x="14" y="21" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="11.5" font-weight="700" fill="var(--accent,#12467e)">sd The admin opens a form tab</text>
+  <rect x="166" y="36" width="618" height="818" rx="10" fill="var(--accent-soft,#dbe7f5)" fill-opacity="0.45" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.2" stroke-dasharray="3 4"/>
+  <text x="475" y="52" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="10.5" font-weight="700" letter-spacing="1" fill="var(--accent,#12467e)">BROWSER</text>
+  <path d="M70 138 L70 848" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <path d="M250 118 L250 848" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <path d="M470 118 L470 848" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <path d="M700 118 L700 848" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <path d="M960 118 L960 848" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="70" cy="70" r="6.5" fill="var(--surface,#fff)"/><path d="M70 76.5 V90 M59 81 H81 M70 90 L61 102 M70 90 L79 102"/></g>
+  <text x="70" y="119" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">Admin</text>
+  <text x="70" y="134" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">signed in</text>
+  <rect x="174" y="68" width="152" height="50" rx="8" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.6"/>
+  <text x="250" y="89" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">Form tab</text>
+  <text x="250" y="106" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">FormTab.svelte</text>
+  <rect x="394" y="68" width="152" height="50" rx="8" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.6"/>
+  <text x="470" y="89" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">Heat map</text>
+  <text x="470" y="106" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">HeatMap.svelte</text>
+  <rect x="624" y="68" width="152" height="50" rx="8" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.6"/>
+  <text x="700" y="89" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">Frame</text>
+  <text x="700" y="106" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">srcdoc, inert</text>
+  <rect x="884" y="68" width="152" height="50" rx="2" fill="var(--bg,#fff)" stroke="var(--muted,#414b59)" stroke-width="1.5" stroke-dasharray="6 3"/>
+  <text x="960" y="81" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10" font-style="italic" fill="var(--muted,#414b59)">«external system»</text>
+  <text x="960" y="96" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">GitHub Pages</text>
+  <text x="960" y="111" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11" fill="var(--muted,#414b59)">the files of the site</text>
+  <rect x="245" y="180" width="10" height="656" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <rect x="465" y="266" width="10" height="570" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <rect x="382" y="280" width="666" height="268" rx="3" fill="none" stroke="var(--muted,#414b59)" stroke-width="1.2"/>
+  <path d="M382 280 h44 v12 l-7 7 H382 z" fill="var(--accent-soft,#dbe7f5)" stroke="var(--muted,#414b59)" stroke-width="1.2"/>
+  <text x="390" y="294" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="11" font-weight="700" fill="var(--accent,#12467e)">alt</text>
+  <rect x="429" y="281" width="187" height="18" rx="3" fill="var(--surface,#fff)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1"/>
+  <text x="434" y="294" font-family="system-ui,sans-serif" font-size="11.5" font-style="italic" fill="currentColor">[a Svelte form with a frame]</text>
+  <path d="M382 416 H1048" stroke="var(--muted,#414b59)" stroke-width="1.2" stroke-dasharray="7 4" fill="none"/>
+  <rect x="387" y="419" width="100" height="18" rx="3" fill="var(--surface,#fff)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1"/>
+  <text x="392" y="432" font-family="system-ui,sans-serif" font-size="11.5" font-style="italic" fill="currentColor">[a plain page]</text>
+  <rect x="382" y="566" width="406" height="102" rx="3" fill="none" stroke="var(--muted,#414b59)" stroke-width="1.2"/>
+  <path d="M382 566 h52 v12 l-7 7 H382 z" fill="var(--accent-soft,#dbe7f5)" stroke="var(--muted,#414b59)" stroke-width="1.2"/>
+  <text x="390" y="580" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="11" font-weight="700" fill="var(--accent,#12467e)">loop</text>
+  <rect x="437" y="567" width="238" height="18" rx="3" fill="var(--surface,#fff)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1"/>
+  <text x="442" y="580" font-family="system-ui,sans-serif" font-size="11.5" font-style="italic" fill="currentColor">[until two reads agree, 8 s at most]</text>
+  <rect x="382" y="738" width="406" height="86" rx="3" fill="none" stroke="var(--muted,#414b59)" stroke-width="1.2"/>
+  <path d="M382 738 h44 v12 l-7 7 H382 z" fill="var(--accent-soft,#dbe7f5)" stroke="var(--muted,#414b59)" stroke-width="1.2"/>
+  <text x="390" y="752" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="11" font-weight="700" fill="var(--accent,#12467e)">opt</text>
+  <rect x="429" y="739" width="156" height="18" rx="3" fill="var(--surface,#fff)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1"/>
+  <text x="434" y="752" font-family="system-ui,sans-serif" font-size="11.5" font-style="italic" fill="currentColor">[no frame, or no place]</text>
+  <path d="M70 180 L245 180" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#hm-open)"/>
+  <text x="160" y="174" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">click a form tab</text>
+  <path d="M255 200 h30 v32 h-30" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#hm-call)"/>
+  <text x="295" y="212" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">count the numbers</text>
+  <text x="295" y="226" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">from the report</text>
+  <path d="M255 266 L465 266" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#hm-call)"/>
+  <text x="360" y="260" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">draw the heat map</text>
+  <path d="M475 332 L700 332" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#hm-call)"/>
+  <text x="585" y="326" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">write the demo element</text>
+  <path d="M700 366 L960 366" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#hm-call)"/>
+  <text x="830" y="360" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">read main.ce.js</text>
+  <path d="M960 400 L700 400" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#hm-open)"/>
+  <text x="830" y="394" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">main.ce.js</text>
+  <path d="M475 464 L960 464" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#hm-call)"/>
+  <text x="585" y="458" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">read the page</text>
+  <path d="M960 498 L475 498" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#hm-open)"/>
+  <text x="830" y="492" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">the HTML of the page</text>
+  <path d="M475 532 L700 532" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#hm-call)"/>
+  <text x="585" y="526" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">write page, data-tm-off</text>
+  <path d="M475 618 L700 618" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#hm-call)"/>
+  <text x="585" y="612" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">read the places</text>
+  <path d="M700 652 L475 652" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#hm-open)"/>
+  <text x="585" y="646" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">name, box, kind</text>
+  <path d="M475 692 h30 v32 h-30" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#hm-call)"/>
+  <text x="515" y="704" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">colour a box</text>
+  <text x="515" y="718" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">on each control</text>
+  <path d="M475 776 h30 v32 h-30" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#hm-call)"/>
+  <text x="515" y="788" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">draw the sketch</text>
+  <text x="515" y="802" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">one box for each name</text>
+  <path d="M12 858 H1088" stroke="var(--line-strong,#b3bdcc)" stroke-width="1" fill="none"/>
+  <path d="M20 878 H52" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#hm-call)"/>
+  <text x="60" y="882" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">call: the sender waits</text>
+  <path d="M220 878 H252" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#hm-open)"/>
+  <text x="260" y="882" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">message: the sender does not wait</text>
+  <path d="M489 878 H521" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#hm-open)"/>
+  <text x="529" y="882" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">answer</text>
+  <rect x="600" y="870" width="9" height="16" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <text x="628" y="882" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">a participant at work</text>
+  <g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="798" cy="872" r="3.2"/><path d="M798 875.2 V881 M793 877.5 H803 M798 881 L794 886 M798 881 L802 886"/></g>
+  <text x="822" y="882" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">person</text>
+  <rect x="884" y="871" width="28" height="14" rx="3" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.4"/>
+  <text x="922" y="882" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">part of our system</text>
+  <rect x="22" y="895" width="28" height="14" rx="1" fill="var(--bg,#fff)" stroke="var(--muted,#414b59)" stroke-width="1.3" stroke-dasharray="5 3"/>
+  <text x="60" y="906" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">system of a different party</text>
+  <rect x="253" y="895" width="28" height="14" rx="4" fill="var(--accent-soft,#dbe7f5)" fill-opacity="0.6" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.2" stroke-dasharray="3 4"/>
+  <text x="291" y="906" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">environment or platform</text>
+</svg>
+</div>
+  </section>
+
+  <hr class="rule">
+  <section>
+    <p class="kicker">As the owner of the code</p>
+    <h2>Five things that I added to the plan</h2>
+    <ul>
+      <li><b>A probe of the demo forms before the code.</b> It found that five forms have no useful example data. Without it, the heat map of five tabs would be empty.</li>
+      <li><b>The frame of the same origin.</b> The plan wanted a message between each page and the dashboard. With <code>srcdoc</code>, the dashboard reads the places itself, and the Svelte forms need no change.</li>
+      <li><b>Three defects that only a real browser shows.</b> A frame that gets a new height moves its controls. A floating button makes the form too tall. A hidden control gets a box on empty space. Each one has a fix and a test.</li>
+      <li><b>One test page for the pictures and for Playwright.</b> <code>frontend/scripts/health/serve.mjs</code> builds it. The example data now has the uses of each UI element, the steps and the places.</li>
+      <li><b>The Polish labels of the nine tabs.</b> Release 4 had Polish labels for System and Database only. Each form tab now has a two-line Polish label.</li>
+    </ul>
+  </section>
+
+  <hr class="rule">
+  <section>
+    <p class="kicker">Proof</p>
+    <h2>What I ran</h2>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Check</th><th>Result</th></tr></thead>
+      <tbody>
+        <tr><td>Vitest HFORM.01 to HFORM.24: the numbers, the heat map, the components, the Polish screen, the shell with 11 tabs</td><td><span class="chip never">24 green</span>, each one red first</td></tr>
+        <tr><td>Vitest TM.44d: the page script in the frame sends nothing</td><td><span class="chip never">green</span>, red first</td></tr>
+        <tr><td>Playwright HFORM.E2E on a phone width, with the real <code>main.ce.js</code></td><td><span class="chip never">green</span> · the selected tab stays in view, and each box stands on its control within 3 pixels</td></tr>
+        <tr><td>All frontend tests, and <code>npm run check</code></td><td><span class="chip never">1,824 green</span> · 0 errors, 0 warnings</td></tr>
+        <tr><td>The published pages match <code>scoring.ts</code></td><td><span class="chip never">PASS</span></td></tr>
+        <tr><td>Guard G6: the dashboard is not in the first load</td><td>Its own file: 151 kB, 48 kB compressed. <code>main.ce.js</code> stays at 1,379 kB.</td></tr>
+        <tr><td>The telemetry names</td><td>161 names, the same as before.</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <hr class="rule">
+  <section>
+    <p class="kicker">Documents</p>
+    <h2>The documents that I wrote</h2>
+    <ul>
+      <li><b>ADR-126:</b> the amendment of release 5, signed by you on 9 Dec 2026, with the sequence diagram of this sheet.</li>
+      <li><b>The RTM:</b> the row FR-190 names the form tabs, and five test rows are new: HFORM.01–10, HFORM.11–15, HFORM.16–24, HFORM.E2E and TM.44d.</li>
+      <li><b>The handbook:</b> the frontend page lists the three new components, the two new modules and two new invariants. The product page says what a form tab shows.</li>
+    </ul>
+  </section>
+
+  <hr class="rule">
+  <section>
+    <p class="kicker">Issues</p>
+    <h2>Each issue that I know, with a number</h2>
+    <div class="tablewrap"><table>
+      <thead><tr><th>No.</th><th>Issue</th><th>Where it goes</th></tr></thead>
+      <tbody>
+        <tr><td>K1</td><td>Five forms have no example data that shows their controls (B2).</td><td>A later release, one form in each commit.</td></tr>
+        <tr><td>K2</td><td>The Playwright tests are not in CI or in the preflight. HFORM.E2E runs with <code>npx playwright test</code>.</td><td>Your word, if you want the Playwright tests in CI.</td></tr>
+        <tr><td>K3</td><td>The frame on the WordPress page loads <code>main.ce.js</code> and the plain pages from github.io. The test page proves it on one origin only.</td><td>The check on PROD after the release. If the frame does not load there, the tab shows the sketch.</td></tr>
+        <tr><td>K4</td><td>The read of the older days from the files of the private bucket is not built (J2 of release 4). The first day in a file is 8 Feb 2027.</td><td>A release before 8 Feb 2027: first a migration with a read rule for the admin, then the read (ADR-109).</td></tr>
+        <tr><td>K5</td><td><code>main.ce.js</code> is still above the budget of 1,300 kB (J3 of release 4). Release 5 adds nothing to it.</td><td>Your word, as for release 4.</td></tr>
+        <tr><td>K6</td><td>The calculator in the frame of the PROD dashboard reads the github.io copy, and that copy reads the season data of CERT.</td><td>Only the picture uses it, and it sends no count. The season data of CERT and PROD is the same.</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <hr class="rule">
+  <section>
+    <p class="kicker">Next</p>
+    <h2>After your word</h2>
+    <ol class="steps">
+      <li>Tell me to commit.</li>
+      <li>Set the branch description. I give you the command when you tell me to commit.</li>
+      <li>Tell me to push.</li>
+    </ol>
+  </section>
+
+  <p class="foot">Telemetry · release 5 · sheet · revision 3 · signed · plan doc/plans/telemetry-implementation-plan-2026-12-08.html rev 4 (signed) · mock rev 5 (approved) · pictures: frontend/scripts/health/pictures.mjs</p>
+</div>

@@ -44,4 +44,18 @@ describe('the size guards of the Telemetry module', () => {
       .map((f) => relative(SRC, f))
     expect(offenders).toEqual([])
   })
+
+  it('TMPERF.08 the WordPress bundle keeps its stable name, and the file of a dynamic import has a content hash', async () => {
+    // main.ce.js is a chunk for the bundler: the two HTML files are the entries.
+    // The WordPress pages hold its address (python/tests/test_wp_pages.py), so
+    // its name must not change. The dashboard file imports names from it, and
+    // those names change with each build: its own name must change with them.
+    const config = (await import('../vite.config.ce')).default as {
+      build: { rollupOptions: { output: { entryFileNames: string; chunkFileNames: (chunk: { isDynamicEntry: boolean }) => string } } }
+    }
+    const output = config.build.rollupOptions.output
+    expect(output.chunkFileNames({ isDynamicEntry: false })).toBe('assets/[name].js')
+    expect(output.chunkFileNames({ isDynamicEntry: true })).toBe('assets/[name]-[hash].js')
+    expect(output.entryFileNames).toBe('assets/[name].js')
+  })
 })

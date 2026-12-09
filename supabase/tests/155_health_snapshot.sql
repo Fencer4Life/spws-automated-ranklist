@@ -21,6 +21,11 @@ BEGIN;
 
 SELECT plan(14);
 
+-- The tests count the LOCAL rows. A LOCAL database can hold a snapshot of an
+-- earlier day (a trial of the dashboard). Start from no LOCAL row; the
+-- ROLLBACK at the end gives that row back.
+DELETE FROM tbl_health_snapshot WHERE txt_env = 'LOCAL';
+
 -- HEALTH.01
 SELECT has_table('public', 'tbl_health_snapshot', 'HEALTH.01 the snapshot table exists');
 

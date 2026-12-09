@@ -4,7 +4,7 @@ ADR-126 (signed 2026-12-08), plan doc/plans/telemetry-implementation-plan-2026-1
 rev 4, release 2. Decisions D10 (an alert 14 days before a secret expires), D12 (one
 new step of the job audit of event-close.yml) and D13 (the Size check of ADR-125
 stays the one alert for its three values: this step sends nothing for them).
-Tests: python/tests/test_health_snapshot.py (HSNAP.01-16b).
+Tests: python/tests/test_health_snapshot.py (HSNAP.01-18).
 
 Each day, for CERT and then PROD, the step:
 
@@ -18,7 +18,10 @@ Each day, for CERT and then PROD, the step:
    (14 days before it, and after it).
 
 The last run of each active workflow is read once, from the GitHub Actions API,
-and kept in both snapshots. A read that fails is kept as an error in the snapshot;
+and kept in both snapshots, with the timer of the workflow file. Each snapshot
+also holds the database size and the file size of the other environment, because
+the limit of the Free plan is for the two together and the Health dashboard reads
+one environment (release 4). A read that fails is kept as an error in the snapshot;
 a write that fails sends a Telegram error, and the other environment still runs.
 The job log gets numbers only (the log of this repository is public).
 
@@ -30,8 +33,10 @@ from __future__ import annotations
 
 import datetime as dt
 import os
+import re
 import sys
 from collections.abc import Mapping
+from pathlib import Path
 from typing import Any, Protocol
 from zoneinfo import ZoneInfo
 
@@ -41,6 +46,9 @@ GITHUB = "https://api.github.com/repos"
 SECRET_WINDOW_DAYS = 14  # D10
 WARN_SHARE = 70  # S1: the first message at 70 % of the limit
 ENVS = ("CERT", "PROD")
+ROOT = Path(__file__).resolve().parents[2]
+WORKFLOW_FOLDER = ".github/workflows"
+CRON_LINE = re.compile(r"""^\s*-\s*cron:\s*['"]?([^'"#\n]+?)['"]?\s*(?:#.*)?$""")
 
 
 class Http(Protocol):
@@ -57,6 +65,7 @@ class Db(Protocol):
     def previous(self, env: str, today: dt.date) -> dict | None: ...
     def secrets(self) -> list[dict]: ...
     def telemetry_size(self) -> dict: ...
+    def size_report(self) -> dict: ...
 
 
 class ReadError(RuntimeError):
@@ -104,8 +113,22 @@ def read_management(ref: str, token: str, http: Http) -> dict:
     }
 
 
-def read_workflows(repo: str, token: str, http: Http) -> list[dict]:
-    """The last run of each active workflow of the repository."""
+def workflow_timers(path: str, root: Path = ROOT) -> list[str]:
+    """Each `cron` line of one workflow file. No file, or no timer: an empty list."""
+    file = (root / path).resolve()
+    folder = (root / WORKFLOW_FOLDER).resolve()
+    if file.parent != folder or not file.is_file():
+        return []
+    timers: list[str] = []
+    for line in file.read_text(encoding="utf-8").splitlines():
+        found = CRON_LINE.match(line)
+        if found:
+            timers.append(found.group(1).strip())
+    return timers
+
+
+def read_workflows(repo: str, token: str, http: Http, root: Path = ROOT) -> list[dict]:
+    """The last run of each active workflow of the repository, and its timer."""
     headers = {"Authorization": f"Bearer {token}", "Accept": "application/vnd.github+json"}
     try:
         listed = _get(http, f"{GITHUB}/{repo}/actions/workflows?per_page=100", headers)["workflows"]
@@ -124,6 +147,7 @@ def read_workflows(repo: str, token: str, http: Http) -> list[dict]:
                         "conclusion": run.get("conclusion") or run.get("status"),
                         "at": run["created_at"],
                         "url": run["html_url"],
+                        "timer": workflow_timers(wf["path"], root),
                     }
                 )
         return runs
@@ -183,6 +207,29 @@ def evaluate(
     return {"telemetry": level, "secrets": secret_state}, messages
 
 
+def read_sizes(dbs: Mapping[str, Db]) -> dict[str, dict]:
+    """The size report of each environment. A read that fails leaves that one out."""
+    sizes: dict[str, dict] = {}
+    for env in ENVS:
+        try:
+            sizes[env] = dbs[env].size_report()
+        except Exception:  # noqa: BLE001 - the other size is an extra; the snapshot still runs
+            continue
+    return sizes
+
+
+def peer_size(env: str, sizes: Mapping[str, dict]) -> dict | None:
+    """The database size and the file size of the other environment."""
+    for other in ENVS:
+        if other != env and other in sizes:
+            return {
+                "env": other,
+                "db_bytes": int(sizes[other].get("db_bytes") or 0),
+                "files_bytes": int(sizes[other].get("files_bytes") or 0),
+            }
+    return None
+
+
 def _line(env: str, management: dict, telemetry: dict, workflows: list[dict]) -> str:
     """Numbers only, for the public job log."""
     limit_mb = int(telemetry["limit_kb"]) / 1000
@@ -216,6 +263,7 @@ def snapshot(
 ) -> int:
     """Measure, write and alert for each environment. 1 when a write failed."""
     workflows = read_workflows(repo, gh_token, http)
+    sizes = read_sizes(dbs)
     failed = 0
     for env in ENVS:
         db = dbs[env]
@@ -227,7 +275,11 @@ def snapshot(
             if dry_run:
                 print(f"{line} Dry run: nothing written, {len(messages)} message(s) not sent.")
                 continue
-            db.record(env, {"management": management, "workflows": workflows, "alert_state": state})
+            api = {"management": management, "workflows": workflows, "alert_state": state}
+            peer = peer_size(env, sizes)
+            if peer:
+                api["peer"] = peer
+            db.record(env, api)
             for message in messages:
                 notifier.warning(message)
             print(f"{line} Snapshot written, {len(messages)} message(s) sent.")
@@ -270,6 +322,9 @@ class SupabaseDb:
 
     def telemetry_size(self) -> dict:
         return dict(self._client.rpc("fn_telemetry_size", {}).execute().data)
+
+    def size_report(self) -> dict:
+        return dict(self._client.rpc("fn_size_report", {}).execute().data)
 
 
 def main() -> int:

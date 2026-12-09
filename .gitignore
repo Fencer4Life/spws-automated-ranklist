@@ -60,3 +60,11 @@ local-inputs/
 # doc/plans/telemetry-names-before-after-2026-12-08.html records the result;
 # frontend/scripts/telemetry/pixels.mjs makes the pictures again.
 doc/plans/telemetry-names-pixels-*/
+# ADR-126 release 4: the pictures of the Health dashboard, of the admin menu and
+# of the consent step. The sheet doc/plans/telemetry-release-4-sheet-2026-12-08.html
+# records the result; frontend/scripts/health/pictures.mjs makes the pictures again.
+doc/plans/telemetry-dashboard-pictures-*/
+# ADR-126 release 5: the pictures of the nine form tabs, in Polish and in English. The sheet
+# doc/plans/telemetry-release-5-sheet-2026-12-08.html records the result;
+# frontend/scripts/health/pictures.mjs makes the pictures again.
+doc/plans/telemetry-release-5-pictures-*/

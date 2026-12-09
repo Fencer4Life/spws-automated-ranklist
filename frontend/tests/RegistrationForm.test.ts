@@ -350,7 +350,8 @@ describe('RegistrationForm — RODO gate + payment (P2.5/P2.6)', () => {
   })
 
   // v1.2 since FR-169 (D3): the consent screen names the country as a public detail.
-  it('ticking the checkbox clears the invalid flag, then accept writes with consentVersion v1.2', async () => {
+  // v1.3 since ADR-126 (D8): the consent screen has one sentence about the anonymous counts.
+  it('ticking the checkbox clears the invalid flag, then accept writes with consentVersion v1.3', async () => {
     const { container, findByText } = render(RegistrationForm, { props: { eventCode: 'PPW4-2025-2026' } })
     await toRodo(container, findByText)
     const acceptBtn = container.querySelector('button.reg-rodo-accept') as HTMLButtonElement
@@ -368,7 +369,7 @@ describe('RegistrationForm — RODO gate + payment (P2.5/P2.6)', () => {
         firstName: 'Jan',
         birthYear: 1970,
         fencerId: 42,
-        consentVersion: 'v1.2',
+        consentVersion: 'v1.3',
         club: null,
       }),
     )
@@ -1477,7 +1478,7 @@ describe('RegistrationForm — FR-169 country (RFCTRY.04, RFCTRY.27)', () => {
     await waitFor(() => expect(mockCreate).toHaveBeenCalledWith(expect.objectContaining({ country: 'GBR' })))
   })
 
-  it('RFCTRY.27 the consent screen names the country as a public detail, and records v1.2', async () => {
+  it('RFCTRY.27 the consent screen names the country as a public detail, and records the consent version', async () => {
     const { container, findByText } = await toRodo()
     await fillIdentity(container)
     await fireEvent.click(container.querySelector('button.reg-continue') as HTMLButtonElement)
@@ -1488,7 +1489,32 @@ describe('RegistrationForm — FR-169 country (RFCTRY.04, RFCTRY.27)', () => {
     expect(text).toContain('Kraj jest widoczny na publicznej liście zgłoszonych.')
     await fireEvent.click(container.querySelector('input.reg-rodo-checkbox') as HTMLInputElement)
     await fireEvent.click(container.querySelector('button.reg-rodo-accept') as HTMLButtonElement)
-    await waitFor(() => expect(mockCreate).toHaveBeenCalledWith(expect.objectContaining({ consentVersion: 'v1.2' })))
+    await waitFor(() => expect(mockCreate).toHaveBeenCalledWith(expect.objectContaining({ consentVersion: 'v1.3' })))
+  })
+
+  // ADR-126, decision D8: one Polish sentence and one English sentence tell the
+  // visitor that the site counts the use of its pages, and that a count has no
+  // cookie, no visitor id and no typed text. The sentence is in the privacy text
+  // (ADR-078), and the text change moves the consent version to v1.3.
+  it('TM.46 D8: the privacy text has one sentence about the anonymous counts, in Polish and in English', async () => {
+    const { container, findByText } = await toRodo()
+    await fillIdentity(container)
+    await fireEvent.click(container.querySelector('button.reg-continue') as HTMLButtonElement)
+    await passNameCheck(container)
+    await findByText(/RODO/)
+    const note = container.querySelector('.reg-counts-note') as HTMLElement
+    expect(note.textContent).toBe(t('reg_rodo_counts_note'))
+    expect(note.textContent).toMatch(/anonimowo/)
+    expect(note.textContent).toMatch(/cookie/)
+    expect(note.textContent?.split('. ').length).toBe(1) // one sentence
+    setLocale('en')
+    try {
+      await waitFor(() => expect(container.querySelector('.reg-counts-note')?.textContent).toBe(en.reg_rodo_counts_note))
+      expect(en.reg_rodo_counts_note).toMatch(/anonymous/)
+      expect(en.reg_rodo_counts_note).toMatch(/cookie/)
+    } finally {
+      setLocale('pl')
+    }
   })
 
   it('RFCTRY.27 in English too', async () => {

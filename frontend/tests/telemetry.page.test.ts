@@ -101,6 +101,22 @@ describe('a page of text and the plain pages', () => {
     expect(sent).toEqual([])
   })
 
+  it('TM.44d in the heat map of the dashboard (data-tm-off on the page), the page script names the controls and sends nothing', () => {
+    // ADR-126 release 5: the dashboard shows the page in a frame with its database address, for its season data
+    add('div', { id: 'spws-env', 'data-supabase-cert-url': 'https://x.supabase.co/', 'data-supabase-cert-key': 'k' })
+    document.documentElement.setAttribute('data-tm-off', '')
+    try {
+      const input = add('input', { id: 'participants' })
+      start({ form: 'calculator', ...PAGES.calculator })
+      expect(input.dataset.tm).toBe('participants')
+      input.dispatchEvent(new Event('change', { bubbles: true }))
+      window.dispatchEvent(new Event('pagehide'))
+      expect(sent).toEqual([])
+    } finally {
+      document.documentElement.removeAttribute('data-tm-off')
+    }
+  })
+
   it('TM.44c the Form registry lists exactly the names of each plain page', () => {
     for (const id of ['calculator', 'table'] as const) {
       expect(FORMS.find((f) => f.id === id)?.extra).toEqual(pageNames(PAGES[id]))

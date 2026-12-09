@@ -1,0 +1,100 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 926" role="img" aria-label="Sequence diagram: the admin opens a form tab. The form tab counts its numbers from the report in memory. The heat map puts the real form into a frame of the same origin, reads the place of each control, and colours a box on each one. A form with no frame gets the sketch" style="width:100%;height:auto;color:var(--ink,#0f1319)">
+  <defs>
+    <marker id="hm-call" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="10" refX="10" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--accent,#12467e)"/></marker>
+    <marker id="hm-open" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M1,1 L10,6 L1,11" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6"/></marker>
+    <marker id="hm-call-r" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="10" refX="10" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--danger,#9e2418)"/></marker>
+    <marker id="hm-open-r" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M1,1 L10,6 L1,11" fill="none" stroke="var(--danger,#9e2418)" stroke-width="1.6"/></marker>
+  </defs>
+  <rect x="4" y="4" width="1092" height="918" rx="6" fill="none" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4"/>
+  <path d="M4 4 h241 v15 l-8 8 H4 z" fill="var(--accent-soft,#dbe7f5)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4"/>
+  <text x="14" y="21" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="11.5" font-weight="700" fill="var(--accent,#12467e)">sd The admin opens a form tab</text>
+  <rect x="166" y="36" width="618" height="818" rx="10" fill="var(--accent-soft,#dbe7f5)" fill-opacity="0.45" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.2" stroke-dasharray="3 4"/>
+  <text x="475" y="52" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="10.5" font-weight="700" letter-spacing="1" fill="var(--accent,#12467e)">BROWSER</text>
+  <path d="M70 138 L70 848" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <path d="M250 118 L250 848" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <path d="M470 118 L470 848" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <path d="M700 118 L700 848" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <path d="M960 118 L960 848" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="70" cy="70" r="6.5" fill="var(--surface,#fff)"/><path d="M70 76.5 V90 M59 81 H81 M70 90 L61 102 M70 90 L79 102"/></g>
+  <text x="70" y="119" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">Admin</text>
+  <text x="70" y="134" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">signed in</text>
+  <rect x="174" y="68" width="152" height="50" rx="8" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.6"/>
+  <text x="250" y="89" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">Form tab</text>
+  <text x="250" y="106" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">FormTab.svelte</text>
+  <rect x="394" y="68" width="152" height="50" rx="8" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.6"/>
+  <text x="470" y="89" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">Heat map</text>
+  <text x="470" y="106" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">HeatMap.svelte</text>
+  <rect x="624" y="68" width="152" height="50" rx="8" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.6"/>
+  <text x="700" y="89" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">Frame</text>
+  <text x="700" y="106" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">srcdoc, inert</text>
+  <rect x="884" y="68" width="152" height="50" rx="2" fill="var(--bg,#fff)" stroke="var(--muted,#414b59)" stroke-width="1.5" stroke-dasharray="6 3"/>
+  <text x="960" y="81" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10" font-style="italic" fill="var(--muted,#414b59)">«external system»</text>
+  <text x="960" y="96" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">GitHub Pages</text>
+  <text x="960" y="111" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11" fill="var(--muted,#414b59)">the files of the site</text>
+  <rect x="245" y="180" width="10" height="656" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <rect x="465" y="266" width="10" height="570" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <rect x="382" y="280" width="666" height="268" rx="3" fill="none" stroke="var(--muted,#414b59)" stroke-width="1.2"/>
+  <path d="M382 280 h44 v12 l-7 7 H382 z" fill="var(--accent-soft,#dbe7f5)" stroke="var(--muted,#414b59)" stroke-width="1.2"/>
+  <text x="390" y="294" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="11" font-weight="700" fill="var(--accent,#12467e)">alt</text>
+  <rect x="429" y="281" width="187" height="18" rx="3" fill="var(--surface,#fff)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1"/>
+  <text x="434" y="294" font-family="system-ui,sans-serif" font-size="11.5" font-style="italic" fill="currentColor">[a Svelte form with a frame]</text>
+  <path d="M382 416 H1048" stroke="var(--muted,#414b59)" stroke-width="1.2" stroke-dasharray="7 4" fill="none"/>
+  <rect x="387" y="419" width="100" height="18" rx="3" fill="var(--surface,#fff)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1"/>
+  <text x="392" y="432" font-family="system-ui,sans-serif" font-size="11.5" font-style="italic" fill="currentColor">[a plain page]</text>
+  <rect x="382" y="566" width="406" height="102" rx="3" fill="none" stroke="var(--muted,#414b59)" stroke-width="1.2"/>
+  <path d="M382 566 h52 v12 l-7 7 H382 z" fill="var(--accent-soft,#dbe7f5)" stroke="var(--muted,#414b59)" stroke-width="1.2"/>
+  <text x="390" y="580" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="11" font-weight="700" fill="var(--accent,#12467e)">loop</text>
+  <rect x="437" y="567" width="238" height="18" rx="3" fill="var(--surface,#fff)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1"/>
+  <text x="442" y="580" font-family="system-ui,sans-serif" font-size="11.5" font-style="italic" fill="currentColor">[until two reads agree, 8 s at most]</text>
+  <rect x="382" y="738" width="406" height="86" rx="3" fill="none" stroke="var(--muted,#414b59)" stroke-width="1.2"/>
+  <path d="M382 738 h44 v12 l-7 7 H382 z" fill="var(--accent-soft,#dbe7f5)" stroke="var(--muted,#414b59)" stroke-width="1.2"/>
+  <text x="390" y="752" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="11" font-weight="700" fill="var(--accent,#12467e)">opt</text>
+  <rect x="429" y="739" width="156" height="18" rx="3" fill="var(--surface,#fff)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1"/>
+  <text x="434" y="752" font-family="system-ui,sans-serif" font-size="11.5" font-style="italic" fill="currentColor">[no frame, or no place]</text>
+  <path d="M70 180 L245 180" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#hm-open)"/>
+  <text x="160" y="174" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">click a form tab</text>
+  <path d="M255 200 h30 v32 h-30" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#hm-call)"/>
+  <text x="295" y="212" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">count the numbers</text>
+  <text x="295" y="226" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">from the report</text>
+  <path d="M255 266 L465 266" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#hm-call)"/>
+  <text x="360" y="260" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">draw the heat map</text>
+  <path d="M475 332 L700 332" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#hm-call)"/>
+  <text x="585" y="326" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">write the demo element</text>
+  <path d="M700 366 L960 366" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#hm-call)"/>
+  <text x="830" y="360" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">read main.ce.js</text>
+  <path d="M960 400 L700 400" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#hm-open)"/>
+  <text x="830" y="394" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">main.ce.js</text>
+  <path d="M475 464 L960 464" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#hm-call)"/>
+  <text x="585" y="458" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">read the page</text>
+  <path d="M960 498 L475 498" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#hm-open)"/>
+  <text x="830" y="492" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">the HTML of the page</text>
+  <path d="M475 532 L700 532" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#hm-call)"/>
+  <text x="585" y="526" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">write page, data-tm-off</text>
+  <path d="M475 618 L700 618" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#hm-call)"/>
+  <text x="585" y="612" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">read the places</text>
+  <path d="M700 652 L475 652" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#hm-open)"/>
+  <text x="585" y="646" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">name, box, kind</text>
+  <path d="M475 692 h30 v32 h-30" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#hm-call)"/>
+  <text x="515" y="704" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">colour a box</text>
+  <text x="515" y="718" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">on each control</text>
+  <path d="M475 776 h30 v32 h-30" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#hm-call)"/>
+  <text x="515" y="788" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">draw the sketch</text>
+  <text x="515" y="802" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">one box for each name</text>
+  <path d="M12 858 H1088" stroke="var(--line-strong,#b3bdcc)" stroke-width="1" fill="none"/>
+  <path d="M20 878 H52" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#hm-call)"/>
+  <text x="60" y="882" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">call: the sender waits</text>
+  <path d="M220 878 H252" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#hm-open)"/>
+  <text x="260" y="882" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">message: the sender does not wait</text>
+  <path d="M489 878 H521" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#hm-open)"/>
+  <text x="529" y="882" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">answer</text>
+  <rect x="600" y="870" width="9" height="16" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <text x="628" y="882" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">a participant at work</text>
+  <g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="798" cy="872" r="3.2"/><path d="M798 875.2 V881 M793 877.5 H803 M798 881 L794 886 M798 881 L802 886"/></g>
+  <text x="822" y="882" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">person</text>
+  <rect x="884" y="871" width="28" height="14" rx="3" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.4"/>
+  <text x="922" y="882" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">part of our system</text>
+  <rect x="22" y="895" width="28" height="14" rx="1" fill="var(--bg,#fff)" stroke="var(--muted,#414b59)" stroke-width="1.3" stroke-dasharray="5 3"/>
+  <text x="60" y="906" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">system of a different party</text>
+  <rect x="253" y="895" width="28" height="14" rx="4" fill="var(--accent-soft,#dbe7f5)" fill-opacity="0.6" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.2" stroke-dasharray="3 4"/>
+  <text x="291" y="906" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">environment or platform</text>
+</svg>
