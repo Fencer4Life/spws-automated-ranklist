@@ -13,7 +13,7 @@
 <div class="ee-backdrop" role="presentation" onclick={cancel}>
   <div
     class="ee"
-    role="dialog"
+    role="dialog" {@attach holdMove}
     aria-modal="true"
     aria-labelledby="ee-title"
     tabindex="-1"
@@ -93,6 +93,8 @@
 </div>
 
 <script lang="ts">
+  // ADR-127: an open window holds the move to a new release (versionGuard.ts).
+  import { holdMove } from '../lib/versionGuard'
   import { t } from '../lib/locale.svelte'
   import { updateRegistrationAsAdmin } from '../lib/api'
   import { birthYearRange, inRange, isYearRefusal } from '../lib/birthYearRange'

@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="adr-source" content="127-each-page-moves-itself-to-the-newest-release.md">
+<meta name="adr-source-sha256" content="b75ac150f42332377158817bf8b6e7f65cb828d42304f0c6cb4eff0e5c76543e">
+<title>ADR-127 · Each Page Moves Itself to the Newest Release</title>
+<link rel="stylesheet" href="assets/adr.css">
+</head>
+<body><div class="page">
+<header class="mast">
+  <div><p class="eyebrow">Architecture Decision Record · 127</p><h1>Each Page Moves Itself to the Newest Release</h1><p class="dek">Official architecture decision record for the SPWS Automated Ranklist System.</p></div>
+  <aside class="facts" aria-label="Decision metadata"><dl><div><dt>Status</dt><dd class="accepted">Accepted (proposed and accepted 2026-12-09). The user signed the plan in chat on 2026-12-09: <q>Sign as recommended</q>. The user approved the sheet <code>doc/plans/version-guard-sheet-2026-12-09.html</code> (S1 to S5) and signed this text on the same day: <q>Approve, sign, commit</q>. Built and tested on LOCAL. It is not on CERT or PROD yet.</dd></div><div><dt>Date</dt><dd class="">2026-12-09</dd></div><div><dt>Source</dt><dd class=""><code>127-each-page-moves-itself-to-the-newest-release.md</code></dd></div><div><dt>Length</dt><dd class="">115 lines</dd></div></dl></aside>
+  <div class="source-note"><p><strong>Status:</strong> Accepted (proposed and accepted 2026-12-09). The user signed the plan in chat on 2026-12-09: <q>Sign as recommended</q>. The user approved the sheet <code>doc/plans/version-guard-sheet-2026-12-09.html</code> (S1 to S5) and signed this text on the same day: <q>Approve, sign, commit</q>. Built and tested on LOCAL. It is not on CERT or PROD yet.</p>
+<p><strong>Date:</strong> 2026-12-09</p>
+<p><strong>Amends:</strong> <a href="016-supabase-auth-totp-mfa.html">ADR-016</a> &quot;Session Management&quot;: after a move of the version guard the page keeps the admin sign-in. The 59-minute limit does not change, and it counts from the first sign-in.</p>
+<p><strong>Relates to:</strong> <a href="090-prod-surface-as-wordpress-menu-item.html">ADR-090</a> §6 (<code>main.ce.js</code> keeps its stable name), <a href="126-telemetry-anonymous-counts-form-registry-health-dashboard.html">ADR-126</a> guard G6 (the dashboard file is a dynamic import with a content hash, TMPERF.07 and TMPERF.08), <a href="109-environments-split-by-host.html">ADR-109</a> (github.io is CERT and WordPress is PROD, and one Pages deploy serves both), <a href="083-server-enforced-authorization.html">ADR-083</a> (the database checks <code>aal2</code>, not the page), <a href="094-release-docs-only-skip.html">ADR-094</a> (a release that changes only documents builds nothing and moves no page), <a href="007-shadow-dom-deferred.html">ADR-007</a> (the custom elements use a shadow root).</p>
+<p><strong>Source:</strong> <code>doc/plans/page-moves-to-newest-release-plan-2026-12-09.html</code> (rev 3, signed 2026-12-09)</p>
+</div>
+</header>
+<div class="layout">
+  <nav class="toc" aria-label="Contents"><p class="kicker">On this record</p><ol><li class="depth-2"><a href="#context">Context</a></li><li class="depth-2"><a href="#decision">Decision</a></li><li class="depth-3"><a href="#1-the-build-stamp">1 · The build stamp</a></li><li class="depth-3"><a href="#2-the-version-guard">2 · The version guard</a></li><li class="depth-3"><a href="#3-the-admin-page-and-the-dashboard">3 · The admin page and the dashboard</a></li><li class="depth-3"><a href="#4-the-admin-stays-signed-in">4 · The admin stays signed in</a></li><li class="depth-3"><a href="#5-the-diagrams">5 · The diagrams</a></li><li class="depth-2"><a href="#alternatives-considered">Alternatives considered</a></li><li class="depth-2"><a href="#consequences">Consequences</a></li></ol></nav>
+  <main><section class="section-card adr-section context"><p class="kicker">context</p><h2 id="context">Context</h2>
+<p>On 9 Dec 2026 the Health dashboard did not load on PROD: <q>Failed to fetch dynamically imported module: …/assets/HealthDashboard-3zbNpBRs.js</q>.</p>
+<ol>
+<li>The admin page ran an old <code>main.ce.js</code> from an open page or from the browser cache (<code>max-age=600</code> on github.io).</li>
+<li>The old <code>main.ce.js</code> holds the name of the dashboard file of its own release. The release <code>fcb1dd64</code> changed the dashboard (<code>lib/health/slice.ts</code>, <code>lib/health/text.ts</code>), so the build gave the dashboard file a new name.</li>
+<li>Each Pages deploy replaces all the published files. The old dashboard file was gone, and github.io answered 404.</li>
+</ol>
+<p>A plain reload did not repair it. In a real browser with <code>max-age=600</code>, a reload ran the old <code>main.ce.js</code> again from the cache, and the import failed again (proof P1 of the plan). A hard reload repaired it.</p>
+<p>A build test of 2026-12-09 showed when a release renames the dashboard file:</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>Change</th>
+<th>Dashboard file of <code>main.ce.js</code> (PROD)</th>
+<th>Dashboard file of the github.io app (CERT)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A text of a public component only</td>
+<td>the same name</td>
+<td>—</td>
+</tr>
+<tr>
+<td>A shared module that the dashboard also uses</td>
+<td>the same name</td>
+<td>a new name</td>
+</tr>
+<tr>
+<td>The dashboard itself</td>
+<td>a new name</td>
+<td>a new name</td>
+</tr>
+</tbody>
+</table></div>
+<p>The dashboard file imports about 50 parts of <code>main.ce.js</code> by short names (<code>$</code>, <code>A</code>, <code>B</code> …). The build chooses these names again for each build. An old dashboard file with a new <code>main.ce.js</code> can thus get the wrong parts.</p>
+<p>The user rejected two answers:</p>
+<ul>
+<li>Rev 1 kept the files of old releases on github.io for 14 days. The user: <q>I do not want to keep old versions. i want to enforce upgrade to the newest version</q>.</li>
+<li>A dashboard file that keeps its name over releases. The user: <q>if integrity on stake .. lets keep the whole binary coherent and tested as a whole</q>.</li>
+</ul>
+</section>
+<section class="section-card adr-section decision"><p class="kicker">decision</p><h2 id="decision">Decision</h2>
+<p>Each page runs one whole release. A version guard in each page finds a new release and moves the whole page to it. The files of two releases never mix.</p>
+<h3 id="1-the-build-stamp">1 · The build stamp</h3>
+<ul>
+<li>The two build steps of <code>release.yml</code> get <code>SPWS_BUILD</code> with the commit SHA.</li>
+<li>The Vite plugin <code>frontend/build/versionStamp.ts</code> puts it into each bundle as <code>__SPWS_BUILD__</code>. The app build writes <code>version.json</code> (<code>{&quot;build&quot;: &quot;&lt;SHA&gt;&quot;}</code>) at the top of the site.</li>
+<li>A build with no <code>SPWS_BUILD</code> (LOCAL, the tests) gets <code>dev</code> and writes no <code>version.json</code>. A value that is not a SHA stops the build.</li>
+<li>The step &quot;Verify the build stamp&quot; runs before <code>configure-pages</code>. It stops the release if <code>version.json</code>, <code>main.ce.js</code> or the github.io app does not hold the SHA.</li>
+</ul>
+<h3 id="2-the-version-guard">2 · The version guard</h3>
+<p><code>frontend/src/lib/versionGuard.ts</code>. <code>main.ce.ts</code> and <code>main.ts</code> start it one time for each page.</p>
+<ul>
+<li><strong>The checks:</strong> the start, a tab that is visible again, every 5 minutes in a visible tab, the dashboard, a failed import.</li>
+<li><strong>A check:</strong> the guard reads <code>version.json</code> with <code>cache: 'no-store'</code> and a time value in the address. If the read fails, or the build is the build of the page, nothing occurs.</li>
+<li><strong>A move:</strong> the guard writes the move record, refreshes its bundle file and the page in the browser cache (<code>fetch</code> with <code>cache: 'reload'</code>), and reloads the page.</li>
+<li><strong>A hold:</strong> each window (<code>role=&quot;dialog&quot;</code>) holds the move while it is open, through <code>{@attach holdMove}</code> on its dialog element. The registration form holds from the first typed character until it sends the entry. The move comes at the next check after the hold ends. The shadow root of the custom elements hides a window from the document, so each window holds by itself.</li>
+<li><strong>The limit:</strong> no second move to the same build within 2 minutes. A stale cache thus cannot reload the page again and again.</li>
+<li>The stamp <code>dev</code> switches the guard off.</li>
+</ul>
+<h3 id="3-the-admin-page-and-the-dashboard">3 · The admin page and the dashboard</h3>
+<p><code>DashboardLoader.svelte</code> (an admin component, not in <code>components/health/</code>) gets the dynamic import from <code>App.svelte</code>. It asks the guard for a check before the import, and for a move after a failed import. If the guard stops the move, it shows the text of today, the texts <code>version_move_failed</code> and <code>version_move_button</code>, and the error. The button moves with no limit. <code>version_moving</code> shows while the page moves.</p>
+<h3 id="4-the-admin-stays-signed-in">4 · The admin stays signed in</h3>
+<p>Before a reload, the move record (<code>sessionStorage</code>, key <code>spws-version-move</code>) gets the time, the build, the view and the start of the admin session. After the reload, <code>App.svelte</code> reads it one time and deletes it, and <code>restoreAfterMove()</code> (<code>admin-auth.svelte.ts</code>) checks:</p>
+<ol>
+<li>The record is not older than 60 seconds, and the page had a signed-in admin.</li>
+<li>The Supabase session exists and has the level <code>aal2</code>.</li>
+<li>The admin session started less than 59 minutes ago. If not, the page signs out.</li>
+</ol>
+<p>Then the page sets the admin state and opens the view of the record. The 59-minute timer continues from the start in the record, so a move never makes the session longer. Any other load, a manual reload included, opens the sign-in as before. The rule gives no new right: the Supabase session gives the same access to the database before the reload.</p>
+<h3 id="5-the-diagrams">5 · The diagrams</h3>
+<p><img src="../assets/diagrams/version-guard-flow.svg" alt="Flow diagram: the Vite build gives the new files and version.json, with the build stamp, to dist. The stamp check reads dist. The Pages deploy replaces all the published files. In the browser, the version guard reads version.json, gets holds from the windows and the registration form and a failed import from the admin page, refreshes the browser cache, writes the move record and reloads the page." /></p>
+<p><img src="../assets/diagrams/version-guard-move-sequence.svg" alt="Sequence diagram: an open page with an old version moves itself to the newest version." /></p>
+<p><img src="../assets/diagrams/version-guard-dashboard-sequence.svg" alt="Sequence diagram: the admin opens the Health dashboard after a release." /></p>
+<p><img src="../assets/diagrams/version-guard-signin-sequence.svg" alt="Sequence diagram: after a move, the admin page keeps the sign-in." /></p>
+</section>
+<section class="section-card adr-section alternatives"><p class="kicker">alternatives</p><h2 id="alternatives-considered">Alternatives considered</h2>
+<ol>
+<li><strong>Keep the files of old releases on github.io for 14 days</strong> (plan rev 1). Rejected by the user: an old page would run an old release for days. It also needed a script that reads the live site during each release.</li>
+<li><strong>Keep the name of the dashboard file over releases.</strong> Rejected by the user: an old dashboard file would run with a new <code>main.ce.js</code>. The short names of the shared parts change with each build. One tested release is more important.</li>
+<li><strong>The admin signs in again after a move</strong> (plan rev 2). Rejected by the user: <q>I do not want to relogin for sure</q>.</li>
+<li><strong>Keep the sign-in after each reload, also a manual reload</strong> (option B of decision D3). Not chosen: it changes the rule of today for each load. The code can do it later with no new part.</li>
+<li><strong>Headers that stop the cache.</strong> Not possible: GitHub Pages sets its own headers.</li>
+<li><strong>A service worker that holds the files of a release.</strong> Rejected: one more part that keeps old files, the opposite of the aim.</li>
+</ol>
+</section>
+<section class="section-card adr-section consequences"><p class="kicker">consequences</p><h2 id="consequences">Consequences</h2>
+<ul>
+<li>New files: <code>frontend/build/versionStamp.ts</code>, <code>frontend/src/lib/versionGuard.ts</code>, <code>frontend/src/components/DashboardLoader.svelte</code>, <code>frontend/tests/versionStamp.test.ts</code>, <code>frontend/tests/versionGuard.test.ts</code>, <code>frontend/tests/versionGuard.holds.test.ts</code>, <code>frontend/tests/admin-auth.restore.test.ts</code>, <code>frontend/tests/helpers/FakeDashboard.svelte</code>, <code>frontend/e2e/version-guard.spec.ts</code>, <code>python/tests/test_release_build_stamp.py</code>, four diagrams.</li>
+<li>Changed: <code>release.yml</code> (two <code>SPWS_BUILD</code> lines and the stamp check), the two Vite configurations, <code>main.ce.ts</code>, <code>main.ts</code> and <code>App.svelte</code>.</li>
+<li>Also changed: <code>admin-auth.svelte.ts</code> (<code>ADMIN_TIMEOUT_MS</code> moves here from <code>App.svelte</code>), the 13 windows, <code>RegistrationForm.svelte</code> and the two shared locale files (three keys).</li>
+<li>Also changed: the Form registry (<code>DashboardLoader</code> is an admin component) and <code>tsconfig.json</code> (<code>build/</code>).</li>
+<li>After a release, a visitor with an open page gets a reload: when the tab is visible again, or in at most 5 minutes. A selection that the page does not keep in its address goes back to its start value.</li>
+<li>The pages that are open at the release of this decision have no guard. They move at their next load.</li>
+</ul>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>Test</th>
+<th>What it proves</th>
+<th>Layer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>VERSTAMP.01</td>
+<td>The plugin puts the stamp into the bundle and writes <code>version.json</code>. No stamp gives <code>dev</code>. A value that is not a SHA stops the build</td>
+<td>Vitest</td>
+</tr>
+<tr>
+<td>VERSTAMP.02</td>
+<td><code>release.yml</code> gives <code>SPWS_BUILD</code> to the two build steps. The stamp check runs before <code>configure-pages</code> and stops a wrong stamp</td>
+<td>pytest</td>
+</tr>
+<tr>
+<td>VERGUARD.01–08</td>
+<td>The same build, the move, the hold, the read past the cache, a failed read, the stamp <code>dev</code>, the 2-minute limit, the checks</td>
+<td>Vitest</td>
+</tr>
+<tr>
+<td>VERGUARD.09</td>
+<td>Each window and the registration form hold</td>
+<td>Vitest</td>
+</tr>
+<tr>
+<td>VERGUARD.10</td>
+<td>The dashboard loader: the check first, the move after a failed import, the stopped move, the texts</td>
+<td>Vitest</td>
+</tr>
+<tr>
+<td>VERGUARD.11–12</td>
+<td>The kept sign-in, and the sign-in as before in each other case</td>
+<td>Vitest</td>
+</tr>
+<tr>
+<td>VERGUARD.E2E</td>
+<td>In Chromium with <code>max-age=600</code>: the move past the cache and the move record over the reload. Also the visible tab, the hold, the failed import and the limit</td>
+<td>Playwright</td>
+</tr>
+</tbody>
+</table></div>
+<p>Not fixed, recorded:</p>
+<ul>
+<li><code>main.ce.js</code> was 1,379,629 bytes before this decision, above the budget of 1,300 kB (<code>chunkSizeWarningLimit</code>), and the build warns. The guard adds 4.9 kB. A change of the budget needs its own decision.</li>
+<li>VERGUARD.E2E runs on LOCAL only, until the plan for Playwright in CI.</li>
+</ul>
+</section></main>
+</div>
+<nav class="pager" aria-label="ADR navigation"><a class="previous" href="126-telemetry-anonymous-counts-form-registry-health-dashboard.html">← ADR-126: Telemetry — Anonymous Counts, a Form Registry and the Health Dashboard</a><a class="registry" href="index.html">ADR registry</a><span class="next"></span></nav>
+<footer class="foot">Generated from <code>127-each-page-moves-itself-to-the-newest-release.md</code> · source SHA-256 <code>b75ac150f42332377158817bf8b6e7f65cb828d42304f0c6cb4eff0e5c76543e</code></footer>
+</div></body></html>

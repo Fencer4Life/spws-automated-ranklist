@@ -16,7 +16,7 @@
 
 {#if open}
   <div class="modal-overlay" role="presentation" onclick={() => { onclose() }}>
-    <div data-field="create-fencer-from-alias-modal" class="modal-box" role="dialog" aria-modal="true" tabindex="-1" onclick={(e) => e.stopPropagation()} onkeydown={(e) => e.stopPropagation()}>
+    <div data-field="create-fencer-from-alias-modal" class="modal-box" role="dialog" {@attach holdMove} aria-modal="true" tabindex="-1" onclick={(e) => e.stopPropagation()} onkeydown={(e) => e.stopPropagation()}>
       <div class="modal-header">
         <h3>+ Create new fencer from alias</h3>
         <button class="close-btn" onclick={() => { onclose() }}>&times;</button>
@@ -98,6 +98,8 @@
 {/if}
 
 <script lang="ts">
+  // ADR-127: an open window holds the move to a new release (versionGuard.ts).
+  import { holdMove } from '../lib/versionGuard'
   import { estimateBirthYear } from '../lib/birthYearEstimate'
 
   type GenderType = 'M' | 'F'

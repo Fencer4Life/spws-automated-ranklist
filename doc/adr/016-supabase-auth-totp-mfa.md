@@ -34,6 +34,7 @@ Replace the client-side password gate with **Supabase Auth (email + password) pl
 - **Client-side inactivity timer:** 59 minutes — fires `signOut()` before JWT expires
 - **No refresh token logic** — the 59-min timeout always fires first, keeping implementation simple
 - **"Wyloguj" button:** calls `supabase.auth.signOut()` → JWT destroyed → sign-in modal reappears
+- **Amended 2026-12-09 by [ADR-127](127-each-page-moves-itself-to-the-newest-release.md):** after the version guard moves the page to a new release, the page keeps the sign-in. It needs a move record of the last 60 seconds and a session of level `aal2`. The 59-minute timer continues from the first sign-in, so a move never makes the session longer. A manual reload opens the sign-in as before.
 
 ### Multi-Admin Support
 

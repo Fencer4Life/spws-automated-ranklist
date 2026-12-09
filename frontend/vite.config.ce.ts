@@ -1,8 +1,11 @@
 import { defineConfig } from 'vite'
 import { svelte } from '@sveltejs/vite-plugin-svelte'
+import { versionStamp } from './build/versionStamp.ts'
 
 export default defineConfig({
   plugins: [
+    // The build stamp (ADR-127): __SPWS_BUILD__ in the bundle. The app build writes version.json.
+    versionStamp({ writeFile: false }),
     svelte({
       compilerOptions: {
         customElement: true,

@@ -6,7 +6,7 @@
 <svelte:boundary onerror={() => renderError('drilldown')}>
 {#if open}
   <div class="modal-overlay" role="presentation" onclick={onClose}>
-    <div class="modal-content" {@attach telemetry('drilldown', 'ranklist')} role="dialog" aria-modal="true" aria-label={fencerName} tabindex="-1" bind:this={dialogEl} onclick={(e) => e.stopPropagation()} onkeydown={(e) => e.stopPropagation()}>
+    <div class="modal-content" {@attach telemetry('drilldown', 'ranklist')} role="dialog" {@attach holdMove} aria-modal="true" aria-label={fencerName} tabindex="-1" bind:this={dialogEl} onclick={(e) => e.stopPropagation()} onkeydown={(e) => e.stopPropagation()}>
       <!-- UX proposal A (doc/mockups/ranklist-controls-ux-2026-10-01.html):
            the frame (language, close) in the top-right corner; under the name
            the headline — place and total, said once — with the view switch and
@@ -230,6 +230,8 @@
 {/snippet}
 
 <script lang="ts">
+  // ADR-127: an open window holds the move to a new release (versionGuard.ts).
+  import { holdMove } from '../lib/versionGuard'
   import type { ScoreRow, RankingMode, DrilldownContext, RankingRules, GenderType } from '../lib/types'
   import { exportDrilldown } from '../lib/export'
   import { t, getLocale } from '../lib/locale.svelte'

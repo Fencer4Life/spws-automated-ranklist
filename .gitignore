@@ -12,6 +12,8 @@ node_modules/
 dist/
 dist-ce/
 build/
+# Source, not output: the build-stamp plugin of the Vite configs (ADR-127).
+!frontend/build/
 *.lock
 .svelte2tsx-language-server-files/
 .vite/
@@ -69,3 +71,4 @@ doc/plans/telemetry-dashboard-pictures-*/
 # frontend/scripts/health/pictures.mjs makes the pictures again.
 doc/plans/telemetry-release-5-pictures-*/
 doc/plans/telemetry-drilldown-sheet-pictures-*/
+doc/plans/version-guard-sheet-pictures-*/

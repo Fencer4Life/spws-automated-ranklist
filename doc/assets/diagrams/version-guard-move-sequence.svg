@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 878" role="img" aria-label="Sequence diagram: a trigger starts the version guard of the page: the page start, the tab is visible again, or the five-minute timer. The guard reads version.json from github.io past every cache. If the build of the server is the build of the page, nothing occurs. If it is different and a window or a typed form holds the page, the guard waits for the next trigger. Else the guard refreshes main.ce.js and the page in the browser cache, then reloads the page. The new version runs, and the admin stays signed in" style="width:100%;height:auto;color:var(--ink,#0f1319)">
+  <defs>
+    <marker id="n3c-call" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="10" refX="10" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--accent,#12467e)"/></marker>
+    <marker id="n3c-open" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M1,1 L10,6 L1,11" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6"/></marker>
+    <marker id="n3c-call-r" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="10" refX="10" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--danger,#9e2418)"/></marker>
+    <marker id="n3c-open-r" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M1,1 L10,6 L1,11" fill="none" stroke="var(--danger,#9e2418)" stroke-width="1.6"/></marker>
+  </defs>
+  <rect x="4" y="4" width="1092" height="870" rx="6" fill="none" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4"/>
+  <path d="M4 4 h549 v15 l-8 8 H4 z" fill="var(--accent-soft,#dbe7f5)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4"/>
+  <text x="14" y="21" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="11.5" font-weight="700" fill="var(--accent,#12467e)">sd An open page with an old version moves itself to the newest version</text>
+  <rect x="836" y="36" width="168" height="770" rx="10" fill="var(--accent-soft,#dbe7f5)" fill-opacity="0.45" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.2" stroke-dasharray="3 4"/>
+  <text x="920" y="52" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="10.5" font-weight="700" letter-spacing="1" fill="var(--accent,#12467e)">GITHUB PAGES</text>
+  <path d="M80 138 L80 800" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <path d="M330 118 L330 800" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <path d="M640 138 L640 800" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <path d="M920 138 L920 800" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="80" cy="70" r="6.5" fill="var(--surface,#fff)"/><path d="M80 76.5 V90 M69 81 H91 M80 90 L71 102 M80 90 L89 102"/></g>
+  <text x="80" y="119" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">Admin</text>
+  <text x="80" y="134" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">or a visitor</text>
+  <rect x="254" y="68" width="152" height="50" rx="8" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.6"/>
+  <text x="330" y="89" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">Version guard</text>
+  <text x="330" y="106" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">versionGuard.ts</text>
+  <g fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.6"><path d="M614 71 v24 a26 7 0 0 0 52 0 v-24"/><ellipse cx="640" cy="71" rx="26" ry="7"/></g>
+  <text x="640" y="119" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">Browser cache</text>
+  <text x="640" y="134" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">max-age 600</text>
+  <g fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.6"><path d="M894 71 v24 a26 7 0 0 0 52 0 v-24"/><ellipse cx="920" cy="71" rx="26" ry="7"/></g>
+  <text x="920" y="119" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">Published files</text>
+  <text x="920" y="134" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">github.io</text>
+  <rect x="325" y="180" width="10" height="610" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <rect x="10" y="328" width="998" height="448" rx="3" fill="none" stroke="var(--muted,#414b59)" stroke-width="1.2"/>
+  <path d="M10 328 h44 v12 l-7 7 H10 z" fill="var(--accent-soft,#dbe7f5)" stroke="var(--muted,#414b59)" stroke-width="1.2"/>
+  <text x="18" y="342" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="11" font-weight="700" fill="var(--accent,#12467e)">alt</text>
+  <rect x="57" y="329" width="169" height="18" rx="3" fill="var(--surface,#fff)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1"/>
+  <text x="62" y="342" font-family="system-ui,sans-serif" font-size="11.5" font-style="italic" fill="currentColor">[the builds are the same]</text>
+  <path d="M10 406 H1008" stroke="var(--muted,#414b59)" stroke-width="1.2" stroke-dasharray="7 4" fill="none"/>
+  <rect x="15" y="409" width="363" height="18" rx="3" fill="var(--surface,#fff)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1"/>
+  <text x="20" y="422" font-family="system-ui,sans-serif" font-size="11.5" font-style="italic" fill="currentColor">[different, and a window or a typed form holds the page]</text>
+  <path d="M10 488 H1008" stroke="var(--muted,#414b59)" stroke-width="1.2" stroke-dasharray="7 4" fill="none"/>
+  <rect x="15" y="491" width="256" height="18" rx="3" fill="var(--surface,#fff)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1"/>
+  <text x="20" y="504" font-family="system-ui,sans-serif" font-size="11.5" font-style="italic" fill="currentColor">[different, and nothing holds the page]</text>
+  <circle cx="234" cy="180" r="5" fill="var(--accent,#12467e)"/>
+  <path d="M239 180 L325 180" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#n3c-open)"/>
+  <text x="318" y="174" text-anchor="end" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">start, tab visible, 5 min</text>
+  <path d="M335 228 L920 228" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#n3c-call)"/>
+  <text x="485" y="208" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">1 · read version.json</text>
+  <text x="485" y="222" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">(no-store, ?t=now)</text>
+  <path d="M920 262 L335 262" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#n3c-open)"/>
+  <text x="780" y="256" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">the build of the server</text>
+  <path d="M335 282 h30 v32 h-30" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#n3c-call)"/>
+  <text x="375" y="294" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">2 · compare with the build</text>
+  <text x="375" y="308" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">of the page</text>
+  <path d="M335 366 h30 v24 h-30" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#n3c-call)"/>
+  <text x="375" y="381" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">3 · do nothing</text>
+  <path d="M335 440 h30 v32 h-30" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#n3c-call)"/>
+  <text x="375" y="452" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">4 · wait for the</text>
+  <text x="375" y="466" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">next trigger</text>
+  <path d="M335 550 L640 550" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#n3c-call)"/>
+  <text x="485" y="530" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">5 · refresh main.ce.js and</text>
+  <text x="485" y="544" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">the page (cache: reload)</text>
+  <path d="M640 584 L920 584" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#n3c-call)"/>
+  <text x="780" y="578" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">6 · read the new files</text>
+  <path d="M920 618 L640 618" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#n3c-open)"/>
+  <text x="780" y="612" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">the new version</text>
+  <path d="M656 634 h110 l10 10 v30 h-120 z" fill="var(--warn-soft,#f4e6c8)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.1"/>
+  <text x="666" y="650" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">the cache holds</text>
+  <text x="666" y="664" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">the new version</text>
+  <path d="M335 688 h30 v24 h-30" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#n3c-call)"/>
+  <text x="375" y="703" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">7 · reload the page</text>
+  <path d="M325 760 L80 760" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#n3c-open)"/>
+  <text x="205" y="740" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">8 · the new version runs,</text>
+  <text x="205" y="754" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">the admin stays signed in</text>
+  <path d="M12 810 H1088" stroke="var(--line-strong,#b3bdcc)" stroke-width="1" fill="none"/>
+  <path d="M20 830 H52" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#n3c-call)"/>
+  <text x="60" y="834" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">call: the sender waits</text>
+  <path d="M220 830 H252" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#n3c-open)"/>
+  <text x="260" y="834" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">message: the sender does not wait</text>
+  <path d="M489 830 H521" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#n3c-open)"/>
+  <text x="529" y="834" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">answer</text>
+  <circle cx="593" cy="830" r="4.5" fill="var(--accent,#12467e)"/><path d="M598 830 H620" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#n3c-open)"/>
+  <text x="628" y="834" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">trigger from outside the diagram</text>
+  <rect x="863" y="822" width="9" height="16" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <text x="891" y="834" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">a participant at work</text>
+  <g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="36" cy="848" r="3.2"/><path d="M36 851.2 V857 M31 853.5 H41 M36 857 L32 862 M36 857 L40 862"/></g>
+  <text x="60" y="858" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">person</text>
+  <rect x="122" y="847" width="28" height="14" rx="3" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.4"/>
+  <text x="160" y="858" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">part of our system</text>
+  <g fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"><path d="M300 849 v9 a10 3 0 0 0 20 0 v-9"/><ellipse cx="310" cy="849" rx="10" ry="3"/></g>
+  <text x="334" y="858" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">data store</text>
+  <rect x="421" y="847" width="28" height="14" rx="4" fill="var(--accent-soft,#dbe7f5)" fill-opacity="0.6" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.2" stroke-dasharray="3 4"/>
+  <text x="459" y="858" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">environment or platform</text>
+</svg>

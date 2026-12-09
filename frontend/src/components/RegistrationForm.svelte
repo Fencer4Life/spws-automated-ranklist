@@ -275,6 +275,7 @@
 </div>
 
 <script lang="ts">
+  import { holdUpgrade } from '../lib/versionGuard'
   import { telemetry, renderError, step as telemetryStep } from '../lib/telemetry/attach'
   import { t, getLocale } from '../lib/locale.svelte'
   import LangToggle from './LangToggle.svelte'
@@ -413,6 +414,17 @@
   const yearRange = $derived(birthYearRange(seasonEndYear))
   // The database refused the year (an old cached page): shown as the range line.
   let yearRefused = $state(false)
+
+  // ADR-127: a move to a new release reloads the page and deletes what the
+  // fencer typed. The form holds the move from the first typed character until
+  // it sends the entry (the payment step); the move comes at the next check.
+  const typingEntry = $derived(
+    (step === 'identity' || step === 'identity_check' || step === 'rodo')
+      && (surname !== '' || firstName !== '' || gender !== '' || birthYear !== null || weapons.length > 0 || club !== ''),
+  )
+  $effect(() => {
+    if (typingEntry) return holdUpgrade()
+  })
   const fee = $derived.by(() => {
     if (!event || weapons.length === 0) return null
     if (weapons.length === 1) return event.num_entry_fee

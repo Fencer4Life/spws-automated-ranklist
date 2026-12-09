@@ -217,14 +217,13 @@
     />
   {:else if currentView === 'admin_health'}
     <!-- ADR-126: the Health dashboard. A dynamic import, so a visitor never
-         downloads the dashboard code (guard G6, TMPERF.07). -->
-    {#await import('./components/health/HealthDashboard.svelte')}
-      <p class="health-loading">{t('health_loading')}</p>
-    {:then dashboard}
-      <dashboard.default env={activeEnv} seasonStart={seasons.find((s) => s.bool_active)?.dt_start ?? null} />
-    {:catch err}
-      <p class="health-loading" role="alert">{t('health_load_failed')} {err instanceof Error ? err.message : String(err)}</p>
-    {/await}
+         downloads the dashboard code (guard G6, TMPERF.07). ADR-127: the loader
+         asks the version guard first, and moves the page if the file is gone. -->
+    <DashboardLoader
+      load={() => import('./components/health/HealthDashboard.svelte')}
+      env={activeEnv}
+      seasonStart={seasons.find((s) => s.bool_active)?.dt_start ?? null}
+    />
   {:else if currentView === 'admin_fencers'}
     <div class="fencer-tabs">
       <span class="fencer-count">{t('fencer_header_count', { count: allFencers.length })}</span>
@@ -426,6 +425,7 @@
   import { shouldUseRolling } from './lib/rolling'
   import { t } from './lib/locale.svelte'
   import Sidebar from './components/Sidebar.svelte'
+  import DashboardLoader from './components/DashboardLoader.svelte'
   import SiteBar from './components/SiteBar.svelte'
   import { fitIndex, titleCandidates } from './lib/fitTitle'
   import CalendarView from './components/CalendarView.svelte'
@@ -446,7 +446,8 @@
   import FencerAliasManager from './components/FencerAliasManager.svelte'
   // Phase 5.5 (ADR-058+059) — alias-create modal + cascade banner regen.
   import CreateFencerFromAliasModal from './components/CreateFencerFromAliasModal.svelte'
-  import { getAuthState, startAuth, signIn, confirmEnroll, verifyChallenge, signOut, reset as resetAuth } from './lib/admin-auth.svelte'
+  import { getAuthState, startAuth, signIn, confirmEnroll, verifyChallenge, signOut, reset as resetAuth, restoreAfterMove, ADMIN_TIMEOUT_MS } from './lib/admin-auth.svelte'
+  import { versionGuard, takeMoveRecord } from './lib/versionGuard'
   import { setAssetBase, assetUrl } from './lib/assetBase'
 
   // ADR-041: github-pat / github-repo attributes removed. Workflow dispatch
@@ -584,21 +585,31 @@
   let isAdmin = $derived(auth.step === 'authenticated')
 
   // Admin session timer
-  const ADMIN_TIMEOUT_MS = 59 * 60 * 1000
   let adminStartTime: number | null = $state(null)
   let adminRemainingMs = $state(ADMIN_TIMEOUT_MS)
   let adminTimerId: ReturnType<typeof setInterval> | null = null
   let adminTimeoutId: ReturnType<typeof setTimeout> | null = null
 
-  function startAdminTimer() {
+  // ADR-127: after a move to a new release the timer continues from the first
+  // sign-in (restoredStart), so a move never makes the admin session longer.
+  let restoredStart: number | null = null
+
+  function startAdminTimer(start: number) {
     stopAdminTimer()
-    adminStartTime = Date.now()
-    adminRemainingMs = ADMIN_TIMEOUT_MS
+    adminStartTime = start
+    adminRemainingMs = Math.max(0, ADMIN_TIMEOUT_MS - (Date.now() - start))
     adminTimerId = setInterval(() => {
       adminRemainingMs = Math.max(0, ADMIN_TIMEOUT_MS - (Date.now() - (adminStartTime ?? Date.now())))
     }, 1000)
-    adminTimeoutId = setTimeout(() => { signOut(); startAuth() }, ADMIN_TIMEOUT_MS)
+    adminTimeoutId = setTimeout(() => { signOut(); startAuth() }, Math.max(0, ADMIN_TIMEOUT_MS - (Date.now() - start)))
   }
+
+  // ADR-127: the move record of the version guard holds the view and the start
+  // of the admin session, so the page after the move keeps both.
+  versionGuard.setMoveContext(() => ({
+    view: isAdmin ? currentView : null,
+    adminStart: isAdmin ? adminStartTime : null,
+  }))
 
   function stopAdminTimer() {
     if (adminTimerId) { clearInterval(adminTimerId); adminTimerId = null }
@@ -741,14 +752,30 @@
       untrack(() => {
         initClient(supabaseUrl, supabaseKey)
         resetAuth()
-        if (adminRequested) startAuth()
+        // ADR-127: after a move to a new release the admin stays signed in, on
+        // the same view. Any other load opens the sign-in as before.
+        const moveRecord = takeMoveRecord()
+        restoredStart = moveRecord?.adminStart ?? null
+        void restoreAfterMove(moveRecord).then((restored) => {
+          if (!restored) {
+            restoredStart = null
+            if (adminRequested) startAuth()
+            return
+          }
+          if (restored.view && restored.view.startsWith('admin_')) navigateTo(restored.view as AppView)
+        })
         init()
       })
     }
   })
 
   $effect(() => {
-    if (isAdmin) { startAdminTimer() } else { stopAdminTimer() }
+    if (isAdmin) {
+      startAdminTimer(restoredStart ?? Date.now())
+      restoredStart = null
+    } else {
+      stopAdminTimer()
+    }
   })
 
   // SE27.UI.09: tbl_scoring_engine is readable by `authenticated` only (policy
@@ -2049,12 +2076,6 @@
     .env-ribbon-short {
       display: inline;
     }
-  }
-  .health-loading {
-    max-width: 46rem;
-    margin: 48px auto;
-    padding: 0 26px;
-    color: var(--muted, #414b59);
   }
   .calendar-failed {
     max-width: 46rem;

@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Each page moves itself to the newest release: the sheet before the commit</title>
+<style>
+  :root{
+    --bg:#e8ecf3; --surface:#ffffff; --surface-2:#dce2ec;
+    --ink:#0f1319; --muted:#414b59; --faint:#6b7482;
+    --line:#c9d1dc; --line-strong:#b3bdcc;
+    --accent:#12467e; --accent-ink:#0d3763; --accent-soft:#dbe7f5;
+    --danger:#9e2418; --danger-soft:#f7ddd9;
+    --good:#0f5f37; --good-soft:#d8eede;
+    --warn:#7a4d02; --warn-soft:#f4e6c8;
+    --serif:"Iowan Old Style","Charter","Palatino Linotype",Palatino,Georgia,serif;
+    --sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,"Cascadia Code",Consolas,monospace;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --bg:#12151b; --surface:#1b2029; --surface-2:#232935;
+      --ink:#f1f4f8; --muted:#aeb8c6; --faint:#7c8797;
+      --line:#2c333f; --line-strong:#3c4552;
+      --accent:#8cbdec; --accent-ink:#a9d0f5; --accent-soft:#1a2a3c;
+      --danger:#f59a90; --danger-soft:#331d1a;
+      --good:#6cdc98; --good-soft:#15271b;
+      --warn:#e6bd6f; --warn-soft:#282011;
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#12151b; --surface:#1b2029; --surface-2:#232935;
+    --ink:#f1f4f8; --muted:#aeb8c6; --faint:#7c8797;
+    --line:#2c333f; --line-strong:#3c4552;
+    --accent:#8cbdec; --accent-ink:#a9d0f5; --accent-soft:#1a2a3c;
+    --danger:#f59a90; --danger-soft:#331d1a;
+    --good:#6cdc98; --good-soft:#15271b;
+    --warn:#e6bd6f; --warn-soft:#282011;
+  }
+  :root[data-theme="light"]{
+    --bg:#e8ecf3; --surface:#ffffff; --surface-2:#dce2ec;
+    --ink:#0f1319; --muted:#414b59; --faint:#6b7482;
+    --line:#c9d1dc; --line-strong:#b3bdcc;
+    --accent:#12467e; --accent-ink:#0d3763; --accent-soft:#dbe7f5;
+    --danger:#9e2418; --danger-soft:#f7ddd9;
+    --good:#0f5f37; --good-soft:#d8eede;
+    --warn:#7a4d02; --warn-soft:#f4e6c8;
+  }
+
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:20px;line-height:1.62;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:56rem;margin:0 auto;padding:60px 30px 110px}
+  code,.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+  code{background:var(--surface-2);color:var(--ink);padding:.1em .4em;border-radius:5px;font-size:.82em;font-weight:600;border:1px solid var(--line)}
+  a{color:var(--accent)}
+  a:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:2px}
+
+  .eyebrow{font-family:var(--mono);font-size:14px;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);margin:0 0 16px;font-weight:700}
+  h1{font-family:var(--serif);font-weight:700;font-size:clamp(38px,6vw,56px);line-height:1.06;letter-spacing:-.015em;margin:0 0 20px;text-wrap:balance;max-width:19ch;color:var(--ink)}
+  .dek{font-size:23px;line-height:1.5;color:var(--muted);margin:0 0 28px;max-width:56ch}
+  .dek b{color:var(--ink);font-weight:700}
+  .meta{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 8px}
+  .pill{display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);font-size:14px;letter-spacing:.02em;font-weight:600;padding:7px 13px;border-radius:7px;border:1px solid var(--line-strong);background:var(--surface);color:var(--muted)}
+  .pill .dot{width:8px;height:8px;border-radius:50%;background:var(--accent)}
+  .pill.warn .dot{background:var(--warn)}
+  .pill.danger .dot{background:var(--danger)}
+
+  .rule{height:2px;background:var(--line);border:0;margin:48px 0}
+  section{margin-top:52px}
+  .kicker{font-family:var(--mono);font-size:14px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:700;margin:0 0 10px}
+  h2{font-family:var(--serif);font-weight:700;font-size:33px;line-height:1.14;letter-spacing:-.012em;margin:0 0 18px;text-wrap:balance;color:var(--ink)}
+  h3{font-size:20px;font-weight:800;margin:26px 0 10px;letter-spacing:.005em;color:var(--ink)}
+  p{margin:0 0 16px;max-width:64ch}
+  ul,ol{margin:0 0 16px;padding-left:1.4em;max-width:64ch}
+  li{margin:9px 0}
+  li::marker{color:var(--accent)}
+  strong{font-weight:700;color:var(--ink)}
+  em{font-style:italic;color:var(--ink)}
+
+  .note{border:1px solid var(--line);border-left-width:5px;border-radius:10px;background:var(--surface);padding:18px 22px;margin:20px 0;max-width:none}
+  .note>:last-child{margin-bottom:0}
+  .note .lede{font-weight:800;font-size:19px;margin:0 0 8px;display:flex;align-items:center;gap:11px}
+  .note p{max-width:62ch}
+  .note.danger{border-left-color:var(--danger);background:var(--danger-soft)}
+  .note.danger .lede{color:var(--danger)}
+  .note.good{border-left-color:var(--good);background:var(--good-soft)}
+  .note.good .lede{color:var(--good)}
+  .note.warn{border-left-color:var(--warn);background:var(--warn-soft)}
+  .note.warn .lede{color:var(--warn)}
+  .note.accent{border-left-color:var(--accent);background:var(--accent-soft)}
+  .note.accent .lede{color:var(--accent-ink)}
+  .tick{font-family:var(--mono);font-weight:800;font-size:17px}
+
+  .op{margin:22px 0}
+  .op-tag{display:inline-block;font-family:var(--mono);font-size:14px;font-weight:800;letter-spacing:.09em;padding:5px 12px;border-radius:6px;margin-bottom:2px;background:var(--surface-2);border:1px solid var(--line);color:var(--muted)}
+  .op-tag.c{color:var(--good);background:var(--good-soft);border-color:transparent}
+  .op-tag.u{color:var(--accent);background:var(--accent-soft);border-color:transparent}
+  .op-tag.d{color:var(--danger);background:var(--danger-soft);border-color:transparent}
+  .op .set{font-family:var(--mono);font-size:16px;color:var(--faint);margin-left:10px}
+
+  .tablewrap{overflow-x:auto;margin:18px 0;border:1px solid var(--line);border-radius:10px}
+  table{border-collapse:collapse;width:100%;font-size:17px;min-width:560px}
+  th,td{text-align:left;vertical-align:top;padding:13px 16px;border-bottom:1px solid var(--line)}
+  tr:last-child td{border-bottom:0}
+  thead th{background:var(--surface-2);font-family:var(--mono);font-size:13px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:700}
+  tbody tr:hover{background:var(--surface-2)}
+  td code{background:transparent;border:0;padding:0;font-size:.9em;color:var(--muted)}
+  .chip{font-family:var(--mono);font-size:13px;font-weight:800;letter-spacing:.03em;padding:3px 9px;border-radius:6px;white-space:nowrap}
+  .chip.over{color:var(--danger);background:var(--danger-soft)}
+  .chip.fill{color:var(--accent);background:var(--accent-soft)}
+  .chip.never{color:var(--good);background:var(--good-soft)}
+  .chip.warn{color:var(--warn);background:var(--warn-soft)}
+  .chip.plain{color:var(--muted);background:var(--surface-2);border:1px solid var(--line)}
+  .strike{text-decoration:line-through;color:var(--faint)}
+
+  pre.trace{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-left:5px solid var(--warn);border-radius:10px;padding:16px 20px;margin:18px 0;font-family:var(--mono);font-size:15px;line-height:1.7;color:var(--ink)}
+  pre.trace b{color:var(--danger)}
+
+  ol.steps{counter-reset:step;list-style:none;padding-left:0;max-width:64ch}
+  ol.steps>li{position:relative;padding-left:48px;margin:15px 0;min-height:32px}
+  ol.steps>li::before{counter-increment:step;content:counter(step);position:absolute;left:0;top:-2px;width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:16px;font-weight:800;background:var(--accent);color:#fff;border:0}
+  .foot{margin-top:60px;padding-top:24px;border-top:2px solid var(--line);font-size:15px;color:var(--faint);font-family:var(--mono)}
+  .diagram{position:relative;left:50%;transform:translateX(-50%);width:min(1160px,calc(100vw - 40px));box-sizing:border-box;overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--surface);padding:12px;margin:18px 0}
+  .diagram svg{display:block;min-width:760px;width:100%;height:auto;margin:0}
+  pre{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px;font-size:15px;line-height:1.5}
+  td.q{font-style:italic}
+  .pair{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:18px 0}
+  .pair.wide{position:relative;left:50%;transform:translateX(-50%);width:min(1160px,calc(100vw - 40px))}
+  .pair figure{margin:0}
+  .pair figcaption{font-family:var(--mono);font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0 0 6px}
+  .shot{border:1px solid var(--line);border-radius:10px;overflow:auto;max-height:820px;background:var(--surface)}
+  .shot img{display:block;width:100%;height:auto}
+  @media (max-width:760px){.pair{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+<p class="eyebrow">Release · issue N3 · ADR-127 · sheet · 9 Dec 2026</p>
+<h1>Each page moves itself to the newest release: the sheet before the commit</h1>
+<p class="dek">The code of the signed plan is <b>built and tested on LOCAL</b>. The preflight ends with exit 0. This sheet shows the one screen that changes, what does not change, the proof, and the text of ADR-127. <b>You approved the sheet and signed ADR-127 on 9 Dec 2026: <q>Approve, sign, commit</q>.</b></p>
+<div class="meta"><span class="pill"><span class="dot"></span>branch claude/telemetry-release-1-and-rag-every-commit</span><span class="pill good"><span class="dot"></span>approved and signed 9 Dec 2026</span><span class="pill warn"><span class="dot"></span>not on CERT or PROD</span><span class="pill good"><span class="dot"></span>preflight exit 0</span></div>
+<hr class="rule">
+
+<section id="approve">
+<p class="kicker">Section 1</p>
+<h2>What you approve and sign</h2>
+<div class="tablewrap"><table><thead><tr><th>No.</th><th>What</th><th>My recommendation</th><th>Section</th></tr></thead><tbody>
+<tr><td>S1</td><td>The admin page when the version guard stops a move: the text of today, T2, the button T3 and the error in small type. Polish and English, a desktop and a phone.</td><td>Approve.</td><td>3</td></tr>
+<tr><td>S2</td><td>The text T1 in the place of the dashboard while the page moves.</td><td>Approve.</td><td>3</td></tr>
+<tr><td>S3</td><td>No other screen changes. A visitor sees no message: the page reloads one time after a release.</td><td>Approve.</td><td>4</td></tr>
+<tr><td>S4</td><td>Four ways in which the code differs from the plan, each with its reason.</td><td>Approve.</td><td>5</td></tr>
+<tr><td>S5</td><td>The text of <a href="../adr/127-each-page-moves-itself-to-the-newest-release.html">ADR-127</a> and its note in ADR-016. Its status is Accepted.</td><td>Sign it.</td><td>7</td></tr>
+</tbody></table></div>
+<div class="note good"><p class="lede">Approved and signed on 9 Dec 2026</p><p>You wrote in chat: <q>Approve, sign, commit</q>. That approves S1 to S4 and signs the text of ADR-127 (S5). Its status is Accepted.</p></div>
+</section>
+
+<section id="built">
+<p class="kicker">Section 2</p>
+<h2>What I built</h2>
+<ul>
+<li><b>The build stamp.</b> <code>frontend/build/versionStamp.ts</code> puts <code>SPWS_BUILD</code> into each bundle and writes <code>version.json</code>. <code>release.yml</code> gives the commit SHA to the two build steps, and the step <q>Verify the build stamp</q> stops a wrong stamp before <code>configure-pages</code>.</li>
+<li><b>The version guard.</b> <code>frontend/src/lib/versionGuard.ts</code>, started one time in <code>main.ce.ts</code> and <code>main.ts</code>.</li>
+<li><b>The holds.</b> <code>{@attach holdMove}</code> on the dialog element of each of the 13 windows. The registration form holds from the first typed character until it sends the entry.</li>
+<li><b>The dashboard loader.</b> <code>frontend/src/components/DashboardLoader.svelte</code>. <code>App.svelte</code> gives it the dynamic import.</li>
+<li><b>The kept sign-in.</b> <code>restoreAfterMove()</code> in <code>admin-auth.svelte.ts</code>. <code>App.svelte</code> reads the move record before it opens the sign-in, and the timer continues from the first sign-in.</li>
+<li><b>The documents.</b> ADR-127 with four diagrams, the note in ADR-016, NFR-20 and its RTM section, Appendix C and two handbook pages. Step 8 of the guide <code>doc/claude/ui-telemetry.md</code> says that a new window needs the hold.</li>
+</ul>
+</section>
+
+<section id="pictures">
+<p class="kicker">Section 3</p>
+<h2>The one screen that changes</h2>
+<p>The admin sees this screen only when a move does not bring the new version, for example when a cache of github.io lags. In the usual case the page moves before the import, and the admin sees the text T1 for about one second.</p>
+<h3>Polish · desktop</h3>
+<div class="pair wide"><figure><figcaption>Before</figcaption><div class="shot"><a href="version-guard-sheet-pictures-2026-12-09/before-pl-desktop.png"><img loading="lazy" src="version-guard-sheet-pictures-2026-12-09/before-pl-desktop.png" alt="The admin page when the guard stops a move, Before"></a></div></figure><figure><figcaption>After</figcaption><div class="shot"><a href="version-guard-sheet-pictures-2026-12-09/after-pl-desktop.png"><img loading="lazy" src="version-guard-sheet-pictures-2026-12-09/after-pl-desktop.png" alt="The admin page when the guard stops a move, After"></a></div></figure></div>
+<h3>Polish · phone</h3>
+<div class="pair"><figure><figcaption>Before</figcaption><div class="shot"><a href="version-guard-sheet-pictures-2026-12-09/before-pl-phone.png"><img loading="lazy" src="version-guard-sheet-pictures-2026-12-09/before-pl-phone.png" alt="The admin page when the guard stops a move, Before"></a></div></figure><figure><figcaption>After</figcaption><div class="shot"><a href="version-guard-sheet-pictures-2026-12-09/after-pl-phone.png"><img loading="lazy" src="version-guard-sheet-pictures-2026-12-09/after-pl-phone.png" alt="The admin page when the guard stops a move, After"></a></div></figure></div>
+<h3>English · desktop</h3>
+<div class="pair wide"><figure><figcaption>Before</figcaption><div class="shot"><a href="version-guard-sheet-pictures-2026-12-09/before-en-desktop.png"><img loading="lazy" src="version-guard-sheet-pictures-2026-12-09/before-en-desktop.png" alt="The admin page when the guard stops a move, Before"></a></div></figure><figure><figcaption>After</figcaption><div class="shot"><a href="version-guard-sheet-pictures-2026-12-09/after-en-desktop.png"><img loading="lazy" src="version-guard-sheet-pictures-2026-12-09/after-en-desktop.png" alt="The admin page when the guard stops a move, After"></a></div></figure></div>
+<h3>English · phone</h3>
+<div class="pair"><figure><figcaption>Before</figcaption><div class="shot"><a href="version-guard-sheet-pictures-2026-12-09/before-en-phone.png"><img loading="lazy" src="version-guard-sheet-pictures-2026-12-09/before-en-phone.png" alt="The admin page when the guard stops a move, Before"></a></div></figure><figure><figcaption>After</figcaption><div class="shot"><a href="version-guard-sheet-pictures-2026-12-09/after-en-phone.png"><img loading="lazy" src="version-guard-sheet-pictures-2026-12-09/after-en-phone.png" alt="The admin page when the guard stops a move, After"></a></div></figure></div>
+<h3>T1 while the page moves</h3>
+<div class="pair"><figure><figcaption>Polish · phone</figcaption><div class="shot"><a href="version-guard-sheet-pictures-2026-12-09/moving-pl-phone.png"><img loading="lazy" src="version-guard-sheet-pictures-2026-12-09/moving-pl-phone.png" alt="The text while the page moves, Polish · phone"></a></div></figure><figure><figcaption>English · phone</figcaption><div class="shot"><a href="version-guard-sheet-pictures-2026-12-09/moving-en-phone.png"><img loading="lazy" src="version-guard-sheet-pictures-2026-12-09/moving-en-phone.png" alt="The text while the page moves, English · phone"></a></div></figure></div>
+<p>I took the pictures from <code>DashboardLoader.svelte</code> and the locale files of the branch, built with Vite, in Chromium. The page frame of the application is not in the picture. The before picture uses the markup and the style of <code>App.svelte</code> on main.</p>
+</section>
+
+<section id="same">
+<p class="kicker">Section 4</p>
+<h2>What does not change</h2>
+<ul>
+<li>The public pages get no new element and no new text. The guard is code only. <code>{@attach holdMove}</code> adds nothing to the screen of a window.</li>
+<li>The telemetry names of the public forms do not change (TMGATE: 10 forms, 167 names). The generated list moved only two line numbers in <code>App.svelte</code>.</li>
+<li><code>main.ce.js</code> keeps its stable name, and the dashboard file keeps its content hash.</li>
+<li>The database does not change. No migration.</li>
+</ul>
+</section>
+
+<section id="differ">
+<p class="kicker">Section 5</p>
+<h2>Where the code differs from the plan</h2>
+<div class="tablewrap"><table><thead><tr><th>No.</th><th>The plan</th><th>The code</th><th>The reason</th></tr></thead><tbody>
+<tr><td>C1</td><td><code>App.svelte</code> does the check and the move around the import.</td><td>A new admin component, <code>DashboardLoader.svelte</code>, does it. <code>App.svelte</code> gives it the import.</td><td>No test renders <code>App.svelte</code> as a signed-in admin. The component can be tested alone (VERGUARD.10). It is in the list of admin components, and not in <code>components/health/</code> (TMPERF.07).</td></tr>
+<tr><td>C2</td><td>VERGUARD.09 in <code>versionGuard.test.ts</code>.</td><td>VERGUARD.09 in <code>versionGuard.holds.test.ts</code>.</td><td>The test renders the registration form, and it needs the mocks of the API. They must not touch the other guard tests.</td></tr>
+<tr><td>C3</td><td>VERGUARD.E2E with a stubbed session of level <code>aal2</code>.</td><td>VERGUARD.E2E proves the move record over a real reload. The check of the session is in VERGUARD.11 and 12.</td><td>The browser test bundles the real guard with esbuild. The sign-in module uses Svelte runes, and esbuild cannot compile them.</td></tr>
+<tr><td>C4</td><td>A Playwright test only.</td><td>Also a run of the stamp check on a real build: exit 0 with the right SHA, exit 1 with a wrong SHA.</td><td>It proves the check against the real files, not only against invented files.</td></tr>
+</tbody></table></div>
+</section>
+
+<section id="proof">
+<p class="kicker">Section 6</p>
+<h2>The proof</h2>
+<div class="tablewrap"><table><thead><tr><th>Check</th><th>Result</th></tr></thead><tbody>
+<tr><td>VERSTAMP.01 (Vitest)</td><td>5 passed</td></tr>
+<tr><td>VERSTAMP.02 (pytest)</td><td>8 passed. The 89 other tests that read <code>release.yml</code> pass too.</td></tr>
+<tr><td>VERGUARD.01–08 (Vitest)</td><td>18 passed</td></tr>
+<tr><td>VERGUARD.09 (Vitest)</td><td>4 passed</td></tr>
+<tr><td>VERGUARD.10 (Vitest)</td><td>7 passed</td></tr>
+<tr><td>VERGUARD.11–12 (Vitest)</td><td>11 passed</td></tr>
+<tr><td>VERGUARD.E2E (Playwright, Chromium, <code>max-age=600</code>)</td><td>5 passed. With no guard, the page meets the gone file. The check moves the page past the cache, and the move record survives the reload. A visible tab moves. A hold delays the move. A failed import moves the page, and the second move to the same build stops.</td></tr>
+<tr><td>All Vitest tests</td><td>1883 passed in 103 files</td></tr>
+<tr><td><code>svelte-check</code></td><td>0 errors, 0 warnings</td></tr>
+<tr><td>The stamp check on a real build of both bundles</td><td>exit 0 with the right SHA, exit 1 with a wrong SHA</td></tr>
+<tr><td>The preflight</td><td>exit 0, all 25 gates</td></tr>
+</tbody></table></div>
+<p>Each test came first and failed before I wrote the code for it.</p>
+</section>
+
+<section id="adr">
+<p class="kicker">Section 7</p>
+<h2>ADR-127 and the note in ADR-016</h2>
+<p><a href="../adr/127-each-page-moves-itself-to-the-newest-release.html">ADR-127: Each Page Moves Itself to the Newest Release</a>. It records the decision, the build test of 9 Dec 2026, the six alternatives (three of them your refusals), the tests and two issues. It amends the part <q>Session Management</q> of ADR-016: after a move the page keeps the sign-in, and the 59-minute limit counts from the first sign-in.</p>
+</section>
+
+<section id="issues">
+<p class="kicker">Section 8</p>
+<h2>Each issue that I know, with a number</h2>
+<div class="tablewrap"><table><thead><tr><th>No.</th><th>Issue</th><th>Where it goes</th></tr></thead><tbody>
+<tr><td>I6</td><td>The Release run of the record commit <code>473bd1dd</code> had the title of the drilldown release.</td><td>Still open. A separate check.</td></tr>
+<tr><td>I9</td><td><code>main.ce.js</code> was 1,379,629 bytes before this work, above the budget of 1,300 kB, and the build warns. The guard adds 4.9 kB. A higher budget would loosen a gate.</td><td>Your decision. My recommendation: a separate plan that makes the public bundle smaller.</td></tr>
+<tr><td>I10</td><td>VERGUARD.E2E runs on LOCAL only.</td><td>The plan for Playwright in CI.</td></tr>
+<tr><td>I11</td><td>The pages that are open at this release have no guard.</td><td>They move at their next load. After that, each release moves them.</td></tr>
+</tbody></table></div>
+</section>
+
+<p class="foot">version-guard-sheet-2026-12-09 · branch claude/telemetry-release-1-and-rag-every-commit · approved and signed 9 Dec 2026</p>
+</div>
+
+</body>
+</html>

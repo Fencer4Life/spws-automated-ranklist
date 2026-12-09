@@ -1,5 +1,6 @@
 import { mount } from 'svelte'
 import App from './App.svelte'
+import { startVersionGuard } from './lib/versionGuard'
 
 const target = document.getElementById('spws-ranklist')
 if (target) {
@@ -15,3 +16,6 @@ if (target) {
     },
   })
 }
+
+// ADR-127: the page moves itself to the newest release.
+startVersionGuard()

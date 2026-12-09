@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 916" role="img" aria-label="Sequence diagram: the page loads after a move of the version guard. The admin page asks the admin sign-in to restore the sign-in. The admin sign-in reads and deletes the move record. If there is no move record, or it is older than 60 seconds, the page opens the sign-in as today. Else the admin sign-in reads the level of the Supabase session. If there is no session, the level is not aal2, or the admin session started more than 59 minutes ago, the page opens the sign-in as today. Else the admin sign-in sets the admin state, the timer continues from the start time of the move record, and the page opens the view of the move record" style="width:100%;height:auto;color:var(--ink,#0f1319)">
+  <defs>
+    <marker id="n3e-call" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="10" refX="10" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--accent,#12467e)"/></marker>
+    <marker id="n3e-open" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M1,1 L10,6 L1,11" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6"/></marker>
+    <marker id="n3e-call-r" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="10" refX="10" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--danger,#9e2418)"/></marker>
+    <marker id="n3e-open-r" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M1,1 L10,6 L1,11" fill="none" stroke="var(--danger,#9e2418)" stroke-width="1.6"/></marker>
+  </defs>
+  <rect x="4" y="4" width="1092" height="908" rx="6" fill="none" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4"/>
+  <path d="M4 4 h391 v15 l-8 8 H4 z" fill="var(--accent-soft,#dbe7f5)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4"/>
+  <text x="14" y="21" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="11.5" font-weight="700" fill="var(--accent,#12467e)">sd After a move, the admin page keeps the sign-in</text>
+  <path d="M220 100 L220 838" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <path d="M480 100 L480 838" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <path d="M740 120 L740 838" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <path d="M980 120 L980 838" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <rect x="144" y="50" width="152" height="50" rx="8" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.6"/>
+  <text x="220" y="71" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">Admin page</text>
+  <text x="220" y="88" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">App.svelte</text>
+  <rect x="404" y="50" width="152" height="50" rx="8" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.6"/>
+  <text x="480" y="71" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">Admin sign-in</text>
+  <text x="480" y="88" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">admin-auth.svelte.ts</text>
+  <g fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.6"><path d="M714 53 v24 a26 7 0 0 0 52 0 v-24"/><ellipse cx="740" cy="53" rx="26" ry="7"/></g>
+  <text x="740" y="101" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">Move record</text>
+  <text x="740" y="116" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">sessionStorage</text>
+  <g fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.6"><path d="M954 53 v24 a26 7 0 0 0 52 0 v-24"/><ellipse cx="980" cy="53" rx="26" ry="7"/></g>
+  <text x="980" y="101" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">Supabase session</text>
+  <text x="980" y="116" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">localStorage</text>
+  <rect x="215" y="162" width="10" height="666" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <rect x="475" y="196" width="10" height="518" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <rect x="132" y="292" width="936" height="120" rx="3" fill="none" stroke="var(--muted,#414b59)" stroke-width="1.2"/>
+  <path d="M132 292 h59 v12 l-7 7 H132 z" fill="var(--accent-soft,#dbe7f5)" stroke="var(--muted,#414b59)" stroke-width="1.2"/>
+  <text x="140" y="306" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="11" font-weight="700" fill="var(--accent,#12467e)">break</text>
+  <rect x="194" y="293" width="275" height="18" rx="3" fill="var(--surface,#fff)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1"/>
+  <text x="199" y="306" font-family="system-ui,sans-serif" font-size="11.5" font-style="italic" fill="currentColor">[no move record, or older than 60 seconds]</text>
+  <rect x="132" y="512" width="936" height="120" rx="3" fill="none" stroke="var(--muted,#414b59)" stroke-width="1.2"/>
+  <path d="M132 512 h59 v12 l-7 7 H132 z" fill="var(--accent-soft,#dbe7f5)" stroke="var(--muted,#414b59)" stroke-width="1.2"/>
+  <text x="140" y="526" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="11" font-weight="700" fill="var(--accent,#12467e)">break</text>
+  <rect x="194" y="513" width="388" height="18" rx="3" fill="var(--surface,#fff)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1"/>
+  <text x="199" y="526" font-family="system-ui,sans-serif" font-size="11.5" font-style="italic" fill="currentColor">[no session, not aal2, or admin start older than 59 minutes]</text>
+  <circle cx="124" cy="162" r="5" fill="var(--accent,#12467e)"/>
+  <path d="M129 162 L215 162" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#n3e-open)"/>
+  <text x="208" y="156" text-anchor="end" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">load after a move</text>
+  <path d="M225 196 L475 196" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#n3e-call)"/>
+  <text x="350" y="190" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">1 · restoreAfterMove()</text>
+  <path d="M485 244 L740 244" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#n3e-call)"/>
+  <text x="610" y="224" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">2 · read and delete</text>
+  <text x="610" y="238" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">the move record</text>
+  <path d="M740 278 L485 278" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#n3e-open)"/>
+  <text x="610" y="272" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">time, view, admin start</text>
+  <path d="M475 344 L225 344" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#n3e-open)"/>
+  <text x="350" y="338" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">not restored</text>
+  <path d="M225 364 h30 v32 h-30" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#n3e-call)"/>
+  <text x="265" y="376" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">open the sign-in,</text>
+  <text x="265" y="390" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">as today</text>
+  <path d="M485 464 L980 464" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#n3e-call)"/>
+  <text x="610" y="444" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">3 · read the level</text>
+  <text x="610" y="458" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">of the session</text>
+  <path d="M980 498 L485 498" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#n3e-open)"/>
+  <text x="860" y="492" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">aal2: the second factor done</text>
+  <path d="M475 564 L225 564" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#n3e-open)"/>
+  <text x="350" y="558" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">not restored</text>
+  <path d="M225 584 h30 v32 h-30" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#n3e-call)"/>
+  <text x="265" y="596" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">open the sign-in,</text>
+  <text x="265" y="610" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">as today</text>
+  <path d="M485 656 h30 v24 h-30" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#n3e-call)"/>
+  <text x="525" y="671" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">4 · set the admin state</text>
+  <path d="M475 714 L225 714" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#n3e-open)"/>
+  <text x="350" y="708" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">restored: view, admin start</text>
+  <path d="M225 734 h30 v32 h-30" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#n3e-call)"/>
+  <text x="265" y="746" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">5 · continue the 59-minute</text>
+  <text x="265" y="760" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">timer from the admin start</text>
+  <path d="M225 786 h30 v32 h-30" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#n3e-call)"/>
+  <text x="265" y="798" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">6 · open the view,</text>
+  <text x="265" y="812" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">for example Stan systemu</text>
+  <path d="M12 848 H1088" stroke="var(--line-strong,#b3bdcc)" stroke-width="1" fill="none"/>
+  <path d="M20 868 H52" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#n3e-call)"/>
+  <text x="60" y="872" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">call: the sender waits</text>
+  <path d="M220 868 H252" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#n3e-open)"/>
+  <text x="260" y="872" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">message: the sender does not wait</text>
+  <path d="M489 868 H521" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#n3e-open)"/>
+  <text x="529" y="872" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">answer</text>
+  <circle cx="593" cy="868" r="4.5" fill="var(--accent,#12467e)"/><path d="M598 868 H620" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#n3e-open)"/>
+  <text x="628" y="872" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">trigger from outside the diagram</text>
+  <rect x="863" y="860" width="9" height="16" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <text x="891" y="872" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">a participant at work</text>
+  <rect x="22" y="885" width="28" height="14" rx="3" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.4"/>
+  <text x="60" y="896" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">part of our system</text>
+  <g fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"><path d="M201 887 v9 a10 3 0 0 0 20 0 v-9"/><ellipse cx="211" cy="887" rx="10" ry="3"/></g>
+  <text x="235" y="896" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">data store</text>
+</svg>
