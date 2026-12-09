@@ -13,6 +13,6 @@
     "allowImportingTsExtensions": true,
     "types": ["vitest/globals"]
   },
-  "include": ["src/**/*", "tests/**/*", "build/**/*", "vite.config.ts", "vite.config.ce.ts"],
+  "include": ["src/**/*", "tests/**/*", "build/**/*", "e2e/**/*", "live/**/*", "vite.config.ts", "vite.config.ce.ts", "playwright.config.ts", "playwright.live.config.ts"],
   "exclude": ["node_modules"]
 }

@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="adr-source" content="127-each-page-moves-itself-to-the-newest-release.md">
-<meta name="adr-source-sha256" content="d5bc30f3b8515ce3cd348760e6ebf4bd44fb947b112a810466d935a124e06fce">
+<meta name="adr-source-sha256" content="20f3ea72b71a2985ae7f15f8ccbebaf139eb3a62af2898477bb72d83efaa4f8c">
 <title>ADR-127 · Each Page Moves Itself to the Newest Release</title>
 <link rel="stylesheet" href="assets/adr.css">
 </head>
 <body><div class="page">
 <header class="mast">
   <div><p class="eyebrow">Architecture Decision Record · 127</p><h1>Each Page Moves Itself to the Newest Release</h1><p class="dek">Official architecture decision record for the SPWS Automated Ranklist System.</p></div>
-  <aside class="facts" aria-label="Decision metadata"><dl><div><dt>Status</dt><dd class="accepted">Accepted (proposed and accepted 2026-12-09). The user signed the plan in chat on 2026-12-09: <q>Sign as recommended</q>. The user approved the sheet <code>doc/plans/version-guard-sheet-2026-12-09.html</code> (S1 to S5) and signed this text on the same day: <q>Approve, sign, commit</q>. It is on CERT and PROD since 2026-12-09 (main 337c8125, Release run 48398958391). On github.io, <code>version.json</code> and both bundles hold the stamp 337c8125.</dd></div><div><dt>Date</dt><dd class="">2026-12-09</dd></div><div><dt>Source</dt><dd class=""><code>127-each-page-moves-itself-to-the-newest-release.md</code></dd></div><div><dt>Length</dt><dd class="">115 lines</dd></div></dl></aside>
+  <aside class="facts" aria-label="Decision metadata"><dl><div><dt>Status</dt><dd class="accepted">Accepted (proposed and accepted 2026-12-09). The user signed the plan in chat on 2026-12-09: <q>Sign as recommended</q>. The user approved the sheet <code>doc/plans/version-guard-sheet-2026-12-09.html</code> (S1 to S5) and signed this text on the same day: <q>Approve, sign, commit</q>. It is on CERT and PROD since 2026-12-09 (main 337c8125, Release run 48398958391). On github.io, <code>version.json</code> and both bundles hold the stamp 337c8125.</dd></div><div><dt>Date</dt><dd class="">2026-12-09</dd></div><div><dt>Source</dt><dd class=""><code>127-each-page-moves-itself-to-the-newest-release.md</code></dd></div><div><dt>Length</dt><dd class="">122 lines</dd></div></dl></aside>
   <div class="source-note"><p><strong>Status:</strong> Accepted (proposed and accepted 2026-12-09). The user signed the plan in chat on 2026-12-09: <q>Sign as recommended</q>. The user approved the sheet <code>doc/plans/version-guard-sheet-2026-12-09.html</code> (S1 to S5) and signed this text on the same day: <q>Approve, sign, commit</q>. It is on CERT and PROD since 2026-12-09 (main 337c8125, Release run 48398958391). On github.io, <code>version.json</code> and both bundles hold the stamp 337c8125.</p>
 <p><strong>Date:</strong> 2026-12-09</p>
 <p><strong>Amends:</strong> <a href="016-supabase-auth-totp-mfa.html">ADR-016</a> &quot;Session Management&quot;: after a move of the version guard the page keeps the admin sign-in. The 59-minute limit does not change, and it counts from the first sign-in.</p>
@@ -20,7 +20,7 @@
 </div>
 </header>
 <div class="layout">
-  <nav class="toc" aria-label="Contents"><p class="kicker">On this record</p><ol><li class="depth-2"><a href="#context">Context</a></li><li class="depth-2"><a href="#decision">Decision</a></li><li class="depth-3"><a href="#1-the-build-stamp">1 · The build stamp</a></li><li class="depth-3"><a href="#2-the-version-guard">2 · The version guard</a></li><li class="depth-3"><a href="#3-the-admin-page-and-the-dashboard">3 · The admin page and the dashboard</a></li><li class="depth-3"><a href="#4-the-admin-stays-signed-in">4 · The admin stays signed in</a></li><li class="depth-3"><a href="#5-the-diagrams">5 · The diagrams</a></li><li class="depth-2"><a href="#alternatives-considered">Alternatives considered</a></li><li class="depth-2"><a href="#consequences">Consequences</a></li></ol></nav>
+  <nav class="toc" aria-label="Contents"><p class="kicker">On this record</p><ol><li class="depth-2"><a href="#context">Context</a></li><li class="depth-2"><a href="#decision">Decision</a></li><li class="depth-3"><a href="#1-the-build-stamp">1 · The build stamp</a></li><li class="depth-3"><a href="#2-the-version-guard">2 · The version guard</a></li><li class="depth-3"><a href="#3-the-admin-page-and-the-dashboard">3 · The admin page and the dashboard</a></li><li class="depth-3"><a href="#4-the-admin-stays-signed-in">4 · The admin stays signed in</a></li><li class="depth-3"><a href="#5-the-diagrams">5 · The diagrams</a></li><li class="depth-2"><a href="#alternatives-considered">Alternatives considered</a></li><li class="depth-2"><a href="#consequences">Consequences</a></li><li class="depth-2"><a href="#amendment-2026-12-09-the-stamp-is-the-built-commit-and-the-browser-tests-run-in-ci">Amendment (2026-12-09) — the stamp is the built commit, and the browser tests run in CI</a></li></ol></nav>
   <main><section class="section-card adr-section context"><p class="kicker">context</p><h2 id="context">Context</h2>
 <p>On 9 Dec 2026 the Health dashboard did not load on PROD: <q>Failed to fetch dynamically imported module: …/assets/HealthDashboard-3zbNpBRs.js</q>.</p>
 <ol>
@@ -168,8 +168,15 @@
 <li><code>main.ce.js</code> was 1,379,629 bytes before this decision, above the budget of 1,300 kB (<code>chunkSizeWarningLimit</code>), and the build warns. The guard adds 4.9 kB. A change of the budget needs its own decision.</li>
 <li>VERGUARD.E2E runs on LOCAL only, until the plan for Playwright in CI.</li>
 </ul>
+</section>
+<section class="section-card adr-section tests"><p class="kicker">tests</p><h2 id="amendment-2026-12-09-the-stamp-is-the-built-commit-and-the-browser-tests-run-in-ci">Amendment (2026-12-09) — the stamp is the built commit, and the browser tests run in CI</h2>
+<p><strong>Status of this amendment:</strong> Accepted (signed 2026-12-09: <q>Approve, sign, commit</q>), with <a href="128-browser-tests-in-ci-and-live-check-after-release.html">ADR-128</a>.</p>
+<ul>
+<li>§1: the two build steps get <code>SPWS_BUILD: ${{ steps.head.outputs.sha }}</code>, the commit that the job <code>build</code> checked out, and the stamp check compares with the same value. The value was <code>github.sha</code>, the commit that started the run. When <code>main</code> moved between the CI run and the Release, the stamp named an older commit than the files (issue I13). VERSTAMP.02 and PWCI.05 prove it.</li>
+<li>Consequences: VERGUARD.E2E runs in CI, in Chromium and WebKit (ADR-128 §1). N1 of ADR-128 adds the move of the real <code>main.ce.js</code> and the hold of the real drilldown window.</li>
+</ul>
 </section></main>
 </div>
-<nav class="pager" aria-label="ADR navigation"><a class="previous" href="126-telemetry-anonymous-counts-form-registry-health-dashboard.html">← ADR-126: Telemetry — Anonymous Counts, a Form Registry and the Health Dashboard</a><a class="registry" href="index.html">ADR registry</a><span class="next"></span></nav>
-<footer class="foot">Generated from <code>127-each-page-moves-itself-to-the-newest-release.md</code> · source SHA-256 <code>d5bc30f3b8515ce3cd348760e6ebf4bd44fb947b112a810466d935a124e06fce</code></footer>
+<nav class="pager" aria-label="ADR navigation"><a class="previous" href="126-telemetry-anonymous-counts-form-registry-health-dashboard.html">← ADR-126: Telemetry — Anonymous Counts, a Form Registry and the Health Dashboard</a><a class="registry" href="index.html">ADR registry</a><a class="next" href="128-browser-tests-in-ci-and-live-check-after-release.html">→ ADR-128: Browser Tests in CI and a Live Check of the Public Pages After a Release</a></nav>
+<footer class="foot">Generated from <code>127-each-page-moves-itself-to-the-newest-release.md</code> · source SHA-256 <code>20f3ea72b71a2985ae7f15f8ccbebaf139eb3a62af2898477bb72d83efaa4f8c</code></footer>
 </div></body></html>

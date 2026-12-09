@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="doc-id" content="HB-OPS-CICD">
+<meta name="doc-status" content="current">
+<meta name="doc-type" content="operations">
+<meta name="doc-owner" content="Release operations">
+<meta name="last-verified" content="2026-12-09">
+<meta name="source-globs" content=".github/workflows/ci.yml; .github/workflows/release.yml; scripts/preflight.sh; scripts/release-gate.sh; scripts/integrate-agent-branch.sh; scripts/commit-tracking.sh; scripts/ci_summary.py; frontend/playwright*.config.ts; frontend/live/**">
+<meta name="review-triggers" content="A change of a CI job, a Release job, a preflight gate, the release gate, the integration script, a deploy target, an alert or the live check">
+<title>How CI and the Release Work · SPWS Handbook</title>
+<link rel="stylesheet" href="../../adr/assets/adr.css"><link rel="stylesheet" href="../assets/handbook.css">
+<style>
+  table.gates td.yes { color: var(--green); font-weight: 700; text-align: center; }
+  table.gates td:nth-child(2), table.gates td:nth-child(3) { text-align: center; }
+</style>
+</head>
+<body><div class="page">
+<header class="handbook-header mast"><div class="mast-main"><nav class="breadcrumb"><a href="../index.html">Handbook</a><span>Operations</span></nav><p class="eyebrow">Operations · Software delivery</p><h1>How CI and the Release work</h1><p class="dek">A change goes from a worker worktree through the preflight, CI and the Release to github.io, CERT and PROD. Nine pictures show the path, the jobs, the gates, the time and the ends of a run.</p><div class="doc-meta"><span>Current</span><span>Release operations</span></div></div><aside class="facts" data-frame="handbook" aria-label="Page metadata"><dl><div><dt>Status</dt><dd class="current">Current</dd></div><div><dt>Owner</dt><dd class="">Release operations</dd></div><div><dt>Type</dt><dd class="">Operations</dd></div><div><dt>Last verified</dt><dd class="">9 December 2026</dd></div><div><dt>Page id</dt><dd class="">HB-OPS-CICD</dd></div></dl></aside></header>
+<div class="layout" data-frame="handbook"><nav class="toc" aria-label="Contents"><p class="kicker">On this page</p><ol><li class="depth-2"><a href="#purpose">Purpose</a></li><li class="depth-2"><a href="#path">The path of one change</a></li><li class="depth-2"><a href="#where">Where each published page reads its data</a></li><li class="depth-2"><a href="#gates">Which gate runs where</a></li><li class="depth-2"><a href="#ci">The CI workflow</a></li><li class="depth-2"><a href="#release">The Release workflow</a></li><li class="depth-2"><a href="#gate">The release gate</a></li><li class="depth-2"><a href="#sequence">One release, step by step</a></li><li class="depth-2"><a href="#time">How long a release takes</a></li><li class="depth-2"><a href="#states">How a run ends</a></li><li class="depth-2"><a href="#pages">After the deploy: open pages move</a></li><li class="depth-2"><a href="#records">What each run writes</a></li><li class="depth-2"><a href="#implementation-map">Implementation map</a></li><li class="depth-2"><a href="#decisions">Related decisions</a></li><li class="depth-2"><a href="#change-triggers">Change triggers</a></li></ol></nav><main>
+
+<section id="purpose"><p class="kicker">Why it exists</p><h2>Purpose</h2>
+<p>This page shows how a change of the code reaches the public pages. Three stages test it, and each stage stops a red change:</p>
+<ol>
+<li><b>The preflight</b> on LOCAL runs each gate before a commit. Exit 0 is the definition of done.</li>
+<li><b>CI</b> (<code>ci.yml</code>) runs seven jobs at each push and pull request. A red job stops the Release.</li>
+<li><b>The Release</b> (<code>release.yml</code>) builds and deploys CERT and github.io. It reads the live pages, waits for the approval of the user and deploys PROD.</li>
+</ol>
+<p>The rules of each environment are on <a href="environments-and-release.html">Environments and release</a>. Each workflow has its entry in the <a href="../reference/workflow-catalog.html">workflow catalog</a>.</p>
+</section>
+
+<section id="path"><p class="kicker">Structure</p><h2>The path of one change</h2>
+<figure class="diagram"><a href="../../assets/diagrams/cicd-flow.svg" title="Open the diagram at full size"><img src="../../assets/diagrams/cicd-flow.svg" alt="The path of one change: on LOCAL the worker worktree, the preflight, the commit and the integration checkout; in GitHub Actions main, CI, the Release and the live check; the deploy targets CERT, PROD, github.io and WordPress."></a><figcaption>Each box gives its output to the next box. The dashed lines read or record. The WordPress pages load <code>main.ce.js</code> from github.io.</figcaption></figure>
+<ol>
+<li>An agent works in its own worker worktree, on a branch <code>claude/&lt;task&gt;</code> or <code>codex/&lt;task&gt;</code>.</li>
+<li>The preflight (<code>scripts/preflight.sh</code>) runs 26 gates. Each FAIL must go before the commit.</li>
+<li>A hook before each commit refreshes the code graph and the documentation index (NFR-19).</li>
+<li>The user sets the branch description. It becomes the title of the merge and of the CI and Release runs.</li>
+<li>The integration checkout merges the branch (<code>scripts/integrate-agent-branch.sh</code>). The script refuses a branch that is not on the current <code>origin/main</code>.</li>
+<li>A push of <code>integration/main</code> to <code>main</code> starts CI.</li>
+<li>A green CI on <code>main</code> starts the Release.</li>
+</ol>
+</section>
+
+<section id="where"><p class="kicker">Environments</p><h2>Where each published page reads its data</h2>
+<figure class="diagram"><a href="../../assets/diagrams/cicd-env.svg" title="Open the diagram at full size"><img src="../../assets/diagrams/cicd-env.svg" alt="The files on github.io and the database that each file reads: the app and the calculator and scoring table read CERT; register.html, main.ce.js, the embed copies and the WordPress pages read PROD."></a><figcaption>One Pages deploy publishes all the files for both environments (ADR-109). The PROD pages load the new <code>main.ce.js</code> before <code>deploy-prod</code> runs.</figcaption></figure>
+<p>github.io is CERT, and WordPress is PROD. One build serves both. The build puts the CERT pair into the app and the github.io calculator and scoring table. It puts the PROD pair into <code>register.html</code> and the <code>embed/</code> copies. The WordPress pages load <code>main.ce.js</code> by its stable name (<a href="../../adr/090-prod-surface-as-wordpress-menu-item.html">ADR-090</a>).</p>
+<p>Thus the PROD pages run the new bundle as soon as <code>deploy-pages</code> ends, before the PROD database changes. Live check 1 reads them at that moment.</p>
+</section>
+
+<section id="gates"><p class="kicker">Gates</p><h2>Which gate runs where</h2>
+<p>A tick means that the stage runs the gate. In the CI and Release columns, the cell names the job. The preflight runs what CI runs, and more. The fast run (<code>--fast</code>) skips only pgTAP and the browser tests.</p>
+<div class="tablewrap"><table class="gates"><thead><tr><th>Gate</th><th>Preflight</th><th>Fast run</th><th>CI job</th><th>Release job</th><th>Note</th></tr></thead><tbody>
+<tr><td>Ruff lint and format, basedpyright</td><td class="yes">✓</td><td class="yes">✓</td><td>pytest</td><td>—</td><td></td></tr><tr><td>Generated pages: ADR twins, docs, handbook frame, <code>check_docs.py</code></td><td class="yes">✓</td><td class="yes">✓</td><td>pytest</td><td>—</td><td></td></tr><tr><td>Override files name the roster</td><td class="yes">✓</td><td class="yes">✓</td><td>Override files</td><td>—</td><td>LOCAL and CERT in the preflight, CERT in CI</td></tr><tr><td>pytest</td><td class="yes">✓</td><td class="yes">✓</td><td>pytest</td><td>—</td><td></td></tr><tr><td>svelte-check, Vitest</td><td class="yes">✓</td><td class="yes">✓</td><td>Vitest</td><td>—</td><td>svelte-check: a warning fails</td></tr><tr><td>Playwright in Chromium and WebKit</td><td class="yes">✓</td><td>—</td><td>Playwright ×2</td><td>—</td><td>new (<a href="../../adr/128-browser-tests-in-ci-and-live-check-after-release.html">ADR-128</a>)</td></tr><tr><td>Coherence checks</td><td class="yes">✓</td><td class="yes">✓</td><td>Coherence</td><td>—</td><td>counts, versions, migration documents</td></tr><tr><td>postgrestools</td><td class="yes">✓</td><td class="yes">✓</td><td>pgTAP</td><td>—</td><td>zero findings</td></tr><tr><td>pgTAP, and each file ran its plan</td><td class="yes">✓</td><td>—</td><td>pgTAP</td><td>—</td><td></td></tr><tr><td>Pipeline tests on LOCAL</td><td class="yes">✓</td><td class="yes">✓</td><td>—</td><td>—</td><td>CI has no LOCAL database</td></tr><tr><td>Spec sync, anon allowlist, published scoring pages</td><td class="yes">✓</td><td class="yes">✓</td><td>—</td><td>—</td><td></td></tr><tr><td>Whitespace of the branch (<code>git diff --check</code>)</td><td class="yes">✓</td><td class="yes">✓</td><td>—</td><td>—</td><td>the integration script needs it</td></tr><tr><td>Graph and RAG refreshed</td><td class="yes">✓</td><td class="yes">✓</td><td>—</td><td>—</td><td>also a hook before each commit</td></tr><tr><td>Branch, merge and Release named</td><td class="yes">✓</td><td class="yes">✓</td><td>—</td><td>—</td><td>the user sets the description</td></tr><tr><td>No secret, no localhost in the build</td><td>—</td><td>—</td><td>—</td><td>build</td><td></td></tr><tr><td>Embed copies hold only the PROD pair</td><td>—</td><td>—</td><td>—</td><td>build</td><td></td></tr><tr><td><code>main.ce.js</code> keeps its stable name</td><td>—</td><td>—</td><td>—</td><td>build</td><td></td></tr><tr><td>The build stamp (<a href="../../adr/127-each-page-moves-itself-to-the-newest-release.html">ADR-127</a>)</td><td>—</td><td>—</td><td>—</td><td>build</td><td></td></tr><tr><td>Schema fingerprint equals LOCAL</td><td>—</td><td>—</td><td>—</td><td>deploy-cert, deploy-prod</td><td></td></tr><tr><td>Security posture (<a href="../../adr/083-server-enforced-authorization.html">ADR-083</a>)</td><td>—</td><td>—</td><td>—</td><td>deploy-cert, deploy-prod</td><td></td></tr><tr><td>Live check of the public pages</td><td>—</td><td>—</td><td>—</td><td>live-check, live-check-after-prod</td><td>new (<a href="../../adr/128-browser-tests-in-ci-and-live-check-after-release.html">ADR-128</a>)</td></tr>
+</tbody></table></div>
+</section>
+
+<section id="ci"><p class="kicker">ci.yml</p><h2>The CI workflow</h2>
+<figure class="diagram"><a href="../../assets/diagrams/cicd-ci.svg" title="Open the diagram at full size"><img src="../../assets/diagrams/cicd-ci.svg" alt="The CI workflow: a push or a pull request starts seven jobs at the same time. CI is green only if each job is green, and a green CI on main starts the Release."></a><figcaption>The green tags give the time of each job on 9 Dec 2026. The red tags mark the jobs that send a Telegram message when they are red.</figcaption></figure>
+<ul>
+<li>A push to <code>main</code> and a pull request to <code>main</code> start CI. Only a push to <code>main</code> can start the Release.</li>
+<li>The seven jobs run at the same time on GitHub runners, with a read-only token (<a href="../../adr/083-server-enforced-authorization.html">ADR-083</a>).</li>
+<li>Each job ends with its section of the run summary (<code>scripts/ci_summary.py</code>): each check, the counts, and each failed test by name.</li>
+<li>The two Playwright jobs keep the report of a red run for 7 days (<a href="../../adr/128-browser-tests-in-ci-and-live-check-after-release.html">ADR-128</a>).</li>
+<li>Only the Override files job and the two Playwright jobs send a Telegram message. A red pgTAP, pytest, Vitest or Coherence job shows only in GitHub (issue I14).</li>
+</ul>
+</section>
+
+<section id="release"><p class="kicker">release.yml</p><h2>The Release workflow</h2>
+<figure class="diagram"><a href="../../assets/diagrams/cicd-release.svg" title="Open the diagram at full size"><img src="../../assets/diagrams/cicd-release.svg" alt="The Release jobs: the gate, the build, the notes, deploy-pages, deploy-cert, live check 1, the approval, deploy-prod and live check 2, with the jobs that each job needs."></a><figcaption>Each arrow points to a job that needs the earlier job. One Release runs at a time (concurrency group <code>release</code>).</figcaption></figure>
+<div class="tablewrap"><table><thead><tr><th>Job</th><th>Needs</th><th>What it does</th><th>When it is red</th></tr></thead><tbody>
+<tr><td><code>gate</code></td><td>a green CI or a manual start</td><td>Measures the range since the last PROD deploy and stops a range of documents only (<a href="../../adr/094-release-docs-only-skip.html">ADR-094</a>).</td><td>no message</td></tr>
+<tr><td><code>build</code></td><td>gate</td><td>Checks out the newest <code>main</code> and makes the schema fingerprint on a LOCAL stack. Builds the app and the bundle with the build stamp, and runs the four build guards.</td><td>Telegram</td></tr>
+<tr><td><code>notes</code></td><td>gate, build</td><td>Writes what the run carries onto its Summary page (<code>scripts/release_notes.py</code>).</td><td>Telegram</td></tr>
+<tr><td><code>deploy-pages</code></td><td>build</td><td>Publishes github.io at once, with no approval.</td><td>its summary section only</td></tr>
+<tr><td><code>deploy-cert</code></td><td>build</td><td>Writes the CERT migrations, compares the fingerprint, deploys the Edge Function, checks the security posture and records the deploy on <code>main</code>.</td><td>Telegram</td></tr>
+<tr><td><code>live-check</code></td><td>build, deploy-pages, deploy-cert</td><td>Check 1: reads 8 public pages of CERT and PROD in Chromium and WebKit (<a href="../../adr/128-browser-tests-in-ci-and-live-check-after-release.html">ADR-128</a>).</td><td>Telegram, and PROD is not deployed</td></tr>
+<tr><td><code>deploy-prod</code></td><td>build, deploy-cert, deploy-pages, live-check, and the approval</td><td>The same as <code>deploy-cert</code>, on PROD, for the same commit.</td><td>Telegram</td></tr>
+<tr><td><code>live-check-after-prod</code></td><td>build, deploy-prod</td><td>Check 2: reads the 5 PROD pages again, with the new PROD database.</td><td>Telegram at once</td></tr>
+</tbody></table></div>
+<p>The build records the commit that it checked out (<code>needs.build.outputs.sha</code>). Each later job deploys or checks that commit, however far <code>main</code> moved during the approval (<a href="../../adr/011-artifact-release-pipeline.html">ADR-011</a>).</p>
+</section>
+
+<section id="gate"><p class="kicker">ADR-094</p><h2>The release gate</h2>
+<figure class="diagram"><a href="../../assets/diagrams/cicd-gate.svg" title="Open the diagram at full size"><img src="../../assets/diagrams/cicd-gate.svg" alt="The decision of the release gate: a manual start deploys; a red CI starts no Release; a range that cannot be resolved deploys; a range of documents only stops; each other range deploys."></a><figcaption>The gate fails open: when it cannot decide with confidence, it deploys.</figcaption></figure>
+<p>The range starts at the commit that PROD last deployed (<code>.prod.last_sha</code> in <code>deployed_migrations.json</code>). Thus a change whose release did not run stays in the range until a Release deploys it. CI does not skip a push of documents only, because a later Release can carry that commit.</p>
+</section>
+
+<section id="sequence"><p class="kicker">Behaviour</p><h2>One release, step by step</h2>
+<figure class="diagram"><a href="../../assets/diagrams/cicd-sequence.svg" title="Open the diagram at full size"><img src="../../assets/diagrams/cicd-sequence.svg" alt="Sequence diagram of one release: the push, the seven CI jobs, the gate and the build, the CERT migrations, the Pages deploy, live check 1, the approval of the user, the PROD migrations, the record on main and live check 2."></a><figcaption>Steps 6 and 11 write the migrations. The fingerprint must then equal the fingerprint that the build made on LOCAL.</figcaption></figure>
+<figure class="diagram"><a href="../../assets/diagrams/browser-tests-live-check-sequence.svg" title="Open the diagram at full size"><img src="../../assets/diagrams/browser-tests-live-check-sequence.svg" alt="Sequence diagram of the live check: the browser opens each public page, checks the rows, the stamp and the errors, and stops each telemetry request."></a><figcaption>The live check only reads. It stops each request to <code>fn_telemetry_record</code> in the browser, so the PROD counts stay clean (ADR-128).</figcaption></figure>
+</section>
+
+<section id="time"><p class="kicker">Time</p><h2>How long a release takes</h2>
+<figure class="diagram"><a href="../../assets/diagrams/cicd-time.svg" title="Open the diagram at full size"><img src="../../assets/diagrams/cicd-time.svg" alt="A timeline of one release: the CI jobs at the same time, then the gate, the build, deploy-pages and deploy-cert, live check 1, the approval, deploy-prod and live check 2."></a><figcaption>The solid bars are measured. The hatched bars are estimates until the first run with the new jobs.</figcaption></figure>
+<p>CI takes as long as its longest job, pytest at about 136 s. From the push to the approval request, a release takes about 6 minutes. The approval takes as long as the user takes. After the approval, PROD is live in about 1 minute, and check 2 follows.</p>
+</section>
+
+<section id="states"><p class="kicker">Failure boundaries</p><h2>How a run ends</h2>
+<figure class="diagram"><a href="../../assets/diagrams/cicd-states.svg" title="Open the diagram at full size"><img src="../../assets/diagrams/cicd-states.svg" alt="The states of a Release run: the main path from CI to live check 2, and the end state of a red step at each point."></a><figcaption>Each state on the lower row is the end of a run.</figcaption></figure>
+<div class="tablewrap"><table><thead><tr><th>Where it stops</th><th>What is live</th><th>First check</th></tr></thead><tbody>
+<tr><td>CI</td><td>Nothing changed.</td><td>The section of the red job on the Summary page of the CI run.</td></tr>
+<tr><td>build</td><td>Nothing changed.</td><td>The guard that stopped it: a secret, an embed copy, the bundle name or the stamp.</td></tr>
+<tr><td>deploy-pages or deploy-cert</td><td>Maybe the new files on github.io. PROD keeps its schema.</td><td>The LOCAL and CLOUD fingerprints, and the line &ldquo;Applied before failure&rdquo;.</td></tr>
+<tr><td>live-check</td><td>The new files on github.io and the WordPress pages. PROD keeps its schema.</td><td>The report of the job (7 days): the page, the trace and the error.</td></tr>
+<tr><td>No approval</td><td>As after live-check.</td><td>The commits stay in the range of the next Release.</td></tr>
+<tr><td>deploy-prod</td><td>Maybe a part of the PROD migrations.</td><td>The fingerprints and the line &ldquo;Applied before failure&rdquo;.</td></tr>
+<tr><td>live-check-after-prod</td><td>The whole release.</td><td>The report of the job. Fix it with a new commit.</td></tr>
+</tbody></table></div>
+</section>
+
+<section id="pages"><p class="kicker">ADR-127</p><h2>After the deploy: open pages move</h2>
+<figure class="diagram"><a href="../../assets/diagrams/version-guard-move-sequence.svg" title="Open the diagram at full size"><img src="../../assets/diagrams/version-guard-move-sequence.svg" alt="Sequence diagram: an open page with an old version reads version.json, refreshes the cached files and reloads."></a><figcaption>Each page reads <code>version.json</code> and moves itself to the newest release (ADR-127).</figcaption></figure>
+<p>A page that a visitor opened before the release runs the old bundle. Its version guard compares its build stamp with <code>version.json</code> and reloads the page. An open window and a typed registration form hold the move until they close.</p>
+</section>
+
+<section id="records"><p class="kicker">Evidence</p><h2>What each run writes</h2>
+<div class="tablewrap"><table><thead><tr><th>Record</th><th>Who writes it</th><th>Where</th></tr></thead><tbody>
+<tr><td>The section of each job</td><td>each CI job, each Release job</td><td>the Summary page of the run</td></tr>
+<tr><td>What the release carries</td><td><code>notes</code></td><td>the Summary page of the Release run</td></tr>
+<tr><td>The deployed commit, the migrations, the fingerprint</td><td><code>deploy-cert</code>, <code>deploy-prod</code> (<code>scripts/commit-tracking.sh</code>)</td><td><code>deployed_migrations.json</code> on <code>main</code>, a <code>[skip ci]</code> commit</td></tr>
+<tr><td>The manifest of the release</td><td><code>deploy-cert</code></td><td><code>release-manifest.json</code> on <code>main</code></td></tr>
+<tr><td>The report of a red browser job</td><td>the Playwright jobs, the live checks</td><td>an artifact of the run, 7 days</td></tr>
+<tr><td>A message for a red job</td><td>see the CI and Release sections</td><td>Telegram, the admin chat</td></tr>
+</tbody></table></div>
+</section>
+
+<section id="implementation-map"><p class="kicker">Where it lives</p><h2>Implementation map</h2>
+<div class="tablewrap"><table><thead><tr><th>File</th><th>Role</th></tr></thead><tbody>
+<tr><td><code>scripts/preflight.sh</code></td><td>Each gate on LOCAL, in one run.</td></tr>
+<tr><td><code>scripts/refresh_knowledge.py</code></td><td>The graph and the RAG, before each commit.</td></tr>
+<tr><td><code>scripts/integrate-agent-branch.sh</code>, <code>scripts/branch_description.py</code></td><td>The merge into the integration checkout, and its title.</td></tr>
+<tr><td><code>.github/workflows/ci.yml</code></td><td>The seven CI jobs.</td></tr>
+<tr><td><code>.github/workflows/release.yml</code></td><td>The Release jobs.</td></tr>
+<tr><td><code>scripts/release-gate.sh</code></td><td>The release gate.</td></tr>
+<tr><td><code>scripts/schema-fingerprint.sh</code>, <code>scripts/apply-migrations.sh</code>, <code>scripts/check-new-migrations.sh</code></td><td>The migrations and the fingerprint of CERT and PROD.</td></tr>
+<tr><td><code>scripts/check-security-posture.sh</code></td><td>The security posture of CERT and PROD.</td></tr>
+<tr><td><code>scripts/commit-tracking.sh</code>, <code>scripts/release-section.sh</code>, <code>scripts/release_notes.py</code></td><td>The records of a deploy and the release notes.</td></tr>
+<tr><td><code>scripts/ci_summary.py</code></td><td>The section of each CI job.</td></tr>
+<tr><td><code>frontend/playwright.config.ts</code>, <code>frontend/e2e/</code></td><td>The browser tests.</td></tr>
+<tr><td><code>frontend/playwright.live.config.ts</code>, <code>frontend/live/</code></td><td>The live check.</td></tr>
+<tr><td><code>scripts/telegram-send.sh</code></td><td>Each Telegram message of a workflow.</td></tr>
+</tbody></table></div>
+</section>
+
+<section id="decisions"><p class="kicker">Rationale</p><h2>Related decisions</h2>
+<ul>
+<li><a href="../../adr/011-artifact-release-pipeline.html">ADR-011</a>: the release pipeline with the schema fingerprint, and each deploy job on the commit that the build made.</li>
+<li><a href="../../adr/094-release-docs-only-skip.html">ADR-094</a>: the release gate, and the range since the last PROD deploy.</li>
+<li><a href="../../adr/083-server-enforced-authorization.html">ADR-083</a>: the read-only token of CI and the security posture check.</li>
+<li><a href="../../adr/109-environments-split-by-host.html">ADR-109</a>: github.io is CERT, WordPress is PROD.</li>
+<li><a href="../../adr/082-markdown-source-generated-html-docs.html">ADR-082</a>: the generated documentation pages that CI checks.</li>
+<li><a href="../../adr/127-each-page-moves-itself-to-the-newest-release.html">ADR-127</a>: the build stamp and the version guard.</li>
+<li><a href="../../adr/128-browser-tests-in-ci-and-live-check-after-release.html">ADR-128</a>: the browser tests in CI and the live check.</li>
+</ul>
+</section>
+
+<section id="change-triggers"><p class="kicker">Maintenance</p><h2>Change triggers</h2>
+<p>Update this page and its pictures when a job, a gate, the integration script, a deploy target, an alert or the live check changes. The pictures are the files <code>doc/assets/diagrams/cicd-*.svg</code>. The measured times come from the Summary pages of the runs.</p>
+</section>
+
+</main></div>
+</div></body>
+</html>

@@ -128,6 +128,45 @@ describe('the tab strip (mock rev 4: one strip, two lines, the selected tab in v
     expect(two.container.querySelectorAll('.sep')).toHaveLength(0)
     expect(two.container.querySelector('.where')?.textContent).toBe('Tab 1 of 2: System health')
   })
+
+  // ADR-128: HFORM.E2E in WebKit found it. Safari went on with the smooth move of an
+  // arrow after the strip centred the selected tab, and the tab ended out of view.
+  it('HDASH.20b after a selection the strip keeps the selected tab in its centre for 700 ms, and an arrow ends that time', async () => {
+    const now = vi.spyOn(performance, 'now').mockReturnValue(1000)
+    const tabs = healthTabs()
+    const { container, rerender } = render(TabStrip, { props: { tabs, selected: 'system', onselect: vi.fn() } })
+    const strip = container.querySelector('[role="tablist"]') as HTMLElement & { scrollBy: (o: ScrollToOptions) => void }
+    strip.scrollBy = vi.fn()
+    Object.defineProperty(strip, 'clientWidth', { configurable: true, value: 200 })
+    ;[...strip.querySelectorAll<HTMLElement>('[role="tab"]')].forEach((b, i) => {
+      Object.defineProperty(b, 'offsetLeft', { configurable: true, value: i * 100 })
+      Object.defineProperty(b, 'offsetWidth', { configurable: true, value: 80 })
+    })
+    const last = tabs[tabs.length - 1].id
+    const centre = (tabs.length - 1) * 100 - (200 - 80) / 2
+
+    await rerender({ tabs, selected: last, onselect: vi.fn() })
+    expect(strip.scrollLeft).toBe(centre)
+    // a smooth move that still runs scrolls the strip away: the strip puts the tab back
+    now.mockReturnValue(1600)
+    strip.scrollLeft = 70
+    await fireEvent.scroll(strip)
+    expect(strip.scrollLeft).toBe(centre)
+    // after 700 ms the strip scrolls freely
+    now.mockReturnValue(1800)
+    strip.scrollLeft = 70
+    await fireEvent.scroll(strip)
+    expect(strip.scrollLeft).toBe(70)
+    // an arrow ends the time at once
+    await rerender({ tabs, selected: tabs[0].id, onselect: vi.fn() })
+    now.mockReturnValue(1900)
+    await fireEvent.click(container.querySelector('.tnav.r') as HTMLElement)
+    expect(strip.scrollBy).toHaveBeenCalledWith({ left: 140, behavior: 'smooth' })
+    strip.scrollLeft = 140
+    await fireEvent.scroll(strip)
+    expect(strip.scrollLeft).toBe(140)
+    now.mockRestore()
+  })
 })
 
 describe('the filter row (one row slices each chart and each table)', () => {

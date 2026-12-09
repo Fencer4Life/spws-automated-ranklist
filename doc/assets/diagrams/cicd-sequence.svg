@@ -1,0 +1,141 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1370 1232" role="img" aria-label="Sequence diagram: the integration checkout pushes main and CI runs seven jobs. If a job is red, Telegram gets a message and no Release starts. A green CI starts the Release: the gate and the build, the CERT migrations with the fingerprint check, the Pages deploy, and live check 1. The user approves, and the Release applies the PROD migrations, checks the fingerprint and records the deploy on main. Live check 2 reads the PROD pages, and a red check sends a Telegram message." style="width:100%;height:auto;color:var(--ink,#0f1319)">
+  <defs>
+    <marker id="cicdseq-call" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="10" refX="10" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--accent,#12467e)"/></marker>
+    <marker id="cicdseq-open" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M1,1 L10,6 L1,11" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6"/></marker>
+    <marker id="cicdseq-call-r" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="10" refX="10" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--danger,#9e2418)"/></marker>
+    <marker id="cicdseq-open-r" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M1,1 L10,6 L1,11" fill="none" stroke="var(--danger,#9e2418)" stroke-width="1.6"/></marker>
+  </defs>
+  <rect x="4" y="4" width="1362" height="1224" rx="6" fill="none" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4"/>
+  <path d="M4 4 h361 v15 l-8 8 H4 z" fill="var(--accent-soft,#dbe7f5)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4"/>
+  <text x="14" y="21" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="11.5" font-weight="700" fill="var(--accent,#12467e)">sd One release, from the push to live check 2</text>
+  <rect x="11" y="36" width="168" height="1124" rx="10" fill="var(--accent-soft,#dbe7f5)" fill-opacity="0.45" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.2" stroke-dasharray="3 4"/>
+  <text x="95" y="52" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="10.5" font-weight="700" letter-spacing="1" fill="var(--accent,#12467e)">LOCAL</text>
+  <rect x="176" y="36" width="508" height="1124" rx="10" fill="var(--accent-soft,#dbe7f5)" fill-opacity="0.45" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.2" stroke-dasharray="3 4"/>
+  <text x="430" y="52" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="10.5" font-weight="700" letter-spacing="1" fill="var(--accent,#12467e)">GITHUB ACTIONS</text>
+  <rect x="706" y="36" width="168" height="1124" rx="10" fill="var(--accent-soft,#dbe7f5)" fill-opacity="0.45" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.2" stroke-dasharray="3 4"/>
+  <text x="790" y="52" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="10.5" font-weight="700" letter-spacing="1" fill="var(--accent,#12467e)">CERT</text>
+  <rect x="891" y="36" width="168" height="1124" rx="10" fill="var(--accent-soft,#dbe7f5)" fill-opacity="0.45" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.2" stroke-dasharray="3 4"/>
+  <text x="975" y="52" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="10.5" font-weight="700" letter-spacing="1" fill="var(--accent,#12467e)">PROD</text>
+  <path d="M95 118 L95 1154" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <path d="M260 118 L260 1154" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <path d="M430 118 L430 1154" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <path d="M600 118 L600 1154" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <path d="M790 138 L790 1154" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <path d="M975 138 L975 1154" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <path d="M1130 138 L1130 1154" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <path d="M1280 118 L1280 1154" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <rect x="19" y="68" width="152" height="50" rx="8" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.6"/>
+  <text x="95" y="89" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">Integration checkout</text>
+  <text x="95" y="106" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">integration/main</text>
+  <rect x="184" y="68" width="152" height="50" rx="8" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.6"/>
+  <text x="260" y="89" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">CI</text>
+  <text x="260" y="106" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">ci.yml</text>
+  <rect x="354" y="68" width="152" height="50" rx="8" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.6"/>
+  <text x="430" y="89" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">Release</text>
+  <text x="430" y="106" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">release.yml</text>
+  <rect x="524" y="68" width="152" height="50" rx="8" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.6"/>
+  <text x="600" y="89" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">Live check</text>
+  <text x="600" y="106" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">both browsers</text>
+  <g fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.6"><path d="M764 71 v24 a26 7 0 0 0 52 0 v-24"/><ellipse cx="790" cy="71" rx="26" ry="7"/></g>
+  <text x="790" y="119" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">Database</text>
+  <text x="790" y="134" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">Supabase</text>
+  <g fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.6"><path d="M949 71 v24 a26 7 0 0 0 52 0 v-24"/><ellipse cx="975" cy="71" rx="26" ry="7"/></g>
+  <text x="975" y="119" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">Database</text>
+  <text x="975" y="134" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">Supabase</text>
+  <g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="1130" cy="70" r="6.5" fill="var(--surface,#fff)"/><path d="M1130 76.5 V90 M1119 81 H1141 M1130 90 L1121 102 M1130 90 L1139 102"/></g>
+  <text x="1130" y="119" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">User</text>
+  <text x="1130" y="134" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">approves PROD</text>
+  <rect x="1204" y="68" width="152" height="50" rx="2" fill="var(--bg,#fff)" stroke="var(--muted,#414b59)" stroke-width="1.5" stroke-dasharray="6 3"/>
+  <text x="1280" y="81" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10" font-style="italic" fill="var(--muted,#414b59)">«external system»</text>
+  <text x="1280" y="96" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">Telegram</text>
+  <text x="1280" y="111" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11" fill="var(--muted,#414b59)">the admin chat</text>
+  <rect x="90" y="180" width="10" height="34" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <rect x="425" y="482" width="10" height="662" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <rect x="595" y="708" width="10" height="34" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <rect x="595" y="1014" width="10" height="34" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <rect x="172" y="280" width="1188" height="218" rx="3" fill="none" stroke="var(--muted,#414b59)" stroke-width="1.2"/>
+  <path d="M172 280 h44 v12 l-7 7 H172 z" fill="var(--accent-soft,#dbe7f5)" stroke="var(--muted,#414b59)" stroke-width="1.2"/>
+  <text x="180" y="294" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="11" font-weight="700" fill="var(--accent,#12467e)">alt</text>
+  <rect x="219" y="281" width="100" height="18" rx="3" fill="var(--surface,#fff)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1"/>
+  <text x="224" y="294" font-family="system-ui,sans-serif" font-size="11.5" font-style="italic" fill="currentColor">[a job is red]</text>
+  <path d="M172 434 H1360" stroke="var(--muted,#414b59)" stroke-width="1.2" stroke-dasharray="7 4" fill="none"/>
+  <rect x="177" y="437" width="131" height="18" rx="3" fill="var(--surface,#fff)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1"/>
+  <text x="182" y="450" font-family="system-ui,sans-serif" font-size="11.5" font-style="italic" fill="currentColor">[each job is green]</text>
+  <rect x="512" y="1062" width="848" height="68" rx="3" fill="none" stroke="var(--muted,#414b59)" stroke-width="1.2"/>
+  <path d="M512 1062 h44 v12 l-7 7 H512 z" fill="var(--accent-soft,#dbe7f5)" stroke="var(--muted,#414b59)" stroke-width="1.2"/>
+  <text x="520" y="1076" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="11" font-weight="700" fill="var(--accent,#12467e)">opt</text>
+  <rect x="559" y="1063" width="112" height="18" rx="3" fill="var(--surface,#fff)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1"/>
+  <text x="564" y="1076" font-family="system-ui,sans-serif" font-size="11.5" font-style="italic" fill="currentColor">[check 2 is red]</text>
+  <circle cx="52" cy="180" r="5" fill="var(--accent,#12467e)"/>
+  <path d="M58 180 L90 180" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#cicdseq-open)"/>
+  <text x="83" y="174" text-anchor="end" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">exit 0</text>
+  <path d="M100 214 L260 214" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#cicdseq-open)"/>
+  <text x="178" y="208" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">1 · push to main</text>
+  <path d="M260 234 h30 v32 h-30" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#cicdseq-call)"/>
+  <text x="300" y="246" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">2 · seven jobs</text>
+  <text x="300" y="260" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">at once</text>
+  <path d="M260 332 L1280 332" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#cicdseq-open)"/>
+  <text x="345" y="326" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">3 · CI failed</text>
+  <path d="M806 348 h169 l10 10 v30 h-179 z" fill="var(--warn-soft,#f4e6c8)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.1"/>
+  <text x="816" y="364" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">only Override files and</text>
+  <text x="816" y="378" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">Playwright send it (I14)</text>
+  <path d="M446 398 h77 l10 10 v16 h-87 z" fill="var(--warn-soft,#f4e6c8)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.1"/>
+  <text x="456" y="414" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">no Release</text>
+  <path d="M260 482 L425 482" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#cicdseq-open)"/>
+  <text x="345" y="476" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">4 · CI green</text>
+  <path d="M435 522 h30 v32 h-30" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#cicdseq-call)"/>
+  <text x="475" y="534" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">5 · gate, build</text>
+  <text x="475" y="548" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">stamp check</text>
+  <path d="M435 588 L790 588" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#cicdseq-call)"/>
+  <text x="515" y="582" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">6 · write migrations</text>
+  <path d="M790 622 L435 622" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#cicdseq-open)"/>
+  <text x="695" y="616" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">fingerprint equal</text>
+  <path d="M435 642 h30 v32 h-30" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#cicdseq-call)"/>
+  <text x="475" y="654" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">7 · deploy-pages</text>
+  <text x="475" y="668" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">record CERT</text>
+  <path d="M435 708 L595 708" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#cicdseq-call)"/>
+  <text x="515" y="702" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">8 · check 1</text>
+  <path d="M595 742 L435 742" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#cicdseq-open)"/>
+  <text x="515" y="736" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">green</text>
+  <path d="M435 776 L1130 776" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#cicdseq-open)"/>
+  <text x="515" y="770" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">9 · ask for approval</text>
+  <path d="M1130 810 L435 810" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#cicdseq-open)"/>
+  <text x="1052" y="804" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">10 · approve</text>
+  <path d="M435 844 L975 844" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#cicdseq-call)"/>
+  <text x="515" y="838" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">11 · write migrations</text>
+  <path d="M991 860 h90 l10 10 v30 h-100 z" fill="var(--warn-soft,#f4e6c8)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.1"/>
+  <text x="1001" y="876" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">PROD has the</text>
+  <text x="1001" y="890" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">new schema</text>
+  <path d="M975 928 L435 928" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#cicdseq-open)"/>
+  <text x="882" y="922" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">fingerprint equal</text>
+  <path d="M435 948 h30 v32 h-30" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#cicdseq-call)"/>
+  <text x="475" y="960" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">12 · record PROD</text>
+  <text x="475" y="974" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">on main</text>
+  <path d="M435 1014 L595 1014" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#cicdseq-call)"/>
+  <text x="515" y="1008" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">13 · check 2</text>
+  <path d="M595 1048 L435 1048" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#cicdseq-open)"/>
+  <text x="515" y="1042" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">the result</text>
+  <path d="M600 1114 L1280 1114" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#cicdseq-open)"/>
+  <text x="695" y="1108" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">14 · check 2 FAILED</text>
+  <path d="M12 1164 H1358" stroke="var(--line-strong,#b3bdcc)" stroke-width="1" fill="none"/>
+  <path d="M20 1184 H52" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#cicdseq-call)"/>
+  <text x="60" y="1188" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">call: the sender waits</text>
+  <path d="M220 1184 H252" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#cicdseq-open)"/>
+  <text x="260" y="1188" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">message: the sender does not wait</text>
+  <path d="M489 1184 H521" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#cicdseq-open)"/>
+  <text x="529" y="1188" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">answer</text>
+  <circle cx="593" cy="1184" r="4.5" fill="var(--accent,#12467e)"/><path d="M598 1184 H620" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#cicdseq-open)"/>
+  <text x="628" y="1188" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">trigger from outside the diagram</text>
+  <rect x="863" y="1176" width="9" height="16" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <text x="891" y="1188" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">a participant at work</text>
+  <g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="1060" cy="1178" r="3.2"/><path d="M1060 1181.2 V1187 M1055 1183.5 H1065 M1060 1187 L1056 1192 M1060 1187 L1064 1192"/></g>
+  <text x="1084" y="1188" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">person</text>
+  <rect x="1146" y="1177" width="28" height="14" rx="3" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.4"/>
+  <text x="1184" y="1188" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">part of our system</text>
+  <g fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"><path d="M26 1203 v9 a10 3 0 0 0 20 0 v-9"/><ellipse cx="36" cy="1203" rx="10" ry="3"/></g>
+  <text x="60" y="1212" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">data store</text>
+  <rect x="147" y="1201" width="28" height="14" rx="1" fill="var(--bg,#fff)" stroke="var(--muted,#414b59)" stroke-width="1.3" stroke-dasharray="5 3"/>
+  <text x="185" y="1212" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">system of a different party</text>
+  <rect x="378" y="1201" width="28" height="14" rx="4" fill="var(--accent-soft,#dbe7f5)" fill-opacity="0.6" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.2" stroke-dasharray="3 4"/>
+  <text x="416" y="1212" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">environment or platform</text>
+</svg>

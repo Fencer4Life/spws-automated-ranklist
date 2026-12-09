@@ -4,21 +4,21 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="adr-source" content="011-artifact-release-pipeline.md">
-<meta name="adr-source-sha256" content="9c7ce7ce93058102b5ce465fd124dc6ad999909940e52861411b682526302899">
+<meta name="adr-source-sha256" content="9735b371b46b25b5b9c2cfee68cc53311470a5fba134bd3b3a54ef33537cf4e5">
 <title>ADR-011 · Three-Tier Artifact Release Pipeline with Schema Fingerprinting</title>
 <link rel="stylesheet" href="assets/adr.css">
 </head>
 <body><div class="page">
 <header class="mast">
   <div><p class="eyebrow">Architecture Decision Record · 011</p><h1>Three-Tier Artifact Release Pipeline with Schema Fingerprinting</h1><p class="dek">Official architecture decision record for the SPWS Automated Ranklist System.</p></div>
-  <aside class="facts" aria-label="Decision metadata"><dl><div><dt>Status</dt><dd class="accepted">Accepted</dd></div><div><dt>Date</dt><dd class="">2025-03-22 (M7) <strong>Amended by:</strong> <a href="094-release-docs-only-skip.html">ADR-094</a> (2026-09-13) — <code>release.yml</code>'s trigger below is no longer &quot;CI success&quot; alone; a <code>gate</code> job now decides whether <code>build</code> runs, skipping the whole chain for a documentation-only CI run. Amended 2026-10-25 (below): every deploy job applies the commit <code>build</code> fingerprinted, and <code>scripts/commit-tracking.sh</code> records each deploy on main. Amended 2026-11-01 (below): each Release run's Summary page lists what it carries and what each environment deployed.</dd></div><div><dt>Source</dt><dd class=""><code>011-artifact-release-pipeline.md</code></dd></div><div><dt>Length</dt><dd class="">104 lines</dd></div></dl></aside>
+  <aside class="facts" aria-label="Decision metadata"><dl><div><dt>Status</dt><dd class="accepted">Accepted</dd></div><div><dt>Date</dt><dd class="">2025-03-22 (M7) <strong>Amended by:</strong> <a href="094-release-docs-only-skip.html">ADR-094</a> (2026-09-13) — <code>release.yml</code>'s trigger below is no longer &quot;CI success&quot; alone; a <code>gate</code> job now decides whether <code>build</code> runs, skipping the whole chain for a documentation-only CI run. Amended 2026-10-25 (below): every deploy job applies the commit <code>build</code> fingerprinted, and <code>scripts/commit-tracking.sh</code> records each deploy on main. Amended 2026-11-01 (below): each Release run's Summary page lists what it carries and what each environment deployed.</dd></div><div><dt>Source</dt><dd class=""><code>011-artifact-release-pipeline.md</code></dd></div><div><dt>Length</dt><dd class="">112 lines</dd></div></dl></aside>
   <div class="source-note"><p><strong>Status:</strong> Accepted
 <strong>Date:</strong> 2025-03-22 (M7)
 <strong>Amended by:</strong> <a href="094-release-docs-only-skip.html">ADR-094</a> (2026-09-13) — <code>release.yml</code>'s trigger below is no longer &quot;CI success&quot; alone; a <code>gate</code> job now decides whether <code>build</code> runs, skipping the whole chain for a documentation-only CI run. Amended 2026-10-25 (below): every deploy job applies the commit <code>build</code> fingerprinted, and <code>scripts/commit-tracking.sh</code> records each deploy on main. Amended 2026-11-01 (below): each Release run's Summary page lists what it carries and what each environment deployed.</p>
 </div>
 </header>
 <div class="layout">
-  <nav class="toc" aria-label="Contents"><p class="kicker">On this record</p><ol><li class="depth-2"><a href="#context">Context</a></li><li class="depth-2"><a href="#decision">Decision</a></li><li class="depth-2"><a href="#alternatives-considered">Alternatives Considered</a></li><li class="depth-2"><a href="#consequences">Consequences</a></li><li class="depth-2"><a href="#amendment-2026-10-25-every-deploy-job-applies-the-commit-build-fingerprinted">Amendment (2026-10-25) — every deploy job applies the commit build fingerprinted</a></li><li class="depth-2"><a href="#amendment-2026-11-01-each-release-run-s-summary-page-says-what-it-carries-and-deployed">Amendment (2026-11-01) — each Release run&#x27;s Summary page says what it carries and deployed</a></li></ol></nav>
+  <nav class="toc" aria-label="Contents"><p class="kicker">On this record</p><ol><li class="depth-2"><a href="#context">Context</a></li><li class="depth-2"><a href="#decision">Decision</a></li><li class="depth-2"><a href="#alternatives-considered">Alternatives Considered</a></li><li class="depth-2"><a href="#consequences">Consequences</a></li><li class="depth-2"><a href="#amendment-2026-10-25-every-deploy-job-applies-the-commit-build-fingerprinted">Amendment (2026-10-25) — every deploy job applies the commit build fingerprinted</a></li><li class="depth-2"><a href="#amendment-2026-11-01-each-release-run-s-summary-page-says-what-it-carries-and-deployed">Amendment (2026-11-01) — each Release run&#x27;s Summary page says what it carries and deployed</a></li><li class="depth-2"><a href="#amendment-2026-12-09-a-live-check-before-and-after-the-prod-deploy">Amendment (2026-12-09) — a live check before and after the PROD deploy</a></li></ol></nav>
   <main><section class="section-card adr-section context"><p class="kicker">context</p><h2 id="context">Context</h2>
 <p>SQL migrations were being applied manually via curl to the Supabase Management API. Frontend deploys were decoupled from database deploys. PROD had no migration tracking, and there was no proof that PROD schema matched CERT or LOCAL. The team needed a build-once-deploy-twice promotion pipeline with auditable tracking.</p>
 </section>
@@ -113,8 +113,16 @@ audit trail. The record that lasts stays <code>deployed_migrations.json</code>,
 <code>release-manifest.json</code> and the merges in git, from which
 <code>python3 scripts/release_notes.py --base &lt;sha&gt; --head &lt;sha&gt;</code> prints the same notes
 for any past range. Tests: <code>python/tests/test_release_notes.py</code> RELNOTES.01–11.</p>
+</section>
+<section class="section-card adr-section detail"><p class="kicker">Decision record</p><h2 id="amendment-2026-12-09-a-live-check-before-and-after-the-prod-deploy">Amendment (2026-12-09) — a live check before and after the PROD deploy</h2>
+<p><strong>Status of this amendment:</strong> Accepted (signed 2026-12-09: <q>Approve, sign, commit</q>), with <a href="128-browser-tests-in-ci-and-live-check-after-release.html">ADR-128</a>.</p>
+<ul>
+<li>The job <code>live-check</code> reads the public pages of CERT and PROD after <code>deploy-pages</code> and <code>deploy-cert</code>, in Chromium and WebKit. <code>deploy-prod</code> needs it, so a red check stops the PROD deploy.</li>
+<li>The job <code>live-check-after-prod</code> reads the PROD pages after <code>deploy-prod</code>. A red check sends a Telegram message.</li>
+<li>Both jobs only read, and they stop each telemetry request in the browser (ADR-128 §4–§5).</li>
+</ul>
 </section></main>
 </div>
 <nav class="pager" aria-label="ADR navigation"><a class="previous" href="010-age-category-by-birth-year.html">← ADR-010: Age Category by Birth Year (Cross-Category Carryover)</a><a class="registry" href="index.html">ADR registry</a><a class="next" href="012-sql-pre-deploy-snapshots.html">→ ADR-012: SQL-Level Pre-Deploy Snapshots for PROD</a></nav>
-<footer class="foot">Generated from <code>011-artifact-release-pipeline.md</code> · source SHA-256 <code>9c7ce7ce93058102b5ce465fd124dc6ad999909940e52861411b682526302899</code></footer>
+<footer class="foot">Generated from <code>011-artifact-release-pipeline.md</code> · source SHA-256 <code>9735b371b46b25b5b9c2cfee68cc53311470a5fba134bd3b3a54ef33537cf4e5</code></footer>
 </div></body></html>

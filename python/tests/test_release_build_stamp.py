@@ -1,7 +1,8 @@
 """VERSTAMP.02 — the Release workflow gives each build its stamp and checks it.
 
 ADR-127; plan doc/plans/page-moves-to-newest-release-plan-2026-12-09.html, section 4.1.
-The two build steps of the job ``build`` get ``SPWS_BUILD`` with the commit SHA.
+The two build steps of the job ``build`` get ``SPWS_BUILD`` with the SHA of the
+commit that the job checked out (I13).
 The step "Verify the build stamp" runs after the CE merge and before
 ``configure-pages``. It stops the release if ``version.json``, ``main.ce.js`` or the
 github.io app does not hold the SHA, so a page never compares against a wrong stamp.
@@ -24,6 +25,10 @@ WORKFLOW = ROOT / ".github/workflows/release.yml"
 SHA = "473bd1dd0c5e8f0a9b1d2c3e4f5a6b7c8d9e0f1a"
 OTHER = "84286ed3aaaabbbbccccddddeeeeffff00001111"
 CHECK = "Verify the build stamp"
+# I13 (plan doc/plans/playwright-in-ci-brainstorm-2026-12-09.html): the job ``build``
+# checks out the newest main, so the stamp is the commit it checked out, not
+# ``github.sha``, the commit that started the run.
+BUILT = "${{ steps.head.outputs.sha }}"
 
 
 def _steps() -> list[dict[str, Any]]:
@@ -45,7 +50,7 @@ def test_both_build_steps_get_the_commit_sha() -> None:
     steps = _steps()
     for name in ("Build frontend", "Build + merge register.html (CE bundle)"):
         step = steps[_index(steps, _named(name))]
-        assert step.get("env", {}).get("SPWS_BUILD") == "${{ github.sha }}", name
+        assert step.get("env", {}).get("SPWS_BUILD") == BUILT, name
 
 
 def test_the_check_runs_after_the_merge_and_before_configure_pages() -> None:
@@ -56,7 +61,7 @@ def test_the_check_runs_after_the_merge_and_before_configure_pages() -> None:
         steps, lambda step: str(step.get("uses", "")).startswith("actions/configure-pages@")
     )
     assert merge < check < pages
-    assert steps[check]["env"]["SHA"] == "${{ github.sha }}"
+    assert steps[check]["env"]["SHA"] == BUILT
 
 
 def _write_dist(root: Path, *, version: str | None, ce: str, app: str) -> None:

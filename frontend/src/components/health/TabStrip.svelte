@@ -4,7 +4,7 @@
      name and the position of the selected tab. ADR-126. Tests: HDASH.19–20. -->
 <div class="tabbar">
   <button class="tnav l" class:hide={!over} disabled={atStart} aria-label={ht('tabs_earlier')} onclick={() => move(-1)}>‹</button>
-  <div class="tabs" role="tablist" bind:this={strip} onscroll={navState}>
+  <div class="tabs" role="tablist" bind:this={strip} onscroll={onScroll}>
     {#each tabs as t, i (t.id)}
       {#if i > 0 && t.kind !== tabs[i - 1].kind}<span class="sep"></span>{/if}
       <button role="tab" aria-selected={t.id === selected} class:on={t.id === selected} onclick={() => onselect(t.id)}>{tabLabel(t)[0]}<br>{tabLabel(t)[1]}</button>
@@ -45,7 +45,25 @@
     atEnd = strip.scrollLeft >= strip.scrollWidth - strip.clientWidth - 2
   }
 
+  // After a selection, the strip keeps the selected tab in its centre for a short
+  // time. Safari (WebKit) goes on with a smooth move of the arrows after the strip
+  // sets its position, and the move ended with the selected tab out of view
+  // (ADR-128, found by HFORM.E2E in WebKit). An arrow ends the time at once.
+  const KEEP_MS = 700
+  let keepUntil = 0
+
+  function centreSelected() {
+    const on = strip?.querySelector<HTMLElement>('button.on')
+    if (strip && on) strip.scrollLeft = on.offsetLeft - (strip.clientWidth - on.offsetWidth) / 2
+  }
+
+  function onScroll() {
+    if (performance.now() < keepUntil) centreSelected()
+    navState()
+  }
+
   function move(direction: number) {
+    keepUntil = 0
     strip?.scrollBy({ left: direction * strip.clientWidth * 0.7, behavior: 'smooth' })
   }
 
@@ -53,8 +71,8 @@
   $effect(() => {
     void selected
     void tabs.length
-    const on = strip?.querySelector<HTMLElement>('button.on')
-    if (strip && on) strip.scrollLeft = on.offsetLeft - (strip.clientWidth - on.offsetWidth) / 2
+    centreSelected()
+    keepUntil = performance.now() + KEEP_MS
     navState()
   })
 </script>

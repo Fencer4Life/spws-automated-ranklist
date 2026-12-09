@@ -234,6 +234,80 @@ jobs:
           VITEST: ${{ steps.vitest.outcome }}
         run: python3 scripts/ci_summary.py --title "Vitest (frontend)" --check "svelte-check=$SVELTE_CHECK" --check "Vitest=$VITEST" >> "$GITHUB_STEP_SUMMARY"
 
+  # The browser tests (Playwright): one job for each browser, at the same time as
+  # the other jobs. A red job fails CI, and the Release starts only after a green
+  # CI (P1 A of doc/plans/playwright-in-ci-brainstorm-2026-12-09.html, PWCI.01-02).
+  # WebKit is the engine of Safari on each iPhone (P3).
+  test-browser:
+    name: Playwright (${{ matrix.browser }})
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, webkit]
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install dependencies
+        working-directory: frontend
+        run: npm ci
+
+      # The browser files, about 100 MB, stay in the runner cache. The key holds
+      # the lock file, so a new Playwright version downloads its own browser.
+      - name: Cache the browser files
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ matrix.browser }}-${{ runner.os }}-${{ hashFiles('frontend/package-lock.json') }}
+
+      # The system libraries are not in the cache, so this step runs each time.
+      - name: Install the browser
+        working-directory: frontend
+        run: npx playwright install --with-deps ${{ matrix.browser }}
+
+      # The config builds the bundle and starts the preview server (webServer).
+      - name: Run the browser tests
+        id: playwright
+        working-directory: frontend
+        run: npx playwright test --project=${{ matrix.browser }}
+
+      - name: Keep the report of a red run
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: playwright-report-${{ matrix.browser }}
+          path: frontend/playwright-report/
+          retention-days: 7
+
+      # A red CI job sends no message by itself (I14).
+      - name: Tell Telegram
+        if: failure()
+        env:
+          BROWSER: ${{ matrix.browser }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          RUN_URL: ${{ format('https://github.com/{0}/actions/runs/{1}', github.repository, github.run_id) }}
+        run: |
+          "$GITHUB_WORKSPACE/scripts/telegram-send.sh" "❌ CI: the browser tests failed in ${BROWSER}. The Release does not start. Check: ${RUN_URL}"
+
+      # Each failed test by name (CISUM.06).
+      - name: Write the browser section of the run summary
+        if: always()
+        env:
+          BROWSER: ${{ matrix.browser }}
+          PLAYWRIGHT: ${{ steps.playwright.outcome }}
+        run: |
+          JUNIT=()
+          [[ -f frontend/playwright-junit.xml ]] && JUNIT=(--junit frontend/playwright-junit.xml)
+          python3 scripts/ci_summary.py --title "Playwright ($BROWSER)" --check "Playwright=$PLAYWRIGHT" \
+            --junit-label Playwright "${JUNIT[@]}" >> "$GITHUB_STEP_SUMMARY"
+
   coherence:
     name: Coherence Checks
     runs-on: ubuntu-24.04

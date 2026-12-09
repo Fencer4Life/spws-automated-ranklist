@@ -361,3 +361,48 @@ def test_CISUM_08_preflight_runs_the_check_on_its_pgtap_output() -> None:
     check = preflight.index("scripts/check_pgtap_plans.py")
     assert tests < check
     assert 'gate "pgTAP plans all ran (CI)"' in preflight
+
+
+# ─── Playwright's JUnit file (PWCI.02) ───────────────────────────────
+
+# Playwright writes the wall time of the whole run on <testsuites>, and the time of
+# each file on its <testsuite>. The files run at the same time, so their sum is
+# larger than the run.
+JUNIT_PLAYWRIGHT = """<testsuites id="" name="" tests="3" failures="1" skipped="0" errors="0" time="55.36">
+<testsuite name="shadow-dom.spec.ts" hostname="webkit" tests="2" failures="1" time="44.64">
+<testcase name="SD.1 the styles reach the shadow root" classname="shadow-dom.spec.ts" time="5.8"></testcase>
+<testcase name="SD.2 the window closes" classname="shadow-dom.spec.ts" time="6.1">
+<failure message="shadow-dom.spec.ts:40:5 SD.2 the window closes" type="FAILURE">Error: expect(locator).toBeHidden() failed</failure>
+</testcase></testsuite>
+<testsuite name="site-chrome.spec.ts" hostname="webkit" tests="1" failures="0" time="40.10">
+<testcase name="SC.1 the header" classname="site-chrome.spec.ts" time="1.0"></testcase>
+</testsuite></testsuites>
+"""
+
+
+def test_CISUM_09_a_playwright_file_has_its_own_label_and_the_wall_time(tmp_path: Path) -> None:
+    out = _summary(
+        tmp_path,
+        "--title",
+        "Playwright (webkit)",
+        "--junit",
+        "pw.xml",
+        "--junit-label",
+        "Playwright",
+        files={"pw.xml": JUNIT_PLAYWRIGHT},
+    )
+    assert "❌ Playwright: 1 failed, 2 passed (55.4 s)" in out
+    assert "<code>shadow-dom.spec.ts::SD.2 the window closes</code>" in out
+    assert "pytest" not in out
+
+
+def test_CISUM_09_the_label_stays_pytest_by_default(tmp_path: Path) -> None:
+    out = _summary(
+        tmp_path, "--title", "pytest", "--junit", "pytest.xml", files={"pytest.xml": JUNIT_GREEN}
+    )
+    assert "✅ pytest: 3 passed (1.0 s)" in out
+
+
+def test_CISUM_09_the_browser_jobs_name_their_tool() -> None:
+    steps = _jobs()["test-browser"]["steps"]
+    assert "--junit-label Playwright" in str(steps[-1]["run"])

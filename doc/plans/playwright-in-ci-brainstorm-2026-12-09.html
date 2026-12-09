@@ -1,0 +1,425 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Brainstorm: the browser tests (Playwright) in CI</title>
+<style>
+  :root{
+    --bg:#e8ecf3; --surface:#ffffff; --surface-2:#dce2ec;
+    --ink:#0f1319; --muted:#414b59; --faint:#6b7482;
+    --line:#c9d1dc; --line-strong:#b3bdcc;
+    --accent:#12467e; --accent-ink:#0d3763; --accent-soft:#dbe7f5;
+    --danger:#9e2418; --danger-soft:#f7ddd9;
+    --good:#0f5f37; --good-soft:#d8eede;
+    --warn:#7a4d02; --warn-soft:#f4e6c8;
+    --serif:"Iowan Old Style","Charter","Palatino Linotype",Palatino,Georgia,serif;
+    --sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,"Cascadia Code",Consolas,monospace;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --bg:#12151b; --surface:#1b2029; --surface-2:#232935;
+      --ink:#f1f4f8; --muted:#aeb8c6; --faint:#7c8797;
+      --line:#2c333f; --line-strong:#3c4552;
+      --accent:#8cbdec; --accent-ink:#a9d0f5; --accent-soft:#1a2a3c;
+      --danger:#f59a90; --danger-soft:#331d1a;
+      --good:#6cdc98; --good-soft:#15271b;
+      --warn:#e6bd6f; --warn-soft:#282011;
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#12151b; --surface:#1b2029; --surface-2:#232935;
+    --ink:#f1f4f8; --muted:#aeb8c6; --faint:#7c8797;
+    --line:#2c333f; --line-strong:#3c4552;
+    --accent:#8cbdec; --accent-ink:#a9d0f5; --accent-soft:#1a2a3c;
+    --danger:#f59a90; --danger-soft:#331d1a;
+    --good:#6cdc98; --good-soft:#15271b;
+    --warn:#e6bd6f; --warn-soft:#282011;
+  }
+  :root[data-theme="light"]{
+    --bg:#e8ecf3; --surface:#ffffff; --surface-2:#dce2ec;
+    --ink:#0f1319; --muted:#414b59; --faint:#6b7482;
+    --line:#c9d1dc; --line-strong:#b3bdcc;
+    --accent:#12467e; --accent-ink:#0d3763; --accent-soft:#dbe7f5;
+    --danger:#9e2418; --danger-soft:#f7ddd9;
+    --good:#0f5f37; --good-soft:#d8eede;
+    --warn:#7a4d02; --warn-soft:#f4e6c8;
+  }
+
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:20px;line-height:1.62;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:56rem;margin:0 auto;padding:60px 30px 110px}
+  code,.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+  code{background:var(--surface-2);color:var(--ink);padding:.1em .4em;border-radius:5px;font-size:.82em;font-weight:600;border:1px solid var(--line)}
+  a{color:var(--accent)}
+  a:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:2px}
+
+  .eyebrow{font-family:var(--mono);font-size:14px;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);margin:0 0 16px;font-weight:700}
+  h1{font-family:var(--serif);font-weight:700;font-size:clamp(38px,6vw,56px);line-height:1.06;letter-spacing:-.015em;margin:0 0 20px;text-wrap:balance;max-width:19ch;color:var(--ink)}
+  .dek{font-size:23px;line-height:1.5;color:var(--muted);margin:0 0 28px;max-width:56ch}
+  .dek b{color:var(--ink);font-weight:700}
+  .meta{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 8px}
+  .pill{display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);font-size:14px;letter-spacing:.02em;font-weight:600;padding:7px 13px;border-radius:7px;border:1px solid var(--line-strong);background:var(--surface);color:var(--muted)}
+  .pill .dot{width:8px;height:8px;border-radius:50%;background:var(--accent)}
+  .pill.warn .dot{background:var(--warn)}
+  .pill.danger .dot{background:var(--danger)}
+
+  .rule{height:2px;background:var(--line);border:0;margin:48px 0}
+  section{margin-top:52px}
+  .kicker{font-family:var(--mono);font-size:14px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:700;margin:0 0 10px}
+  h2{font-family:var(--serif);font-weight:700;font-size:33px;line-height:1.14;letter-spacing:-.012em;margin:0 0 18px;text-wrap:balance;color:var(--ink)}
+  h3{font-size:20px;font-weight:800;margin:26px 0 10px;letter-spacing:.005em;color:var(--ink)}
+  p{margin:0 0 16px;max-width:64ch}
+  ul,ol{margin:0 0 16px;padding-left:1.4em;max-width:64ch}
+  li{margin:9px 0}
+  li::marker{color:var(--accent)}
+  strong{font-weight:700;color:var(--ink)}
+  em{font-style:italic;color:var(--ink)}
+
+  .note{border:1px solid var(--line);border-left-width:5px;border-radius:10px;background:var(--surface);padding:18px 22px;margin:20px 0;max-width:none}
+  .note>:last-child{margin-bottom:0}
+  .note .lede{font-weight:800;font-size:19px;margin:0 0 8px;display:flex;align-items:center;gap:11px}
+  .note p{max-width:62ch}
+  .note.danger{border-left-color:var(--danger);background:var(--danger-soft)}
+  .note.danger .lede{color:var(--danger)}
+  .note.good{border-left-color:var(--good);background:var(--good-soft)}
+  .note.good .lede{color:var(--good)}
+  .note.warn{border-left-color:var(--warn);background:var(--warn-soft)}
+  .note.warn .lede{color:var(--warn)}
+  .note.accent{border-left-color:var(--accent);background:var(--accent-soft)}
+  .note.accent .lede{color:var(--accent-ink)}
+  .tick{font-family:var(--mono);font-weight:800;font-size:17px}
+
+  .op{margin:22px 0}
+  .op-tag{display:inline-block;font-family:var(--mono);font-size:14px;font-weight:800;letter-spacing:.09em;padding:5px 12px;border-radius:6px;margin-bottom:2px;background:var(--surface-2);border:1px solid var(--line);color:var(--muted)}
+  .op-tag.c{color:var(--good);background:var(--good-soft);border-color:transparent}
+  .op-tag.u{color:var(--accent);background:var(--accent-soft);border-color:transparent}
+  .op-tag.d{color:var(--danger);background:var(--danger-soft);border-color:transparent}
+  .op .set{font-family:var(--mono);font-size:16px;color:var(--faint);margin-left:10px}
+
+  .tablewrap{overflow-x:auto;margin:18px 0;border:1px solid var(--line);border-radius:10px}
+  table{border-collapse:collapse;width:100%;font-size:17px;min-width:560px}
+  th,td{text-align:left;vertical-align:top;padding:13px 16px;border-bottom:1px solid var(--line)}
+  tr:last-child td{border-bottom:0}
+  thead th{background:var(--surface-2);font-family:var(--mono);font-size:13px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:700}
+  tbody tr:hover{background:var(--surface-2)}
+  td code{background:transparent;border:0;padding:0;font-size:.9em;color:var(--muted)}
+  .chip{font-family:var(--mono);font-size:13px;font-weight:800;letter-spacing:.03em;padding:3px 9px;border-radius:6px;white-space:nowrap}
+  .chip.over{color:var(--danger);background:var(--danger-soft)}
+  .chip.fill{color:var(--accent);background:var(--accent-soft)}
+  .chip.never{color:var(--good);background:var(--good-soft)}
+  .chip.warn{color:var(--warn);background:var(--warn-soft)}
+  .chip.plain{color:var(--muted);background:var(--surface-2);border:1px solid var(--line)}
+  .strike{text-decoration:line-through;color:var(--faint)}
+
+  pre.trace{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-left:5px solid var(--warn);border-radius:10px;padding:16px 20px;margin:18px 0;font-family:var(--mono);font-size:15px;line-height:1.7;color:var(--ink)}
+  pre.trace b{color:var(--danger)}
+
+  ol.steps{counter-reset:step;list-style:none;padding-left:0;max-width:64ch}
+  ol.steps>li{position:relative;padding-left:48px;margin:15px 0;min-height:32px}
+  ol.steps>li::before{counter-increment:step;content:counter(step);position:absolute;left:0;top:-2px;width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:16px;font-weight:800;background:var(--accent);color:#fff;border:0}
+  .foot{margin-top:60px;padding-top:24px;border-top:2px solid var(--line);font-size:15px;color:var(--faint);font-family:var(--mono)}
+  .diagram{position:relative;left:50%;transform:translateX(-50%);width:min(1160px,calc(100vw - 40px));box-sizing:border-box;overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--surface);padding:12px;margin:18px 0}
+  .diagram svg{display:block;min-width:760px;width:100%;height:auto;margin:0}
+  pre{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px;font-size:15px;line-height:1.5}
+  td.q{font-style:italic}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+<p class="eyebrow">Quality · brainstorm · rev 5 · 9 Dec 2026</p>
+<h1>The browser tests (Playwright) in CI: why, which tests, where, and the cost</h1>
+<p class="dek">The project has 70 tests that run in a real browser. No gate runs them. They run only when I start them on LOCAL.</p>
+<p class="dek">This page answers your five questions and gives seven decisions. It has your answers of 9 Dec 2026 for P3 and P4. Rev 3 adds the risk assessment of P1, which changes my recommendation from B to A. Rev 4 applies your rule <q>quality first</q> to each decision that was open: no decision is open now. <b>You signed this page as the plan on 9 Dec 2026: <q>I sign off the plan. proceed</q>.</b></p>
+<div class="meta"><span class="pill good"><span class="dot"></span>signed 9 Dec 2026 as the plan</span><span class="pill good">70 tests exist</span></div>
+<hr class="rule">
+
+<section>
+<p class="kicker">Read this first</p>
+<h2>The short answers</h2>
+<div class="tablewrap"><table><thead><tr><th>Your question</th><th>The answer</th></tr></thead><tbody>
+<tr><td>What do we need it for?</td><td>A real browser is the only place where some defects show. Today a commit can break a screen, pass each gate, and go to PROD.</td></tr>
+<tr><td>What tests do we add?</td><td>First, none. The 70 tests that exist go into CI and into the preflight. Then three new tests close the gaps of section 3.</td></tr>
+<tr><td>Why can we not live without them?</td><td>Four defects of this project showed only in a browser. Section 2 names them. The last one was on PROD on 9 Dec 2026.</td></tr>
+<tr><td>How and where?</td><td>Two new jobs of <code>ci.yml</code> on GitHub runners, one for each browser: build the bundle, start the preview server, run the tests. A red job stops the Release, as each CI job does (section 4b). The same command becomes a preflight gate on LOCAL.</td></tr>
+<tr><td>On CERT and on PROD?</td><td>No. The 70 tests use the built files and example data. They read no database and no environment. A read-only check of the live pages of CERT and PROD is in this plan too (P4). On PROD it sends no telemetry count.</td></tr>
+<tr><td>The cost of not doing it?</td><td>The defects of section 2 come again, and a fencer or you find them, not a test. The cost of doing it is some minutes of a free runner for each push. The deployment can be about one minute longer (section 4b).</td></tr>
+</tbody></table></div>
+</section>
+
+<section>
+<p class="kicker">Section 1</p>
+<h2>The names that this page uses</h2>
+<div class="tablewrap"><table><thead><tr><th>Name</th><th>Definition</th><th>Source</th></tr></thead><tbody>
+<tr><td>Playwright</td><td>The test tool of the project that starts a real browser, loads a page, clicks and reads the screen.</td><td><code>frontend/package.json</code>, <code>@playwright/test</code></td></tr>
+<tr><td>Browser test</td><td>A test in <code>frontend/e2e/</code>. Playwright runs it in Chromium.</td><td><code>frontend/playwright.config.ts</code></td></tr>
+<tr><td>Vitest test</td><td>A test in <code>frontend/tests/</code>. It runs in jsdom, a model of a browser with no layout, no real cache and no real network.</td><td><code>frontend/vite.config.ts</code></td></tr>
+<tr><td>Preview server</td><td><code>vite preview</code> on port 4174. It gives the built custom-element bundle to the browser tests.</td><td><code>frontend/playwright.config.ts</code></td></tr>
+<tr><td>CI</td><td>The workflow <code>ci.yml</code>. It has five jobs today. The Release starts only after a green CI.</td><td><code>.github/workflows/ci.yml</code>, <code>release.yml</code></td></tr>
+<tr><td>Preflight</td><td><code>scripts/preflight.sh</code>: the 25 gates on LOCAL before a push.</td><td><code>doc/claude/testing.md</code></td></tr>
+</tbody></table></div>
+</section>
+
+<section>
+<p class="kicker">Section 2</p>
+<h2>Why a Vitest test is not sufficient</h2>
+<p>A Vitest test is fast, and the project has 1883 of them. But jsdom does not draw a page. These things exist only in a real browser:</p>
+<ul>
+<li>the layout: a width, a height, a text that does not fit, an element that covers a button</li>
+<li>the styles inside the shadow root of a custom element</li>
+<li>the browser cache, a reload, and the load of a file by its address</li>
+<li>a frame with a page of a different origin</li>
+<li>the built bundle itself, as the visitor gets it.</li>
+</ul>
+<p>These four defects of this project showed only in a browser:</p>
+<div class="tablewrap"><table><thead><tr><th>Date</th><th>Defect</th><th>Who found it</th><th>Record</th></tr></thead><tbody>
+<tr><td>9 Dec 2026</td><td>The Health dashboard did not load on PROD after a release. An old <code>main.ce.js</code> asked for a deleted file.</td><td>You, on PROD.</td><td>ADR-127</td></tr>
+<tr><td>28 Sep 2026</td><td>The two published pages showed only their start text and never read the data. Each unit test, each pgTAP test and the type check were green.</td><td>I, when I opened the pages in a browser.</td><td>ADR-102</td></tr>
+<tr><td>Aug 2026</td><td>The registration form showed with no styles (<q>bare html</q>) inside its shadow root.</td><td>A build test in a browser.</td><td>ADR-079, <code>vite.config.ce.ts</code></td></tr>
+<tr><td>9 Dec 2026</td><td>My advice <q>a full reload repairs it</q> was wrong. Only the browser proof showed that the cache gives the old file again.</td><td>The browser proof P1.</td><td>ADR-127</td></tr>
+</tbody></table></div>
+<p>A browser test now covers each of these four cases. But the tests help only if a gate runs them. A push to main deploys to PROD with no further check of the screen.</p>
+</section>
+
+<section>
+<p class="kicker">Section 3</p>
+<h2>Which tests</h2>
+<h3>3.1 · The 70 tests that exist</h3>
+<p>All 70 pass on LOCAL. They need no database: each one uses the built bundle with example data (<code>demo</code>) or with a stub.</p>
+<div class="tablewrap"><table><thead><tr><th>File</th><th>Tests</th><th>What it proves</th></tr></thead><tbody>
+<tr><td><code>site-chrome.spec.ts</code></td><td>36</td><td>The bar of the WordPress pages is one row on a phone, on four pages, in Polish and English. The calendar title fits. <code>?admin=1</code> opens the sign-in only where it must. The calculator page has its layout.</td></tr>
+<tr><td><code>calendar-barrel.spec.ts</code></td><td>15</td><td>The buttons of the calendar cover nothing. The months move up and down. The buttons stay at the right edge at each width.</td></tr>
+<tr><td><code>shadow-dom.spec.ts</code></td><td>7</td><td>The custom elements draw the ranklist and the calendar inside their shadow root.</td></tr>
+<tr><td><code>version-guard.spec.ts</code></td><td>5</td><td>A page moves to a new release past the browser cache (ADR-127).</td></tr>
+<tr><td><code>ranking-publication-boundary.spec.ts</code></td><td>4</td><td>The switch Ranking / PPW at the publication boundary of a season.</td></tr>
+<tr><td><code>health-heatmap.spec.ts</code></td><td>3</td><td>The heat map of the Health dashboard reads the places of the controls in a frame.</td></tr>
+</tbody></table></div>
+<h3>3.2 · Three new tests that I propose</h3>
+<div class="tablewrap"><table><thead><tr><th>No.</th><th>Test</th><th>The gap that it closes</th></tr></thead><tbody>
+<tr><td>N1</td><td>Two real builds of the bundle with two build stamps. An open admin page of the first build opens the dashboard after the second build.</td><td>VERGUARD.E2E uses a small test bundle, not the real <code>main.ce.js</code> (difference C3 of the ADR-127 sheet).</td></tr>
+<tr><td>N2</td><td>The registration form in the real bundle, with a stub in place of the database. The test types an entry, sends it and sees the payment step with its styles.</td><td>No browser test covers the form that fencers use most. The defect of Aug 2026 was there.</td></tr>
+<tr><td>N3</td><td>The ranklist: a click on a fencer opens the drilldown window, and the window closes.</td><td>The drilldown window is half of the ranking display. No browser test opens it.</td></tr>
+</tbody></table></div>
+</section>
+
+<section>
+<p class="kicker">Section 4</p>
+<h2>How and where the tests run</h2>
+<div class="diagram"><svg viewBox="0 0 1110 330" role="img" aria-label="Flow diagram: on LOCAL the preflight gives its result to the push. A push to main starts the five CI jobs of today and the two new jobs Browser tests. Each job gives its result to the Release gate. The Release gate starts the Release, which writes the published files of github.io, CERT and PROD. The live check reads the published pages of CERT and PROD after the Release">
+<defs><marker id="pw-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" fill="var(--accent,#12467e)"/></marker></defs>
+<text x="20" y="22" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="12.5" font-weight="700" letter-spacing="1" fill="var(--muted,#414b59)">LOCAL</text>
+<rect x="20" y="34" width="190" height="56" rx="8" fill="var(--accent-soft,#dbe7f5)" stroke="var(--accent,#12467e)" stroke-width="2.4"/><text x="115.0" y="58" text-anchor="middle" font-family="system-ui,sans-serif" font-size="15" font-weight="700" fill="var(--ink,#0f1319)">Preflight</text><text x="115.0" y="77" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12.5" fill="var(--muted,#414b59)">25 gates, plus the new one</text>
+<text x="460" y="100" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="12.5" font-weight="700" letter-spacing="1" fill="var(--muted,#414b59)">GITHUB ACTIONS</text>
+<rect x="20" y="152" width="190" height="56" rx="8" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.5"/><text x="115.0" y="185" text-anchor="middle" font-family="system-ui,sans-serif" font-size="15" font-weight="700" fill="var(--ink,#0f1319)">Push to main</text>
+<rect x="240" y="110" width="190" height="56" rx="8" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.5"/><text x="335.0" y="134" text-anchor="middle" font-family="system-ui,sans-serif" font-size="15" font-weight="700" fill="var(--ink,#0f1319)">CI jobs of today</text><text x="335.0" y="153" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12.5" fill="var(--muted,#414b59)">pgTAP, pytest, Vitest, 2 more</text>
+<rect x="240" y="200" width="190" height="56" rx="8" fill="var(--accent-soft,#dbe7f5)" stroke="var(--accent,#12467e)" stroke-width="2.4"/><text x="335.0" y="224" text-anchor="middle" font-family="system-ui,sans-serif" font-size="15" font-weight="700" fill="var(--ink,#0f1319)">Browser tests</text><text x="335.0" y="243" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12.5" fill="var(--muted,#414b59)">2 new CI jobs, 2 browsers</text>
+<rect x="460" y="152" width="190" height="56" rx="8" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.5"/><text x="555.0" y="176" text-anchor="middle" font-family="system-ui,sans-serif" font-size="15" font-weight="700" fill="var(--ink,#0f1319)">Release gate</text><text x="555.0" y="195" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12.5" fill="var(--muted,#414b59)">needs a green CI</text>
+<rect x="680" y="152" width="190" height="56" rx="8" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.5"/><text x="775.0" y="176" text-anchor="middle" font-family="system-ui,sans-serif" font-size="15" font-weight="700" fill="var(--ink,#0f1319)">Release</text><text x="775.0" y="195" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12.5" fill="var(--muted,#414b59)">Pages, CERT, PROD</text>
+<rect x="900" y="152" width="190" height="56" rx="8" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.5" stroke-dasharray="6 4"/><text x="995.0" y="176" text-anchor="middle" font-family="system-ui,sans-serif" font-size="15" font-weight="700" fill="var(--ink,#0f1319)">Published pages</text><text x="995.0" y="195" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12.5" fill="var(--muted,#414b59)">github.io, WordPress</text>
+<rect x="680" y="262" width="190" height="56" rx="8" fill="var(--accent-soft,#dbe7f5)" stroke="var(--accent,#12467e)" stroke-width="2.4"/><text x="775.0" y="286" text-anchor="middle" font-family="system-ui,sans-serif" font-size="15" font-weight="700" fill="var(--ink,#0f1319)">Live check</text><text x="775.0" y="305" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12.5" fill="var(--muted,#414b59)">CERT and PROD, read only</text>
+<polyline points="115.0,90 115.0,150" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#pw-arrow)"/>
+<polyline points="210,172 224,172 224,138 238,138" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#pw-arrow)"/>
+<polyline points="210,188 224,188 224,228 238,228" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#pw-arrow)"/>
+<polyline points="430,138 444,138 444,172 458,172" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#pw-arrow)"/>
+<polyline points="430,228 444,228 444,188 458,188" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#pw-arrow)"/>
+<polyline points="650,180 678,180" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#pw-arrow)"/>
+<polyline points="870,180 898,180" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#pw-arrow)"/>
+<polyline points="775.0,208 775.0,260" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#pw-arrow)"/>
+<polyline points="870,290 995.0,290 995.0,210" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#pw-arrow)"/><rect x="897.0" y="283" width="106.0" height="17" fill="var(--surface,#fff)"/><text x="950" y="295" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="var(--muted,#414b59)">reads the pages</text>
+</svg></div>
+<div class="diagram"><svg viewBox="0 0 1100 792" role="img" aria-label="Sequence diagram: a push to main starts the CI workflow. It has a new job Browser tests for each browser. The job builds the custom-element bundle, starts the preview server and starts the browser. The browser loads each test page from the preview server and the test reads the screen. The job writes its section of the run summary. If a test fails, the job sends a Telegram message and the Release does not start" style="width:100%;height:auto;color:var(--ink,#0f1319)">
+  <defs>
+    <marker id="pwa-call" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="10" refX="10" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--accent,#12467e)"/></marker>
+    <marker id="pwa-open" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M1,1 L10,6 L1,11" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6"/></marker>
+    <marker id="pwa-call-r" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="10" refX="10" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--danger,#9e2418)"/></marker>
+    <marker id="pwa-open-r" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M1,1 L10,6 L1,11" fill="none" stroke="var(--danger,#9e2418)" stroke-width="1.6"/></marker>
+  </defs>
+  <rect x="4" y="4" width="1092" height="784" rx="6" fill="none" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4"/>
+  <path d="M4 4 h263 v15 l-8 8 H4 z" fill="var(--accent-soft,#dbe7f5)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4"/>
+  <text x="14" y="21" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="11.5" font-weight="700" fill="var(--accent,#12467e)">sd The browser tests of one push</text>
+  <rect x="116" y="36" width="708" height="684" rx="10" fill="var(--accent-soft,#dbe7f5)" fill-opacity="0.45" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.2" stroke-dasharray="3 4"/>
+  <text x="470" y="52" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="10.5" font-weight="700" letter-spacing="1" fill="var(--accent,#12467e)">GITHUB ACTIONS</text>
+  <path d="M200 118 L200 714" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <path d="M470 118 L470 714" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <path d="M740 118 L740 714" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <path d="M990 118 L990 714" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <rect x="124" y="68" width="152" height="50" rx="8" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.6"/>
+  <text x="200" y="89" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">Browser tests</text>
+  <text x="200" y="106" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">new job of ci.yml</text>
+  <rect x="394" y="68" width="152" height="50" rx="8" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.6"/>
+  <text x="470" y="89" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">Preview server</text>
+  <text x="470" y="106" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">vite preview, port 4174</text>
+  <rect x="664" y="68" width="152" height="50" rx="8" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.6"/>
+  <text x="740" y="89" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">Browser</text>
+  <text x="740" y="106" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">Chromium, WebKit</text>
+  <rect x="914" y="68" width="152" height="50" rx="2" fill="var(--bg,#fff)" stroke="var(--muted,#414b59)" stroke-width="1.5" stroke-dasharray="6 3"/>
+  <text x="990" y="81" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10" font-style="italic" fill="var(--muted,#414b59)">«external system»</text>
+  <text x="990" y="96" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">Telegram</text>
+  <text x="990" y="111" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11" fill="var(--muted,#414b59)">the admin chat</text>
+  <rect x="195" y="180" width="10" height="524" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <rect x="735" y="300" width="10" height="206" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <rect x="382" y="314" width="446" height="154" rx="3" fill="none" stroke="var(--muted,#414b59)" stroke-width="1.2"/>
+  <path d="M382 314 h52 v12 l-7 7 H382 z" fill="var(--accent-soft,#dbe7f5)" stroke="var(--muted,#414b59)" stroke-width="1.2"/>
+  <text x="390" y="328" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="11" font-weight="700" fill="var(--accent,#12467e)">loop</text>
+  <rect x="437" y="315" width="81" height="18" rx="3" fill="var(--surface,#fff)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1"/>
+  <text x="442" y="328" font-family="system-ui,sans-serif" font-size="11.5" font-style="italic" fill="currentColor">[each test]</text>
+  <rect x="112" y="572" width="966" height="118" rx="3" fill="none" stroke="var(--muted,#414b59)" stroke-width="1.2"/>
+  <path d="M112 572 h44 v12 l-7 7 H112 z" fill="var(--accent-soft,#dbe7f5)" stroke="var(--muted,#414b59)" stroke-width="1.2"/>
+  <text x="120" y="586" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="11" font-weight="700" fill="var(--accent,#12467e)">opt</text>
+  <rect x="159" y="573" width="106" height="18" rx="3" fill="var(--surface,#fff)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1"/>
+  <text x="164" y="586" font-family="system-ui,sans-serif" font-size="11.5" font-style="italic" fill="currentColor">[a test failed]</text>
+  <circle cx="105" cy="180" r="5" fill="var(--accent,#12467e)"/>
+  <path d="M110 180 L195 180" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#pwa-open)"/>
+  <text x="188" y="174" text-anchor="end" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">push to main</text>
+  <path d="M205 200 h30 v32 h-30" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#pwa-call)"/>
+  <text x="245" y="212" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">1 · build main.ce.js</text>
+  <text x="245" y="226" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">(npm run build:ce)</text>
+  <path d="M205 266 L470 266" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#pwa-open)"/>
+  <text x="335" y="260" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">2 · start the server</text>
+  <path d="M205 300 L735 300" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#pwa-call)"/>
+  <text x="335" y="294" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">3 · run the 70 tests</text>
+  <path d="M735 366 L470 366" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#pwa-call)"/>
+  <text x="605" y="360" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">4 · load the test page</text>
+  <path d="M470 400 L735 400" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#pwa-open)"/>
+  <text x="605" y="394" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">the page, demo data</text>
+  <path d="M745 420 h30 v32 h-30" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#pwa-call)"/>
+  <text x="785" y="432" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">5 · click, measure,</text>
+  <text x="785" y="446" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">read the screen</text>
+  <path d="M735 506 L205 506" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#pwa-open)"/>
+  <text x="605" y="500" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">passed and failed tests</text>
+  <path d="M205 526 h30 v32 h-30" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#pwa-call)"/>
+  <text x="245" y="538" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">6 · write the section of</text>
+  <text x="245" y="552" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">the run summary</text>
+  <path d="M205 624 L990 624" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#pwa-open)"/>
+  <text x="335" y="618" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">7 · CI failed: browser tests</text>
+  <path d="M216 640 h104 l10 10 v30 h-114 z" fill="var(--warn-soft,#f4e6c8)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.1"/>
+  <text x="226" y="656" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">the Release</text>
+  <text x="226" y="670" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">does not start</text>
+  <path d="M12 724 H1088" stroke="var(--line-strong,#b3bdcc)" stroke-width="1" fill="none"/>
+  <path d="M20 744 H52" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#pwa-call)"/>
+  <text x="60" y="748" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">call: the sender waits</text>
+  <path d="M220 744 H252" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#pwa-open)"/>
+  <text x="260" y="748" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">message: the sender does not wait</text>
+  <path d="M489 744 H521" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#pwa-open)"/>
+  <text x="529" y="748" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">answer</text>
+  <circle cx="593" cy="744" r="4.5" fill="var(--accent,#12467e)"/><path d="M598 744 H620" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#pwa-open)"/>
+  <text x="628" y="748" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">trigger from outside the diagram</text>
+  <rect x="863" y="736" width="9" height="16" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <text x="891" y="748" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">a participant at work</text>
+  <rect x="22" y="761" width="28" height="14" rx="3" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.4"/>
+  <text x="60" y="772" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">part of our system</text>
+  <rect x="197" y="761" width="28" height="14" rx="1" fill="var(--bg,#fff)" stroke="var(--muted,#414b59)" stroke-width="1.3" stroke-dasharray="5 3"/>
+  <text x="235" y="772" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">system of a different party</text>
+  <rect x="428" y="761" width="28" height="14" rx="4" fill="var(--accent-soft,#dbe7f5)" fill-opacity="0.6" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.2" stroke-dasharray="3 4"/>
+  <text x="466" y="772" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">environment or platform</text>
+</svg>
+</div>
+<ul>
+<li><b>Where:</b> on GitHub runners (<code>ubuntu-24.04</code>), as two jobs of <code>ci.yml</code>, one for each browser. They run at the same time as the other five jobs.</li>
+<li><b>How:</b> <code>npm ci</code>, <code>npx playwright install --with-deps chromium webkit</code>, then <code>npx playwright test</code>. The Playwright configuration already builds the bundle and starts the preview server.</li>
+<li><b>The result:</b> one section on the Summary page of the run, as each other job has. A failed test fails CI, and the Release does not start. Telegram gets the message that CI sends today.</li>
+<li><b>On a failure:</b> the job keeps the Playwright trace and a picture of the screen as a file of the run for 7 days.</li>
+<li><b>On LOCAL:</b> the same command is a new preflight gate.</li>
+</ul>
+<p>The repository is public, so the runner minutes are free. Two workflows of the project already install Chromium for Playwright on a runner (<code>pzsz-sync.yml</code>, <code>pzsz-start-lists.yml</code>).</p>
+</section>
+
+<section>
+<p class="kicker">Section 4b · new in rev 2</p>
+<h2>P1: the job must not make the deployment longer</h2>
+<p>I measured the release of <code>337c8125</code> of 9 Dec 2026 (CI run 48398512772, Release run 48398958391). Two more CI runs of that day agree within 15 seconds.</p>
+<div class="tablewrap"><table><thead><tr><th>Moment</th><th>Seconds after the push</th><th>What decides it</th></tr></thead><tbody>
+<tr><td>CI ends</td><td>133</td><td>The longest job, pytest: 117 to 136 s. pgTAP: 92 to 105 s. Vitest: 66 to 89 s.</td></tr>
+<tr><td>The Release build ends</td><td>247</td><td>The Release starts only after the whole CI. Its gate takes 9 s and its build 94 s.</td></tr>
+<tr><td>github.io has the new files</td><td>261</td><td><code>deploy-pages</code>, 9 s. From this moment the WordPress pages of PROD load the new <code>main.ce.js</code>.</td></tr>
+<tr><td>CERT has the release</td><td>305</td><td><code>deploy-cert</code>, 53 s, at the same time as <code>deploy-pages</code>.</td></tr>
+<tr><td>PROD database</td><td>your approval</td><td><code>deploy-prod</code>, 61 s after you approve.</td></tr>
+</tbody></table></div>
+<p>My estimate for one browser job: about 25 s to start, 51 s to install Chromium, about 20 s to build, and the tests. The 51 s are measured in <code>pzsz-start-lists.yml</code>. The tests take 49 s on my machine with 10 cores. A runner has 4 cores. I did not measure WebKit on a runner.</p>
+<div class="tablewrap"><table><thead><tr><th>Option</th><th>How</th><th>The time that the job has</th><th>Result</th></tr></thead><tbody>
+<tr><td><b>A</b></td><td>A job of <code>ci.yml</code>.</td><td>136 s: it must end before pytest ends.</td><td>It does not fit. Each second above 136 s makes each release longer.</td></tr>
+<tr><td><b>B</b></td><td>An own workflow, <q>Browser tests</q>, that the same push starts. One job for each browser, at the same time. A new job of the Release, <code>browser-gate</code>, waits for its result. <code>deploy-pages</code> and <code>deploy-cert</code> need that job.</td><td>247 s: it must end before the Release build ends.</td><td>My estimate is 150 to 220 s for each browser job. If it holds, the deployment is not longer by one second.</td></tr>
+<tr><td><b>C</b></td><td>As B, but the Release does not wait. A red result only sends a Telegram message.</td><td>No limit.</td><td>Never longer. But a broken screen reaches PROD, because <code>deploy-pages</code> has no PROD gate.</td></tr>
+</tbody></table></div>
+<p><b>Rev 3: I withdraw my recommendation of B.</b> You asked for a risk assessment. It shows that B puts new, hand-made gate code into the release path to save about one minute. That is the wrong trade.</p>
+<h3>The risk assessment: A against B</h3>
+<div class="tablewrap"><table><thead><tr><th>No.</th><th>Risk</th><th>A: a job of <code>ci.yml</code></th><th>B: an own workflow, and the Release waits</th></tr></thead><tbody>
+<tr><td>R1</td><td>A red browser test, and the release deploys</td><td>Not possible by construction. The Release starts only after a green CI (<code>workflow_run</code>). GitHub does it, and each release of the project uses it.</td><td>Possible. A new job must find the browser run of the same commit and read its result. Each error of that job can let a red commit pass.</td></tr>
+<tr><td>R2</td><td>The browser run does not exist yet when the Release looks</td><td>Does not apply.</td><td>A race. The job must tell <q>not started yet</q> from <q>no run, documents only</q>. A wrong answer deploys with no test, or waits with no end.</td></tr>
+<tr><td>R3</td><td>The GitHub API does not answer</td><td>Does not apply.</td><td>The job reads the API. Today the daily source re-read failed on such an answer (502). The job must then stop the release, or it passes with no result.</td></tr>
+<tr><td>R4</td><td>A run again after a red test</td><td>One action: run the failed CI job again.</td><td>Two actions in the correct sequence: the browser workflow, then the Release. An error here is probable.</td></tr>
+<tr><td>R5</td><td>A manual start of the Release (<code>workflow_dispatch</code>)</td><td>As today.</td><td>No browser run belongs to it. A new rule is necessary.</td></tr>
+<tr><td>R6</td><td>What <q>CI green</q> means</td><td>Each test passed, the browser tests included. One answer.</td><td>CI green does not include the browser tests. A person, or I, can read a green CI wrongly.</td></tr>
+<tr><td>R7</td><td>The preflight runs what CI runs</td><td>The rule stays simple.</td><td>The preflight must follow two workflows.</td></tr>
+<tr><td>R8</td><td>New code in the release path</td><td>None. One job, and an <code>if</code>.</td><td>The wait job, its time limit, its messages, its own tests.</td></tr>
+<tr><td>R9</td><td>A longer deployment</td><td>Yes, if a browser job needs more than 136 s. My estimate: 15 to 85 s more. Not measured.</td><td>Probably none.</td></tr>
+<tr><td>R10</td><td>A test that fails with no defect stops a release</td><td>Yes. One retry, then a run again.</td><td>The same.</td></tr>
+</tbody></table></div>
+<p><b>Result:</b> A has one cost, R9: about one minute for each release, on a way that takes 5 minutes to CERT today. B removes R9 and adds R1 to R8, and R1 to R3 can deploy a broken release without a sign. <b>My recommendation is A.</b></p>
+<p>How A stays short, without a risk for the release: one CI job for each browser, at the same time. The runner cache for the browser files. 4 workers. If one job is still above 136 s, two jobs for one browser. The plan measures each step.</p>
+<div class="note warn"><p class="lede">A hazard that I found in my own P6</p><p>The Release does not release one push. <code>scripts/release-gate.sh</code> measures all changes since the last PROD deploy. Thus this can occur: a code commit fails the browser tests, and no release starts. Then a commit of documents skips the browser tests, CI is green, and the Release deploys the range with the code that failed. Thus P6 has no skip: the browser tests run at each push.</p></div>
+</section>
+
+<section>
+<p class="kicker">Section 5</p>
+<h2>CERT and PROD</h2>
+<p>The browser tests of section 3 test the code, not an environment. They run before the release, against the files of the commit. Thus they need no CERT and no PROD, and they write nothing.</p>
+<p>A different question is: does the live page work after a release? The files are the same on CERT and PROD. But three things differ on the live sites: the WordPress page body, the database keys, and the load from github.io across origins (issue K3). A <b>live check</b> covers this. You put it into this plan, first for CERT, and in rev 5 for PROD too:</p>
+<ul>
+<li><b>Check 1</b> runs after <code>deploy-pages</code> and <code>deploy-cert</code>. It opens the public pages of github.io (CERT) and of <code>weteraniszermierki.pl</code> (PROD). At that moment the PROD pages already load the new <code>main.ce.js</code>. A red check 1 stops <code>deploy-prod</code> (P7).</li>
+<li><b>Check 2</b> runs after <code>deploy-prod</code>. It opens the PROD pages again, now with the new database. It can stop nothing more, so a red check 2 sends a Telegram message at once.</li>
+<li>It only reads: the page shows rows, the browser reports no error, and <code>version.json</code> holds the commit of the release.</li>
+<li>It does not sign in, and it writes no entry. No test data goes to CERT or PROD.</li>
+</ul>
+<p>Your rule of 9 Dec 2026: <q>lets not disturb PROD telemetry</q>. The live check obeys it on PROD with no change of the application. The page sends its counts with one request, to <code>/rest/v1/rpc/fn_telemetry_record</code> (<code>frontend/src/lib/telemetry/core.ts</code>, line 178). The test browser stops each request to that address before it leaves the browser (<code>page.route</code> of Playwright). The page ignores the lost request, as rule G2 of ADR-126 says. Thus no count reaches PROD.</p>
+<p>The live check proves this in each run: it counts the stopped requests, and it fails if a request to that address got through. The plan also proves it one time on CERT with the database: the same test, and zero new rows.</p>
+<p>With PROD in the check, the WordPress page body and the load across origins (K3) have a test now.</p>
+</section>
+
+<section>
+<p class="kicker">Section 6</p>
+<h2>The cost</h2>
+<div class="tablewrap"><table><thead><tr><th>Item</th><th>With the tests in CI</th><th>Without</th></tr></thead><tbody>
+<tr><td>Money</td><td>0. The repository is public, and the runner is free.</td><td>0</td></tr>
+<tr><td>Time of a CI run</td><td>My estimate: 15 to 85 s more for each release, with option A. The plan measures it and then shortens the jobs.</td><td>No change.</td></tr>
+<tr><td>Time of the preflight</td><td>About 2 minutes more on LOCAL, for two browsers.</td><td>No change.</td></tr>
+<tr><td>A test that fails with no defect</td><td>Possible with a browser. One retry in CI, and the trace shows the cause. A test that fails two times in a month gets a repair, not a skip.</td><td>None.</td></tr>
+<tr><td>A broken screen on PROD</td><td>A test stops the release before the deploy.</td><td>A fencer or you find it. On 9 Dec 2026 that cost one evening and a release.</td></tr>
+<tr><td>The 70 tests</td><td>They stay correct, because each push runs them.</td><td>They decay. A test that nobody runs fails silently when the code changes, and then nobody trusts it.</td></tr>
+<tr><td>New browser tests</td><td>Each new screen can get one, and the gate keeps it.</td><td>I write them, run them one time, and they prove nothing later.</td></tr>
+</tbody></table></div>
+</section>
+
+<section>
+<p class="kicker">Section 7</p>
+<h2>The seven decisions</h2>
+<div class="tablewrap"><table><thead><tr><th>No.</th><th>Decision</th><th>Options</th><th>My recommendation and the reason</th></tr></thead><tbody>
+<tr><td>P1</td><td>Where the tests run, with no longer deployment</td><td><b>A</b> A job of <code>ci.yml</code>. <b>B</b> An own workflow, and the Release waits for it before <code>deploy-pages</code>. <b>C</b> An own workflow that only reports.</td><td><b>Settled: A.</b> Quality first. A cannot deploy a red commit. B can, through new gate code (section 4b). The cost of A is about one minute.</td></tr>
+<tr><td>P2</td><td>The preflight</td><td><b>A</b> A new gate of the full preflight, not of <code>--fast</code>. <b>B</b> No gate on LOCAL.</td><td><b>Settled: A.</b> The preflight runs what CI runs.</td></tr>
+<tr><td>P3</td><td>The browsers</td><td><b>A</b> Chromium only. <b>B</b> Chromium and WebKit (the engine of Safari on an iPhone).</td><td><b>Your answer: B, both now.</b> The plan first runs the 70 tests in WebKit on LOCAL and lists each test that fails there. A test that fails for a real difference of Safari is a finding, and I report it.</td></tr>
+<tr><td>P4</td><td>The live check</td><td><b>A</b> A second phase. <b>B</b> In this plan. <b>C</b> Never.</td><td><b>Your answer: B, in this plan, CERT and PROD.</b> On PROD the test browser stops the telemetry request, so the PROD counts stay clean (section 5).</td></tr>
+<tr><td>P5</td><td>The three new tests N1 to N3</td><td><b>A</b> In the same plan, after the job is green. <b>B</b> Later.</td><td><b>Settled: A.</b> A known gap with no test is an open issue.</td></tr>
+<tr><td>P6</td><td>A commit that changes only documents</td><td><b>A</b> The tests run at each push. <b>B</b> No browser test for a commit of documents only.</td><td><b>Settled: A, the tests run at each push.</b> A skip rule is new code that can let untested code deploy (the hazard of section 4b). And a skip saves you nothing: a commit of documents starts no deployment, so the tests delay nothing. The runner is free.</td></tr>
+<tr><td>P7</td><td>A red live check</td><td><b>A</b> <code>deploy-prod</code> needs the live check. A red check stops the PROD database deploy. <b>B</b> The live check only reports to Telegram.</td><td><b>Settled: A.</b> Quality first: a red check 1, on CERT or on PROD, stops the PROD deploy. A red check 2 sends a Telegram message at once.</td></tr>
+</tbody></table></div>
+</section>
+
+<section>
+<p class="kicker">Section 8</p>
+<h2>What comes after your answer</h2>
+<ol class="steps">
+<li>No decision is open. P3 and P4 have your answer, and quality first settles P1, P2, P5, P6 and P7. You can change each one.</li>
+<li>I write the plan page with the tests first, the files and the steps.</li>
+<li>You sign the plan.</li>
+<li>I build it.</li>
+</ol>
+<p>This page leaves out the other open issues (I9, I12, K1, K3 to K6), as you said.</p>
+</section>
+
+<p class="foot">playwright-in-ci-brainstorm-2026-12-09 · rev 5 · branch claude/telemetry-release-1-and-rag-every-commit · signed 9 Dec 2026 as the plan</p>
+</div>
+
+</body>
+</html>

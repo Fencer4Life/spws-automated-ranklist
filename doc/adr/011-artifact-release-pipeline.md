@@ -102,3 +102,11 @@ audit trail. The record that lasts stays `deployed_migrations.json`,
 `release-manifest.json` and the merges in git, from which
 `python3 scripts/release_notes.py --base <sha> --head <sha>` prints the same notes
 for any past range. Tests: `python/tests/test_release_notes.py` RELNOTES.01–11.
+
+## Amendment (2026-12-09) — a live check before and after the PROD deploy
+
+**Status of this amendment:** Accepted (signed 2026-12-09: <q>Approve, sign, commit</q>), with [ADR-128](128-browser-tests-in-ci-and-live-check-after-release.md).
+
+- The job `live-check` reads the public pages of CERT and PROD after `deploy-pages` and `deploy-cert`, in Chromium and WebKit. `deploy-prod` needs it, so a red check stops the PROD deploy.
+- The job `live-check-after-prod` reads the PROD pages after `deploy-prod`. A red check sends a Telegram message.
+- Both jobs only read, and they stop each telemetry request in the browser (ADR-128 §4–§5).

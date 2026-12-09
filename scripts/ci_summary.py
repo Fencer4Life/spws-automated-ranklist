@@ -7,7 +7,9 @@ appends what it prints to $GITHUB_STEP_SUMMARY. It reads only what the tools alr
 write:
 
     --check LABEL=OUTCOME   a step's outcome (success, failure, cancelled, skipped)
-    --junit FILE            pytest's JUnit XML (`pytest --junitxml=FILE`)
+    --junit FILE            a JUnit XML file: pytest's (`pytest --junitxml=FILE`) or
+                            Playwright's (its junit reporter, frontend/playwright.config.ts)
+    --junit-label NAME      the tool of that file in the summary line (default: pytest)
     --tap FILE              pg_prove's output (`supabase test db | tee FILE`)
     --gates FILE            scripts/check-coherence.sh's output
 
@@ -19,7 +21,7 @@ scripts/github_text.py, as the Release notes do; past BUDGET a list gives names 
 then a count, since GitHub takes at most 1 MiB per step. Vitest writes its own summary
 (frontend/vite.config.ts).
 
-Plan: doc/plans/ci-test-summaries-2026-11-01.html (C1–C3 A). Tests: CISUM.01–07.
+Plan: doc/plans/ci-test-summaries-2026-11-01.html (C1–C3 A). Tests: CISUM.01–09.
 """
 
 from __future__ import annotations
@@ -94,7 +96,10 @@ def junit_section(path: Path, label: str, budget: int = BUDGET) -> str:
         return f"<p>⏭️ {text(label)}: the tests did not run (a step before them stopped)</p>\n\n"
     root = ET.parse(path).getroot()
     suites = [root] if root.tag == "testsuite" else list(root.iter("testsuite"))
-    seconds = sum(float(s.get("time", 0) or 0) for s in suites)
+    # Playwright gives the wall time of the run on <testsuites>. Its files run at the
+    # same time, so the sum of their times is larger than the run (CISUM.09).
+    wall = root.get("time") if root.tag == "testsuites" else None
+    seconds = float(wall) if wall else sum(float(s.get("time", 0) or 0) for s in suites)
     counts = {"passed": 0, "failed": 0, "error": 0, "skipped": 0}
     failing: list[tuple[str, str]] = []
     for case in root.iter("testcase"):
@@ -264,6 +269,7 @@ def main(argv: list[str]) -> int:
     parser.add_argument("--title", required=True)
     parser.add_argument("--check", action="append", default=[], metavar="LABEL=OUTCOME")
     parser.add_argument("--junit", type=Path)
+    parser.add_argument("--junit-label", default="pytest")
     parser.add_argument("--tap", type=Path)
     parser.add_argument("--gates", type=Path)
     args = parser.parse_args(argv)
@@ -272,7 +278,7 @@ def main(argv: list[str]) -> int:
     if args.tap:
         out += tap_section(args.tap, "pgTAP")
     if args.junit:
-        out += junit_section(args.junit, "pytest")
+        out += junit_section(args.junit, args.junit_label)
     if args.gates:
         out += gates_section(args.gates, args.title)
     sys.stdout.write(out)

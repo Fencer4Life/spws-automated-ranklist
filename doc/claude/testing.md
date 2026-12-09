@@ -22,7 +22,9 @@ basedpyright python/ scripts/ tools/
 cd frontend
 npm test
 npm run check -- --fail-on-warnings
-npm run test:e2e
+npx playwright test --project=chromium --project=webkit   # as CI's test-browser jobs and the full preflight (ADR-128)
+# The live check of the public pages: it only reads, and it stops each telemetry request.
+LIVE_SHA=<release commit> npx playwright test --config playwright.live.config.ts
 
 # Repository and documentation coherence
 bash scripts/check-coherence.sh

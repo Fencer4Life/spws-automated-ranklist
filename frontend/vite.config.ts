@@ -63,7 +63,8 @@ export default defineConfig({
   test: {
     environment: 'jsdom',
     globals: true,
-    exclude: ['e2e/**', 'node_modules/**'],
+    // e2e/ and live/ are Playwright tests (playwright.config.ts, playwright.live.config.ts).
+    exclude: ['e2e/**', 'live/**', 'node_modules/**'],
     execArgv: nodeWebStorageOff,
     ...ciReporters,
   },

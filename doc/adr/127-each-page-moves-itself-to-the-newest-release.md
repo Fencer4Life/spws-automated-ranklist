@@ -113,3 +113,10 @@ Not fixed, recorded:
 
 - `main.ce.js` was 1,379,629 bytes before this decision, above the budget of 1,300 kB (`chunkSizeWarningLimit`), and the build warns. The guard adds 4.9 kB. A change of the budget needs its own decision.
 - VERGUARD.E2E runs on LOCAL only, until the plan for Playwright in CI.
+
+## Amendment (2026-12-09) — the stamp is the built commit, and the browser tests run in CI
+
+**Status of this amendment:** Accepted (signed 2026-12-09: <q>Approve, sign, commit</q>), with [ADR-128](128-browser-tests-in-ci-and-live-check-after-release.md).
+
+- §1: the two build steps get `SPWS_BUILD: ${{ steps.head.outputs.sha }}`, the commit that the job `build` checked out, and the stamp check compares with the same value. The value was `github.sha`, the commit that started the run. When `main` moved between the CI run and the Release, the stamp named an older commit than the files (issue I13). VERSTAMP.02 and PWCI.05 prove it.
+- Consequences: VERGUARD.E2E runs in CI, in Chromium and WebKit (ADR-128 §1). N1 of ADR-128 adds the move of the real `main.ce.js` and the hold of the real drilldown window.
