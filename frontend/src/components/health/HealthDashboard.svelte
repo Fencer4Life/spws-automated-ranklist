@@ -73,8 +73,10 @@
 
   let tab = $state('system')
   let filters: Filters = $state(start())
-  let health: HealthData | null = $state(null)
-  let report: Report | null = $state(null)
+  // The two answers are never changed in place: read() gives new ones. $state.raw
+  // keeps them without a proxy on each row, so a read of the counts stays fast.
+  let health: HealthData | null = $state.raw(null)
+  let report: Report | null = $state.raw(null)
   let error: string | null = $state(null)
   let reading = $state(false)
   let turn = 0

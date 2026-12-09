@@ -60,17 +60,34 @@ export function cap(text: string): string {
 // 4 Jan 2026 is a Sunday: day `w` of the week is 4 Jan + w.
 const weekday = (w: number) => new Date(Date.UTC(2026, 0, 4 + w))
 
+// A new Intl.DateTimeFormat is slow, and a chart asks for a name once for each
+// hour of each day. Each name is made one time for each language, then kept.
+const NAMES = new Map<string, string>()
+
+function dateName(kind: 'month' | 'short' | 'long', i: number): string {
+  const key = `${tag()}|${kind}|${i}`
+  let name = NAMES.get(key)
+  if (name === undefined) {
+    name =
+      kind === 'month'
+        ? new Intl.DateTimeFormat(tag(), { month: 'short', timeZone: 'UTC' }).format(new Date(Date.UTC(2026, i, 1)))
+        : new Intl.DateTimeFormat(tag(), { weekday: kind, timeZone: 'UTC' }).format(weekday(i))
+    NAMES.set(key, name)
+  }
+  return name
+}
+
 /** Jan, Feb … in English; sty, lut … in Polish. `month` is 0 to 11. */
 export function monthShort(month: number): string {
-  return new Intl.DateTimeFormat(tag(), { month: 'short', timeZone: 'UTC' }).format(new Date(Date.UTC(2026, month, 1)))
+  return dateName('month', month)
 }
 
 /** Sun, Mon … in English; niedz., pon. … in Polish. `w` is 0 (Sunday) to 6. */
 export function dowShort(w: number): string {
-  return new Intl.DateTimeFormat(tag(), { weekday: 'short', timeZone: 'UTC' }).format(weekday(w))
+  return dateName('short', w)
 }
 
 /** Sunday, Monday … in English; Niedziela, Poniedziałek … in Polish. */
 export function dowLong(w: number): string {
-  return cap(new Intl.DateTimeFormat(tag(), { weekday: 'long', timeZone: 'UTC' }).format(weekday(w)))
+  return cap(dateName('long', w))
 }

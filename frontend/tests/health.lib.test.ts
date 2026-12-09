@@ -4,11 +4,11 @@
 // of fn_telemetry_report and fn_health_dashboard in place of the formula.
 // ADR-126 (signed 2026-12-08), plan telemetry-implementation-plan rev 4, release 4.
 // Each row of this file is invented.
-import { describe, it, expect, beforeAll, afterAll } from 'vitest'
+import { describe, it, expect, vi, beforeAll, afterAll } from 'vitest'
 import { readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
 import { ticks, tickText, fmt, f1 } from '../src/lib/health/ticks'
-import { dowLong, ht } from '../src/lib/health/text'
+import { dowLong, dowShort, ht } from '../src/lib/health/text'
 import { setLocale } from '../src/lib/locale.svelte'
 import enTexts from '../src/lib/health/locales/en.json'
 import plTexts from '../src/lib/health/locales/pl.json'
@@ -148,6 +148,37 @@ describe('the groups (mock: bucketKey, buckets)', () => {
     expect(buckets(days, { ...F, days: 'we' }, value).map((p) => p.y)).toEqual([8, 0])
     expect(buckets(days, { ...F, hours: 'evening' }, value).map((p) => p.y)).toEqual([4, 0, 0, 0, 0, 0, 0])
     expect(buckets(['2026-12-07'], { ...F, group: 'hour' }, value)).toHaveLength(24)
+  })
+
+  it('HDASH.35 a month name and a day name are made one time for each language; 90 days of a chart make no new date formatter', () => {
+    const days = dayList('2026-09-15', '2026-12-13')
+    const value = () => 1
+    const groups = ['hour', 'day', 'week', 'month', 'year'] as const
+    // the first call of each language makes the names
+    for (const lang of ['pl', 'en'] as const) {
+      setLocale(lang)
+      for (const group of groups) buckets(days, { ...F, group }, value)
+      ;[0, 1, 2, 3, 4, 5, 6].forEach((w) => { dowShort(w); dowLong(w) })
+    }
+    const made = vi.spyOn(Intl, 'DateTimeFormat')
+    try {
+      for (const lang of ['pl', 'en'] as const) {
+        setLocale(lang)
+        for (const group of groups) expect(buckets(days, { ...F, group }, value).reduce((s, p) => s + p.y, 0)).toBe(90 * 24)
+        ;[0, 1, 2, 3, 4, 5, 6].forEach((w) => { dowShort(w); dowLong(w) })
+      }
+      expect(made).not.toHaveBeenCalled()
+      // the names of one language never show in the other
+      setLocale('pl')
+      expect(bucketKey('2026-12-09', 7, 'month')).toBe('gru 2026')
+      expect(dowLong(1)).toBe('Poniedziałek')
+      setLocale('en')
+      expect(bucketKey('2026-12-09', 7, 'month')).toBe('Dec 2026')
+      expect(dowLong(1)).toBe('Monday')
+    } finally {
+      made.mockRestore()
+      setLocale('en')
+    }
   })
 })
 
