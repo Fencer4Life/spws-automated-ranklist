@@ -1,6 +1,6 @@
 # ADR-126: Telemetry — Anonymous Counts, a Form Registry and the Health Dashboard
 
-**Status:** Accepted (signed 2026-12-08). Releases 1 to 5 are on CERT and PROD. The user signed the amendment of 2026-12-09 (the drilldown modal as the form `drilldown`, and rule R9) on the same day. Its code is committed, and it is not on CERT or PROD.
+**Status:** Accepted (signed 2026-12-08). Releases 1 to 5 are on CERT and PROD. The user signed the amendment of 2026-12-09 (the drilldown modal as the form `drilldown`, and rule R9) on the same day. It is on CERT and PROD since 2026-12-09.
 
 **Date:** 2026-12-08
 
@@ -307,7 +307,7 @@ The user signed this amendment in chat on 2026-12-08: "Sign and commit". Release
 
 ## Amendment 2026-12-09 — the drilldown modal: a form of its own, and rule R9
 
-**Status of this amendment:** Accepted. The user signed this amendment in chat on 2026-12-09: <q>Approve, sign, commit</q>. The plan is `doc/plans/telemetry-drilldown-modal-form-plan-2026-12-09.html` (rev 2). The user signed the plan in chat on 2026-12-09: <q>D4 Karta wyników and yes its tab position follows right after the ranklist tab / I sign all the rest of D1-D6 as recommended</q>. The user approved the sheet `doc/plans/telemetry-drilldown-modal-sheet-2026-12-09.html` (rev 2, items S1 to S4) with the same words. The branch `claude/telemetry-release-1-and-rag-every-commit` holds the code, and the code is not on CERT or PROD.
+**Status of this amendment:** Accepted. The user signed this amendment in chat on 2026-12-09: <q>Approve, sign, commit</q>. The plan is `doc/plans/telemetry-drilldown-modal-form-plan-2026-12-09.html` (rev 2). The user signed the plan in chat on 2026-12-09: <q>D4 Karta wyników and yes its tab position follows right after the ranklist tab / I sign all the rest of D1-D6 as recommended</q>. The user approved the sheet `doc/plans/telemetry-drilldown-modal-sheet-2026-12-09.html` (rev 2, items S1 to S4) with the same words. The code is on CERT and PROD since 2026-12-09 (main 84286ed3, Release run 48293998981).
 
 ### Why this amendment
 
