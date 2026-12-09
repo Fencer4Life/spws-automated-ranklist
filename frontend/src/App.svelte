@@ -50,7 +50,7 @@
             aria-hidden="true"
             bind:this={appMeasureEl}>{#each calendarTitles as name, i (i)}<span>{name}</span>{/each}</span>
         {:else}
-          {currentView === 'ranklist' ? t('app_title') : currentView === 'admin_seasons' ? t('nav_admin_seasons') : currentView === 'admin_events' ? t('nav_admin_events') : currentView === 'admin_fencers' ? t('nav_admin_fencers') : t('app_title')}
+          {currentView === 'ranklist' ? t('app_title') : currentView === 'admin_seasons' ? t('nav_admin_seasons') : currentView === 'admin_events' ? t('nav_admin_events') : currentView === 'admin_fencers' ? t('nav_admin_fencers') : currentView === 'admin_health' ? t('nav_admin_health') : t('app_title')}
         {/if}
       </h2>
       <div class="header-right">
@@ -215,6 +215,16 @@
         handleSeasonChange()
       }}
     />
+  {:else if currentView === 'admin_health'}
+    <!-- ADR-126: the Health dashboard. A dynamic import, so a visitor never
+         downloads the dashboard code (guard G6, TMPERF.07). -->
+    {#await import('./components/health/HealthDashboard.svelte')}
+      <p class="health-loading">{t('health_loading')}</p>
+    {:then dashboard}
+      <dashboard.default env={activeEnv} seasonStart={seasons.find((s) => s.bool_active)?.dt_start ?? null} />
+    {:catch err}
+      <p class="health-loading" role="alert">{t('health_load_failed')} {err instanceof Error ? err.message : String(err)}</p>
+    {/await}
   {:else if currentView === 'admin_fencers'}
     <div class="fencer-tabs">
       <span class="fencer-count">{t('fencer_header_count', { count: allFencers.length })}</span>
@@ -2039,6 +2049,12 @@
     .env-ribbon-short {
       display: inline;
     }
+  }
+  .health-loading {
+    max-width: 46rem;
+    margin: 48px auto;
+    padding: 0 26px;
+    color: var(--muted, #414b59);
   }
   .calendar-failed {
     max-width: 46rem;

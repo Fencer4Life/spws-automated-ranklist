@@ -172,7 +172,9 @@ if [ -f "$RTM" ]; then
   #   releases 4 and 3 and land later.
   # 188 since 2026-12-08: +FR-192 (the eight telemetry rules of a public UI
   #   form, and their gate); ADR-126 release 3. FR-190 is held by release 4.
-  EXPECTED=188
+  # 189 since 2026-12-08: +FR-190 (the Health dashboard: the tabs System and
+  #   Database, and the sentence for the visitors); ADR-126 release 4.
+  EXPECTED=189
   if [ "$RTM_FR_COUNT" -eq "$EXPECTED" ]; then
     echo "  PASS: $RTM_FR_COUNT FR rows in RTM (matches expected $EXPECTED)"
   else

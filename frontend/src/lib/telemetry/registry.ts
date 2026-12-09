@@ -157,6 +157,11 @@ export const ADMIN_COMPONENTS: string[] = [
   'components/FencerSearchModal.svelte', 'components/IdentityManager.svelte', 'components/IdentityProposals.svelte',
   'components/ScoreChart.svelte', 'components/ScoringConfigEditor.svelte', 'components/SeasonManager.svelte',
   'components/SeasonManagerWizard.svelte', 'components/TournamentImportModal.svelte',
+  // The Health dashboard (ADR-126). App.svelte loads it with a dynamic import.
+  'components/health/ColumnChart.svelte', 'components/health/DatabaseTab.svelte', 'components/health/ElementTable.svelte',
+  'components/health/FilterRow.svelte', 'components/health/FormTab.svelte', 'components/health/HealthDashboard.svelte',
+  'components/health/HeatMap.svelte', 'components/health/LineChart.svelte', 'components/health/SystemTab.svelte',
+  'components/health/TabStrip.svelte',
 ]
 
 /** The custom elements and the form that each one shows (rule R1, TMGATE.01). */

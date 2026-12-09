@@ -217,6 +217,7 @@
     <p class="reg-muted">{t('reg_rodo_retention_note')}</p>
     <p class="reg-muted">{t('reg_rodo_by_note')}</p>
     <p class="reg-muted">{t('reg_rodo_country_note')}</p>
+    <p class="reg-muted reg-counts-note">{t('reg_rodo_counts_note')}</p>
     <p class="reg-lbl">{t('reg_rodo_rights_title')}</p>
     <div class="reg-rights">
       <span class="reg-rchip">{t('reg_rodo_right_access')}</span>
@@ -312,7 +313,9 @@
   // stored, which reverses what v1.0's RODO text told the fencer about it —
   // a genuine text change, not a silent schema addition.
   // v1.2 (FR-169, D3): the consent screen names the country as a public detail.
-  const CONSENT_VERSION = 'v1.2'
+  // v1.3 (ADR-126, D8): the consent screen has one sentence about the anonymous
+  // counts of the Telemetry module. A count is not personal data (ADR-078).
+  const CONSENT_VERSION = 'v1.3'
 
   let {
     eventCode = '',

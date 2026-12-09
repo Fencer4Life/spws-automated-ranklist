@@ -24,7 +24,7 @@ export interface RankingRules {
 // SS26.UI (design step 7, ADR-101): renamed from 'PPW' | 'KADRA'. RANKING
 // calls fn_ranking_full (schema v2, ADR-098); PPW is unchanged (fn_ranking_ppw).
 export type RankingMode = 'PPW' | 'RANKING'
-export type AppView = 'ranklist' | 'calendar' | 'admin_seasons' | 'admin_events' | 'admin_fencers'
+export type AppView = 'ranklist' | 'calendar' | 'admin_seasons' | 'admin_events' | 'admin_fencers' | 'admin_health'
 // ADR-090 amendment 2026-10-03 (FR-148). On the association's WordPress pages
 // every drawer entry is its own page, so the drawer marks one of four pages as
 // current; the calculator and the points table are pages there, not app views.

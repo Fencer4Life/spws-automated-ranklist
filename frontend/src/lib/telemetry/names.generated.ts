@@ -16,10 +16,10 @@ export const TELEMETRY_NAMES: Record<string, Record<string, string[]>> = {
       "components/DrilldownModal.svelte:152"
     ],
     "error-dismiss": [
-      "App.svelte:281"
+      "App.svelte:291"
     ],
     "error-link": [
-      "App.svelte:284"
+      "App.svelte:294"
     ],
     "export-ods-list": [
       "components/FilterBar.svelte:50"
@@ -96,10 +96,10 @@ export const TELEMETRY_NAMES: Record<string, Record<string, string[]>> = {
       "components/EventCard.svelte:132"
     ],
     "error-dismiss": [
-      "App.svelte:281"
+      "App.svelte:291"
     ],
     "error-link": [
-      "App.svelte:284"
+      "App.svelte:294"
     ],
     "event-card": [
       "components/EventCard.svelte:4"
@@ -215,29 +215,29 @@ export const TELEMETRY_NAMES: Record<string, Record<string, string[]>> = {
       "components/RegistrationForm.svelte:105"
     ],
     "consent": [
-      "components/RegistrationForm.svelte:228",
+      "components/RegistrationForm.svelte:229",
       "components/RegistrationForm.svelte"
     ],
     "consent-back": [
-      "components/RegistrationForm.svelte:246"
-    ],
-    "consent-send": [
       "components/RegistrationForm.svelte:247"
     ],
+    "consent-send": [
+      "components/RegistrationForm.svelte:248"
+    ],
     "copy-account": [
-      "components/RegistrationForm.svelte:259"
+      "components/RegistrationForm.svelte:260"
     ],
     "copy-all": [
-      "components/RegistrationForm.svelte:256"
+      "components/RegistrationForm.svelte:257"
     ],
     "copy-amount": [
-      "components/RegistrationForm.svelte:261"
+      "components/RegistrationForm.svelte:262"
     ],
     "copy-payee": [
-      "components/RegistrationForm.svelte:258"
+      "components/RegistrationForm.svelte:259"
     ],
     "copy-title": [
-      "components/RegistrationForm.svelte:260"
+      "components/RegistrationForm.svelte:261"
     ],
     "country": [
       "components/CountryPicker.svelte:14"
@@ -246,14 +246,14 @@ export const TELEMETRY_NAMES: Record<string, Record<string, string[]>> = {
       "components/CountryPicker.svelte:33"
     ],
     "edit-entry": [
-      "components/RegistrationForm.svelte:267"
+      "components/RegistrationForm.svelte:268"
     ],
     "entry-list": [
       "components/RegistrationForm.svelte"
     ],
     "entry-list-link": [
       "components/RegistrationForm.svelte:52",
-      "components/RegistrationForm.svelte:268"
+      "components/RegistrationForm.svelte:269"
     ],
     "expired": [
       "components/RegistrationForm.svelte"

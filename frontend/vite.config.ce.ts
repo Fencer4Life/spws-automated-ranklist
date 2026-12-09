@@ -14,9 +14,12 @@ export default defineConfig({
   },
   build: {
     outDir: 'dist-ce',
-    // A size budget, not a silencer. This build is ONE file by contract (the
-    // stable name below, and shadow-root styles need the whole graph compiled
-    // together), so Vite's generic 500 kB advice to split cannot apply.
+    // A size budget, not a silencer. The public part of this build is ONE file
+    // by contract (the stable name below, and shadow-root styles need the whole
+    // graph compiled together), so Vite's generic 500 kB advice to split cannot
+    // apply. The one exception is the Health dashboard (ADR-126, guard G6):
+    // App.svelte loads it with a dynamic import, so only a signed-in admin
+    // downloads its file.
     // Measured 2026-10-24: main.ce.js 1,226 kB (363 kB gzip). The warning
     // returns as soon as the bundle grows past the budget.
     chunkSizeWarningLimit: 1300,
@@ -37,7 +40,13 @@ export default defineConfig({
       // max-age and the page is not latency-critical.
       output: {
         entryFileNames: 'assets/[name].js',
-        chunkFileNames: 'assets/[name].js',
+        // main.ce.js is a chunk for the bundler (the two HTML files are the
+        // entries), so this line gives it its stable name. The file of a
+        // dynamic import gets a content hash. It imports names from main.ce.js,
+        // and those names change with each build: a cached file of an old build
+        // must never run against a new main.ce.js. With the hash, a new
+        // main.ce.js asks for a new file name.
+        chunkFileNames: (chunk) => (chunk.isDynamicEntry ? 'assets/[name]-[hash].js' : 'assets/[name].js'),
       },
       // register.html MUST stay in this CE build (not the main one, ADR-079
       // amend correction): Svelte only bundles a nested (non-customElement)

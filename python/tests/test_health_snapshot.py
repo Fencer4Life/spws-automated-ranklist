@@ -1,4 +1,4 @@
-"""HSNAP.01–16 — the Health snapshot step of the daily job `audit`.
+"""HSNAP.01–18 — the Health snapshot step of the daily job `audit`.
 
 ADR-126 (signed 2026-12-08), plan doc/plans/telemetry-implementation-plan-2026-12-08.html
 rev 4, release 2; decisions D10 (an alert 14 days before a secret expires), D12
@@ -162,6 +162,7 @@ class FakeDb:
         self.secret_rows = secrets or []
         self.fail = fail
         self.recorded: list[tuple[str, dict]] = []
+        self.size: dict | None = {"db_bytes": 400_000_000, "limit_db_mb": 250}
 
     def record(self, env: str, api: dict) -> None:
         if self.fail:
@@ -178,7 +179,9 @@ class FakeDb:
         return {"bytes": int(self.telemetry_kb * 1000), "limit_kb": self.limit_kb}
 
     def size_report(self) -> dict:
-        return {"db_bytes": 400_000_000, "limit_db_mb": 250}
+        if self.size is None:
+            raise RuntimeError("the size report was refused")
+        return self.size
 
 
 class FakeNotifier:
@@ -250,9 +253,9 @@ def test_HSNAP_02_a_failed_management_read_is_kept_not_raised():
     assert "error" in dbs["PROD"].recorded[0][1]["management"]
 
 
-def test_HSNAP_03_the_last_run_of_each_active_workflow():
+def test_HSNAP_03_the_last_run_of_each_active_workflow(tmp_path: Path):
     """HSNAP.03 — one line for each active workflow: its last conclusion, time and link."""
-    runs = hs.read_workflows("o/r", "gh", FakeHttp(github_answers()))
+    runs = hs.read_workflows("o/r", "gh", FakeHttp(github_answers()), root=tmp_path)
     assert runs == [
         {
             "workflow": "ci.yml",
@@ -260,6 +263,7 @@ def test_HSNAP_03_the_last_run_of_each_active_workflow():
             "conclusion": "success",
             "at": "2027-03-09T20:00:00Z",
             "url": "https://example.invalid/r/1",
+            "timer": [],
         },
         {
             "workflow": "event-close.yml",
@@ -267,8 +271,61 @@ def test_HSNAP_03_the_last_run_of_each_active_workflow():
             "conclusion": "failure",
             "at": "2027-03-10T04:17:00Z",
             "url": "https://example.invalid/r/2",
+            "timer": [],
         },
     ]
+
+
+def test_HSNAP_17_the_timer_of_each_workflow(tmp_path: Path):
+    """HSNAP.17 — release 4: the tab System shows the timer of a workflow. The step reads
+    each `cron` line of the workflow file when it runs, so no copy of a timer goes
+    out of date. A workflow with no timer, or with no file, has an empty list."""
+    folder = tmp_path / ".github" / "workflows"
+    folder.mkdir(parents=True)
+    (folder / "ci.yml").write_text("on:\n  push:\n    branches: [main]\n")
+    (folder / "event-close.yml").write_text(
+        "on:\n  schedule:\n"
+        "    - cron: '17 4 * * *'  # each day\n"
+        '    - cron: "47 16 * * 1-5"\n'
+        "    # - cron: '0 0 * * *'\n"
+        "  workflow_dispatch:\n"
+    )
+    runs = hs.read_workflows("o/r", "gh", FakeHttp(github_answers()), root=tmp_path)
+    assert [r["timer"] for r in runs] == [[], ["17 4 * * *", "47 16 * * 1-5"]]
+    # the real file of the daily job has its timer
+    real = hs.workflow_timers(".github/workflows/event-close.yml", ROOT)
+    assert len(real) >= 1 and all(len(t.split()) == 5 for t in real)
+    # a path that leaves the folder of the workflows is never read
+    assert hs.workflow_timers("../../etc/passwd", tmp_path) == []
+
+
+def test_HSNAP_18_each_snapshot_holds_the_size_of_the_other_environment():
+    """HSNAP.18 — release 4: the limit of the Free plan is for CERT and PROD together,
+    and the dashboard reads one environment. Each snapshot thus holds the database
+    size and the file size of the other environment. A size read that fails leaves
+    the numbers out, and the snapshot is still written."""
+    dbs = two()
+    dbs["CERT"].size = {"db_bytes": 88_000_000, "files_bytes": 3_000_000}
+    dbs["PROD"].size = {"db_bytes": 70_000_000, "files_bytes": 5_000_000}
+    code, _, _ = run(dbs)
+    assert code == 0
+    assert dbs["PROD"].recorded[0][1]["peer"] == {
+        "env": "CERT",
+        "db_bytes": 88_000_000,
+        "files_bytes": 3_000_000,
+    }
+    assert dbs["CERT"].recorded[0][1]["peer"] == {
+        "env": "PROD",
+        "db_bytes": 70_000_000,
+        "files_bytes": 5_000_000,
+    }
+
+    dbs = two()
+    dbs["CERT"].size = None  # the read of CERT fails
+    code, notifier, _ = run(dbs)
+    assert code == 0 and notifier.errors == []
+    assert "peer" not in dbs["PROD"].recorded[0][1]
+    assert dbs["CERT"].recorded[0][1]["peer"]["env"] == "PROD"
 
 
 def test_HSNAP_04_one_snapshot_for_each_environment():

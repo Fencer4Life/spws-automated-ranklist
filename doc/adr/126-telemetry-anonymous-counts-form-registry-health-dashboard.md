@@ -1,6 +1,6 @@
 # ADR-126: Telemetry — Anonymous Counts, a Form Registry and the Health Dashboard
 
-**Status:** Accepted (signed 2026-12-08). Release 1 (the database objects, main 2ee392ec, Release run 48117412637) and release 2 (the daily Health snapshot, main 0b52f292, Release run 48125458453) are on CERT and PROD since 2026-12-08. Release 3 (the Telemetry module, the names and the gate, main 1e3791b1, Release run 48154845292) is on CERT and PROD since 2026-12-08 (the amendment of release 3). The first counts of real visitors arrived on PROD on the same day. Releases 4 and 5 are not built. The user signed the plan rev 2 in chat on 2026-12-08: "Sign as recommended". The user approved rev 4, mock rev 5, F1 A and R0 A on the same day: "Approve, F1 A, R0 A". The user signed this text on the same day: "Sign ADR-126".
+**Status:** Accepted (signed 2026-12-08). Release 1 (the database objects, main 2ee392ec, Release run 48117412637) and release 2 (the daily Health snapshot, main 0b52f292, Release run 48125458453) are on CERT and PROD since 2026-12-08. Release 3 (the Telemetry module, the names and the gate, main 1e3791b1, Release run 48154845292) is on CERT and PROD since 2026-12-08 (the amendment of release 3). The first counts of real visitors arrived on PROD on the same day. Release 4 (the Health dashboard with the tabs System and Database) is built on LOCAL (the amendment of release 4, signed by the user in chat on 2026-12-08: "Sign it"). Release 5 (one tab for each public form, with a heat map and a table of UI elements) is built on LOCAL (the amendment of release 5, signed by the user in chat on 2026-12-09: "Sign it"). The user signed the plan rev 2 in chat on 2026-12-08: "Sign as recommended". The user approved rev 4, mock rev 5, F1 A and R0 A on the same day: "Approve, F1 A, R0 A". The user signed this text on the same day: "Sign ADR-126".
 
 **Date:** 2026-12-08
 
@@ -214,6 +214,85 @@ The user signed this amendment in chat on 2026-12-08: "Sign and commit". Release
 
 - Decision D9 wants the text of a render error. The database has no column for it. The error boundary counts `render-error` now, and the text needs a migration in a later release.
 - The custom-element bundle is 1,373 kB. It was 1,362 kB before release 3, above the budget of 1,300 kB of `vite.config.ce.ts`.
+
+## Amendment 2026-12-08 — release 4: the Health dashboard, the tabs System and Database
+
+**Status of this amendment:** Accepted. The user signed it in chat on 2026-12-08: "Sign it". Release 4 is built on LOCAL, and it is not on CERT or PROD. The sheet `doc/plans/telemetry-release-4-sheet-2026-12-08.html` shows each screen. It had four items for the approval of the user: the menu entry, the sentence for the visitors, the two tabs and the Polish texts. The user approved the four items on 2026-12-08: "Approve all four".
+
+### What release 4 builds
+
+1. **The admin view `admin_health`.** The admin menu has a fourth entry. `App.svelte` loads `frontend/src/components/health/HealthDashboard.svelte` with a dynamic import. A visitor never downloads the dashboard file (guard G6, TMPERF.07).
+2. **Two tabs.** The tab System shows the traffic of the public forms, the scheduled work and the errors. It also shows the secrets that expire. The tab Database shows the Free plan limits, the size over time, each limit and the largest tables. The tab strip reads the Form registry, so release 5 adds the form tabs with no change of the strip.
+3. **Two reads.** The dashboard calls `fn_health_dashboard` and `fn_telemetry_report`, at the same time. The answer of `fn_telemetry_report` also holds the period before, for the change of the tile Views.
+4. **Plain functions.** `frontend/src/lib/health/` holds the functions of the mock with no DOM. They are the ticks, the period, the filters, the groups, the signals and the limits. The four rules of the column Look at are there too.
+5. **The sentence for the visitors (decision D8).** The consent step of the registration form has one sentence about the counts, in Polish and in English (the locale key `reg_rodo_counts_note`). The consent version moves from `v1.2` to `v1.3`, as [ADR-078](078-gdpr-data-handling.md) wants for a change of the consent text.
+
+### What release 4 decides inside the signed design
+
+1. **The Health snapshot holds two new numbers.** The first is the timer of each workflow. The step reads each `cron` line of the workflow file when it runs. The second is the database size and the file size of the other environment (`api.peer`). The limit of the Free plan is for CERT and PROD together, and the admin screen reads one environment. The tab Database adds the two numbers. A snapshot from before release 4 has one environment.
+2. **The last run of a workflow shows its date and its time.** The mock showed "6 minutes ago". The step reads the runs one time each day, so a relative time is false.
+3. **The mock rows with no source are absent.** They are "Schema of CERT and PROD", "Monthly active users" and "Edge Function calls". The database holds no such number. Three rows are new. They show the last move of the audit rows, the telemetry limit, and the audit rows of the last day.
+4. **The admin writes the date of a secret on the tab System (decision D10).** The record holds a name and a date, never a value.
+5. **The growth is the growth of the selected period.** The tile compares it with the budget of 3.2 MB for a month.
+6. **The dashboard has the two languages of the application.** The mock was English. Each text is in the two files of `frontend/src/lib/health/locales/`, with one key for one text. The dashboard file loads the two files, so a visitor of a public form does not download them. The numbers and the dates follow the language: `10 799` and `8 gru 2026` in Polish, `10,799` and `8 Dec 2026` in English. A text with a count has the three plural forms of Polish. The dashboard follows the language switch of the application, and it does not read the database again. HDASH.31 to HDASH.34 test this.
+7. **The file of the dashboard in the custom-element bundle has a content hash in its name.** It imports names of `main.ce.js`, and those names change with each build. The name `main.ce.js` stays, because the WordPress pages hold its address ([ADR-090](090-prod-surface-as-wordpress-menu-item.md)). TMPERF.08 tests the two names.
+
+### The design in pictures
+
+![Flow diagram: four sources give their numbers to the Health snapshot step, which writes one row each day. fn_health_dashboard gives the rows and the numbers of this moment to the dashboard. The public forms write the counts, and fn_telemetry_report gives them to the tab System.](../assets/diagrams/health-dashboard-flow.svg)
+
+![Sequence diagram: the admin opens the Health dashboard. The app reads the dashboard file from the site, and the dashboard reads two functions of the database at the same time.](../assets/diagrams/health-dashboard-open-sequence.svg)
+
+### What release 4 measured
+
+- The dashboard file is 89 kB, and 29.4 kB compressed, with its texts in the two languages. Only a signed-in admin downloads it.
+- `main.ce.js` is 1,379 kB. It was 1,373 kB before release 4.
+- The telemetry names are the same 161 names. Only line numbers moved in the generated list.
+- The two functions answer on LOCAL as a signed-in admin, and the real components draw the two answers (`frontend/scripts/health/pictures.mjs`).
+
+### What stays open after release 4
+
+- No test signs in as an admin in a real browser: the repository has no LOCAL admin with a second factor. The first check with a real sign-in is on CERT.
+- The dashboard reads the days that are in the database (62 days). The read of the older days from the files of the private bucket is not built. The first day in a file is 8 Feb 2027.
+- `main.ce.js` is above the budget of 1,300 kB of `vite.config.ce.ts`.
+- Decision D9 (the text of a render error) stays open, as after release 3.
+
+## Amendment 2026-12-08 — release 5: the form tabs, the heat map and the table of UI elements
+
+**Status of this amendment:** Accepted. The user signed it in chat on 2026-12-09: "Sign it". Release 5 is built on LOCAL, on top of release 4, and it is not on CERT or PROD. The sheet `doc/plans/telemetry-release-5-sheet-2026-12-08.html` shows each tab next to the mock. The user approved its five items on 2026-12-08, each as recommended: "Approve as recommended".
+
+### What release 5 builds
+
+- One tab for each form of the Form registry: nine tabs. The strip of the dashboard has 11 tabs.
+- `frontend/src/lib/health/forms.ts`: the tiles, the table of UI elements, the places, the steps of the registration and the sentences of the heat map.
+- `frontend/src/lib/health/heatmap.ts`: the frame of the heat map, the places of the controls, the sketch and the colours.
+- `FormTab.svelte`, `HeatMap.svelte` and `ElementTable.svelte` in `frontend/src/components/health/`.
+- Tests HFORM.01 to HFORM.24 (Vitest), HFORM.E2E (Playwright, a phone width) and TM.44d.
+
+### What release 5 decides inside the signed design
+
+1. **The frame has the origin of the dashboard.** The heat map writes the real form into a frame with `srcdoc`. Thus the dashboard reads the place of each control itself, in the open shadow roots too. The frame is `inert`: the admin cannot click the form.
+2. **A Svelte form in the frame sends no count.** The frame holds the custom element with the attribute `demo` and the published `main.ce.js`. With `demo`, an element starts no database client, so the Telemetry module has no address.
+3. **A plain page in the frame sends no count.** The dashboard reads the page from the site. It writes the page into the frame with the attribute `data-tm-off`. The page script then gives each control its name and sends nothing (TM.44d). The page keeps its database address for the data of the season. The change is one line of the page script. The generator writes it into the two plain pages and their `embed/` copies. The plan wanted a message between the page and the dashboard. A frame of the same origin needs no message.
+4. **The sketch for a form whose example data does not show its controls.** A probe of the demo forms found the controls of the ranklist (10 names) and of the calendar (5 names). Four demos show one control or none: the registration form, the entry list, the FTL export and the revenue report. The window of the season rules does not open in a demo. These five forms get the sketch: one box for each UI element. The plan names the sketch as the fallback of issue I3.
+5. **The frame has one height from the start, 2,000 pixels.** A frame that gets a new height lays out its page again, and the places move. The picture shows the frame down to the lowest visible element. A floating element (`position: fixed`) and an invisible element do not count.
+6. **The table and the heat map ignore the filter Hours, and so does each rate of a UI element.** A count of a UI element has a day and no hour (decision R0 A). The views that a rate divides by are the views of the same days, at each hour.
+7. **The entry list compares its places with the uses of a filter or of the search for each 100 views.** The mock showed a share of the views that use a filter. The counts have no visitor, so that share is not possible.
+
+### The design in pictures
+
+![Sequence diagram: the admin opens a form tab. The form tab counts its numbers from the report in memory. The heat map puts the real form into a frame of the same origin, reads the place of each control, and colours a box on each one. A form with no frame gets the sketch.](../assets/diagrams/health-heatmap-sequence.svg)
+
+### What release 5 measured
+
+- The dashboard file is 151 kB, and 48 kB compressed. It holds the names of the code and the texts of the form tabs. `main.ce.js` stays at 1,379 kB.
+- On a phone width, in a real browser, each box stands on its control within 3 pixels (HFORM.E2E).
+
+### What stays open after release 5
+
+- Five forms need example data in their demo, so that the heat map shows the real form (rule R8).
+- The read of the older days from the files of the private bucket is not built. The first day in a file is 8 Feb 2027.
+- The Playwright tests are not in CI or in the preflight. HFORM.E2E runs with `npx playwright test`.
 
 ## Open items
 
