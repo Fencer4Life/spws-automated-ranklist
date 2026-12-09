@@ -1,6 +1,6 @@
 # ADR-126: Telemetry — Anonymous Counts, a Form Registry and the Health Dashboard
 
-**Status:** Accepted (signed 2026-12-08). Release 1 (the database objects, main 2ee392ec, Release run 48117412637) and release 2 (the daily Health snapshot, main 0b52f292, Release run 48125458453) are on CERT and PROD since 2026-12-08. Release 3 (the Telemetry module, the names and the gate, main 1e3791b1, Release run 48154845292) is on CERT and PROD since 2026-12-08 (the amendment of release 3). The first counts of real visitors arrived on PROD on the same day. Release 4 (the Health dashboard with the tabs System and Database) is built on LOCAL (the amendment of release 4, signed by the user in chat on 2026-12-08: "Sign it"). Release 5 (one tab for each public form, with a heat map and a table of UI elements) is built on LOCAL (the amendment of release 5, signed by the user in chat on 2026-12-09: "Sign it"). The user signed the plan rev 2 in chat on 2026-12-08: "Sign as recommended". The user approved rev 4, mock rev 5, F1 A and R0 A on the same day: "Approve, F1 A, R0 A". The user signed this text on the same day: "Sign ADR-126".
+**Status:** Accepted (signed 2026-12-08). Release 1 (the database objects, main 2ee392ec, Release run 48117412637) and release 2 (the daily Health snapshot, main 0b52f292, Release run 48125458453) are on CERT and PROD since 2026-12-08. Release 3 (the Telemetry module, the names and the gate, main 1e3791b1, Release run 48154845292) is on CERT and PROD since 2026-12-08 (the amendment of release 3). The first counts of real visitors arrived on PROD on the same day. Release 4 (the Health dashboard with the tabs System and Database, main 215e3508, Release run 48259641140) is on CERT and PROD since 2026-12-09 (the amendment of release 4, signed by the user in chat on 2026-12-08: "Sign it"). Release 5 (one tab for each public form, with a heat map and a table of UI elements) is on CERT and PROD since 2026-12-09, in the same merge (the amendment of release 5, signed by the user in chat on 2026-12-09: "Sign it"). The user signed the plan rev 2 in chat on 2026-12-08: "Sign as recommended". The user approved rev 4, mock rev 5, F1 A and R0 A on the same day: "Approve, F1 A, R0 A". The user signed this text on the same day: "Sign ADR-126".
 
 **Date:** 2026-12-08
 
@@ -217,7 +217,7 @@ The user signed this amendment in chat on 2026-12-08: "Sign and commit". Release
 
 ## Amendment 2026-12-08 — release 4: the Health dashboard, the tabs System and Database
 
-**Status of this amendment:** Accepted. The user signed it in chat on 2026-12-08: "Sign it". Release 4 is built on LOCAL, and it is not on CERT or PROD. The sheet `doc/plans/telemetry-release-4-sheet-2026-12-08.html` shows each screen. It had four items for the approval of the user: the menu entry, the sentence for the visitors, the two tabs and the Polish texts. The user approved the four items on 2026-12-08: "Approve all four".
+**Status of this amendment:** Accepted. The user signed it in chat on 2026-12-08: "Sign it". Release 4 is on CERT and PROD since 2026-12-09 (main 215e3508, Release run 48259641140), in one merge with release 5. The sheet `doc/plans/telemetry-release-4-sheet-2026-12-08.html` shows each screen. It had four items for the approval of the user: the menu entry, the sentence for the visitors, the two tabs and the Polish texts. The user approved the four items on 2026-12-08: "Approve all four".
 
 ### What release 4 builds
 
@@ -259,7 +259,7 @@ The user signed this amendment in chat on 2026-12-08: "Sign and commit". Release
 
 ## Amendment 2026-12-08 — release 5: the form tabs, the heat map and the table of UI elements
 
-**Status of this amendment:** Accepted. The user signed it in chat on 2026-12-09: "Sign it". Release 5 is built on LOCAL, on top of release 4, and it is not on CERT or PROD. The sheet `doc/plans/telemetry-release-5-sheet-2026-12-08.html` shows each tab next to the mock. The user approved its five items on 2026-12-08, each as recommended: "Approve as recommended".
+**Status of this amendment:** Accepted. The user signed it in chat on 2026-12-09: "Sign it". Release 5 is on CERT and PROD since 2026-12-09 (main 215e3508, Release run 48259641140), in one merge with release 4. The sheet `doc/plans/telemetry-release-5-sheet-2026-12-08.html` shows each tab next to the mock. The user approved its five items on 2026-12-08, each as recommended: "Approve as recommended".
 
 ### What release 5 builds
 
