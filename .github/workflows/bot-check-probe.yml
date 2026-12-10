@@ -1,0 +1,44 @@
+# Throwaway probe, on the branch probe/bot-check-by-machine-address only.
+# Question: does the bot check of the WordPress server follow the GitHub machine
+# (its network address), or the browser, or the speed? Each job is one machine.
+# Read only: GET of one public PROD page; telemetry is blocked in the browsers.
+name: Bot-check probe
+
+on:
+  push:
+    branches: [probe/bot-check-by-machine-address]
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    name: Probe machine ${{ matrix.n }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        n: [1, 2, 3, 4, 5, 6, 7, 8]
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install dependencies
+        working-directory: frontend
+        run: npm ci
+
+      - name: Install the browsers
+        working-directory: frontend
+        run: npx playwright install --with-deps chromium webkit
+
+      - name: Probe with curl
+        run: bash .github/bot-probe/probe-curl.sh
+
+      - name: Probe with the browsers
+        run: node .github/bot-probe/probe-browsers.cjs
