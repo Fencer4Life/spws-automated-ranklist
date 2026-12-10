@@ -1,0 +1,108 @@
+name: Telemetry collector
+run-name: "Telemetry collector · ${{ inputs.environment || 'cert and prod' }}"
+
+# Plan doc/plans/telemetry-no-visitor-write-plan-2026-12-09.html (signed 2026-12-10),
+# release 3, decision D2. A public page sends its counts with GET to
+# fn_telemetry_ping: a read writes nothing, and the Supabase edge log keeps the
+# address. The tool python/tools/telemetry_collect.py reads the ping lines of the
+# closed hours from the edge log (Management API) and writes the batches of each
+# hour one time through fn_telemetry_write_hours. The edge log keeps one day, so
+# four runs a day give three spare runs. A run that fails writes nothing.
+#
+# Each job takes the write lane of its environment (WFLANE.01: queue: max,
+# cancel-in-progress: false).
+
+on:
+  schedule:
+    - cron: '41 1,7,13,19 * * *'   # four times a day, off the hour (WFCRON.01)
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: 'cert or prod'
+        required: true
+        type: choice
+        options: [cert, prod]
+      dry_run:
+        description: 'read only: write nothing'
+        required: true
+        default: false
+        type: boolean
+
+# ADR-083: least-privilege GITHUB_TOKEN.
+permissions:
+  contents: read
+
+jobs:
+  cert:
+    name: Telemetry collector (CERT)
+    if: github.event_name == 'schedule' || inputs.environment == 'cert'
+    runs-on: ubuntu-24.04
+    concurrency:
+      group: cert-write
+      cancel-in-progress: false
+      # Keep every waiting job (test_workflow_lanes.py WFLANE.01).
+      queue: max
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: pip install supabase httpx
+
+      - name: Collect the telemetry of the closed hours
+        run: python -m python.tools.telemetry_collect
+        env:
+          DRY_RUN: ${{ inputs.dry_run || false }}
+          SUPABASE_URL: ${{ secrets.SUPABASE_CERT_URL }}
+          SUPABASE_KEY: ${{ secrets.SUPABASE_CERT_SERVICE_ROLE_KEY }}
+          SUPABASE_REF: ${{ secrets.SUPABASE_CERT_REF }}
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+
+      - name: Notify failure
+        if: failure()
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          RUN_URL: ${{ format('https://github.com/{0}/actions/runs/{1}', github.repository, github.run_id) }}
+        run: |
+          "$GITHUB_WORKSPACE/scripts/telegram-send.sh" "Telemetry collector (CERT) FAILED. The next run reads the same hours again. Check: ${RUN_URL}"
+
+  prod:
+    name: Telemetry collector (PROD)
+    if: github.event_name == 'schedule' || inputs.environment == 'prod'
+    runs-on: ubuntu-24.04
+    concurrency:
+      group: prod-write
+      cancel-in-progress: false
+      # queue: max on EVERY member of prod-write (test_workflow_lanes.py WFLANE.01).
+      queue: max
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: pip install supabase httpx
+
+      - name: Collect the telemetry of the closed hours
+        run: python -m python.tools.telemetry_collect
+        env:
+          DRY_RUN: ${{ inputs.dry_run || false }}
+          SUPABASE_URL: ${{ secrets.SUPABASE_PROD_URL }}
+          SUPABASE_KEY: ${{ secrets.SUPABASE_PROD_SERVICE_ROLE_KEY }}
+          SUPABASE_REF: ${{ secrets.SUPABASE_PROD_REF }}
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+
+      - name: Notify failure
+        if: failure()
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          RUN_URL: ${{ format('https://github.com/{0}/actions/runs/{1}', github.repository, github.run_id) }}
+        run: |
+          "$GITHUB_WORKSPACE/scripts/telegram-send.sh" "Telemetry collector (PROD) FAILED. The next run reads the same hours again. Check: ${RUN_URL}"

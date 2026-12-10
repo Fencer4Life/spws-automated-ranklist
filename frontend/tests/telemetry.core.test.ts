@@ -14,6 +14,7 @@ import {
   requestName,
   namedTarget,
   sendBatches,
+  MAX_URL_CHARS,
 } from '../src/lib/telemetry/core'
 
 describe('names and devices', () => {
@@ -209,14 +210,28 @@ describe('the click rules', () => {
 })
 
 describe('the requests and the send', () => {
+  it('TM.24b a batch whose address is longer than MAX_URL_CHARS goes in two or more addresses, and no count is lost', () => {
+    const fetchSpy = vi.fn().mockResolvedValue(new Response('', { status: 200 }))
+    const items = Array.from({ length: 100 }, (_, i) => ({ n: `element-name-number-${i}`, a: 'use' as const, c: 7, ms: 1234, b: 56789 }))
+    sendBatches([{ form: 'ranklist', place: 'page', device: 'desktop', views: 2, items }], { url: 'https://x.supabase.co', key: 'k', fetch: fetchSpy })
+    const urls = fetchSpy.mock.calls.map((c) => c[0] as string)
+    expect(urls.length).toBeGreaterThan(1)
+    for (const url of urls) expect(url.length).toBeLessThanOrEqual(MAX_URL_CHARS)
+    const parts = urls.map((url) => JSON.parse(new URL(url).searchParams.get('p_d') ?? ''))
+    expect(parts.flatMap((p) => p.items ?? [])).toEqual(items)
+    expect(parts.reduce((n, p) => n + (p.views ?? 0), 0)).toBe(2)
+    for (const p of parts) expect(p).toMatchObject({ form: 'ranklist', place: 'page', device: 'desktop' })
+  })
+
   it('TM.23 a request to the database gets a fixed name, never data; the telemetry write is not counted', () => {
     expect(requestName('https://x.supabase.co/rest/v1/rpc/fn_ranking_full')).toBe('rpc-fn-ranking-full')
     expect(requestName('https://x.supabase.co/rest/v1/vw_calendar?select=*&id_event=eq.58')).toBe('read-vw-calendar')
     expect(requestName('https://x.supabase.co/rest/v1/rpc/fn_telemetry_record')).toBeNull()
+    expect(requestName('https://x.supabase.co/rest/v1/rpc/fn_telemetry_ping?p_d=%7B%7D')).toBeNull()
     expect(requestName('https://example.org/other')).toBeNull()
   })
 
-  it('TM.24 the send posts each batch to fn_telemetry_record with keepalive, and never throws', async () => {
+  it('TM.24 the send reads fn_telemetry_ping with GET and the batch in the address, with keepalive, and never throws: a read writes nothing', async () => {
     const fetchSpy = vi.fn().mockResolvedValue(new Response('', { status: 200 }))
     sendBatches([{ form: 'ranklist', place: 'page', device: 'desktop', views: 1 }], {
       url: 'https://x.supabase.co',
@@ -225,10 +240,13 @@ describe('the requests and the send', () => {
     })
     expect(fetchSpy).toHaveBeenCalledTimes(1)
     const [url, init] = fetchSpy.mock.calls[0]
-    expect(url).toBe('https://x.supabase.co/rest/v1/rpc/fn_telemetry_record')
+    const u = new URL(url)
+    expect(u.origin + u.pathname).toBe('https://x.supabase.co/rest/v1/rpc/fn_telemetry_ping')
+    expect(JSON.parse(u.searchParams.get('p_d') ?? '')).toEqual({ form: 'ranklist', place: 'page', device: 'desktop', views: 1 })
+    expect(init.method).toBe('GET')
+    expect(init.body).toBeUndefined()
     expect(init.keepalive).toBe(true)
     expect(init.headers.apikey).toBe('anon-key')
-    expect(JSON.parse(init.body)).toEqual({ p_body: { form: 'ranklist', place: 'page', device: 'desktop', views: 1 } })
     const broken = vi.fn().mockImplementation(() => {
       throw new Error('offline')
     })

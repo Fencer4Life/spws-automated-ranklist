@@ -1238,8 +1238,8 @@ describe('DrilldownModal — the telemetry form drilldown', () => {
     configureTelemetry({
       url: 'https://x.supabase.co',
       key: 'k',
-      fetch: (_u: string, init: RequestInit) => {
-        sent.push(JSON.parse(String(init.body)).p_body)
+      fetch: (u: string) => {
+        sent.push(JSON.parse(new URL(u).searchParams.get('p_d') ?? 'null'))
         return Promise.resolve(new Response('', { status: 204 }))
       },
       idle: (fn: () => void) => fn(),

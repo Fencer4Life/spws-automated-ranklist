@@ -49,7 +49,7 @@ describe('initClient and the Telemetry module', () => {
     const options = created[0][2] as { global?: { fetch?: unknown } }
     expect(typeof options.global?.fetch).toBe('function')
     useForm()
-    expect(posts).toEqual([`${URL_LOCAL}/rest/v1/rpc/fn_telemetry_record`])
+    expect(posts.map((u) => u.split('?')[0])).toEqual([`${URL_LOCAL}/rest/v1/rpc/fn_telemetry_ping`])
   })
 
   it('TM.42 a stored sign-in session of the project means an admin: nothing is sent', () => {

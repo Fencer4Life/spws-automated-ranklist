@@ -16,8 +16,8 @@ function setup(url = 'https://x.supabase.co') {
     url,
     key: 'anon-key',
     isAdmin: () => admin,
-    fetch: (_u: string, init: RequestInit) => {
-      sent.push(JSON.parse(String(init.body)).p_body)
+    fetch: (u: string) => {
+      sent.push(JSON.parse(new URL(u).searchParams.get('p_d') ?? 'null'))
       return Promise.resolve(new Response('', { status: 204 }))
     },
     idle: (fn: () => void) => fn(),

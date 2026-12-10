@@ -175,4 +175,5 @@ def test_PWCI_09_the_live_config_blocks_the_telemetry_request() -> None:
         assert f"name: '{name}'" in text
     guard = (ROOT / "frontend/live/telemetry-block.ts").read_text(encoding="utf-8")
     assert "**/rest/v1/rpc/fn_telemetry_record*" in guard
+    assert "**/rest/v1/rpc/fn_telemetry_ping*" in guard
     assert "route.abort(" in guard

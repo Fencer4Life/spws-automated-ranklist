@@ -9,6 +9,11 @@
 // and key from frontend/index.html, gives each file from the disk, and reads the
 // count with psql inside the database container. It writes to LOCAL only.
 // ADR-126, plan telemetry-implementation-plan rev 4, release 3.
+// The ADR-126 amendment of 2026-12-10: the page sends each batch as a GET to
+// fn_telemetry_ping, and on CERT and PROD the Telemetry collector writes the sums
+// from the edge log. LOCAL has no edge log (decision D4). This script therefore
+// keeps the batch of each ping that the browser sends, and writes it through
+// fn_telemetry_add, the checks that the collector uses, before each count read.
 import { chromium } from '@playwright/test'
 import { execFileSync } from 'node:child_process'
 import { readFileSync, writeFileSync, existsSync } from 'node:fs'
@@ -28,17 +33,35 @@ const PAGE = `<!doctype html><meta charset="utf-8"><meta name="viewport" content
 function sql(query) {
   return execFileSync('docker', ['exec', 'supabase_db_SPWSranklist', 'psql', '-U', 'postgres', '-At', '-c', query], { encoding: 'utf8' }).trim()
 }
+/** The batches of the pings that the browser sent and that this script did not write yet. */
+const pending = []
+/** The collector of LOCAL: each batch through fn_telemetry_add, for the hour of now. */
+function deliver() {
+  while (pending.length) {
+    const batch = JSON.stringify(pending.shift()).replace(/'/g, "''")
+    sql(`SELECT fn_telemetry_add('${batch}'::jsonb, now())`)
+  }
+}
 const TODAY = "(now() AT TIME ZONE 'Europe/Warsaw')::date"
 // action: 1 use, 6 request. The form and the names are fixed text of this script.
-const countOf = (name, form = 'ranklist', action = 1) => Number(sql(
+const countOf = (name, form = 'ranklist', action = 1) => {
+  deliver()
+  return Number(sql(
   `SELECT coalesce(sum(c.int_count), 0) FROM tbl_telemetry_count c JOIN tbl_telemetry_name n ON n.id_name = c.id_name ` +
   `WHERE n.txt_form = '${form}' AND n.txt_name = '${name}' AND c.int_action = ${action} AND c.dt_day = ${TODAY}`))
-const requestsOf = (form) => Number(sql(
+}
+const requestsOf = (form) => {
+  deliver()
+  return Number(sql(
   `SELECT coalesce(sum(c.int_count), 0) FROM tbl_telemetry_count c JOIN tbl_telemetry_name n ON n.id_name = c.id_name ` +
   `WHERE n.txt_form = '${form}' AND c.int_action = 6 AND c.dt_day = ${TODAY}`))
-const viewsOf = (form = 'ranklist') => Number(sql(
+}
+const viewsOf = (form = 'ranklist') => {
+  deliver()
+  return Number(sql(
   `SELECT coalesce(sum(v.int_views), 0) FROM tbl_telemetry_view v JOIN tbl_telemetry_name n ON n.id_name = v.id_form ` +
   `WHERE n.txt_name = '${form}' AND v.dt_day = ${TODAY}`))
+}
 
 async function open(browser, dist) {
   const page = await browser.newPage({ viewport: { width: 1280, height: 900 } })
@@ -51,7 +74,10 @@ async function open(browser, dist) {
     return route.fulfill({ contentType: TYPES[extname(file)] ?? 'application/octet-stream', body: readFileSync(file) })
   })
   page.on('response', (r) => {
-    if (r.url().includes('/rpc/fn_telemetry_record')) telemetry.push(r.status())
+    if (!r.url().includes('/rpc/fn_telemetry_ping')) return
+    telemetry.push(r.status())
+    const d = new URL(r.url()).searchParams.get('p_d')
+    if (d) pending.push(JSON.parse(d))
   })
   await page.goto(ORIGIN + '/form.html')
   await page.locator('spws-ranklist tbody tr').first().waitFor({ timeout: 20000 })

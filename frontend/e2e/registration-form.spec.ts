@@ -60,6 +60,7 @@ async function stubDatabase(page: Page): Promise<Stub> {
       return json(route, ENTRY_ID)
     }
     if (path === '/rest/v1/rpc/fn_telemetry_record') return route.fulfill({ status: 204, body: '' })
+    if (path === '/rest/v1/rpc/fn_telemetry_ping') return json(route, true)
     stub.unknown.push(`${route.request().method()} ${path}${url.search}`)
     return route.fulfill({ status: 404, contentType: 'application/json', body: '{}' })
   })

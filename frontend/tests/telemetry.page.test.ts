@@ -43,8 +43,8 @@ beforeEach(() => {
   sent = []
   observed = []
   vi.stubGlobal('IntersectionObserver', FakeObserver)
-  vi.stubGlobal('fetch', vi.fn((_u: string, init: RequestInit) => {
-    sent.push(JSON.parse(String(init.body)).p_body)
+  vi.stubGlobal('fetch', vi.fn((u: string) => {
+    sent.push(JSON.parse(new URL(u).searchParams.get('p_d') ?? 'null'))
     return Promise.resolve(new Response('', { status: 200 }))
   }))
 })
