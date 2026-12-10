@@ -156,38 +156,15 @@ def test_PWCI_05_I13_the_build_stamp_is_the_commit_the_build_checked_out() -> No
     assert "github.sha" not in str(steps), "the triggering commit is not the built one"
 
 
-def test_PWCI_06_check_1_reads_the_live_pages_before_the_prod_deploy() -> None:
+def test_PWCI_06_the_release_runs_no_live_check() -> None:
+    """ADR-128 amendment of 2026-12-10: the user took both live checks out of the
+    Release, because they failed and passed on the same code (Release 48492474621).
+    They come back only after 20 runs in a row pass. PWCI.07 and PWCI.08 are retired."""
     jobs = _load(RELEASE)["jobs"]
-    job = jobs["live-check"]
-    assert sorted(job["needs"]) == ["build", "deploy-cert", "deploy-pages"]
-    steps = _a_browser_job(job, config="playwright.live.config.ts")
-    _, checkout = _step(steps, _uses("actions/checkout@"))
-    assert checkout["with"]["ref"] == LIVE_SHA
-    _, test = _step(steps, _runs("npx playwright test"))
-    assert test["env"]["LIVE_SHA"] == LIVE_SHA
-    assert test["env"]["LIVE_PHASE"] == "before-prod"
-    # P7 A: a red check 1 stops the PROD deploy.
-    assert "live-check" in jobs["deploy-prod"]["needs"]
-
-
-def test_PWCI_07_check_2_reads_the_prod_pages_after_the_prod_deploy() -> None:
-    jobs = _load(RELEASE)["jobs"]
-    job = jobs["live-check-after-prod"]
-    assert sorted(job["needs"]) == ["build", "deploy-prod"]
-    steps = _a_browser_job(job, config="playwright.live.config.ts")
-    _, test = _step(steps, _runs("npx playwright test"))
-    assert test["env"]["LIVE_SHA"] == LIVE_SHA
-    assert test["env"]["LIVE_PHASE"] == "after-prod"
-
-
-def test_PWCI_08_the_live_check_holds_no_credential_and_writes_nothing() -> None:
-    jobs = _load(RELEASE)["jobs"]
-    for name in ("live-check", "live-check-after-prod"):
-        text = str(jobs[name])
-        secrets = set(re.findall(r"secrets\.([A-Z_]+)", text))
-        assert secrets == {"TELEGRAM_BOT_TOKEN", "TELEGRAM_CHAT_ID"}, name
-        assert "git push" not in text, name
-        assert "environment" not in jobs[name], f"{name} needs no approval"
+    assert "live-check" not in jobs
+    assert "live-check-after-prod" not in jobs
+    assert sorted(jobs["deploy-prod"]["needs"]) == ["build", "deploy-cert", "deploy-pages"]
+    assert "playwright" not in RELEASE.read_text(encoding="utf-8").lower()
 
 
 def test_PWCI_09_the_live_config_blocks_the_telemetry_request() -> None:

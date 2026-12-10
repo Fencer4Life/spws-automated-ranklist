@@ -10,6 +10,21 @@
 
 **Source:** `doc/plans/playwright-in-ci-brainstorm-2026-12-09.html` (rev 5, signed 2026-12-09)
 
+## Amendment (2026-12-10 — the Release runs no live check, for now)
+
+The user decided this in chat on 2026-12-10, after the live checks failed again: <q>Yes, take them out</q>. The user also wrote: <q>prove to me they are stable before you tell me it is fixed</q>.
+
+The facts: Release 48492474621 deployed step 1 of the telemetry fix of ADR-126. Its live checks failed 3 times on the same code. WebKit failed before PROD in attempt 1. Chromium failed after PROD in attempts 2 and 3.
+
+In the one failure with a trace, the PROD server sent a page <q>One moment, please...</q>, not the WordPress page. That page made a check request, and `openresty/1.31.1.1` sent HTTP 404. A diagnostic run (48495659852) ran the same spec on the same build 20 times on GitHub runners. All 20 passed, in Chromium and WebKit. The cause is not known.
+
+- `release.yml` has no job `live-check` and no job `live-check-after-prod`. `deploy-prod` needs `build`, `deploy-cert` and `deploy-pages`, as before this ADR.
+- The spec `frontend/live/` and `frontend/playwright.live.config.ts` stay in the repository.
+- CI (`test-browser`) and the full preflight still run the browser tests in Chromium and WebKit.
+- PWCI.06 checks that the Release has no live check. PWCI.07 and PWCI.08 are retired.
+
+**Open item:** find the cause of the failures, and fix it. Put the two jobs back only after 20 runs in a row pass on GitHub runners. Show the count to the user first.
+
 ## Amendment (2026-12-10, by [ADR-126](126-telemetry-anonymous-counts-form-registry-health-dashboard.md) — the guard stops the new telemetry read too)
 
 From release 3 of the amendment of 2026-12-10 of ADR-126, a public page sends its counts with GET to `fn_telemetry_ping`. The Telemetry collector counts each line of the edge log. Thus the telemetry guard of the live check (`frontend/live/telemetry-block.ts`) stops `**/rest/v1/rpc/fn_telemetry_ping*` in addition to `**/rest/v1/rpc/fn_telemetry_record*`. A page of an older release still posts to the old function. PWCI.09 checks the two patterns. The live check thus still adds no count to CERT or PROD.

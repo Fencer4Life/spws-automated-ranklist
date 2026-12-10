@@ -47,7 +47,8 @@
 <section id="where"><p class="kicker">Environments</p><h2>Where each published page reads its data</h2>
 <figure class="diagram"><a href="../../assets/diagrams/cicd-env.svg" title="Open the diagram at full size"><img src="../../assets/diagrams/cicd-env.svg" alt="The files on github.io and the database that each file reads: the app and the calculator and scoring table read CERT; register.html, main.ce.js, the embed copies and the WordPress pages read PROD."></a><figcaption>One Pages deploy publishes all the files for both environments (ADR-109). The PROD pages load the new <code>main.ce.js</code> before <code>deploy-prod</code> runs.</figcaption></figure>
 <p>github.io is CERT, and WordPress is PROD. One build serves both. The build puts the CERT pair into the app and the github.io calculator and scoring table. It puts the PROD pair into <code>register.html</code> and the <code>embed/</code> copies. The WordPress pages load <code>main.ce.js</code> by its stable name (<a href="../../adr/090-prod-surface-as-wordpress-menu-item.html">ADR-090</a>).</p>
-<p>Thus the PROD pages run the new bundle as soon as <code>deploy-pages</code> ends, before the PROD database changes. Live check 1 reads them at that moment.</p>
+<p>Thus the PROD pages run the new bundle as soon as <code>deploy-pages</code> ends, before the PROD database changes.</p>
+<p><strong>The live checks are off.</strong> Since 10 Dec 2026 the Release has no job <code>live-check</code> and no job <code>live-check-after-prod</code> (<a href="../../adr/128-browser-tests-in-ci-and-live-check-after-release.html">ADR-128</a> amendment of 2026-12-10). The two checks failed and passed on the same code. They come back after 20 runs in a row pass. The pictures and the rows below that name them describe the checks as they were. CI still runs the browser tests in Chromium and WebKit.</p>
 </section>
 
 <section id="gates"><p class="kicker">Gates</p><h2>Which gate runs where</h2>
@@ -76,9 +77,9 @@
 <tr><td><code>notes</code></td><td>gate, build</td><td>Writes what the run carries onto its Summary page (<code>scripts/release_notes.py</code>).</td><td>Telegram</td></tr>
 <tr><td><code>deploy-pages</code></td><td>build</td><td>Publishes github.io at once, with no approval.</td><td>its summary section only</td></tr>
 <tr><td><code>deploy-cert</code></td><td>build</td><td>Writes the CERT migrations, compares the fingerprint, deploys the Edge Function, checks the security posture and records the deploy on <code>main</code>.</td><td>Telegram</td></tr>
-<tr><td><code>live-check</code></td><td>build, deploy-pages, deploy-cert</td><td>Check 1: reads 8 public pages of CERT and PROD in Chromium and WebKit (<a href="../../adr/128-browser-tests-in-ci-and-live-check-after-release.html">ADR-128</a>).</td><td>Telegram, and PROD is not deployed</td></tr>
-<tr><td><code>deploy-prod</code></td><td>build, deploy-cert, deploy-pages, live-check, and the approval</td><td>The same as <code>deploy-cert</code>, on PROD, for the same commit.</td><td>Telegram</td></tr>
-<tr><td><code>live-check-after-prod</code></td><td>build, deploy-prod</td><td>Check 2: reads the 5 PROD pages again, with the new PROD database.</td><td>Telegram at once</td></tr>
+<tr><td><code>live-check</code> (off)</td><td>build, deploy-pages, deploy-cert</td><td>Off since 2026-12-10. Check 1: reads 8 public pages of CERT and PROD in Chromium and WebKit (<a href="../../adr/128-browser-tests-in-ci-and-live-check-after-release.html">ADR-128</a>).</td><td>Telegram, and PROD is not deployed</td></tr>
+<tr><td><code>deploy-prod</code></td><td>build, deploy-cert, deploy-pages, and the approval</td><td>The same as <code>deploy-cert</code>, on PROD, for the same commit.</td><td>Telegram</td></tr>
+<tr><td><code>live-check-after-prod</code> (off)</td><td>build, deploy-prod</td><td>Off since 2026-12-10. Check 2: reads the 5 PROD pages again, with the new PROD database.</td><td>Telegram at once</td></tr>
 </tbody></table></div>
 <p>The build records the commit that it checked out (<code>needs.build.outputs.sha</code>). Each later job deploys or checks that commit, however far <code>main</code> moved during the approval (<a href="../../adr/011-artifact-release-pipeline.html">ADR-011</a>).</p>
 </section>
@@ -90,7 +91,7 @@
 
 <section id="sequence"><p class="kicker">Behaviour</p><h2>One release, step by step</h2>
 <figure class="diagram"><a href="../../assets/diagrams/cicd-sequence.svg" title="Open the diagram at full size"><img src="../../assets/diagrams/cicd-sequence.svg" alt="Sequence diagram of one release: the push, the seven CI jobs, the gate and the build, the CERT migrations, the Pages deploy, live check 1, the approval of the user, the PROD migrations, the record on main and live check 2."></a><figcaption>Steps 6 and 11 write the migrations. The fingerprint must then equal the fingerprint that the build made on LOCAL.</figcaption></figure>
-<figure class="diagram"><a href="../../assets/diagrams/browser-tests-live-check-sequence.svg" title="Open the diagram at full size"><img src="../../assets/diagrams/browser-tests-live-check-sequence.svg" alt="Sequence diagram of the live check: the browser opens each public page, checks the rows, the stamp and the errors, and stops each telemetry request."></a><figcaption>The live check only reads. It stops each request to <code>fn_telemetry_record</code> in the browser, so the PROD counts stay clean (ADR-128).</figcaption></figure>
+<figure class="diagram"><a href="../../assets/diagrams/browser-tests-live-check-sequence.svg" title="Open the diagram at full size"><img src="../../assets/diagrams/browser-tests-live-check-sequence.svg" alt="Sequence diagram of the live check: the browser opens each public page, checks the rows, the stamp and the errors, and stops each telemetry request."></a><figcaption>The live check is off since 2026-12-10. It only reads. It stops each request to <code>fn_telemetry_record</code> in the browser, so the PROD counts stay clean (ADR-128).</figcaption></figure>
 </section>
 
 <section id="time"><p class="kicker">Time</p><h2>How long a release takes</h2>
@@ -104,10 +105,10 @@
 <tr><td>CI</td><td>Nothing changed.</td><td>The section of the red job on the Summary page of the CI run.</td></tr>
 <tr><td>build</td><td>Nothing changed.</td><td>The guard that stopped it: a secret, an embed copy, the bundle name or the stamp.</td></tr>
 <tr><td>deploy-pages or deploy-cert</td><td>Maybe the new files on github.io. PROD keeps its schema.</td><td>The LOCAL and CLOUD fingerprints, and the line &ldquo;Applied before failure&rdquo;.</td></tr>
-<tr><td>live-check</td><td>The new files on github.io and the WordPress pages. PROD keeps its schema.</td><td>The report of the job (7 days): the page, the trace and the error.</td></tr>
+<tr><td>live-check (off)</td><td>The new files on github.io and the WordPress pages. PROD keeps its schema.</td><td>The report of the job (7 days): the page, the trace and the error.</td></tr>
 <tr><td>No approval</td><td>As after live-check.</td><td>The commits stay in the range of the next Release.</td></tr>
 <tr><td>deploy-prod</td><td>Maybe a part of the PROD migrations.</td><td>The fingerprints and the line &ldquo;Applied before failure&rdquo;.</td></tr>
-<tr><td>live-check-after-prod</td><td>The whole release.</td><td>The report of the job. Fix it with a new commit.</td></tr>
+<tr><td>live-check-after-prod (off)</td><td>The whole release.</td><td>The report of the job. Fix it with a new commit.</td></tr>
 </tbody></table></div>
 </section>
 
