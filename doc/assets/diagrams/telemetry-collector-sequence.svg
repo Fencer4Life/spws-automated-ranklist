@@ -1,0 +1,102 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 822" role="img" aria-label="Sequence diagram: a public page sends counts as a read request, the edge log keeps them, the Telemetry collector writes them to the database" style="width:100%;height:auto;color:var(--ink,#0f1319)">
+  <defs>
+    <marker id="tmfix-call" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="10" refX="10" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--accent,#12467e)"/></marker>
+    <marker id="tmfix-open" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M1,1 L10,6 L1,11" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6"/></marker>
+    <marker id="tmfix-call-r" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="10" refX="10" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--danger,#9e2418)"/></marker>
+    <marker id="tmfix-open-r" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M1,1 L10,6 L1,11" fill="none" stroke="var(--danger,#9e2418)" stroke-width="1.6"/></marker>
+  </defs>
+  <rect x="4" y="4" width="1192" height="814" rx="6" fill="none" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4"/>
+  <path d="M4 4 h700 v15 l-8 8 H4 z" fill="var(--accent-soft,#dbe7f5)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4"/>
+  <text x="14" y="21" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="11.5" font-weight="700" fill="var(--accent,#12467e)">sd Telemetry after the fix: the visitor writes nothing, the collector writes 4 times a day</text>
+  <rect x="46" y="36" width="168" height="714" rx="10" fill="var(--accent-soft,#dbe7f5)" fill-opacity="0.45" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.2" stroke-dasharray="3 4"/>
+  <text x="130" y="52" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="10.5" font-weight="700" letter-spacing="1" fill="var(--accent,#12467e)">BROWSER</text>
+  <rect x="246" y="36" width="568" height="714" rx="10" fill="var(--accent-soft,#dbe7f5)" fill-opacity="0.45" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.2" stroke-dasharray="3 4"/>
+  <text x="530" y="52" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="10.5" font-weight="700" letter-spacing="1" fill="var(--accent,#12467e)">PROD</text>
+  <rect x="876" y="36" width="168" height="714" rx="10" fill="var(--accent-soft,#dbe7f5)" fill-opacity="0.45" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.2" stroke-dasharray="3 4"/>
+  <text x="960" y="52" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="10.5" font-weight="700" letter-spacing="1" fill="var(--accent,#12467e)">GITHUB ACTIONS</text>
+  <path d="M130 118 L130 744" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <path d="M330 118 L330 744" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <path d="M530 118 L530 744" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <path d="M730 138 L730 744" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <path d="M960 118 L960 744" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <rect x="54" y="68" width="152" height="50" rx="8" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.6"/>
+  <text x="130" y="89" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">Public page</text>
+  <text x="130" y="106" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">telemetry/core.ts</text>
+  <rect x="254" y="68" width="152" height="50" rx="2" fill="var(--bg,#fff)" stroke="var(--muted,#414b59)" stroke-width="1.5" stroke-dasharray="6 3"/>
+  <text x="330" y="81" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10" font-style="italic" fill="var(--muted,#414b59)">«external system»</text>
+  <text x="330" y="96" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">Supabase API</text>
+  <text x="330" y="111" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11" fill="var(--muted,#414b59)">gateway</text>
+  <rect x="454" y="68" width="152" height="50" rx="2" fill="var(--bg,#fff)" stroke="var(--muted,#414b59)" stroke-width="1.5" stroke-dasharray="6 3"/>
+  <text x="530" y="81" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10" font-style="italic" fill="var(--muted,#414b59)">«external system»</text>
+  <text x="530" y="96" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">Edge log</text>
+  <text x="530" y="111" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11" fill="var(--muted,#414b59)">keeps 1 day</text>
+  <g fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.6"><path d="M704 71 v24 a26 7 0 0 0 52 0 v-24"/><ellipse cx="730" cy="71" rx="26" ry="7"/></g>
+  <text x="730" y="119" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">Database</text>
+  <text x="730" y="134" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">telemetry tables</text>
+  <rect x="884" y="68" width="152" height="50" rx="8" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.6"/>
+  <text x="960" y="89" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">Telemetry collector</text>
+  <text x="960" y="106" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">new tool</text>
+  <rect x="125" y="220" width="10" height="56" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <rect x="325" y="268" width="10" height="124" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <rect x="725" y="350" width="10" height="34" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <rect x="955" y="458" width="10" height="274" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <rect x="525" y="506" width="10" height="34" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <rect x="725" y="640" width="10" height="84" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <path d="M12 172 H1188 M12 176 H1188" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.2" fill="none"/>
+  <rect x="519" y="163" width="162" height="22" rx="4" fill="var(--surface,#fff)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.2"/>
+  <text x="600" y="178" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="12" font-weight="700" letter-spacing="1.5" fill="var(--accent,#12467e)">EACH PAGE VISIT</text>
+  <circle cx="70" cy="220" r="5" fill="var(--accent,#12467e)"/>
+  <path d="M75 220 L125 220" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#tmfix-open)"/>
+  <text x="118" y="214" text-anchor="end" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">page hides</text>
+  <path d="M135 268 L325 268" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#tmfix-open)"/>
+  <text x="230" y="248" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">1 · GET with the</text>
+  <text x="230" y="262" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">counts in the URL</text>
+  <path d="M335 316 L530 316" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#tmfix-open)"/>
+  <text x="430" y="296" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">2 · write one log</text>
+  <text x="430" y="310" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">line with the URL</text>
+  <path d="M335 350 L725 350" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#tmfix-call)"/>
+  <text x="430" y="344" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">3 · read-only call</text>
+  <path d="M725 384 L335 384" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#tmfix-open)"/>
+  <text x="630" y="378" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">no write, no WAL</text>
+  <path d="M12 410 H1188 M12 414 H1188" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.2" fill="none"/>
+  <rect x="528" y="401" width="144" height="22" rx="4" fill="var(--surface,#fff)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.2"/>
+  <text x="600" y="416" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="12" font-weight="700" letter-spacing="1.5" fill="var(--accent,#12467e)">4 TIMES A DAY</text>
+  <circle cx="864" cy="458" r="5" fill="var(--accent,#12467e)"/>
+  <path d="M869 458 L955 458" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#tmfix-open)"/>
+  <text x="948" y="452" text-anchor="end" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">timer</text>
+  <path d="M955 506 L535 506" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#tmfix-call)"/>
+  <text x="845" y="486" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">4 · read the log</text>
+  <text x="845" y="500" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">lines of 24 hours</text>
+  <path d="M535 540 L955 540" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#tmfix-open)"/>
+  <text x="630" y="534" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">the URLs</text>
+  <path d="M965 560 h30 v32 h-30" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#tmfix-call)"/>
+  <text x="1005" y="572" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">5 · check each name,</text>
+  <text x="1005" y="586" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">sum by hour</text>
+  <path d="M955 640 L735 640" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#tmfix-call)"/>
+  <text x="845" y="620" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">6 · write the counts</text>
+  <text x="845" y="634" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">of each hour</text>
+  <path d="M746 656 h136 l10 10 v30 h-146 z" fill="var(--warn-soft,#f4e6c8)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.1"/>
+  <text x="756" y="672" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">PROD has the counts</text>
+  <text x="756" y="686" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">now: 1 write</text>
+  <path d="M735 724 L955 724" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#tmfix-open)"/>
+  <text x="845" y="718" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">done</text>
+  <path d="M12 754 H1188" stroke="var(--line-strong,#b3bdcc)" stroke-width="1" fill="none"/>
+  <path d="M20 774 H52" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#tmfix-call)"/>
+  <text x="60" y="778" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">call: the sender waits</text>
+  <path d="M220 774 H252" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#tmfix-open)"/>
+  <text x="260" y="778" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">message: the sender does not wait</text>
+  <path d="M489 774 H521" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#tmfix-open)"/>
+  <text x="529" y="778" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">answer</text>
+  <circle cx="593" cy="774" r="4.5" fill="var(--accent,#12467e)"/><path d="M598 774 H620" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#tmfix-open)"/>
+  <text x="628" y="778" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">trigger from outside the diagram</text>
+  <rect x="863" y="766" width="9" height="16" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <text x="891" y="778" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">a participant at work</text>
+  <rect x="22" y="791" width="28" height="14" rx="3" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.4"/>
+  <text x="60" y="802" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">part of our system</text>
+  <g fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"><path d="M201 793 v9 a10 3 0 0 0 20 0 v-9"/><ellipse cx="211" cy="793" rx="10" ry="3"/></g>
+  <text x="235" y="802" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">data store</text>
+  <rect x="321" y="791" width="28" height="14" rx="1" fill="var(--bg,#fff)" stroke="var(--muted,#414b59)" stroke-width="1.3" stroke-dasharray="5 3"/>
+  <text x="359" y="802" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">system of a different party</text>
+  <rect x="553" y="791" width="28" height="14" rx="4" fill="var(--accent-soft,#dbe7f5)" fill-opacity="0.6" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.2" stroke-dasharray="3 4"/>
+  <text x="591" y="802" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">environment or platform</text>
+</svg>

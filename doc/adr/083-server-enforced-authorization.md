@@ -10,6 +10,12 @@
 
 §4 gains one function: `fn_telemetry_record`. The role `anon` can call it, and it writes only counts. The function adds to a row that exists, or makes a new row, and it stops at the 10 MB limit of the telemetry tables. pgTAP 52.7 and `scripts/check-security-posture.sh` change in the same change. The user signed ADR-126 on 8 Dec 2026. The function is planned for release 1.
 
+## Amendment (2026-12-10, by [ADR-126](126-telemetry-anonymous-counts-form-registry-health-dashboard.md) — the visitor sends the counts with a read)
+
+§4 gains one function: `fn_telemetry_ping`. The role `anon` can call it with GET. It is IMMUTABLE, it reads no table and it writes nothing. The Supabase edge log keeps the address of the request, and the Telemetry collector writes the sums with the service role (`fn_telemetry_write_hours`).
+
+The root cause is in the amendment of 2026-12-10 of ADR-126: each visitor write closed a WAL file of 16 MB. The internal functions `fn_telemetry_add` and `fn_telemetry_write_hours` grant `anon` and `authenticated` nothing (pgTAP TWH.03). pgTAP 52.7 and `scripts/check-security-posture.sh` change in the same change. Release 4 of the plan `doc/plans/telemetry-no-visitor-write-plan-2026-12-09.html` removes `fn_telemetry_record` from §4. The user signed the plan on 2026-12-10.
+
 ## Context
 
 ADR-016 §Context already recorded this bug class, in March 2026:

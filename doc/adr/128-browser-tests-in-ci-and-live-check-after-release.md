@@ -10,6 +10,10 @@
 
 **Source:** `doc/plans/playwright-in-ci-brainstorm-2026-12-09.html` (rev 5, signed 2026-12-09)
 
+## Amendment (2026-12-10, by [ADR-126](126-telemetry-anonymous-counts-form-registry-health-dashboard.md) — the guard stops the new telemetry read too)
+
+From release 3 of the amendment of 2026-12-10 of ADR-126, a public page sends its counts with GET to `fn_telemetry_ping`. The Telemetry collector counts each line of the edge log. Thus the telemetry guard of the live check (`frontend/live/telemetry-block.ts`) stops `**/rest/v1/rpc/fn_telemetry_ping*` in addition to `**/rest/v1/rpc/fn_telemetry_record*`. A page of an older release still posts to the old function. PWCI.09 checks the two patterns. The live check thus still adds no count to CERT or PROD.
+
 ## Context
 
 The project had 70 browser tests (Playwright) in 6 files in `frontend/e2e/`. No gate ran them: not CI, not the preflight. Four defects of this project showed only in a browser. The last one was on PROD on 9 Dec 2026. An old `main.ce.js` from the browser cache asked for a dashboard file of an earlier release, and that file was gone (ADR-127). Vitest runs in jsdom, which has no layout, no real cache and no real network.

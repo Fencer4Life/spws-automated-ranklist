@@ -67,7 +67,7 @@ read -r -d '' ALLOWLIST <<'EOF' || true
 'fn_name_without_title','fn_registration_name_check',
 'fn_registration_name_suggestions','fn_set_registration_name_source',
 'fn_registration_entry_ranks','fn_event_revenue_report',
-'fn_telemetry_record'
+'fn_telemetry_record','fn_telemetry_ping'
 EOF
 # The third-to-last line holds the FR-167 additions of 2026-11-21 (the title
 # rule the lookups call, and the name check's two answers); the second-to-last

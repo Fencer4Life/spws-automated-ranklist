@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Telemetry with no visitor write to the database: brainstorm and plan</title>
+<style>
+  :root{
+    --bg:#e8ecf3; --surface:#ffffff; --surface-2:#dce2ec;
+    --ink:#0f1319; --muted:#414b59; --faint:#6b7482;
+    --line:#c9d1dc; --line-strong:#b3bdcc;
+    --accent:#12467e; --accent-ink:#0d3763; --accent-soft:#dbe7f5;
+    --danger:#9e2418; --danger-soft:#f7ddd9;
+    --good:#0f5f37; --good-soft:#d8eede;
+    --warn:#7a4d02; --warn-soft:#f4e6c8;
+    --serif:"Iowan Old Style","Charter","Palatino Linotype",Palatino,Georgia,serif;
+    --sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,"Cascadia Code",Consolas,monospace;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --bg:#12151b; --surface:#1b2029; --surface-2:#232935;
+      --ink:#f1f4f8; --muted:#aeb8c6; --faint:#7c8797;
+      --line:#2c333f; --line-strong:#3c4552;
+      --accent:#8cbdec; --accent-ink:#a9d0f5; --accent-soft:#1a2a3c;
+      --danger:#f59a90; --danger-soft:#331d1a;
+      --good:#6cdc98; --good-soft:#15271b;
+      --warn:#e6bd6f; --warn-soft:#282011;
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#12151b; --surface:#1b2029; --surface-2:#232935;
+    --ink:#f1f4f8; --muted:#aeb8c6; --faint:#7c8797;
+    --line:#2c333f; --line-strong:#3c4552;
+    --accent:#8cbdec; --accent-ink:#a9d0f5; --accent-soft:#1a2a3c;
+    --danger:#f59a90; --danger-soft:#331d1a;
+    --good:#6cdc98; --good-soft:#15271b;
+    --warn:#e6bd6f; --warn-soft:#282011;
+  }
+  :root[data-theme="light"]{
+    --bg:#e8ecf3; --surface:#ffffff; --surface-2:#dce2ec;
+    --ink:#0f1319; --muted:#414b59; --faint:#6b7482;
+    --line:#c9d1dc; --line-strong:#b3bdcc;
+    --accent:#12467e; --accent-ink:#0d3763; --accent-soft:#dbe7f5;
+    --danger:#9e2418; --danger-soft:#f7ddd9;
+    --good:#0f5f37; --good-soft:#d8eede;
+    --warn:#7a4d02; --warn-soft:#f4e6c8;
+  }
+
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:20px;line-height:1.62;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:56rem;margin:0 auto;padding:60px 30px 110px}
+  code,.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+  code{background:var(--surface-2);color:var(--ink);padding:.1em .4em;border-radius:5px;font-size:.82em;font-weight:600;border:1px solid var(--line)}
+  a{color:var(--accent)}
+  a:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:2px}
+
+  .eyebrow{font-family:var(--mono);font-size:14px;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);margin:0 0 16px;font-weight:700}
+  h1{font-family:var(--serif);font-weight:700;font-size:clamp(38px,6vw,56px);line-height:1.06;letter-spacing:-.015em;margin:0 0 20px;text-wrap:balance;max-width:19ch;color:var(--ink)}
+  .dek{font-size:23px;line-height:1.5;color:var(--muted);margin:0 0 28px;max-width:56ch}
+  .dek b{color:var(--ink);font-weight:700}
+  .meta{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 8px}
+  .pill{display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);font-size:14px;letter-spacing:.02em;font-weight:600;padding:7px 13px;border-radius:7px;border:1px solid var(--line-strong);background:var(--surface);color:var(--muted)}
+  .pill .dot{width:8px;height:8px;border-radius:50%;background:var(--accent)}
+  .pill.warn .dot{background:var(--warn)}
+  .pill.danger .dot{background:var(--danger)}
+
+  .rule{height:2px;background:var(--line);border:0;margin:48px 0}
+  section{margin-top:52px}
+  .kicker{font-family:var(--mono);font-size:14px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:700;margin:0 0 10px}
+  h2{font-family:var(--serif);font-weight:700;font-size:33px;line-height:1.14;letter-spacing:-.012em;margin:0 0 18px;text-wrap:balance;color:var(--ink)}
+  h3{font-size:20px;font-weight:800;margin:26px 0 10px;letter-spacing:.005em;color:var(--ink)}
+  p{margin:0 0 16px;max-width:64ch}
+  ul,ol{margin:0 0 16px;padding-left:1.4em;max-width:64ch}
+  li{margin:9px 0}
+  li::marker{color:var(--accent)}
+  strong{font-weight:700;color:var(--ink)}
+  em{font-style:italic;color:var(--ink)}
+
+  .note{border:1px solid var(--line);border-left-width:5px;border-radius:10px;background:var(--surface);padding:18px 22px;margin:20px 0;max-width:none}
+  .note>:last-child{margin-bottom:0}
+  .note .lede{font-weight:800;font-size:19px;margin:0 0 8px;display:flex;align-items:center;gap:11px}
+  .note p{max-width:62ch}
+  .note.danger{border-left-color:var(--danger);background:var(--danger-soft)}
+  .note.danger .lede{color:var(--danger)}
+  .note.good{border-left-color:var(--good);background:var(--good-soft)}
+  .note.good .lede{color:var(--good)}
+  .note.warn{border-left-color:var(--warn);background:var(--warn-soft)}
+  .note.warn .lede{color:var(--warn)}
+  .note.accent{border-left-color:var(--accent);background:var(--accent-soft)}
+  .note.accent .lede{color:var(--accent-ink)}
+  .tick{font-family:var(--mono);font-weight:800;font-size:17px}
+
+  .op{margin:22px 0}
+  .op-tag{display:inline-block;font-family:var(--mono);font-size:14px;font-weight:800;letter-spacing:.09em;padding:5px 12px;border-radius:6px;margin-bottom:2px;background:var(--surface-2);border:1px solid var(--line);color:var(--muted)}
+  .op-tag.c{color:var(--good);background:var(--good-soft);border-color:transparent}
+  .op-tag.u{color:var(--accent);background:var(--accent-soft);border-color:transparent}
+  .op-tag.d{color:var(--danger);background:var(--danger-soft);border-color:transparent}
+  .op .set{font-family:var(--mono);font-size:16px;color:var(--faint);margin-left:10px}
+
+  .tablewrap{overflow-x:auto;margin:18px 0;border:1px solid var(--line);border-radius:10px}
+  table{border-collapse:collapse;width:100%;font-size:17px;min-width:560px}
+  th,td{text-align:left;vertical-align:top;padding:13px 16px;border-bottom:1px solid var(--line)}
+  tr:last-child td{border-bottom:0}
+  thead th{background:var(--surface-2);font-family:var(--mono);font-size:13px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:700}
+  tbody tr:hover{background:var(--surface-2)}
+  td code{background:transparent;border:0;padding:0;font-size:.9em;color:var(--muted)}
+  .chip{font-family:var(--mono);font-size:13px;font-weight:800;letter-spacing:.03em;padding:3px 9px;border-radius:6px;white-space:nowrap}
+  .chip.over{color:var(--danger);background:var(--danger-soft)}
+  .chip.fill{color:var(--accent);background:var(--accent-soft)}
+  .chip.never{color:var(--good);background:var(--good-soft)}
+  .chip.warn{color:var(--warn);background:var(--warn-soft)}
+  .chip.plain{color:var(--muted);background:var(--surface-2);border:1px solid var(--line)}
+  .strike{text-decoration:line-through;color:var(--faint)}
+
+  pre.trace{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-left:5px solid var(--warn);border-radius:10px;padding:16px 20px;margin:18px 0;font-family:var(--mono);font-size:15px;line-height:1.7;color:var(--ink)}
+  pre.trace b{color:var(--danger)}
+
+  ol.steps{counter-reset:step;list-style:none;padding-left:0;max-width:64ch}
+  ol.steps>li{position:relative;padding-left:48px;margin:15px 0;min-height:32px}
+  ol.steps>li::before{counter-increment:step;content:counter(step);position:absolute;left:0;top:-2px;width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:16px;font-weight:800;background:var(--accent);color:#fff;border:0}
+  .foot{margin-top:60px;padding-top:24px;border-top:2px solid var(--line);font-size:15px;color:var(--faint);font-family:var(--mono)}
+</style>
+<style>
+  :root{--series-1:#257de0;--series-2:#f47230}
+  @media (prefers-color-scheme:dark){:root{--series-1:#338ced;--series-2:#e76624}}
+  :root[data-theme="dark"]{--series-1:#338ced;--series-2:#e76624}
+  :root[data-theme="light"]{--series-1:#257de0;--series-2:#f47230}
+  .chart,.flow{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:18px 20px 12px;margin:18px 0}
+  .chart h3{margin:0 0 4px}.chart .sub{font-size:15px;color:var(--muted);margin:0 0 10px;max-width:none}
+  .chart svg,.flow svg{display:block;width:100%;height:auto;overflow:visible}
+  .lbl{font-family:var(--mono);font-size:13px;fill:var(--muted)}.val{font-family:var(--mono);font-size:13px;fill:var(--ink);font-weight:700}
+  .tip{position:fixed;pointer-events:none;background:var(--surface);color:var(--ink);border:1px solid var(--line-strong);border-radius:8px;padding:8px 11px;font-family:var(--mono);font-size:13px;line-height:1.5;display:none;z-index:9}
+</style>
+
+<div class="wrap">
+
+  <p class="eyebrow">PROD · Telemetry · Brainstorm and plan · rev 1 · signed 10 Dec 2026</p>
+  <h1>Telemetry with no visitor write to the database</h1>
+  <p class="dek">Each telemetry post is a database write, and each write closes a 16 MB WAL file. The fix: <b>the visitor sends a read request, the Supabase edge log keeps the counts, and one job writes them 4 times a day.</b></p>
+  <div class="meta">
+    <span class="pill"><span class="dot"></span>Signed: "Sign as recommended", D1 to D7</span>
+    <span class="pill">amends ADR-126, ADR-083, ADR-128</span>
+    <span class="pill">proofs P1 to P4 done</span>
+    <span class="pill">built, not committed</span>
+    <span class="pill">background: <a href="prod-disk-io-explained-2026-12-09.html">the explainer</a></span>
+  </div>
+
+  <hr class="rule">
+
+  <section>
+    <p class="kicker">First, the facts</p>
+    <h2>What the telemetry costs today</h2>
+    <div class="note good">
+      <p class="lede"><span class="tick">✓</span> The Free plan is not in danger</p>
+      <p>The Supabase mail is a warning about disk speed. It does not end the plan, and it costs no money. In the last 24 hours, PROD answered 4,858 requests with 0 server errors.</p>
+    </div>
+    <div class="note warn">
+      <p class="lede"><span class="tick">!</span> But the design wastes disk work, and it was my design</p>
+      <p>One telemetry post writes 1,180 bytes of WAL records. Postgres on Supabase then closes a WAL file of 16 MB. In the last 24 hours, the telemetry post was the only write in 236 of the 264 periods of 2 minutes with a write.</p>
+      <p>The plan of ADR-126 did not examine <code>archive_timeout</code>. That was my error.</p>
+    </div>
+    <div class="note accent">
+      <p class="lede"><span class="tick">i</span> One limit of this fix</p>
+      <p>The WAL files use less than 7 % of the Disk IO Budget. Thus this fix removes the waste, but it is possible that the mail comes again. The Disk IO chart in the Supabase dashboard (decision D1 of <a href="prod-disk-io-assessment-2026-12-09.html">the assessment</a>) tells us that. Release 1 of this plan adds our own daily measure.</p>
+    </div>
+  </section>
+
+  <section>
+    <p class="kicker">Build · 10 Dec 2026, after the sign-off</p>
+    <h2>What is built, and what is not</h2>
+    <p>You wrote on 10 Dec: <q>make sure you update the telemetry documents and ADRs / I sign off</q>. Releases 1 to 3 are built on LOCAL, test first. Nothing is committed and nothing is pushed.</p>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Release</th><th>Files</th><th>Tests</th></tr></thead>
+      <tbody>
+        <tr><td><b>1 · Measure</b></td><td>Migration <code>20261213000001_health_wal_counter.sql</code> (<code>fn_wal_counter</code>). <code>python/tools/health_snapshot.py</code>: the WAL files of a day and the alert at 200. The row "WAL files of a day" in the table All limits, in Polish and English.</td><td>WALC.01–05, HSNAP.19–22, HDASH.36</td></tr>
+        <tr><td><b>2 · Database</b></td><td>Migration <code>20261213000002_telemetry_write_hours.sql</code>: <code>fn_telemetry_ping</code>, <code>fn_telemetry_add</code>, <code>fn_telemetry_write_hours</code> and <code>tbl_telemetry_hour</code>. <code>fn_telemetry_record</code> calls <code>fn_telemetry_add</code>. The allowlist of pgTAP 52.7 and of <code>scripts/check-security-posture.sh</code>.</td><td>TWH.01–12. TELEM.01–27 unchanged and green.</td></tr>
+        <tr><td><b>3 · Collector and module</b></td><td><code>python/tools/telemetry_collect.py</code>, the workflow <code>telemetry-collect.yml</code>, the GET send in <code>frontend/src/lib/telemetry/core.ts</code>, the live guard <code>frontend/live/telemetry-block.ts</code>, and the LOCAL proof script.</td><td>TCOL.01–10, TM.24, TM.24b, PWCI.09, and the three test files that read the sent batch.</td></tr>
+        <tr><td><b>4 · Remove the old write</b></td><td>Not built. It comes after release 3 is on PROD.</td><td>–</td></tr>
+      </tbody>
+    </table></div>
+    <h3>The gates on LOCAL</h3>
+    <ul>
+      <li>pytest: 3,572 passed. vitest: 1,886 passed. pgTAP: 159 files, 2,162 tests passed.</li>
+      <li>ruff, the format check and basedpyright: 0 findings. svelte-check: 0 errors. postgrestools: 205 files, 0 findings.</li>
+      <li>The proof in a real browser on LOCAL: one click sent one GET ping (HTTP 200). The counts went up by 1 use and 1 view.</li>
+      <li>The ADR twins and the documentation check are valid.</li>
+    </ul>
+    <h3>The documents</h3>
+    <ul>
+      <li>ADR-126: the amendment of 2026-12-10, with a flow diagram and a sequence diagram. ADR-083 and ADR-128: one amendment each.</li>
+      <li>The handbook: the telemetry section, the security posture, the workflow catalog, the CI/CD page, and a new runbook section for the two new messages.</li>
+      <li>The RTM: FR-189, FR-191, PWCI.09 and six new rows of acceptance IDs. The Specification, Appendix C: the rows of ADR-126, ADR-083 and ADR-128.</li>
+      <li><code>doc/claude/ui-telemetry.md</code>: the LOCAL proof now writes each batch through <code>fn_telemetry_add</code>.</li>
+    </ul>
+  </section>
+
+  <section>
+    <p class="kicker">Proofs · done on 9 Dec 2026, after the sign-off</p>
+    <h2>The results of P1 to P4</h2>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Proof</th><th>What I did</th><th>Result</th><th></th></tr></thead>
+      <tbody>
+        <tr><td><b>P1</b> · a long address in the edge log</td><td>I sent three read requests to CERT with the public key of the CERT page. The addresses had 2,099, 6,099 and 12,100 characters. CERT answered HTTP 400 (an unknown filter), as expected.</td><td>The CERT edge log kept each full address, with its last characters. A telemetry batch of 100 items needs less than 8 kB.</td><td><span class="chip never">passed</span></td></tr>
+        <tr><td><b>P2</b> · a read writes no WAL</td><td>On LOCAL, I measured the WAL position before and after a read. On PROD, <code>pg_stat_statements</code> shows the read-only visitor calls.</td><td>The read wrote 0 bytes. PostgREST runs each GET in a read-only transaction, so <code>fn_telemetry_ping</code> cannot write. A read of a table can clean a page and write WAL, so the function reads no table.</td><td><span class="chip never">passed</span></td></tr>
+        <tr><td><b>P3</b> · the log is readable through the API</td><td>I read the CERT and PROD edge logs through the Supabase log tool. That tool uses the Management API with my account.</td><td>The rows have the address, the time and the status. The read with the CI token needs code, so it is the first test of release 3 on CERT.</td><td><span class="chip warn">passed in part</span></td></tr>
+        <tr><td><b>P4</b> · UNLOGGED tables still write WAL</td><td>On LOCAL, I measured one upsert on an UNLOGGED table and one on a normal table. Then I dropped the two probe tables.</td><td>UNLOGGED: 48 bytes (the COMMIT record). Normal: 184 to 320 bytes. 48 bytes are enough to close a WAL file. Option E stays rejected.</td><td><span class="chip never">passed</span></td></tr>
+      </tbody>
+    </table></div>
+    <p>No proof failed. Thus option A stays the design, and option B is not necessary.</p>
+  </section>
+
+  <section>
+    <p class="kicker">D7 · the text for Supabase support</p>
+    <h2>A message that you can send from your account</h2>
+    <div class="note accent">
+      <p class="verbatim">Subject: Request to raise archive_timeout for project ywgymtgcyturldazcpmw<br><br>
+      Hello. Our project ywgymtgcyturldazcpmw (Free plan, Nano) got a Disk IO Budget warning on 9 Dec 2026. archive_timeout is 120 s on this project. A small write closes a full 16 MB WAL segment. In 24 hours, the project closed 351 segments, but it wrote only about 5 MB of WAL records. We accept a longer recovery point. Can you set archive_timeout to 15 minutes, or tell us the reason that 120 s is necessary on the Free plan? Thank you.</p>
+    </div>
+  </section>
+
+  <section>
+    <p class="kicker">Brainstorm · the constraint</p>
+    <h2>Why a cache inside the database cannot work</h2>
+    <p>You asked for a cache of the telemetry posts or of the <code>fn_telemetry_record</code> calls. The cache is the correct idea. But the cache cannot be in Postgres. These are the reasons:</p>
+    <ul>
+      <li>Each transaction that writes gets a transaction number, and Postgres writes its COMMIT to the WAL. This is true for each table type.</li>
+      <li>An UNLOGGED table writes no row data to the WAL. But its transaction still writes the COMMIT record. Thus the WAL file still closes. (Source: the Postgres source code. I did not test it.)</li>
+      <li>Supabase does not let us change <code>archive_timeout</code>. The parameter is not in the list of the Supabase page "Customizing Postgres configs".</li>
+      <li>A read does not write. On PROD, 42,874 read-only calls of visitors wrote 0 bytes of WAL.</li>
+    </ul>
+    <p>Thus the rule for the design is: <b>a visitor must never cause a database write for telemetry.</b> The counts must wait in a place that is not Postgres. Then one job writes them in one transaction.</p>
+  </section>
+
+  <section>
+    <p class="kicker">Brainstorm · the options</p>
+    <h2>Where the counts can wait</h2>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Option</th><th>How it works</th><th>Good</th><th>Bad</th><th></th></tr></thead>
+      <tbody>
+        <tr><td><b>A · The Supabase edge log</b></td><td>The page sends the counts in the address of a read request. Supabase writes each request address to its edge log. A job reads the log and writes the sums.</td><td>No new service, no new account, no new secret. The visitor has no write. The log exists today.</td><td>The Free plan keeps the log for 1 day. A log is "best effort": Supabase can lose a line. LOCAL has no edge log.</td><td><span class="chip never">recommended</span></td></tr>
+        <tr><td><b>B · A buffer service outside Supabase</b></td><td>A small Cloudflare Worker receives the counts and keeps them. A job reads them one time a day.</td><td>Keeps the data for weeks. Made for this job.</td><td>A new vendor, a new account, a new secret, a new part to release and to monitor.</td><td><span class="chip plain">fallback</span></td></tr>
+        <tr><td><b>C · A buffer in the WordPress site</b></td><td>A small WordPress endpoint stores the counts in its own database.</td><td>No new vendor.</td><td>Needs a WordPress plugin on the host. The github.io pages then send data to a different site. I did not examine the host.</td><td><span class="chip plain">not now</span></td></tr>
+        <tr><td><b>D · The browser keeps the counts longer</b></td><td>The page stores the counts and sends them later, or only at fixed minutes of the hour.</td><td>Small change.</td><td>Visitors come at all times, so the writes stay in most periods. A visitor who does not come back loses the counts.</td><td><span class="chip over">rejected</span></td></tr>
+        <tr><td><b>E · UNLOGGED telemetry tables</b></td><td>The tables write no row data to the WAL.</td><td>One migration.</td><td>The COMMIT record still closes the WAL file. A crash empties the tables.</td><td><span class="chip over">rejected</span></td></tr>
+        <tr><td><b>F · Send the PROD telemetry to the CERT database</b></td><td>The PROD pages post to CERT.</td><td>Almost no code.</td><td>It moves the WAL files to CERT. It does not remove them.</td><td><span class="chip over">rejected</span></td></tr>
+        <tr><td><b>G · Micro compute</b></td><td>About $10 a month, 2 times the baseline.</td><td>No code.</td><td>It pays for the waste. It ends the Free plan target of ADR-125.</td><td><span class="chip over">rejected</span></td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section>
+    <p class="kicker">The solution</p>
+    <h2>Option A: the edge log is the buffer</h2>
+    <p>The flow diagram shows where the counts go today and after the fix. It shows which step writes to the database.</p>
+    <div class="flow">
+      <svg viewBox="0 0 900 330" role="img" aria-label="Flow today and after the fix">
+        <defs><marker id="fa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--muted)"/></marker></defs>
+        <g font-family="system-ui,sans-serif" font-size="13" fill="var(--ink)">
+          <text x="10" y="20" font-weight="700" font-size="14">TODAY</text>
+          <rect x="10" y="32" width="170" height="64" rx="10" fill="var(--accent-soft)" stroke="var(--line-strong)"/><text x="95" y="60" text-anchor="middle" font-weight="700">Public page</text><text x="95" y="80" text-anchor="middle">POST, at once</text>
+          <rect x="250" y="32" width="190" height="64" rx="10" fill="var(--surface-2)" stroke="var(--line-strong)"/><text x="345" y="60" text-anchor="middle" font-weight="700">fn_telemetry_record</text><text x="345" y="80" text-anchor="middle">1 write for each post</text>
+          <rect x="510" y="32" width="170" height="64" rx="10" fill="var(--danger-soft)" stroke="var(--line-strong)"/><text x="595" y="60" text-anchor="middle" font-weight="700">Database</text><text x="595" y="80" text-anchor="middle">about 1,100 writes a day</text>
+          <rect x="750" y="32" width="140" height="64" rx="10" fill="var(--danger-soft)" stroke="var(--line-strong)"/><text x="820" y="60" text-anchor="middle" font-weight="700">WAL files</text><text x="820" y="80" text-anchor="middle">236 and more a day</text>
+
+          <text x="10" y="150" font-weight="700" font-size="14">AFTER THE FIX</text>
+          <rect x="10" y="162" width="170" height="64" rx="10" fill="var(--accent-soft)" stroke="var(--line-strong)"/><text x="95" y="190" text-anchor="middle" font-weight="700">Public page</text><text x="95" y="210" text-anchor="middle">GET, counts in the URL</text>
+          <rect x="250" y="162" width="190" height="64" rx="10" fill="var(--surface-2)" stroke="var(--line-strong)" stroke-dasharray="6 4"/><text x="345" y="190" text-anchor="middle" font-weight="700">Supabase API</text><text x="345" y="210" text-anchor="middle">read-only call, no write</text>
+          <rect x="250" y="256" width="190" height="64" rx="10" fill="var(--surface-2)" stroke="var(--line-strong)" stroke-dasharray="6 4"/><text x="345" y="284" text-anchor="middle" font-weight="700">Edge log</text><text x="345" y="304" text-anchor="middle">keeps the URL for 1 day</text>
+          <rect x="510" y="256" width="170" height="64" rx="10" fill="var(--accent-soft)" stroke="var(--line-strong)"/><text x="595" y="284" text-anchor="middle" font-weight="700">Telemetry collector</text><text x="595" y="304" text-anchor="middle">4 runs a day</text>
+          <rect x="510" y="162" width="170" height="64" rx="10" fill="var(--good-soft)" stroke="var(--line-strong)"/><text x="595" y="190" text-anchor="middle" font-weight="700">Database</text><text x="595" y="210" text-anchor="middle">4 writes a day</text>
+          <rect x="750" y="162" width="140" height="64" rx="10" fill="var(--good-soft)" stroke="var(--line-strong)"/><text x="820" y="190" text-anchor="middle" font-weight="700">WAL files</text><text x="820" y="210" text-anchor="middle">about 8 a day</text>
+        </g>
+        <g stroke="var(--muted)" stroke-width="2" fill="none" marker-end="url(#fa)">
+          <line x1="180" y1="64" x2="248" y2="64"/><line x1="440" y1="64" x2="508" y2="64"/><line x1="680" y1="64" x2="748" y2="64"/>
+          <line x1="180" y1="194" x2="248" y2="194"/><line x1="345" y1="226" x2="345" y2="254"/><line x1="440" y1="288" x2="508" y2="288"/><line x1="595" y1="256" x2="595" y2="228"/><line x1="680" y1="194" x2="748" y2="194"/>
+        </g>
+      </svg>
+    </div>
+
+    <p>The sequence diagram shows the two scenarios in time: one page visit, and one run of the Telemetry collector.</p>
+    <div class="flow">
+<svg viewBox="0 0 1200 822" role="img" aria-label="Sequence diagram: a public page sends counts as a read request, the edge log keeps them, the Telemetry collector writes them to the database" style="width:100%;height:auto;color:var(--ink,#0f1319)">
+  <defs>
+    <marker id="tmfix-call" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="10" refX="10" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--accent,#12467e)"/></marker>
+    <marker id="tmfix-open" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M1,1 L10,6 L1,11" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6"/></marker>
+    <marker id="tmfix-call-r" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="10" refX="10" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--danger,#9e2418)"/></marker>
+    <marker id="tmfix-open-r" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M1,1 L10,6 L1,11" fill="none" stroke="var(--danger,#9e2418)" stroke-width="1.6"/></marker>
+  </defs>
+  <rect x="4" y="4" width="1192" height="814" rx="6" fill="none" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4"/>
+  <path d="M4 4 h700 v15 l-8 8 H4 z" fill="var(--accent-soft,#dbe7f5)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4"/>
+  <text x="14" y="21" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="11.5" font-weight="700" fill="var(--accent,#12467e)">sd Telemetry after the fix: the visitor writes nothing, the collector writes 4 times a day</text>
+  <rect x="46" y="36" width="168" height="714" rx="10" fill="var(--accent-soft,#dbe7f5)" fill-opacity="0.45" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.2" stroke-dasharray="3 4"/>
+  <text x="130" y="52" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="10.5" font-weight="700" letter-spacing="1" fill="var(--accent,#12467e)">BROWSER</text>
+  <rect x="246" y="36" width="568" height="714" rx="10" fill="var(--accent-soft,#dbe7f5)" fill-opacity="0.45" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.2" stroke-dasharray="3 4"/>
+  <text x="530" y="52" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="10.5" font-weight="700" letter-spacing="1" fill="var(--accent,#12467e)">PROD</text>
+  <rect x="876" y="36" width="168" height="714" rx="10" fill="var(--accent-soft,#dbe7f5)" fill-opacity="0.45" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.2" stroke-dasharray="3 4"/>
+  <text x="960" y="52" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="10.5" font-weight="700" letter-spacing="1" fill="var(--accent,#12467e)">GITHUB ACTIONS</text>
+  <path d="M130 118 L130 744" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <path d="M330 118 L330 744" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <path d="M530 118 L530 744" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <path d="M730 138 L730 744" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <path d="M960 118 L960 744" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <rect x="54" y="68" width="152" height="50" rx="8" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.6"/>
+  <text x="130" y="89" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">Public page</text>
+  <text x="130" y="106" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">telemetry/core.ts</text>
+  <rect x="254" y="68" width="152" height="50" rx="2" fill="var(--bg,#fff)" stroke="var(--muted,#414b59)" stroke-width="1.5" stroke-dasharray="6 3"/>
+  <text x="330" y="81" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10" font-style="italic" fill="var(--muted,#414b59)">«external system»</text>
+  <text x="330" y="96" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">Supabase API</text>
+  <text x="330" y="111" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11" fill="var(--muted,#414b59)">gateway</text>
+  <rect x="454" y="68" width="152" height="50" rx="2" fill="var(--bg,#fff)" stroke="var(--muted,#414b59)" stroke-width="1.5" stroke-dasharray="6 3"/>
+  <text x="530" y="81" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10" font-style="italic" fill="var(--muted,#414b59)">«external system»</text>
+  <text x="530" y="96" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">Edge log</text>
+  <text x="530" y="111" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11" fill="var(--muted,#414b59)">keeps 1 day</text>
+  <g fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.6"><path d="M704 71 v24 a26 7 0 0 0 52 0 v-24"/><ellipse cx="730" cy="71" rx="26" ry="7"/></g>
+  <text x="730" y="119" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">Database</text>
+  <text x="730" y="134" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">telemetry tables</text>
+  <rect x="884" y="68" width="152" height="50" rx="8" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.6"/>
+  <text x="960" y="89" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">Telemetry collector</text>
+  <text x="960" y="106" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">new tool</text>
+  <rect x="125" y="220" width="10" height="56" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <rect x="325" y="268" width="10" height="124" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <rect x="725" y="350" width="10" height="34" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <rect x="955" y="458" width="10" height="274" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <rect x="525" y="506" width="10" height="34" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <rect x="725" y="640" width="10" height="84" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <path d="M12 172 H1188 M12 176 H1188" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.2" fill="none"/>
+  <rect x="519" y="163" width="162" height="22" rx="4" fill="var(--surface,#fff)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.2"/>
+  <text x="600" y="178" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="12" font-weight="700" letter-spacing="1.5" fill="var(--accent,#12467e)">EACH PAGE VISIT</text>
+  <circle cx="70" cy="220" r="5" fill="var(--accent,#12467e)"/>
+  <path d="M75 220 L125 220" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#tmfix-open)"/>
+  <text x="118" y="214" text-anchor="end" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">page hides</text>
+  <path d="M135 268 L325 268" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#tmfix-open)"/>
+  <text x="230" y="248" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">1 · GET with the</text>
+  <text x="230" y="262" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">counts in the URL</text>
+  <path d="M335 316 L530 316" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#tmfix-open)"/>
+  <text x="430" y="296" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">2 · write one log</text>
+  <text x="430" y="310" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">line with the URL</text>
+  <path d="M335 350 L725 350" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#tmfix-call)"/>
+  <text x="430" y="344" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">3 · read-only call</text>
+  <path d="M725 384 L335 384" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#tmfix-open)"/>
+  <text x="630" y="378" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">no write, no WAL</text>
+  <path d="M12 410 H1188 M12 414 H1188" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.2" fill="none"/>
+  <rect x="528" y="401" width="144" height="22" rx="4" fill="var(--surface,#fff)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.2"/>
+  <text x="600" y="416" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="12" font-weight="700" letter-spacing="1.5" fill="var(--accent,#12467e)">4 TIMES A DAY</text>
+  <circle cx="864" cy="458" r="5" fill="var(--accent,#12467e)"/>
+  <path d="M869 458 L955 458" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#tmfix-open)"/>
+  <text x="948" y="452" text-anchor="end" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">timer</text>
+  <path d="M955 506 L535 506" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#tmfix-call)"/>
+  <text x="845" y="486" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">4 · read the log</text>
+  <text x="845" y="500" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">lines of 24 hours</text>
+  <path d="M535 540 L955 540" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#tmfix-open)"/>
+  <text x="630" y="534" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">the URLs</text>
+  <path d="M965 560 h30 v32 h-30" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#tmfix-call)"/>
+  <text x="1005" y="572" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">5 · check each name,</text>
+  <text x="1005" y="586" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">sum by hour</text>
+  <path d="M955 640 L735 640" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#tmfix-call)"/>
+  <text x="845" y="620" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">6 · write the counts</text>
+  <text x="845" y="634" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">of each hour</text>
+  <path d="M746 656 h136 l10 10 v30 h-146 z" fill="var(--warn-soft,#f4e6c8)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.1"/>
+  <text x="756" y="672" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">PROD has the counts</text>
+  <text x="756" y="686" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">now: 1 write</text>
+  <path d="M735 724 L955 724" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#tmfix-open)"/>
+  <text x="845" y="718" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">done</text>
+  <path d="M12 754 H1188" stroke="var(--line-strong,#b3bdcc)" stroke-width="1" fill="none"/>
+  <path d="M20 774 H52" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#tmfix-call)"/>
+  <text x="60" y="778" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">call: the sender waits</text>
+  <path d="M220 774 H252" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#tmfix-open)"/>
+  <text x="260" y="778" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">message: the sender does not wait</text>
+  <path d="M489 774 H521" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#tmfix-open)"/>
+  <text x="529" y="778" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">answer</text>
+  <circle cx="593" cy="774" r="4.5" fill="var(--accent,#12467e)"/><path d="M598 774 H620" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#tmfix-open)"/>
+  <text x="628" y="778" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">trigger from outside the diagram</text>
+  <rect x="863" y="766" width="9" height="16" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <text x="891" y="778" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">a participant at work</text>
+  <rect x="22" y="791" width="28" height="14" rx="3" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.4"/>
+  <text x="60" y="802" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">part of our system</text>
+  <g fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"><path d="M201 793 v9 a10 3 0 0 0 20 0 v-9"/><ellipse cx="211" cy="793" rx="10" ry="3"/></g>
+  <text x="235" y="802" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">data store</text>
+  <rect x="321" y="791" width="28" height="14" rx="1" fill="var(--bg,#fff)" stroke="var(--muted,#414b59)" stroke-width="1.3" stroke-dasharray="5 3"/>
+  <text x="359" y="802" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">system of a different party</text>
+  <rect x="553" y="791" width="28" height="14" rx="4" fill="var(--accent-soft,#dbe7f5)" fill-opacity="0.6" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.2" stroke-dasharray="3 4"/>
+  <text x="591" y="802" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">environment or platform</text>
+</svg>
+
+    </div>
+
+    <h3>The parts</h3>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Part</th><th>Proposed name</th><th>What it does</th></tr></thead>
+      <tbody>
+        <tr><td>Read-only function</td><td><code>fn_telemetry_ping(p_d text)</code></td><td>A visitor can call it with GET. It reads no table and writes nothing. It exists only so that the request has a valid address in the edge log.</td></tr>
+        <tr><td>Telemetry module</td><td><code>frontend/src/lib/telemetry/core.ts</code></td><td><code>sendBatches</code> sends a GET with the batch in the address. The batch has the same content as today. The module divides a batch that is too long for one address.</td></tr>
+        <tr><td>Telemetry collector</td><td><code>python/tools/telemetry_collect.py</code></td><td>It reads the edge log lines of the last 24 hours through the Supabase Management API. It checks each batch with the rules that <code>fn_telemetry_record</code> has today. It sums the counts for each hour of Warsaw.</td></tr>
+        <tr><td>Write function</td><td><code>fn_telemetry_write_hours(p_hours jsonb)</code></td><td>Only <code>service_role</code> can call it. It sets the counts of each hour to the given sums. Thus a second run on the same hours changes nothing. It keeps the limit of 10 MB.</td></tr>
+        <tr><td>Workflow</td><td><code>telemetry-collect.yml</code></td><td>It starts the Telemetry collector 4 times a day for CERT and for PROD. A failure sends one Telegram message.</td></tr>
+        <tr><td>Old function</td><td><code>fn_telemetry_record</code></td><td>It stays for one release, for pages that a browser still has open. Then a migration removes it from the visitor allowlist.</td></tr>
+      </tbody>
+    </table></div>
+    <p>The dashboard reads the same tables as today. One thing changes for you: the dashboard shows the counts up to the last run of the Telemetry collector, not up to this minute.</p>
+  </section>
+
+  <section>
+    <p class="kicker">The effect</p>
+    <h2>What we get</h2>
+    <div class="chart" id="c_eff">
+      <h3>WAL files closed on PROD in one day</h3>
+      <p class="sub">The first bar is the measurement of 8 to 9 Dec. The second bar is my estimate for the same day with the fix: 36 to 123 files. The bar shows the high value.</p>
+      <svg viewBox="0 0 760 110" role="img" aria-label="351 measured, 36 to 123 estimated after the fix"></svg>
+    </div>
+    <ul>
+      <li>The estimate has three parts. 28 periods have other writes. The edge log does not explain 0 to 87 closes. The 4 runs of the Telemetry collector add 8 closes.</li>
+      <li>The visitor has no telemetry write. The visitor allowlist of ADR-083 becomes one function shorter in its write part.</li>
+      <li>A telemetry request becomes faster for the database: no lock, no update, no audit.</li>
+      <li>Release 1 gives a daily count of WAL files in the Health dashboard. It proves the effect with real numbers.</li>
+    </ul>
+  </section>
+
+  <section>
+    <p class="kicker">Risks</p>
+    <h2>What can go wrong, and the answer</h2>
+    <div class="tablewrap"><table>
+      <thead><tr><th>No.</th><th>Risk</th><th>Answer</th></tr></thead>
+      <tbody>
+        <tr><td>R1</td><td>The edge log keeps 1 day. If the Telemetry collector fails for a full day, we lose the counts of that day.</td><td>4 runs a day, and each run reads the last 23 hours again. Each failed run sends one Telegram message (at most 4 a day).</td></tr>
+        <tr><td>R2</td><td>The edge log loses a line, or Supabase changes the log fields.</td><td>Telemetry is statistics, so a small loss is acceptable (decision D3). The collector refuses a full page of log lines, and the tab System of the Health dashboard shows the last run of the workflow.</td></tr>
+        <tr><td>R3</td><td>The address of a request has a length limit. I saw addresses of 195 characters in the log, not longer.</td><td>Proof P1 measures the limit on CERT before the build. The module divides a long batch.</td></tr>
+        <tr><td>R4</td><td>A person sends false counts.</td><td>The same risk exists today. The collector applies the same checks: the name pattern, 100 items, 1,000 for one count, the known forms.</td></tr>
+        <tr><td>R5</td><td>LOCAL has no edge log (<code>[analytics] enabled = false</code>).</td><td>Decision D4.</td></tr>
+        <tr><td>R6</td><td>The log query uses the quota "Logs Query" of Supabase.</td><td>The Free plan has 1,000 GB a month. Four small queries a day use a very small part.</td></tr>
+        <tr><td>R7</td><td>A request with no API key does not reach the edge log. My test request to CERT showed this.</td><td>The page sends its public key, as today.</td></tr>
+        <tr><td>R8</td><td>The edge log holds the IP address of each request. This is true today for each request.</td><td>The collector reads only the address field and the time. It never reads the IP address. The ADR amendment says so.</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section>
+    <p class="kicker">The plan</p>
+    <h2>Proofs first, then four releases</h2>
+    <h3>Proofs before the build (no code in the repository)</h3>
+    <ol class="steps">
+      <li>P1: Send one keyed read request with a 6 kB address to CERT. Read the address back from the CERT edge log.</li>
+      <li>P2: Read <code>pg_stat_statements</code> on CERT. Confirm that a read-only function call writes 0 bytes of WAL.</li>
+      <li>P3: Read the CERT edge log through the Management API endpoint <code>/v1/projects/{ref}/analytics/endpoints/logs</code> with the CI token.</li>
+      <li>P4: Measure on LOCAL that a transaction on an UNLOGGED table writes a COMMIT record. This closes option E with a fact.</li>
+    </ol>
+    <p>If P1 or P3 fails, option A is not possible. Then I come back with option B.</p>
+
+    <h3>Releases</h3>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Release</th><th>Content</th><th>Tests first (RED before GREEN)</th></tr></thead>
+      <tbody>
+        <tr><td><b>1 · Measure</b></td><td>The Health snapshot stores the daily increase of <code>pg_stat_archiver.archived_count</code>. The Health dashboard shows the WAL files of each day. A limit sends one Telegram message.</td><td>pgTAP for the new snapshot field. A frontend test for the tile. A test of the limit message.</td></tr>
+        <tr><td><b>2 · Database</b></td><td><code>fn_telemetry_ping</code> and <code>fn_telemetry_write_hours</code>. The security posture check and pgTAP 52.7 get the new allowlist (ADR-109: the migration goes one release before the code).</td><td>pgTAP: the ping writes nothing. A visitor cannot call the write function. A second write of the same hours changes nothing. The 10 MB limit holds.</td></tr>
+        <tr><td><b>3 · Collector and module</b></td><td>The Telemetry collector, its workflow, and the GET in the Telemetry module. The live check of ADR-128 stops the new request address too.</td><td>Python tests with invented log lines: sums by hour of Warsaw, bad names, limits, unknown fields, a second run. Frontend tests: the GET address and the division of a long batch. Rule G2: the page never breaks. Playwright: no POST to <code>fn_telemetry_record</code>.</td></tr>
+        <tr><td><b>4 · Remove the old write</b></td><td>A migration takes <code>fn_telemetry_record</code> out of the visitor allowlist and drops it. The version guard of ADR-127 moved each open page to release 3 before that.</td><td>pgTAP: a visitor cannot call the old function. The posture check passes.</td></tr>
+      </tbody>
+    </table></div>
+    <p>After release 3 on CERT, I compare one full day: the counts of the collector against the counts of the old function. Both run on CERT on that day. You approve PROD after that comparison.</p>
+
+    <h3>Documents</h3>
+    <ul>
+      <li>An amendment of ADR-126: the transport, the Telemetry collector, the delay of the dashboard, and the root cause. You sign the draft before I write the file.</li>
+      <li>An amendment of ADR-083 §4 (the allowlist) and of ADR-128 (the stopped request address).</li>
+      <li>The handbook: the Telemetry module, the workflow catalog, the security posture page, the runbook for the failure message.</li>
+      <li>The RTM: FR-191 changes, and a new row for the daily count of WAL files.</li>
+      <li>The skill <code>ui-telemetry</code> and <code>doc/claude/ui-telemetry.md</code>: no change of a <code>data-tm</code> name.</li>
+    </ul>
+  </section>
+
+  <section>
+    <p class="kicker">Decide this</p>
+    <h2>Decisions, each with my recommendation</h2>
+    <div class="note accent"><p class="lede"><span class="tick">D1</span> The architecture</p><p><b>Recommendation: option A, the edge log as the buffer.</b> It adds no service and no secret, and it removes the visitor write. Option B is the fallback if a proof fails.</p></div>
+    <div class="note accent"><p class="lede"><span class="tick">D2</span> How many runs of the Telemetry collector a day</p><p><b>Recommendation: 4.</b> The dashboard is then at most 6 hours old, and 3 runs can fail with no loss. One run a day gives 2 WAL files but a dashboard that is 1 day old. 24 runs give a fresh dashboard and about 48 WAL files.</p></div>
+    <div class="note accent"><p class="lede"><span class="tick">D3</span> A small loss of counts is acceptable</p><p><b>Recommendation: yes.</b> The edge log is "best effort", and it keeps 1 day. The counts show how people use the forms. They are not a record of results.</p></div>
+    <div class="note accent"><p class="lede"><span class="tick">D4</span> LOCAL has no edge log</p><p><b>Recommendation: the tests use invented log lines, and CERT is the first real proof.</b> The collector reads the log through one small reader, and the tests replace only that reader. The alternative starts the analytics service in the LOCAL Docker stack: more memory and a slower start for each session.</p></div>
+    <div class="note accent"><p class="lede"><span class="tick">D5</span> The names</p><p><b>Recommendation: <code>fn_telemetry_ping</code>, <code>fn_telemetry_write_hours</code>, "Telemetry collector", <code>telemetry-collect.yml</code>.</b> Give other names if you prefer them.</p></div>
+    <div class="note accent"><p class="lede"><span class="tick">D6</span> The telemetry on PROD until the fix</p><p><b>Recommendation: leave it on.</b> PROD has no error and no slow hour, and the counts of these days have value. If the Disk IO chart shows that the budget falls in the daytime hours, I switch the telemetry off on PROD until release 3.</p></div>
+    <div class="note accent"><p class="lede"><span class="tick">D7</span> Ask Supabase support for a longer <code>archive_timeout</code></p><p><b>Recommendation: yes, but do not wait for the answer.</b> It is one support message from your account. A value of 15 minutes makes each write 7 times cheaper for the full project, not only for the telemetry. I write the text for you if you want it.</p></div>
+  </section>
+
+  <p class="foot">Sources: PROD and CERT read-only SQL and edge logs, 9 Dec 2026. Supabase pages "Customizing Postgres configs", "Manage Logs Query usage" and the Management API reference. Code: <code>frontend/src/lib/telemetry/core.ts</code>, <code>attach.ts</code>, migration <code>20261210000002_telemetry.sql</code>, <code>supabase/config.toml</code>. One test request went to CERT: a read that CERT refused with HTTP 401. Nothing on CERT or PROD changed.</p>
+</div>
+<div class="tip" id="tip"></div>
+<script>
+(function(){var NS='http://www.w3.org/2000/svg',tip=document.getElementById('tip'),s=document.querySelector('#c_eff svg');
+function el(n,a,t){var e=document.createElementNS(NS,n);for(var k in a)e.setAttribute(k,a[k]);if(t!=null)e.textContent=t;return e;}
+var L=230,R=150,W=760,pw=W-L-R,bh=28;
+[{k:'Measured, 8 to 9 Dec',v:351,f:'var(--series-2)',t:'351 files',h:'351 WAL files, measured'},{k:'With the fix (estimate)',v:123,lo:36,f:'var(--series-1)',t:'36 to 123 files',h:'estimate: 36 to 123 WAL files'}].forEach(function(r,i){var y=10+i*46;
+s.appendChild(el('text',{x:L-10,y:y+bh/2+5,'text-anchor':'end','class':'lbl'},r.k));
+s.appendChild(el('rect',{x:L,y:y,width:pw,height:bh,rx:4,fill:'var(--surface-2)'}));
+var w=r.v/351*pw;s.appendChild(el('rect',{x:L,y:y,width:w,height:bh,rx:4,fill:r.f,opacity:r.lo?0.45:1}));
+if(r.lo)s.appendChild(el('rect',{x:L,y:y,width:r.lo/351*pw,height:bh,rx:4,fill:r.f}));
+s.appendChild(el('text',{x:L+w+8,y:y+bh/2+5,'class':'val'},r.t));
+var hit=el('rect',{x:L,y:y,width:pw,height:bh,fill:'transparent'});s.appendChild(hit);
+hit.addEventListener('mousemove',function(ev){tip.style.display='block';tip.style.left=(ev.clientX+14)+'px';tip.style.top=(ev.clientY+14)+'px';tip.textContent=r.h;});hit.addEventListener('mouseleave',function(){tip.style.display='none';});});})();
+</script>

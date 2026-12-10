@@ -20,6 +20,8 @@ export const FREE_PLAN_PAUSE_DAYS = 7
 export const GROWTH_BUDGET_MB_MONTH = 3.2
 /** The first message of the telemetry limit, as WARN_SHARE of the Health snapshot. */
 export const TELEMETRY_WARN_SHARE = 70
+/** The alert value of the WAL files of a day, as WAL_FILES_DAY_ALERT of the Health snapshot. */
+export const WAL_FILES_DAY_ALERT = 200
 export const USAGE_PAGE = 'https://supabase.com/dashboard/org/_/usage'
 
 export interface TableSize {
@@ -48,6 +50,8 @@ export interface SnapshotDetail {
     /** The size of the other environment (release 4). */
     peer?: { env: string; db_bytes: number; files_bytes: number }
     alert_state?: unknown
+    /** The WAL file counter (fn_wal_counter) and the WAL files of a day. */
+    wal?: { archived?: number; at?: string; files_day?: number | null; error?: string }
   }
 }
 
@@ -219,6 +223,18 @@ export function limitRows(now: HealthNow, latest: Snapshot | null, env: string, 
     text: auditKb >= now.limit_audit_day_kb ? ht('above_alert') : ht('good'),
     source: 'fn_size_report',
   })
+
+  // Each closed WAL file costs 16 MB of disk work: the Disk IO Budget of the compute.
+  const walDay = latest?.jsonb_detail?.api?.wal?.files_day
+  rows.push(
+    typeof walDay === 'number'
+      ? {
+          id: 'wal', label: ht('limit_wal', { env }), value: fmt(walDay), limit: fmt(WAL_FILES_DAY_ALERT),
+          part: pct(walDay, WAL_FILES_DAY_ALERT), state: walDay >= WAL_FILES_DAY_ALERT ? 'wait' : 'ok',
+          text: walDay >= WAL_FILES_DAY_ALERT ? ht('above_alert') : ht('good'), source: 'pg_stat_archiver',
+        }
+      : { id: 'wal', label: ht('limit_wal', { env }), value: ht('not_measured'), limit: fmt(WAL_FILES_DAY_ALERT), part: '–', state: 'wait', text: ht('no_number'), source: 'pg_stat_archiver' },
+  )
 
   const conn = now.connections ?? { total: 0, active: 0, max: 0 }
   rows.push({

@@ -193,6 +193,7 @@
   "limit_files": "Magazyn plików, {envs}",
   "limit_telemetry": "Tabele telemetrii, {env}",
   "limit_audit": "Wiersze audytu z ostatniego dnia, {env}",
+  "limit_wal": "Pliki WAL z jednej doby, {env}",
   "limit_connections": "Połączenia, {env}",
   "limit_disk": "Dysk, {env}",
   "limit_requests": "Zapytania API z ostatniego dnia, {env}",

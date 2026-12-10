@@ -163,6 +163,9 @@ class FakeDb:
         self.fail = fail
         self.recorded: list[tuple[str, dict]] = []
         self.size: dict | None = {"db_bytes": 400_000_000, "limit_db_mb": 250}
+        # The WAL file counter of today and the one of the previous snapshot.
+        self.wal: dict | None = {"archived": 1_000, "at": "2026-12-10T05:00:00+00:00"}
+        self.previous_wal_counter: dict | None = None
 
     def record(self, env: str, api: dict) -> None:
         if self.fail:
@@ -182,6 +185,14 @@ class FakeDb:
         if self.size is None:
             raise RuntimeError("the size report was refused")
         return self.size
+
+    def wal_counter(self) -> dict:
+        if self.wal is None:
+            raise RuntimeError("the WAL counter was refused")
+        return self.wal
+
+    def previous_wal(self, env: str, today: dt.date) -> dict | None:
+        return self.previous_wal_counter
 
 
 class FakeNotifier:
@@ -492,3 +503,72 @@ def test_HSNAP_16b_the_private_bucket_of_the_telemetry_files():
     migration = next((ROOT / "supabase/migrations").glob("*_telemetry_archive_bucket.sql"))
     text = migration.read_text(encoding="utf-8")
     assert "'telemetry-archive', 'telemetry-archive', false" in text
+
+
+# --- the WAL files of a day (plan telemetry-no-visitor-write, release 1) ---------
+
+
+def test_HSNAP_19_the_snapshot_holds_the_wal_counter_and_the_files_of_a_day():
+    """HSNAP.19 — the step reads the WAL file counter (fn_wal_counter) and keeps it in
+    the snapshot. With the counter of the previous snapshot, it gives the WAL files of
+    one day: the increase, scaled to 24 hours."""
+    dbs = two()
+    dbs["PROD"].previous_wal_counter = {"archived": 700, "at": "2026-12-09T05:00:00+00:00"}
+    dbs["PROD"].wal = {"archived": 1_051, "at": "2026-12-10T05:00:00+00:00"}
+    code, _, _ = run(dbs)
+    assert code == 0
+    wal = dbs["PROD"].recorded[0][1]["wal"]
+    assert wal["archived"] == 1_051 and wal["at"] == "2026-12-10T05:00:00+00:00"
+    assert wal["files_day"] == 351
+
+    # 12 hours: 100 files are 200 a day.
+    dbs = two()
+    dbs["CERT"].previous_wal_counter = {"archived": 900, "at": "2026-12-09T17:00:00+00:00"}
+    run(dbs)
+    assert dbs["CERT"].recorded[0][1]["wal"]["files_day"] == 200
+
+
+def test_HSNAP_20_no_files_of_a_day_without_a_good_previous_counter():
+    """HSNAP.20 — no previous snapshot, a counter that went back (a reset), or less than
+    one hour between the two counters: the files of the day are null, and no message."""
+    for previous in (
+        None,
+        {"archived": 5_000, "at": "2026-12-09T05:00:00+00:00"},
+        {"archived": 990, "at": "2026-12-10T04:30:00+00:00"},
+    ):
+        dbs = two()
+        dbs["PROD"].previous_wal_counter = previous
+        _, notifier, _ = run(dbs)
+        assert dbs["PROD"].recorded[0][1]["wal"]["files_day"] is None
+        assert notifier.warnings == []
+
+
+def test_HSNAP_21_one_message_when_the_wal_files_pass_the_alert_and_when_they_fall():
+    """HSNAP.21 — at the alert value of WAL files a day, one Telegram message; the next
+    day at the same state, nothing; back below the alert value, one message."""
+    assert hs.WAL_FILES_DAY_ALERT == 200
+    dbs = two()
+    dbs["PROD"].previous_wal_counter = {"archived": 700, "at": "2026-12-09T05:00:00+00:00"}
+    dbs["PROD"].wal = {"archived": 1_051, "at": "2026-12-10T05:00:00+00:00"}
+    _, notifier, _ = run(dbs)
+    (message,) = notifier.warnings
+    assert "PROD" in message and "351" in message and "200" in message
+    assert dbs["PROD"].recorded[0][1]["alert_state"]["wal"] == 1
+
+    dbs = two(previous={"telemetry": 0, "secrets": {}, "wal": 1})
+    dbs["PROD"].previous_wal_counter = {"archived": 700, "at": "2026-12-09T05:00:00+00:00"}
+    dbs["PROD"].wal = {"archived": 1_051, "at": "2026-12-10T05:00:00+00:00"}
+    dbs["CERT"].previous_wal_counter = {"archived": 990, "at": "2026-12-09T05:00:00+00:00"}
+    _, notifier, _ = run(dbs)
+    (message,) = notifier.warnings  # CERT falls below: one message; PROD stays: none
+    assert "CERT" in message and "below" in message
+
+
+def test_HSNAP_22_a_failed_wal_read_is_kept_and_the_snapshot_is_still_written():
+    """HSNAP.22 — the WAL counter is an extra: a read that fails is kept as an error,
+    the snapshot is written, and no Telegram error goes out."""
+    dbs = two()
+    dbs["PROD"].wal = None
+    code, notifier, _ = run(dbs)
+    assert code == 0 and notifier.errors == []
+    assert "error" in dbs["PROD"].recorded[0][1]["wal"]
