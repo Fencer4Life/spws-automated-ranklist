@@ -1,7 +1,7 @@
 {
   "version": "0.1.0",
-  "sha": "63eae97683fefbbf71ebc864277c03de636af066",
-  "created": "2026-12-10T07:47:51Z",
+  "sha": "dd81687fc4d0ab858f5fd11272bd5071831cc591",
+  "created": "2026-12-10T08:05:22Z",
   "schema_fingerprint": "010b8b62ab0e98ebdca7cc357972a69c",
   "migrations": {
     "total": 266,
@@ -13,7 +13,7 @@
       "assertions": 2162
     },
     "pytest": {
-      "files": 207
+      "files": 208
     },
     "vitest": {
       "files": 103
@@ -21,8 +21,8 @@
   },
   "deployed": {
     "cert": {
-      "at": "2026-12-10T07:47:53Z",
-      "sha": "63eae97683fefbbf71ebc864277c03de636af066",
+      "at": "2026-12-10T08:05:24Z",
+      "sha": "dd81687fc4d0ab858f5fd11272bd5071831cc591",
       "schema_fingerprint": "010b8b62ab0e98ebdca7cc357972a69c"
     },
     "prod": {
