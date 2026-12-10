@@ -78,7 +78,7 @@ for (const live of SELECTED) {
     page.on('pageerror', (e) => errors.push(`pageerror: ${e.message}`))
     page.on('console', (m) => {
       // The stopped telemetry request is the guard, not a defect of the page.
-      if (m.type() === 'error' && !m.text().includes('fn_telemetry_record')) errors.push(`console: ${m.text()}`)
+      if (m.type() === 'error' && !m.text().includes('fn_telemetry_record') && !m.text().includes('fn_telemetry_ping')) errors.push(`console: ${m.text()}`)
     })
     const scripts: Promise<string>[] = []
     page.on('response', (r) => {

@@ -62,7 +62,7 @@ If each answer is no, the thing is a part of a form. Its names start with the na
 16. **Give the form a colour** in `COLORS` of `frontend/src/lib/health/tabs.ts`, and run the palette check of the skill `dataviz`.
 17. **Run the generator:** `node scripts/telemetry/names.ts` in `frontend/`.
 18. **Run the gate:** `npx vitest run tests/telemetry.gate.test.ts`. Rules R1 to R9 must pass.
-19. **Prove it on LOCAL.** Add a step for the new form to `scripts/telemetry/local-proof.mjs`, and run it. A view and a use of the new form must arrive in the LOCAL database.
+19. **Prove it on LOCAL.** Add a step for the new form to `scripts/telemetry/local-proof.mjs`, and run it. A view and a use of the new form must arrive in the LOCAL database. The page sends each count as a read (GET to `fn_telemetry_ping`). LOCAL has no edge log, so the script writes each batch of the browser through `fn_telemetry_add`, as the Telemetry collector does on CERT and PROD (the ADR-126 amendment of 2026-12-10).
 20. **Compare the pixels** (section below). The result must be zero different pixels, or only the pixels that the user asked for.
 21. **Take the pictures of the tab** with `scripts/health/pictures.mjs`: Polish and English, a phone and a desktop. The script reads the Form registry. Its example data (`scripts/health/example.mjs`) needs one line for the new form. The line gives the views of an average day and the phone share. Without the line, the script stops. Put the pictures in the before and after sheet for the user.
 22. **Update the documents:** the handbook table of the forms and the RTM rows of the new tests. Change ADR-126 only if a rule changes.
