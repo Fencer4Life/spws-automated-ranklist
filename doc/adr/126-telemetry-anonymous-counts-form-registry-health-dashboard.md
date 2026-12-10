@@ -1,6 +1,6 @@
 # ADR-126: Telemetry — Anonymous Counts, a Form Registry and the Health Dashboard
 
-**Status:** Accepted (signed 2026-12-08). Releases 1 to 5 are on CERT and PROD. The user signed the amendment of 2026-12-09 (the drilldown modal as the form `drilldown`, and rule R9) on the same day. It is on CERT and PROD since 2026-12-09.
+**Status:** Accepted (signed 2026-12-08). Releases 1 to 5 are on CERT and PROD. The user signed the amendment of 2026-12-09 (the drilldown modal as the form `drilldown`, and rule R9) on the same day. It is on CERT and PROD since 2026-12-09. The user signed the amendment of 2026-12-10 (telemetry with no visitor write) on 2026-12-10. It is not released yet.
 
 **Date:** 2026-12-08
 
@@ -383,6 +383,69 @@ A check of each public component found one more window, the registration window 
 - The Playwright tests do not run in CI. The test HFORM.E2E2 runs on LOCAL only.
 - On a tall screen, the short results of a fencer show completely at the open. Then `read-half` and `read-end` count at the open. The window of the season rules has the same property.
 - The nine colours of the traffic chart do not pass the check for colour blindness for each pair. The tenth colour, `#b5179e`, makes no pair worse. A new palette is a separate decision.
+
+## Amendment 2026-12-10 — telemetry with no visitor write
+
+**Status of this amendment:** Accepted. The plan is `doc/plans/telemetry-no-visitor-write-plan-2026-12-09.html` (rev 1). The user signed it in chat on 2026-12-10, with each of the decisions D1 to D7 as recommended: <q>Sign as recommended</q>. The user then asked for this record in chat on 2026-12-10: <q>make sure you update the telemetry documents and ADRs / I sign off</q>. Not released yet. The analysis is in `doc/plans/prod-disk-io-assessment-2026-12-09.html` and `doc/plans/prod-disk-io-explained-2026-12-09.html`.
+
+### Why this amendment
+
+On 9 Dec 2026 at 21:30 UTC, Supabase sent a mail about PROD: <q>Your project is depleting its Disk IO Budget</q>. Read-only SQL and the PROD logs gave these facts:
+
+- On Supabase, `archive_timeout` is 120 seconds. After a write, Postgres closes the open WAL file within 2 minutes, and a closed WAL file always has 16 MB. Supabase does not let us change this value.
+- Each telemetry post of decision 4 was one write. One post wrote 1,180 bytes of WAL records (the average of 963 posts), but it closed a WAL file of 16 MB.
+- In the 24 hours to 22:29 UTC on 9 Dec, PROD closed 351 WAL files. The average since 22 Mar 2026 is 22 a day. 264 periods of 2 minutes had a write, and in 236 of them the telemetry post was the only write.
+- A read writes no WAL. On LOCAL, an upsert on an UNLOGGED table still wrote 48 bytes (its COMMIT record). Thus no table type removes the problem.
+
+The WAL files use less than 7 % of the Disk IO Budget of the Nano compute. Thus this amendment removes the waste, but it does not prove the cause of the mail. The Health snapshot now measures the WAL files of each day (decision 6 below).
+
+### What this amendment decides
+
+1. **A visitor never causes a database write for telemetry.** The Telemetry module sends each batch with GET to `fn_telemetry_ping(p_d)`, with the batch as JSON in `p_d`. The function is IMMUTABLE, reads no table and writes nothing. PostgREST runs each GET in a read-only transaction.
+2. **The Supabase edge log is the buffer.** The edge log keeps the address of each request for one day. Proof P1 showed a full address of 12,100 characters in the CERT edge log. The module divides a batch whose address is longer than 8,000 characters (`MAX_URL_CHARS`).
+3. **The Telemetry collector writes the sums.** The workflow `telemetry-collect.yml` runs `python/tools/telemetry_collect.py` for CERT and PROD. It runs four times a day (decision D2). Each run reads the ping lines of the closed hours of the last 23 hours. It reads them through the Management API logs endpoint. Then it writes all new hours in one call of `fn_telemetry_write_hours`.
+4. **Each hour goes in one time.** `tbl_telemetry_hour` keeps one row for each closed hour (UTC) that the collector wrote. A second run skips that hour. Thus three runs of a day can fail with no loss.
+5. **One copy of the rules.** `fn_telemetry_add(p_body, p_at)` holds the checks and the additions of the old `fn_telemetry_record`, for the hour of `p_at` in Warsaw. `fn_telemetry_record` and `fn_telemetry_write_hours` call it. The function refuses a batch that breaks a rule, and only that batch.
+6. **The Health snapshot counts the WAL files.** `fn_wal_counter()` gives `pg_stat_archiver.archived_count` and `pg_stat_wal.wal_bytes`. The snapshot keeps the counter each day, and the difference of two snapshots is the WAL files of a day. At 200 WAL files a day (`WAL_FILES_DAY_ALERT`), the step sends one Telegram message. The table All limits of the tab Database has the row "WAL files of a day".
+7. **The collector reads the time and the address only.** The edge log also holds the IP address and the headers of each request. The query of the collector selects `timestamp` and `request.url` only (test TCOL.08).
+8. **The counts arrive later.** The dashboard shows the counts up to the last run of the collector. They are at most about 6 hours and 15 minutes old.
+9. **The design accepts a small loss** (decision D3). The edge log is "best effort", and it keeps one day.
+10. **Release 4 removes `fn_telemetry_record`.** It leaves the visitor allowlist of ADR-083 §4 after release 3 is on PROD. Then the version guard of ADR-127 moved each open page to the new release.
+
+### Corrections of the text above
+
+- Decision 4 and the flow diagram say that `fetch` with `keepalive` posts the counts to `fn_telemetry_record`. From release 3 of this amendment, the module sends a GET to `fn_telemetry_ping`, also with `keepalive`. The times of a send stay the same: each 30 seconds, `pagehide` and a hidden tab.
+- Section 1 of the Decision says that `fn_telemetry_record` writes the two count tables. From release 3, the Telemetry collector writes them through `fn_telemetry_write_hours`.
+
+### The design in pictures
+
+![Flow diagram: before, a public page posts each batch to fn_telemetry_record, each post is a database write, and each write closes a WAL file. After, the page sends a GET to fn_telemetry_ping, which writes nothing, the edge log keeps the address, and the Telemetry collector writes the database four times a day.](../assets/diagrams/telemetry-collector-flow.svg)
+
+![Sequence diagram: a public page sends a GET with the counts in the URL. The Supabase API writes one log line with the URL and calls a read-only function. Four times a day the Telemetry collector reads the log lines of 24 hours, checks the names, sums by hour and writes the counts of each hour to the database.](../assets/diagrams/telemetry-collector-sequence.svg)
+
+### Alternatives considered
+
+1. **A buffer service outside Supabase** (a Cloudflare Worker). Rejected for now: a new vendor, a new account, a new secret and a new part to monitor. It is the fallback if the edge log changes.
+2. **A buffer in the WordPress site.** Rejected: it needs a plugin on the host, and the github.io pages would send data to a different site.
+3. **The browser keeps the counts longer.** Rejected: visitors come at all times, so the writes stay in most periods of 2 minutes.
+4. **UNLOGGED telemetry tables.** Rejected with a measurement: the COMMIT record (48 bytes) still closes the WAL file, and a crash empties the tables.
+5. **The PROD telemetry goes to the CERT database.** Rejected: it moves the WAL files to CERT and does not remove them.
+6. **The Micro compute.** Rejected: about $10 a month to pay for the waste, against the Free plan target of ADR-125.
+
+### What this amendment measured
+
+- P1: the CERT edge log kept addresses of 2,099, 6,099 and 12,100 characters, each to its last character.
+- P2: a read wrote 0 bytes of WAL on LOCAL. On PROD, 42,874 read-only visitor calls wrote 0 bytes.
+- P3: the Supabase log tool reads the time, the address and the status of each line. The read with the CI token is the first test of release 3 on CERT.
+- P4: on LOCAL, an UNLOGGED upsert wrote 48 bytes and a normal upsert wrote 184 to 320 bytes.
+- Tests: pgTAP WALC.01–05 and TWH.01–12, pytest HSNAP.19–22 and TCOL.01–10, vitest TM.24, TM.24b and HDASH.36.
+
+### What stays open after this amendment
+
+- Release 4: the removal of `fn_telemetry_record`, after release 3 is on PROD.
+- One full day on CERT, with the counts of the collector against the counts of the old function, before the user approves PROD.
+- Decision D7: the user can ask Supabase support for a longer `archive_timeout`. The text is in the plan.
+- The Disk IO chart in the Supabase dashboard (decision D1 of the assessment). Only the user can read it.
 
 ## Open items
 

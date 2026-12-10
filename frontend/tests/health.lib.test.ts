@@ -22,7 +22,7 @@ import {
 import { flag } from '../src/lib/health/flags'
 import { workflowRows, requestSignals, secretRows } from '../src/lib/health/signals'
 import {
-  together, sizePoints, growth, yearsToLimit, limitRows, tableRows,
+  together, sizePoints, growth, yearsToLimit, limitRows, tableRows, WAL_FILES_DAY_ALERT,
   type Snapshot, type HealthNow,
 } from '../src/lib/health/database'
 import { healthTabs, RELEASED_TABS, tabLabel, formName } from '../src/lib/health/tabs'
@@ -313,6 +313,16 @@ function snap(day: string, dbMb: number, peerMb: number | null, extra: Record<st
 }
 
 describe('the numbers of the tab Database', () => {
+  it('HDASH.36 the row WAL files of a day: the number of the last snapshot, the alert value 200, and no number without a snapshot', () => {
+    const wal = (files: number | null) =>
+      Object.fromEntries(limitRows(NOW, snap('2026-12-13', 70, 88, { wal: { archived: 1051, at: '2026-12-13T05:00:00Z', files_day: files } }), 'PROD', 0).map((r) => [r.id, r])).wal
+    expect(WAL_FILES_DAY_ALERT).toBe(200)
+    expect(wal(120)).toMatchObject({ label: 'WAL files of a day, PROD', value: '120', limit: '200', part: '60 %', state: 'ok', source: 'pg_stat_archiver' })
+    expect(wal(351)).toMatchObject({ value: '351', part: '176 %', state: 'wait' })
+    expect(wal(null)).toMatchObject({ value: 'not measured', state: 'wait' })
+    expect(Object.fromEntries(limitRows(NOW, null, 'PROD', 0).map((r) => [r.id, r])).wal).toMatchObject({ value: 'not measured', state: 'wait' })
+  })
+
   it('HDASH.15 CERT and PROD together when the snapshot holds the other environment; the rows of the table All limits', () => {
     expect(together(snap('2026-12-13', 70, 88))).toEqual({ db: 158_000_000, files: 8_000_000, peer: 'CERT' })
     expect(together(snap('2026-12-13', 70, null))).toEqual({ db: 70_000_000, files: 5_000_000, peer: null })

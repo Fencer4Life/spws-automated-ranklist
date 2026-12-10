@@ -4,7 +4,7 @@ ADR-126 (signed 2026-12-08), plan doc/plans/telemetry-implementation-plan-2026-1
 rev 4, release 2. Decisions D10 (an alert 14 days before a secret expires), D12 (one
 new step of the job audit of event-close.yml) and D13 (the Size check of ADR-125
 stays the one alert for its three values: this step sends nothing for them).
-Tests: python/tests/test_health_snapshot.py (HSNAP.01-18).
+Tests: python/tests/test_health_snapshot.py (HSNAP.01-22).
 
 Each day, for CERT and then PROD, the step:
 
@@ -15,7 +15,11 @@ Each day, for CERT and then PROD, the step:
    fn_health_measure itself; the numbers of steps 2 and 4 go into its detail,
 4. sends a Telegram message only when a state changed since the last snapshot:
    the telemetry limit (70 %, 100 %, back below 70 %) and the date of a secret
-   (14 days before it, and after it).
+   (14 days before it, and after it),
+5. keeps the WAL file counter (fn_wal_counter) and the WAL files of a day: the
+   increase since the previous snapshot, scaled to 24 hours. At WAL_FILES_DAY_ALERT
+   a day it sends one message (the ADR-126 amendment of 2026-12-10; each WAL file
+   costs 16 MB of disk work, the Disk IO Budget of the compute).
 
 The last run of each active workflow is read once, from the GitHub Actions API,
 and kept in both snapshots, with the timer of the workflow file. Each snapshot
@@ -45,6 +49,11 @@ MANAGEMENT = "https://api.supabase.com/v1/projects"
 GITHUB = "https://api.github.com/repos"
 SECRET_WINDOW_DAYS = 14  # D10
 WARN_SHARE = 70  # S1: the first message at 70 % of the limit
+# Plan telemetry-no-visitor-write (signed 2026-12-10), release 1: one message when the
+# WAL files of a day reach this value. On 9 Dec 2026 PROD closed 351; the fix expects
+# 36 to 123.
+WAL_FILES_DAY_ALERT = 200
+MIN_WAL_SECONDS = 3600  # two counters closer than one hour give no number
 ENVS = ("CERT", "PROD")
 ROOT = Path(__file__).resolve().parents[2]
 WORKFLOW_FOLDER = ".github/workflows"
@@ -66,6 +75,8 @@ class Db(Protocol):
     def secrets(self) -> list[dict]: ...
     def telemetry_size(self) -> dict: ...
     def size_report(self) -> dict: ...
+    def wal_counter(self) -> dict: ...
+    def previous_wal(self, env: str, today: dt.date) -> dict | None: ...
 
 
 class ReadError(RuntimeError):
@@ -207,6 +218,50 @@ def evaluate(
     return {"telemetry": level, "secrets": secret_state}, messages
 
 
+def wal_files_day(now: dict, before: dict | None) -> int | None:
+    """The WAL files of one day: the increase of the counter, scaled to 24 hours.
+
+    None when there is no previous counter, when the counter went back (a reset of
+    the statistics), or when the two counters are less than one hour apart.
+    """
+    if not before or "archived" not in before or "at" not in before:
+        return None
+    seconds = (
+        dt.datetime.fromisoformat(str(now["at"])) - dt.datetime.fromisoformat(str(before["at"]))
+    ).total_seconds()
+    files = int(now["archived"]) - int(before["archived"])
+    if seconds < MIN_WAL_SECONDS or files < 0:
+        return None
+    return round(files * 86_400 / seconds)
+
+
+def read_wal(db: Db, env: str, today: dt.date) -> dict:
+    """The WAL counter of today with the files of a day. A read that fails is kept."""
+    try:
+        now = dict(db.wal_counter())
+        now["files_day"] = wal_files_day(now, db.previous_wal(env, today))
+        return now
+    except Exception as exc:  # noqa: BLE001 - the counter is an extra; the snapshot still runs
+        return {"error": _error(exc)}
+
+
+def evaluate_wal(env: str, wal: dict, previous: dict | None) -> tuple[int, list[str]]:
+    """The WAL alert state of today, and one message when it changed."""
+    before = int((previous or {}).get("wal", 0))
+    files = wal.get("files_day")
+    if files is None:
+        return before, []
+    level = 1 if files >= WAL_FILES_DAY_ALERT else 0
+    if level == before:
+        return level, []
+    if level:
+        return level, [
+            f"WAL files on {env}: {files} a day, the alert is at {WAL_FILES_DAY_ALERT}. "
+            "Each file costs 16 MB of disk work (the Disk IO Budget). See the Health dashboard."
+        ]
+    return level, [f"WAL files on {env}: {files} a day, back below {WAL_FILES_DAY_ALERT}."]
+
+
 def read_sizes(dbs: Mapping[str, Db]) -> dict[str, dict]:
     """The size report of each environment. A read that fails leaves that one out."""
     sizes: dict[str, dict] = {}
@@ -270,12 +325,21 @@ def snapshot(
         try:
             management = read_management(refs[env], token, http)
             telemetry = db.telemetry_size()
-            state, messages = evaluate(env, telemetry, db.secrets(), db.previous(env, today), today)
+            previous = db.previous(env, today)
+            state, messages = evaluate(env, telemetry, db.secrets(), previous, today)
+            wal = read_wal(db, env, today)
+            state["wal"], wal_messages = evaluate_wal(env, wal, previous)
+            messages += wal_messages
             line = _line(env, management, telemetry, workflows)
             if dry_run:
                 print(f"{line} Dry run: nothing written, {len(messages)} message(s) not sent.")
                 continue
-            api = {"management": management, "workflows": workflows, "alert_state": state}
+            api = {
+                "management": management,
+                "workflows": workflows,
+                "alert_state": state,
+                "wal": wal,
+            }
             peer = peer_size(env, sizes)
             if peer:
                 api["peer"] = peer
@@ -325,6 +389,25 @@ class SupabaseDb:
 
     def size_report(self) -> dict:
         return dict(self._client.rpc("fn_size_report", {}).execute().data)
+
+    def wal_counter(self) -> dict:
+        return dict(self._client.rpc("fn_wal_counter", {}).execute().data)
+
+    def previous_wal(self, env: str, today: dt.date) -> dict | None:
+        rows = (
+            self._client.table("tbl_health_snapshot")
+            .select("dt_day,jsonb_detail")
+            .eq("txt_env", env)
+            .lt("dt_day", today.isoformat())
+            .order("dt_day", desc=True)
+            .limit(1)
+            .execute()
+            .data
+        )
+        if not rows:
+            return None
+        wal = (rows[0].get("jsonb_detail") or {}).get("api", {}).get("wal")
+        return wal if isinstance(wal, dict) and "error" not in wal else None
 
 
 def main() -> int:

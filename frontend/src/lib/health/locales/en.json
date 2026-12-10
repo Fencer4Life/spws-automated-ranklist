@@ -193,6 +193,7 @@
   "limit_files": "File storage, {envs}",
   "limit_telemetry": "Telemetry tables, {env}",
   "limit_audit": "Audit rows of the last day, {env}",
+  "limit_wal": "WAL files of a day, {env}",
   "limit_connections": "Connections, {env}",
   "limit_disk": "Disk, {env}",
   "limit_requests": "API requests of the last day, {env}",

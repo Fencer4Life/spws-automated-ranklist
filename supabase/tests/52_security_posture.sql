@@ -282,7 +282,13 @@ SELECT set_eq(
     -- the day and the hour itself, refuses more than 40 forms, 60 names of one
     -- form or 100 items of one request, and stops making rows at the 10 MB limit
     -- of tbl_audit_archive_config (156_telemetry.sql). anon reads no count.
-    'fn_telemetry_record'
+    'fn_telemetry_record',
+    -- Plan telemetry-no-visitor-write (signed 2026-12-10), release 2: the visitor
+    -- sends the counts with GET to fn_telemetry_ping. It is IMMUTABLE, reads no
+    -- table and writes nothing; the Supabase edge log keeps the address, and the
+    -- Telemetry collector writes the sums (158_telemetry_write_hours.sql). Release 4
+    -- removes fn_telemetry_record from this list.
+    'fn_telemetry_ping'
   ],
   '52.7: the anon-EXECUTEable function set equals the documented allowlist'
 );

@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 330" role="img" aria-label="Flow diagram: today a public page posts each batch to fn_telemetry_record, which writes the database, and each write closes a WAL file. After the fix the page sends a GET to fn_telemetry_ping, which writes nothing; the edge log keeps the address; the Telemetry collector reads the log and writes the database 4 times a day.">
+  <defs><marker id="tcf-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--muted,#414b59)"/></marker></defs>
+  <rect x="0" y="0" width="900" height="330" fill="var(--surface,#ffffff)"/>
+  <g font-family="system-ui,sans-serif" font-size="13" fill="var(--ink,#0f1319)">
+    <text x="10" y="20" font-weight="700" font-size="14">BEFORE (ADR-126 releases 1 to 5)</text>
+    <rect x="10" y="32" width="170" height="64" rx="10" fill="var(--accent-soft,#dbe7f5)" stroke="var(--line-strong,#b3bdcc)"/><text x="95" y="60" text-anchor="middle" font-weight="700">Public page</text><text x="95" y="80" text-anchor="middle">POST, at once</text>
+    <rect x="250" y="32" width="190" height="64" rx="10" fill="var(--surface-2,#dce2ec)" stroke="var(--line-strong,#b3bdcc)"/><text x="345" y="60" text-anchor="middle" font-weight="700">fn_telemetry_record</text><text x="345" y="80" text-anchor="middle">1 write for each post</text>
+    <rect x="510" y="32" width="170" height="64" rx="10" fill="var(--danger-soft,#f7ddd9)" stroke="var(--line-strong,#b3bdcc)"/><text x="595" y="60" text-anchor="middle" font-weight="700">Database</text><text x="595" y="80" text-anchor="middle">about 1,100 writes a day</text>
+    <rect x="750" y="32" width="140" height="64" rx="10" fill="var(--danger-soft,#f7ddd9)" stroke="var(--line-strong,#b3bdcc)"/><text x="820" y="60" text-anchor="middle" font-weight="700">WAL files</text><text x="820" y="80" text-anchor="middle">16 MB each</text>
+    <text x="10" y="150" font-weight="700" font-size="14">AFTER (amendment of 2026-12-10)</text>
+    <rect x="10" y="162" width="170" height="64" rx="10" fill="var(--accent-soft,#dbe7f5)" stroke="var(--line-strong,#b3bdcc)"/><text x="95" y="190" text-anchor="middle" font-weight="700">Public page</text><text x="95" y="210" text-anchor="middle">GET, counts in the URL</text>
+    <rect x="250" y="162" width="190" height="64" rx="10" fill="var(--surface-2,#dce2ec)" stroke="var(--line-strong,#b3bdcc)" stroke-dasharray="6 4"/><text x="345" y="190" text-anchor="middle" font-weight="700">fn_telemetry_ping</text><text x="345" y="210" text-anchor="middle">read only, no write</text>
+    <rect x="250" y="256" width="190" height="64" rx="10" fill="var(--surface-2,#dce2ec)" stroke="var(--line-strong,#b3bdcc)" stroke-dasharray="6 4"/><text x="345" y="284" text-anchor="middle" font-weight="700">Edge log</text><text x="345" y="304" text-anchor="middle">keeps the URL for 1 day</text>
+    <rect x="510" y="256" width="170" height="64" rx="10" fill="var(--accent-soft,#dbe7f5)" stroke="var(--line-strong,#b3bdcc)"/><text x="595" y="284" text-anchor="middle" font-weight="700">Telemetry collector</text><text x="595" y="304" text-anchor="middle">4 runs a day</text>
+    <rect x="510" y="162" width="170" height="64" rx="10" fill="var(--good-soft,#d8eede)" stroke="var(--line-strong,#b3bdcc)"/><text x="595" y="190" text-anchor="middle" font-weight="700">Database</text><text x="595" y="210" text-anchor="middle">4 writes a day</text>
+    <rect x="750" y="162" width="140" height="64" rx="10" fill="var(--good-soft,#d8eede)" stroke="var(--line-strong,#b3bdcc)"/><text x="820" y="190" text-anchor="middle" font-weight="700">WAL files</text><text x="820" y="210" text-anchor="middle">about 8 a day</text>
+  </g>
+  <g stroke="var(--muted,#414b59)" stroke-width="2" fill="none" marker-end="url(#tcf-a)">
+    <line x1="180" y1="64" x2="248" y2="64"/><line x1="440" y1="64" x2="508" y2="64"/><line x1="680" y1="64" x2="748" y2="64"/>
+    <line x1="180" y1="194" x2="248" y2="194"/><line x1="345" y1="226" x2="345" y2="254"/><line x1="440" y1="288" x2="508" y2="288"/><line x1="595" y1="256" x2="595" y2="228"/><line x1="680" y1="194" x2="748" y2="194"/>
+  </g>
+</svg>
