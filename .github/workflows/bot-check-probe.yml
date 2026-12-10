@@ -15,11 +15,11 @@ jobs:
   probe:
     name: Probe machine ${{ matrix.n }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 25
     strategy:
       fail-fast: false
       matrix:
-        n: [1, 2, 3, 4, 5, 6, 7, 8]
+        n: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]
     steps:
       - uses: actions/checkout@v5
 
@@ -37,8 +37,6 @@ jobs:
         working-directory: frontend
         run: npx playwright install --with-deps chromium webkit
 
-      - name: Probe with curl
-        run: bash .github/bot-probe/probe-curl.sh
-
-      - name: Probe with the browsers
-        run: node .github/bot-probe/probe-browsers.cjs
+      # Experiment 2: scores 5 strategies (see the head of the script).
+      - name: Experiment 2
+        run: node .github/bot-probe/exp2.cjs
