@@ -1,7 +1,8 @@
 """The Telemetry collector: the counts of the public forms, with no visitor write.
 
 Plan doc/plans/telemetry-no-visitor-write-plan-2026-12-09.html (signed 2026-12-10),
-release 3. Tests: python/tests/test_telemetry_collect.py (TCOL.01-10).
+release 3, and the fix plan doc/plans/telemetry-collector-rate-limit-fix-plan-2026-12-10.html
+(signed 2026-12-10, F1 and F2). Tests: python/tests/test_telemetry_collect.py (TCOL.01-15).
 
 The root cause (doc/plans/prod-disk-io-explained-2026-12-09.html): on Supabase,
 archive_timeout is 120 s, so each write closes a WAL file of 16 MB within 2 minutes.
@@ -14,9 +15,12 @@ Each run, for one environment, the collector:
 1. lists the closed hours of the last 23 hours (an hour is closed LOG_LAG after its
    end, because the log arrives some minutes late),
 2. leaves out the hours that tbl_telemetry_hour already holds,
-3. reads the ping lines of each other hour from the Management API logs endpoint:
-   the time and the address only, never the IP address or a header (risk R8),
-4. writes the batches of all these hours in one call of fn_telemetry_write_hours,
+3. reads the ping lines of these hours from the Management API logs endpoint in ONE
+   read: the time and the address only, never the IP address or a header (risk R8).
+   One read for each hour got HTTP 429 (too many requests) on PROD on 2026-12-10.
+   A full page is read again in two halves. On HTTP 429 the reader waits and reads
+   again, at most 3 times,
+4. puts each line into the hour of its own time, and writes the batches of all these hours in one call of fn_telemetry_write_hours,
    which checks each batch (fn_telemetry_add) and remembers each hour.
 
 A run that fails writes nothing and exits 1; the workflow then sends a Telegram
@@ -33,6 +37,8 @@ import datetime as dt
 import json
 import os
 import sys
+import time
+from collections.abc import Callable
 from typing import Any, Protocol
 from urllib.parse import parse_qs, urlsplit
 
@@ -41,7 +47,14 @@ LOGS_URL = "https://api.supabase.com/v1/projects/{ref}/analytics/endpoints/logs"
 LOG_LAG = dt.timedelta(minutes=15)
 WINDOW_HOURS = 23  # the logs endpoint takes 24 hours or less
 MAX_URL_CHARS = 8000  # as MAX_URL_CHARS of frontend/src/lib/telemetry/core.ts
-ROW_LIMIT = 20000  # a page this full can miss lines: the read is refused
+# A page this full can miss lines, so its time is read again in two halves. The
+# Supabase logs query gives at most 1,000 rows in a run (guide "Query logs with
+# SQL"); PROD had about 30 ping lines an hour on 2026-12-10.
+ROW_LIMIT = 1000
+# HTTP 429 (too many requests): wait, then read again, at most 3 times (plan F2,
+# doc/plans/telemetry-collector-rate-limit-fix-plan-2026-12-10.html).
+WAITS = (10.0, 30.0, 60.0)
+MAX_WAIT = 120.0  # a longer Retry-After is cut to this
 PING_PATH = "/rest/v1/rpc/fn_telemetry_ping"
 
 # The time and the address only (risk R8: the edge log also holds the IP address).
@@ -57,6 +70,10 @@ LOG_SQL = (
 
 class ReadError(RuntimeError):
     """The logs endpoint answered with an error, or with a full page of rows."""
+
+
+class FullPageError(ReadError):
+    """A read gave ROW_LIMIT rows: it can miss lines, so the time is read in two halves."""
 
 
 class LogReader(Protocol):
@@ -107,37 +124,49 @@ def batch_of(url: str) -> dict | None:
     return batch if isinstance(batch, dict) else None
 
 
+def read_lines(reader: LogReader, ref: str, start: dt.datetime, end: dt.datetime) -> list[dict]:
+    """The lines from start to end in one read (plan F1). A full page can miss lines,
+    so the time is read again in two halves, cut on the hour, down to one hour."""
+    try:
+        return reader.lines(ref, start, end)
+    except FullPageError:
+        hours = int((end - start) / dt.timedelta(hours=1))
+        if hours <= 1:
+            raise
+        middle = start + dt.timedelta(hours=hours // 2)
+        return read_lines(reader, ref, start, middle) + read_lines(reader, ref, middle, end)
+
+
 def collect(
     db: Db, reader: LogReader, *, ref: str, now: dt.datetime, dry_run: bool = False
 ) -> dict:
     """Read the new closed hours and write them in one call. The numbers of the run."""
     hours = closed_hours(now)
     done = db.written_hours(hours[0], hours[-1])
-    payload: list[dict] = []
-    read = lines_seen = dropped = 0
-    for start in hours:
-        if start in done:
-            continue
-        end = start + dt.timedelta(hours=1)
-        read += 1
-        batches: list[dict] = []
-        for row in reader.lines(ref, start, end):
+    new = [h for h in hours if h not in done]
+    by_hour: dict[dt.datetime, list[dict]] = {h: [] for h in new}
+    lines_seen = dropped = 0
+    if new:
+        one_hour = dt.timedelta(hours=1)
+        for row in read_lines(reader, ref, new[0], new[-1] + one_hour):
             t = parse_time(row.get("timestamp"))
-            if t is None or not start <= t < end:
-                continue  # the line belongs to the next or the previous hour
+            if t is None:
+                continue
+            start = t.replace(minute=0, second=0, microsecond=0)
+            if start not in by_hour:
+                continue  # an hour that the ledger holds, or after the window
             lines_seen += 1
             batch = batch_of(row.get("url", ""))
             if batch is None:
                 dropped += 1
             else:
-                batches.append(batch)
-        if batches:
-            payload.append({"at": _iso(start), "batches": batches})
+                by_hour[start].append(batch)
+    payload = [{"at": _iso(h), "batches": b} for h, b in by_hour.items() if b]
     result = None
     if payload and not dry_run:
         result = db.write_hours({"hours": payload})
     return {
-        "hours_read": read,
+        "hours_read": len(new),
         "hours_sent": len(payload),
         "lines": lines_seen,
         "dropped": dropped,
@@ -148,12 +177,33 @@ def collect(
 class ManagementLogReader:
     """The Management API logs endpoint, with the personal access token."""
 
-    def __init__(self, token: str, http: Http) -> None:
+    def __init__(self, token: str, http: Http, sleep: Callable[[float], None] = time.sleep) -> None:
         self._token = token
         self._http = http
+        self._sleep = sleep
 
     def lines(self, ref: str, start: dt.datetime, end: dt.datetime) -> list[dict]:
-        response = self._http.get(
+        response = self._get(ref, start, end)
+        for wait in range(len(WAITS)):
+            if response.status_code != 429:
+                break
+            self._sleep(self._wait(response, wait))
+            response = self._get(ref, start, end)
+        if response.status_code != 200:
+            # The headers hold the token and are never printed.
+            raise ReadError(f"HTTP {response.status_code} for logs of {_iso(start)}")
+        body = response.json() or {}
+        if body.get("error"):
+            raise ReadError(f"the logs endpoint refused the query of {_iso(start)}")
+        rows = list(body.get("result") or [])
+        if len(rows) >= ROW_LIMIT:
+            raise FullPageError(
+                f"{len(rows)} lines from {_iso(start)} to {_iso(end)}: the read can miss lines"
+            )
+        return rows
+
+    def _get(self, ref: str, start: dt.datetime, end: dt.datetime) -> Any:
+        return self._http.get(
             LOGS_URL.format(ref=ref),
             params={
                 "sql": LOG_SQL,
@@ -163,16 +213,16 @@ class ManagementLogReader:
             headers={"Authorization": f"Bearer {self._token}"},
             timeout=30,
         )
-        if response.status_code != 200:
-            # The headers hold the token and are never printed.
-            raise ReadError(f"HTTP {response.status_code} for logs of {_iso(start)}")
-        body = response.json() or {}
-        if body.get("error"):
-            raise ReadError(f"the logs endpoint refused the query of {_iso(start)}")
-        rows = list(body.get("result") or [])
-        if len(rows) >= ROW_LIMIT:
-            raise ReadError(f"{len(rows)} lines for {_iso(start)}: the read can miss lines")
-        return rows
+
+    @staticmethod
+    def _wait(response: Any, attempt: int) -> float:
+        """The seconds of Retry-After, or the wait of this attempt (WAITS)."""
+        headers = getattr(response, "headers", None) or {}
+        try:
+            seconds = float(headers.get("Retry-After", ""))
+        except ValueError:
+            seconds = WAITS[attempt]
+        return min(max(seconds, 0.0), MAX_WAIT)
 
 
 class SupabaseDb:

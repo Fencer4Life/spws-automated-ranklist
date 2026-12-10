@@ -1,4 +1,4 @@
-"""TCOL.01–10 — the Telemetry collector: telemetry with no visitor write.
+"""TCOL.01–15 — the Telemetry collector: telemetry with no visitor write.
 
 Plan doc/plans/telemetry-no-visitor-write-plan-2026-12-09.html (signed 2026-12-10),
 release 3. A public page sends its counts with GET to fn_telemetry_ping. The read
@@ -48,18 +48,32 @@ USE = {
 
 
 class FakeReader:
+    """The edge log: it gives each line from start to end, the end included (as the
+    logs endpoint can). A read longer than full_after hours gives a full page."""
+
     def __init__(
-        self, lines: dict[dt.datetime, list[dict]] | None = None, fail: bool = False
+        self,
+        lines: dict[dt.datetime, list[dict]] | None = None,
+        fail: bool = False,
+        full_after: int | None = None,
     ) -> None:
-        self.by_hour = lines or {}
+        self.all = [row for rows in (lines or {}).values() for row in rows]
         self.fail = fail
+        self.full_after = full_after
         self.calls: list[tuple[str, dt.datetime, dt.datetime]] = []
 
     def lines(self, ref: str, start: dt.datetime, end: dt.datetime) -> list[dict]:
         self.calls.append((ref, start, end))
         if self.fail:
             raise tc.ReadError("HTTP 500 for logs")
-        return list(self.by_hour.get(start, []))
+        if self.full_after is not None and end - start > dt.timedelta(hours=self.full_after):
+            raise tc.FullPageError("a full page")
+        out = []
+        for row in self.all:
+            t = tc.parse_time(row["timestamp"])
+            if t is not None and start <= t <= end:
+                out.append(row)
+        return out
 
 
 class FakeDb:
@@ -125,10 +139,8 @@ def test_TCOL_03_one_write_with_each_new_hour_and_its_batches():
     )
     db = FakeDb(done={hour(10)})
     report = tc.collect(db, reader, ref="example-ref", now=NOW)
-    assert [c[1] for c in reader.calls if c[1] in (hour(9), hour(10), hour(11))] == [
-        hour(9),
-        hour(11),
-    ]
+    # F1: one read for the window, from the oldest new hour to the end of the newest.
+    assert reader.calls == [("example-ref", hour(13, 9), hour(12))]
     (payload,) = db.writes
     assert payload == {
         "hours": [
@@ -152,13 +164,21 @@ def test_TCOL_04_no_line_no_write():
     assert db.writes == [] and report["hours_sent"] == 0
 
 
-def test_TCOL_05_a_line_outside_its_hour_is_not_counted():
-    """TCOL.05 — a line at 10:00:00 can come in the read of 09:00 and of 10:00. Each
-    line counts only in the hour of its own time."""
-    reader = FakeReader({hour(9): [line(hour(9), 60, VIEW), line(hour(9), 30, USE)]})
+def test_TCOL_05_a_line_counts_in_the_hour_of_its_own_time():
+    """TCOL.05 — a line at 10:00:00 counts in the hour 10:00, not in 09:00. A line of
+    an hour that the ledger holds, or after the window, is not counted."""
+    reader = FakeReader(
+        {
+            hour(9): [line(hour(9), 60, VIEW), line(hour(9), 30, USE)],
+            hour(12): [line(hour(12), 0, VIEW)],
+        }
+    )
     db = FakeDb()
     tc.collect(db, reader, ref="example-ref", now=NOW)
-    assert db.writes[0]["hours"] == [{"at": "2026-12-10T09:00:00Z", "batches": [USE]}]
+    assert db.writes[0]["hours"] == [
+        {"at": "2026-12-10T09:00:00Z", "batches": [USE]},
+        {"at": "2026-12-10T10:00:00Z", "batches": [VIEW]},
+    ]
     assert tc.parse_time(1_765_357_200_000_000) == dt.datetime(2025, 12, 10, 9, tzinfo=UTC)
 
 
@@ -207,22 +227,29 @@ def test_TCOL_08_the_log_query_reads_only_the_time_and_the_address():
 
 
 class FakeResponse:
-    def __init__(self, status: int, body: Any) -> None:
+    def __init__(self, status: int, body: Any, headers: dict | None = None) -> None:
         self.status_code = status
         self._body = body
+        self.headers = headers or {}
 
     def json(self) -> Any:
         return self._body
 
 
 class FakeHttp:
-    def __init__(self, response: FakeResponse) -> None:
-        self.response = response
+    """Gives the responses in their order; the last one again when the list ends."""
+
+    def __init__(self, *responses: FakeResponse) -> None:
+        self.responses = list(responses)
         self.calls: list[dict] = []
 
     def get(self, url: str, *, params: dict, headers: dict, timeout: float) -> FakeResponse:
         self.calls.append({"url": url, "params": params, "headers": headers})
-        return self.response
+        return self.responses[min(len(self.calls), len(self.responses)) - 1]
+
+
+def no_sleep(waits: list[float]):
+    return waits.append
 
 
 def test_TCOL_09_the_management_log_reader():
@@ -232,7 +259,7 @@ def test_TCOL_09_the_management_log_reader():
     http = FakeHttp(
         FakeResponse(200, {"result": [{"timestamp": "2026-12-10T09:05:00", "url": BASE}]})
     )
-    reader = tc.ManagementLogReader("test-token-not-real", http)
+    reader = tc.ManagementLogReader("test-token-not-real", http, sleep=no_sleep([]))
     rows = reader.lines("example-ref", hour(9), hour(10))
     assert rows == [{"timestamp": "2026-12-10T09:05:00", "url": BASE}]
     (call,) = http.calls
@@ -251,7 +278,9 @@ def test_TCOL_09_the_management_log_reader():
         FakeResponse(200, {"result": [{"timestamp": "t", "url": BASE}] * tc.ROW_LIMIT}),
     ):
         with pytest.raises(tc.ReadError):
-            tc.ManagementLogReader("t", FakeHttp(bad)).lines("example-ref", hour(9), hour(10))
+            tc.ManagementLogReader("t", FakeHttp(bad), sleep=no_sleep([])).lines(
+                "example-ref", hour(9), hour(10)
+            )
 
 
 def test_TCOL_10_the_workflow_runs_four_times_a_day_for_cert_and_prod():
@@ -279,3 +308,68 @@ def test_TCOL_10_the_workflow_runs_four_times_a_day_for_cert_and_prod():
         assert run_env["SUPABASE_REF"] == f"${{{{ secrets.SUPABASE_{env.upper()}_REF }}}}"
         assert run_env["SUPABASE_ACCESS_TOKEN"] == "${{ secrets.SUPABASE_ACCESS_TOKEN }}"
         assert steps["Notify failure"]["if"] == "failure()"
+
+
+def test_TCOL_11_no_new_hour_no_read():
+    """TCOL.11 — F1: when the ledger holds each hour of the window, the run reads no log."""
+    reader = FakeReader({hour(9): [line(hour(9), 5, VIEW)]})
+    db = FakeDb(done=set(tc.closed_hours(NOW)))
+    report = tc.collect(db, reader, ref="example-ref", now=NOW)
+    assert reader.calls == [] and db.writes == [] and report["hours_read"] == 0
+
+
+def test_TCOL_12_a_full_page_is_read_again_in_two_halves():
+    """TCOL.12 — F1: a read that gives a full page (ROW_LIMIT rows) can miss lines. The
+    collector reads the two halves of that time, again and again, down to one hour.
+    The result is the same as from one read."""
+    lines = {
+        hour(14, 9): [line(hour(14, 9), 5, VIEW)],
+        hour(3): [line(hour(3), 59, USE)],
+        hour(11): [line(hour(11), 0, VIEW)],
+    }
+    one = FakeDb()
+    tc.collect(one, FakeReader(lines), ref="example-ref", now=NOW)
+    reader = FakeReader(lines, full_after=4)
+    halves = FakeDb()
+    tc.collect(halves, reader, ref="example-ref", now=NOW)
+    assert halves.writes == one.writes and len(one.writes[0]["hours"]) == 3
+    # The reads that gave lines are 4 hours or less, and they cover the window
+    # from its first hour to its end with no gap and no overlap.
+    parts = sorted((s, e) for _, s, e in reader.calls if e - s <= dt.timedelta(hours=4))
+    assert parts[0][0] == hour(13, 9) and parts[-1][1] == hour(12)
+    assert all(a[1] == b[0] for a, b in zip(parts, parts[1:], strict=False))
+
+
+def test_TCOL_13_a_full_page_of_one_hour_stops_the_run():
+    """TCOL.13 — F1: a full page for one hour cannot be cut again: the run stops, and
+    writes nothing."""
+    db = FakeDb()
+    with pytest.raises(tc.ReadError):
+        tc.collect(
+            db, FakeReader({hour(9): [line(hour(9), 5, VIEW)]}, full_after=0), ref="r", now=NOW
+        )
+    assert db.writes == []
+
+
+def test_TCOL_14_http_429_waits_and_reads_again():
+    """TCOL.14 — F2: HTTP 429 (too many requests) is not a failure at once. The reader
+    waits the seconds of Retry-After (or 10, 30, 60 s) and reads again."""
+    ok = FakeResponse(200, {"result": [{"timestamp": "2026-12-10T09:05:00", "url": BASE}]})
+    waits: list[float] = []
+    http = FakeHttp(FakeResponse(429, {}, {"Retry-After": "7"}), FakeResponse(429, {}), ok)
+    rows = tc.ManagementLogReader("t", http, sleep=no_sleep(waits)).lines(
+        "example-ref", hour(9), hour(10)
+    )
+    assert len(rows) == 1 and len(http.calls) == 3 and waits == [7.0, 30.0]
+
+
+def test_TCOL_15_http_429_four_times_stops_the_run():
+    """TCOL.15 — F2: after 3 waits, a fourth HTTP 429 stops the run with no write. The
+    next run reads the same hours again (the log keeps one day)."""
+    waits: list[float] = []
+    http = FakeHttp(FakeResponse(429, {}, {"Retry-After": "9999"}))
+    with pytest.raises(tc.ReadError, match="HTTP 429"):
+        tc.ManagementLogReader("t", http, sleep=no_sleep(waits)).lines(
+            "example-ref", hour(9), hour(10)
+        )
+    assert len(http.calls) == 4 and waits == [tc.MAX_WAIT] * 3
