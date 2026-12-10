@@ -1,14 +1,11 @@
 {
   "version": "0.1.0",
-  "sha": "db0f5f3b93d4582e66471700077669508c01340d",
-  "created": "2026-12-10T07:06:43Z",
+  "sha": "63eae97683fefbbf71ebc864277c03de636af066",
+  "created": "2026-12-10T07:47:51Z",
   "schema_fingerprint": "010b8b62ab0e98ebdca7cc357972a69c",
   "migrations": {
     "total": 266,
-    "new_since_last": [
-      "20261213000001_health_wal_counter.sql",
-      "20261213000002_telemetry_write_hours.sql"
-    ]
+    "new_since_last": []
   },
   "tests": {
     "pgtap": {
@@ -24,8 +21,8 @@
   },
   "deployed": {
     "cert": {
-      "at": "2026-12-10T07:06:45Z",
-      "sha": "db0f5f3b93d4582e66471700077669508c01340d",
+      "at": "2026-12-10T07:47:53Z",
+      "sha": "63eae97683fefbbf71ebc864277c03de636af066",
       "schema_fingerprint": "010b8b62ab0e98ebdca7cc357972a69c"
     },
     "prod": {
