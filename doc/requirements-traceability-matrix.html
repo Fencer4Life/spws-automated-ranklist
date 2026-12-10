@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="doc-source" content="requirements-traceability-matrix.md">
-<meta name="doc-source-sha256" content="3b34ba56391bec53af333f50a3c0029f938e28ee6b4650e9e89319ae5e137375">
+<meta name="doc-source-sha256" content="59c2a2eaeb7137933dcd5640e24e6d46323ee1242714e16c85e42bbe032001ea">
 <title>Requirements Traceability Matrix (RTM) · SPWS</title>
 <link rel="stylesheet" href="adr/assets/adr.css">
 </head>
@@ -10024,10 +10024,10 @@
 </tr>
 <tr>
 <td>PWCI.06–08</td>
-<td><code>live-check</code> needs <code>build</code>, <code>deploy-pages</code> and <code>deploy-cert</code>, and <code>deploy-prod</code> needs it. <code>live-check-after-prod</code> needs <code>deploy-prod</code>. Both check out the commit of the release, hold only the Telegram secrets, push nothing and need no approval.</td>
+<td>The Release runs no live check: no job <code>live-check</code>, no job <code>live-check-after-prod</code>, and <code>deploy-prod</code> needs only <code>build</code>, <code>deploy-cert</code> and <code>deploy-pages</code> (ADR-128 amendment of 2026-12-10). PWCI.07 and PWCI.08 are retired.</td>
 <td>pytest</td>
 <td><code>python/tests/test_browser_tests_in_ci.py</code></td>
-<td><strong>Landed</strong> on main 2026-12-09 (ADR-128, signed), not released</td>
+<td><strong>Changed</strong> 2026-12-10 (ADR-128 amendment; open item: put the checks back after 20 runs in a row pass)</td>
 </tr>
 <tr>
 <td>PWCI.09</td>
@@ -10084,5 +10084,5 @@
 </section></main>
 </div>
 <nav class="pager" aria-label="Documentation navigation"><a class="registry" href="handbook/index.html">← Current handbook</a><a class="next" href="adr/index.html">ADR registry →</a></nav>
-<footer class="foot">Generated from <code>requirements-traceability-matrix.md</code> · source SHA-256 <code>3b34ba56391bec53af333f50a3c0029f938e28ee6b4650e9e89319ae5e137375</code></footer>
+<footer class="foot">Generated from <code>requirements-traceability-matrix.md</code> · source SHA-256 <code>59c2a2eaeb7137933dcd5640e24e6d46323ee1242714e16c85e42bbe032001ea</code></footer>
 </div></body></html>

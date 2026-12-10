@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="doc-source" content="Project Specification. SPWS Automated Ranklist System.md">
-<meta name="doc-source-sha256" content="59ae8c8efe722110f7b313ed30cf4868e20d76dfe57eb49f70b0f37255d47144">
+<meta name="doc-source-sha256" content="9d3d8557c6d1580959e9e1d13330152a4cd62b7962288bb8a8451a2d44de0ea0">
 <title>Project Specification: SPWS Automated Ranklist System · SPWS</title>
 <link rel="stylesheet" href="adr/assets/adr.css">
 </head>
@@ -3040,7 +3040,7 @@ Season folder naming: <code>{start_year}_{end_year_short}</code> (e.g. <code>202
 <tr>
 <td><a href="adr/128-browser-tests-in-ci-and-live-check-after-release.html">ADR-128</a></td>
 <td><strong>Accepted</strong> (proposed and accepted 2026-12-09. The user signed the plan <code>doc/plans/playwright-in-ci-brainstorm-2026-12-09.html</code> rev 5 in chat on 2026-12-09: &quot;I sign off the plan. proceed&quot;, approved the sheet <code>doc/plans/playwright-in-ci-sheet-2026-12-09.html</code> and signed the text on the same day: &quot;Approve, sign, commit&quot;. Not released yet). <strong>Browser tests in CI and a live check of the public pages after a release.</strong> <code>ci.yml</code> runs the browser tests (Playwright) in Chromium and WebKit, one job for each browser, and a red job sends a Telegram message. The full preflight runs them too. Three new tests: two real builds and a move (N1), the registration form in the real bundle (N2), the drilldown window (N3). The Release job <code>live-check</code> reads the public pages of CERT and PROD after <code>deploy-pages</code> and <code>deploy-cert</code>, and <code>deploy-prod</code> needs it. <code>live-check-after-prod</code> reads the PROD pages after <code>deploy-prod</code>. The live check only reads and stops each telemetry request in the browser. The build stamp is the built commit (I13). Three diagrams in <code>doc/assets/diagrams/</code>. <strong>Amends</strong> ADR-011, ADR-127. NFR-21.</td>
-<td>ADR-011, ADR-079, ADR-090, ADR-094, ADR-109, ADR-126, ADR-127 Amended 2026-12-10 by ADR-126: the telemetry guard also stops <code>fn_telemetry_ping</code>.</td>
+<td>ADR-011, ADR-079, ADR-090, ADR-094, ADR-109, ADR-126, ADR-127 Amended 2026-12-10 by ADR-126: the telemetry guard also stops <code>fn_telemetry_ping</code>. Amended 2026-12-10 by the user: the Release runs no live check, for now (the checks failed and passed on the same code); open item: put them back after 20 runs in a row pass.</td>
 </tr>
 <tr>
 <td><a href="adr/081-cert-prod-event-reconciler.html">ADR-081</a></td>
@@ -3166,5 +3166,5 @@ Season folder naming: <code>{start_year}_{end_year_short}</code> (e.g. <code>202
 </section></main>
 </div>
 <nav class="pager" aria-label="Documentation navigation"><a class="registry" href="handbook/index.html">← Current handbook</a><a class="next" href="adr/index.html">ADR registry →</a></nav>
-<footer class="foot">Generated from <code>Project Specification. SPWS Automated Ranklist System.md</code> · source SHA-256 <code>59ae8c8efe722110f7b313ed30cf4868e20d76dfe57eb49f70b0f37255d47144</code></footer>
+<footer class="foot">Generated from <code>Project Specification. SPWS Automated Ranklist System.md</code> · source SHA-256 <code>9d3d8557c6d1580959e9e1d13330152a4cd62b7962288bb8a8451a2d44de0ea0</code></footer>
 </div></body></html>

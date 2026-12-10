@@ -180,7 +180,7 @@ jobs:
       # SPWS_BUILD: the build stamp of each page (ADR-127). The version guard of a
       # page compares it with version.json and moves the page to the newest release.
       # The stamp is the commit this job checked out (steps.head), which deploy-cert,
-      # deploy-prod and the live check read as needs.build.outputs.sha. github.sha is
+      # deploy-prod read as needs.build.outputs.sha. github.sha is
       # the commit that started the run, an older one when main moved (I13).
       - name: Build frontend
         working-directory: frontend
@@ -481,86 +481,9 @@ jobs:
         run: |
           "$GITHUB_WORKSPACE/scripts/telegram-send.sh" "Release: CERT deploy FAILED, so PROD was not deployed. Check: ${RUN_URL}"
 
-  # ─── Live check 1 ─────────────────────────────────────────────────
-  # The public pages of CERT (github.io) and PROD (weteraniszermierki.pl) with
-  # the new bundle. The PROD pages load it from github.io already, before the
-  # PROD database deploy. A red check stops deploy-prod (P7 A of
-  # doc/plans/playwright-in-ci-brainstorm-2026-12-09.html, PWCI.06).
-  live-check:
-    name: Live check before PROD (${{ matrix.browser }})
-    needs: [build, deploy-pages, deploy-cert]
-    runs-on: ubuntu-24.04
-    strategy:
-      fail-fast: false
-      matrix:
-        browser: [chromium, webkit]
-    steps:
-      # The commit of the release: its live/ tests and its LIVE_SHA.
-      - uses: actions/checkout@v5
-        with:
-          ref: ${{ needs.build.outputs.sha }}
-
-      - uses: actions/setup-node@v7
-        with:
-          node-version: "24"
-          cache: npm
-          cache-dependency-path: frontend/package-lock.json
-
-      - name: Install dependencies
-        working-directory: frontend
-        run: npm ci
-
-      - name: Cache the browser files
-        uses: actions/cache@v6
-        with:
-          path: ~/.cache/ms-playwright
-          key: playwright-${{ matrix.browser }}-${{ runner.os }}-${{ hashFiles('frontend/package-lock.json') }}
-
-      - name: Install the browser
-        working-directory: frontend
-        run: npx playwright install --with-deps ${{ matrix.browser }}
-
-      # Reads only. Each telemetry request stops in the browser (live/telemetry-block.ts).
-      - name: Check the live pages
-        id: live
-        working-directory: frontend
-        env:
-          LIVE_SHA: ${{ needs.build.outputs.sha }}
-          LIVE_PHASE: before-prod
-        run: npx playwright test --config playwright.live.config.ts --project=${{ matrix.browser }}
-
-      - name: Keep the report of a red run
-        if: failure()
-        uses: actions/upload-artifact@v7
-        with:
-          name: live-check-report-${{ matrix.browser }}
-          path: frontend/playwright-report/
-          retention-days: 7
-
-      - name: Tell Telegram
-        if: failure()
-        env:
-          BROWSER: ${{ matrix.browser }}
-          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
-          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
-          RUN_URL: ${{ format('https://github.com/{0}/actions/runs/{1}', github.repository, github.run_id) }}
-        run: |
-          "$GITHUB_WORKSPACE/scripts/telegram-send.sh" "❌ Release: the live check before PROD FAILED in ${BROWSER}. PROD is not deployed. Check: ${RUN_URL}"
-
-      - name: Write the live-check section of the release notes
-        if: always()
-        env:
-          BROWSER: ${{ matrix.browser }}
-          LIVE: ${{ steps.live.outcome }}
-        run: |
-          JUNIT=()
-          [[ -f frontend/playwright-junit.xml ]] && JUNIT=(--junit frontend/playwright-junit.xml)
-          python3 scripts/ci_summary.py --title "Live check before PROD ($BROWSER)" --check "Live pages=$LIVE" \
-            --junit-label Playwright "${JUNIT[@]}" >> "$GITHUB_STEP_SUMMARY"
-
   # ─── Deploy PROD ──────────────────────────────────────────────────
   deploy-prod:
-    needs: [build, deploy-cert, deploy-pages, live-check]
+    needs: [build, deploy-cert, deploy-pages]
     environment: production
     runs-on: ubuntu-24.04
     steps:
@@ -677,78 +600,3 @@ jobs:
           RUN_URL: ${{ format('https://github.com/{0}/actions/runs/{1}', github.repository, github.run_id) }}
         run: |
           "$GITHUB_WORKSPACE/scripts/telegram-send.sh" "Release: PROD deploy FAILED. Check: ${RUN_URL}"
-
-  # ─── Live check 2 ─────────────────────────────────────────────────
-  # The PROD pages again, with the new PROD database. It can stop nothing, so a
-  # red check sends a Telegram message at once (PWCI.07).
-  live-check-after-prod:
-    name: Live check after PROD (${{ matrix.browser }})
-    needs: [build, deploy-prod]
-    runs-on: ubuntu-24.04
-    strategy:
-      fail-fast: false
-      matrix:
-        browser: [chromium, webkit]
-    steps:
-      # The commit of the release: its live/ tests and its LIVE_SHA.
-      - uses: actions/checkout@v5
-        with:
-          ref: ${{ needs.build.outputs.sha }}
-
-      - uses: actions/setup-node@v7
-        with:
-          node-version: "24"
-          cache: npm
-          cache-dependency-path: frontend/package-lock.json
-
-      - name: Install dependencies
-        working-directory: frontend
-        run: npm ci
-
-      - name: Cache the browser files
-        uses: actions/cache@v6
-        with:
-          path: ~/.cache/ms-playwright
-          key: playwright-${{ matrix.browser }}-${{ runner.os }}-${{ hashFiles('frontend/package-lock.json') }}
-
-      - name: Install the browser
-        working-directory: frontend
-        run: npx playwright install --with-deps ${{ matrix.browser }}
-
-      # Reads only. Each telemetry request stops in the browser (live/telemetry-block.ts).
-      - name: Check the live pages
-        id: live
-        working-directory: frontend
-        env:
-          LIVE_SHA: ${{ needs.build.outputs.sha }}
-          LIVE_PHASE: after-prod
-        run: npx playwright test --config playwright.live.config.ts --project=${{ matrix.browser }}
-
-      - name: Keep the report of a red run
-        if: failure()
-        uses: actions/upload-artifact@v7
-        with:
-          name: live-check-after-prod-report-${{ matrix.browser }}
-          path: frontend/playwright-report/
-          retention-days: 7
-
-      - name: Tell Telegram
-        if: failure()
-        env:
-          BROWSER: ${{ matrix.browser }}
-          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
-          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
-          RUN_URL: ${{ format('https://github.com/{0}/actions/runs/{1}', github.repository, github.run_id) }}
-        run: |
-          "$GITHUB_WORKSPACE/scripts/telegram-send.sh" "❌ Release: the live check after the PROD deploy FAILED in ${BROWSER}. PROD runs the new release. Check: ${RUN_URL}"
-
-      - name: Write the live-check section of the release notes
-        if: always()
-        env:
-          BROWSER: ${{ matrix.browser }}
-          LIVE: ${{ steps.live.outcome }}
-        run: |
-          JUNIT=()
-          [[ -f frontend/playwright-junit.xml ]] && JUNIT=(--junit frontend/playwright-junit.xml)
-          python3 scripts/ci_summary.py --title "Live check after PROD ($BROWSER)" --check "Live pages=$LIVE" \
-            --junit-label Playwright "${JUNIT[@]}" >> "$GITHUB_STEP_SUMMARY"
