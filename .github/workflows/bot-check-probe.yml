@@ -1,7 +1,8 @@
 # Throwaway probe, on the branch probe/bot-check-by-machine-address only.
-# Question: does the bot check of the WordPress server follow the GitHub machine
-# (its network address), or the browser, or the speed? Each job is one machine.
-# Read only: GET of one public PROD page; telemetry is blocked in the browsers.
+# Experiment 3: the stable sequence of the Page monitor on 160 runs.
+# Each run: a first machine; if it is blocked (or a page has no data), a fresh
+# machine, a maximum of 2 times. Read only; telemetry blocked in the browsers.
+# max-parallel 16 keeps the load at the level of experiment 2.
 name: Bot-check probe
 
 on:
@@ -10,16 +11,18 @@ on:
 
 permissions:
   contents: read
+  actions: read
 
 jobs:
-  probe:
-    name: Probe machine ${{ matrix.n }}
+  first:
+    name: First machine ${{ matrix.n }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 25
+    timeout-minutes: 15
     strategy:
       fail-fast: false
+      max-parallel: 16
       matrix:
-        n: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]
+        n: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 116, 117, 118, 119, 120, 121, 122, 123, 124, 125, 126, 127, 128, 129, 130, 131, 132, 133, 134, 135, 136, 137, 138, 139, 140, 141, 142, 143, 144, 145, 146, 147, 148, 149, 150, 151, 152, 153, 154, 155, 156, 157, 158, 159, 160]
     steps:
       - uses: actions/checkout@v5
 
@@ -37,6 +40,150 @@ jobs:
         working-directory: frontend
         run: npx playwright install --with-deps chromium webkit
 
-      # Experiment 2: scores 5 strategies (see the head of the script).
-      - name: Experiment 2
-        run: node .github/bot-probe/exp2.cjs
+      - name: The stable sequence
+        env:
+          N: ${{ matrix.n }}
+          ATTEMPT: "1"
+          OUT: r-1-${{ matrix.n }}.json
+        run: node .github/bot-probe/exp3.cjs
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: r-1-${{ matrix.n }}
+          path: r-1-${{ matrix.n }}.json
+          retention-days: 1
+
+  plan1:
+    runs-on: ubuntu-24.04
+    needs: first
+    if: always()
+    outputs:
+      list: ${{ steps.plan.outputs.list }}
+      count: ${{ steps.plan.outputs.count }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          sparse-checkout: .github/bot-probe
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: r-*
+          merge-multiple: true
+          path: results
+      - id: plan
+        run: python3 .github/bot-probe/exp3_plan.py results 1
+
+  fresh1:
+    name: Fresh machine A ${{ matrix.n }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    needs: plan1
+    if: always() && needs.plan1.outputs.count != '0'
+    strategy:
+      fail-fast: false
+      max-parallel: 16
+      matrix:
+        n: ${{ fromJSON(needs.plan1.outputs.list) }}
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install dependencies
+        working-directory: frontend
+        run: npm ci
+
+      - name: Install the browsers
+        working-directory: frontend
+        run: npx playwright install --with-deps chromium webkit
+
+      - name: The stable sequence
+        env:
+          N: ${{ matrix.n }}
+          ATTEMPT: "2"
+          OUT: r-2-${{ matrix.n }}.json
+        run: node .github/bot-probe/exp3.cjs
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: r-2-${{ matrix.n }}
+          path: r-2-${{ matrix.n }}.json
+          retention-days: 1
+
+  plan2:
+    runs-on: ubuntu-24.04
+    needs: [plan1, fresh1]
+    if: always()
+    outputs:
+      list: ${{ steps.plan.outputs.list }}
+      count: ${{ steps.plan.outputs.count }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          sparse-checkout: .github/bot-probe
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: r-*
+          merge-multiple: true
+          path: results
+      - id: plan
+        run: python3 .github/bot-probe/exp3_plan.py results 2
+
+  fresh2:
+    name: Fresh machine B ${{ matrix.n }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    needs: plan2
+    if: always() && needs.plan2.outputs.count != '0'
+    strategy:
+      fail-fast: false
+      max-parallel: 16
+      matrix:
+        n: ${{ fromJSON(needs.plan2.outputs.list) }}
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install dependencies
+        working-directory: frontend
+        run: npm ci
+
+      - name: Install the browsers
+        working-directory: frontend
+        run: npx playwright install --with-deps chromium webkit
+
+      - name: The stable sequence
+        env:
+          N: ${{ matrix.n }}
+          ATTEMPT: "3"
+          OUT: r-3-${{ matrix.n }}.json
+        run: node .github/bot-probe/exp3.cjs
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: r-3-${{ matrix.n }}
+          path: r-3-${{ matrix.n }}.json
+          retention-days: 1
+
+  summary:
+    runs-on: ubuntu-24.04
+    needs: [first, fresh1, fresh2]
+    if: always()
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          sparse-checkout: .github/bot-probe
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: r-*
+          merge-multiple: true
+          path: results
+      - run: python3 .github/bot-probe/exp3_summary.py results 160
