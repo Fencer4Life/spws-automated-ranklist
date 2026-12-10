@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Telemetry collector: HTTP 429 on the log read — fix plan</title>
+<style>
+  :root{
+    --bg:#e8ecf3; --surface:#ffffff; --surface-2:#dce2ec;
+    --ink:#0f1319; --muted:#414b59; --faint:#6b7482;
+    --line:#c9d1dc; --line-strong:#b3bdcc;
+    --accent:#12467e; --accent-ink:#0d3763; --accent-soft:#dbe7f5;
+    --danger:#9e2418; --danger-soft:#f7ddd9;
+    --good:#0f5f37; --good-soft:#d8eede;
+    --warn:#7a4d02; --warn-soft:#f4e6c8;
+    --serif:"Iowan Old Style","Charter","Palatino Linotype",Palatino,Georgia,serif;
+    --sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,"Cascadia Code",Consolas,monospace;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --bg:#12151b; --surface:#1b2029; --surface-2:#232935;
+      --ink:#f1f4f8; --muted:#aeb8c6; --faint:#7c8797;
+      --line:#2c333f; --line-strong:#3c4552;
+      --accent:#8cbdec; --accent-ink:#a9d0f5; --accent-soft:#1a2a3c;
+      --danger:#f59a90; --danger-soft:#331d1a;
+      --good:#6cdc98; --good-soft:#15271b;
+      --warn:#e6bd6f; --warn-soft:#282011;
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#12151b; --surface:#1b2029; --surface-2:#232935;
+    --ink:#f1f4f8; --muted:#aeb8c6; --faint:#7c8797;
+    --line:#2c333f; --line-strong:#3c4552;
+    --accent:#8cbdec; --accent-ink:#a9d0f5; --accent-soft:#1a2a3c;
+    --danger:#f59a90; --danger-soft:#331d1a;
+    --good:#6cdc98; --good-soft:#15271b;
+    --warn:#e6bd6f; --warn-soft:#282011;
+  }
+  :root[data-theme="light"]{
+    --bg:#e8ecf3; --surface:#ffffff; --surface-2:#dce2ec;
+    --ink:#0f1319; --muted:#414b59; --faint:#6b7482;
+    --line:#c9d1dc; --line-strong:#b3bdcc;
+    --accent:#12467e; --accent-ink:#0d3763; --accent-soft:#dbe7f5;
+    --danger:#9e2418; --danger-soft:#f7ddd9;
+    --good:#0f5f37; --good-soft:#d8eede;
+    --warn:#7a4d02; --warn-soft:#f4e6c8;
+  }
+
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:20px;line-height:1.62;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:56rem;margin:0 auto;padding:60px 30px 110px}
+  code,.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+  code{background:var(--surface-2);color:var(--ink);padding:.1em .4em;border-radius:5px;font-size:.82em;font-weight:600;border:1px solid var(--line)}
+  a{color:var(--accent)}
+  a:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:2px}
+
+  .eyebrow{font-family:var(--mono);font-size:14px;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);margin:0 0 16px;font-weight:700}
+  h1{font-family:var(--serif);font-weight:700;font-size:clamp(38px,6vw,56px);line-height:1.06;letter-spacing:-.015em;margin:0 0 20px;text-wrap:balance;max-width:19ch;color:var(--ink)}
+  .dek{font-size:23px;line-height:1.5;color:var(--muted);margin:0 0 28px;max-width:56ch}
+  .dek b{color:var(--ink);font-weight:700}
+  .meta{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 8px}
+  .pill{display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);font-size:14px;letter-spacing:.02em;font-weight:600;padding:7px 13px;border-radius:7px;border:1px solid var(--line-strong);background:var(--surface);color:var(--muted)}
+  .pill .dot{width:8px;height:8px;border-radius:50%;background:var(--accent)}
+  .pill.warn .dot{background:var(--warn)}
+  .pill.danger .dot{background:var(--danger)}
+
+  .rule{height:2px;background:var(--line);border:0;margin:48px 0}
+  section{margin-top:52px}
+  .kicker{font-family:var(--mono);font-size:14px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:700;margin:0 0 10px}
+  h2{font-family:var(--serif);font-weight:700;font-size:33px;line-height:1.14;letter-spacing:-.012em;margin:0 0 18px;text-wrap:balance;color:var(--ink)}
+  h3{font-size:20px;font-weight:800;margin:26px 0 10px;letter-spacing:.005em;color:var(--ink)}
+  p{margin:0 0 16px;max-width:64ch}
+  ul,ol{margin:0 0 16px;padding-left:1.4em;max-width:64ch}
+  li{margin:9px 0}
+  li::marker{color:var(--accent)}
+  strong{font-weight:700;color:var(--ink)}
+  em{font-style:italic;color:var(--ink)}
+
+  .note{border:1px solid var(--line);border-left-width:5px;border-radius:10px;background:var(--surface);padding:18px 22px;margin:20px 0;max-width:none}
+  .note>:last-child{margin-bottom:0}
+  .note .lede{font-weight:800;font-size:19px;margin:0 0 8px;display:flex;align-items:center;gap:11px}
+  .note p{max-width:62ch}
+  .note.danger{border-left-color:var(--danger);background:var(--danger-soft)}
+  .note.danger .lede{color:var(--danger)}
+  .note.good{border-left-color:var(--good);background:var(--good-soft)}
+  .note.good .lede{color:var(--good)}
+  .note.warn{border-left-color:var(--warn);background:var(--warn-soft)}
+  .note.warn .lede{color:var(--warn)}
+  .note.accent{border-left-color:var(--accent);background:var(--accent-soft)}
+  .note.accent .lede{color:var(--accent-ink)}
+  .tick{font-family:var(--mono);font-weight:800;font-size:17px}
+
+  .op{margin:22px 0}
+  .op-tag{display:inline-block;font-family:var(--mono);font-size:14px;font-weight:800;letter-spacing:.09em;padding:5px 12px;border-radius:6px;margin-bottom:2px;background:var(--surface-2);border:1px solid var(--line);color:var(--muted)}
+  .op-tag.c{color:var(--good);background:var(--good-soft);border-color:transparent}
+  .op-tag.u{color:var(--accent);background:var(--accent-soft);border-color:transparent}
+  .op-tag.d{color:var(--danger);background:var(--danger-soft);border-color:transparent}
+  .op .set{font-family:var(--mono);font-size:16px;color:var(--faint);margin-left:10px}
+
+  .tablewrap{overflow-x:auto;margin:18px 0;border:1px solid var(--line);border-radius:10px}
+  table{border-collapse:collapse;width:100%;font-size:17px;min-width:560px}
+  th,td{text-align:left;vertical-align:top;padding:13px 16px;border-bottom:1px solid var(--line)}
+  tr:last-child td{border-bottom:0}
+  thead th{background:var(--surface-2);font-family:var(--mono);font-size:13px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:700}
+  tbody tr:hover{background:var(--surface-2)}
+  td code{background:transparent;border:0;padding:0;font-size:.9em;color:var(--muted)}
+  .chip{font-family:var(--mono);font-size:13px;font-weight:800;letter-spacing:.03em;padding:3px 9px;border-radius:6px;white-space:nowrap}
+  .chip.over{color:var(--danger);background:var(--danger-soft)}
+  .chip.fill{color:var(--accent);background:var(--accent-soft)}
+  .chip.never{color:var(--good);background:var(--good-soft)}
+  .chip.warn{color:var(--warn);background:var(--warn-soft)}
+  .chip.plain{color:var(--muted);background:var(--surface-2);border:1px solid var(--line)}
+  .strike{text-decoration:line-through;color:var(--faint)}
+
+  pre.trace{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-left:5px solid var(--warn);border-radius:10px;padding:16px 20px;margin:18px 0;font-family:var(--mono);font-size:15px;line-height:1.7;color:var(--ink)}
+  pre.trace b{color:var(--danger)}
+
+  ol.steps{counter-reset:step;list-style:none;padding-left:0;max-width:64ch}
+  ol.steps>li{position:relative;padding-left:48px;margin:15px 0;min-height:32px}
+  ol.steps>li::before{counter-increment:step;content:counter(step);position:absolute;left:0;top:-2px;width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:16px;font-weight:800;background:var(--accent);color:#fff;border:0}
+  .foot{margin-top:60px;padding-top:24px;border-top:2px solid var(--line);font-size:15px;color:var(--faint);font-family:var(--mono)}
+</style>
+<style>
+  :root{--series-1:#257de0;--series-2:#f47230}
+  @media (prefers-color-scheme:dark){:root{--series-1:#338ced;--series-2:#e76624}}
+  :root[data-theme="dark"]{--series-1:#338ced;--series-2:#e76624}
+  :root[data-theme="light"]{--series-1:#257de0;--series-2:#f47230}
+  .chart,.flow{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:18px 20px 12px;margin:18px 0}
+  .chart h3{margin:0 0 4px}.chart .sub{font-size:15px;color:var(--muted);margin:0 0 10px;max-width:none}
+  .chart svg,.flow svg{display:block;width:100%;height:auto;overflow:visible}
+  .lbl{font-family:var(--mono);font-size:13px;fill:var(--muted)}.val{font-family:var(--mono);font-size:13px;fill:var(--ink);font-weight:700}
+  .tip{position:fixed;pointer-events:none;background:var(--surface);color:var(--ink);border:1px solid var(--line-strong);border-radius:8px;padding:8px 11px;font-family:var(--mono);font-size:13px;line-height:1.5;display:none;z-index:9}
+</style>
+
+<div class="wrap">
+  <p class="eyebrow">PROD · Telemetry · Fix plan · rev 1 · signed 10 Dec 2026</p>
+  <h1>The collector failed with HTTP 429</h1>
+  <p class="dek">The first PROD run of the collector (a dry run) stopped with <b>HTTP 429: too many requests</b>. It read the edge log one hour at a time, 23 reads in a row. The fix: <b>read the whole window one time, and wait and read again on HTTP 429.</b></p>
+  <div class="meta">
+    <span class="pill"><span class="dot"></span>Signed: "Sign as recommended", F1 to F4</span>
+    <span class="pill">fixes release 3 of <a href="telemetry-no-visitor-write-plan-2026-12-09.html">the signed plan</a></span>
+    <span class="pill">the dry run wrote nothing</span>
+  </div>
+  <hr class="rule">
+
+  <section>
+    <p class="kicker">What happened · facts only</p>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Time (UTC)</th><th>Fact</th></tr></thead>
+      <tbody>
+        <tr><td>08:05</td><td>Release 48500927575 deployed the pages. Since then, each visit sends a GET to <code>fn_telemetry_ping</code>, and the count goes into the edge log only.</td></tr>
+        <tr><td>13:41</td><td>The cron of <code>telemetry-collect.yml</code> did not start a run. The workflow is active (ID 448091566). GitHub does not say why. Cause: <b>unknown</b>.</td></tr>
+        <tr><td>17:18</td><td>deploy-prod finished with success, after your approval.</td></tr>
+        <tr><td>17:21</td><td>Dry run 48602807835 on PROD: <code>Telemetry collector FAILED: ReadError: HTTP 429 for logs of 2026-12-10T04:00:00Z</code>. The window started at 18:00 the day before, so about 10 reads passed and the 11th read got HTTP 429. It wrote nothing.</td></tr>
+      </tbody>
+    </table></div>
+    <div class="note warn">
+      <p class="lede"><span class="tick">!</span> My error</p>
+      <p>The code sends one log read for each hour (<code>collect()</code> calls <code>reader.lines()</code> in a loop), with no pause and no retry. The unit tests use a fake reader, so they could not find this. The plan said: test the first CI-token read on CERT (proof P3). I did not do that test before I asked you to approve PROD.</p>
+    </div>
+    <div class="note accent">
+      <p class="lede"><span class="tick">i</span> What is not known</p>
+      <p>The Supabase documentation lists HTTP 429 for the logs endpoint, but I did not find the number of reads that it permits each minute. The fix does not depend on that number.</p>
+    </div>
+  </section>
+
+  <section>
+    <p class="kicker">The data is safe until about 08:00 on 11 Dec</p>
+    <p>The edge log keeps one day. The first ping lines are from 08:05 on 10 Dec. If a collector run succeeds before about 07:00 on 11 Dec, no count is lost. The cron runs at 19:41 and 01:41 fail the same way until the fix is on main.</p>
+  </section>
+
+  <section>
+    <p class="kicker">Decisions · each with my recommendation</p>
+    <div class="tablewrap"><table>
+      <thead><tr><th>#</th><th>Decision</th><th>Recommendation</th></tr></thead>
+      <tbody>
+        <tr><td><b>F1</b></td><td>How many log reads in one run?</td><td><b>One read for the whole 23-hour window.</b> The code already puts each line into its hour by the time of the line. If the read returns <code>ROW_LIMIT</code> rows (20,000), cut the window in two and read each half (and so on), so no line is lost. <i>Build note, 10 Dec: the build sets <code>ROW_LIMIT</code> to 1,000, because a Supabase log query gives at most 1,000 rows. PROD had about 30 ping lines an hour, so a normal day needs one read.</i></td></tr>
+        <tr><td><b>F2</b></td><td>What does the collector do on HTTP 429?</td><td><b>Wait and read again, 3 times at most.</b> Wait the seconds of the <code>Retry-After</code> header, or 10, 30, 60 s if there is none. After the third 429, the run fails and writes nothing, as now. The next run reads the same hours again.</td></tr>
+        <tr><td><b>F3</b></td><td>The proof before PROD</td><td><b>A dry run on CERT, then a real run on CERT, then a dry run on PROD, then a real run on PROD.</b> I show you the numbers of each run (hours read, lines, hours written) before the next one.</td></tr>
+        <tr><td><b>F4</b></td><td>The missed 13:41 cron</td><td><b>Do not change the schedule now.</b> I check the 19:41 and 01:41 runs. If GitHub skips them too, I report it with the run list as evidence.</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section>
+    <p class="kicker">Flow · one collector run after the fix</p>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Step</th><th>Collector</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>Read the written hours from the ledger <code>tbl_telemetry_hour</code>.</td></tr>
+        <tr><td>2</td><td>Read the ping lines of the 23-hour window from the Management API, one time.</td></tr>
+        <tr><td>3</td><td>On HTTP 429: wait, read again (3 times at most). On a full page: cut the window in two.</td></tr>
+        <tr><td>4</td><td>Split the lines into closed hours. Leave out the hours that the ledger holds.</td></tr>
+        <tr><td>5</td><td>Write the new hours one time through <code>fn_telemetry_write_hours</code>.</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section>
+    <p class="kicker">Sequence · one collector run after the fix</p>
+<svg viewBox="0 0 900 754" role="img" aria-label="Sequence diagram: the timer starts the collector; it reads the ledger, reads the edge log one time for 23 hours, waits and tries again on HTTP 429, splits the lines into hours, and writes the new hours one time" style="width:100%;height:auto;color:var(--ink,#0f1319)">
+  <defs>
+    <marker id="tc-call" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="10" refX="10" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--accent,#12467e)"/></marker>
+    <marker id="tc-open" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M1,1 L10,6 L1,11" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6"/></marker>
+    <marker id="tc-call-r" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="10" refX="10" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--danger,#9e2418)"/></marker>
+    <marker id="tc-open-r" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M1,1 L10,6 L1,11" fill="none" stroke="var(--danger,#9e2418)" stroke-width="1.6"/></marker>
+  </defs>
+  <rect x="4" y="4" width="892" height="746" rx="6" fill="none" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4"/>
+  <path d="M4 4 h542 v15 l-8 8 H4 z" fill="var(--accent-soft,#dbe7f5)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4"/>
+  <text x="14" y="21" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="11.5" font-weight="700" fill="var(--accent,#12467e)">sd The collector run after the fix: one log read for the whole window</text>
+  <rect x="36" y="36" width="168" height="622" rx="10" fill="var(--accent-soft,#dbe7f5)" fill-opacity="0.45" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.2" stroke-dasharray="3 4"/>
+  <text x="120" y="52" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="10.5" font-weight="700" letter-spacing="1" fill="var(--accent,#12467e)">GITHUB ACTIONS</text>
+  <rect x="636" y="36" width="168" height="622" rx="10" fill="var(--accent-soft,#dbe7f5)" fill-opacity="0.45" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.2" stroke-dasharray="3 4"/>
+  <text x="720" y="52" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="10.5" font-weight="700" letter-spacing="1" fill="var(--accent,#12467e)">SUPABASE PROD</text>
+  <path d="M120 118 L120 652" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <path d="M420 118 L420 652" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <path d="M720 138 L720 652" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <rect x="44" y="68" width="152" height="50" rx="8" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.6"/>
+  <text x="120" y="89" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">Collector</text>
+  <text x="120" y="106" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">telemetry_collect.py</text>
+  <rect x="344" y="68" width="152" height="50" rx="2" fill="var(--bg,#fff)" stroke="var(--muted,#414b59)" stroke-width="1.5" stroke-dasharray="6 3"/>
+  <text x="420" y="81" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10" font-style="italic" fill="var(--muted,#414b59)">«external system»</text>
+  <text x="420" y="96" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">Management API</text>
+  <text x="420" y="111" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11" fill="var(--muted,#414b59)">logs endpoint</text>
+  <g fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.6"><path d="M694 71 v24 a26 7 0 0 0 52 0 v-24"/><ellipse cx="720" cy="71" rx="26" ry="7"/></g>
+  <text x="720" y="119" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">Database</text>
+  <text x="720" y="134" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">tbl_telemetry_hour</text>
+  <rect x="115" y="180" width="10" height="460" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <rect x="715" y="228" width="10" height="34" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <rect x="415" y="310" width="10" height="34" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <rect x="715" y="548" width="10" height="34" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <rect x="32" y="358" width="476" height="86" rx="3" fill="none" stroke="var(--muted,#414b59)" stroke-width="1.2"/>
+  <path d="M32 358 h44 v12 l-7 7 H32 z" fill="var(--accent-soft,#dbe7f5)" stroke="var(--muted,#414b59)" stroke-width="1.2"/>
+  <text x="40" y="372" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="11" font-weight="700" fill="var(--accent,#12467e)">opt</text>
+  <rect x="79" y="359" width="75" height="18" rx="3" fill="var(--surface,#fff)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1"/>
+  <text x="84" y="372" font-family="system-ui,sans-serif" font-size="11.5" font-style="italic" fill="currentColor">[HTTP 429]</text>
+  <circle cx="65" cy="180" r="5" fill="var(--accent,#12467e)"/>
+  <path d="M70 180 L115 180" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#tc-open)"/>
+  <text x="108" y="174" text-anchor="end" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">6-hour timer</text>
+  <path d="M125 228 L715 228" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#tc-call)"/>
+  <text x="270" y="208" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">1 · the hours that</text>
+  <text x="270" y="222" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">the ledger holds</text>
+  <path d="M715 262 L125 262" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#tc-open)"/>
+  <text x="570" y="256" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">the written hours</text>
+  <path d="M125 310 L415 310" fill="none" stroke="var(--accent,#12467e)" stroke-width="2.2" marker-end="url(#tc-call)"/>
+  <text x="270" y="290" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" font-weight="700" fill="var(--accent,#12467e)">2 · ONE read: the ping</text>
+  <text x="270" y="304" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" font-weight="700" fill="var(--accent,#12467e)">lines of 23 hours</text>
+  <path d="M415 344 L125 344" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#tc-open)"/>
+  <text x="270" y="338" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">the lines, or HTTP 429</text>
+  <path d="M125 396 h30 v32 h-30" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#tc-call)"/>
+  <text x="165" y="408" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">3 · wait, then</text>
+  <text x="165" y="422" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">read again (at most 3)</text>
+  <path d="M125 468 h30 v32 h-30" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#tc-call)"/>
+  <text x="165" y="480" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">4 · split the lines</text>
+  <text x="165" y="494" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">into closed hours</text>
+  <path d="M125 548 L715 548" fill="none" stroke="var(--accent,#12467e)" stroke-width="2.2" marker-end="url(#tc-call)"/>
+  <text x="270" y="528" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" font-weight="700" fill="var(--accent,#12467e)">5 · WRITE the new hours</text>
+  <text x="270" y="542" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" font-weight="700" fill="var(--accent,#12467e)">one time</text>
+  <path d="M715 582 L125 582" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#tc-open)"/>
+  <text x="570" y="576" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">hours written</text>
+  <path d="M736 598 h123 l10 10 v30 h-133 z" fill="var(--warn-soft,#f4e6c8)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.1"/>
+  <text x="746" y="614" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">the counts of the</text>
+  <text x="746" y="628" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">hours are in PROD</text>
+  <path d="M12 662 H888" stroke="var(--line-strong,#b3bdcc)" stroke-width="1" fill="none"/>
+  <path d="M20 682 H52" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#tc-call)"/>
+  <text x="60" y="686" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">call: the sender waits</text>
+  <path d="M220 682 H252" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#tc-open)"/>
+  <text x="260" y="686" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">message: the sender does not wait</text>
+  <path d="M489 682 H521" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#tc-open)"/>
+  <text x="529" y="686" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">answer</text>
+  <circle cx="593" cy="682" r="4.5" fill="var(--accent,#12467e)"/><path d="M598 682 H620" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#tc-open)"/>
+  <text x="628" y="686" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">trigger from outside the diagram</text>
+  <rect x="32" y="698" width="9" height="16" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <text x="60" y="710" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">a participant at work</text>
+  <rect x="216" y="699" width="28" height="14" rx="3" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.4"/>
+  <text x="254" y="710" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">part of our system</text>
+  <g fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"><path d="M394 701 v9 a10 3 0 0 0 20 0 v-9"/><ellipse cx="404" cy="701" rx="10" ry="3"/></g>
+  <text x="428" y="710" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">data store</text>
+  <rect x="515" y="699" width="28" height="14" rx="1" fill="var(--bg,#fff)" stroke="var(--muted,#414b59)" stroke-width="1.3" stroke-dasharray="5 3"/>
+  <text x="553" y="710" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">system of a different party</text>
+  <rect x="22" y="723" width="28" height="14" rx="4" fill="var(--accent-soft,#dbe7f5)" fill-opacity="0.6" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.2" stroke-dasharray="3 4"/>
+  <text x="60" y="734" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">environment or platform</text>
+</svg>
+  </section>
+
+  <section>
+    <p class="kicker">Build · after your sign-off, test first</p>
+    <div class="tablewrap"><table>
+      <thead><tr><th>#</th><th>Step</th></tr></thead>
+      <tbody>
+        <tr><td>B1</td><td>RED tests in <code>python/tests/test_telemetry_collect.py</code>. They prove these points. One read covers the window. A full page makes two half reads. HTTP 429, then 200, succeeds. Three 429s fail and write nothing. The wait uses <code>Retry-After</code>.</td></tr>
+        <tr><td>B2</td><td>GREEN: change <code>collect()</code> and <code>ManagementLogReader</code> in <code>python/tools/telemetry_collect.py</code>.</td></tr>
+        <tr><td>B3</td><td>Update the ADR-126 amendment and the handbook text about the collector (one read, the retry).</td></tr>
+        <tr><td>B4</td><td>Preflight to exit 0, commit, push through <code>integration/main:main</code>. A tool change only: no database change.</td></tr>
+        <tr><td>B5</td><td>The runs of F3, with the numbers shown to you.</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section>
+    <p class="kicker">Sign-off</p>
+    <p>Reply in chat: <q>Sign as recommended</q>, or name the decision you want changed.</p>
+  </section>
+</div>
+</body>
+</html>

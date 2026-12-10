@@ -403,7 +403,7 @@ The WAL files use less than 7 % of the Disk IO Budget of the Nano compute. Thus 
 
 1. **A visitor never causes a database write for telemetry.** The Telemetry module sends each batch with GET to `fn_telemetry_ping(p_d)`, with the batch as JSON in `p_d`. The function is IMMUTABLE, reads no table and writes nothing. PostgREST runs each GET in a read-only transaction.
 2. **The Supabase edge log is the buffer.** The edge log keeps the address of each request for one day. Proof P1 showed a full address of 12,100 characters in the CERT edge log. The module divides a batch whose address is longer than 8,000 characters (`MAX_URL_CHARS`).
-3. **The Telemetry collector writes the sums.** The workflow `telemetry-collect.yml` runs `python/tools/telemetry_collect.py` for CERT and PROD. It runs four times a day (decision D2). Each run reads the ping lines of the closed hours of the last 23 hours. It reads them through the Management API logs endpoint. Then it writes all new hours in one call of `fn_telemetry_write_hours`.
+3. **The Telemetry collector writes the sums.** The workflow `telemetry-collect.yml` runs `python/tools/telemetry_collect.py` for CERT and PROD. It runs four times a day (decision D2). Each run reads the ping lines of the closed hours of the last 23 hours. It reads them through the Management API logs endpoint, in one read (see the fix below). Then it writes all new hours in one call of `fn_telemetry_write_hours`.
 4. **Each hour goes in one time.** `tbl_telemetry_hour` keeps one row for each closed hour (UTC) that the collector wrote. A second run skips that hour. Thus three runs of a day can fail with no loss.
 5. **One copy of the rules.** `fn_telemetry_add(p_body, p_at)` holds the checks and the additions of the old `fn_telemetry_record`, for the hour of `p_at` in Warsaw. `fn_telemetry_record` and `fn_telemetry_write_hours` call it. The function refuses a batch that breaks a rule, and only that batch.
 6. **The Health snapshot counts the WAL files.** `fn_wal_counter()` gives `pg_stat_archiver.archived_count` and `pg_stat_wal.wal_bytes`. The snapshot keeps the counter each day, and the difference of two snapshots is the WAL files of a day. At 200 WAL files a day (`WAL_FILES_DAY_ALERT`), the step sends one Telegram message. The table All limits of the tab Database has the row "WAL files of a day".
@@ -411,6 +411,19 @@ The WAL files use less than 7 % of the Disk IO Budget of the Nano compute. Thus 
 8. **The counts arrive later.** The dashboard shows the counts up to the last run of the collector. They are at most about 6 hours and 15 minutes old.
 9. **The design accepts a small loss** (decision D3). The edge log is "best effort", and it keeps one day.
 10. **Release 4 removes `fn_telemetry_record`.** It leaves the visitor allowlist of ADR-083 §4 after release 3 is on PROD. Then the version guard of ADR-127 moved each open page to the new release.
+
+### The fix of 10 Dec 2026: one log read, and a wait on HTTP 429
+
+Plan `doc/plans/telemetry-collector-rate-limit-fix-plan-2026-12-10.html`, signed by the user on 10 Dec 2026 with the words "Sign as recommended".
+
+The first PROD run of the collector (dry run 48602807835) read the edge log one time for each hour, with no pause. About 10 reads passed. Then the logs endpoint answered HTTP 429 (too many requests), and the run stopped with no write. The unit tests used a fake reader, so they did not find this.
+
+1. **One read for the window (F1).** The collector reads the lines of all new hours in one read. It puts each line into the hour of its own time.
+   - A read that gives 1,000 rows can miss lines. 1,000 (`ROW_LIMIT`) is the row limit of a Supabase log query.
+   - Then the collector reads that time again in two halves, cut on the hour.
+   - A full page for one hour stops the run with no write.
+2. **A wait on HTTP 429 (F2).** The reader waits the seconds of `Retry-After`, or 10, 30 and 60 seconds, and reads again, at most 3 times. A wait is never longer than 120 seconds. After the third wait, a fourth HTTP 429 stops the run with no write.
+3. **The proof (F3).** Four runs, in this order: CERT dry, CERT real, PROD dry, PROD real. The user gets the numbers of each run before the next run.
 
 ### Corrections of the text above
 
@@ -436,14 +449,14 @@ The WAL files use less than 7 % of the Disk IO Budget of the Nano compute. Thus 
 
 - P1: the CERT edge log kept addresses of 2,099, 6,099 and 12,100 characters, each to its last character.
 - P2: a read wrote 0 bytes of WAL on LOCAL. On PROD, 42,874 read-only visitor calls wrote 0 bytes.
-- P3: the Supabase log tool reads the time, the address and the status of each line. The read with the CI token is the first test of release 3 on CERT.
+- P3: the Supabase log tool reads the time, the address and the status of each line. The read with the CI token was not tested on CERT before the PROD approval. The first PROD run got HTTP 429 (see the fix of 10 Dec 2026).
 - P4: on LOCAL, an UNLOGGED upsert wrote 48 bytes and a normal upsert wrote 184 to 320 bytes.
-- Tests: pgTAP WALC.01–05 and TWH.01–12, pytest HSNAP.19–22 and TCOL.01–10, vitest TM.24, TM.24b and HDASH.36.
+- Tests: pgTAP WALC.01–05 and TWH.01–12, pytest HSNAP.19–22 and TCOL.01–15, vitest TM.24, TM.24b and HDASH.36.
 
 ### What stays open after this amendment
 
 - Release 4: the removal of `fn_telemetry_record`, after release 3 is on PROD.
-- One full day on CERT, with the counts of the collector against the counts of the old function, before the user approves PROD.
+- One full day on CERT, with the counts of the collector against the counts of the old function. This was planned before the PROD approval, but it was not done. The runs of F3 are the first real reads.
 - Decision D7: the user can ask Supabase support for a longer `archive_timeout`. The text is in the plan.
 - The Disk IO chart in the Supabase dashboard (decision D1 of the assessment). Only the user can read it.
 

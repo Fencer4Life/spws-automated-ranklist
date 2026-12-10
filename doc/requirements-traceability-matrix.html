@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="doc-source" content="requirements-traceability-matrix.md">
-<meta name="doc-source-sha256" content="59c2a2eaeb7137933dcd5640e24e6d46323ee1242714e16c85e42bbe032001ea">
+<meta name="doc-source-sha256" content="beb996870dbb4f12a795bf4683b9a1d8255a643dcca214c0df3e33aa6fc4a591">
 <title>Requirements Traceability Matrix (RTM) · SPWS</title>
 <link rel="stylesheet" href="adr/assets/adr.css">
 </head>
@@ -1286,7 +1286,7 @@
 <td>FR-191</td>
 <td><strong>The public forms count their use anonymously, inside a hard size limit.</strong> <code>fn_telemetry_record</code> is the one write that a visitor makes (ADR-083 §4). The ADR-126 amendment of 2026-12-10 removes the visitor write: the page sends a read to <code>fn_telemetry_ping</code>, the edge log keeps the address, and the Telemetry collector writes the sums of each closed hour one time through <code>fn_telemetry_write_hours</code> (<code>tbl_telemetry_hour</code>). The checks stay in one function, <code>fn_telemetry_add</code>. It takes counts, never events, with no cookie, no visitor id and no text that a person typed.<br><code>tbl_telemetry_view</code> holds the views of a form by hour, place and device. <code>tbl_telemetry_count</code> holds the uses of a UI element by day, place, action and device. Each name matches <code>^[a-z][a-z0-9-]{0,39}$</code>, and the function sets limits on forms, places, names, items and counts (<code>156_telemetry.sql</code>). A refused request writes nothing.<br>The three tables use at most <code>int_limit_telemetry_kb</code> (10,000 kB) of <code>tbl_audit_archive_config</code>. At the limit the function adds to rows that exist and makes no new row. The tables have no audit trigger. Days older than <code>int_telemetry_keep_days</code> (62) move to files, and a delete needs the same count and MD5.</td>
 <td>ADR-126, ADR-125, ADR-083, ADR-078</td>
-<td>TELEM.01–26, TWH.01–12, TCOL.01–10, TM.24b</td>
+<td>TELEM.01–26, TWH.01–12, TCOL.01–15, TM.24b</td>
 <td><strong>Released</strong> to CERT and PROD 2026-12-08 (main 2ee392ec, Release run 48117412637). Release 1: the database objects only. Nothing calls them yet (ADR-109)</td>
 </tr>
 <tr>
@@ -9849,11 +9849,11 @@
 <td><strong>Built</strong> on LOCAL 2026-12-10, not committed (plan <code>doc/plans/telemetry-no-visitor-write-plan-2026-12-09.html</code>, signed 2026-12-10)</td>
 </tr>
 <tr>
-<td>TCOL.01–10</td>
-<td>The Telemetry collector: the closed hours of 23 hours, the batch of a ping address, one write with the new hours only, no write with no line, a line counts in its own hour, a failed read writes nothing, a dry run, the log query reads only the time and the address, the Management API reader, and the workflow four times a day for CERT and PROD.</td>
+<td>TCOL.01–15</td>
+<td>The Telemetry collector: the closed hours of 23 hours, the batch of a ping address, one write with the new hours only, no write with no line, a line counts in its own hour, a failed read writes nothing, a dry run, the log query reads only the time and the address, the Management API reader, and the workflow four times a day for CERT and PROD; TCOL.11–15: no new hour gives no read, a full page is read again in two halves, a full page of one hour stops the run, HTTP 429 waits and reads again, and a fourth HTTP 429 stops the run.</td>
 <td>pytest</td>
 <td><code>python/tests/test_telemetry_collect.py</code></td>
-<td><strong>Built</strong> on LOCAL 2026-12-10, not committed (plan <code>doc/plans/telemetry-no-visitor-write-plan-2026-12-09.html</code>, signed 2026-12-10)</td>
+<td><strong>Released</strong> to CERT and PROD 2026-12-10 (TCOL.01–10, plan <code>doc/plans/telemetry-no-visitor-write-plan-2026-12-09.html</code>); TCOL.11–15 built 2026-12-10 (fix plan <code>doc/plans/telemetry-collector-rate-limit-fix-plan-2026-12-10.html</code>, signed 2026-12-10)</td>
 </tr>
 <tr>
 <td>TM.24, TM.24b</td>
@@ -10084,5 +10084,5 @@
 </section></main>
 </div>
 <nav class="pager" aria-label="Documentation navigation"><a class="registry" href="handbook/index.html">← Current handbook</a><a class="next" href="adr/index.html">ADR registry →</a></nav>
-<footer class="foot">Generated from <code>requirements-traceability-matrix.md</code> · source SHA-256 <code>59c2a2eaeb7137933dcd5640e24e6d46323ee1242714e16c85e42bbe032001ea</code></footer>
+<footer class="foot">Generated from <code>requirements-traceability-matrix.md</code> · source SHA-256 <code>beb996870dbb4f12a795bf4683b9a1d8255a643dcca214c0df3e33aa6fc4a591</code></footer>
 </div></body></html>
