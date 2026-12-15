@@ -1,0 +1,983 @@
+<!DOCTYPE html>
+<html lang="en">
+<meta charset="utf-8">
+<title>A Polish result always gets a fencer entry — PENDING is a fencer entry to accept or delete</title>
+<style>
+  :root{
+    --bg:#e8ecf3; --surface:#ffffff; --surface-2:#dce2ec;
+    --ink:#0f1319; --muted:#414b59; --faint:#6b7482;
+    --line:#c9d1dc; --line-strong:#b3bdcc;
+    --accent:#12467e; --accent-ink:#0d3763; --accent-soft:#dbe7f5;
+    --danger:#9e2418; --danger-soft:#f7ddd9;
+    --good:#0f5f37; --good-soft:#d8eede;
+    --warn:#7a4d02; --warn-soft:#f4e6c8;
+    --serif:"Iowan Old Style","Charter","Palatino Linotype",Palatino,Georgia,serif;
+    --sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,"Cascadia Code",Consolas,monospace;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --bg:#12151b; --surface:#1b2029; --surface-2:#232935;
+      --ink:#f1f4f8; --muted:#aeb8c6; --faint:#7c8797;
+      --line:#2c333f; --line-strong:#3c4552;
+      --accent:#8cbdec; --accent-ink:#a9d0f5; --accent-soft:#1a2a3c;
+      --danger:#f59a90; --danger-soft:#331d1a;
+      --good:#6cdc98; --good-soft:#15271b;
+      --warn:#e6bd6f; --warn-soft:#282011;
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#12151b; --surface:#1b2029; --surface-2:#232935;
+    --ink:#f1f4f8; --muted:#aeb8c6; --faint:#7c8797;
+    --line:#2c333f; --line-strong:#3c4552;
+    --accent:#8cbdec; --accent-ink:#a9d0f5; --accent-soft:#1a2a3c;
+    --danger:#f59a90; --danger-soft:#331d1a;
+    --good:#6cdc98; --good-soft:#15271b;
+    --warn:#e6bd6f; --warn-soft:#282011;
+  }
+  :root[data-theme="light"]{
+    --bg:#e8ecf3; --surface:#ffffff; --surface-2:#dce2ec;
+    --ink:#0f1319; --muted:#414b59; --faint:#6b7482;
+    --line:#c9d1dc; --line-strong:#b3bdcc;
+    --accent:#12467e; --accent-ink:#0d3763; --accent-soft:#dbe7f5;
+    --danger:#9e2418; --danger-soft:#f7ddd9;
+    --good:#0f5f37; --good-soft:#d8eede;
+    --warn:#7a4d02; --warn-soft:#f4e6c8;
+  }
+
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:20px;line-height:1.62;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:56rem;margin:0 auto;padding:60px 30px 110px}
+  code,.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+  code{background:var(--surface-2);color:var(--ink);padding:.1em .4em;border-radius:5px;font-size:.82em;font-weight:600;border:1px solid var(--line)}
+  a{color:var(--accent)}
+  a:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:2px}
+
+  .eyebrow{font-family:var(--mono);font-size:14px;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);margin:0 0 16px;font-weight:700}
+  h1{font-family:var(--serif);font-weight:700;font-size:clamp(38px,6vw,56px);line-height:1.06;letter-spacing:-.015em;margin:0 0 20px;text-wrap:balance;max-width:19ch;color:var(--ink)}
+  .dek{font-size:23px;line-height:1.5;color:var(--muted);margin:0 0 28px;max-width:56ch}
+  .dek b{color:var(--ink);font-weight:700}
+  .meta{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 8px}
+  .pill{display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);font-size:14px;letter-spacing:.02em;font-weight:600;padding:7px 13px;border-radius:7px;border:1px solid var(--line-strong);background:var(--surface);color:var(--muted)}
+  .pill .dot{width:8px;height:8px;border-radius:50%;background:var(--accent)}
+  .pill.warn .dot{background:var(--warn)}
+  .pill.danger .dot{background:var(--danger)}
+
+  .rule{height:2px;background:var(--line);border:0;margin:48px 0}
+  section{margin-top:52px}
+  .kicker{font-family:var(--mono);font-size:14px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:700;margin:0 0 10px}
+  h2{font-family:var(--serif);font-weight:700;font-size:33px;line-height:1.14;letter-spacing:-.012em;margin:0 0 18px;text-wrap:balance;color:var(--ink)}
+  h3{font-size:20px;font-weight:800;margin:26px 0 10px;letter-spacing:.005em;color:var(--ink)}
+  p{margin:0 0 16px;max-width:64ch}
+  ul,ol{margin:0 0 16px;padding-left:1.4em;max-width:64ch}
+  li{margin:9px 0}
+  li::marker{color:var(--accent)}
+  strong{font-weight:700;color:var(--ink)}
+  em{font-style:italic;color:var(--ink)}
+
+  .note{border:1px solid var(--line);border-left-width:5px;border-radius:10px;background:var(--surface);padding:18px 22px;margin:20px 0;max-width:none}
+  .note>:last-child{margin-bottom:0}
+  .note .lede{font-weight:800;font-size:19px;margin:0 0 8px;display:flex;align-items:center;gap:11px}
+  .note p{max-width:62ch}
+  .note.danger{border-left-color:var(--danger);background:var(--danger-soft)}
+  .note.danger .lede{color:var(--danger)}
+  .note.good{border-left-color:var(--good);background:var(--good-soft)}
+  .note.good .lede{color:var(--good)}
+  .note.warn{border-left-color:var(--warn);background:var(--warn-soft)}
+  .note.warn .lede{color:var(--warn)}
+  .note.accent{border-left-color:var(--accent);background:var(--accent-soft)}
+  .note.accent .lede{color:var(--accent-ink)}
+  .tick{font-family:var(--mono);font-weight:800;font-size:17px}
+
+  .op{margin:22px 0}
+  .op-tag{display:inline-block;font-family:var(--mono);font-size:14px;font-weight:800;letter-spacing:.09em;padding:5px 12px;border-radius:6px;margin-bottom:2px;background:var(--surface-2);border:1px solid var(--line);color:var(--muted)}
+  .op-tag.c{color:var(--good);background:var(--good-soft);border-color:transparent}
+  .op-tag.u{color:var(--accent);background:var(--accent-soft);border-color:transparent}
+  .op-tag.d{color:var(--danger);background:var(--danger-soft);border-color:transparent}
+  .op .set{font-family:var(--mono);font-size:16px;color:var(--faint);margin-left:10px}
+
+  .tablewrap{overflow-x:auto;margin:18px 0;border:1px solid var(--line);border-radius:10px}
+  table{border-collapse:collapse;width:100%;font-size:17px;min-width:560px}
+  th,td{text-align:left;vertical-align:top;padding:13px 16px;border-bottom:1px solid var(--line)}
+  tr:last-child td{border-bottom:0}
+  thead th{background:var(--surface-2);font-family:var(--mono);font-size:13px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:700}
+  tbody tr:hover{background:var(--surface-2)}
+  td code{background:transparent;border:0;padding:0;font-size:.9em;color:var(--muted)}
+  .chip{font-family:var(--mono);font-size:13px;font-weight:800;letter-spacing:.03em;padding:3px 9px;border-radius:6px;white-space:nowrap}
+  .chip.over{color:var(--danger);background:var(--danger-soft)}
+  .chip.fill{color:var(--accent);background:var(--accent-soft)}
+  .chip.never{color:var(--good);background:var(--good-soft)}
+  .chip.warn{color:var(--warn);background:var(--warn-soft)}
+  .chip.plain{color:var(--muted);background:var(--surface-2);border:1px solid var(--line)}
+  .strike{text-decoration:line-through;color:var(--faint)}
+
+  pre.trace{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-left:5px solid var(--warn);border-radius:10px;padding:16px 20px;margin:18px 0;font-family:var(--mono);font-size:15px;line-height:1.7;color:var(--ink)}
+  pre.trace b{color:var(--danger)}
+
+  ol.steps{counter-reset:step;list-style:none;padding-left:0;max-width:64ch}
+  ol.steps>li{position:relative;padding-left:48px;margin:15px 0;min-height:32px}
+  ol.steps>li::before{counter-increment:step;content:counter(step);position:absolute;left:0;top:-2px;width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:16px;font-weight:800;background:var(--accent);color:#fff;border:0}
+  .foot{margin-top:60px;padding-top:24px;border-top:2px solid var(--line);font-size:15px;color:var(--faint);font-family:var(--mono)}
+</style>
+
+<div class="wrap">
+
+  <p class="eyebrow">CERT ingest · fencer table · Admin UI · Implementation Plan · rev 11 · 15 Dec 2026</p>
+  <h1>A Polish result always gets a fencer entry</h1>
+  <p class="dek">Your rules of 15 Dec. <b>Each result printed POL needs a fencer table entry</b>, with the declared or an estimated birth year. <b>"Pending" is that new entry: you confirm its birth year, or delete it.</b> It never stops an ingest. Today, one Polish name with no fencer entry stopped the whole Łomianki ingest.</p>
+  <div class="meta">
+    <span class="pill danger"><span class="dot"></span>CERT run 24 FAILED · Łomianki not written</span>
+    <span class="pill warn"><span class="dot"></span>Jakimiak registered: M, born 1973</span>
+    <span class="pill"><span class="dot"></span>Release 1 built · not committed</span>
+    <span class="pill"><span class="dot"></span>Rev 11 · D10 to D13 signed</span>
+  </div>
+
+  <hr class="rule">
+
+  <section>
+    <p class="kicker">00 · Rev 10 and 11 · your answers to A1 to A4</p>
+    <h2>What you said, what I found, what changes</h2>
+    <p>Release 1 is built and all its tests pass. It is not committed. The build gave four points, A1 to A4 of ADR-129. This section has your answer to each one, my analysis, and the decisions that are open. The sections 01 to 10 below are rev 9, with the changes of this section in 07 and 08.</p>
+
+    <div class="tablewrap"><table>
+      <thead><tr><th>#</th><th>Your words, 15 Dec</th><th>What I do</th><th>State</th></tr></thead>
+      <tbody>
+        <tr><td><b>A1</b></td><td>"for now clubs are just a declaration at registration time. and there will be a separate enhancement to add the club table to the system. out of scope for now"</td><td>A new fencer gets no club. The registration keeps its club. The code of release 1 does this. The club table is a separate plan, and I keep it on the list of parked items.</td><td><span class="chip never">signed</span></td></tr>
+        <tr><td><b>A2</b></td><td>"we always compare SURNAME Name BY. always the 3 only then we do this Namesake stuff"</td><td>The code compares the surname, the first name and the <b>category</b>, also when the source gives a birth year. That is not your rule. See D10 and D11.</td><td><span class="chip over">code changes</span></td></tr>
+        <tr><td><b>A3</b></td><td>"this is fine. I now will have the Admin UI to go to CERT and confirm the fencer.. what we need is a UI button to create the same fencer on PROD in order to enable the PROMOTE to PROD command. please enhance RELEASE 2"</td><td>The gate change of release 1 stays. Release 2 gets the route "fencer to PROD". See D12 and D13, and the two diagrams below.</td><td><span class="chip plain">release 2 grows</span></td></tr>
+        <tr><td><b>A4</b></td><td>"Domestic is out of scope for now. as well as PZSz organized events"</td><td>The domestic route and the PZSz route do not change. The code of release 1 does this: the tests of both routes pass with no change.</td><td><span class="chip never">signed</span></td></tr>
+      </tbody>
+    </table></div>
+
+    <div class="note good">
+      <p class="lede">Signed by you in chat, 15 Dec (rev 11)</p>
+      <p style="margin-bottom:0">"other wise i sign all as recommended": <b>D10 A, D11 A, D12 A, D13 A</b>. Your question about the ids has its answer in "Are the fencer ids of CERT and PROD equal?" below. Your request for a document is the new change <b>C10</b> of release 2: the admin guide, described at the end of this section.</p>
+    </div>
+
+    <h3>Are the fencer ids of CERT and PROD equal?</h3>
+    <p>Your question: "are the PROD and CERT ids aligned before the ingestion? I think we have a divergence". I measured both databases on 15 Dec with one read-only query. They are equal:</p>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Measure</th><th>CERT</th><th>PROD</th></tr></thead>
+      <tbody>
+        <tr><td>Fencers</td><td>373</td><td>373</td></tr>
+        <tr><td>Lowest and highest id</td><td>1 and 373</td><td>1 and 373</td></tr>
+        <tr><td>Hash of each id with its surname and first name</td><td><code>973e5030…7215</code></td><td><code>973e5030…7215</code></td></tr>
+        <tr><td>Hash of each person (surname, first name, birth year)</td><td><code>315c0dad…2e27</code></td><td><code>315c0dad…2e27</code></td></tr>
+        <tr><td>Last value of the id sequence</td><td>373</td><td>373</td></tr>
+      </tbody>
+    </table></div>
+    <p>The rule that keeps them equal is ADR-108 §2 and §3: the fencer id is the same on LOCAL, CERT and PROD.</p>
+    <ul>
+      <li><b>Before each CERT ingest</b>, <code>ingest-event.yml</code> has the step "Refresh CERT master data from PROD". It makes the fencers of CERT equal to the fencers of PROD, ids included. It writes by itself only if it changes the id of nobody and each fencer has his pair. In each other case it stops before the ingest and sends the report.</li>
+      <li><b>A new fencer of a CERT ingest</b> gets the next id of the CERT sequence. After the refresh that is the next id of PROD too.</li>
+      <li><b>Promote</b> creates the fencer on PROD with the id of CERT. If PROD uses that id, promote refuses, and it writes nothing.</li>
+    </ul>
+    <p>Where a divergence can start, and what stops it:</p>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Case</th><th>What occurs</th><th>What stops a wrong write</th></tr></thead>
+      <tbody>
+        <tr><td>A CERT ingest made a fencer, and the event is not promoted.</td><td>CERT has one fencer more than PROD. This is the state between the two steps.</td><td>The next refresh finds a fencer of CERT with results and no pair on PROD. It stops, and it names him. So the sequence of section 07 holds: the next event starts after the promote.</td></tr>
+        <tr><td>A fencer is made on PROD in that time (an add-fencer migration, or the form of the Admin UI on PROD).</td><td>PROD gives the same id to another person.</td><td>The gate check <code>fencer.id_taken</code> and the apply (<code>PROMOTE_FENCER_ID_TAKEN</code>) refuse the promote. The CERT ingest runs again, and the new fencer gets the next free id.</td></tr>
+        <tr><td>"Fencer to PROD" of release 2.</td><td>It creates the fencer on PROD with the id of CERT, and it moves the PROD sequence after that id.</td><td>It refuses if another person has the id.</td></tr>
+      </tbody>
+    </table></div>
+    <p>If you saw a divergence in one place, tell me where. A possible source: the registration ids. They are different on CERT and PROD (the registration of Tyczyński is 621 on CERT). Fencer ids are not.</p>
+
+    <h3>A2 · the analysis</h3>
+    <p>I read each reader of results. Two give a birth year for each row, and four give none:</p>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Reader</th><th>Birth year of a row</th><th>What the code compares today</th></tr></thead>
+      <tbody>
+        <tr><td>EVF results API (<code>evf_results.py</code>)</td><td>yes</td><td rowspan="2">surname, first name, and "is the birth year of the fencer in the category of the bracket". The birth year of the row is not compared.</td></tr>
+        <tr><td>FencingTime XML (<code>fencingtime_xml.py</code>)</td><td>yes (date of birth)</td></tr>
+        <tr><td>FTL Final Results API, Engarde, Dartagnan, Ophardt</td><td>no</td><td>surname, first name, category. The category is all that the source gives.</td></tr>
+        <tr><td>A registration (<code>tbl_registration</code>)</td><td>yes, declared</td><td>surname, first name, gender, and "is the declared year in the category".</td></tr>
+      </tbody>
+    </table></div>
+    <p>So the third value of your rule is exact only when a birth year is known for the row. The four steps of ADR-129 §1 stay. What changes is the comparison in each step.</p>
+
+    <h3>D10 · The birth year in each match step <span class="chip never">signed: A</span></h3>
+    <div class="tablewrap"><table>
+      <thead><tr><th></th><th>Rule</th><th>Effect</th></tr></thead>
+      <tbody>
+        <tr><td><b>A</b></td><td>The birth year of the row is: the year that the source gives, else the declared year of its one registration, else unknown. <b>With a known year</b>, a fencer with a confirmed birth year fits only if the two years are equal. A fencer with an estimated year fits if the year of the row is in his category. He then gets the year of the row. <b>With no known year</b>, the category is the third value, as today. This holds for the steps exact, alias and fuzzy.</td><td><span class="chip never">recommended</span> your rule, with each year that we have</td></tr>
+        <tr><td>B</td><td>As A, and with no known year no row is matched: it makes a new fencer.</td><td><span class="chip over">many duplicates</span> each FTL event has no year</td></tr>
+        <tr><td>C</td><td>Keep the code of release 1: the category only.</td><td><span class="chip plain">not your rule</span></td></tr>
+      </tbody>
+    </table></div>
+    <p>One effect of A that you must know: with a known year, the row gives a fencer with an estimated year his real year. The ingest already does this on the domestic route with a declared year (ADR-056). The year stays marked as an estimate only if it came from a category.</p>
+
+    <h3>D11 · Namesakes, after the three values <span class="chip never">signed: A</span></h3>
+    <p>Two fencers have the same surname and first name. First the birth year tells them apart (D10). The namesake rule is only for what is left: two or more still fit.</p>
+    <div class="tablewrap"><table>
+      <thead><tr><th></th><th>Rule for a row that two or more fencers still fit</th><th>Effect</th></tr></thead>
+      <tbody>
+        <tr><td><b>A</b></td><td>No name step picks one of them. A registration that links one of them decides. Else the row makes a new fencer, and the Telegram message says "two fencers fit" with their names and years. You make the two entries one in the Admin UI (C3).</td><td><span class="chip never">recommended</span> built in release 1, the result is stored</td></tr>
+        <tr><td>B</td><td>The row is not written. The Telegram message is an error with the names. You add an identity entry to the override file, and ingest again.</td><td><span class="chip plain">no third entry</span> the result waits for you</td></tr>
+      </tbody>
+    </table></div>
+
+    <h3>A3 · the analysis</h3>
+    <ul>
+      <li><b>The refresh.</b> Before each CERT ingest, the refresh makes the fencers of CERT equal to the fencers of PROD, and the values of PROD win (<code>promotion/refresh.py</code>, ADR-108 §2). A birth year that you confirm only on CERT is lost at the next CERT ingest. So a confirmation on CERT must go to PROD.</li>
+      <li><b>The promote.</b> Promote compares the fencers of PROD with the fencers that the CERT run started from. If a fencer is on PROD and was not on CERT when the run started, promote refuses ("roster differs"). So a fencer that goes to PROD before the promote needs a new CERT ingest of the event first.</li>
+      <li><b>The route from the Admin UI to a workflow exists.</b> The Edge Function <code>dispatch-workflow</code> starts a workflow from a fixed list, for a signed-in admin with the second factor (ADR-041, ADR-083). The UI on CERT cannot write to PROD itself, and it must not.</li>
+      <li><b>The gate change of release 1 (A3) stays useful.</b> A new fencer with a declared year passes the gate with no step from you. A new fencer with an estimated year passes too, and you confirm his year later. No event waits for release 2.</li>
+    </ul>
+
+    <p>The flow diagram shows the life of a new fencer. Steps 1 and 2 are release 1. Steps 3 to 5, with a blue fill, are the new part of release 2.</p>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1020 330" role="img" aria-label="Flow diagram: a new fencer goes from the CERT ingest to PROD by the promote, the admin confirms the birth year on CERT, the workflow fencer to PROD gives PROD the year, and the next CERT refresh keeps it" style="width:100%;height:auto;color:var(--ink,#0f1319)">
+  <defs>
+    <marker id="fp-arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="var(--accent,#12467e)"/></marker>
+  </defs>
+  <g font-family="ui-monospace,Menlo,Consolas,monospace" font-size="12" font-weight="700" fill="var(--accent,#12467e)" letter-spacing="1.5">
+    <text x="20" y="24">RELEASE 1 · BUILT</text><text x="430" y="24">RELEASE 2 · NEW</text>
+  </g>
+  <g fill="var(--surface,#fff)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.5">
+    <rect x="20" y="50" width="170" height="96" rx="9"/>
+    <rect x="225" y="50" width="170" height="96" rx="9"/>
+    <rect x="840" y="50" width="160" height="96" rx="9"/>
+    <rect x="20" y="210" width="375" height="90" rx="9"/>
+  </g>
+  <g fill="var(--accent-soft,#dbe7f5)" stroke="var(--accent,#12467e)" stroke-width="2">
+    <rect x="430" y="50" width="170" height="96" rx="9"/>
+    <rect x="635" y="50" width="170" height="96" rx="9"/>
+    <rect x="430" y="210" width="570" height="90" rx="9"/>
+  </g>
+  <g fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#fp-arrow)">
+    <path d="M190 98 L225 98"/><path d="M395 98 L430 98"/><path d="M600 98 L635 98"/><path d="M805 98 L840 98"/>
+  </g>
+  <g fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#fp-arrow)">
+    <path d="M515 146 L515 210"/>
+  </g>
+  <g font-family="system-ui,-apple-system,Segoe UI,sans-serif" font-size="13" fill="currentColor">
+    <text x="32" y="74" font-weight="700">1 · CERT ingest</text>
+    <text x="32" y="94">makes the fencer:</text>
+    <text x="32" y="112">declared year, or</text>
+    <text x="32" y="130">an estimated year</text>
+
+    <text x="237" y="74" font-weight="700">2 · Promote</text>
+    <text x="237" y="94">makes the same</text>
+    <text x="237" y="112">fencer on PROD,</text>
+    <text x="237" y="130">with the result</text>
+
+    <text x="442" y="74" font-weight="700">3 · Admin UI, CERT</text>
+    <text x="442" y="94">you confirm or</text>
+    <text x="442" y="112">change the year</text>
+    <text x="442" y="130">of the fencer</text>
+
+    <text x="647" y="74" font-weight="700">4 · Fencer to PROD</text>
+    <text x="647" y="94">workflow: PROD</text>
+    <text x="647" y="112">takes the fencer</text>
+    <text x="647" y="130">as CERT has him</text>
+
+    <text x="852" y="74" font-weight="700">5 · CERT refresh</text>
+    <text x="852" y="94">CERT = PROD,</text>
+    <text x="852" y="112">so the year</text>
+    <text x="852" y="130">stays</text>
+
+    <text x="32" y="234" font-weight="700">Without step 4</text>
+    <text x="32" y="254">The refresh before each CERT ingest makes CERT equal</text>
+    <text x="32" y="272">to PROD. A year confirmed only on CERT is lost then.</text>
+
+    <text x="442" y="234" font-weight="700">Step 3 before step 2 (the fencer is not on PROD yet)</text>
+    <text x="442" y="254">Step 4 creates him on PROD with the id of CERT. PROD's fencers then differ from</text>
+    <text x="442" y="272">the CERT run, so the workflow starts the CERT ingest of the event again. Then promote.</text>
+  </g>
+</svg>
+
+    <p>The sequence diagram shows who calls whom when you confirm a fencer on CERT in release 2.</p>
+<svg viewBox="0 0 1050 768" role="img" aria-label="Sequence diagram: the admin confirms the birth year in the Admin UI on CERT, the UI writes it to the CERT database and starts the workflow fencer to PROD, the workflow reads the fencer on CERT, compares him with PROD, writes the same fencer on PROD and sends a Telegram message" style="width:100%;height:auto;color:var(--ink,#0f1319)">
+  <defs>
+    <marker id="fp-call" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="10" refX="10" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--accent,#12467e)"/></marker>
+    <marker id="fp-open" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M1,1 L10,6 L1,11" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6"/></marker>
+    <marker id="fp-call-r" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="10" refX="10" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--danger,#9e2418)"/></marker>
+    <marker id="fp-open-r" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M1,1 L10,6 L1,11" fill="none" stroke="var(--danger,#9e2418)" stroke-width="1.6"/></marker>
+  </defs>
+  <rect x="4" y="4" width="1042" height="760" rx="6" fill="none" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4"/>
+  <path d="M4 4 h760 v15 l-8 8 H4 z" fill="var(--accent-soft,#dbe7f5)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4"/>
+  <text x="14" y="21" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="11.5" font-weight="700" fill="var(--accent,#12467e)">sd Release 2: the admin confirms a fencer on CERT, and one workflow writes the same fencer on PROD</text>
+  <rect x="186" y="36" width="378" height="660" rx="10" fill="var(--accent-soft,#dbe7f5)" fill-opacity="0.45" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.2" stroke-dasharray="3 4"/>
+  <text x="375" y="52" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="10.5" font-weight="700" letter-spacing="1" fill="var(--accent,#12467e)">CERT</text>
+  <rect x="626" y="36" width="168" height="660" rx="10" fill="var(--accent-soft,#dbe7f5)" fill-opacity="0.45" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.2" stroke-dasharray="3 4"/>
+  <text x="710" y="52" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="10.5" font-weight="700" letter-spacing="1" fill="var(--accent,#12467e)">GITHUB ACTIONS</text>
+  <rect x="851" y="36" width="168" height="660" rx="10" fill="var(--accent-soft,#dbe7f5)" fill-opacity="0.45" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.2" stroke-dasharray="3 4"/>
+  <text x="935" y="52" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="10.5" font-weight="700" letter-spacing="1" fill="var(--accent,#12467e)">PROD</text>
+  <path d="M70 138 L70 690" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <path d="M270 118 L270 690" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <path d="M480 138 L480 690" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <path d="M710 118 L710 690" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <path d="M935 138 L935 690" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="70" cy="70" r="6.5" fill="var(--surface,#fff)"/><path d="M70 76.5 V90 M59 81 H81 M70 90 L61 102 M70 90 L79 102"/></g>
+  <text x="70" y="119" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">Admin</text>
+  <text x="70" y="134" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">decides</text>
+  <rect x="194" y="68" width="152" height="50" rx="8" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.6"/>
+  <text x="270" y="89" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">Admin UI</text>
+  <text x="270" y="106" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">Fencers, on CERT</text>
+  <g fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.6"><path d="M454 71 v24 a26 7 0 0 0 52 0 v-24"/><ellipse cx="480" cy="71" rx="26" ry="7"/></g>
+  <text x="480" y="119" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">CERT database</text>
+  <text x="480" y="134" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">fencers</text>
+  <rect x="634" y="68" width="152" height="50" rx="8" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.6"/>
+  <text x="710" y="89" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">Fencer to PROD</text>
+  <text x="710" y="106" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">new workflow</text>
+  <g fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.6"><path d="M909 71 v24 a26 7 0 0 0 52 0 v-24"/><ellipse cx="935" cy="71" rx="26" ry="7"/></g>
+  <text x="935" y="119" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">PROD database</text>
+  <text x="935" y="134" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">fencers</text>
+  <rect x="265" y="194" width="10" height="104" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <rect x="705" y="290" width="10" height="388" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <rect x="475" y="324" width="10" height="34" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <rect x="930" y="406" width="10" height="34" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <rect x="622" y="454" width="401" height="164" rx="3" fill="none" stroke="var(--muted,#414b59)" stroke-width="1.2"/>
+  <path d="M622 454 h44 v12 l-7 7 H622 z" fill="var(--accent-soft,#dbe7f5)" stroke="var(--muted,#414b59)" stroke-width="1.2"/>
+  <text x="630" y="468" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="11" font-weight="700" fill="var(--accent,#12467e)">alt</text>
+  <rect x="669" y="455" width="275" height="18" rx="3" fill="var(--surface,#fff)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1"/>
+  <text x="674" y="468" font-family="system-ui,sans-serif" font-size="11.5" font-style="italic" fill="currentColor">[the id is free, or it is the same person]</text>
+  <path d="M622 536 H1023" stroke="var(--muted,#414b59)" stroke-width="1.2" stroke-dasharray="7 4" fill="none"/>
+  <rect x="627" y="539" width="256" height="18" rx="3" fill="var(--surface,#fff)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1"/>
+  <text x="632" y="552" font-family="system-ui,sans-serif" font-size="11.5" font-style="italic" fill="currentColor">[another person has the id or the name]</text>
+  <path d="M70 194 L265 194" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#fp-call)"/>
+  <text x="170" y="174" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">1 · confirm the birth year</text>
+  <text x="170" y="188" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">of a new fencer</text>
+  <path d="M275 242 L480 242" fill="none" stroke="var(--accent,#12467e)" stroke-width="2.2" marker-end="url(#fp-call)"/>
+  <text x="375" y="222" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" font-weight="700" fill="var(--accent,#12467e)">2 · write: the year,</text>
+  <text x="375" y="236" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" font-weight="700" fill="var(--accent,#12467e)">not an estimate</text>
+  <path d="M275 290 L705 290" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#fp-open)"/>
+  <text x="375" y="270" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">3 · start the workflow,</text>
+  <text x="375" y="284" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">with the fencer id</text>
+  <path d="M705 324 L485 324" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#fp-call)"/>
+  <text x="595" y="318" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">4 · read the fencer</text>
+  <path d="M485 358 L705 358" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#fp-open)"/>
+  <text x="595" y="352" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">id, name, year, gender</text>
+  <path d="M715 406 L930 406" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#fp-call)"/>
+  <text x="822" y="386" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">5 · read: who has this id,</text>
+  <text x="822" y="400" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">who has this name</text>
+  <path d="M930 440 L715 440" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#fp-open)"/>
+  <text x="822" y="434" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">nobody, him, or another</text>
+  <path d="M715 520 L935 520" fill="none" stroke="var(--accent,#12467e)" stroke-width="2.2" marker-end="url(#fp-call)"/>
+  <text x="822" y="500" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" font-weight="700" fill="var(--accent,#12467e)">6 · write: the same fencer,</text>
+  <text x="822" y="514" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" font-weight="700" fill="var(--accent,#12467e)">the same id</text>
+  <path d="M715 570 h30 v32 h-30" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#fp-call)"/>
+  <text x="755" y="582" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">6 · refuse, and write</text>
+  <text x="755" y="596" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">nothing</text>
+  <path d="M705 670 L70 670" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#fp-open)"/>
+  <text x="595" y="650" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">7 · Telegram: written,</text>
+  <text x="595" y="664" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">or why not</text>
+  <path d="M12 700 H1038" stroke="var(--line-strong,#b3bdcc)" stroke-width="1" fill="none"/>
+  <path d="M20 720 H52" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#fp-call)"/>
+  <text x="60" y="724" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">call: the sender waits</text>
+  <path d="M220 720 H252" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#fp-open)"/>
+  <text x="260" y="724" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">message: the sender does not wait</text>
+  <path d="M489 720 H521" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#fp-open)"/>
+  <text x="529" y="724" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">answer</text>
+  <rect x="600" y="712" width="9" height="16" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <text x="628" y="724" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">a participant at work</text>
+  <g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="798" cy="714" r="3.2"/><path d="M798 717.2 V723 M793 719.5 H803 M798 723 L794 728 M798 723 L802 728"/></g>
+  <text x="822" y="724" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">person</text>
+  <rect x="22" y="737" width="28" height="14" rx="3" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.4"/>
+  <text x="60" y="748" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">part of our system</text>
+  <g fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"><path d="M201 739 v9 a10 3 0 0 0 20 0 v-9"/><ellipse cx="211" cy="739" rx="10" ry="3"/></g>
+  <text x="235" y="748" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">data store</text>
+  <rect x="321" y="737" width="28" height="14" rx="4" fill="var(--accent-soft,#dbe7f5)" fill-opacity="0.6" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.2" stroke-dasharray="3 4"/>
+  <text x="359" y="748" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">environment or platform</text>
+</svg>
+
+
+    <h3>D12 · When does a new fencer with an estimated year go to PROD? <span class="chip never">signed: A</span></h3>
+    <p>Your two sentences of A3 fit two different sequences. You chose A.</p>
+    <div class="tablewrap"><table>
+      <thead><tr><th></th><th>Sequence</th><th>Effect</th></tr></thead>
+      <tbody>
+        <tr><td><b>A</b></td><td><b>At once.</b> Promote makes the fencer on PROD with the estimated year ("A3 this is fine", D2 A of rev 9). You confirm the year on CERT when you have time, and "fencer to PROD" gives PROD the year.</td><td><span class="chip never">recommended</span> Madrid, Budapest and Łomianki go now, with release 1 only</td></tr>
+        <tr><td>B</td><td><b>After you confirm.</b> The gate blocks the promote while a new fencer has an estimated year. You confirm on CERT, "fencer to PROD" creates him on PROD, the CERT ingest runs again, then promote ("in order to enable the PROMOTE to PROD command").</td><td><span class="chip over">events wait</span> no promote of such an event before release 2. A fencer of CERT that is not on PROD also stops the refresh of the next CERT ingest.</td></tr>
+      </tbody>
+    </table></div>
+    <p>With A, the button of your request still does both things. It updates a fencer that is on PROD. It creates a fencer that is not there yet (the lower right box of the flow diagram).</p>
+
+    <h3>D13 · One click or two? <span class="chip never">signed: A</span></h3>
+    <div class="tablewrap"><table>
+      <thead><tr><th></th><th>Rule</th><th>Effect</th></tr></thead>
+      <tbody>
+        <tr><td><b>A</b></td><td>Each save of a fencer in the Admin UI on CERT (birth year, gender, name) starts "fencer to PROD" for that fencer. The row shows the state: sent, written on PROD, or refused with the reason. A button "Send to PROD again" is there for a refused or lost run.</td><td><span class="chip never">recommended</span> no step that you can forget</td></tr>
+        <tr><td>B</td><td>Only a button "Create on PROD". You push it after each save.</td><td><span class="chip plain">as you wrote it</span> a save with no push is lost at the next refresh</td></tr>
+      </tbody>
+    </table></div>
+
+    <h3>What "fencer to PROD" does</h3>
+    <ol class="steps">
+      <li>The workflow reads the fencer on CERT: id, surname, first name, birth year, the estimate mark, gender, nationality.</li>
+      <li>It reads PROD. The id is free, and no fencer has this name and year: it creates the fencer with CERT's id.</li>
+      <li>The id holds the same person (equal surname and first name): it writes CERT's birth year, estimate mark and gender.</li>
+      <li>It refuses if another person has the id, or if another fencer of PROD has the name and the year. It then writes nothing, and the Telegram message names both.</li>
+      <li>If it created the fencer, it looks for each CERT run that made this fencer and is not promoted. It starts the CERT ingest of that event again. Then you send <code>promote</code>.</li>
+      <li>One database function on PROD does the write, for the service role only, with a dry run first. The write is in the audit log with your admin name.</li>
+    </ol>
+
+    <h3>New issues</h3>
+    <div class="tablewrap"><table>
+      <thead><tr><th>#</th><th>Issue</th><th>What I do</th></tr></thead>
+      <tbody>
+        <tr><td>I9</td><td>The two actions of C3 ("two entries are one fencer" and "delete a fencer") have the same problem as the birth year: done on CERT, the refresh undoes them.</td><td>Release 2: "fencer to PROD" carries them too, each with its own check on PROD. The before and after sheet shows them. Until then, do them on PROD.</td></tr>
+        <tr><td>I10</td><td>MICHAŁ Tyczyński declared 1993. That is V0, and an EVF event has no V0 bracket.</td><td>The Łomianki dry run shows where his row is. I report it with the list for your sign-off.</td></tr>
+        <tr><td>I11</td><td>The calendar test REVFC.28 failed from 14 Dec on the date alone.</td><td>Fixed in this change: its clock is set to the day before its event.</td></tr>
+        <tr><td>I12</td><td>The domestic route calls an alias write that no connector has. It writes nothing.</td><td>Not changed (A4). It is on the list for the domestic plan (D4).</td></tr>
+      </tbody>
+    </table></div>
+
+    <h3>C10 · The admin guide: "A Polish result with no fencer" (release 2, new in rev 11)</h3>
+    <p>Your request: "a document with a full description, diagrams and admin action on how to handle this use case the next time it occurs". It is a page of the handbook, <code>doc/handbook/operations/polish-result-with-no-fencer.html</code>, with a link from the operator runbooks. I write it in release 2, when the screens that it shows exist. Its contents:</p>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Part</th><th>Contents</th></tr></thead>
+      <tbody>
+        <tr><td>1 · What you see</td><td>The Telegram message of the run, with one example of each line. The lines are: a new fencer with a declared year, a new fencer with an estimated year, a fuzzy link, "two fencers fit".</td></tr>
+        <tr><td>2 · What the system did</td><td>The four match steps and the new fencer, with the flow diagram of section 05 and the flow diagram of this section.</td></tr>
+        <tr><td>3 · What you do, case by case</td><td>One numbered procedure for each case. The cases: an estimated year, a wrong fuzzy link, two entries that are one fencer, a fencer made by error, namesakes.</td></tr>
+        <tr><td>4 · From CERT to PROD</td><td>What "fencer to PROD" does, with its sequence diagram. The states of a row: sent, written on PROD, refused. What to do for each refusal.</td></tr>
+        <tr><td>5 · When to ingest again</td><td>The cases in which a changed year moves a result to another category, and the commands <code>ingest</code> and <code>promote</code>.</td></tr>
+        <tr><td>6 · If something stops</td><td>The refresh stops (a fencer of CERT with no pair on PROD). The promote refuses (the id is taken, or the fencers differ). Each with its message, its cause and its action.</td></tr>
+        <tr><td>7 · The ids</td><td>The id rule of ADR-108, and the query that compares CERT with PROD, as in this section.</td></tr>
+      </tbody>
+    </table></div>
+    <p>Until release 2, the operator runbook of release 1 has the short form: what the Telegram message means, and where to confirm an estimated year.</p>
+
+    <h3>Order of work now</h3>
+    <ol class="steps">
+      <li>Signed: D10 to D13, each A.</li>
+      <li>Release 1, the rest: RED tests and code for D10. ADR-129 gets A1 to A4 with your words and the decisions. Gates. You set the branch description. Commit and release to CERT and PROD.</li>
+      <li>Madrid, Budapest, Łomianki: each with a dry run, your sign-off, the CERT ingest and the promote. With D12 A they do not wait for release 2.</li>
+      <li>Release 2: the before and after sheet of the view "Fencers" with C1 to C10, your approval, then the build. The admin guide C10 is part of it.</li>
+    </ol>
+  </section>
+
+  <hr class="rule">
+
+  <section>
+    <p class="kicker">01 · The facts</p>
+    <h2>What happened</h2>
+    <div class="tablewrap"><table>
+      <thead><tr><th>When (UTC)</th><th>What</th><th>Evidence</th></tr></thead>
+      <tbody>
+        <tr><td>28–29 Nov</td><td>Budapest (<code>PEW3efs-2026-2027</code>): <code>Jakimiak Slawomir</code>, Vet-50 men's foil, place 21, printed POL, no fencer entry. The ingest stopped. I wrote an EXCLUDED entry for him in the override file of Budapest. That was wrong: his result is not stored.</td><td><code>doc/overrides/PEW3ef-2026-2027.yaml</code>, CERT runs 13–15</td></tr>
+        <tr><td>before 12 Dec</td><td>He registered for Łomianki in our form: JAKIMIAK Sławomir, M, born <b>1973</b>, foil, club Wrocławianie, POL. The registration has no fencer link.</td><td><code>tbl_registration</code> 400 (CERT copy of PROD)</td></tr>
+        <tr><td>15 Dec 01:09</td><td><code>ingest PEW5efs-2026-2027</code>. Six brackets were final. The run stopped on V2 men's foil: <code>Jakimiak Sławomir (place 14): no identity match</code>. Nothing was written, also not the five other brackets.</td><td>GitHub run <code>49435749141</code>, <code>tbl_ingest_run</code> 24</td></tr>
+      </tbody>
+    </table></div>
+    <p>Madrid failed the same way on 1 Nov (run 9). And 11 more Polish names are registered for Łomianki with no fencer entry. Among them are BIAŁASIEWICZ Paweł, KYCIA Grzegorz, PUZA Krzysztof and WIECZOREK Janusz.</p>
+  </section>
+
+  <section>
+    <p class="kicker">02 · Your question</p>
+    <h2>What "pending" means today</h2>
+    <p>The word has six meanings in the system. None of them is a fencer entry.</p>
+    <div class="tablewrap"><table>
+      <thead><tr><th>#</th><th>Where</th><th>What it means there</th><th>State on CERT</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>The admission of a row: <code>admit()</code>, ADR-106 §2</td><td>A row printed POL that fits no single fencer with an SPWS start. It is not stored. In a recorded run it is <b>an error</b>: the listing is refused and the run closes FAILED.</td><td>Jakimiak, run 24</td></tr>
+        <tr><td>2</td><td>The run record: <code>identity.pending</code></td><td>A list of the rows of meaning 1 in a listing. A run with such a row fails, so a FINISHED run always shows <code>pending: []</code>. The failed run 24 holds no such list at all: the name is only in the error text.</td><td>always empty</td></tr>
+        <tr><td>3</td><td>The Admin identity screen, filter PENDING</td><td>A match candidate with the status PENDING (<code>tbl_match_candidate</code>). A candidate exists only for a result that was <b>written</b>. No row has this status on CERT. PENDING is the filter that the screen opens with, so the screen opens empty.</td><td>0 rows of 3,059</td></tr>
+        <tr><td>4</td><td>Telegram: <code>pending &lt;event&gt;</code>, and "Pending: N" in <code>status</code></td><td>The count of meaning 3. It says "No unresolved matches" for Łomianki, while the run failed on one.</td><td>always 0</td></tr>
+        <tr><td>5</td><td>A birth year proposal from a registration</td><td>A registered fencer of ours declared another birth year. You apply or reject it. This one works.</td><td>in use</td></tr>
+        <tr><td>6</td><td>The recompute queue, an import status</td><td>Technical states. No person decides them.</td><td>in use</td></tr>
+      </tbody>
+    </table></div>
+    <div class="note danger">
+      <p class="lede">The answer</p>
+      <p><code>pending: []</code> in the Budapest record is not an error. It says "no row waits". It was true only because my override file removed him from the list. For an international event, "pending" today is an error text and a file in the repository. The Admin screen and the Telegram command that carry the word show nothing.</p>
+    </div>
+    <div class="note good">
+      <p class="lede">Your rule</p>
+      <p>"Pending has to mean I have a new fencer entry to edit and accept or delete." And: "pending row will only confirm the BY".</p>
+      <p style="margin-bottom:0">The plan below gives the word this one meaning for the identity of a fencer. Meanings 1 and 2 go. Meanings 3 and 4 become the fencers with an estimated birth year. Meaning 5 gets its own name: "birth year proposal". Meaning 6 stays technical.</p>
+    </div>
+  </section>
+
+  <section>
+    <p class="kicker">03 · The causes</p>
+    <h2>Why one name stopped the event, and why nobody was told</h2>
+    <ol class="steps">
+      <li><b>ADR-106 §1.</b> An international result never makes a fencer. A row is stored only for a fencer with a PPW or MPW start. A POL row with no such fencer is "pending" in meaning 1.</li>
+      <li><b>A row of meaning 1 refuses its listing</b> (<code>_refuse_international_pending</code>).</li>
+      <li><b>ADR-119 §3.</b> The event is one write. One refused listing closes the run FAILED, and no bracket is written.</li>
+      <li><b>The ingest of an international event does not read our registrations.</b> His name, gender and birth year were in <code>tbl_registration</code>. The code assumes that an international event has no registration of ours.</li>
+      <li><b>The only decision route is a file for one event.</b> I recorded a wrong decision (EXCLUDED) in the file of Budapest. I did not tell you that he would stop the next event. That was my error. The report did not name the row that the file removed.</li>
+    </ol>
+  </section>
+
+  <section>
+    <p class="kicker">04 · The solution</p>
+    <h2>One meaning: PENDING is a new fencer entry</h2>
+    <h3>The rule for a row of an international bracket</h3>
+    <div class="tablewrap"><table>
+      <thead><tr><th>The row</th><th>Today</th><th>With the plan</th></tr></thead>
+      <tbody>
+        <tr><td>Printed POL, exactly one fencer fits, with an SPWS start</td><td>Stored</td><td>Stored</td></tr>
+        <tr><td>Printed POL, exactly one fencer fits, no SPWS start</td><td>The run fails</td><td><b>Stored.</b> The fencer entry exists.</td></tr>
+        <tr><td>Printed POL, no fencer fits, one registration of the event fits (Jakimiak at Łomianki)</td><td>The run fails</td><td><b>A new fencer entry</b> from the registration: name, gender, declared birth year, club. The result is stored for it. The year is declared, so nothing waits (D7).</td></tr>
+        <tr><td>Printed POL, no fencer fits, no registration (Jakimiak at Budapest)</td><td>The run fails</td><td><b>A new fencer entry, PENDING</b>, from the source: name, and gender of the bracket. The birth year is estimated from the category and marked as an estimate. The result is stored for it.</td></tr>
+        <tr><td>Printed POL, no exact fit, but one fencer matches by an alias, by a registration with a fencer link, or by a sure fuzzy match</td><td>The run fails</td><td><b>Stored for that fencer.</b> A fuzzy match writes the printed name as an alias of the fencer. The message names each such link.</td></tr>
+        <tr><td>Printed POL, a near name that is not sure, or two fencers match</td><td>The run fails</td><td><b>A new fencer entry</b>. The result is stored for it. The Telegram message names the near fencers. You decide in the Admin UI if it is one of them (C3).</td></tr>
+        <tr><td>Another country</td><td>Stored only for a fencer with an SPWS start</td><td>No change. It never makes a fencer.</td></tr>
+      </tbody>
+    </table></div>
+    <p>To fit, the folded surname and first given name are equal, and the birth year is in the category of the bracket (ADR-106 §1, no change). No row stops a listing, and no listing stops an event.</p>
+
+    <h3>The match steps before a new fencer</h3>
+    <p>Your words of 15 Dec: "make sure we try hard to (fuzzy) match, and enter alias before we create a new fencer". For a row printed POL, the ingest tries these steps in sequence. The first step that gives exactly one fencer ends the search.</p>
+    <ol class="steps">
+      <li><b>Exact identity.</b> Surname, first given name, birth year in the category (today).</li>
+      <li><b>Alias.</b> The printed name is an alias of one fencer, and the alias is not revoked. The birth year must not contradict the category. Today an international event reads aliases only at an FIE event.</li>
+      <li><b>Registration.</b> The row fits one registration of the event, and that registration has a fencer link. The fencer of the link is the fencer of the row.</li>
+      <li><b>Fuzzy match.</b> The matcher (<code>find_best_match</code>, Polish letters folded, gender of the bracket) gives one best fencer. The link is made only if it is sure (D1b). Then the ingest writes the printed name as an alias of the fencer. The next event finds the fencer at step 2.</li>
+      <li><b>New fencer entry.</b> Only if steps 1 to 4 give no fencer. The message names a near fencer that is not sure. You decide with "This is a fencer that we have" (C3).</li>
+    </ol>
+    <p>The domestic route has steps 1, 4 and 5 today (<code>_should_link</code>, <code>_alias_writeback</code>). The plan uses the same parts for a POL row of an international event. This changes ADR-106 §1 for a POL row: it says "identity is an exact comparison, not a fuzzy score" and "name aliases are not used". A row of another country stays exact.</p>
+
+    <h3>What PENDING is, with what we have</h3>
+    <p>Your words: "pending row will only confirm the BY". The fencer table has a mark for this today: the birth year is an estimate (<code>bool_birth_year_estimated</code>). The Admin UI has a list of these fencers today. So the plan adds no new mark and no new screen (D7). A new fencer with a declared year has nothing to confirm. The Telegram message names each new fencer and each fuzzy link.</p>
+    <h3>What this changes in the signed rules</h3>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Signed rule</th><th>Change</th></tr></thead>
+      <tbody>
+        <tr><td>ADR-106 §1: no fencer is ever created for an international event. A POL row needs a fencer with an SPWS start.</td><td>A POL row always gets a fencer entry, and needs no SPWS start. The alternative "create a fencer for any row printed POL" was rejected there because FTL gives no birth year. The registration, the estimate mark and your confirmation answer that.</td></tr>
+        <tr><td>ADR-106 §2: a person resolves a PENDING row in an override file.</td><td>No row waits. A person confirms an estimated birth year in the Admin UI, tab "Birth year review".</td></tr>
+        <tr><td>ADR-110 §1: a fencer enters the table only through a PPW or MPW result, or through an administrator.</td><td>A third way: a POL result at an international event.</td></tr>
+        <tr><td>ADR-110 §2: everyone in the fencer table with points in the window is ranked.</td><td>No change of the rule (D2 A). A Polish fencer with only EVF results is in the 2026/27 ranking with EVF+ points, from the day of the ingest.</td></tr>
+        <tr><td>ADR-119 §3: a refused listing closes the run FAILED.</td><td>No change of the rule. An identity question no longer refuses a listing.</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section>
+    <p class="kicker">05 · The solution in two views</p>
+    <h2>Where a row goes, and who does what</h2>
+    <p>The flow diagram shows the structure: the three inputs of the admission, the three outcomes of a row, and what follows. The one new part has a blue fill. The Admin UI is the view "Fencers" of today.</p>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1020 410" role="img" aria-label="Flow diagram: where a row of an international bracket goes, and what a PENDING fencer entry is" style="width:100%;height:auto;color:var(--ink,#0f1319)">
+  <defs>
+    <marker id="pf-arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="var(--accent,#12467e)"/></marker>
+  </defs>
+  <g font-family="ui-monospace,Menlo,Consolas,monospace" font-size="12" font-weight="700" fill="var(--accent,#12467e)" letter-spacing="1.5">
+    <text x="20" y="24">INPUTS</text><text x="250" y="24">DECISION</text><text x="490" y="24">ROW OUTCOME</text><text x="740" y="24">WHAT FOLLOWS</text>
+  </g>
+  <g fill="var(--surface,#fff)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.5">
+    <rect x="20" y="50" width="180" height="76" rx="9"/>
+    <rect x="20" y="160" width="180" height="76" rx="9"/>
+    <rect x="20" y="270" width="180" height="76" rx="9"/>
+    <rect x="250" y="140" width="190" height="110" rx="9"/>
+    <rect x="490" y="40" width="200" height="70" rx="9"/>
+    <rect x="490" y="310" width="200" height="70" rx="9"/>
+    <rect x="740" y="40" width="240" height="70" rx="9"/>
+    <rect x="740" y="310" width="240" height="70" rx="9"/>
+    <rect x="740" y="160" width="240" height="90" rx="9"/>
+  </g>
+  <g fill="var(--accent-soft,#dbe7f5)" stroke="var(--accent,#12467e)" stroke-width="2">
+    <rect x="490" y="160" width="200" height="90" rx="9"/>
+  </g>
+  <g fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#pf-arrow)">
+    <path d="M200 88 L250 165"/><path d="M200 198 L250 198"/><path d="M200 308 L250 232"/>
+    <path d="M440 165 L490 80"/><path d="M440 200 L490 200"/><path d="M440 232 L490 335"/>
+    <path d="M690 75 L740 75"/>
+    <path d="M690 178 L740 100"/>
+    <path d="M690 212 L740 212"/>
+    <path d="M860 250 L860 308"/>
+    <path d="M980 75 L1004 75 L1004 345 L982 345"/>
+  </g>
+  <g font-family="system-ui,sans-serif" fill="currentColor" font-size="13.5" font-weight="700">
+    <text x="32" y="74">Source row</text><text x="32" y="184">Fencer table</text><text x="32" y="294">Registration</text>
+    <text x="262" y="166">Admission</text>
+    <text x="502" y="64">STORED</text><text x="502" y="184">NEW · New fencer entry</text><text x="502" y="334">NOT STORED</text>
+    <text x="752" y="64">Result write</text><text x="752" y="184">Admin UI · Fencers (today)</text><text x="752" y="334">Ranking</text>
+  </g>
+  <g font-family="system-ui,sans-serif" fill="var(--muted,#414b59)" font-size="12">
+    <text x="32" y="92">place, name, country</text><text x="32" y="110">FTL Final Results API</text>
+    <text x="32" y="202">tbl_fencer</text><text x="32" y="220">with the estimate mark</text>
+    <text x="32" y="312">tbl_registration of the</text><text x="32" y="330">event: declared birth year</text>
+    <text x="262" y="186">POL row: exact, alias,</text><text x="262" y="204">registration, fuzzy</text><text x="262" y="222">match; only then a</text><text x="262" y="240">new fencer entry</text>
+    <text x="502" y="82">one fencer matched; a fuzzy</text><text x="502" y="98">match writes an alias</text>
+    <text x="502" y="202">POL, no fencer matched:</text><text x="502" y="218">declared year, or an estimated</text><text x="502" y="234">year (PENDING)</text>
+    <text x="502" y="352">another country, and no</text><text x="502" y="368">fencer with an SPWS start</text>
+    <text x="752" y="82">each result has its fencer;</text><text x="752" y="98">no listing and no event waits</text>
+    <text x="752" y="202">tab Birth year: confirm the year,</text><text x="752" y="218">same fencer, delete. Tab Aliases:</text><text x="752" y="234">keep or move a fuzzy link</text>
+    <text x="752" y="352">each fencer with points, as a new</text><text x="752" y="368">domestic fencer today (D2)</text>
+    <text x="868" y="284">confirm</text>
+  </g>
+</svg>
+
+    <p>The sequence diagram shows the behaviour. Messages 1 to 7 are one ingest run: it never waits for a person. Messages 8 to 12 are your decision in the Admin UI, at a later time. You confirm the birth year, select a fencer that we have, or delete.</p>
+<svg viewBox="0 0 1050 1196" role="img" aria-label="Sequence diagram: the ingest reads the brackets, the fencers and the registrations, makes a PENDING fencer entry for a POL row with no single fencer, writes all results, and the admin accepts, merges or deletes the entry in the Admin UI" style="width:100%;height:auto;color:var(--ink,#0f1319)">
+  <defs>
+    <marker id="pf-call" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="10" refX="10" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--accent,#12467e)"/></marker>
+    <marker id="pf-open" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M1,1 L10,6 L1,11" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6"/></marker>
+    <marker id="pf-call-r" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="10" refX="10" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--danger,#9e2418)"/></marker>
+    <marker id="pf-open-r" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M1,1 L10,6 L1,11" fill="none" stroke="var(--danger,#9e2418)" stroke-width="1.6"/></marker>
+  </defs>
+  <rect x="4" y="4" width="1042" height="1188" rx="6" fill="none" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4"/>
+  <path d="M4 4 h738 v15 l-8 8 H4 z" fill="var(--accent-soft,#dbe7f5)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4"/>
+  <text x="14" y="21" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="11.5" font-weight="700" fill="var(--accent,#12467e)">sd A POL result with no fencer: the ingest enters the fencer, the admin confirms the birth year</text>
+  <rect x="396" y="36" width="168" height="1088" rx="10" fill="var(--accent-soft,#dbe7f5)" fill-opacity="0.45" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.2" stroke-dasharray="3 4"/>
+  <text x="480" y="52" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="10.5" font-weight="700" letter-spacing="1" fill="var(--accent,#12467e)">GITHUB ACTIONS</text>
+  <path d="M70 138 L70 1118" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <path d="M260 118 L260 1118" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <path d="M480 118 L480 1118" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <path d="M710 138 L710 1118" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <path d="M935 118 L935 1118" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="70" cy="70" r="6.5" fill="var(--surface,#fff)"/><path d="M70 76.5 V90 M59 81 H81 M70 90 L61 102 M70 90 L79 102"/></g>
+  <text x="70" y="119" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">Admin</text>
+  <text x="70" y="134" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">decides</text>
+  <rect x="184" y="68" width="152" height="50" rx="8" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.6"/>
+  <text x="260" y="89" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">Admin UI</text>
+  <text x="260" y="106" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">Fencers, 3 tabs</text>
+  <rect x="404" y="68" width="152" height="50" rx="8" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.6"/>
+  <text x="480" y="89" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">Ingest run</text>
+  <text x="480" y="106" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">ingest-event.yml</text>
+  <g fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.6"><path d="M684 71 v24 a26 7 0 0 0 52 0 v-24"/><ellipse cx="710" cy="71" rx="26" ry="7"/></g>
+  <text x="710" y="119" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">Database</text>
+  <text x="710" y="134" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">fencers, results</text>
+  <rect x="859" y="68" width="152" height="50" rx="2" fill="var(--bg,#fff)" stroke="var(--muted,#414b59)" stroke-width="1.5" stroke-dasharray="6 3"/>
+  <text x="935" y="81" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10" font-style="italic" fill="var(--muted,#414b59)">«external system»</text>
+  <text x="935" y="96" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">Results engine</text>
+  <text x="935" y="111" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11" fill="var(--muted,#414b59)">FTL Final Results API</text>
+  <rect x="475" y="194" width="10" height="512" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <rect x="930" y="228" width="10" height="34" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <rect x="705" y="310" width="10" height="34" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <rect x="255" y="746" width="10" height="360" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <rect x="705" y="794" width="10" height="48" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <rect x="398" y="442" width="394" height="86" rx="3" fill="none" stroke="var(--muted,#414b59)" stroke-width="1.2"/>
+  <path d="M398 442 h44 v12 l-7 7 H398 z" fill="var(--accent-soft,#dbe7f5)" stroke="var(--muted,#414b59)" stroke-width="1.2"/>
+  <text x="406" y="456" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="11" font-weight="700" fill="var(--accent,#12467e)">opt</text>
+  <rect x="445" y="443" width="131" height="18" rx="3" fill="var(--surface,#fff)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1"/>
+  <text x="450" y="456" font-family="system-ui,sans-serif" font-size="11.5" font-style="italic" fill="currentColor">[no fencer matched]</text>
+  <rect x="392" y="358" width="406" height="190" rx="3" fill="none" stroke="var(--muted,#414b59)" stroke-width="1.2"/>
+  <path d="M392 358 h52 v12 l-7 7 H392 z" fill="var(--accent-soft,#dbe7f5)" stroke="var(--muted,#414b59)" stroke-width="1.2"/>
+  <text x="400" y="372" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="11" font-weight="700" fill="var(--accent,#12467e)">loop</text>
+  <rect x="447" y="359" width="150" height="18" rx="3" fill="var(--surface,#fff)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1"/>
+  <text x="452" y="372" font-family="system-ui,sans-serif" font-size="11.5" font-style="italic" fill="currentColor">[each row printed POL]</text>
+  <rect x="10" y="856" width="788" height="238" rx="3" fill="none" stroke="var(--muted,#414b59)" stroke-width="1.2"/>
+  <path d="M10 856 h44 v12 l-7 7 H10 z" fill="var(--accent-soft,#dbe7f5)" stroke="var(--muted,#414b59)" stroke-width="1.2"/>
+  <text x="18" y="870" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="11" font-weight="700" fill="var(--accent,#12467e)">alt</text>
+  <rect x="57" y="857" width="162" height="18" rx="3" fill="var(--surface,#fff)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1"/>
+  <text x="62" y="870" font-family="system-ui,sans-serif" font-size="11.5" font-style="italic" fill="currentColor">[confirm the birth year]</text>
+  <path d="M10 938 H798" stroke="var(--muted,#414b59)" stroke-width="1.2" stroke-dasharray="7 4" fill="none"/>
+  <rect x="15" y="941" width="206" height="18" rx="3" fill="var(--surface,#fff)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1"/>
+  <text x="20" y="954" font-family="system-ui,sans-serif" font-size="11.5" font-style="italic" fill="currentColor">[this is a fencer that we have]</text>
+  <path d="M10 1016 H798" stroke="var(--muted,#414b59)" stroke-width="1.2" stroke-dasharray="7 4" fill="none"/>
+  <rect x="15" y="1019" width="62" height="18" rx="3" fill="var(--surface,#fff)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1"/>
+  <text x="20" y="1032" font-family="system-ui,sans-serif" font-size="11.5" font-style="italic" fill="currentColor">[delete]</text>
+  <path d="M70 194 L475 194" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#pf-open)"/>
+  <text x="165" y="174" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">1 · ingest &lt;code&gt;, or a</text>
+  <text x="165" y="188" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">results sync cycle</text>
+  <path d="M485 228 L930 228" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#pf-call)"/>
+  <text x="595" y="222" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">2 · read each final bracket</text>
+  <path d="M930 262 L485 262" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#pf-open)"/>
+  <text x="822" y="256" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">rows: place, name, country</text>
+  <path d="M485 310 L705 310" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#pf-call)"/>
+  <text x="595" y="290" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">3 · read the fencers and</text>
+  <text x="595" y="304" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">the registrations</text>
+  <path d="M705 344 L485 344" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#pf-open)"/>
+  <text x="595" y="338" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">name, gender, birth year</text>
+  <path d="M485 396 h30 v32 h-30" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#pf-call)"/>
+  <text x="525" y="408" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">4 · match: exact, alias,</text>
+  <text x="525" y="422" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">registration, fuzzy</text>
+  <path d="M485 480 h30 v32 h-30" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#pf-call)"/>
+  <text x="525" y="492" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">5 · NEW: a new fencer,</text>
+  <text x="525" y="506" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">declared or estimated year</text>
+  <path d="M485 600 L710 600" fill="none" stroke="var(--accent,#12467e)" stroke-width="2.2" marker-end="url(#pf-call)"/>
+  <text x="595" y="580" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" font-weight="700" fill="var(--accent,#12467e)">6 · WRITE: aliases, new</text>
+  <text x="595" y="594" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" font-weight="700" fill="var(--accent,#12467e)">fencers and all results</text>
+  <path d="M726 616 h143 l10 10 v30 h-153 z" fill="var(--warn-soft,#f4e6c8)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.1"/>
+  <text x="736" y="632" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">No listing waits.</text>
+  <text x="736" y="646" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">The run is FINISHED.</text>
+  <path d="M475 698 L70 698" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#pf-open)"/>
+  <text x="370" y="678" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">7 · message: each new</text>
+  <text x="370" y="692" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">fencer and fuzzy link</text>
+  <path d="M70 746 L255 746" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#pf-open)"/>
+  <text x="165" y="726" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">8 · open the tab</text>
+  <text x="165" y="740" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">Birth year</text>
+  <path d="M265 794 L705 794" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#pf-call)"/>
+  <text x="370" y="774" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">9 · read the fencers with</text>
+  <text x="370" y="788" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">an estimated year</text>
+  <path d="M705 842 L265 842" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#pf-open)"/>
+  <text x="595" y="822" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">fencer, results,</text>
+  <text x="595" y="836" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">registration, near names</text>
+  <path d="M265 922 L710 922" fill="none" stroke="var(--accent,#12467e)" stroke-width="2.2" marker-end="url(#pf-call)"/>
+  <text x="370" y="902" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" font-weight="700" fill="var(--accent,#12467e)">10 · write: the birth year</text>
+  <text x="370" y="916" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" font-weight="700" fill="var(--accent,#12467e)">is confirmed</text>
+  <path d="M265 1000 L710 1000" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#pf-call)"/>
+  <text x="370" y="980" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">11 · write: merge into</text>
+  <text x="370" y="994" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">that fencer</text>
+  <path d="M265 1078 L710 1078" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#pf-call)"/>
+  <text x="370" y="1058" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">12 · write: delete fencer</text>
+  <text x="370" y="1072" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">and results, keep decision</text>
+  <path d="M12 1128 H1038" stroke="var(--line-strong,#b3bdcc)" stroke-width="1" fill="none"/>
+  <path d="M20 1148 H52" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#pf-call)"/>
+  <text x="60" y="1152" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">call: the sender waits</text>
+  <path d="M220 1148 H252" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#pf-open)"/>
+  <text x="260" y="1152" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">message: the sender does not wait</text>
+  <path d="M489 1148 H521" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#pf-open)"/>
+  <text x="529" y="1152" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">answer</text>
+  <rect x="600" y="1140" width="9" height="16" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <text x="628" y="1152" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">a participant at work</text>
+  <g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="798" cy="1142" r="3.2"/><path d="M798 1145.2 V1151 M793 1147.5 H803 M798 1151 L794 1156 M798 1151 L802 1156"/></g>
+  <text x="822" y="1152" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">person</text>
+  <rect x="22" y="1165" width="28" height="14" rx="3" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.4"/>
+  <text x="60" y="1176" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">part of our system</text>
+  <g fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"><path d="M201 1167 v9 a10 3 0 0 0 20 0 v-9"/><ellipse cx="211" cy="1167" rx="10" ry="3"/></g>
+  <text x="235" y="1176" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">data store</text>
+  <rect x="321" y="1165" width="28" height="14" rx="1" fill="var(--bg,#fff)" stroke="var(--muted,#414b59)" stroke-width="1.3" stroke-dasharray="5 3"/>
+  <text x="359" y="1176" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">system of a different party</text>
+  <rect x="553" y="1165" width="28" height="14" rx="4" fill="var(--accent-soft,#dbe7f5)" fill-opacity="0.6" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.2" stroke-dasharray="3 4"/>
+  <text x="591" y="1176" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">environment or platform</text>
+</svg>
+
+    <p>Code names: <code>admit()</code> in <code>international_admission.py</code> decides a row. <code>fetch_registration_birth_years</code> reads the registrations. The one write of the run is <code>fn_promote_event_apply</code>. The tab is <code>BirthYearReview.svelte</code>.</p>
+  </section>
+
+  <section>
+    <p class="kicker">06 · Decide this first</p>
+    <h2>Decisions, each with a recommendation</h2>
+
+    <div class="note good">
+      <p class="lede">Signed by you in chat, 15 Dec</p>
+      <p>Your first three answers used the numbers of the page of rev 2. In this page they are:</p>
+      <ul style="margin-bottom:0">
+        <li>"Q0 B 1973": JAKIMIAK Sławomir becomes a fencer, born 1973. With your order of the events, the new code does this (Q0, D1c).</li>
+        <li>"plan the fix and then re ingest Madrid, then reingest Budapest, before we ingest Łomianki": this is <b>D5</b> and section 07.</li>
+        <li>"D1b A, D1c A, D2 A, D3 A, D4 A, D6 A, D7 A, D8 A": each one has the mark "signed: A" below.</li>
+        <li>"we need to flip MICHAŁ Tyczyński, his result will come reversed at ingestion": this is <b>D9</b> below.</li>
+        <li>"we treat Łomianki as EVF event for now": this closes I6.</li>
+        <li>The registrations with POL and a club of another country: "lets see what comes at ingestion time". The printed country of the source decides (I5).</li>
+        <li>"D1 we enter the fencer to the fencer table with declared or estimated BY": this is <b>D1</b> below.</li>
+        <li>"D2 pending row will only confirm the BY, and possibly need reingest. but with D1 it will not stop the ingestion". This is <b>D1</b> too, with the action "Confirm the birth year" of section 04.</li>
+      </ul>
+    </div>
+
+    <h3>D1 · The rule <span class="chip never">signed</span></h3>
+    <p>The ingest first tries hard to match a fencer that we have: exact, alias, registration, fuzzy. A fuzzy match writes an alias. Only if no fencer matches, the ingest enters a new fencer with the declared or an estimated birth year, and stores the result. Nothing stops the ingest.</p>
+    <p>PENDING asks you to confirm an estimated birth year. After a change, an ingest again is possible.</p>
+
+    <h3>D1b · When is a fuzzy match sure? <span class="chip never">signed: A</span></h3>
+    <p>ADR-106 made identity exact for a reason: the matcher gives "GOLA Marcin" 95 points against GOLA Maciej, two different persons. A wrong link gives a result to the wrong fencer, and nobody sees it. A new PENDING entry is visible to you.</p>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Option</th><th>Rule</th><th></th></tr></thead>
+      <tbody>
+        <tr><td><b>A</b></td><td>All four conditions: (1) the score is 95 or more, and one fencer alone has the best score. (2) The alias checker (<code>classify_alias_pair</code>) says "same person": a variant of spelling, a missing Polish letter, a second given name, a title such as "Dr.". (3) The birth year of the fencer does not contradict the category of the bracket. (4) The gender fits. All other near names give a PENDING entry that shows the near fencer. The message names each fuzzy link, and you can revoke the alias in the Admin UI.</td><td><span class="chip never">recommended</span></td></tr>
+        <tr><td>B</td><td>As A, without condition 2: each score of 95 or more links. More links with no step for you. "GOLA Marcin" links to GOLA Maciej.</td><td><span class="chip over">wrong links possible</span></td></tr>
+        <tr><td>C</td><td>As A, and a link of step 4 is also listed under PENDING until you confirm the alias.</td><td><span class="chip plain">a click for each link</span></td></tr>
+      </tbody>
+    </table></div>
+    <p>Before the release, a dry run on LOCAL over the 2026/27 events lists each fuzzy link and each new entry that the rule makes. You see the list (D5).</p>
+
+    <h3>D2 · Is a PENDING fencer public? <span class="chip never">signed: A</span></h3>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Option</th><th>Rule</th><th></th></tr></thead>
+      <tbody>
+        <tr><td><b>A</b></td><td>Yes, at once, as a new fencer of a domestic event is today (14 fencers on CERT have an estimated birth year and are public). This follows your answer: PENDING only confirms the birth year. No change in the ranking functions. A fencer with an estimated year can be in a wrong category of the ranking until you confirm the year.</td><td><span class="chip never">recommended</span></td></tr>
+        <tr><td>B</td><td>No. The public ranking shows the fencer only after you confirm. This adds one condition to the ranking functions.</td><td><span class="chip plain">safer, larger</span></td></tr>
+      </tbody>
+    </table></div>
+
+    <h3>D3 · Where you decide <span class="chip never">signed: A</span></h3>
+    <p>The fencer table of PROD is the master. Each ingest on CERT first takes the fencers of PROD. A fencer that an ingest makes on CERT reaches PROD with promote, as for a domestic event today.</p>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Option</th><th>Rule</th><th></th></tr></thead>
+      <tbody>
+        <tr><td><b>A</b></td><td>You decide in the PROD Admin (the WordPress page <code>/ranking/?admin=1</code>), after the promote. CERT takes the decision with its next refresh.</td><td><span class="chip never">recommended</span></td></tr>
+        <tr><td>B</td><td>You decide in the CERT Admin before the promote, and promote carries the decision.</td><td><span class="chip plain">a decision before each promote</span></td></tr>
+      </tbody>
+    </table></div>
+    <p>Step 3 of the build confirms in the code how the refresh and promote carry a new fencer and its state. If D3 A does not fit the code, I come back with a revision before code.</p>
+
+    <h3>D4 · Domestic events <span class="chip never">signed: A</span></h3>
+    <p>A domestic listing has the same defect: one namesake row that the run cannot decide refuses its listing (<code>_refuse_domestic_pending</code>). A new fencer of a domestic event is made at once, with no acceptance.</p>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Option</th><th>Rule</th><th></th></tr></thead>
+      <tbody>
+        <tr><td><b>A</b></td><td>Release 2, after this one: the same model for PPW and MPW. A namesake row and each new fencer become a PENDING fencer entry.</td><td><span class="chip never">recommended</span></td></tr>
+        <tr><td>B</td><td>Domestic events stay as they are.</td><td><span class="chip plain"></span></td></tr>
+      </tbody>
+    </table></div>
+
+    <h3>D1c · Which registrations the ingest reads <span class="chip never">signed: A</span></h3>
+    <p>Budapest had no registration form of ours. Jakimiak declared 1973 in the form of Łomianki, four weeks later. Budapest is ingested first.</p>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Option</th><th>Rule</th><th></th></tr></thead>
+      <tbody>
+        <tr><td><b>A</b></td><td>Match step 3 and the new fencer entry read the registrations of <b>each event</b>, not only of the event of the run. The name and gender must be equal, and the declared year must be in the category of the bracket. Then Jakimiak gets 1973 at the Budapest ingest, as a declared year.</td><td><span class="chip never">recommended</span></td></tr>
+        <tr><td>B</td><td>Only the registrations of the event of the run. At Budapest he gets an estimated year. The Łomianki ingest then corrects it to 1973 from his registration.</td><td><span class="chip plain">same end state</span></td></tr>
+      </tbody>
+    </table></div>
+
+    <h3>D5 · The sequence of the events <span class="chip never">signed: Madrid, Budapest, Łomianki</span></h3>
+    <p>After the release: Madrid (<code>PEW2efs-2026-2027</code>), then Budapest (<code>PEW3efs-2026-2027</code>), then Łomianki (<code>PEW5efs-2026-2027</code>). Each event has a dry run first, your sign-off on its list, the ingest on CERT, and the promote to PROD. Section 07 has the walk-through of each one.</p>
+    <p>Two more international events of 2026/27 have results: Munich (<code>PEW4fs-2026-2027</code>) and the World Championships (<code>MSW-2026-2027</code>). You did not name them.</p>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Option</th><th>Rule</th><th></th></tr></thead>
+      <tbody>
+        <tr><td><b>A</b></td><td>A dry run of Munich and of MSW too. I ingest one of them again only if its list shows a POL row with a new link, entry or result. You sign off first. Munich is between Budapest and Łomianki in time, so it goes between them.</td><td><span class="chip never">recommended</span></td></tr>
+        <tr><td>B</td><td>Only the three events that you named.</td><td><span class="chip plain"></span></td></tr>
+      </tbody>
+    </table></div>
+
+    <h3>D7 · What marks a fencer as PENDING <span class="chip never">signed: A</span></h3>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Option</th><th>Rule</th><th></th></tr></thead>
+      <tbody>
+        <tr><td><b>A</b></td><td>The mark that exists: the birth year is an estimate. No migration. A new fencer with a declared year is not PENDING. The Telegram message names each new fencer, so you see each one.</td><td><span class="chip never">recommended</span></td></tr>
+        <tr><td>B</td><td>A new mark for each fencer that an ingest makes, also with a declared year, until you accept the entry. One migration, and one more filter in "Birth year review".</td><td><span class="chip plain">a click for each new fencer</span></td></tr>
+      </tbody>
+    </table></div>
+
+    <h3>D8 · The tab Identities <span class="chip never">signed: A</span></h3>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Option</th><th>Rule</th><th></th></tr></thead>
+      <tbody>
+        <tr><td><b>A</b></td><td>The tab stays as the record of each link, last in the row of tabs, with the name "Matches". It opens on the filter All. The four filters with no row stay until the code check of release 2 proves that no route writes them. Then I show you the list, and remove only what you name.</td><td><span class="chip never">recommended</span></td></tr>
+        <tr><td>B</td><td>No change of the tab, only its default filter (C6).</td><td><span class="chip plain">smallest</span></td></tr>
+      </tbody>
+    </table></div>
+
+    <h3>D9 · MICHAŁ Tyczyński: the flip <span class="chip never">your instruction</span></h3>
+    <p>Registration 386 for Łomianki has the surname <code>MICHAŁ</code> and the first name <code>Tyczyński</code>: M, born 1993, foil, no fencer link. The fencer table has no Tyczyński. FencingTimeLive got the name from our registration, so the result comes with the two words in the wrong sequence.</p>
+    <ol class="steps">
+      <li><b>The registration.</b> A data migration in release 1 changes this one row to surname <code>TYCZYŃSKI</code>, first name <code>Michał</code>. It finds the row by the event code, the two names and the birth year. A second run changes nothing. It runs on CERT and PROD with the release.</li>
+      <li><b>The ingest.</b> Match step 3 and the new fencer entry also accept a row with its two name words reversed. The condition: exactly one registration has these words and the same gender. Its birth year is in the category of the bracket. The fencer gets the name of the registration, TYCZYŃSKI Michał. The printed name becomes an alias, so a later event finds him.</li>
+    </ol>
+    <p>Step 2 is my means for your instruction. Without it, the corrected registration does not fit the printed name, and the fencer entry gets the wrong name and an estimated year.</p>
+
+    <h3>D6 · The closed seasons and the override files <span class="chip never">signed: A</span></h3>
+    <p>The override files of 2024/25 and 2025/26 have 9 EXCLUDED entries with the note "not on our roster". Among them are ŁOJAK Szymon, WIECZOREK Janusz and BISKUPSKI Marek.</p>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Option</th><th>Rule</th><th></th></tr></thead>
+      <tbody>
+        <tr><td><b>A</b></td><td>The rule applies from 2026/27. The closed seasons stay (your rule: never ingest a closed season again). From the release, a gate refuses a new EXCLUDED entry or identity entry in an override file of an international event. The decision is in the Admin UI.</td><td><span class="chip never">recommended</span></td></tr>
+        <tr><td>B</td><td>A separate plan to store those results in the closed seasons, through the audited revision.</td><td><span class="chip plain">large</span></td></tr>
+      </tbody>
+    </table></div>
+
+    <h3>Q0 · Jakimiak by hand <span class="chip plain">withdrawn</span></h3>
+    <p>Your order of 15 Dec: "plan the fix and then re ingest Madrid, then reingest Budapest, before we ingest Łomianki". So no step by hand comes first. The new code makes his fencer entry at the Budapest ingest. It takes the birth year 1973 from his registration (D1c), as you signed.</p>
+  </section>
+
+  <section>
+    <p class="kicker">07 · Build order · after your signature</p>
+    <h2>The fix in two releases, then the three events</h2>
+    <p>The three ingests need only the ingest side of the fix. The Admin screen can follow. So Łomianki does not wait for the screen.</p>
+
+    <h3>Release 1 · the ingest never stops on a Polish name</h3>
+    <ol class="steps">
+      <li>Rename the branch to <code>claude/pol-result-gets-pending-fencer-entry</code>. Draft the new ADR with the <code>new-adr</code> skill. It amends ADR-106 §1 and §2 and ADR-110 §1. You sign it before code.</li>
+      <li>Confirm in the code graph how a run and promote carry a new fencer and an alias today (<code>jsonb_master_data</code>). If the international route cannot use the same path, I come back with a revision.</li>
+      <li><b>RED first.</b> Write the tests with invented names, no PROD data:
+        <ul>
+          <li>pytest, admission: each line of the table in section 04, and each match step in its sequence. A fuzzy link writes the alias. A score of 95 with another first name makes no link. A row of another country makes no fencer and gets no fuzzy match.</li>
+          <li>pytest, D9: a row with the two name words in the other sequence fits its one registration. Two registrations with these words give no fit.</li>
+          <li>pytest, recorded run and promote: the alias, the new fencer entry and its result are in one write. No listing is refused for identity. Promote makes the same entry on PROD.</li>
+          <li>pytest: a new fencer with an estimated year has the estimate mark, and one with a declared year does not.</li>
+          <li>The Telegram message and the command <code>pending</code>, with the escape of the text (I1).</li>
+        </ul></li>
+      <li><b>GREEN.</b> The data migration of D9. <code>admit()</code> and <code>resolve_fencers.py</code>. The plan and the apply. The run record with the country of each row (I7). The report. The Telegram bot.</li>
+      <li>Documents: the ADR, spec Appendix C, RTM, handbook (glossary, operator runbook). Then <code>scripts/refresh_knowledge.py</code>.</li>
+      <li>Gates: ruff, basedpyright, pytest, pgTAP, postgrestools, preflight exit 0. Release through the <code>release</code> skill to CERT and PROD.</li>
+    </ol>
+
+    <h3>The three events, in your sequence</h3>
+    <p>Each event starts with a dry run on LOCAL with the data of PROD. You get the list and sign it off. Then <code>ingest</code> on CERT, the check of the report, and <code>promote</code>. The next event starts only after the promote of the event before it.</p>
+    <div class="tablewrap"><table>
+      <thead><tr><th>#</th><th>Event</th><th>What I expect</th><th>What I do not know yet</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td><b>Madrid</b><br><code>PEW2efs-2026-2027</code><br>COMPLETED, 8 tournaments, 13 results</td><td>The 13 results stay. Each POL row with no fencer gets a link or a new PENDING entry, and its result. Madrid has no override file.</td><td>How many such rows Madrid has: the run record keeps no country. The dry run gives the list.</td></tr>
+        <tr><td>2</td><td><b>Budapest</b><br><code>PEW3efs-2026-2027</code><br>COMPLETED, 14 tournaments, 45 results</td><td>I remove the EXCLUDED entry for Jakimiak from the override file. Vet-50 men's foil, place 21: no fencer matches, so the run makes his fencer entry, born 1973 from his registration (D1c A), marked PENDING. His result is stored. The 45 results stay.</td><td>Some listings of Budapest come from local files (ADR-122). That ingest runs from this computer with <code>scripts/cloud-run.sh</code>. I confirm that the files of the last run are here before the dry run.</td></tr>
+        <tr><td>3</td><td><b>Łomianki</b><br><code>PEW5efs-2026-2027</code><br>PLANNED, no results</td><td>Jakimiak is a fencer now: exact identity, place 14 in V2 men's foil, stored. The six final brackets are written. Each other Polish name with a registration and no fencer gets a fencer entry with the declared year. TYCZYŃSKI Michał is one of them (D9). The 29 brackets that were pool rounds on 15 Dec come when they are final.</td><td>Which of the 29 brackets are final on that day.</td></tr>
+      </tbody>
+    </table></div>
+    <p>The check after each promote: the PROD fingerprint equals the CERT fingerprint. The new entries on PROD equal the list that you signed.</p>
+
+    <h3>Release 2 · the Admin UI on fencers, made coherent</h3>
+    <p>Section 08 has the analysis and the change. No new screen. Rev 10 adds C8 and C9: what you decide about a fencer on CERT goes to PROD (section 00). Rev 11 adds C10: the admin guide.</p>
+    <ol class="steps">
+      <li>A before and after sheet of the view "Fencers" with its three tabs. You approve it before code.</li>
+      <li><b>RED first:</b> Vitest for each change of section 08. pgTAP for the delete of a fencer.</li>
+      <li><b>GREEN:</b> the changes of section 08, with the <code>data-tm</code> rule of ADR-126 for an admin control.</li>
+      <li>Documents, gates and release, as in release 1.</li>
+    </ol>
+    <p>Between the two releases you can confirm an estimated birth year in the tab "Birth year review". You can keep or discard a fuzzy link in the tab "Aliases". Both exist today.</p>
+  </section>
+
+  <section>
+    <p class="kicker">08 · The Admin UI on fencers</p>
+    <h2>What we have, what is not coherent, and the change</h2>
+    <p>The Admin view "Fencers" has three tabs. Each tab shows one table of the database, not one task of the admin.</p>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Tab</th><th>What it shows</th><th>Actions today</th><th>State on CERT</th></tr></thead>
+      <tbody>
+        <tr><td><b>Identities</b><br><code>IdentityManager</code></td><td>One row for each stored result with a printed name (a match candidate): the name, the tournament, the score, the linked fencer.</td><td>Accept the suggested fencer. Search another fencer. Make a new fencer (name, gender, birth year, exact or estimate). Dismiss, undo.</td><td>3,059 rows: 3,053 AUTO_MATCHED, 6 NEW_FENCER. The tab opens on the filter PENDING, which has 0 rows. 4 of 6 filters have no row.</td></tr>
+        <tr><td><b>Birth year review</b><br><code>IdentityProposals</code> + <code>BirthYearReview</code></td><td>At the top: birth year proposals from registrations. Below: each fencer, with the filters Estimated, Missing, Confirmed, and the tournament history of the fencer.</td><td>Apply or reject a proposal. Change the gender and the birth year. Set the year to exact or estimate.</td><td>14 of 373 fencers have an estimated year.</td></tr>
+        <tr><td><b>Aliases</b><br><code>FencerAliasManager</code></td><td>Each fencer with the aliases, and a filter for aliases that nobody reviewed.</td><td>Keep (confirm). Transfer to another fencer. Make a new fencer from the alias. Discard the alias and its results.</td><td>In use.</td></tr>
+      </tbody>
+    </table></div>
+    <p>Behind the tabs are these functions: <code>fn_approve_match</code>, <code>fn_create_fencer_from_match</code>, <code>fn_dismiss_match</code>, <code>fn_update_fencer_birth_year</code>, <code>fn_update_fencer_gender</code>, <code>fn_confirm_fencer_alias</code>, <code>fn_transfer_fencer_alias</code>, <code>fn_split_fencer_from_alias</code>, <code>fn_discard_fencer_alias_and_results</code>. The database also has <code>fn_merge_fencers</code>, with no button in the UI.</p>
+
+    <h3>What is not coherent</h3>
+    <div class="tablewrap"><table>
+      <thead><tr><th>#</th><th>Finding</th></tr></thead>
+      <tbody>
+        <tr><td>U1</td><td>The view opens on a list that is always empty (Identities, filter PENDING). Nothing tells you where work waits.</td></tr>
+        <tr><td>U2</td><td>The tab Identities is a log of 3,059 automatic links. No ingest of today gives it a row to decide.</td></tr>
+        <tr><td>U3</td><td>Three ways to select a fencer. Identities has a search list in the row. Aliases asks you to type a fencer ID in a browser prompt (<code>window.prompt</code>). A component <code>FencerSearchModal</code> exists and nothing uses it.</td></tr>
+        <tr><td>U4</td><td>Three forms to make a fencer: in the row of Identities, <code>CreateFencerFromAliasModal</code>, and <code>CreateFencerModal</code>, which nothing uses.</td></tr>
+        <tr><td>U5</td><td>"These two entries are one fencer" has a database function (<code>fn_merge_fencers</code>) and no button. The only route today is to transfer each alias.</td></tr>
+        <tr><td>U6</td><td>No action deletes a fencer that an ingest made by error. "Discard" deletes one alias and its results.</td></tr>
+        <tr><td>U7</td><td>The word "pending" is used for the birth year proposals and for the empty filter. Section 02 has the other meanings.</td></tr>
+      </tbody>
+    </table></div>
+
+    <h3>The change: the same three tabs, one way for each task</h3>
+    <div class="tablewrap"><table>
+      <thead><tr><th>#</th><th>Change</th><th>Uses what exists</th><th>Fixes</th></tr></thead>
+      <tbody>
+        <tr><td>C1</td><td>Each tab shows a count of what waits for you: estimated birth years and proposals on "Birth year review", aliases that nobody reviewed on "Aliases". The view opens on the first tab with a count above zero.</td><td>The counts that each tab computes today.</td><td>U1</td></tr>
+        <tr><td>C2</td><td>"Birth year review" is the place for a PENDING fencer. Its filter Estimated is the default when a fencer waits. The row shows the results of the fencer (it does today) and the registration.</td><td><code>BirthYearReview</code>, <code>fn_update_fencer_birth_year</code>.</td><td>U1, U7</td></tr>
+        <tr><td>C3</td><td>Two actions more in that row. "This is a fencer that we have": select the fencer, and the two entries become one. "Delete": for a fencer that an ingest made, with its results. The decision is kept, so the next ingest does not make the fencer again.</td><td><code>fn_merge_fencers</code> for the first. The second is the one new function.</td><td>U5, U6</td></tr>
+        <tr><td>C4</td><td>One fencer search for each place that selects a fencer: Identities, Aliases (in place of the browser prompt), and C3.</td><td><code>FencerSearchModal</code>.</td><td>U3</td></tr>
+        <tr><td>C5</td><td>One form to make a fencer. The form of Identities and <code>CreateFencerFromAliasModal</code> become one component. <code>CreateFencerModal</code>, which nothing uses, goes.</td><td><code>CreateFencerFromAliasModal</code>.</td><td>U4</td></tr>
+        <tr><td>C6</td><td>The tab Identities opens on the filter All. See D8 for its filters.</td><td><code>IdentityManager</code>.</td><td>U1, U2</td></tr>
+        <tr><td>C7</td><td>The panel of the birth year proposals says "birth year proposal", not "pending".</td><td>The locale files.</td><td>U7</td></tr>
+        <tr><td><b>C8</b></td><td><b>New in rev 10.</b> A save of a fencer on CERT goes to PROD: the workflow "fencer to PROD" (section 00, D12 and D13). The row shows the state of the send, and has the button "Send to PROD again".</td><td>The Edge Function <code>dispatch-workflow</code>, the pattern of <code>promote.yml</code>.</td><td>A3</td></tr>
+        <tr><td><b>C9</b></td><td><b>New in rev 10.</b> The actions of C3 done on CERT go to PROD by the same workflow (I9).</td><td>C8.</td><td>I9</td></tr>
+        <tr><td><b>C10</b></td><td><b>New in rev 11.</b> The admin guide "A Polish result with no fencer": a handbook page with the description, the diagrams and your actions for each case (section 00).</td><td>The handbook, the operator runbooks.</td><td>your request</td></tr>
+      </tbody>
+    </table></div>
+    <p>A fuzzy link of the ingest writes an alias. It shows in the tab "Aliases" under the filter for aliases that nobody reviewed, with the actions Keep and Transfer that exist today.</p>
+  </section>
+
+  <section>
+    <p class="kicker">09 · Found on the way</p>
+    <h2>Issues</h2>
+    <div class="tablewrap"><table>
+      <thead><tr><th>#</th><th>Issue</th><th>Proposal</th></tr></thead>
+      <tbody>
+        <tr><td>I1</td><td>The Telegram API refused the formatting of the refusal message (byte offset 237). It went as plain text.</td><td>Find the character that the code does not escape. Test with an apostrophe (<code>Men’s</code>) and a path with <code>_</code>. In release 1.</td></tr>
+        <tr><td>I2</td><td>The time of his registration on PROD is not read: the permission check of this session refused my PROD read.</td><td>Allow one read-only PROD query, or read the row in the PROD Admin.</td></tr>
+        <tr><td>I3</td><td>CERT had no results link for Łomianki until 15 Dec 01:00, after the event window. The results sync did not take the event.</td><td>I read the Telegram log of 13–14 Dec with you to confirm that the "no link" line came.</td></tr>
+        <tr><td>I4</td><td>The log shows the listing as "V2 Men’s foil", and the error text says "FOIL M listing". Two names for one listing.</td><td>Use the bracket name in both. In release 1.</td></tr>
+        <tr><td>I5</td><td>Registration data: <code>MICHAŁ Tyczyński</code> has the first name in the surname field. Some rows have country POL with an Italian or Hungarian club (SAVONA Marina, SIMÓKA Beáta).</td><td><b>Decided, 15 Dec.</b> Tyczyński: D9. The others: the printed country of the source decides at the ingest. A row that the source prints for another country makes no fencer. The dry run of Łomianki shows what comes.</td></tr>
+        <tr><td>I6</td><td>Is the EVF Łomianki event also the PPW2 of 2026/27? CERT has <code>PPW2-2026-2027</code> with no date. The name of the event says "II Puchar Polski Weteranów".</td><td><b>Decided, 15 Dec:</b> "we treat Łomianki as EVF event for now". No PPW points.</td></tr>
+        <tr><td>I7</td><td>The run record keeps no printed country for a row that is not stored.</td><td>Keep the folded country of each row. In release 1.</td></tr>
+        <tr><td>I8</td><td>The documentation search server (<code>spws-docs</code>) left this session after rev 1. I read the ADR files directly.</td><td>Connect it again before the build.</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section>
+    <p class="kicker">10 · Proof</p>
+    <h2>How we know it works</h2>
+    <ul>
+      <li>The events: Jakimiak is in the fencer table on CERT and PROD with birth year 1973. Budapest holds his place 21, and Łomianki his place 14. After each promote, the PROD fingerprint equals the CERT fingerprint.</li>
+      <li>Code: the tests of step 4 are RED, then GREEN. The full suite is green. Preflight gives exit 0. CI and Release are green on CERT and PROD.</li>
+      <li>Release 2, on LOCAL, through the screen: the view opens on the tab where work waits. A new fencer with an estimated year is in "Birth year review". Confirm, "This is a fencer that we have" and Delete work. The transfer of an alias uses the fencer search.</li>
+      <li>Live: at the next international event, the run finishes with no step by hand. The Telegram message names each new PENDING fencer entry.</li>
+    </ul>
+  </section>
+
+  <p class="foot">plan · pol-result-gets-pending-fencer-entry · rev 11 · 15 Dec 2026 · replaces unknown-pol-row-blocks-ingest-plan (rev 1 to 3)</p>
+</div>
+</html>

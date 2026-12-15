@@ -296,7 +296,7 @@ def _admit(roster, country="POL", starters=(501, 502), exceptions=True):
     ctx.event = {"txt_code": "PEW2efs-2026-2027"}
     db = MagicMock()
     db.fetch_spws_starter_ids.return_value = list(starters)
-    return _admit_international_rows(ctx, [("V2", row)], roster, db), ctx
+    return list(_admit_international_rows(ctx, [("V2", row)], roster, db)), ctx
 
 
 def test_NAME_CELLS_05_exactly_one_fit_stores_the_row():
@@ -307,35 +307,41 @@ def test_NAME_CELLS_05_exactly_one_fit_stores_the_row():
     assert "repeat" in admission.reason
 
 
-def test_NAME_CELLS_05_without_the_exception_the_row_is_pending_as_before():
-    from python.pipeline.international_admission import PENDING
+def test_NAME_CELLS_05_without_the_exception_the_row_makes_a_fencer():
+    """Without the exception the doubled name fits nobody: NEW (ADR-129 §2;
+    before ADR-129 it was PENDING)."""
+    from python.pipeline.international_admission import NEW
 
     ((_, _, admission),), _ = _admit(ROSTER, exceptions=False)
-    assert admission.decision == PENDING
+    assert admission.decision == NEW
 
 
-def test_NAME_CELLS_05_two_fits_leave_it_pending():
-    from python.pipeline.international_admission import PENDING
+def test_NAME_CELLS_05_two_fits_are_not_picked_between():
+    from python.pipeline.international_admission import NEW
 
     twin = {**ROSTER[0], "id_fencer": 503, "int_birth_year": 1976}
     ((_, _, admission),), _ = _admit([*ROSTER, twin], starters=(501, 502, 503))
-    assert admission.decision == PENDING
+    assert admission.decision == NEW
 
 
-def test_NAME_CELLS_05_no_fit_is_pending_for_pol_and_rejected_otherwise():
-    from python.pipeline.international_admission import PENDING
+def test_NAME_CELLS_05_no_fit_is_new_for_pol_and_rejected_otherwise():
+    from python.pipeline.international_admission import NEW
 
     ((_, _, admission),), _ = _admit(ROSTER[1:])
-    assert admission.decision == PENDING
+    assert admission.decision == NEW
     kept, ctx = _admit(ROSTER[1:], country="ARG")
     assert kept == [] and ctx.rejected[0]["place"] == 11
 
 
-def test_NAME_CELLS_05_a_fit_without_an_spws_start_is_not_stored():
-    from python.pipeline.international_admission import PENDING
+def test_NAME_CELLS_05_a_fit_without_an_spws_start_is_stored_when_printed_pol():
+    """ADR-129 §1 step 1: a POL row needs no SPWS start; another country
+    still does (ADR-106 §1)."""
+    from python.pipeline.international_admission import STORED
 
     ((_, _, admission),), _ = _admit(ROSTER, starters=(502,))
-    assert admission.decision == PENDING
+    assert (admission.decision, admission.id_fencer) == (STORED, 501)
+    kept, _ = _admit(ROSTER, starters=(502,), country="ARG")
+    assert kept == []
 
 
 # --------------------------------------------------------------------------

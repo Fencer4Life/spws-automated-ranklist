@@ -12,7 +12,6 @@ switches the split to read governed BY.
 from __future__ import annotations
 
 import logging
-from collections import Counter
 
 from python.pipeline.core.contract import Context, ListingRefused, PluginKind, Services
 from python.pipeline.ir import SourceKind
@@ -471,11 +470,9 @@ class Commit(BasePlugin):
             [r.place for r in parsed.results],
         )
 
-        # ADR-106 §1: a PENDING row is a person's decision, never written. The
-        # listing is refused as the domestic one is (G37 A), so a recorded run
-        # logs its kind and listing only (D12).
-        if module.name == SOURCE_FIELD_PLACE:
-            self._refuse_international_pending(pctx, final_vcats, weapon, gender)
+        # ADR-129 §4: no identity question stops an international listing. A
+        # row printed POL is stored or makes its fencer (ResolveFencers); only
+        # a person's own override can hold a row, and it is not written.
 
         written: list[dict] = []
         held: list[str] = []
@@ -733,48 +730,6 @@ class Commit(BasePlugin):
             + ". Correct the roster birth year, or add an identity entry with the fencer's "
             f"birth year to doc/overrides/{code or '<event code>'}.yaml, then run the ingest again.",
             public=f"{len(held)} row(s) fit no single roster fencer",
-        )
-
-    @staticmethod
-    def _refuse_international_pending(pctx, final_vcats, weapon, gender) -> None:
-        """G37 A: an international listing with a PENDING row is refused with
-        ListingRefused("identity"). The message names each row and the fix: an
-        identity entry in the event's override file, or match_method EXCLUDED
-        with a note; at an FIE event a Pole missing from the roster is added
-        first (ADR-106 §1 and its FIE amendment). Its public summary counts the
-        rows and the admission's reasons, which name no one (G60 A)."""
-        from python.pipeline.db_connector import derive_tourn_type_from_event_code
-        from python.pipeline.international_admission import REASONS, is_fie_type
-
-        held = [
-            m
-            for members in final_vcats.values()
-            for m in members
-            if getattr(m, "method", None) == "PENDING"
-        ]
-        if not held:
-            return
-        code = (pctx.event or {}).get("txt_code") if pctx else None
-        rows = "; ".join(
-            f"{m.scraped_name} (place {m.place}): {getattr(m, 'notes', None) or 'no identity match'}"
-            for m in held
-        )
-        fix = (
-            f"Add an identity entry for each row to doc/overrides/{code or '<event code>'}.yaml "
-            "(the fencer and the birth year), or match_method: EXCLUDED with a note, "
-            "then run the ingest again."
-        )
-        if is_fie_type(derive_tourn_type_from_event_code(code or "")):
-            fix += " A Pole missing from the roster is added first (the add-fencer route)."
-        reasons = Counter(
-            note if note in REASONS else "another reason"
-            for note in (getattr(m, "notes", None) or "no identity match" for m in held)
-        )
-        tally = ", ".join(f"{r}: {n}" for r, n in reasons.most_common())
-        raise ListingRefused(
-            "identity",
-            f"{weapon} {gender} listing not written: {rows}. {fix}",
-            public=f"{len(held)} row(s) fit no single roster fencer ({tally})",
         )
 
     @staticmethod

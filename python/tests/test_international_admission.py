@@ -6,7 +6,10 @@ is decided once, by one module that every ingestion path calls:
 1. Identity: the matcher's AUTO_MATCHED (surname, first given name, a birth
    year that fits the category; MATCH.ID) to a fencer who has a PPW or MPW
    result in any season. Stored, whatever country the source prints.
-2. Otherwise a row printed POL is PENDING, never stored automatically.
+2. A row printed POL follows ADR-129 (15 Dec 2026, amends ADR-106 §1–§2):
+   exact identity without an SPWS start, an alias, a registration or a
+   same-person fuzzy link; else NEW (the ingest makes the fencer). Never
+   PENDING. Its own tests are ADM.POL (test_pol_row_gets_fencer.py).
 3. Everything else is rejected, never PENDING.
 
 The printed federation is kept as the result's evidence (NAT.EVID.01),
@@ -51,8 +54,8 @@ CASES = [
     ("KULKA Dawid", "IRL", "STORED", 124),
     ("BOBUSIA Jaroslaw", None, "STORED", 90),
     ("KOLLAR Gabriel", "SVK", "REJECTED", None),
-    ("GOLA Maciej", "POL", "PENDING", 8),
-    ("NOWAK Szymon", "POL", "PENDING", None),
+    ("GOLA Maciej", "POL", "STORED", 8),
+    ("NOWAK Szymon", "POL", "NEW", None),
     ("KOLCZONAY Judit", "HUN", "REJECTED", None),
 ]
 
@@ -90,20 +93,21 @@ def test_ADM_ID_03_no_spws_start_and_a_foreign_country_is_rejected():
     assert (a.decision, a.id_fencer) == ("REJECTED", None)
 
 
-def test_ADM_ID_04_no_spws_start_and_printed_pol_is_pending():
+def test_ADM_ID_04_no_spws_start_and_printed_pol_is_stored():
     """GOLA Maciej matches by identity, printed POL, never started at SPWS:
-    PENDING, carrying the fencer as the candidate; never stored."""
+    stored (ADR-129 §1 step 1; ADR-106 §2 made him PENDING)."""
     a = _admit("GOLA Maciej", "POL")
-    assert (a.decision, a.id_fencer, a.entered_for) == ("PENDING", 8, "POL")
+    assert (a.decision, a.id_fencer, a.entered_for) == ("STORED", 8, "POL")
 
 
-def test_ADM_ID_05_printed_pol_without_identity_is_pending_with_or_without_a_candidate():
-    """A Pole the roster does not know is PENDING without a candidate; a
-    near match is PENDING with one ("PL" folds to POL)."""
+def test_ADM_ID_05_printed_pol_without_identity_is_new_never_pending():
+    """A Pole the roster does not know is NEW (the ingest makes his fencer).
+    "GOLA Mateusz" near GOLA Maciej is another first name, so no link: NEW
+    too ("PL" folds to POL). ADR-129 §2."""
     unknown = _admit("NOWAK Szymon", "POL")
-    assert (unknown.decision, unknown.id_fencer) == ("PENDING", None)
+    assert (unknown.decision, unknown.id_fencer) == ("NEW", None)
     near = _admit("GOLA Mateusz", "PL")
-    assert (near.decision, near.id_fencer, near.entered_for) == ("PENDING", 8, "POL")
+    assert (near.decision, near.id_fencer, near.entered_for) == ("NEW", None, "POL")
 
 
 def test_ADM_ID_06_a_foreign_or_blank_row_without_identity_is_rejected_never_pending():
@@ -117,13 +121,13 @@ def test_ADM_ID_10_identity_is_surname_first_name_and_age_category_exactly():
     """Identity is SURNAME, first given name and age category (the user, 2 Oct
     2026), not a fuzzy score. "GOLA Marcin" scores 95 against GOLA Maciej and a
     one-letter typo "KOWALCZYK Pjotr" scores 95 against KOWALCZYK Piotr; neither
-    is the same person: the first is PENDING (printed POL), the second
-    rejected. A second given name in the source, a compound surname and
+    is an identity: the first is NEW (printed POL, another first name, ADR-129),
+    the second rejected (no fuzzy step for another country). A second given name in the source, a compound surname and
     folded Polish letters still match; two fencers who both fit, a birth year
     outside the category, or an unknown birth year do not."""
     from python.pipeline.international_admission import admit, identity_matches
 
-    assert _admit("GOLA Marcin", "POL").decision == "PENDING"
+    assert _admit("GOLA Marcin", "POL").decision == "NEW"
     assert _admit("KOWALCZYK Pjotr", "GER").decision == "REJECTED"
     roster = [
         _f(1, "CARRILLO AYALA", "Andres", 1981),
@@ -143,7 +147,7 @@ def test_ADM_ID_10_identity_is_surname_first_name_and_age_category_exactly():
     two = admit(
         "NOWAK Jan", "POL", category="V1", season_end_year=2026, roster=roster, spws_starters={3, 4}
     )
-    assert (two.decision, two.reason) == ("PENDING", "two roster fencers fit")
+    assert (two.decision, two.reason) == ("NEW", "two roster fencers fit")
 
 
 @pytest.mark.parametrize(
@@ -188,15 +192,18 @@ def _pctx(code="PEW1efs-2025-2026"):
 
 def _db():
     db = MagicMock()
-    db.fetch_fencer_db.return_value = ROSTER
+    db.fetch_fencer_db.return_value = [dict(f) for f in ROSTER]  # a run may add a fencer
     db.fetch_spws_starter_ids.return_value = STARTERS
     return db
 
 
+# ADR-129: GOLA Maciej is stored without an SPWS start; NOWAK Szymon is NEW.
+# The Phase 5 path and the Admin scrape make no fencer, so the NEW row stays
+# PENDING there with no candidate; ResolveFencers makes the fencer.
 EXPECTED = {
     "KULKA Dawid": ("STORED", 124),
     "BOBUSIA Jaroslaw": ("STORED", 90),
-    "GOLA Maciej": ("PENDING", 8),
+    "GOLA Maciej": ("STORED", 8),
     "NOWAK Szymon": ("PENDING", None),
 }
 EXPECTED_REJECTED = {"KOLLAR Gabriel", "KOLCZONAY Judit"}
@@ -232,12 +239,15 @@ def test_ADM_ID_07_resolve_fencers():
     ctx.data["parsed"] = pctx.parsed
     ctx.data["event"] = pctx.event
     db = _db()
+    db.fetch_registrations_for_identity.return_value = []
+    db.insert_fencer.return_value = 500
     plugin = ResolveFencers()
     ctx._begin(plugin)
     plugin.run(ctx, Services(db=db))
     ctx._end()
-    assert _decisions_from_ctx(pctx) == (EXPECTED, EXPECTED_REJECTED)
-    db.insert_fencer.assert_not_called()
+    expected = {**EXPECTED, "NOWAK Szymon": ("AUTO_CREATED", 500)}
+    assert _decisions_from_ctx(pctx) == (expected, EXPECTED_REJECTED)
+    assert db.insert_fencer.call_count == 1
 
 
 def test_ADM_ID_07_resolve_tournament_results():
@@ -262,8 +272,8 @@ def test_ADM_ID_07_resolve_tournament_results():
 
 
 def test_ADM_ID_07_evf_sync(monkeypatch):
-    """The daily EVF sync stores only the admitted rows; the PENDING ones are
-    returned for its report, never ingested."""
+    """The daily EVF sync stores only the admitted rows; a NEW row (ADR-129)
+    is returned for its report, never ingested: the sync makes no fencer."""
     import python.scrapers.evf_sync as sync
 
     def fake_query(_ref, _token, sql):
@@ -287,8 +297,9 @@ def test_ADM_ID_07_evf_sync(monkeypatch):
     assert {r["fencer_name"]: r["spws_id"] for r in stored} == {
         "KULKA Dawid": 124,
         "BOBUSIA Jaroslaw": 90,
+        "GOLA Maciej": 8,
     }
-    assert {r["fencer_name"] for r in pending} == {"GOLA Maciej", "NOWAK Szymon"}
+    assert {r["fencer_name"] for r in pending} == {"NOWAK Szymon"}
     assert stored[0]["entered_for"] == "IRL"
 
 
@@ -391,40 +402,44 @@ def test_ADM_FIE_01_a_pole_in_the_fencer_table_is_stored_at_the_worlds_without_a
 
 
 @pytest.mark.parametrize(
-    "ttype, expected",
+    "ttype, reason",
     [
-        ("MSW", "STORED"),
-        ("PSW", "STORED"),
-        ("PEW", "PENDING"),
-        ("MEW", "PENDING"),
-        (None, "PENDING"),
+        ("MSW", "identity, entered by POL at an FIE event"),
+        ("PSW", "identity, entered by POL at an FIE event"),
+        ("PEW", "identity, printed POL"),
+        ("MEW", "identity, printed POL"),
+        (None, "identity, printed POL"),
     ],
 )
-def test_ADM_FIE_02_only_fie_types_store_a_pole_without_an_spws_start(ttype, expected):
-    """ADM.FIE.02 MSW and PSW store the row; the EVF types keep ADM_ID_04
-    (PENDING), and so does a call that names no type."""
-    assert _admit_fie("SZUMIELEWICZ Pawel", "POL", ttype=ttype).decision == expected
+def test_ADM_FIE_02_a_pole_without_an_spws_start_is_stored_at_every_type(ttype, reason):
+    """ADM.FIE.02 MSW and PSW store the row by the FIE amendment; since
+    ADR-129 §1 the EVF types, and a call that names no type, store it too."""
+    a = _admit_fie("SZUMIELEWICZ Pawel", "POL", ttype=ttype)
+    assert (a.decision, a.id_fencer, a.reason) == ("STORED", 367, reason)
 
 
-def test_ADM_FIE_03_a_pole_not_in_the_fencer_table_stays_pending():
-    """ADM.FIE.03 printed POL, no identity: PENDING, never stored (D2 A). With
-    no near name it carries no candidate; near a roster name it carries the
-    matcher's guess, still PENDING."""
+def test_ADM_FIE_03_a_pole_not_in_the_fencer_table_is_new():
+    """ADM.FIE.03 printed POL, no identity: NEW, so the ingest makes his
+    fencer (ADR-129 §2). "NOWAK Szymon" near NOWAK Jan is another first name:
+    NEW too, no link."""
     a = _admit_fie("ZIELINSKI Bartosz", "POL")
-    assert (a.decision, a.id_fencer) == ("PENDING", None)
+    assert (a.decision, a.id_fencer) == ("NEW", None)
     near = _admit_fie("NOWAK Szymon", "POL")
-    assert (near.decision, near.id_fencer) == ("PENDING", 30)
+    assert (near.decision, near.id_fencer) == ("NEW", None)
 
 
-def test_ADM_FIE_04_a_birth_year_outside_the_category_stays_pending():
-    """ADM.FIE.04 SZUMIELEWICZ (1986) in a V3 bracket fits neither year: PENDING."""
-    assert _admit_fie("SZUMIELEWICZ Pawel", "POL", category="V3").decision == "PENDING"
+def test_ADM_FIE_04_a_confirmed_birth_year_outside_the_category_is_another_person():
+    """ADM.FIE.04 SZUMIELEWICZ (born 1986, confirmed) in a V3 bracket fits
+    neither year, and the year contradicts the category, so no step links
+    him: NEW (ADR-129 §1, the identity rule of the association)."""
+    assert _admit_fie("SZUMIELEWICZ Pawel", "POL", category="V3").decision == "NEW"
 
 
-def test_ADM_FIE_05_two_namesakes_who_fit_stay_pending():
-    """ADM.FIE.05 two roster fencers NOWAK Jan both fit V1: PENDING."""
+def test_ADM_FIE_05_two_namesakes_who_fit_are_not_picked_between():
+    """ADM.FIE.05 two roster fencers NOWAK Jan both fit V1: software never
+    picks between namesakes, so no step links the row: NEW."""
     a = _admit_fie("NOWAK Jan", "POL")
-    assert (a.decision, a.reason) == ("PENDING", "two roster fencers fit")
+    assert (a.decision, a.reason) == ("NEW", "two roster fencers fit")
 
 
 def test_ADM_FIE_06_a_foreign_flag_still_needs_an_spws_start():
@@ -500,7 +515,7 @@ FIE_CASES = [
 FIE_EXPECTED = {
     "SZUMIELEWICZ Pawel": ("STORED", 367),
     "LYNCH Patrick": ("STORED", 174),
-    "ZIELINSKI Bartosz": ("PENDING", None),
+    "ZIELINSKI Bartosz": ("PENDING", None),  # NEW; the paths without a fencer write
 }
 
 
@@ -524,7 +539,7 @@ def _fie_pctx(code):
 
 def _fie_db():
     db = MagicMock()
-    db.fetch_fencer_db.return_value = FIE_ROSTER
+    db.fetch_fencer_db.return_value = [dict(f) for f in FIE_ROSTER]  # a run may add a fencer
     db.fetch_spws_starter_ids.return_value = FIE_STARTERS
     return db
 
@@ -533,7 +548,7 @@ def _fie_db():
 def test_ADM_FIE_09_every_path_decides_an_fie_row_the_same(code):
     """ADM.FIE.09 s6_resolve_identity, ResolveFencers and
     resolve_tournament_results decide an MSW row identically (the IMSW code
-    too), and none creates a fencer."""
+    too). Only ResolveFencers makes the fencer of the NEW row (ADR-129 §2)."""
     from python.matcher.pipeline import resolve_tournament_results
     from python.pipeline.core.contract import Context, Services
     from python.pipeline.plugins.bridge import LEGACY
@@ -552,12 +567,15 @@ def test_ADM_FIE_09_every_path_decides_an_fie_row_the_same(code):
     pc.data["parsed"] = pctx.parsed
     pc.data["event"] = pctx.event
     db = _fie_db()
+    db.fetch_registrations_for_identity.return_value = []
+    db.insert_fencer.return_value = 600
     plugin = ResolveFencers()
     pc._begin(plugin)
     plugin.run(pc, Services(db=db))
     pc._end()
-    assert _decisions_from_ctx(pctx) == (FIE_EXPECTED, {"GOLA Maciej"})
-    db.insert_fencer.assert_not_called()
+    made = {**FIE_EXPECTED, "ZIELINSKI Bartosz": ("AUTO_CREATED", 600)}
+    assert _decisions_from_ctx(pctx) == (made, {"GOLA Maciej"})
+    assert db.insert_fencer.call_count == 1
 
     res = resolve_tournament_results(
         [n for n, _c in FIE_CASES],

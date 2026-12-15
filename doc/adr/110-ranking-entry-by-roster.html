@@ -4,15 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="adr-source" content="110-ranking-entry-by-roster.md">
-<meta name="adr-source-sha256" content="5ff92993e76127f1aac901b8fca5a06a9e5027f8a23e127078f35fe985cc1cdd">
+<meta name="adr-source-sha256" content="cb9d2d076a1cfd8a2cc5f0533a0302ee9c92adf181713b14d323decd49e8d96b">
 <title>ADR-110 · From 2026/2027 the Fencer Table Is the Ranking Entry; Everyone in It with Points in the Window Is Ranked</title>
 <link rel="stylesheet" href="assets/adr.css">
 </head>
 <body><div class="page">
 <header class="mast">
   <div><p class="eyebrow">Architecture Decision Record · 110</p><h1>From 2026/2027 the Fencer Table Is the Ranking Entry; Everyone in It with Points in the Window Is Ranked</h1><p class="dek">Official architecture decision record for the SPWS Automated Ranklist System.</p></div>
-  <aside class="facts" aria-label="Decision metadata"><dl><div><dt>Status</dt><dd class="accepted">Accepted (signed off 2026-10-04 with D1 A, D2 A, D3 A, D4 A and the audit reason as proposed); implemented 2026-10-04: the audited revision ran on CERT (revision 8) and PROD (revision 10). Amended 2026-10-17 (§1: an administrator may also add a fencer; see Amendment)</dd></div><div><dt>Date</dt><dd class="">2026-10-04</dd></div><div><dt>Source</dt><dd class=""><code>110-ranking-entry-by-roster.md</code></dd></div><div><dt>Length</dt><dd class="">68 lines</dd></div></dl></aside>
-  <div class="source-note"><p><strong>Status:</strong> Accepted (signed off 2026-10-04 with D1 A, D2 A, D3 A, D4 A and the audit reason as proposed); implemented 2026-10-04: the audited revision ran on CERT (revision 8) and PROD (revision 10). Amended 2026-10-17 (§1: an administrator may also add a fencer; see Amendment)
+  <aside class="facts" aria-label="Decision metadata"><dl><div><dt>Status</dt><dd class="accepted">Accepted (signed off 2026-10-04 with D1 A, D2 A, D3 A, D4 A and the audit reason as proposed); implemented 2026-10-04: the audited revision ran on CERT (revision 8) and PROD (revision 10). Amended 2026-10-17 (§1: an administrator may also add a fencer; see Amendment) <strong>Amended 2026-12-15 by <a href="129-pol-result-gets-fencer-entry.html">ADR-129</a> (accepted, not released):</strong> the ingest of an international result printed POL that matches no fencer makes one. That is a third way into the fencer table.</dd></div><div><dt>Date</dt><dd class="">2026-10-04</dd></div><div><dt>Source</dt><dd class=""><code>110-ranking-entry-by-roster.md</code></dd></div><div><dt>Length</dt><dd class="">68 lines</dd></div></dl></aside>
+  <div class="source-note"><p><strong>Status:</strong> Accepted (signed off 2026-10-04 with D1 A, D2 A, D3 A, D4 A and the audit reason as proposed); implemented 2026-10-04: the audited revision ran on CERT (revision 8) and PROD (revision 10). Amended 2026-10-17 (§1: an administrator may also add a fencer; see Amendment) <strong>Amended 2026-12-15 by <a href="129-pol-result-gets-fencer-entry.html">ADR-129</a> (accepted, not released):</strong> the ingest of an international result printed POL that matches no fencer makes one. That is a third way into the fencer table.
 <strong>Date:</strong> 2026-10-04
 <strong>Supersedes:</strong> <a href="103-spws-place-medal-engine-per-type.html">ADR-103</a> §6 (ranking entry through PPW or MPW in the ranking's window; FR-141). The gate mechanism stays, unused.
 <strong>Relates to:</strong> <a href="020-seed-generator-domestic-auto-create.html">ADR-020</a> and <a href="106-international-intake-by-identity-nationality-per-season.html">ADR-106</a> (who enters the fencer table), <a href="100-pzsz-senior-result-ingestion.html">ADR-100</a> (PZSz results never create a fencer), <a href="097-scoring-governance-lock-and-privileged-revision.html">ADR-097</a> (the audited revision of a locked season), <a href="091-no-season-skeletons-for-scraped-events.html">ADR-091</a> and <a href="108-promote-replays-verified-cert-ingestion.html">ADR-108</a> (carry-over and the CERT/PROD result fingerprint)
@@ -70,5 +70,5 @@
 </section></main>
 </div>
 <nav class="pager" aria-label="ADR navigation"><a class="previous" href="109-environments-split-by-host.html">← ADR-109: The Environments Are Split by Host — github.io Is CERT, weteraniszermierki.pl Is PROD</a><a class="registry" href="index.html">ADR registry</a><a class="next" href="111-pzsz-results-admitted-by-surname-name-birth-year.html">→ ADR-111: PZSz Results Are Admitted Only on Surname, First Name and Birth Year; Ingest for CERT, Promote for PROD, for Every Organizer</a></nav>
-<footer class="foot">Generated from <code>110-ranking-entry-by-roster.md</code> · source SHA-256 <code>5ff92993e76127f1aac901b8fca5a06a9e5027f8a23e127078f35fe985cc1cdd</code></footer>
+<footer class="foot">Generated from <code>110-ranking-entry-by-roster.md</code> · source SHA-256 <code>cb9d2d076a1cfd8a2cc5f0533a0302ee9c92adf181713b14d323decd49e8d96b</code></footer>
 </div></body></html>

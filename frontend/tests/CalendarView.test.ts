@@ -31,7 +31,7 @@
 // What is left here is what only the orchestrator can be responsible for:
 // wiring the three children together, and the scope control it owns.
 
-import { describe, it, expect, vi, beforeEach } from 'vitest'
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { render, fireEvent, waitFor } from '@testing-library/svelte'
 import CalendarView from '../src/components/CalendarView.svelte'
 import type { CalendarEvent } from '../src/lib/types'
@@ -451,6 +451,18 @@ describe('CalendarView — the revenue forecast pill', () => {
     url_entry_list: 'https://host/register.html?event=PPW4-2026-2027&view=list',
   })
   const reportAt = (key: string) => `${new URL('register.html', window.location.href).href}?event=PPW4-2026-2027&view=revenue&k=${key}`
+
+  // The event is on 12-13 Dec 2026. The calendar shows the entry-list link
+  // only before the event, so the clock stands a day before it; from 14 Dec
+  // 2026 the test failed on the date alone. Only Date is faked: waitFor
+  // keeps its real timers.
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(new Date('2026-12-11T12:00:00Z'))
+  })
+  afterEach(() => {
+    vi.useRealTimers()
+  })
 
   function fakeTab() {
     const tab = { location: { href: '' }, close: vi.fn() }

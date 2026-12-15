@@ -127,6 +127,53 @@ def change_text(target: str, change: dict) -> str:
     return f"{head} The event now has the weapons {weapons} and the code {change['new_code']}."
 
 
+def identity_changes_text(
+    target: str, event_code: str, ops: list[dict], names: dict[int, str]
+) -> str | None:
+    """ADR-129 §3: the fencers that the run's plan creates and the aliases its
+    fuzzy links write, for Telegram (never the log, which names no fencer).
+    `names` gives the name of a linked fencer by id. None when the plan has
+    neither."""
+    made = [op for op in ops if op.get("op") == "insert_fencer"]
+    links = [op for op in ops if op.get("op") == "add_fencer_alias"]
+    if not made and not links:
+        return None
+    lines = [f"🆕 {event_code} on {target}: the fencers and aliases of this run (ADR-129)."]
+    for op in made:
+        f = op.get("fencer") or {}
+        who = f"{f.get('txt_surname')} {f.get('txt_first_name')} (#{op.get('id_fencer')})"
+        by = f.get("int_birth_year")
+        if by is None:
+            lines.append(f"New fencer {who}, birth year unknown: enter the year.")
+        elif f.get("bool_birth_year_estimated"):
+            lines.append(f"New fencer {who}, born {by}, an estimate: confirm the year on PROD.")
+        else:
+            lines.append(f"New fencer {who}, born {by}, declared at registration.")
+    for op in links:
+        fid = int(op.get("id_fencer") or 0)
+        lines.append(
+            f"Fuzzy link: {op.get('alias')} → {names.get(fid, 'fencer')} (#{fid}); "
+            "the printed name is now his alias."
+        )
+    return "\n".join(lines)
+
+
+def _send_identity_changes(event_code: str, plan: Any, db: Any, notifier: Any, target: str) -> None:
+    """Send identity_changes_text to Telegram; best effort for the names."""
+    if notifier is None:
+        return
+    ids = [op["id_fencer"] for op in plan.ops if op.get("op") == "add_fencer_alias"]
+    names: dict[int, str] = {}
+    try:
+        basics = db.fetch_fencer_basics_batch(ids) if ids else {}
+        names = {i: f"{b.get('txt_surname')} {b.get('txt_first_name')}" for i, b in basics.items()}
+    except Exception:  # a name is a help; the id is in the message
+        names = {}
+    text = identity_changes_text(target, event_code, plan.ops, names)
+    if text is not None:
+        notifier.warning(text)
+
+
 def absent_error(event: dict, plan: Any, today: Any) -> str | None:
     """The error of the weapons of the event absent from the source (plan
     ftl-results-api-reader rev 9, 03.12), or None. Each CERT ingest that finds
@@ -572,6 +619,8 @@ def ingest_recorded(
     _send_absent_error(event, plan, notifier)
     # D4 B: the rows that a reader dropped are one error for the admin.
     _send_dropped_rows_error(event_code, plan, notifier)
+    # ADR-129 §3: each new fencer and each fuzzy link, by name, to Telegram.
+    _send_identity_changes(event_code, plan, db, notifier, target)
     # S2 A: an event of an ended season was completed although something would
     # have kept it open; the warning names listings and dates, never a fencer.
     for warning in plan.listings.get("lifecycle_warnings") or []:

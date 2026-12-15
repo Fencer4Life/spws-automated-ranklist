@@ -8,8 +8,8 @@ had been read and the identity step had refused a row (G59). Each refusal now
 carries a summary that names no fencer (D12), and the re-read says which
 sources it read:
 
-  REFUSAL.SAY.01  an international PENDING refusal counts its rows and their reasons;
-  REFUSAL.SAY.02  a reason that is not the admission's own is counted, never printed;
+  REFUSAL.SAY.01, REFUSAL.SAY.02  retired by ADR-129 §4 (15 Dec 2026): no
+                  identity question refuses an international listing;
   REFUSAL.SAY.03  a joined-bracket refusal says which places;
   REFUSAL.SAY.04  a refusal without its own summary says what its kind means;
   REFUSAL.SAY.05  a source the reader refuses is a SourceRefused with its kind;
@@ -29,43 +29,8 @@ import pytest
 
 from python.pipeline import source_regression as sr
 from python.pipeline.core.contract import REFUSAL_MEANING, ListingRefused, SourceRefused
-from python.pipeline.types import StageMatchResult
 
 FTL = "https://www.fencingtimelive.com/tournaments/eventSchedule/" + "a" * 32
-
-
-def _held(name, notes):
-    return StageMatchResult(
-        scraped_name=name, place=7, id_fencer=None, confidence=0.0, method="PENDING", notes=notes
-    )
-
-
-def _refuse_pending(*members):
-    from python.pipeline.plugins.ingest import Commit
-
-    pctx = SimpleNamespace(event={"txt_code": "MSW-2026-2027"})
-    with pytest.raises(ListingRefused) as e:
-        Commit._refuse_international_pending(pctx, {"V1": list(members)}, "SABRE", "M")
-    return e.value
-
-
-def test_REFUSAL_SAY_01_an_international_pending_refusal_counts_rows_and_reasons():
-    e = _refuse_pending(
-        _held("SEKOWSKI Maciej", "two roster fencers fit"),
-        _held("KORONA Przemyslaw", "two roster fencers fit"),
-        _held("NOWAK Jan", "no identity match"),
-    )
-    assert e.kind == "identity"
-    assert e.public == (
-        "3 row(s) fit no single roster fencer (two roster fencers fit: 2, no identity match: 1)"
-    )
-    assert "SEKOWSKI" in str(e)  # the run row and Telegram keep the names
-    assert e.summary == e.public
-
-
-def test_REFUSAL_SAY_02_a_reason_not_the_admissions_own_is_counted_never_printed():
-    e = _refuse_pending(_held("NOWAK Jan", "NOWAK Jan 1970 or NOWAK Jan 1972"))
-    assert e.public == "1 row(s) fit no single roster fencer (another reason: 1)"
 
 
 def test_REFUSAL_SAY_03_a_joined_bracket_refusal_says_which_places():

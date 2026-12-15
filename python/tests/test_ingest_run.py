@@ -471,7 +471,11 @@ class TestWhatTheGateReads:
             "created": identity["created"],
             "reconciled": identity["reconciled"],
             "conflicts": identity["conflicts"],
-            "pending": [{"scraped_name": "NOWAK Ewa", "place": 2, "notes": "namesakes"}],
+            # ADR-129 I7: the federation of a held row, and the aliases written.
+            "pending": [
+                {"scraped_name": "NOWAK Ewa", "place": 2, "notes": "namesakes", "entered_for": None}
+            ],
+            "aliases": [],
         }
 
     def test_a_refused_listing_is_named_with_its_kind(self):

@@ -21,7 +21,7 @@ from __future__ import annotations
 
 import pytest
 
-from python.pipeline.international_admission import PENDING, STORED, admit
+from python.pipeline.international_admission import STORED, admit
 
 
 def _fencer(fid, surname, first, year, aliases=()):
@@ -105,4 +105,5 @@ def test_IDENTITY_ONCE_04_two_fencers_who_both_fit_are_still_two():
         spws_starters=set(),
         tournament_type="MSW",
     )
-    assert (got.decision, got.reason) == (PENDING, "two roster fencers fit")
+    # ADR-129: no step picks between namesakes, so the row is NEW, never PENDING.
+    assert (got.decision, got.reason) == ("NEW", "two roster fencers fit")
