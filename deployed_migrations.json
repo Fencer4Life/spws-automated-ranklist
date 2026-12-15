@@ -276,8 +276,8 @@
     "schema_fingerprint": "fa5e5cb53565aae89d4f377787ca6e0d"
   },
   "prod": {
-    "last_updated": "2026-12-15T07:26:12Z",
-    "last_sha": "237a6b3f4f27c357832a2f9c7588fb32c3bbdbb7",
+    "last_updated": "2026-12-15T09:41:30Z",
+    "last_sha": "b07653e91458553bb9182fb4cc30db3d1c491310",
     "applied": [
       "20250301000001_enums_tables_indexes.sql",
       "20250301000002_rls_policies.sql",
@@ -546,8 +546,9 @@
       "20261213000001_health_wal_counter.sql",
       "20261213000002_telemetry_write_hours.sql",
       "20261215000001_promote_apply_writes_fencer_alias.sql",
-      "20261215000002_registration_name_order_tyczynski.sql"
+      "20261215000002_registration_name_order_tyczynski.sql",
+      "20261216000001_fencer_admin_actions.sql"
     ],
-    "schema_fingerprint": "6f0ccac7443aa9cc05ea191122369cb3"
+    "schema_fingerprint": "fa5e5cb53565aae89d4f377787ca6e0d"
   }
 }
