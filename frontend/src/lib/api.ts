@@ -21,6 +21,9 @@ import type {
   CreateTournamentParams,
   UpdateTournamentParams,
   FencerListItem,
+  FencerRegistration,
+  FencerSendState,
+  DeletedFencer,
   FencerTournamentRow,
   CarryoverEngine,
   EuropeanEventType,
@@ -1100,6 +1103,84 @@ export async function updateFencerGender(fencerId: number, gender: GenderType): 
     p_fencer_id: fencerId, p_gender: gender
   })
   if (error) throw error
+}
+
+// ---------------------------------------------------------------------------
+// ADR-129 release 2: the Admin view "Fencers" (the sheet approved on 15 Dec 2026)
+// ---------------------------------------------------------------------------
+
+/** S2: the fencers that a finished ingest made (the run records; none on PROD). */
+export async function fetchFencersMadeByIngest(): Promise<{ id_fencer: number; txt_event_code: string; dt_made: string }[]> {
+  const { data, error } = await getClient().rpc('fn_fencers_made_by_ingest')
+  if (error) throw error
+  return data ?? []
+}
+
+/** S2: the registrations with a link to the fencer, and those with his name and no link. */
+export async function fetchFencerRegistrations(fencerId: number): Promise<FencerRegistration[]> {
+  const { data, error } = await getClient().rpc('fn_fencer_registrations', { p_id_fencer: fencerId })
+  if (error) throw error
+  return data ?? []
+}
+
+/** Q2 A: a new name; the database keeps the old name as an alias. */
+export async function updateFencerName(fencerId: number, surname: string, firstName: string): Promise<void> {
+  const { error } = await getClient().rpc('fn_update_fencer_name', {
+    p_id_fencer: fencerId, p_surname: surname, p_first_name: firstName,
+  })
+  if (error) throw error
+}
+
+/** S3: two entries become one. The database records the send to PROD. */
+export async function adminMergeFencers(survivorId: number, duplicateId: number): Promise<void> {
+  const { error } = await getClient().rpc('fn_admin_merge_fencers', { p_survivor: survivorId, p_duplicate: duplicateId })
+  if (error) throw error
+}
+
+/** S3: the delete of a fencer that an ingest made. Returns the number of results that went. */
+export async function deleteIngestFencer(fencerId: number): Promise<number> {
+  const { data, error } = await getClient().rpc('fn_delete_ingest_fencer', { p_id_fencer: fencerId })
+  if (error) throw error
+  return (data as number) ?? 0
+}
+
+/** Q1 A: the kept delete decisions. */
+export async function fetchDeletedFencers(): Promise<DeletedFencer[]> {
+  const { data, error } = await getClient().rpc('fn_deleted_fencers')
+  if (error) throw error
+  return data ?? []
+}
+
+/** Q1 A: take a delete back. The database records the send to PROD. */
+export async function allowDeletedFencer(idDeleted: number): Promise<void> {
+  const { error } = await getClient().rpc('fn_allow_deleted_fencer', { p_id_fencer_deleted: idDeleted })
+  if (error) throw error
+}
+
+/** S4: the last send of each fencer to PROD. */
+export async function fetchFencerSendStates(): Promise<(FencerSendState & { id_fencer: number; jsonb_payload: Record<string, unknown> })[]> {
+  const { data, error } = await getClient().rpc('fn_fencer_send_states')
+  if (error) throw error
+  return data ?? []
+}
+
+/** D13 A: record a save of the fencer for "fencer to PROD". The database
+ *  writes the action and the payload; the page gives only the id. */
+export async function recordFencerSave(fencerId: number): Promise<void> {
+  const { error } = await getClient().rpc('fn_record_fencer_save', { p_id_fencer: fencerId })
+  if (error) throw error
+}
+
+/** S4: start the recorded send again, with the action and the payload that
+ *  the database recorded. */
+export async function restartFencerSend(fencerId: number): Promise<void> {
+  const { error } = await getClient().rpc('fn_fencer_send_again', { p_id_fencer: fencerId })
+  if (error) throw error
+}
+
+/** S4: start the workflow "fencer to PROD" for the send that CERT recorded. */
+export async function sendFencerToProd(fencerId: number): Promise<DispatchResult> {
+  return requestDispatch('fencer-to-prod.yml', { id_fencer: String(fencerId) })
 }
 
 export async function fetchAllTournaments(eventIds: number[]): Promise<Tournament[]> {

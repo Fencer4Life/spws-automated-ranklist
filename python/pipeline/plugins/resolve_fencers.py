@@ -316,7 +316,23 @@ class ResolveFencers(BasePlugin):
         row makes its fencer, and a fuzzy link writes its alias."""
         matches: list[StageMatchResult] = []
         gender = getattr(pctx.parsed, "gender", None)
+        deleted = _deleted_names(db)
         for vcat, r, admission in _admit_international_rows(pctx, rows, fencer_db, db):
+            if admission is not None and admission.decision == NEW and _is_deleted(r, deleted):
+                # ADR-129 release 2 (C3, Q1 A): the administrator deleted this
+                # fencer; the ingest does not make him again or store his row.
+                matches.append(
+                    StageMatchResult(
+                        scraped_name=r.fencer_name,
+                        place=r.place,
+                        id_fencer=None,
+                        confidence=0.0,
+                        method="EXCLUDED",
+                        notes="a deleted fencer (ADR-129 release 2)",
+                        entered_for=admission.entered_for,
+                    )
+                )
+                continue
             if admission is not None and admission.decision == NEW:
                 matches.append(
                     self._create_admitted(
@@ -360,12 +376,16 @@ class ResolveFencers(BasePlugin):
     @staticmethod
     def _take_row_year(pctx, db, fencer_db, r, vcat, admission) -> None:
         """D10 A: a stored fencer whose own birth year is an estimate or
-        unknown takes the known year of the row, confirmed. One write, and
-        the move is in the run's report (the gate reads it, ADR-108 §5)."""
+        unknown takes the known year of the row, confirmed. D14: a declared
+        year in the category replaces a confirmed year. One write, and the
+        move is in the run's report (the gate reads it, ADR-108 §5)."""
         row = next((f for f in fencer_db if f["id_fencer"] == admission.id_fencer), None)
         if row is None:
             return
         old = row.get("int_birth_year")
+        overwrite = bool(getattr(admission, "overwrites_confirmed", False))
+        if old == admission.birth_year and not row.get("bool_birth_year_estimated"):
+            return
         db.update_fencer_birth_year(admission.id_fencer, admission.birth_year, estimated=False)
         row["int_birth_year"] = admission.birth_year
         row["bool_birth_year_estimated"] = False
@@ -377,8 +397,9 @@ class ResolveFencers(BasePlugin):
                 "vcat": vcat,
                 "old_birth_year": old,
                 "new_birth_year": admission.birth_year,
-                "was_confirmed": False,
-                "anchor": "birth year of the row",
+                "was_confirmed": overwrite,
+                # The gate's DECLARED anchor (promotion/gate.py) for a D14 move.
+                "anchor": "declared at registration" if overwrite else "birth year of the row",
                 "source": source,
             }
         )
@@ -667,3 +688,28 @@ class ResolveFencers(BasePlugin):
         fn = getattr(db, "add_fencer_alias", None)
         if callable(fn):
             fn(id_fencer, scraped_name)
+
+
+def _deleted_names(db) -> list[tuple[list[str], list[str]]]:
+    """The surname words and the first name word of each kept delete decision
+    (ADR-129 release 2). Polish letters folded, as the admission folds them."""
+    from python.pipeline.international_admission import _words
+
+    out: list[tuple[list[str], list[str]]] = []
+    for d in db.fetch_deleted_fencers() or []:
+        surname = _words(d.get("txt_surname") or "")
+        first = _words(d.get("txt_first_name") or "")[:1]
+        if surname and first:
+            out.append((surname, first))
+    return out
+
+
+def _is_deleted(r, deleted: list[tuple[list[str], list[str]]]) -> bool:
+    """The row has the surname and the first name of a deleted fencer."""
+    from python.pipeline.international_admission import _words
+
+    words = _words(r.fencer_name or "")
+    return any(
+        words[: len(surname)] == surname and words[len(surname) : len(surname) + 1] == first
+        for surname, first in deleted
+    )

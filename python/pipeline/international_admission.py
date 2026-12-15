@@ -102,6 +102,9 @@ class Admission:
     # for a stored fencer whose own year is an estimate or unknown, and for a
     # NEW fencer of a row whose source gives the year.
     birth_year: int | None = None
+    # D14 (15 Dec 2026): the year declared at registration, in the bracket's
+    # category, replaces the confirmed year of the one fencer with this name.
+    overwrites_confirmed: bool = False
 
 
 def fold_federation(country: str | None) -> str | None:
@@ -386,12 +389,14 @@ def admit(
     pol = entered_for == "POL"
     row_year = row_birth_year if pol else None
     registered: tuple[int | None, dict | None] | None = None
+    declared = False
     if pol and row_year is None:
         registered = registration_fit(
             name, category, season_end_year, registrations, bracket_gender
         )
         if registered[1] is not None:
             row_year = registered[1]["int_birth_year"]
+            declared = True
     hits: list[int] = []
     for text in (name, *readings):
         found = identity_matches(text, category, season_end_year, roster, row_year)
@@ -400,12 +405,36 @@ def admit(
         for h in found:
             if h not in hits:
                 hits.append(h)
+    overwrite = False
+    if declared and not hits:
+        hits, overwrite = _declared_over_confirmed(name, readings, roster)
     read = " (read past the name the source repeats in both name cells)" if readings else ""
+
+    def year_of(fid: int) -> int | None:
+        # D10 A and D14: the year that a stored POL row gives its fencer.
+        if not pol:
+            return None
+        return row_year if overwrite else _year_to_write(roster, fid, row_year)
+
     if len(hits) == 1 and hits[0] in spws_starters:
-        return Admission(STORED, hits[0], 100.0, entered_for, f"identity, SPWS start{read}")
+        return Admission(
+            STORED,
+            hits[0],
+            100.0,
+            entered_for,
+            f"identity, SPWS start{read}",
+            birth_year=year_of(hits[0]),
+            overwrites_confirmed=overwrite,
+        )
     if fie and len(hits) == 1 and entered_for == "POL":
         return Admission(
-            STORED, hits[0], 100.0, entered_for, f"identity, entered by POL at an FIE event{read}"
+            STORED,
+            hits[0],
+            100.0,
+            entered_for,
+            f"identity, entered by POL at an FIE event{read}",
+            birth_year=year_of(hits[0]),
+            overwrites_confirmed=overwrite,
         )
     if len(hits) == 1:
         reason = NO_SPWS_START
@@ -436,8 +465,36 @@ def admit(
             bracket_gender=bracket_gender,
             readings=readings,
             row_year=row_year,
+            overwrite=overwrite,
         )
     return Admission(REJECTED, None, 0.0, entered_for, reason)
+
+
+def _declared_over_confirmed(
+    name: str, readings: tuple[str, ...], roster: list[dict]
+) -> tuple[list[int], bool]:
+    """D14 (the user's rule of 15 Dec 2026): the declared year of the row's
+    registration is in the bracket's category and fits no fencer. When exactly
+    one fencer of the roster has the surname and first name, and his year is
+    confirmed, he is the row and the declared year replaces his year. Two or
+    more such fencers are namesakes: no year of a namesake is overwritten."""
+    named: list[dict] = []
+    for text in (name, *readings):
+        words = _words(text)
+        for f in roster:
+            surname = _words(f.get("txt_surname") or "")
+            first = _words(f.get("txt_first_name") or "")[:1]
+            if not surname or not first:
+                continue
+            n = len(surname)
+            if words[:n] == surname and words[n : n + 1] == first and f not in named:
+                named.append(f)
+    if len(named) != 1:
+        return [], False
+    f = named[0]
+    if f.get("int_birth_year") is None or f.get("bool_birth_year_estimated"):
+        return [], False
+    return [f["id_fencer"]], True
 
 
 def _year_to_write(roster: list[dict], id_fencer: int, row_year: int | None) -> int | None:
@@ -465,6 +522,7 @@ def _admit_pol(
     bracket_gender: str | None,
     readings: tuple[str, ...],
     row_year: int | None,
+    overwrite: bool = False,
 ) -> Admission:
     """ADR-129 §1–§2 for a row printed POL that ADR-106 §1 did not store.
     ``hits`` are the fencers of step 1, ``registration`` gives step 3's answer
@@ -481,7 +539,8 @@ def _admit_pol(
             why,
             step,
             alias=alias,
-            birth_year=_year_to_write(roster, fid, row_year),
+            birth_year=row_year if overwrite else _year_to_write(roster, fid, row_year),
+            overwrites_confirmed=overwrite,
         )
 
     if len(hits) == 1:

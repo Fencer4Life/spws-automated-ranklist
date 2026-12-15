@@ -60,6 +60,9 @@
               <span data-field="by-status-badge" class="by-status-badge {birthYearStatusClass(fencer)}">
                 {birthYearStatusLabel(fencer)}
               </span>
+              {#if showProd && sendStates[fencer.id_fencer]?.txt_state === 'REFUSED'}
+                <span data-field="prod-refused-badge" class="prod-badge refused">{t('fencer_prod_refused_badge')}</span>
+              {/if}
               <span class="expand-toggle">{expanded ? '▲' : '▼'}</span>
             </div>
           </div>
@@ -72,14 +75,6 @@
 
               <!-- Read-only fencer info -->
               <div class="readonly-fields">
-                <div class="ro-row">
-                  <span class="ro-label">{t('identity_surname')}</span>
-                  <span class="ro-value">{fencer.txt_surname}</span>
-                </div>
-                <div class="ro-row">
-                  <span class="ro-label">{t('identity_first_name')}</span>
-                  <span class="ro-value">{fencer.txt_first_name}</span>
-                </div>
                 <div class="ro-row">
                   <span class="ro-label">{t('identity_gender')}</span>
                   <span class="ro-value">{fencer.enum_gender ?? '—'}</span>
@@ -94,8 +89,49 @@
                 </div>
               </div>
 
-              <!-- Editable birth year -->
+              {#if origins[fencer.id_fencer]}
+                <div data-field="origin-line" class="origin-line">
+                  {t('fencer_origin', { event: origins[fencer.id_fencer].event, date: origins[fencer.id_fencer].date, category: newestCategory(tournamentHistory) ?? '—' })}
+                </div>
+              {/if}
+
+              <div class="reg-section">
+                <h4>{t('fencer_registrations')}</h4>
+                {#each registrations as r (r.id_registration)}
+                  {@const note = declaredYearNote(r.int_birth_year, tournamentHistory)}
+                  <div data-field="registration-row" class="reg-row">
+                    <span class="t-code">{r.txt_event_code}</span>
+                    <span class="reg-name">{r.txt_surname} {r.txt_first_name}</span>
+                    <span>{r.enum_gender}</span>
+                    <span>{t('fencer_reg_year')} <b>{r.int_birth_year}</b></span>
+                    <span>{(r.arr_weapons ?? []).join(', ')}</span>
+                    <span>{r.txt_country ?? ''}</span>
+                    <span class="reg-date">{r.dt_created}</span>
+                  </div>
+                  <div data-field="registration-note" class="reg-note" data-fits={note ? String(note.fits) : 'unknown'}>
+                    {#if !r.bool_linked}{t('fencer_reg_unlinked')}{/if}
+                    {#if note}
+                      {t(note.fits ? 'fencer_reg_fits' : 'fencer_reg_not_fits', { year: r.int_birth_year, category: note.category })}
+                    {/if}
+                  </div>
+                {:else}
+                  <div data-field="no-registration" class="no-history">{t('fencer_no_registration')}</div>
+                {/each}
+              </div>
+
+              <!-- Editable name (Q2 A) and birth year -->
               <div class="edit-fields">
+                <div class="field-row">
+                  <label class="form-field">
+                    <span class="field-label">{t('identity_surname')}</span>
+                    <input data-field="surname-input" type="text" class="field-input surname" value={editSurname}
+                      oninput={(e) => { editSurname = (e.currentTarget as HTMLInputElement).value.toUpperCase() }} />
+                  </label>
+                  <label class="form-field">
+                    <span class="field-label">{t('identity_first_name')}</span>
+                    <input data-field="first-name-input" type="text" class="field-input" bind:value={editFirstName} />
+                  </label>
+                </div>
                 <div class="field-row">
                   <label class="form-field">
                     <span class="field-label">{t('identity_gender')}</span>
@@ -130,7 +166,26 @@
                   </div>
                 {/if}
 
-                {#if inconsistencyWarning}
+                {#if moves}
+                  <div data-field="moves-box" class="moves-box" class:none={moves.total === 0} data-total={moves.total}>
+                    {#if moves.total === 0}
+                      <b>{t('fencer_moves_none', { year: editBirthYear ?? '' })}</b>
+                    {:else}
+                      <b>{t(`fencer_moves_total_${pluralKey(moves.total)}`, { year: editBirthYear ?? '', count: moves.total })}</b>
+                      {#each moves.seasons as m (m.season)}
+                        <div class="moves-season">
+                          <span class="moves-code">{m.season}</span>
+                          <span class="moves-n">{m.rows.length}</span>
+                          <span class="moves-list">{m.rows.map((r) => `${r.code} → ${r.to}`).join(' · ')}</span>
+                        </div>
+                      {/each}
+                      <div class="moves-foot">{t('fencer_moves_after')}</div>
+                    {/if}
+                    {#if moves.stay > 0}
+                      <div data-field="moves-stay" class="moves-foot">{t('fencer_moves_stay', { count: moves.stay })}</div>
+                    {/if}
+                  </div>
+                {:else if inconsistencyWarning}
                   <div data-field="inconsistency-flag" class="warning-box">
                     ⚠ {inconsistencyWarning}
                   </div>
@@ -169,28 +224,74 @@
               </div>
 
               <div class="form-actions">
-                <button data-field="save-btn" class="action-btn save" disabled={!inRange(editBirthYear, yearRange)} onclick={() => { handleSave(fencer) }}>
-                  {t('birth_year_save')}
+                <button data-field="save-btn" class="action-btn save" disabled={!inRange(editBirthYear, yearRange) || !editSurname.trim() || !editFirstName.trim()} onclick={() => { handleSave(fencer) }}>
+                  {t('fencer_save')}
                 </button>
                 <button class="action-btn cancel" onclick={() => { expandedFencerId = null }}>
                   {t('import_cancel')}
                 </button>
+                <span class="spacer"></span>
+                <button data-field="merge-btn" class="action-btn other" onclick={() => { onmerge(fencer) }}>
+                  {t('fencer_merge_btn')}
+                </button>
+                {#if origins[fencer.id_fencer]}
+                  <button data-field="delete-btn" class="action-btn danger" onclick={() => { ondelete(fencer) }}>
+                    {t('fencer_delete_btn')}
+                  </button>
+                {/if}
               </div>
+              {#if showProd && sendStates[fencer.id_fencer]}
+                {@const st = sendStates[fencer.id_fencer]}
+                <div data-field="prod-line" class="prod-line {st.txt_state.toLowerCase()}" data-state={st.txt_state}>
+                  <span><b>PROD:</b>
+                    {#if st.txt_state === 'SENDING'}{t('fencer_prod_sending')}
+                    {:else if st.txt_state === 'WRITTEN'}{t('fencer_prod_written', { date: shortTime(st.ts_updated) })}
+                    {:else}{t('fencer_prod_refused', { reason: st.txt_reason ?? '' })}{/if}
+                  </span>
+                  <button data-field="prod-again" class="prod-again" onclick={() => { onsendagain(fencer.id_fencer) }}>
+                    {t('fencer_prod_again')}
+                  </button>
+                </div>
+              {/if}
             </div>
           {/if}
         </div>
       {/each}
     </div>
+    {#if deleted.length > 0}
+      <div data-field="deleted-list" class="deleted-box">
+        <div class="deleted-title">{t('fencer_deleted_title', { count: deleted.length })}</div>
+        {#each deleted as d (d.id_fencer_deleted)}
+          <div class="deleted-row">
+            <span class="fencer-name">{d.txt_surname} {d.txt_first_name}</span>
+            <span class="fencer-detail">{d.txt_event_code ?? ''} · {t('fencer_deleted_on', { date: d.dt_deleted })}</span>
+            <button data-field="allow-deleted" class="prod-again" onclick={() => { onallowdeleted(d.id_fencer_deleted) }}>
+              {t('fencer_allow_again')}
+            </button>
+          </div>
+        {/each}
+      </div>
+    {/if}
   </div>
 {/if}
 
 <script lang="ts">
   import type { FencerListItem, FencerTournamentRow, BirthYearFilter, GenderType, AgeCategory } from '../lib/types'
-  import { t } from '../lib/locale.svelte'
+  import { t, pluralKey } from '../lib/locale.svelte'
+  import { resultsMovedBy, declaredYearNote, newestCategory } from '../lib/fencerAdmin'
+  import type { FencerRegistration, FencerSendState, DeletedFencer } from '../lib/types'
   import { birthYearRange, cleanYearInput, inRange, isYearRefusal } from '../lib/birthYearRange'
 
   let {
     fencers = [] as FencerListItem[],
+    // ADR-129 release 2 (the sheet of 15 Dec 2026). The view gives the filter to
+    // start with (S1), the fencers that an ingest made (S2), the state of each
+    // send to PROD (S4, CERT only) and the kept delete decisions (Q1 A).
+    initialFilter = 'ALL' as BirthYearFilter,
+    origins = {} as Record<number, { event: string; date: string }>,
+    sendStates = {} as Record<number, FencerSendState>,
+    deleted = [] as DeletedFencer[],
+    showProd = false,
     isAdmin = false,
     errorMsg = null as string | null,
     // FR-182: the later year of the newest season. The fencers table refuses a
@@ -199,6 +300,12 @@
     onupdatebirthyear = (_fencerId: number, _birthYear: number, _estimated: boolean) => {},
     onupdategender = (_fencerId: number, _gender: GenderType) => {},
     onfetchhistory = (_fencerId: number): Promise<FencerTournamentRow[]> => Promise.resolve([]),
+    onfetchregistrations = (_fencerId: number): Promise<FencerRegistration[]> => Promise.resolve([]),
+    onupdatename = (_fencerId: number, _surname: string, _firstName: string) => {},
+    onmerge = (_fencer: FencerListItem) => {},
+    ondelete = (_fencer: FencerListItem) => {},
+    onsendagain = (_fencerId: number) => {},
+    onallowdeleted = (_idDeleted: number) => {},
   }: {
     fencers?: FencerListItem[]
     isAdmin?: boolean
@@ -207,9 +314,24 @@
     onupdatebirthyear?: (fencerId: number, birthYear: number, estimated: boolean) => void
     onupdategender?: (fencerId: number, gender: GenderType) => void
     onfetchhistory?: (fencerId: number) => Promise<FencerTournamentRow[]>
+    initialFilter?: BirthYearFilter
+    origins?: Record<number, { event: string; date: string }>
+    sendStates?: Record<number, FencerSendState>
+    deleted?: DeletedFencer[]
+    showProd?: boolean
+    onfetchregistrations?: (fencerId: number) => Promise<FencerRegistration[]>
+    onupdatename?: (fencerId: number, surname: string, firstName: string) => void
+    onmerge?: (fencer: FencerListItem) => void
+    ondelete?: (fencer: FencerListItem) => void
+    onsendagain?: (fencerId: number) => void
+    onallowdeleted?: (idDeleted: number) => void
   } = $props()
 
-  let statusFilter = $state<BirthYearFilter>('ALL')
+  // svelte-ignore state_referenced_locally
+  let statusFilter = $state<BirthYearFilter>(initialFilter)
+  let editSurname = $state('')
+  let editFirstName = $state('')
+  let registrations: FencerRegistration[] = $state([])
   let genderFilter = $state<GenderType | 'BOTH'>('BOTH')
   let searchQuery = $state('')
   let expandedFencerId: number | null = $state(null)
@@ -316,6 +438,18 @@
     return null
   })())
 
+  // S10 (C12): the results that the typed year files under another category.
+  let moves = $derived(
+    resultsMovedBy(tournamentHistory, editBirthYear, fencers.find((f) => f.id_fencer === expandedFencerId)?.int_birth_year ?? null),
+  )
+
+  function shortTime(ts: string): string {
+    const d = new Date(ts)
+    if (Number.isNaN(d.getTime())) return ts
+    const p = (n: number) => String(n).padStart(2, '0')
+    return `${p(d.getDate())}.${p(d.getMonth() + 1)}.${d.getFullYear()}, ${p(d.getHours())}:${p(d.getMinutes())}`
+  }
+
   function ageCategoryFromAge(age: number): AgeCategory | null {
     if (age >= 70) return 'V4'
     if (age >= 60) return 'V3'
@@ -344,9 +478,15 @@
     editEstimated = fencer?.bool_birth_year_estimated ?? true
     editGender = (fencer?.enum_gender as string) || ''
     editYearText = fencer?.int_birth_year != null ? String(fencer.int_birth_year) : ''
+    editSurname = fencer?.txt_surname ?? ''
+    editFirstName = fencer?.txt_first_name ?? ''
+    registrations = []
 
     // Set expanded AFTER form values are ready
     expandedFencerId = fencerId
+
+    // S2: the registrations with his name. A failed read leaves the list empty.
+    onfetchregistrations(fencerId).then((r) => { if (expandedFencerId === fencerId) registrations = r }).catch(() => {})
 
     // Load tournament history
     historyLoading = true
@@ -381,6 +521,10 @@
     // FR-182: the button is off outside the range. A click that arrives anyway
     // (a delegated listener sees one on a disabled button) sends nothing.
     if (editBirthYear == null || !inRange(editBirthYear, yearRange)) return
+    // Q2 A: a changed name first. The database keeps the old name as an alias.
+    if (editSurname.trim() !== fencer.txt_surname || editFirstName.trim() !== fencer.txt_first_name) {
+      onupdatename(fencer.id_fencer, editSurname.trim(), editFirstName.trim())
+    }
     onupdatebirthyear(fencer.id_fencer, editBirthYear, editEstimated)
     const newGender = editGender as GenderType
     if (newGender && newGender !== fencer.enum_gender) {
@@ -461,4 +605,33 @@
     .filters { flex-direction: column; }
     .search-box { width: 100%; }
   }
+  /* ADR-129 release 2 (the sheet of 15 Dec 2026) */
+  .origin-line { font-size: 12px; color: #555; margin-bottom: 12px; padding: 8px 12px; background: #fff; border: 1px solid #eee; border-left: 3px solid #856404; border-radius: 4px; }
+  .reg-section { margin-bottom: 14px; }
+  .reg-section h4 { font-size: 13px; color: #555; margin: 0 0 8px; }
+  .reg-row { display: flex; gap: 12px; align-items: baseline; flex-wrap: wrap; font-size: 12px; color: #333; padding: 6px 10px; background: #fff; border: 1px solid #eee; border-radius: 4px; }
+  .reg-name { font-weight: 600; }
+  .reg-date { color: #888; }
+  .reg-note { font-size: 12px; color: #0c5460; margin: 4px 0 8px 2px; }
+  .surname { font-weight: 600; }
+  .moves-box { padding: 10px 12px; background: #fff3cd; border: 1px solid #ffc107; border-radius: 4px; font-size: 12px; color: #664d03; margin-bottom: 8px; }
+  .moves-box.none { background: #d4edda; border-color: #b7dfc2; color: #155724; }
+  .moves-season { display: flex; gap: 8px; align-items: baseline; margin-top: 6px; }
+  .moves-code { font-weight: 600; min-width: 118px; }
+  .moves-n { min-width: 18px; padding: 0 6px; border-radius: 10px; background: #fff; text-align: center; font-weight: 600; }
+  .moves-foot { margin-top: 6px; }
+  .spacer { flex: 1; }
+  .action-btn.other { background: #fff; color: #2c6fb3; border: 1px solid #4a90d9; }
+  .action-btn.danger { background: #fff; color: #b02a37; border: 1px solid #dc3545; }
+  .prod-line { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 12px; padding: 8px 12px; border-radius: 4px; font-size: 12px; }
+  .prod-line.written { background: #d4edda; color: #155724; }
+  .prod-line.sending { background: #e8f4fd; color: #0c5460; }
+  .prod-line.refused { background: #f8d7da; color: #721c24; }
+  .prod-again { padding: 4px 10px; border: 1px solid #999; border-radius: 4px; background: #fff; color: #333; font-size: 12px; cursor: pointer; }
+  .prod-badge { font-size: 11px; padding: 2px 8px; border-radius: 10px; font-weight: 600; }
+  .prod-badge.refused { background: #f8d7da; color: #721c24; }
+  .deleted-box { margin-top: 18px; padding: 10px 14px; border: 1px dashed #ccc; border-radius: 6px; }
+  .deleted-title { font-size: 12px; font-weight: 600; color: #555; margin-bottom: 6px; }
+  .deleted-row { display: flex; align-items: center; gap: 12px; font-size: 12px; }
+  .deleted-row .prod-again { margin-left: auto; }
 </style>

@@ -6,7 +6,8 @@
     surname / first name parsed from the scraped alias string,
     BY suggested from (categoryHint, seasonEndYear) via estimateBirthYear.
 
-  Mirrors CreateFencerModal.svelte 1:1 for layout + lifecycle. The two key
+  ADR-129 release 2 (S6): the one form to make a fencer, with FencerFormFields.
+  (CreateFencerModal, which nothing used, is gone.) Before that, the two key
   additions are:
     1. BY suggestion from V-cat × season (renders an inline hint).
     2. Stricter validation (BY required, in [1900, 2030]).
@@ -18,7 +19,7 @@
   <div class="modal-overlay" role="presentation" onclick={() => { onclose() }}>
     <div data-field="create-fencer-from-alias-modal" class="modal-box" role="dialog" {@attach holdMove} aria-modal="true" tabindex="-1" onclick={(e) => e.stopPropagation()} onkeydown={(e) => e.stopPropagation()}>
       <div class="modal-header">
-        <h3>+ Create new fencer from alias</h3>
+        <h3>{t('fencer_create_title')}</h3>
         <button class="close-btn" onclick={() => { onclose() }}>&times;</button>
       </div>
 
@@ -32,65 +33,40 @@
 
       {#if sourceBracketUrl}
         <div class="source-bracket-row">
-          <span class="label">Source bracket:</span>
+          <span class="label">{t('fencer_source_bracket')}</span>
           <a
             data-field="source-bracket-link"
             href={sourceBracketUrl}
             target="_blank"
             rel="noopener noreferrer"
           >
-            verify on FTL ↗
+            {t('fencer_verify_ftl')}
           </a>
         </div>
       {/if}
 
       <div class="form-body">
-        <label class="form-field">
-          <span class="field-label">Surname</span>
-          <input data-field="surname-input" type="text" bind:value={surname} class="field-input" />
-        </label>
-
-        <label class="form-field">
-          <span class="field-label">First name</span>
-          <input data-field="first-name-input" type="text" bind:value={firstName} class="field-input" />
-        </label>
-
-        <label class="form-field">
-          <span class="field-label">Gender</span>
-          <select data-field="gender-select" bind:value={gender} class="field-input">
-            <option value="M">M</option>
-            <option value="F">F</option>
-          </select>
-        </label>
-
-        <label class="form-field">
-          <span class="field-label">Birth year</span>
-          <input
-            data-field="birth-year-input"
-            type="number"
-            bind:value={birthYearInput}
-            class="field-input"
-            placeholder="e.g. 1974"
-            min="1900"
-            max="2030"
-          />
-          {#if estimate}
-            <span data-field="by-hint" class="hint">
-              Suggested {estimate.suggested} for {effectiveCategoryHint} (range {estimate.range[0]}–{estimate.range[1]})
-            </span>
-          {/if}
-        </label>
+        <FencerFormFields
+          bind:surname
+          bind:firstName
+          bind:gender
+          bind:birthYear={birthYearInput}
+          bind:estimated
+          {estimate}
+          category={effectiveCategoryHint}
+          {seasonEndYear}
+        />
       </div>
 
       <div class="modal-footer">
-        <button class="cancel-btn" onclick={() => { onclose() }}>Cancel</button>
+        <button class="cancel-btn" onclick={() => { onclose() }}>{t('import_cancel')}</button>
         <button
           data-field="confirm-btn"
           class="confirm-btn"
           disabled={!isValid}
           onclick={() => { handleConfirm() }}
         >
-          + Create
+          {t('fencer_create_do')}
         </button>
       </div>
     </div>
@@ -101,6 +77,9 @@
   // ADR-127: an open window holds the move to a new release (versionGuard.ts).
   import { holdMove } from '../lib/versionGuard'
   import { estimateBirthYear } from '../lib/birthYearEstimate'
+  import { birthYearRange, inRange } from '../lib/birthYearRange'
+  import { t } from '../lib/locale.svelte'
+  import FencerFormFields from './FencerFormFields.svelte'
 
   type GenderType = 'M' | 'F'
 
@@ -109,6 +88,8 @@
     txt_first_name: string
     int_birth_year: number
     enum_gender: GenderType
+    // ADR-129 release 2 (S6): the one form has the accuracy of the year.
+    bool_birth_year_estimated: boolean
   }
 
   let {
@@ -144,6 +125,7 @@
   let firstName = $state('')
   let gender: GenderType = $state('M')
   let birthYearInput: number | undefined = $state(undefined as number | undefined)
+  let estimated = $state(true)
 
   // Computed BY suggestion based on alias staging context (source-preferred).
   const estimate = $derived(estimateBirthYear(effectiveCategoryHint, seasonEndYear))
@@ -156,18 +138,17 @@
       firstName = spaceIdx > 0 ? alias.substring(spaceIdx + 1) : ''
       gender = 'M'
       birthYearInput = estimate ? estimate.suggested : undefined
+      estimated = true
     }
   })
 
-  // Confirm button gating:
-  //   - surname + firstName non-empty after trim
-  //   - birthYearInput is finite, in [1900, 2030]
+  // Confirm button gating: a surname, a first name, and a year in the
+  // registration range of FR-182 (ADR-129 release 2, S6: the rule of the database).
   const isValid = $derived(
     !!surname.trim() &&
     !!firstName.trim() &&
     Number.isFinite(birthYearInput) &&
-    (birthYearInput as number) >= 1900 &&
-    (birthYearInput as number) <= 2030,
+    inRange(birthYearInput, birthYearRange(seasonEndYear)),
   )
 
   function handleConfirm() {
@@ -176,6 +157,7 @@
       txt_first_name: firstName.trim(),
       int_birth_year: birthYearInput as number,
       enum_gender: gender,
+      bool_birth_year_estimated: estimated,
     })
   }
 </script>
@@ -266,28 +248,7 @@
     flex-direction: column;
     gap: 12px;
   }
-  .form-field {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-  }
-  .field-label {
-    font-size: 13px;
-    font-weight: 600;
-    color: #555;
-  }
-  .field-input {
-    padding: 8px 10px;
-    border: 1px solid #ccc;
-    border-radius: 4px;
-    font-size: 14px;
-  }
-  .hint {
-    font-size: 11px;
-    color: #b07d2b;
-    margin-top: 2px;
-    font-style: italic;
-  }
+  /* The fields and their styles are in FencerFormFields.svelte (ADR-129 release 2, S6). */
   .modal-footer {
     display: flex;
     justify-content: flex-end;

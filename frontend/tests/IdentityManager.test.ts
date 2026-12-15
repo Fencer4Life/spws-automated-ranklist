@@ -50,6 +50,12 @@ const MOCK_FENCERS: FencerListItem[] = [
   { id_fencer: 102, txt_surname: 'ZIELINSKI', txt_first_name: 'Marek', int_birth_year: 1980, txt_club: null, enum_gender: 'F', bool_birth_year_estimated: false, txt_nationality: 'PL' },
 ]
 
+// ADR-129 release 2 (S7): the tab opens on All. The tests of the PENDING rows select that filter.
+async function showPending(container: HTMLElement) {
+  const filter = container.querySelector('[data-field="status-filter"]') as HTMLSelectElement
+  await fireEvent.change(filter, { target: { value: 'PENDING' } })
+}
+
 describe('IdentityManager (T9.7)', () => {
   const defaultProps = {
     candidates: MOCK_CANDIDATES,
@@ -63,13 +69,15 @@ describe('IdentityManager (T9.7)', () => {
   }
 
   // 9.68 — Renders candidate cards with scraped_name, confidence, status
-  it('renders queue with scraped_name, confidence, status', () => {
+  it('renders queue with scraped_name, confidence, status', async () => {
     const { container } = render(IdentityManager, { props: defaultProps })
     const queue = container.querySelector('[data-field="identity-queue"]')
     expect(queue).not.toBeNull()
 
+    // ADR-129 release 2 (S7): the tab opens on All; the PENDING rows by the filter.
+    expect(container.querySelectorAll('[data-field="candidate-row"]').length).toBe(5)
+    await showPending(container)
     const rows = container.querySelectorAll('[data-field="candidate-row"]')
-    // Default filter is PENDING, so only 2 PENDING rows shown
     expect(rows.length).toBe(2)
     expect(rows[0].textContent).toContain('NOWAK Adam')
     expect(rows[0].textContent).toContain('78')
@@ -93,6 +101,7 @@ describe('IdentityManager (T9.7)', () => {
     const { container } = render(IdentityManager, { props: { ...defaultProps, onapprove } })
 
     // Click edit button on first PENDING row (NOWAK Adam, id_match=2)
+    await showPending(container)
     const editBtns = container.querySelectorAll('[data-field="edit-btn"]')
     expect(editBtns.length).toBeGreaterThan(0)
     await fireEvent.click(editBtns[0])
@@ -114,6 +123,7 @@ describe('IdentityManager (T9.7)', () => {
     const { container } = render(IdentityManager, { props: defaultProps })
 
     // Open edit on first PENDING row
+    await showPending(container)
     const editBtns = container.querySelectorAll('[data-field="edit-btn"]')
     await fireEvent.click(editBtns[0])
 
@@ -131,6 +141,7 @@ describe('IdentityManager (T9.7)', () => {
     const { container } = render(IdentityManager, { props: { ...defaultProps, ondismiss } })
 
     // Open edit on first PENDING row
+    await showPending(container)
     const editBtns = container.querySelectorAll('[data-field="edit-btn"]')
     await fireEvent.click(editBtns[0])
 

@@ -36,8 +36,8 @@ const sources = import.meta.glob('../src/**/*.svelte', { query: '?raw', import: 
 
 const WINDOWS = [
   'AdminMfaChallengeModal', 'AdminMfaEnrollModal', 'AdminSignInModal', 'CreateFencerFromAliasModal',
-  'CreateFencerModal', 'DisambiguationModal', 'DrilldownModal', 'EntryEdit', 'EventImportModal',
-  'FencerSearchModal', 'RegistrationModal', 'SeasonRulesModal', 'TournamentImportModal',
+  'DisambiguationModal', 'DrilldownModal', 'EntryEdit', 'EventImportModal',
+  'FencerActionConfirm', 'FencerSearchModal', 'RegistrationModal', 'SeasonRulesModal', 'TournamentImportModal',
 ]
 
 const EVENT: RegistrationEventInfo = {

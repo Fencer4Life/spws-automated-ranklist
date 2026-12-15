@@ -2,12 +2,12 @@
   <div class="modal-overlay" role="presentation" onclick={() => { onclose() }}>
     <div data-field="fencer-search-modal" class="modal-box" role="dialog" {@attach holdMove} aria-modal="true" tabindex="-1" onclick={(e) => e.stopPropagation()} onkeydown={(e) => e.stopPropagation()}>
       <div class="modal-header">
-        <h3>{t('identity_assign')}</h3>
+        <h3>{title || t('identity_assign')}</h3>
         <button class="close-btn" onclick={() => { onclose() }}>&times;</button>
       </div>
 
       <div class="scraped-info">
-        <span class="label">{t('identity_scraped_name')}:</span>
+        <span class="label">{contextLabel || `${t('identity_scraped_name')}:`}</span>
         <span class="scraped-name">{scrapedName}</span>
       </div>
 
@@ -34,6 +34,7 @@
             <div class="fencer-info">
               <span class="fencer-name">{fc.txt_surname} {fc.txt_first_name}</span>
               <span class="fencer-detail">{fc.int_birth_year ?? '?'}</span>
+              <span class="fencer-detail">#{fc.id_fencer}</span>
               {#if fc.txt_club}
                 <span class="fencer-detail">{fc.txt_club}</span>
               {/if}
@@ -61,7 +62,7 @@
           disabled={selectedFencerId == null}
           onclick={() => { handleConfirm() }}
         >
-          {t('identity_approve')}
+          {confirmLabel || t('identity_approve')}
         </button>
       </div>
     </div>
@@ -77,12 +78,27 @@
   let {
     open = false,
     scrapedName = '',
+    // ADR-129 release 2 (S5): the one fencer search of the view "Fencers". The
+    // caller names the task; the merge starts with the surname and leaves out
+    // the entry being merged.
+    title = '',
+    contextLabel = '',
+    confirmLabel = '',
+    initialQuery = '',
+    initialPick = null as number | null,
+    excludeId = null as number | null,
     fencers = [] as FencerListItem[],
     onconfirm = (_fencerId: number) => {},
     onclose = () => {},
   }: {
     open?: boolean
     scrapedName?: string
+    title?: string
+    contextLabel?: string
+    confirmLabel?: string
+    initialQuery?: string
+    initialPick?: number | null
+    excludeId?: number | null
     fencers?: FencerListItem[]
     onconfirm?: (fencerId: number) => void
     onclose?: () => void
@@ -93,15 +109,17 @@
 
   $effect(() => {
     if (open) {
-      searchQuery = ''
-      selectedFencerId = null
+      searchQuery = initialQuery
+      selectedFencerId = initialPick
     }
   })
 
+  let offered = $derived(excludeId == null ? fencers : fencers.filter((f) => f.id_fencer !== excludeId))
+
   let filteredFencers = $derived(
     searchQuery.length === 0
-      ? fencers
-      : fencers.filter(f => {
+      ? offered
+      : offered.filter(f => {
           const q = searchQuery.toLowerCase()
           return f.txt_surname.toLowerCase().includes(q)
             || f.txt_first_name.toLowerCase().includes(q)

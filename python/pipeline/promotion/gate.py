@@ -315,7 +315,7 @@ def _identity(out, rounds, master, checks, roster, env) -> None:
                     )
                 )
         for m in ident.get("reconciled") or []:
-            _reconciled(out, m, fitting, env)
+            _reconciled(out, m, fitting, env, international=_international(checks))
         for c in ident.get("created") or []:
             near = c.get("near_miss") or {}
             if near.get("name"):
@@ -379,9 +379,18 @@ def _created_at_international_event(
     )
 
 
-def _reconciled(out, m, fitting, env) -> None:
+def _international(checks: Mapping[str, Any]) -> bool:
+    """The event of the run is on the international route (ADR-129 §2)."""
+    from python.pipeline.organizers import INTERNATIONAL, route_of
+
+    return route_of(checks.get("event")) == INTERNATIONAL
+
+
+def _reconciled(out, m, fitting, env, *, international: bool = False) -> None:
     """G2 A (decided 3 Oct): a declaration overwrites a confirmed year only when
-    the fencer's results leave no other year; any other overwrite blocks."""
+    the fencer's results leave no other year; any other overwrite blocks.
+    D14 (15 Dec 2026): at an international event a declared year in the
+    bracket's category replaces a confirmed year, so the move is information."""
     move = f"{_who(m)} moved from {m.get('old_birth_year')} to {m.get('new_birth_year')}"
     if not m.get("was_confirmed"):
         if m.get("anchor") == DECLARED:
@@ -398,6 +407,16 @@ def _reconciled(out, m, fitting, env) -> None:
                     f"{move}: a confirmed year moved by the bracket alone ({m.get('anchor')}). "
                     "Decide the year on PROD"
                 ),
+            )
+        )
+        return
+    if international:
+        out.append(
+            Finding(
+                "info.declaration_over_confirmed",
+                INFORMATION,
+                f"{move}: the year declared at registration, in the category of the bracket, "
+                "replaced a confirmed year (D14).",
             )
         )
         return

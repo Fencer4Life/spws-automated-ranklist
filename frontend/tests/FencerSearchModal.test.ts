@@ -57,3 +57,36 @@ describe('FencerSearchModal', () => {
     expect(onconfirm).toHaveBeenCalledWith(1)
   })
 })
+
+// FADMUI.21–23 — one fencer search for each place that selects a fencer (S5, C4;
+// the sheet of ADR-129 release 2, approved on 15 Dec 2026).
+describe('FencerSearchModal as the one fencer search', () => {
+  it('FADMUI.21 the caller gives the title, the context line and the confirm text', () => {
+    const { container } = render(FencerSearchModal, {
+      props: { open: true, fencers: MOCK_FENCERS, title: 'Przenieś alias do zawodnika', contextLabel: 'Alias:',
+               scrapedName: 'KOWALSKY Jan', confirmLabel: 'Przenieś alias', onconfirm: vi.fn(), onclose: vi.fn() },
+    })
+    expect(container.querySelector('.modal-header h3')!.textContent).toBe('Przenieś alias do zawodnika')
+    expect(container.querySelector('.scraped-info .label')!.textContent).toBe('Alias:')
+    expect(container.querySelector('[data-field="confirm-btn"]')!.textContent!.trim()).toBe('Przenieś alias')
+  })
+
+  it('FADMUI.22 each line shows the fencer number; the search can start with a text and a fencer selected', () => {
+    const { container } = render(FencerSearchModal, {
+      props: { open: true, fencers: MOCK_FENCERS, initialQuery: 'nowak', initialPick: 2, onconfirm: vi.fn(), onclose: vi.fn() },
+    })
+    const options = container.querySelectorAll('[data-field="fencer-option"]')
+    expect(options.length).toBe(1)
+    expect(options[0].textContent).toContain('#2')
+    expect((container.querySelector('[data-field="confirm-btn"]') as HTMLButtonElement).disabled).toBe(false)
+  })
+
+  it('FADMUI.23 the entry being merged is not offered as its own pair', () => {
+    const { container } = render(FencerSearchModal, {
+      props: { open: true, fencers: MOCK_FENCERS, excludeId: 1, onconfirm: vi.fn(), onclose: vi.fn() },
+    })
+    const names = [...container.querySelectorAll('[data-field="fencer-option"]')].map((o) => o.textContent)
+    expect(names.some((n) => n?.includes('KOWALSKI'))).toBe(false)
+    expect(names.length).toBe(2)
+  })
+})

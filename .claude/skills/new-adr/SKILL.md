@@ -149,6 +149,26 @@ is the worked example.**
 - **A diagram that the decision changed is redrawn before it goes in.** ADR-126's
   flow diagram changed after release 0 (decision R0). The ADR carries the
   corrected diagram, not the diagram of the first plan revision.
+- **The diagrams show the code that is built, and each amendment keeps them
+  true** (the user's rule of 15 Dec 2026, on ADR-129):
+
+  > the diagrams should reflect the actual implementation
+
+  > in the future if the diagrams are no longer valid we should update or delete them along with each ammendment
+
+  Two kinds, in two places (accepted by the user on 15 Dec 2026):
+  - **The ADR carries a decision diagram.** It shows the rule in words (the
+    steps, the outcomes, who decides) and no code names. It changes only when
+    the decision changes. With each amendment, redraw it or delete it if the
+    amendment makes it wrong, in the same change.
+  - **The owning handbook page carries the implementation diagrams.** They
+    name the functions, tables and workflows, and they are drawn from the code
+    (the graph, then the source), not from the plan's design. They change with
+    each code change that makes them wrong, as the handbook text does. The ADR
+    links to them under "How it is built".
+
+  A diagram that shows a design the code does not have is a defect, as a wrong
+  `file:line` is.
 - **The handbook shows the same files.** The owning handbook page uses
   `<figure class="diagram">` for an SVG and `<figure class="shot">` for a
   screenshot (`doc/handbook/assets/handbook.css`). If the decision is not built

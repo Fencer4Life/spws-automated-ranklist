@@ -1,5 +1,5 @@
 // Plan-test-ID 5.2: CreateFencerFromAliasModal
-// Mirrors CreateFencerModal but adds:
+// The one form to make a fencer (ADR-129 release 2, S6). It adds:
 //   - BY suggestion from (categoryHint, seasonEndYear) via estimateBirthYear
 //   - hint text "Suggested {BY} for {V-cat} (range {lo}–{hi})"
 //   - validation: confirm disabled unless surname/firstName non-empty AND
@@ -81,6 +81,8 @@ describe('CreateFencerFromAliasModal', () => {
       txt_first_name: 'Jean',
       int_birth_year: 1969,
       enum_gender: 'M',
+      // ADR-129 release 2 (S6): the one form has the accuracy of the year.
+      bool_birth_year_estimated: true,
     })
   })
 

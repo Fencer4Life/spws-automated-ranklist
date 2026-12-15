@@ -177,10 +177,13 @@ export const PUBLIC_COMPONENTS: string[] = [
 export const ADMIN_COMPONENTS: string[] = [
   'components/AdminFloatingToolbar.svelte', 'components/AdminMfaChallengeModal.svelte', 'components/AdminMfaEnrollModal.svelte',
   'components/AdminSignInModal.svelte', 'components/BirthYearReview.svelte', 'components/CreateFencerFromAliasModal.svelte',
-  'components/CreateFencerModal.svelte', 'components/DashboardLoader.svelte', 'components/DisambiguationModal.svelte',
+  'components/DashboardLoader.svelte', 'components/DisambiguationModal.svelte',
   'components/EntryEdit.svelte',
   'components/EventImportModal.svelte', 'components/EventManager.svelte', 'components/FencerAliasManager.svelte',
-  'components/FencerSearchModal.svelte', 'components/IdentityManager.svelte', 'components/IdentityProposals.svelte',
+  'components/FencerActionConfirm.svelte', 'components/FencerFormFields.svelte', 'components/FencerSearchModal.svelte',
+  'components/FencerView.svelte',
+  'components/IdentityManager.svelte',
+  'components/IdentityProposals.svelte',
   'components/ScoreChart.svelte', 'components/ScoringConfigEditor.svelte', 'components/SeasonManager.svelte',
   'components/SeasonManagerWizard.svelte', 'components/TournamentImportModal.svelte',
   // The Health dashboard (ADR-126). App.svelte loads it with a dynamic import.
