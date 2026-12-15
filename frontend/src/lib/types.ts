@@ -91,7 +91,7 @@ export interface AliasMutationResult {
   // For split: the transfer_result is nested
   transfer_result?: AliasMutationResult
 }
-export type BirthYearFilter = 'ALL' | 'ESTIMATED' | 'MISSING' | 'CONFIRMED'
+export type BirthYearFilter = 'ALL' | 'NEW' | 'ESTIMATED' | 'MISSING' | 'CONFIRMED'
 export type Environment = 'CERT' | 'PROD'
 
 export interface Season {

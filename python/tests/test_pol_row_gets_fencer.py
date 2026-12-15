@@ -790,3 +790,23 @@ def test_ADM_POL_39_the_ingest_does_not_make_a_deleted_fencer_again():
     ]
     assert db.insert_fencer.call_count == 1
     assert "deleted" in pctx.matches[0].notes
+
+
+def test_ADM_POL_40_a_blocked_gate_tells_the_admin_that_new_fencers_wait():
+    """ADM.POL.40 (ADR-129 release 3, R10) a CERT run made fencers and its gate
+    blocks, so no promote follows: one message gives the count and names the
+    view. It names no fencer (the message of ADM.POL.24 does). A gate that
+    passed, and a plan with no new fencer, give no message."""
+    from python.pipeline.promotion.cert_apply import waiting_fencers_text
+
+    made = {"op": "insert_fencer", "id_fencer": 901, "fencer": {"txt_surname": "OBCY"}}
+    ops = [made, dict(made, id_fencer=902), {"op": "ingest_results", "rows": []}]
+    text = waiting_fencers_text("CERT", "PEW5efs-2026-2027", ops, gate_passed=False)
+    assert text is not None
+    assert "PEW5efs-2026-2027 on CERT: the gate blocks the promote" in text
+    assert "2 new fencers wait in the view Fencers on CERT (Nowo zaczytani)" in text
+    assert "OBCY" not in text
+    one = waiting_fencers_text("CERT", "PEW5efs-2026-2027", [made], gate_passed=False)
+    assert one is not None and "1 new fencer waits in the view Fencers" in one
+    assert waiting_fencers_text("CERT", "X", ops, gate_passed=True) is None
+    assert waiting_fencers_text("CERT", "X", [{"op": "ingest_results"}], gate_passed=False) is None

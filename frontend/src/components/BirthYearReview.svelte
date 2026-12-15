@@ -2,6 +2,11 @@
   <div data-field="birth-year-review" class="birth-year-review">
     <div class="filter-bar">
       <div class="status-counts">
+        {#if statusCounts.new > 0}
+          <span data-field="count-new" class="count-badge new">
+            {t('birth_year_filter_new')}: {statusCounts.new}
+          </span>
+        {/if}
         <span data-field="count-estimated" class="count-badge estimated">
           {t('birth_year_filter_estimated')}: {statusCounts.estimated}
         </span>
@@ -15,6 +20,7 @@
       <div class="filters">
         <select data-field="status-filter" class="filter-select" bind:value={statusFilter}>
           <option value="ALL">{t('birth_year_filter_all')}</option>
+          <option value="NEW">{t('birth_year_filter_new')}</option>
           <option value="ESTIMATED">{t('birth_year_filter_estimated')}</option>
           <option value="MISSING">{t('birth_year_filter_missing')}</option>
           <option value="CONFIRMED">{t('birth_year_filter_confirmed')}</option>
@@ -51,15 +57,24 @@
               {#if fencer.txt_club}
                 <span class="fencer-detail">{fencer.txt_club}</span>
               {/if}
+              {#if waits(fencer)}
+                <span data-field="new-results" class="fencer-detail">{newResultsLine(fencer)}</span>
+              {/if}
             </div>
             <div class="header-right">
               {#if fencer.enum_gender}
                 <span class="gender-badge">{fencer.enum_gender}</span>
               {/if}
-              <span class="birth-year-display">{fencer.int_birth_year ?? '—'}</span>
-              <span data-field="by-status-badge" class="by-status-badge {birthYearStatusClass(fencer)}">
-                {birthYearStatusLabel(fencer)}
-              </span>
+              {#if waits(fencer)}
+                <!-- Release 3 (R10): the declared year, or the category of the result. -->
+                <span data-field="new-year" class="birth-year-display">{newYearText(fencer)}</span>
+                <span data-field="waits-badge" class="prod-badge waits">{t('fencer_new_waits_badge')}</span>
+              {:else}
+                <span class="birth-year-display">{fencer.int_birth_year ?? '—'}</span>
+                <span data-field="by-status-badge" class="by-status-badge {birthYearStatusClass(fencer)}">
+                  {birthYearStatusLabel(fencer)}
+                </span>
+              {/if}
               {#if showProd && sendStates[fencer.id_fencer]?.txt_state === 'REFUSED'}
                 <span data-field="prod-refused-badge" class="prod-badge refused">{t('fencer_prod_refused_badge')}</span>
               {/if}
@@ -91,7 +106,11 @@
 
               {#if origins[fencer.id_fencer]}
                 <div data-field="origin-line" class="origin-line">
-                  {t('fencer_origin', { event: origins[fencer.id_fencer].event, date: origins[fencer.id_fencer].date, category: newestCategory(tournamentHistory) ?? '—' })}
+                  {#if fencer.int_birth_year != null && !fencer.bool_birth_year_estimated}
+                    {t('fencer_origin_declared', { event: origins[fencer.id_fencer].event, date: origins[fencer.id_fencer].date })}
+                  {:else}
+                    {t('fencer_origin', { event: origins[fencer.id_fencer].event, date: origins[fencer.id_fencer].date, category: newestCategory(tournamentHistory) ?? '—' })}
+                  {/if}
                 </div>
               {/if}
 
@@ -225,7 +244,7 @@
 
               <div class="form-actions">
                 <button data-field="save-btn" class="action-btn save" disabled={!inRange(editBirthYear, yearRange) || !editSurname.trim() || !editFirstName.trim()} onclick={() => { handleSave(fencer) }}>
-                  {t('fencer_save')}
+                  {waits(fencer) && showProd ? t('fencer_save_and_send') : t('fencer_save')}
                 </button>
                 <button class="action-btn cancel" onclick={() => { expandedFencerId = null }}>
                   {t('import_cancel')}
@@ -278,7 +297,7 @@
 <script lang="ts">
   import type { FencerListItem, FencerTournamentRow, BirthYearFilter, GenderType, AgeCategory } from '../lib/types'
   import { t, pluralKey } from '../lib/locale.svelte'
-  import { resultsMovedBy, declaredYearNote, newestCategory } from '../lib/fencerAdmin'
+  import { resultsMovedBy, declaredYearNote, newestCategory, type FencerOrigin } from '../lib/fencerAdmin'
   import type { FencerRegistration, FencerSendState, DeletedFencer } from '../lib/types'
   import { birthYearRange, cleanYearInput, inRange, isYearRefusal } from '../lib/birthYearRange'
 
@@ -288,7 +307,7 @@
     // start with (S1), the fencers that an ingest made (S2), the state of each
     // send to PROD (S4, CERT only) and the kept delete decisions (Q1 A).
     initialFilter = 'ALL' as BirthYearFilter,
-    origins = {} as Record<number, { event: string; date: string }>,
+    origins = {} as Record<number, FencerOrigin>,
     sendStates = {} as Record<number, FencerSendState>,
     deleted = [] as DeletedFencer[],
     showProd = false,
@@ -315,7 +334,7 @@
     onupdategender?: (fencerId: number, gender: GenderType) => void
     onfetchhistory?: (fencerId: number) => Promise<FencerTournamentRow[]>
     initialFilter?: BirthYearFilter
-    origins?: Record<number, { event: string; date: string }>
+    origins?: Record<number, FencerOrigin>
     sendStates?: Record<number, FencerSendState>
     deleted?: DeletedFencer[]
     showProd?: boolean
@@ -363,7 +382,31 @@
     editYearText = kept
   }
 
+  // Release 3 (R10): a new fencer of an ingest that PROD does not have yet.
+  function waits(f: FencerListItem): boolean {
+    return origins[f.id_fencer]?.waits === true
+  }
+
+  /** "ur. 1962" for a declared year; else the category of his result. */
+  function newYearText(f: FencerListItem): string {
+    if (f.int_birth_year != null && !f.bool_birth_year_estimated) {
+      return t('fencer_new_year_declared', { year: f.int_birth_year })
+    }
+    const category = origins[f.id_fencer]?.results?.[0]?.category
+    return category ? t('fencer_new_category_estimated', { category }) : birthYearStatusLabel(f)
+  }
+
+  /** The event, then each result of the event: category, weapon, place. */
+  function newResultsLine(f: FencerListItem): string {
+    const o = origins[f.id_fencer]
+    const results = (o.results ?? []).map((r) =>
+      t('fencer_new_result', { category: r.category, weapon: t(`fencer_new_weapon_${r.weapon}`), place: r.place ?? '—' }),
+    )
+    return [o.event, results.join('; ')].filter((x) => x).join(' · ')
+  }
+
   let statusCounts = $derived({
+    new: fencers.filter(waits).length,
     estimated: fencers.filter(f => f.int_birth_year != null && f.bool_birth_year_estimated).length,
     missing: fencers.filter(f => f.int_birth_year == null).length,
     confirmed: fencers.filter(f => f.int_birth_year != null && !f.bool_birth_year_estimated).length,
@@ -371,7 +414,8 @@
 
   let filteredFencers = $derived((() => {
     let list = fencers
-    if (statusFilter === 'ESTIMATED') list = list.filter(f => f.int_birth_year != null && f.bool_birth_year_estimated)
+    if (statusFilter === 'NEW') list = list.filter(waits)
+    else if (statusFilter === 'ESTIMATED') list = list.filter(f => f.int_birth_year != null && f.bool_birth_year_estimated)
     else if (statusFilter === 'MISSING') list = list.filter(f => f.int_birth_year == null)
     else if (statusFilter === 'CONFIRMED') list = list.filter(f => f.int_birth_year != null && !f.bool_birth_year_estimated)
 
@@ -539,6 +583,7 @@
   .filter-bar { margin-bottom: 12px; position: sticky; top: 60px; background: #fff; z-index: 9; padding: 8px 0; }
   .status-counts { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
   .count-badge { font-size: 11px; padding: 2px 8px; border-radius: 10px; font-weight: 600; }
+  .count-badge.new { background: #cfe2ff; color: #084298; }
   .count-badge.estimated { background: #fff3cd; color: #856404; }
   .count-badge.missing { background: #f8d7da; color: #721c24; }
   .count-badge.confirmed { background: #d4edda; color: #155724; }
@@ -630,6 +675,7 @@
   .prod-again { padding: 4px 10px; border: 1px solid #999; border-radius: 4px; background: #fff; color: #333; font-size: 12px; cursor: pointer; }
   .prod-badge { font-size: 11px; padding: 2px 8px; border-radius: 10px; font-weight: 600; }
   .prod-badge.refused { background: #f8d7da; color: #721c24; }
+  .prod-badge.waits { background: #cfe2ff; color: #084298; }
   .deleted-box { margin-top: 18px; padding: 10px 14px; border: 1px dashed #ccc; border-radius: 6px; }
   .deleted-title { font-size: 12px; font-weight: 600; color: #555; margin-bottom: 6px; }
   .deleted-row { display: flex; align-items: center; gap: 12px; font-size: 12px; }

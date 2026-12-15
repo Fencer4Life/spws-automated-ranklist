@@ -7,9 +7,37 @@ export type FencerTab = 'birth_year_review' | 'aliases' | 'identities'
 
 type Category = 'V0' | 'V1' | 'V2' | 'V3' | 'V4'
 
-/** Q3 A: each estimated year, each missing year and each open birth year proposal. */
-export function birthYearWaitCount(fencers: FencerListItem[], proposals: number): number {
-  return fencers.filter((f) => f.int_birth_year == null || f.bool_birth_year_estimated).length + proposals
+/**
+ * A fencer that a finished ingest run made (fn_fencers_made_by_ingest). He
+ * `waits` while PROD does not have him: no promote of his event applied, and
+ * no send of him was written (ADR-129 release 3, R10).
+ */
+export interface FencerOrigin {
+  event: string
+  date: string
+  waits?: boolean
+  results?: { category: string; weapon: string; place: number | null }[]
+}
+
+/** R10: the fencers of the list "Nowo zaczytani". */
+export function newFencerWaitCount(fencers: FencerListItem[], origins: Record<number, FencerOrigin> = {}): number {
+  return fencers.filter((f) => origins[f.id_fencer]?.waits === true).length
+}
+
+/**
+ * Q3 A: each estimated year, each missing year and each open birth year
+ * proposal. R10: also each new fencer that waits, counted once.
+ */
+export function birthYearWaitCount(
+  fencers: FencerListItem[],
+  proposals: number,
+  origins: Record<number, FencerOrigin> = {},
+): number {
+  return (
+    fencers.filter(
+      (f) => f.int_birth_year == null || f.bool_birth_year_estimated || origins[f.id_fencer]?.waits === true,
+    ).length + proposals
+  )
 }
 
 /** The aliases that nobody reviewed. A fuzzy link of the ingest writes such an alias. */
@@ -23,8 +51,15 @@ export function startTab(birthYearWait: number, aliasWait: number): FencerTab {
   return 'birth_year_review'
 }
 
-/** S1: the filter of "Rok urodzenia" starts on Estimated when an estimated year exists. */
-export function startBirthYearFilter(fencers: FencerListItem[]): BirthYearFilter {
+/**
+ * S1: the filter of "Rok urodzenia" starts on Estimated when an estimated year
+ * exists. R10: a new fencer that waits comes first.
+ */
+export function startBirthYearFilter(
+  fencers: FencerListItem[],
+  origins: Record<number, FencerOrigin> = {},
+): BirthYearFilter {
+  if (newFencerWaitCount(fencers, origins) > 0) return 'NEW'
   return fencers.some((f) => f.int_birth_year != null && f.bool_birth_year_estimated) ? 'ESTIMATED' : 'ALL'
 }
 

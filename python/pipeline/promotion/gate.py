@@ -69,6 +69,9 @@ class Finding:
 class ProdState:
     parts: Mapping[str, Any]
     taken_ids: frozenset[int]
+    #: PROD's fields of the part "event" (fn_event_input_fields), read only
+    #: when that part differs (ADR-129 release 3, R13).
+    event_fields: Mapping[str, Any] | None = None
 
 
 @dataclass(frozen=True)
@@ -92,6 +95,40 @@ def _who(row: Mapping[str, Any]) -> str:
     name = " ".join(str(row.get(k) or "").strip() for k in ("surname", "first_name")).strip()
     name = name or str(row.get("scraped_name") or "?")
     return f"{name} (#{row['id_fencer']})" if row.get("id_fencer") is not None else name
+
+
+#: The fields of the part "event" of the input fingerprint, without the code.
+EVENT_FIELDS = ("dt_start", "dt_end", "season", "prior_event", "source_overrides")
+
+
+def event_difference(
+    here: Mapping[str, Any] | None, prod: Mapping[str, Any] | None, env: _Env
+) -> str:
+    """The text of the check input.event (ADR-129 release 3, R13): each field
+    of the event that differs, with the two values. The refresh fills only an
+    empty prior event, so only that case tells the reader to refresh."""
+    if here is None or prod is None:
+        return env.reingest(
+            f"PROD's event changed since the {env.name} run. "
+            f"Make the event equal on {env.name} and PROD"
+        )
+    diffs = [k for k in EVENT_FIELDS if here.get(k) != prod.get(k)]
+    if not diffs:
+        return (
+            f"The event differed when the {env.name} run started, and it is equal on {env.name} "
+            f"and PROD now. Re-ingest {env.name} and run the gate again."
+        )
+
+    def shown(v: Any) -> str:
+        return "nothing" if v is None else str(v)
+
+    named = "; ".join(
+        f"{k}: {env.name} has {shown(here.get(k))}, PROD has {shown(prod.get(k))}" for k in diffs
+    )
+    head = f"The event differs on {env.name} and PROD ({named})."
+    if diffs == ["prior_event"] and here.get("prior_event") is None:
+        return env.reingest(f"{head} {env.refresh}: it fills an empty prior event")
+    return env.reingest(f"{head} Make each field equal on {env.name} and PROD")
 
 
 @dataclass(frozen=True)
@@ -133,9 +170,11 @@ def evaluate(
     main_commit: str,
     roster: Sequence[Mapping[str, Any]],
     environment: str = "cert",
+    event_fields: Mapping[str, Any] | None = None,
 ) -> GateResult:
     """Every finding for one run; pure, so each check is tested on its own.
-    `environment` is the environment of the run, which its texts name (I116)."""
+    `environment` is the environment of the run, which its texts name (I116).
+    `event_fields` are the fields of the event on the run's side now (R13)."""
     env = _ENVS[environment]
     if run is None:
         return GateResult(
@@ -152,7 +191,7 @@ def evaluate(
     rounds = [r for r in listings.get("rounds") or [] if isinstance(r, Mapping)]
     master = run.get("jsonb_master_data") or {}
 
-    _preconditions(out, run, listings, rounds, master, checks, prod, main_commit, env)
+    _preconditions(out, run, listings, rounds, master, checks, prod, main_commit, env, event_fields)
     _identity(out, rounds, master, checks, roster, env)
     _scoring(out, checks, env)
     _joined(out, rounds, checks, env)
@@ -168,7 +207,9 @@ def evaluate(
     return GateResult(out)
 
 
-def _preconditions(out, run, listings, rounds, master, checks, prod, main_commit, env) -> None:
+def _preconditions(
+    out, run, listings, rounds, master, checks, prod, main_commit, env, event_fields=None
+) -> None:
     status = run.get("txt_status")
     if status != "FINISHED":
         refusal = listings.get("refusal") or {}
@@ -239,18 +280,21 @@ def _preconditions(out, run, listings, rounds, master, checks, prod, main_commit
     recorded = run.get("jsonb_input_parts") or {}
     for part in INPUT_PARTS:
         if recorded.get(part) != prod.parts.get(part):
-            message = (
-                f"The schemas of {env.name}'s run and PROD differ. Release the same migrations to both."
-                if part == "schema"
-                else f"PROD's {part} changed since the {env.name} run. {env.refresh}"
-            )
-            out.append(
-                Finding(
-                    f"input.{part}",
-                    PRECONDITION,
-                    message if part == "schema" else env.reingest(message),
+            if part == "schema":
+                message = f"The schemas of {env.name}'s run and PROD differ. Release the same migrations to both."
+            elif part == "event":
+                message = event_difference(event_fields, prod.event_fields, env)
+            elif part == "season":
+                # R13: the refresh does not copy the season.
+                message = env.reingest(
+                    f"PROD's season changed since the {env.name} run. "
+                    f"Make the season equal on {env.name} and PROD"
                 )
-            )
+            else:
+                message = env.reingest(
+                    f"PROD's {part} changed since the {env.name} run. {env.refresh}"
+                )
+            out.append(Finding(f"input.{part}", PRECONDITION, message))
     if prod.parts.get("lock") == "locked" and recorded.get("lock") != "locked":
         out.append(
             Finding(
@@ -654,13 +698,20 @@ def run_gate(
         "SELECT coalesce(jsonb_agg(id_fencer), '[]'::jsonb) AS j FROM tbl_fencer "
         f"WHERE id_fencer = ANY ({_int_array(created)})"
     )
+    parts = fingerprint.get("parts") or {}
+    here_fields = prod_fields = None
+    if run and ((run.get("jsonb_input_parts") or {}).get("event") != parts.get("event")):
+        # R13: the event part differs, so read the fields to name the one that does.
+        here_fields = target.fetch_json(f"SELECT fn_event_input_fields('{event_code}') AS j")
+        prod_fields = prod.fetch_json(f"SELECT fn_event_input_fields('{on_prod}') AS j")
     result = evaluate(
         run,
         checks or {"event": event_code},
-        ProdState(parts=fingerprint.get("parts") or {}, taken_ids=frozenset(taken or [])),
+        ProdState(parts=parts, taken_ids=frozenset(taken or []), event_fields=prod_fields),
         main_commit=main_commit,
         roster=roster,
         environment=environment,
+        event_fields=here_fields,
     )
     if run and not target.read_only:
         target.fetch_json(

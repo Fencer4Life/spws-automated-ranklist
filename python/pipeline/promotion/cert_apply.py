@@ -158,6 +158,23 @@ def identity_changes_text(
     return "\n".join(lines)
 
 
+def waiting_fencers_text(
+    target: str, event_code: str, ops: list[dict], *, gate_passed: bool
+) -> str | None:
+    """ADR-129 release 3 (R10): the run made fencers and its gate blocks, so no
+    promote takes them to PROD. One message gives the count and names the view;
+    the message of identity_changes_text names each fencer. None when the gate
+    passed or the plan made no fencer."""
+    n = sum(1 for op in ops if op.get("op") == "insert_fencer")
+    if gate_passed or n == 0:
+        return None
+    return (
+        f"⏸ {event_code} on {target}: the gate blocks the promote. "
+        f"{n} new fencer{' waits' if n == 1 else 's wait'} in the view Fencers on CERT (Nowo zaczytani). "
+        "Check each one and save it. The save sends the fencer to PROD and starts the ingest again."
+    )
+
+
 def _send_identity_changes(event_code: str, plan: Any, db: Any, notifier: Any, target: str) -> None:
     """Send identity_changes_text to Telegram; best effort for the names."""
     if notifier is None:
@@ -649,6 +666,10 @@ def ingest_recorded(
     summary = ", ".join(f"{n} {kind}" for kind, n in counts.items())
     print(f"gate: {'passed' if gate.passed else 'BLOCKED'}" + (f" ({summary})" if summary else ""))
     ingest_cli._github_output(gate="passed" if gate.passed else "blocked")
+    # ADR-129 release 3 (R10): the new fencers of a blocked run wait for the admin.
+    waiting = waiting_fencers_text(target, event_code, plan.ops, gate_passed=gate.passed)
+    if waiting is not None and notifier is not None:
+        notifier.warning(waiting)
 
     current = db.find_event_by_code(event_code) or event
     sources = next(
