@@ -277,8 +277,8 @@
     "schema_fingerprint": "3daab803a96882feefe9b383fbdab99c"
   },
   "prod": {
-    "last_updated": "2026-12-15T09:41:30Z",
-    "last_sha": "b07653e91458553bb9182fb4cc30db3d1c491310",
+    "last_updated": "2026-12-15T22:20:39Z",
+    "last_sha": "cc6480210ff2c53c4317969a3c3f38a6afb87965",
     "applied": [
       "20250301000001_enums_tables_indexes.sql",
       "20250301000002_rls_policies.sql",
@@ -548,8 +548,9 @@
       "20261213000002_telemetry_write_hours.sql",
       "20261215000001_promote_apply_writes_fencer_alias.sql",
       "20261215000002_registration_name_order_tyczynski.sql",
-      "20261216000001_fencer_admin_actions.sql"
+      "20261216000001_fencer_admin_actions.sql",
+      "20261217000001_new_fencer_waits_and_prior_event.sql"
     ],
-    "schema_fingerprint": "fa5e5cb53565aae89d4f377787ca6e0d"
+    "schema_fingerprint": "3daab803a96882feefe9b383fbdab99c"
   }
 }
