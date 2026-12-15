@@ -225,63 +225,36 @@
       seasonStart={seasons.find((s) => s.bool_active)?.dt_start ?? null}
     />
   {:else if currentView === 'admin_fencers'}
-    <div class="fencer-tabs">
-      <span class="fencer-count">{t('fencer_header_count', { count: allFencers.length })}</span>
-      <div class="tab-bar">
-        <button data-tm-skip="admin" class="tab-btn" class:active={fencerTab === 'identities'} onclick={() => { fencerTab = 'identities' }}>
-          {t('fencer_tab_identities')}
-        </button>
-        <button data-tm-skip="admin" class="tab-btn" class:active={fencerTab === 'birth_year_review'} onclick={() => { fencerTab = 'birth_year_review'; loadIdentityProposals() }}>
-          {t('fencer_tab_birth_year')}
-        </button>
-        <button data-tm-skip="admin" class="tab-btn" class:active={fencerTab === 'aliases'} onclick={() => { fencerTab = 'aliases'; loadAliasFencers() }}>
-          {t('fencer_tab_aliases')}
-        </button>
-      </div>
-    </div>
-    {#if fencerTab === 'identities'}
-      <IdentityManager
-        candidates={matchCandidates}
-        fencers={allFencers}
-        isAdmin={isAdmin}
-        errorMsg={identityError}
-        onapprove={handleApproveMatch}
-        onassign={handleAssignFencer}
-        oncreatenew={handleCreateNewFencer}
-        ondismiss={handleDismissMatch}
-        onundismiss={handleUndismissMatch}
-        onupdategender={handleUpdateFencerGender}
-      />
-    {:else if fencerTab === 'birth_year_review'}
-      <!-- Above the review list, not beside it: a pending proposal is the one
-           thing on this screen that is waiting on a person. -->
-      <IdentityProposals
-        proposals={identityProposals}
-        isAdmin={isAdmin}
-        deciding={decidingProposal}
-        onapply={handleApplyProposal}
-        onreject={handleRejectProposal}
-      />
-      <BirthYearReview
-        fencers={allFencers}
-        isAdmin={isAdmin}
-        errorMsg={birthYearError}
-        seasonEndYear={newestSeasonEndYear}
-        onupdatebirthyear={handleUpdateFencerBirthYear}
-        onupdategender={handleUpdateFencerGender}
-        onfetchhistory={handleFetchTournamentHistory}
-      />
-    {:else}
-      <FencerAliasManager
-        fencers={aliasFencers}
-        isAdmin={isAdmin}
-        errorMsg={aliasError}
-        onkeep={handleAliasKeep}
-        ontransfer={handleAliasTransfer}
-        oncreate={handleAliasCreate}
-        ondiscard={handleAliasDiscard}
-      />
-    {/if}
+    <!-- ADR-129 release 2: the view "Fencers" (the sheet approved on 15 Dec 2026). -->
+    <FencerView
+      candidates={matchCandidates}
+      fencers={allFencers}
+      proposals={identityProposals}
+      {aliasFencers}
+      deciding={decidingProposal}
+      {isAdmin}
+      isCert={activeEnv === 'CERT'}
+      seasonEndYear={newestSeasonEndYear}
+      {identityError}
+      {birthYearError}
+      {aliasError}
+      api={fencerViewApi}
+      onapprove={handleApproveMatch}
+      onassign={handleAssignFencer}
+      oncreatenew={handleCreateNewFencer}
+      ondismiss={handleDismissMatch}
+      onundismiss={handleUndismissMatch}
+      onapplyproposal={handleApplyProposal}
+      onrejectproposal={handleRejectProposal}
+      onupdatebirthyear={handleUpdateFencerBirthYear}
+      onupdategender={handleUpdateFencerGender}
+      onfetchhistory={handleFetchTournamentHistory}
+      reloadFencers={reloadAllFencers}
+      reloadAliases={loadAliasFencers}
+      onaliaskeep={handleAliasKeep}
+      onaliascreate={handleAliasCreate}
+      onaliasdiscard={handleAliasDiscard}
+    />
   {/if}
 
 
@@ -440,10 +413,9 @@
   import AdminMfaChallengeModal from './components/AdminMfaChallengeModal.svelte'
   import SeasonManager from './components/SeasonManager.svelte'
   import EventManager from './components/EventManager.svelte'
-  import IdentityManager from './components/IdentityManager.svelte'
-  import BirthYearReview from './components/BirthYearReview.svelte'
-  import IdentityProposals from './components/IdentityProposals.svelte'
-  import FencerAliasManager from './components/FencerAliasManager.svelte'
+  import FencerView from './components/FencerView.svelte'
+  // The calls of release 2 of ADR-129, read when the view "Fencers" uses them.
+  import * as fencerCalls from './lib/api'
   // Phase 5.5 (ADR-058+059) — alias-create modal + cascade banner regen.
   import CreateFencerFromAliasModal from './components/CreateFencerFromAliasModal.svelte'
   import { getAuthState, startAuth, signIn, confirmEnroll, verifyChallenge, signOut, reset as resetAuth, restoreAfterMove, ADMIN_TIMEOUT_MS } from './lib/admin-auth.svelte'
@@ -713,7 +685,6 @@
   let allFencers: FencerListItem[] = $state([])
   let identityError: string | null = $state(null)
   let birthYearError: string | null = $state(null)
-  let fencerTab = $state('identities')
   let aliasFencers: FencerWithAliases[] = $state([])
   let aliasError: string | null = $state(null)
 
@@ -1053,7 +1024,11 @@
     currentView = view
     if (view === 'calendar') loadCalendar()
     else if (view === 'admin_events') loadAdminEvents()
-    else if (view === 'admin_fencers') loadMatchCandidates()
+    else if (view === 'admin_fencers') {
+      loadMatchCandidates()
+      loadIdentityProposals()
+      loadAliasFencers()
+    }
   }
 
   async function loadPriorSeasonEvents() {
@@ -1236,9 +1211,8 @@
     return await fetchFencerTournamentHistory(fencerId)
   }
 
-  // Phase 4 (ADR-050) — alias management. Modal-based UX (FencerSearchModal /
-  // CreateFencerModal reuse) is a follow-up; v1 uses browser dialogs as a
-  // placeholder so the locked Option A layout can ship.
+  // Phase 4 (ADR-050) — alias management. Since ADR-129 release 2 the view
+  // "Fencers" selects the fencer of a transfer with the one fencer search.
   // Pending birth-year proposals from public registrations (ADR-093). A fencer
   // may declare a year that contradicts one we hold as CONFIRMED; the public
   // cannot change it, only ask, so this list is where the correction lands.
@@ -1299,21 +1273,26 @@
     }
   }
 
-  async function handleAliasTransfer(fromId: number, alias: string) {
-    aliasError = null
-    const target = window.prompt(`Transfer alias "${alias}" — destination id_fencer:`)
-    if (!target) return
-    const toId = Number(target)
-    if (!Number.isFinite(toId) || toId <= 0) {
-      aliasError = `Invalid id_fencer: ${target}`
-      return
-    }
-    try {
-      await transferFencerAlias(fromId, toId, alias)
-      await loadAliasFencers()
-    } catch (e: unknown) {
-      aliasError = e instanceof Error ? e.message : String(e)
-    }
+  // ADR-129 release 2: the calls of the view "Fencers". "Transfer" of an alias
+  // opens the fencer search there (S5), so App has no browser prompt any more.
+  // Each call reads its function only when the view runs it.
+  const fencerViewApi = {
+    fetchFencersMadeByIngest: () => fencerCalls.fetchFencersMadeByIngest(),
+    fetchFencerRegistrations: (id: number) => fencerCalls.fetchFencerRegistrations(id),
+    updateFencerName: (id: number, s: string, f: string) => fencerCalls.updateFencerName(id, s, f),
+    adminMergeFencers: (a: number, b: number) => fencerCalls.adminMergeFencers(a, b),
+    deleteIngestFencer: (id: number) => fencerCalls.deleteIngestFencer(id),
+    fetchDeletedFencers: () => fencerCalls.fetchDeletedFencers(),
+    allowDeletedFencer: (id: number) => fencerCalls.allowDeletedFencer(id),
+    fetchFencerSendStates: () => fencerCalls.fetchFencerSendStates(),
+    recordFencerSave: (id: number) => fencerCalls.recordFencerSave(id),
+    restartFencerSend: (id: number) => fencerCalls.restartFencerSend(id),
+    sendFencerToProd: (id: number) => fencerCalls.sendFencerToProd(id),
+    transferFencerAlias: (from: number, to: number, alias: string) => transferFencerAlias(from, to, alias),
+  }
+
+  async function reloadAllFencers() {
+    allFencers = await fetchAllFencers()
   }
 
   // Phase 5.5 (ADR-058+059+061) — open the modal instead of the prompt chain.
@@ -2142,39 +2121,4 @@
       gap: 10px;
     }
   }
-  .fencer-tabs {
-    padding: 0 16px;
-    position: sticky;
-    top: 0;
-    background: #fff;
-    z-index: 10;
-    border-bottom: 1px solid #eee;
-    padding-bottom: 0;
-  }
-  .fencer-count {
-    font-size: 14px;
-    font-weight: 600;
-    color: #555;
-    display: block;
-    padding-top: 8px;
-    margin-bottom: 8px;
-  }
-  .tab-bar {
-    display: flex;
-    gap: 0;
-    border-bottom: 2px solid #dee2e6;
-  }
-  .tab-btn {
-    padding: 8px 16px;
-    border: none;
-    background: none;
-    font-size: 13px;
-    font-weight: 600;
-    color: #888;
-    cursor: pointer;
-    border-bottom: 2px solid transparent;
-    margin-bottom: -2px;
-  }
-  .tab-btn:hover { color: #555; }
-  .tab-btn.active { color: #4a90d9; border-bottom-color: #4a90d9; }
 </style>

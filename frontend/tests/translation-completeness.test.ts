@@ -124,6 +124,7 @@ describe('TR.02 — every key family built at runtime is complete', () => {
     // I187 and FR-181 — the summary line of a weapon counts its DE tables in the plural of each language.
     { shape: 'ftl_sum_line_*', keys: plurals.map((p) => `ftl_sum_line_${p}`), why: 'FTL weapon summary, Polish plural' },
     { shape: 'ftl_sum_line_nomix_*', keys: plurals.map((p) => `ftl_sum_line_nomix_${p}`), why: 'FTL weapon summary with no POOLS-MIXED file, Polish plural' },
+    { shape: 'fencer_moves_total_*', keys: plurals.map((p) => `fencer_moves_total_${p}`), why: 'the results that a new birth year moves (ADR-129 release 2), Polish plural' },
     { shape: 'export_method_*', keys: unionOf('lib/scoring.ts', 'ScoreMethod').map((m) => `export_method_${m}`), why: 'export column' },
     { shape: 'sc_rules_warn_pool_*', keys: unionOf('lib/ranking-rules.ts', 'Pool').map((p) => `sc_rules_warn_pool_${p}`), why: 'admin rules warning' },
     // FR-176 — the revenue forecast page (and its .ods, which reads the same keys).
@@ -178,6 +179,7 @@ describe('TR.03 — a value identical in PL and EN needs a reason', () => {
     legend_pzsz_label: 'a code with "bonus", the same word in Polish',
     event_iban_placeholder: 'an example IBAN, a format sample',
     event_status_label: SAME_WORD,
+    fencer_transfer_context: SAME_WORD,
     import_title: SAME_WORD,
     import_status_reimport: 'a status code',
     import_reimport_count: 'a count with "reimport", used as is in Polish',

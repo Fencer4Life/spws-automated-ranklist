@@ -149,7 +149,13 @@ SELECT is_empty(
       JOIN information_schema.tables t ON t.table_schema = c.table_schema AND t.table_name = c.table_name
      WHERE c.table_schema = 'public' AND t.table_type = 'BASE TABLE'
        AND c.column_name LIKE '%fencer%' AND c.data_type = 'integer'
-       AND (c.table_name, c.column_name) NOT IN (('tbl_fencer', 'id_fencer'), ('tbl_result_draft', 'id_fencer'))
+       -- ADR-129 release 2: tbl_fencer_deleted.id_fencer_deleted is its own key, and
+       -- tbl_fencer_deleted.id_fencer records the id of a fencer that is gone.
+       -- tbl_fencer_send.id_fencer keeps a delete of a fencer that is gone; a save
+       -- or merge row goes with its fencer row (trg_fencer_send_forget, FADM.56).
+       AND (c.table_name, c.column_name) NOT IN (('tbl_fencer', 'id_fencer'), ('tbl_result_draft', 'id_fencer'),
+                                                 ('tbl_fencer_deleted', 'id_fencer_deleted'), ('tbl_fencer_deleted', 'id_fencer'),
+                                                 ('tbl_fencer_send', 'id_fencer'))
        AND NOT EXISTS (
          SELECT 1 FROM pg_constraint k
            JOIN pg_attribute a ON a.attrelid = k.conrelid AND a.attnum = ANY (k.conkey)

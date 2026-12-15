@@ -7,10 +7,10 @@ export const TELEMETRY_NAMES: Record<string, Record<string, string[]>> = {
       "components/RanklistTable.svelte:3"
     ],
     "error-dismiss": [
-      "App.svelte:290"
+      "App.svelte:263"
     ],
     "error-link": [
-      "App.svelte:293"
+      "App.svelte:266"
     ],
     "export-ods-list": [
       "components/FilterBar.svelte:50"
@@ -117,10 +117,10 @@ export const TELEMETRY_NAMES: Record<string, Record<string, string[]>> = {
       "components/EventCard.svelte:132"
     ],
     "error-dismiss": [
-      "App.svelte:290"
+      "App.svelte:263"
     ],
     "error-link": [
-      "App.svelte:293"
+      "App.svelte:266"
     ],
     "event-card": [
       "components/EventCard.svelte:4"

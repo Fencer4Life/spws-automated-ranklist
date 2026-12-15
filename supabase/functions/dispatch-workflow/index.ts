@@ -62,6 +62,10 @@ const ALLOWED_WORKFLOWS = new Set([
   // ADR-077: SeasonManager "⬆ Promote to PROD" / "Remove from PROD" — promote a
   // childless season skeleton CERT→PROD (or delete it), server-side, no PROD PAT.
   "promote-season.yml",
+  // ADR-129 release 2 (C8, C9, D13 A): each save, merge or delete of a fencer in
+  // the Admin view "Fencers" of CERT sends the fencer to PROD, so the refresh
+  // before the next CERT ingest does not undo it. Its one input is id_fencer.
+  "fencer-to-prod.yml",
 ])
 
 Deno.serve(async (req) => {

@@ -43,6 +43,7 @@ PASS_THROUGH = (
     "get_type_engine",
     "events_sharing_a_link",  # Q14 A: a read, never a write
     "fetch_registrations_for_identity",  # ADR-129 §1 step 3: a read
+    "fetch_deleted_fencers",  # ADR-129 release 2: the kept delete decisions, a read
 )
 
 _FENCER_DEFAULTS = {

@@ -1,0 +1,99 @@
+name: Fencer to PROD
+# ADR-129 release 2 (C8, C9, D13 A): a save, a merge or a delete of a fencer on CERT
+# goes to PROD. The refresh before each CERT ingest makes CERT's fencers equal to
+# PROD's, so a change made only on CERT would be undone by the next ingest.
+run-name: Fencer to PROD · fencer ${{ inputs.id_fencer }}
+
+# The Admin page of CERT records the send (tbl_fencer_send) and dispatches this
+# workflow through the dispatch-workflow Edge Function (ADR-041, MFA-gated).
+#   gh workflow run fencer-to-prod.yml -f id_fencer=381     (a lost or refused send)
+#
+# `send` reads CERT, asks PROD for a dry run, applies through fn_fencer_to_prod
+# (one transaction, service role) and writes the state on CERT. A refusal writes
+# nothing on PROD; Telegram names both sides, the job log names no fencer.
+# When the save created the fencer on PROD, `ingest-again` re-runs the CERT ingest
+# of each event whose CERT run made him and is not promoted. Then the operator
+# sends `promote`.
+
+on:
+  workflow_dispatch:
+    inputs:
+      id_fencer:
+        description: 'The fencer id of the send that CERT recorded'
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  send:
+    name: Send the fencer to PROD
+    runs-on: ubuntu-24.04
+    # Serialise with every other PROD writer. queue: max keeps each waiting run
+    # (python/tests/test_workflow_lanes.py WFLANE.01).
+    concurrency:
+      group: prod-write
+      cancel-in-progress: false
+      queue: max
+    outputs:
+      count: ${{ steps.send.outputs.count }}
+      ingest_again: ${{ steps.send.outputs.ingest_again }}
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        # The module imports the pipeline's notifier, which imports the scrapers.
+        run: pip install supabase httpx rapidfuzz beautifulsoup4 pyyaml
+
+      - name: Validate input
+        env:
+          ID_FENCER: ${{ inputs.id_fencer }}
+        run: |
+          if ! [[ "$ID_FENCER" =~ ^[0-9]+$ ]]; then
+            echo "::error::invalid id_fencer (digits only)"
+            exit 1
+          fi
+
+      - name: Send to PROD
+        id: send
+        env:
+          ID_FENCER: ${{ inputs.id_fencer }}
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          SUPABASE_URL: ${{ secrets.SUPABASE_PROD_URL }}
+          SUPABASE_KEY: ${{ secrets.SUPABASE_PROD_SERVICE_ROLE_KEY }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: python -m python.pipeline.promotion.fencer_to_prod --fencer "$ID_FENCER"
+
+      - name: Telegram on failure
+        # The last step of the job: a step guarded by failure() sees only the
+        # steps before it (python/tests/test_workflow_alerts.py, WFALERT.01).
+        if: failure()
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          ID_FENCER: ${{ inputs.id_fencer }}
+          RUN_URL: ${{ format('https://github.com/{0}/actions/runs/{1}', github.repository, github.run_id) }}
+        run: |
+          "$GITHUB_WORKSPACE/scripts/telegram-send.sh" "Fencer to PROD for fencer ${ID_FENCER} FAILED. PROD is not changed if the apply did not run. Check: ${RUN_URL}"
+
+  ingest-again:
+    name: Ingest again on CERT · ${{ matrix.run.event_code }}
+    needs: send
+    if: needs.send.outputs.count != '0' && needs.send.outputs.count != ''
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        run: ${{ fromJSON(needs.send.outputs.ingest_again) }}
+    permissions:
+      contents: write
+    uses: ./.github/workflows/ingest-event.yml
+    with:
+      event_code: ${{ matrix.run.event_code }}
+      season_end_year: ${{ matrix.run.season_end_year }}
+    secrets: inherit

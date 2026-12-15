@@ -1,0 +1,401 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Admin view "Fencers": before and after · release 2 sheet</title>
+<style>
+  :root{
+    --bg:#e8ecf3; --surface:#ffffff; --surface-2:#dce2ec;
+    --ink:#0f1319; --muted:#414b59; --faint:#6b7482;
+    --line:#c9d1dc; --line-strong:#b3bdcc;
+    --accent:#12467e; --accent-ink:#0d3763; --accent-soft:#dbe7f5;
+    --danger:#9e2418; --danger-soft:#f7ddd9;
+    --good:#0f5f37; --good-soft:#d8eede;
+    --warn:#7a4d02; --warn-soft:#f4e6c8;
+    --serif:"Iowan Old Style","Charter","Palatino Linotype",Palatino,Georgia,serif;
+    --sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,"Cascadia Code",Consolas,monospace;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --bg:#12151b; --surface:#1b2029; --surface-2:#232935;
+      --ink:#f1f4f8; --muted:#aeb8c6; --faint:#7c8797;
+      --line:#2c333f; --line-strong:#3c4552;
+      --accent:#8cbdec; --accent-ink:#a9d0f5; --accent-soft:#1a2a3c;
+      --danger:#f59a90; --danger-soft:#331d1a;
+      --good:#6cdc98; --good-soft:#15271b;
+      --warn:#e6bd6f; --warn-soft:#282011;
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#12151b; --surface:#1b2029; --surface-2:#232935;
+    --ink:#f1f4f8; --muted:#aeb8c6; --faint:#7c8797;
+    --line:#2c333f; --line-strong:#3c4552;
+    --accent:#8cbdec; --accent-ink:#a9d0f5; --accent-soft:#1a2a3c;
+    --danger:#f59a90; --danger-soft:#331d1a;
+    --good:#6cdc98; --good-soft:#15271b;
+    --warn:#e6bd6f; --warn-soft:#282011;
+  }
+  :root[data-theme="light"]{
+    --bg:#e8ecf3; --surface:#ffffff; --surface-2:#dce2ec;
+    --ink:#0f1319; --muted:#414b59; --faint:#6b7482;
+    --line:#c9d1dc; --line-strong:#b3bdcc;
+    --accent:#12467e; --accent-ink:#0d3763; --accent-soft:#dbe7f5;
+    --danger:#9e2418; --danger-soft:#f7ddd9;
+    --good:#0f5f37; --good-soft:#d8eede;
+    --warn:#7a4d02; --warn-soft:#f4e6c8;
+  }
+
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:20px;line-height:1.62;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:56rem;margin:0 auto;padding:60px 30px 110px}
+  code,.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+  code{background:var(--surface-2);color:var(--ink);padding:.1em .4em;border-radius:5px;font-size:.82em;font-weight:600;border:1px solid var(--line)}
+  a{color:var(--accent)}
+  a:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:2px}
+
+  .eyebrow{font-family:var(--mono);font-size:14px;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);margin:0 0 16px;font-weight:700}
+  h1{font-family:var(--serif);font-weight:700;font-size:clamp(38px,6vw,56px);line-height:1.06;letter-spacing:-.015em;margin:0 0 20px;text-wrap:balance;max-width:19ch;color:var(--ink)}
+  .dek{font-size:23px;line-height:1.5;color:var(--muted);margin:0 0 28px;max-width:56ch}
+  .dek b{color:var(--ink);font-weight:700}
+  .meta{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 8px}
+  .pill{display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);font-size:14px;letter-spacing:.02em;font-weight:600;padding:7px 13px;border-radius:7px;border:1px solid var(--line-strong);background:var(--surface);color:var(--muted)}
+  .pill .dot{width:8px;height:8px;border-radius:50%;background:var(--accent)}
+  .pill.warn .dot{background:var(--warn)}
+  .pill.danger .dot{background:var(--danger)}
+
+  .rule{height:2px;background:var(--line);border:0;margin:48px 0}
+  section{margin-top:52px}
+  .kicker{font-family:var(--mono);font-size:14px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:700;margin:0 0 10px}
+  h2{font-family:var(--serif);font-weight:700;font-size:33px;line-height:1.14;letter-spacing:-.012em;margin:0 0 18px;text-wrap:balance;color:var(--ink)}
+  h3{font-size:20px;font-weight:800;margin:26px 0 10px;letter-spacing:.005em;color:var(--ink)}
+  p{margin:0 0 16px;max-width:64ch}
+  ul,ol{margin:0 0 16px;padding-left:1.4em;max-width:64ch}
+  li{margin:9px 0}
+  li::marker{color:var(--accent)}
+  strong{font-weight:700;color:var(--ink)}
+  em{font-style:italic;color:var(--ink)}
+
+  .note{border:1px solid var(--line);border-left-width:5px;border-radius:10px;background:var(--surface);padding:18px 22px;margin:20px 0;max-width:none}
+  .note>:last-child{margin-bottom:0}
+  .note .lede{font-weight:800;font-size:19px;margin:0 0 8px;display:flex;align-items:center;gap:11px}
+  .note p{max-width:62ch}
+  .note.danger{border-left-color:var(--danger);background:var(--danger-soft)}
+  .note.danger .lede{color:var(--danger)}
+  .note.good{border-left-color:var(--good);background:var(--good-soft)}
+  .note.good .lede{color:var(--good)}
+  .note.warn{border-left-color:var(--warn);background:var(--warn-soft)}
+  .note.warn .lede{color:var(--warn)}
+  .note.accent{border-left-color:var(--accent);background:var(--accent-soft)}
+  .note.accent .lede{color:var(--accent-ink)}
+  .tick{font-family:var(--mono);font-weight:800;font-size:17px}
+
+  .op{margin:22px 0}
+  .op-tag{display:inline-block;font-family:var(--mono);font-size:14px;font-weight:800;letter-spacing:.09em;padding:5px 12px;border-radius:6px;margin-bottom:2px;background:var(--surface-2);border:1px solid var(--line);color:var(--muted)}
+  .op-tag.c{color:var(--good);background:var(--good-soft);border-color:transparent}
+  .op-tag.u{color:var(--accent);background:var(--accent-soft);border-color:transparent}
+  .op-tag.d{color:var(--danger);background:var(--danger-soft);border-color:transparent}
+  .op .set{font-family:var(--mono);font-size:16px;color:var(--faint);margin-left:10px}
+
+  .tablewrap{overflow-x:auto;margin:18px 0;border:1px solid var(--line);border-radius:10px}
+  table{border-collapse:collapse;width:100%;font-size:17px;min-width:560px}
+  th,td{text-align:left;vertical-align:top;padding:13px 16px;border-bottom:1px solid var(--line)}
+  tr:last-child td{border-bottom:0}
+  thead th{background:var(--surface-2);font-family:var(--mono);font-size:13px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:700}
+  tbody tr:hover{background:var(--surface-2)}
+  td code{background:transparent;border:0;padding:0;font-size:.9em;color:var(--muted)}
+  .chip{font-family:var(--mono);font-size:13px;font-weight:800;letter-spacing:.03em;padding:3px 9px;border-radius:6px;white-space:nowrap}
+  .chip.over{color:var(--danger);background:var(--danger-soft)}
+  .chip.fill{color:var(--accent);background:var(--accent-soft)}
+  .chip.never{color:var(--good);background:var(--good-soft)}
+  .chip.warn{color:var(--warn);background:var(--warn-soft)}
+  .chip.plain{color:var(--muted);background:var(--surface-2);border:1px solid var(--line)}
+  .strike{text-decoration:line-through;color:var(--faint)}
+
+  pre.trace{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-left:5px solid var(--warn);border-radius:10px;padding:16px 20px;margin:18px 0;font-family:var(--mono);font-size:15px;line-height:1.7;color:var(--ink)}
+  pre.trace b{color:var(--danger)}
+
+  ol.steps{counter-reset:step;list-style:none;padding-left:0;max-width:64ch}
+  ol.steps>li{position:relative;padding-left:48px;margin:15px 0;min-height:32px}
+  ol.steps>li::before{counter-increment:step;content:counter(step);position:absolute;left:0;top:-2px;width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:16px;font-weight:800;background:var(--accent);color:#fff;border:0}
+  .foot{margin-top:60px;padding-top:24px;border-top:2px solid var(--line);font-size:15px;color:var(--faint);font-family:var(--mono)}
+  .diagram{position:relative;left:50%;transform:translateX(-50%);width:min(1160px,calc(100vw - 40px));box-sizing:border-box;overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--surface);padding:12px;margin:18px 0}
+  .diagram svg{display:block;min-width:760px;width:100%;height:auto;margin:0}
+  pre{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px;font-size:15px;line-height:1.5}
+  td.q{font-style:italic}
+  .pair{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:18px 0}
+  .pair.wide{position:relative;left:50%;transform:translateX(-50%);width:min(1160px,calc(100vw - 40px))}
+  .pair figure{margin:0}
+  .pair figcaption{font-family:var(--mono);font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0 0 6px}
+  .shot{border:1px solid var(--line);border-radius:10px;overflow:auto;max-height:820px;background:var(--surface)}
+  .shot img{display:block;width:100%;height:auto}
+  @media (max-width:760px){.pair{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+<p class="eyebrow">ADR-129 · release 2 · sheet · rev 4 · 15 Dec 2026</p>
+<h1>The Admin view "Fencers": before and after</h1>
+<p class="dek">This sheet shows each screen of the view "Fencers" that release 2 changes. <b>I wrote no code.</b> The pictures "Before" show the components of today. The pictures "After" are mocks. You approve the sheet, or you change it, and then the build starts with the tests.</p>
+<div class="meta"><span class="pill"><span class="dot"></span>plan rev 12, changes C1 to C11</span><span class="pill"><span class="dot"></span>branch claude/pol-result-gets-fencer-entry</span><span class="pill good"><span class="dot"></span>approved 15 Dec 2026: S1 to S10, Q1 A, Q2 A, Q3 A</span></div>
+<hr class="rule">
+
+<section id="approve">
+<p class="kicker">Section 1</p>
+<h2>What you approve</h2>
+<div class="note good"><p class="lede">Approved on 15 Dec 2026</p><p>You wrote in chat: <q>Approve as recommended</q>. That approves S1 to S10 and selects Q1 A, Q2 A and Q3 A. Rev 3 records this. Each picture "After" now shows Q2 A: the surname and the first name are two fields in the open row, and the button says "Zapisz".</p></div>
+<div class="note accent"><p class="lede">Rev 2 · your request of 15 Dec</p><p><q>in the form I need the number of results that are affected due to the BY change for historical seasons. the change of the BY moves the age category, which needs to move the result to another category. pleas add this to the release</q></p><p>This is the new change C12 of release 2, and S10 of this sheet. Section 4a shows it.</p></div>
+<div class="tablewrap"><table><thead><tr><th>No.</th><th>What</th><th>Change of the plan</th><th>My recommendation</th><th>Section</th></tr></thead><tbody>
+<tr><td>S1</td><td>The row of tabs: "Rok urodzenia", "Aliasy", "Dopasowania". Each of the first two has a count. The view opens on the first tab with a count above zero.</td><td>C1, D8 A</td><td>Approve.</td><td>3</td></tr>
+<tr><td>S2</td><td>The row of a fencer with an estimated year: where the entry comes from, and the registrations with this name.</td><td>C2</td><td>Approve.</td><td>4</td></tr>
+<tr><td>S10</td><td><b>New in rev 2.</b> Before the save, the row says how many results the new year moves to another category, for each season.</td><td>C12, new</td><td>Approve.</td><td>4a</td></tr>
+<tr><td>S3</td><td>Two new actions in that row, each with its window: "To zawodnik, którego mamy…" and "Usuń zawodnika…".</td><td>C3, C9</td><td>Approve.</td><td>5</td></tr>
+<tr><td>S4</td><td>The line "PROD" in the row, the mark "PROD: odmowa" in the list, and the button "Wyślij na PROD ponownie".</td><td>C8, C9</td><td>Approve.</td><td>6</td></tr>
+<tr><td>S5</td><td>One fencer search. The tab "Aliasy" uses it in place of the browser prompt.</td><td>C4</td><td>Approve.</td><td>7</td></tr>
+<tr><td>S6</td><td>One form to make a fencer, in Polish and English.</td><td>C5</td><td>Approve.</td><td>8</td></tr>
+<tr><td>S7</td><td>The tab "Dopasowania" (today "Tożsamości") opens on the filter "Wszystkie".</td><td>C6, D8 A</td><td>Approve.</td><td>9</td></tr>
+<tr><td>S8</td><td>C7 changes nothing on the screen. The panel of the birth year proposals does not use the word "pending" today.</td><td>C7</td><td>Close C7 with no change.</td><td>10</td></tr>
+<tr><td>S9</td><td>The new texts, in Polish and English.</td><td>all</td><td>Approve, or give me your words.</td><td>12</td></tr>
+</tbody></table></div>
+<p>Three points are mine and are not in the plan. Each one is a question with a recommendation in section 11: Q1 (the list of deleted fencers), Q2 (the name of a fencer in the row), Q3 (what the count of the tab counts).</p>
+</section>
+
+<section id="how">
+<p class="kicker">Section 2</p>
+<h2>How to read the pictures</h2>
+<ul>
+<li>Each picture shows only the area of the view "Fencers". The menu and the header of the Admin page do not change.</li>
+<li>The fencers in the pictures are invented. No picture shows a row of PROD.</li>
+<li>The pictures are in Polish, the language in which the Admin page starts. Section 12 has each new text in English too.</li>
+<li>"Before" is the real component of <code>main</code>, drawn with the invented data. "After" is a copy of that component with the change. The copy is in a scratch folder, not in the repository.</li>
+<li>Select a picture to open it in full size.</li>
+</ul>
+</section>
+
+<section id="tabs">
+<p class="kicker">Section 3 · S1 · C1, D8 A</p>
+<h2>The view opens where work waits</h2>
+<p>Today the view opens on "Tożsamości" with the filter "Oczekujące". No ingest of today writes a row with this status, so the view opens empty. With the change it opens on the tab that has work.</p>
+<div class="pair wide"><figure><figcaption>Before · the view opens empty</figcaption><div class="shot"><a href="fencers-view-release-2-sheet-pictures-2026-12-15/before-open.png"><img loading="lazy" src="fencers-view-release-2-sheet-pictures-2026-12-15/before-open.png" alt="The view Fencers opens on the tab Tożsamości with an empty list"></a></div></figure><figure><figcaption>After · the view opens on "Rok urodzenia"</figcaption><div class="shot"><a href="fencers-view-release-2-sheet-pictures-2026-12-15/after-open.png"><img loading="lazy" src="fencers-view-release-2-sheet-pictures-2026-12-15/after-open.png" alt="The view Fencers opens on the tab Rok urodzenia, with counts on two tabs"></a></div></figure></div>
+<div class="tablewrap"><table><thead><tr><th>Part</th><th>Before</th><th>After</th></tr></thead><tbody>
+<tr><td>Sequence of the tabs</td><td>Tożsamości · Rok urodzenia · Aliasy</td><td>Rok urodzenia · Aliasy · Dopasowania (you signed D8 A: the record of the links is last and has the name "Matches")</td></tr>
+<tr><td>Count on "Rok urodzenia"</td><td>none</td><td>The fencers with an estimated year, plus the fencers with no year, plus the birth year proposals. See Q3.</td></tr>
+<tr><td>Count on "Aliasy"</td><td>none</td><td>The aliases that nobody reviewed. A fuzzy link of the ingest writes such an alias.</td></tr>
+<tr><td>Count on "Dopasowania"</td><td>none</td><td>none: nothing waits for you there</td></tr>
+<tr><td>The tab at the start</td><td>Tożsamości, always</td><td>The first tab with a count above zero. If each count is zero: "Rok urodzenia".</td></tr>
+<tr><td>The filter of "Rok urodzenia" at the start</td><td>Wszystkie</td><td>"Szacowany" if a fencer with an estimated year exists. If not: "Wszystkie".</td></tr>
+</tbody></table></div>
+<div class="note"><p class="lede">The counts on the first day</p><p>I measured PROD on 15 Dec with a read-only query. 374 fencers. 14 have an estimated year and 9 have no year. No alias waits for a review (60 aliases, each reviewed). So the tab "Rok urodzenia" starts with the count 23, plus the open proposals.</p></div>
+</section>
+
+<section id="row">
+<p class="kicker">Section 4 · S2 · C2</p>
+<h2>The row of a fencer with an estimated year</h2>
+<p>This is the place for a PENDING fencer: a fencer entry that the ingest made with an estimated year. The row gets two new parts. The other parts of the row do not change.</p>
+<div class="pair wide"><figure><figcaption>Before</figcaption><div class="shot"><a href="fencers-view-release-2-sheet-pictures-2026-12-15/before-row.png"><img loading="lazy" src="fencers-view-release-2-sheet-pictures-2026-12-15/before-row.png" alt="The open row of a fencer in the tab Rok urodzenia, today"></a></div></figure><figure><figcaption>After</figcaption><div class="shot"><a href="fencers-view-release-2-sheet-pictures-2026-12-15/after-row.png"><img loading="lazy" src="fencers-view-release-2-sheet-pictures-2026-12-15/after-row.png" alt="The open row of a fencer with the origin line, the registrations, two new buttons and the PROD line"></a></div></figure></div>
+<div class="tablewrap"><table><thead><tr><th>New part</th><th>What it shows</th><th>When it shows</th></tr></thead><tbody>
+<tr><td>The origin line</td><td>The event whose ingest made the entry, the date, and the category from which the year is estimated.</td><td>Only for a fencer that an ingest made after release 1. An older fencer has no such record, and the line is absent.</td></tr>
+<tr><td>"Zgłoszenia"</td><td>Each registration that has a link to this fencer, and each registration with the same surname and first name (diacritics folded) that has no link. For each one: the event, the name as typed, the gender, the declared year, the weapon, the country and the date. One sentence below says if the declared year is in the category of the result.</td><td>Always. With no registration, the text is "Brak zgłoszenia z tym nazwiskiem."</td></tr>
+</tbody></table></div>
+<p>You confirm the year as today: type the year, select "Dokładny (zweryfikowany)", and select "Zapisz" (today "Zapisz rok urodzenia", see Q2 A). The save goes to PROD by itself (section 6).</p>
+</section>
+
+<section id="moves">
+<p class="kicker">Section 4a · S10 · C12 · new in rev 2</p>
+<h2>The number of results that a new year moves</h2>
+<p>You type a year. Before you save, the row counts the results that the new year files under another category, for each season, and names each one.</p>
+<div class="pair wide"><figure><figcaption>Before · the year 1977 typed. One yellow line names the first result only.</figcaption><div class="shot"><a href="fencers-view-release-2-sheet-pictures-2026-12-15/before-moves.png"><img loading="lazy" src="fencers-view-release-2-sheet-pictures-2026-12-15/before-moves.png" alt="The open row today with the year 1977 typed and one warning line"></a></div></figure><figure><figcaption>After · the same year. The box gives the number, the seasons and each result.</figcaption><div class="shot"><a href="fencers-view-release-2-sheet-pictures-2026-12-15/after-moves.png"><img loading="lazy" src="fencers-view-release-2-sheet-pictures-2026-12-15/after-moves.png" alt="The open row with the box Zmiana na 1977 przenosi 5 wyników do innej kategorii"></a></div></figure></div>
+<div class="pair wide"><figure><figcaption>After · a year that moves no result (1974): the box is green</figcaption><div class="shot"><a href="fencers-view-release-2-sheet-pictures-2026-12-15/after-moves-none.png"><img loading="lazy" src="fencers-view-release-2-sheet-pictures-2026-12-15/after-moves-none.png" alt="The open row with the green box that says the change moves no result"></a></div></figure><figure><figcaption>The rule of the count</figcaption><div class="shot"><div style="padding:22px">The row takes the category of the new year for the end year of the season of each result. A result counts if this is not the category in which it is stored. Each season counts, the earlier seasons too. The box replaces the yellow line of today.</div></div></figure></div>
+<h3>What I found: the move exists, the number does not</h3>
+<div class="tablewrap"><table><thead><tr><th>Part</th><th>Today</th><th>With C12</th></tr></thead><tbody>
+<tr><td>The move of a domestic result (PPW, MPW)</td><td>It exists (ADR-072). A changed year puts each event of the fencer into the recompute queue, in each season. The recompute files the result under the category of the new year, gives the places and counts the points again. It runs each 15 minutes on CERT and on PROD.</td><td>No change of the rule. Two new tests prove it for an earlier season, and for a year that "fencer to PROD" writes on PROD.</td></tr>
+<tr><td>The message after the move</td><td>One Telegram message for each event names each moved result (FR-183).</td><td>No change.</td></tr>
+<tr><td>The number before the save</td><td>Absent. One line names the first result that does not fit.</td><td>The box: the number, the seasons, each result and its new category.</td></tr>
+<tr><td>A result of an international event</td><td>It stays in the bracket in which the fencer fenced, with its place (ADR-105). Only its points are counted again.</td><td>No change. The box gives these results in a separate sentence, and does not count them.</td></tr>
+</tbody></table></div>
+<div class="note"><p class="lede">An earlier season changes too</p><p>The move changes the ranking of a season that is over. This is what the system does today: in July 2026 one corrected year moved a result of 2024/25 from V0 to V1. It is not an ingest of that season, so your rule "never ingest a closed season again" holds.</p><p>Rev 4, corrected: on PROD today no result waits for such a move. The view of the category check lists 18 results. 17 are results of PZSz senior events in the category SENIOR, which is correct. One is an international result of 2023/24, which stays in its bracket. The report <a href="results-outside-birth-year-category-prod-2026-12-15.html">results-outside-birth-year-category-prod-2026-12-15</a> has the list.</p></div>
+</section>
+
+<section id="actions">
+<p class="kicker">Section 5 · S3 · C3, C9</p>
+<h2>Two new actions</h2>
+<p>The row has two new buttons on the right (the picture "After" of section 4). Each button opens a window. The window writes nothing before you select the last button of the window.</p>
+<h3>"To zawodnik, którego mamy…": two entries become one</h3>
+<p>Step 1: you select the fencer that stays. The search starts with the surname of the row. Step 2: the window says what moves and what goes.</p>
+<div class="pair wide"><figure><figcaption>After · step 1, select the fencer</figcaption><div class="shot"><a href="fencers-view-release-2-sheet-pictures-2026-12-15/after-merge-search.png"><img loading="lazy" src="fencers-view-release-2-sheet-pictures-2026-12-15/after-merge-search.png" alt="The window To zawodnik, którego mamy with the fencer search"></a></div></figure><figure><figcaption>After · step 2, confirm</figcaption><div class="shot"><a href="fencers-view-release-2-sheet-pictures-2026-12-15/after-merge-confirm.png"><img loading="lazy" src="fencers-view-release-2-sheet-pictures-2026-12-15/after-merge-confirm.png" alt="The window that confirms the merge of two entries"></a></div></figure></div>
+<ul>
+<li>The results of the entry that goes move to the fencer that stays. Its name becomes an alias of that fencer, so the next ingest finds him.</li>
+<li>The function is <code>fn_merge_fencers</code>, which exists. It has no button today.</li>
+<li>The button shows in each row of the tab, not only for a fencer that an ingest made.</li>
+</ul>
+<h3>"Usuń zawodnika…": a fencer that an ingest made by error</h3>
+<div class="pair wide"><figure><figcaption>Before</figcaption><div class="shot"><div style="padding:28px 22px;color:var(--muted,#666)">No such action exists. "Discard" in the tab "Aliasy" deletes one alias and its results, not a fencer.</div></div></figure><figure><figcaption>After · confirm</figcaption><div class="shot"><a href="fencers-view-release-2-sheet-pictures-2026-12-15/after-delete-confirm.png"><img loading="lazy" src="fencers-view-release-2-sheet-pictures-2026-12-15/after-delete-confirm.png" alt="The window that confirms the delete of a fencer"></a></div></figure></div>
+<ul>
+<li>The button shows only for a fencer that an ingest made after release 1. A fencer from the SPWS list has no such button.</li>
+<li>The delete removes the fencer entry and its results. The decision is kept: the next ingest does not make this fencer again, and does not store his result.</li>
+<li>This is the one new database function of release 2. It gets pgTAP tests first.</li>
+</ul>
+<div class="note"><p class="lede">Both actions go to PROD (C9)</p><p>On CERT, each action writes CERT and then starts the workflow "fencer to PROD" with the same action. The line "PROD" of section 6 shows the state.</p></div>
+</section>
+
+<section id="prod">
+<p class="kicker">Section 6 · S4 · C8, C9 · D13 A</p>
+<h2>What you save on CERT goes to PROD</h2>
+<p>You signed D13 A: each save of a fencer on CERT starts the workflow "fencer to PROD" for that fencer. The row shows the state of the last send, and has the button for a refused or lost run.</p>
+<div class="pair wide"><figure><figcaption>After · written on PROD (the green line at the foot of the row)</figcaption><div class="shot"><a href="fencers-view-release-2-sheet-pictures-2026-12-15/after-row.png"><img loading="lazy" src="fencers-view-release-2-sheet-pictures-2026-12-15/after-row.png" alt="The open row with the green line PROD: zapisano"></a></div></figure><figure><figcaption>After · refused</figcaption><div class="shot"><a href="fencers-view-release-2-sheet-pictures-2026-12-15/after-refused.png"><img loading="lazy" src="fencers-view-release-2-sheet-pictures-2026-12-15/after-refused.png" alt="The open row with the red line PROD: odmowa and its reason"></a></div></figure></div>
+<div class="tablewrap"><table><thead><tr><th>State</th><th>The line in the open row</th><th>The mark in the list</th></tr></thead><tbody>
+<tr><td>The run is in work</td><td>Blue: "PROD: wysyłanie…"</td><td>none</td></tr>
+<tr><td>Written on PROD</td><td>Green: "PROD: zapisano" with the date and the time</td><td>none</td></tr>
+<tr><td>Refused, or the run failed</td><td>Red: "PROD: odmowa:" with the reason that the workflow gives</td><td>Red: "PROD: odmowa"</td></tr>
+<tr><td>Never sent (no save since release 2)</td><td>No line</td><td>none</td></tr>
+</tbody></table></div>
+<ul>
+<li>Only a refusal has a mark in the list. A list in which each row has a green mark tells you nothing.</li>
+<li>The button "Wyślij na PROD ponownie" is in the line of each state. It starts the workflow again for this fencer.</li>
+<li>The line shows only on CERT. The Admin page of PROD writes PROD directly, and the refresh before the next CERT ingest gives CERT that fencer. So that page has no such line.</li>
+<li>The sequence diagram of "fencer to PROD" is in section 00 of plan rev 12. It does not change with this sheet.</li>
+</ul>
+</section>
+
+<section id="search">
+<p class="kicker">Section 7 · S5 · C4</p>
+<h2>One fencer search</h2>
+<p>Three places select a fencer. Today each one does it in a different way. With the change each one uses the same search list: the name, the birth year, the fencer number, the club and the gender.</p>
+<div class="tablewrap"><table><thead><tr><th>Place</th><th>Before</th><th>After</th></tr></thead><tbody>
+<tr><td>"Aliasy" · "Transfer"</td><td>A browser prompt: <q>Transfer alias "…" — destination id_fencer:</q>. You type a fencer number from memory. A picture tool cannot take a picture of a browser prompt, so the sheet quotes its text.</td><td>The search window (the picture below).</td></tr>
+<tr><td>"Rok urodzenia" · "To zawodnik, którego mamy…"</td><td>Does not exist.</td><td>The search window (section 5).</td></tr>
+<tr><td>"Dopasowania" · "Szukaj innego zawodnika…"</td><td>A search list in the row.</td><td>The same list in the row. It gets the fencer number in each line. Its look does not change in other ways.</td></tr>
+</tbody></table></div>
+<div class="pair wide"><figure><figcaption>Before · the row of an alias. "Transfer" opens the browser prompt.</figcaption><div class="shot"><a href="fencers-view-release-2-sheet-pictures-2026-12-15/before-aliases.png"><img loading="lazy" src="fencers-view-release-2-sheet-pictures-2026-12-15/before-aliases.png" alt="The tab Aliasy with one open row and its four buttons"></a></div></figure><figure><figcaption>After · "Transfer" opens the fencer search</figcaption><div class="shot"><a href="fencers-view-release-2-sheet-pictures-2026-12-15/after-aliases.png"><img loading="lazy" src="fencers-view-release-2-sheet-pictures-2026-12-15/after-aliases.png" alt="The window Przenieś alias do zawodnika with the fencer search"></a></div></figure></div>
+<p>The component is <code>FencerSearchModal</code>, which exists and which nothing uses today. The texts of the tab "Aliasy" itself stay in English as they are today: the plan does not change them.</p>
+</section>
+
+<section id="create">
+<p class="kicker">Section 8 · S6 · C5</p>
+<h2>One form to make a fencer</h2>
+<p>Today two forms make a fencer. They have different fields, different checks and different languages. With the change both places use one form component.</p>
+<div class="pair wide"><figure><figcaption>Before · the form in the row of "Tożsamości"</figcaption><div class="shot"><a href="fencers-view-release-2-sheet-pictures-2026-12-15/before-create-row.png"><img loading="lazy" src="fencers-view-release-2-sheet-pictures-2026-12-15/before-create-row.png" alt="The form in the open row of the tab Tożsamości"></a></div></figure><figure><figcaption>Before · the window of "Aliasy"</figcaption><div class="shot"><a href="fencers-view-release-2-sheet-pictures-2026-12-15/before-create-alias.png"><img loading="lazy" src="fencers-view-release-2-sheet-pictures-2026-12-15/before-create-alias.png" alt="The window Create new fencer from alias, in English"></a></div></figure></div>
+<div class="pair wide"><figure><figcaption>After · the one form, in the window of "Aliasy"</figcaption><div class="shot"><a href="fencers-view-release-2-sheet-pictures-2026-12-15/after-create.png"><img loading="lazy" src="fencers-view-release-2-sheet-pictures-2026-12-15/after-create.png" alt="The window Nowy zawodnik with five fields"></a></div></figure><figure><figcaption>After · in the row of "Dopasowania"</figcaption><div class="shot"><div style="padding:28px 22px;color:var(--muted,#666)">The same five fields in the row, as in the picture "Before" on the left. New there: the line with the suggested year below "Rok urodzenia", and the check of the year.</div></div></figure></div>
+<div class="tablewrap"><table><thead><tr><th>Part</th><th>Row form, before</th><th>Window, before</th><th>The one form, after</th></tr></thead><tbody>
+<tr><td>Fields</td><td>Surname, first name, gender, birth year, accuracy of the year</td><td>Surname, first name, gender, birth year</td><td>Surname, first name, gender, birth year, accuracy of the year</td></tr>
+<tr><td>Suggested year from the category</td><td>no</td><td>yes</td><td>yes</td></tr>
+<tr><td>Check of the year</td><td>none</td><td>1900 to 2030</td><td>The registration range of FR-182, the same rule that the database applies</td></tr>
+<tr><td>Language</td><td>Polish and English</td><td>English only</td><td>Polish and English</td></tr>
+</tbody></table></div>
+<p>The component <code>CreateFencerModal</code>, which nothing uses, goes with its test.</p>
+</section>
+
+<section id="matches">
+<p class="kicker">Section 9 · S7 · C6, D8 A</p>
+<h2>The tab "Dopasowania"</h2>
+<p>The tab is the record of each link between a result and a fencer: 3,060 rows on PROD, none with the status "Oczekujące". It gets the name that you signed, moves to the last place, and opens on the filter "Wszystkie".</p>
+<div class="pair wide"><figure><figcaption>Before · "Tożsamości", first tab, filter "Oczekujące"</figcaption><div class="shot"><a href="fencers-view-release-2-sheet-pictures-2026-12-15/before-open.png"><img loading="lazy" src="fencers-view-release-2-sheet-pictures-2026-12-15/before-open.png" alt="The tab Tożsamości with the filter Oczekujące and an empty list"></a></div></figure><figure><figcaption>After · "Dopasowania", last tab, filter "Wszystkie"</figcaption><div class="shot"><a href="fencers-view-release-2-sheet-pictures-2026-12-15/after-matches.png"><img loading="lazy" src="fencers-view-release-2-sheet-pictures-2026-12-15/after-matches.png" alt="The tab Dopasowania with the filter Wszystkie and five rows"></a></div></figure></div>
+<p>The six filters and the six counts stay. D8 A says: the code check of release 2 proves which statuses no route writes. Then I show you the list, and I remove only what you name.</p>
+</section>
+
+<section id="c7">
+<p class="kicker">Section 10 · S8 · C7</p>
+<h2>C7 has nothing to change on the screen</h2>
+<p>C7 of the plan says: the panel of the birth year proposals says "birth year proposal", not "pending". I read the panel and the two locale files. The panel does not use the word:</p>
+<div class="tablewrap"><table><thead><tr><th>Text</th><th>Polish</th><th>English</th></tr></thead><tbody>
+<tr><td>Title of the panel</td><td>Zgłoszone zmiany rocznika</td><td>Proposed birth-year changes</td></tr>
+<tr><td>The only "pending" in the view "Fencers"</td><td>Oczekujące</td><td>Pending</td></tr>
+</tbody></table></div>
+<p>The second row is the filter and the count of the tab "Dopasowania". It is one of the statuses that D8 A examines. So C7 was my error in the plan: the word was in my text, not on your screen. My recommendation: close C7 with no change. The panel stays as it is (the picture "After" of section 3 shows it).</p>
+</section>
+
+<section id="questions">
+<p class="kicker">Section 11</p>
+<h2>Decide this first: three questions</h2>
+<h3>Q1 · A list of the deleted fencers</h3>
+<p>C3 says that the delete decision is kept. The plan does not say where you see it, or how you take it back. Without a screen, the only route to take it back is a database change by me.</p>
+<div class="tablewrap"><table><thead><tr><th>Option</th><th>Rule</th><th></th></tr></thead><tbody>
+<tr><td>A</td><td>A small list "Usunięci zawodnicy" at the foot of the tab "Rok urodzenia" (the picture "After" of section 3). Each line has the name, the event, the date and the button "Pozwól utworzyć ponownie". The button removes the decision. The next ingest of that event makes the fencer again. The list is absent while it is empty.</td><td><b>recommended</b></td></tr>
+<tr><td>B</td><td>No list. The admin guide (C10) says how to ask for the change.</td><td>smallest</td></tr>
+</tbody></table></div>
+<h3>Q2 · The name of a fencer in the row</h3>
+<p>D13 A names three things that a save can change: the birth year, the gender and the name. Today no screen changes the name of a fencer that exists: the row shows the surname and the first name as read-only text. A source that prints no diacritics gives a fencer such as "Slawomir".</p>
+<div class="tablewrap"><table><thead><tr><th>Option</th><th>Rule</th><th></th></tr></thead><tbody>
+<tr><td>A</td><td>The surname and the first name become two input fields in the open row of "Rok urodzenia", above the gender. The save keeps the old name as an alias, so the next ingest finds the fencer. The button "Zapisz rok urodzenia" gets the text "Zapisz". Rev 3: the pictures "After" of sections 4, 4a and 6 show it.</td><td><b>recommended</b></td></tr>
+<tr><td>B</td><td>The name stays read-only. A migration corrects a wrong name, as today.</td><td>no change</td></tr>
+</tbody></table></div>
+<h3>Q3 · What the count of "Rok urodzenia" counts</h3>
+<div class="tablewrap"><table><thead><tr><th>Option</th><th>Rule</th><th>The count on PROD today</th><th></th></tr></thead><tbody>
+<tr><td>A</td><td>Each fencer with an estimated year, each fencer with no year, and each open proposal. This is the meaning that you gave to PENDING.</td><td>23</td><td><b>recommended</b></td></tr>
+<tr><td>B</td><td>Only the fencers that an ingest made after release 1 and that have an estimated year, and each open proposal.</td><td>0</td><td>shows only new work</td></tr>
+</tbody></table></div>
+<p>With A the count goes down only when you confirm the 23 years. With B the 23 older fencers stay under the filters "Szacowany" and "Brak", with no count.</p>
+</section>
+
+<section id="texts">
+<p class="kicker">Section 12 · S9</p>
+<h2>Each new text</h2>
+<div class="tablewrap"><table><thead><tr><th>Where</th><th>Polish</th><th>English</th></tr></thead><tbody>
+<tr><td>Third tab</td><td>Dopasowania</td><td>Matches</td></tr>
+<tr><td>Origin line</td><td>Wpis utworzył import wyników {event} ({date}). Rocznik szacowany z kategorii {category}.</td><td>The results import of {event} ({date}) made this entry. The birth year is estimated from category {category}.</td></tr>
+<tr><td>Heading</td><td>Zgłoszenia</td><td>Registrations</td></tr>
+<tr><td>No registration</td><td>Brak zgłoszenia z tym nazwiskiem.</td><td>No registration with this name.</td></tr>
+<tr><td>Registration, no link</td><td>Zgłoszenie bez powiązania z zawodnikiem.</td><td>The registration has no link to a fencer.</td></tr>
+<tr><td>Declared year, in the category</td><td>Podany rocznik {year} mieści się w kategorii {category}.</td><td>The declared year {year} is in category {category}.</td></tr>
+<tr><td>Declared year, not in the category</td><td>Podany rocznik {year} nie mieści się w kategorii {category}.</td><td>The declared year {year} is not in category {category}.</td></tr>
+<tr><td>Box, results move</td><td>Zmiana na {year} przenosi {count} wyników do innej kategorii. · Po zapisie system przenosi je sam, w ciągu około 15 minut, i liczy punkty od nowa. Dostaniesz wiadomość w Telegramie.</td><td>The change to {year} moves {count} results to another category. · After the save the system moves them by itself, in about 15 minutes. It counts the points again. You get a Telegram message.</td></tr>
+<tr><td>Box, no result moves</td><td>Zmiana na {year} nie przenosi żadnego wyniku.</td><td>The change to {year} moves no result.</td></tr>
+<tr><td>Box, international</td><td>{count} wyniki międzynarodowe zostają w kategorii, w której zawodnik startował.</td><td>{count} international results stay in the category in which the fencer fenced.</td></tr>
+<tr><td>Save button (Q2 A)</td><td>Zapisz</td><td>Save</td></tr>
+<tr><td>Button, merge</td><td>To zawodnik, którego mamy…</td><td>This is a fencer that we have…</td></tr>
+<tr><td>Merge, step 1</td><td>Wpis do połączenia: · Dalej</td><td>Entry to merge: · Next</td></tr>
+<tr><td>Merge, step 2</td><td>Połączyć dwa wpisy w jeden? · Znika · Zostaje · Przechodzi · Nowy alias · Połącz wpisy</td><td>Merge the two entries into one? · Goes · Stays · Moves · New alias · Merge the entries</td></tr>
+<tr><td>Button, delete</td><td>Usuń zawodnika…</td><td>Delete the fencer…</td></tr>
+<tr><td>Delete window</td><td>Usunąć zawodnika? · Zawodnik · Utworzył · Znika też · Usuń zawodnika</td><td>Delete the fencer? · Fencer · Made by · Also goes · Delete the fencer</td></tr>
+<tr><td>Delete window, note</td><td>Decyzja zostaje zapisana. Następny import wyników nie utworzy tego zawodnika ponownie i nie zapisze jego wyniku.</td><td>The decision is kept. The next results import does not make this fencer again and does not store his result.</td></tr>
+<tr><td>Both windows, note</td><td>Zapis na CERT, potem ten sam zapis na PROD.</td><td>Written on CERT, then the same on PROD.</td></tr>
+<tr><td>PROD line</td><td>PROD: wysyłanie… · PROD: zapisano {date} · PROD: odmowa: {reason}</td><td>PROD: sending… · PROD: written {date} · PROD: refused: {reason}</td></tr>
+<tr><td>PROD button</td><td>Wyślij na PROD ponownie</td><td>Send to PROD again</td></tr>
+<tr><td>Alias search</td><td>Przenieś alias do zawodnika · Przenieś alias</td><td>Move the alias to a fencer · Move the alias</td></tr>
+<tr><td>The one form</td><td>Nowy zawodnik · Utwórz zawodnika · Sugerowany {year} dla {category} (zakres {min}–{max}) · Turniej źródłowy: · sprawdź w FTL</td><td>New fencer · Create the fencer · Suggested {year} for {category} (range {min}–{max}) · Source bracket: · verify on FTL</td></tr>
+<tr><td>Q1 A</td><td>Usunięci zawodnicy ({count}) · usunięty {date} · Pozwól utworzyć ponownie</td><td>Deleted fencers ({count}) · deleted {date} · Allow to make again</td></tr>
+</tbody></table></div>
+<p>A refusal reason comes from the workflow. The admin guide (C10) lists each reason with its cause and your action.</p>
+</section>
+
+<section id="same">
+<p class="kicker">Section 13</p>
+<h2>What does not change</h2>
+<ul>
+<li>The menu, the header and each other view of the Admin page.</li>
+<li>The panel of the birth year proposals, with its two buttons.</li>
+<li>The three counts and the three filters of "Rok urodzenia", the fields of the year, the hint and the tournament history. The box of section 4a replaces the yellow warning line.</li>
+<li>The tab "Aliasy": its table, its filters and its four buttons. Only "Transfer" opens another window.</li>
+<li>The public pages. No visitor sees a change.</li>
+<li>The telemetry names. Each new control is an admin control and gets <code>data-tm-skip="admin"</code> (ADR-126). No new <code>data-tm</code> name waits for your signature.</li>
+</ul>
+<h3>Changes of release 2 that have no screen</h3>
+<div class="tablewrap"><table><thead><tr><th>Change</th><th>What it is</th></tr></thead><tbody>
+<tr><td>C9</td><td>The merge and the delete go from CERT to PROD by the workflow "fencer to PROD". Its screen part is the line "PROD" of section 6.</td></tr>
+<tr><td>C10</td><td>The admin guide "A Polish result with no fencer", a handbook page. I write it when the screens exist, with pictures of the real screens.</td></tr>
+<tr><td>C11</td><td>D14: a declared year in the category of the ingested bracket overwrites a confirmed year of the fencer. The ingest ignores a declared year out of the category. This is in the ingest and in the CERT gate, and you see it in the Telegram report of the run.</td></tr>
+</tbody></table></div>
+</section>
+
+<section id="next">
+<p class="kicker">Section 14</p>
+<h2>After your approval</h2>
+<ol>
+<li>RED: a Vitest test for each of S1 to S7 and for S10.</li>
+<li>RED: a test that a changed year moves a result of an earlier season, on CERT and on PROD.</li>
+<li>RED: pgTAP tests for the delete of a fencer and for the state of the send.</li>
+<li>GREEN: the components, the delete function, and D14 in the ingest and the gate.</li>
+<li>GREEN: the workflow "fencer to PROD", with its entry in the workflow catalog.</li>
+<li>A second sheet with pictures of the real screens on LOCAL, beside the mocks of this sheet. You approve it before the push.</li>
+<li>The admin guide (C10), the other documents, the gates, the release. The two document commits that wait (<code>dde2f663</code>, <code>d2e798da</code>) go with it.</li>
+<li>After release 2 is on PROD, you ingest Łomianki in Telegram.</li>
+</ol>
+</section>
+
+<p class="foot">fencers-view-release-2-sheet-2026-12-15 · rev 4 · branch claude/pol-result-gets-fencer-entry · approved 15 Dec 2026</p>
+</div>
+
+</body>
+</html>

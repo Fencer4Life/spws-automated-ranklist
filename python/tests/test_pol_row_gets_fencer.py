@@ -598,3 +598,195 @@ def test_ADM_POL_31_the_pipeline_gives_the_year_of_the_row_and_writes_the_fencer
     assert moved["was_confirmed"] is False
     assert db.insert_fencer.call_args.args[0]["int_birth_year"] == 1983
     assert db.insert_fencer.call_args.args[0]["bool_birth_year_estimated"] is False
+
+
+# ---------------------------------------------------------------------------
+# D14 (the user's rule of 15 Dec 2026, release 2, C11): a declared year in the
+# category of the bracket overwrites a confirmed year; out of it, it is ignored.
+# ---------------------------------------------------------------------------
+
+
+def test_ADM_POL_32_a_declared_year_in_the_category_overwrites_a_confirmed_year():
+    """ADM.POL.32 PRZYKLADOWY Bogdan is born 1980, confirmed. His registration,
+    with no fencer link, declares 1983, in V1. Release 1 made a new fencer.
+    With D14 he is the row, and the admission gives him the declared year."""
+    a = _admit("PRZYKLADOWY Bogdan", registrations=[_reg("PRZYKŁADOWY", "Bogdan", 1983)])
+    assert (a.decision, a.id_fencer, a.step) == ("STORED", 11, "exact")
+    assert (a.birth_year, a.overwrites_confirmed) == (1983, True)
+
+
+def test_ADM_POL_33_a_declared_year_out_of_the_category_is_ignored():
+    """ADM.POL.33 a declared 1960 is V3, not V1: the registration does not
+    fit, the category is the third value, and no year is written."""
+    a = _admit("PRZYKLADOWY Bogdan", registrations=[_reg("PRZYKŁADOWY", "Bogdan", 1960)])
+    assert (a.decision, a.id_fencer, a.birth_year, a.overwrites_confirmed) == (
+        "STORED",
+        11,
+        None,
+        False,
+    )
+
+
+def test_ADM_POL_34_namesakes_keep_their_years():
+    """ADM.POL.34 two BLIŹNIAK Jan, 1979 and 1985, confirmed. A declared 1983
+    fits neither: a new fencer, and no year of a namesake is overwritten."""
+    twins = [_f(31, "BLIŹNIAK", "Jan", 1979), _f(32, "BLIŹNIAK", "Jan", 1985)]
+    a = _admit("BLIZNIAK Jan", roster=twins, registrations=[_reg("BLIŹNIAK", "Jan", 1983)])
+    assert (a.decision, a.id_fencer, a.birth_year, a.overwrites_confirmed) == (
+        "NEW",
+        None,
+        1983,
+        False,
+    )
+
+
+def test_ADM_POL_35_a_year_that_the_source_prints_does_not_overwrite():
+    """ADM.POL.35 D14 is about the declared year. A year of the source that
+    differs from a confirmed year is still another person (D10 A)."""
+    a = _admit("PRZYKLADOWY Bogdan", year=1983)
+    assert (a.decision, a.overwrites_confirmed) == ("NEW", False)
+
+
+def test_ADM_POL_36_the_pipeline_writes_the_declared_year_and_reports_the_overwrite():
+    """ADM.POL.36 ResolveFencers writes the declared year, confirmed, and the
+    run reports a move of a confirmed year, anchored on the declaration."""
+    from python.pipeline.core.contract import Context, Services
+    from python.pipeline.plugins.bridge import LEGACY
+    from python.pipeline.plugins.resolve_fencers import ResolveFencers
+
+    parsed = ParsedTournament(
+        source_kind=SourceKind.FTL,
+        results=[_row("PRZYKLADOWY Bogdan", 6)],
+        weapon="FOIL",
+        gender="M",
+        category_hint="V1",
+        season_end_year=SEASON_END,
+    )
+    pctx = PipelineContext(parsed=parsed, overrides=Overrides(), season_end_year=SEASON_END)
+    pctx.event = {"id_event": 1, "txt_code": "PEW3efs-2025-2026"}
+    ctx = Context()
+    ctx.data[LEGACY] = pctx
+    ctx.data["parsed"] = parsed
+    ctx.data["event"] = pctx.event
+    db = MagicMock()
+    db.fetch_fencer_db.return_value = [_f(11, "PRZYKŁADOWY", "Bogdan", 1980)]
+    db.fetch_spws_starter_ids.return_value = set()
+    db.fetch_registrations_for_identity.return_value = [_reg("PRZYKŁADOWY", "Bogdan", 1983)]
+    plugin = ResolveFencers()
+    ctx._begin(plugin)
+    plugin.run(ctx, Services(db=db))
+    ctx._end()
+
+    db.update_fencer_birth_year.assert_called_once_with(11, 1983, estimated=False)
+    db.insert_fencer.assert_not_called()
+    (moved,) = pctx.reconciled_fencers
+    assert (moved["old_birth_year"], moved["new_birth_year"], moved["was_confirmed"]) == (
+        1980,
+        1983,
+        True,
+    )
+    assert moved["anchor"] == "declared at registration"
+
+
+@pytest.mark.parametrize(
+    ("code", "kind", "check"),
+    [
+        ("PEW3efs-2026-2027", "information", "info.declaration_over_confirmed"),
+        ("PPW1-2026-2027", "identity", "identity.declaration_over_confirmed"),  # §5
+    ],
+)
+def test_ADM_POL_37_at_an_international_event_the_overwrite_is_information(code, kind, check):
+    """ADM.POL.37 the gate check that blocks a declaration over a confirmed
+    year becomes information at an international event (D14). It names the
+    fencer and both years. The domestic route does not change."""
+    from python.tests.test_promotion_gate import _checks, _eval, _with_identity
+
+    moved = {
+        "id_fencer": 11,
+        "scraped_name": "PRZYKLADOWY Bogdan",
+        "old_birth_year": 1980,
+        "new_birth_year": 1983,
+        "was_confirmed": True,
+        "anchor": "declared at registration",
+    }
+    run = _with_identity(reconciled=[moved])
+    run["txt_event_code"] = code
+    result = _eval(run=run, checks=_checks(event=code, fitting_years={"11": [1980, 1981, 1983]}))
+    found = [f for f in result.findings if "declaration" in f.check]
+    assert [(f.kind, f.check) for f in found] == [(kind, check)]
+    assert "PRZYKLADOWY Bogdan" in found[0].message
+    assert "1980" in found[0].message and "1983" in found[0].message
+
+
+def test_ADM_POL_38_a_fencer_with_an_spws_start_takes_the_declared_year_too():
+    """ADM.POL.38 most fencers that D14 meets have an SPWS start. ADR-106 §1
+    stores such a row first; it carries the declared year and the overwrite
+    too, and an estimated year of an SPWS starter takes the declared year."""
+    from python.pipeline.international_admission import admit
+
+    def go(roster, by):
+        return admit(
+            "PRZYKLADOWY Bogdan",
+            "POL",
+            category="V1",
+            season_end_year=SEASON_END,
+            roster=roster,
+            spws_starters={11},
+            registrations=[_reg("PRZYKŁADOWY", "Bogdan", by)],
+            bracket_gender="M",
+        )
+
+    a = go(ROSTER, 1983)
+    assert (a.decision, a.id_fencer, a.birth_year, a.overwrites_confirmed) == (
+        "STORED",
+        11,
+        1983,
+        True,
+    )
+    b = go([_f(11, "PRZYKŁADOWY", "Bogdan", 1981, estimated=True)], 1983)
+    assert (b.id_fencer, b.birth_year, b.overwrites_confirmed) == (11, 1983, False)
+    c = go(ROSTER, 1980)
+    assert (c.id_fencer, c.birth_year) == (11, None)
+
+
+def test_ADM_POL_39_the_ingest_does_not_make_a_deleted_fencer_again():
+    """ADM.POL.39 (C3, Q1 A) the administrator deleted NIEISTNIEJĄCY Zenon,
+    a fencer that an ingest made by error. The next ingest makes no fencer
+    for his row and stores no result; another new fencer is made as before."""
+    from python.pipeline.core.contract import Context, Services
+    from python.pipeline.plugins.bridge import LEGACY
+    from python.pipeline.plugins.resolve_fencers import ResolveFencers
+
+    parsed = ParsedTournament(
+        source_kind=SourceKind.FTL,
+        results=[_row("NIEISTNIEJACY Zenon", 3), _row("NOWICJUSZ Kamil", 5)],
+        weapon="FOIL",
+        gender="M",
+        category_hint="V1",
+        season_end_year=SEASON_END,
+    )
+    pctx = PipelineContext(parsed=parsed, overrides=Overrides(), season_end_year=SEASON_END)
+    pctx.event = {"id_event": 1, "txt_code": "PEW3efs-2025-2026"}
+    ctx = Context()
+    ctx.data[LEGACY] = pctx
+    ctx.data["parsed"] = parsed
+    ctx.data["event"] = pctx.event
+    db = MagicMock()
+    db.fetch_fencer_db.return_value = []
+    db.fetch_spws_starter_ids.return_value = set()
+    db.fetch_registrations_for_identity.return_value = []
+    db.fetch_deleted_fencers.return_value = [
+        {"txt_surname": "NIEISTNIEJĄCY", "txt_first_name": "Zenon"}
+    ]
+    db.insert_fencer.return_value = 951
+    plugin = ResolveFencers()
+    ctx._begin(plugin)
+    plugin.run(ctx, Services(db=db))
+    ctx._end()
+
+    assert [(m.scraped_name, m.id_fencer, m.method) for m in pctx.matches] == [
+        ("NIEISTNIEJACY Zenon", None, "EXCLUDED"),
+        ("NOWICJUSZ Kamil", 951, "AUTO_CREATED"),
+    ]
+    assert db.insert_fencer.call_count == 1
+    assert "deleted" in pctx.matches[0].notes

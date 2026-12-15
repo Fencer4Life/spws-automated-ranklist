@@ -123,14 +123,14 @@
 
 <div class="wrap">
 
-  <p class="eyebrow">CERT ingest · fencer table · Admin UI · Implementation Plan · rev 11 · 15 Dec 2026</p>
+  <p class="eyebrow">CERT ingest · fencer table · Admin UI · Implementation Plan · rev 12 · 15 Dec 2026</p>
   <h1>A Polish result always gets a fencer entry</h1>
   <p class="dek">Your rules of 15 Dec. <b>Each result printed POL needs a fencer table entry</b>, with the declared or an estimated birth year. <b>"Pending" is that new entry: you confirm its birth year, or delete it.</b> It never stops an ingest. Today, one Polish name with no fencer entry stopped the whole Łomianki ingest.</p>
   <div class="meta">
     <span class="pill danger"><span class="dot"></span>CERT run 24 FAILED · Łomianki not written</span>
     <span class="pill warn"><span class="dot"></span>Jakimiak registered: M, born 1973</span>
-    <span class="pill"><span class="dot"></span>Release 1 built · not committed</span>
-    <span class="pill"><span class="dot"></span>Rev 11 · D10 to D13 signed</span>
+    <span class="pill"><span class="dot"></span>Release 1 on main 237a6b3f</span>
+    <span class="pill"><span class="dot"></span>Rev 12 · D10 to D14 signed</span>
   </div>
 
   <hr class="rule">
@@ -383,6 +383,20 @@
 </svg>
 
 
+    <h3>D14 · The declared year against a confirmed year <span class="chip never">your rule, 15 Dec</span> (release 2, new in rev 12)</h3>
+    <p>Release 1 follows D10 A to the letter. The registration of a row can declare a year that differs from the confirmed year of the fencer. The row is then another person, and it makes a new fencer. A typo in a declared year then gives a duplicate. Your rule replaces that effect:</p>
+    <blockquote>"the declared year on registration, is validated and corrected at the competition, if it is not in agreement with the age category, it should be ignored, if it is in agreement with the age category of the ingested event, it should overwrite the fencer table value. add this to the release 2"</blockquote>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Declared year of the registration</th><th>Release 1 (on main)</th><th>Release 2 (your rule)</th></tr></thead>
+      <tbody>
+        <tr><td>Not in the category of the bracket of the ingested event</td><td>Ignored. The category is the third value.</td><td>The same.</td></tr>
+        <tr><td>In the category, and one fencer has the name with the same year, or with an estimated year</td><td>He is the row. An estimated year becomes the declared year.</td><td>The same.</td></tr>
+        <tr><td>In the category, and one fencer has the name with <b>another confirmed year</b></td><td>A new fencer, with the declared year.</td><td><b>He is the row, and his birth year becomes the declared year.</b> The Telegram message names him with the old and the new year.</td></tr>
+        <tr><td>In the category, and two or more fencers have the name</td><td>The fencer with the declared year is the row. With none, a new fencer.</td><td>The same: the year tells namesakes apart (D11 A). No year of a namesake is overwritten.</td></tr>
+      </tbody>
+    </table></div>
+    <p>What release 2 changes for it (C11): the admission, and the gate check <code>identity.declaration_over_confirmed</code>, which blocks such a move today. For an international event it becomes information that names the fencer and both years. Until release 2, each dry-run list shows a new fencer that has the name of a fencer with another year. I stop at such a row and ask you before the ingest.</p>
+
     <h3>D12 · When does a new fencer with an estimated year go to PROD? <span class="chip never">signed: A</span></h3>
     <p>Your two sentences of A3 fit two different sequences. You chose A.</p>
     <div class="tablewrap"><table>
@@ -442,10 +456,10 @@
 
     <h3>Order of work now</h3>
     <ol class="steps">
-      <li>Signed: D10 to D13, each A.</li>
+      <li>Signed: D10 to D13, each A. D14 is your rule of 15 Dec.</li>
       <li>Release 1, the rest: RED tests and code for D10. ADR-129 gets A1 to A4 with your words and the decisions. Gates. You set the branch description. Commit and release to CERT and PROD.</li>
       <li>Madrid, Budapest, Łomianki: each with a dry run, your sign-off, the CERT ingest and the promote. With D12 A they do not wait for release 2.</li>
-      <li>Release 2: the before and after sheet of the view "Fencers" with C1 to C10, your approval, then the build. The admin guide C10 is part of it.</li>
+      <li>Release 2: the before and after sheet of the view "Fencers" with C1 to C11, your approval, then the build. The admin guide C10 is part of it.</li>
     </ol>
   </section>
 
@@ -892,7 +906,7 @@
     <p>The check after each promote: the PROD fingerprint equals the CERT fingerprint. The new entries on PROD equal the list that you signed.</p>
 
     <h3>Release 2 · the Admin UI on fencers, made coherent</h3>
-    <p>Section 08 has the analysis and the change. No new screen. Rev 10 adds C8 and C9: what you decide about a fencer on CERT goes to PROD (section 00). Rev 11 adds C10: the admin guide.</p>
+    <p>Section 08 has the analysis and the change. No new screen. Rev 10 adds C8 and C9: what you decide about a fencer on CERT goes to PROD (section 00). Rev 11 adds C10: the admin guide. Rev 12 adds C11: the declared year overwrites a confirmed year (D14).</p>
     <ol class="steps">
       <li>A before and after sheet of the view "Fencers" with its three tabs. You approve it before code.</li>
       <li><b>RED first:</b> Vitest for each change of section 08. pgTAP for the delete of a fencer.</li>
@@ -944,6 +958,7 @@
         <tr><td><b>C8</b></td><td><b>New in rev 10.</b> A save of a fencer on CERT goes to PROD: the workflow "fencer to PROD" (section 00, D12 and D13). The row shows the state of the send, and has the button "Send to PROD again".</td><td>The Edge Function <code>dispatch-workflow</code>, the pattern of <code>promote.yml</code>.</td><td>A3</td></tr>
         <tr><td><b>C9</b></td><td><b>New in rev 10.</b> The actions of C3 done on CERT go to PROD by the same workflow (I9).</td><td>C8.</td><td>I9</td></tr>
         <tr><td><b>C10</b></td><td><b>New in rev 11.</b> The admin guide "A Polish result with no fencer": a handbook page with the description, the diagrams and your actions for each case (section 00).</td><td>The handbook, the operator runbooks.</td><td>your request</td></tr>
+        <tr><td><b>C11</b></td><td><b>New in rev 12.</b> A declared year in the category of the ingested bracket overwrites a confirmed year of the fencer (D14). A declared year out of the category is ignored.</td><td><code>registration_fit</code>, <code>update_fencer_birth_year</code>, the gate.</td><td>D14</td></tr>
       </tbody>
     </table></div>
     <p>A fuzzy link of the ingest writes an alias. It shows in the tab "Aliases" under the filter for aliases that nobody reviewed, with the actions Keep and Transfer that exist today.</p>
@@ -978,6 +993,6 @@
     </ul>
   </section>
 
-  <p class="foot">plan · pol-result-gets-pending-fencer-entry · rev 11 · 15 Dec 2026 · replaces unknown-pol-row-blocks-ingest-plan (rev 1 to 3)</p>
+  <p class="foot">plan · pol-result-gets-pending-fencer-entry · rev 12 · 15 Dec 2026 · replaces unknown-pol-row-blocks-ingest-plan (rev 1 to 3)</p>
 </div>
 </html>

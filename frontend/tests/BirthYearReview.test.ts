@@ -81,9 +81,11 @@ describe('BirthYearReview (ADR-035)', () => {
     await fireEvent.click(rows[0].querySelector('.card-header')!)
     const form = container.querySelector('[data-field="edit-form"]')
     expect(form).not.toBeNull()
-    // Read-only fields visible
-    expect(form!.textContent).toContain('KOWALSKI')
-    expect(form!.textContent).toContain('Jan')
+    // ADR-129 release 2, Q2 A (the sheet approved on 15 Dec 2026): the name is
+    // two fields now; the club and the nationality stay read-only.
+    expect((form!.querySelector('[data-field="surname-input"]') as HTMLInputElement).value).toBe('KOWALSKI')
+    expect((form!.querySelector('[data-field="first-name-input"]') as HTMLInputElement).value).toBe('Jan')
+    expect(form!.querySelector('.readonly-fields')!.textContent).toContain('WKS')
   })
 
   // 9.106 — Edit form: editable birth year + accuracy dropdown

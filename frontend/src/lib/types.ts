@@ -745,6 +745,40 @@ export interface FencerListItem {
   txt_nationality: string | null
 }
 
+// ADR-129 release 2: the Admin view "Fencers" (the sheet of 15 Dec 2026).
+/** fn_fencer_registrations: a registration with a link to the fencer, or with his name and no link. */
+export interface FencerRegistration {
+  id_registration: number
+  txt_event_code: string
+  txt_surname: string
+  txt_first_name: string
+  enum_gender: string
+  int_birth_year: number
+  arr_weapons: string[] | null
+  txt_country: string | null
+  dt_created: string
+  bool_linked: boolean
+}
+
+/** fn_fencer_send_states: the last send of a fencer of CERT to PROD. */
+export interface FencerSendState {
+  id_fencer?: number
+  txt_action?: 'SAVE' | 'MERGE' | 'DELETE'
+  txt_state: 'SENDING' | 'WRITTEN' | 'REFUSED'
+  txt_reason: string | null
+  ts_updated: string
+}
+
+/** fn_deleted_fencers: a kept delete decision (Q1 A). */
+export interface DeletedFencer {
+  id_fencer_deleted: number
+  id_fencer: number
+  txt_surname: string
+  txt_first_name: string
+  txt_event_code: string | null
+  dt_deleted: string
+}
+
 export interface FencerTournamentRow {
   id_result: number
   txt_tournament_code: string

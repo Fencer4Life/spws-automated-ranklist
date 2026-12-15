@@ -1,6 +1,6 @@
 # ADR-129: Each Result Printed POL at an International Event Gets a Fencer Table Entry
 
-**Status:** Accepted. The user signed the decisions in chat on 2026-12-15 (D1 to D4, D6 to D9, the sequence of the events). The user signed this text in chat on 2026-12-15 with the words "Sign ADR-129". The user answered the amendment A1 to A4 and signed D10 to D13 in chat on 2026-12-15. Release 1 (§1 to §4, with D10 to D12) is built test-first, and release 2 (the Admin UI, D13) is not started. Nothing is released.
+**Status:** Accepted. The user signed the decisions in chat on 2026-12-15 (D1 to D4, D6 to D9, the sequence of the events). In chat on 2026-12-15, the user signed this text ("Sign ADR-129"), answered A1 to A4 and signed D10 to D13. Release 1 (§1 to §4, with D10 to D12) is released to CERT and PROD on 2026-12-15 (main 237a6b3f). The user added D14 and approved the sheet of release 2 (S1 to S10, Q1 to Q3 as recommended) and I13 in chat on 2026-12-15. Release 2 (the view Fencers, D13, D14) is built test-first and is not released.
 
 **Date:** 2026-12-15
 
@@ -66,6 +66,14 @@ The Telegram message of each run names each new fencer and each fuzzy link. A ne
 
 A row of another country is decided as in ADR-106 §1: exact identity to a fencer with an SPWS start, else not stored. It never makes a fencer and gets no fuzzy match. The domestic and PZSz routes do not change in this record (D4 A: the domestic route follows in a later release). Closed seasons are not ingested again (D6 A).
 
+## The design in pictures
+
+The decision in one picture: the row, the four match steps in their order, the outcomes, and what the administrator decides later. The picture uses no code names. An amendment that makes it wrong redraws it or deletes it.
+
+![Decision diagram: a result row printed POL at an international event goes through four match steps in order: same surname, first name and birth year; a known alias; a registration for an event; a sure fuzzy match, which writes an alias. One fencer found: the result is stored for that fencer, and an estimated or no birth year takes the year of the row, as a declared year can. No fencer: a new fencer with the declared or an estimated birth year, and the result is stored. No fencer and the name of a deleted fencer: nothing is stored. A row of another country follows ADR-106. Later the administrator decides in the view Fencers on CERT, and each change goes to PROD.](../assets/diagrams/pol-result-gets-fencer-decision.svg)
+
+How it is built: the handbook page [Identity and recompute](../handbook/subsystems/identity-and-recompute.html#pol-result-gets-fencer) shows two sequence diagrams of the code. One shows the ingest of an international bracket, the other "fencer to PROD". They change with the code.
+
 ## Alternatives considered
 
 1. **ADR-106 Alternatives item 2, "create a fencer for any row printed POL"**, was rejected because FencingTimeLive publishes no birth year. It is answered here. The year comes from our registration when there is one (ADR-093). Otherwise it is an estimate with the mark, and the admin confirms it. The category of the bracket bounds the estimate.
@@ -93,6 +101,59 @@ The build of release 1 found four points, A1 to A4. The user answered each one i
 - **A3 · The CERT gate (D12 A).** The check `identity.estimated_year` blocks the promote when a fencer of the event has an estimated birth year. A new fencer of §2 without a known year has an estimated year. He is not on PROD before the promote, so the admin cannot confirm the year there. At an international event, the estimated year of a fencer that the run created is now information that names him, not a block. Each other estimated year still blocks. The user: "this is fine".
 - **A3 · From CERT to PROD (D13 A, release 2).** The refresh before each CERT ingest makes the fencers of CERT equal to the fencers of PROD (ADR-108 §2). A year confirmed only on CERT is thus lost. In release 2, each save of a fencer in the Admin UI on CERT starts the workflow "fencer to PROD". The start goes through the Edge Function `dispatch-workflow` (ADR-041). The workflow creates the fencer on PROD with the id of CERT, or updates him. It refuses if another person has the id or the name. A handbook page, the admin guide, describes the use case with its diagrams and the actions of the admin.
 - **A4 · The alias write.** No database connector had `update_fencer_aliases`, so a fuzzy link of the plugin pipeline wrote no alias (on LOCAL, CERT or PROD). The recorded run now keeps the new plan operation `add_fencer_alias`, and `fn_promote_event_apply` writes it with `fn_update_fencer_aliases` (migration `20261215000001`). Step 4 uses the AUTO_MATCHED status of the matcher. That status needs a score of 95 or more and a birth year that does not contradict. A tie counts only when the category tells the fencers apart. The domestic route and the PZSz route do not change. The user: "Domestic is out of scope for now. as well as PZSz organized events".
+
+## Amendment of 2026-12-15 — release 2: the view Fencers, and fencer to PROD
+
+Sources: the plan (rev 12, D14), the sheet `doc/plans/fencers-view-release-2-sheet-2026-12-15.html` (rev 4, approved by the user in chat with "Approve as recommended"), and the report `doc/plans/results-outside-birth-year-category-prod-2026-12-15.html` (I13, approved with "Yes, into release 2").
+
+### R1 · Where the administrator decides (D13 A replaces D3 A)
+
+§3 says that the admin decides on PROD after the promote. That is no longer true. The administrator decides in the view Fencers of the Admin page on CERT. Each decision goes to PROD at once through the workflow `fencer-to-prod.yml`. Without it, the refresh before the next CERT ingest gives CERT the fencers of PROD again, and the decision is lost (ADR-108 §2).
+
+### R2 · The declared year against a confirmed year (D14)
+
+The user's rule of 2026-12-15 is about a birth year declared at registration, in the category of the bracket. It replaces the confirmed year of the one fencer with that name (`_declared_over_confirmed` in `python/pipeline/international_admission.py`). A declared year outside the category changes nothing, and no year of a namesake is replaced. A year from the source never replaces a confirmed year. At an international event the gate shows each replacement as information (`info.declaration_over_confirmed`), not as a block. A fencer with an SPWS start follows the same rule and D10 A, because most fencers that D14 meets have an SPWS start.
+
+### R3 · The view Fencers
+
+`FencerView.svelte` replaces the tabs of `App.svelte`. It opens on the first tab with work. The count of a tab is the estimated years, the missing years and the proposals (Q3 A).
+
+The row of a fencer that an ingest made shows these items:
+
+- the event, and the registrations of the fencer (`fn_fencer_registrations`)
+- the name as two fields that a save writes (Q2 A, `fn_update_fencer_name`), and the old name becomes an alias
+- the results that a new year moves to another category (C12, S10)
+- the state of the send to PROD.
+
+A merge (`fn_admin_merge_fencers`) and a delete (`fn_delete_ingest_fencer`) each open a confirm window. The window "Create a fencer" is the one form of a new fencer (`FencerFormFields.svelte`). The database function behind it now writes the accuracy of the year (`fn_split_fencer_from_alias`). "Transfer" of an alias opens the fencer search, not a browser prompt.
+
+### R4 · A deleted fencer stays deleted (Q1 A)
+
+A delete keeps a decision in `tbl_fencer_deleted` with the folded name. A row printed POL that would make a new fencer with that name is EXCLUDED instead (`_is_deleted` in `resolve_fencers.py`). The list of deleted fencers has the button "Pozwól utworzyć ponownie" (`fn_allow_deleted_fencer`). The take-back goes to PROD too (action ALLOW), because promote replays the CERT run against PROD, and PROD reads its own kept decisions.
+
+### R5 · Fencer to PROD
+
+`tbl_fencer_send` keeps the last send of each fencer: the action (SAVE, MERGE, DELETE, ALLOW), the state (SENDING, WRITTEN, REFUSED), the reason and the administrator. The Admin page writes no action and no payload. A save records only the id (`fn_record_fencer_save`). A merge, a delete and a take-back record their send inside their own function, with a payload that the database builds. "Wyślij na PROD ponownie" starts the recorded send again and keeps its action and payload (`fn_fencer_send_again`). Only the service role can call `fn_fencer_send_start`.
+
+When a fencer row goes, for example in the refresh before a CERT ingest, its save or merge state goes too (`trg_fencer_send_forget`).
+
+The Edge Function `dispatch-workflow` starts the workflow for a session with MFA. The workflow (`python/pipeline/promotion/fencer_to_prod.py`, the lane prod-write) calls `fn_fencer_to_prod` on PROD first as a dry run, then for the write.
+
+PROD refuses a change for another person (`ID_OTHER_PERSON`, `MERGE_SURVIVOR_DIFFERS`, `MERGE_DUPLICATE_DIFFERS`) or for a name and year in use (`NAME_YEAR_EXISTS`). The refusal goes to the row and to Telegram. A save that makes a new fencer of PROD starts the CERT ingest again for each event of that fencer. The audit log of PROD names the administrator of CERT.
+
+### R6 · The category check leaves out a SENIOR tournament (I13)
+
+`vw_vcat_violation` listed 17 PZSz senior results on PROD as category violations. A SENIOR tournament has no V-category, so the view now leaves it out.
+
+### R7 · The pictures
+
+The decision diagram of this record is new, drawn from the decision and not from a plan revision. The two diagrams of the plan (rev 9) are not taken: they show the design before the build ("Admin UI · Fencers (today)"). The handbook page Identity and recompute shows the two sequence diagrams of the code. From this amendment on, each amendment redraws or deletes a picture of this record that it makes wrong.
+
+### R8 · Consequences
+
+- **Code.** Migration `20261216000001_fencer_admin_actions.sql`. The workflow `.github/workflows/fencer-to-prod.yml` and its place in the allowlist of `dispatch-workflow`. `fencer_to_prod.py`. `FencerView.svelte`, `FencerActionConfirm.svelte`, `FencerFormFields.svelte`, `src/lib/fencerAdmin.ts`. `CreateFencerModal.svelte` is removed.
+- **Tests.** pgTAP `160_fencer_admin_actions.sql` (FADM.01 to FADM.57, 60 assertions). pytest FTP.01 to FTP.13 and ADM.POL.32 to ADM.POL.39. Vitest FADMUI.01 to FADMUI.48.
+- **Not fixed here.** The domestic route (D4 A). The club table (A1). Munich and MSW (D5).
 
 ## Open items
 

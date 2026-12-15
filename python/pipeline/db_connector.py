@@ -100,6 +100,18 @@ class DbConnector:
         )
         return resp.data or []
 
+    def fetch_deleted_fencers(self) -> list[dict]:
+        """The fencers that the administrator deleted because an ingest made
+        them by error, while the decision stands (ADR-129 release 2, C3, Q1 A):
+        the ingest makes none of them again."""
+        resp = (
+            self._sb.table("tbl_fencer_deleted")
+            .select("txt_surname, txt_first_name")
+            .is_("ts_allowed", "null")
+            .execute()
+        )
+        return resp.data or []
+
     def add_fencer_alias(self, id_fencer: int, alias: str) -> None:
         """Write one alias of a fencer (ADR-129 §1 step 4) with
         fn_update_fencer_aliases, which ignores an alias already there."""

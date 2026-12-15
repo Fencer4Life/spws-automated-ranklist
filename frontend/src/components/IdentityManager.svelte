@@ -1,7 +1,7 @@
 {#if isAdmin}
   <div data-field="identity-queue" class="identity-queue">
     <div class="queue-header">
-      <h3>{t('identity_title')}</h3>
+      <h3>{t('fencer_tab_matches')}</h3>
       <div class="status-counts">
         {#each statusKeys as status}
           <span data-field="count-{status}" class="count-badge count-{status.toLowerCase()}">
@@ -126,50 +126,20 @@
                 </div>
               {/if}
 
-              <div class="form-fields">
-                <div class="field-row">
-                  <label class="form-field">
-                    <span class="field-label">{t('identity_surname')}</span>
-                    <input
-                      data-field="surname-input"
-                      type="text"
-                      class="field-input surname"
-                      bind:value={editSurname}
-                      oninput={(e) => { editSurname = (e.target as HTMLInputElement).value.toUpperCase() }}
-                    />
-                  </label>
-                  <label class="form-field">
-                    <span class="field-label">{t('identity_first_name')}</span>
-                    <input data-field="first-name-input" type="text" class="field-input" bind:value={editFirstName} />
-                  </label>
-                </div>
-                <div class="field-row">
-                  <label class="form-field">
-                    <span class="field-label">{t('identity_gender')}</span>
-                    <select data-field="gender-select" class="field-input {isEditGenderMismatch(candidate) ? 'gender-mismatch-select' : ''}" bind:value={editGender}>
-                      <option value="M">M</option>
-                      <option value="F">F</option>
-                    </select>
-                    {#if isEditGenderMismatch(candidate)}
-                      <span class="mismatch-warn">⚠ {t('identity_gender_mismatch')}</span>
-                    {/if}
-                  </label>
-                  <label class="form-field">
-                    <span class="field-label">{t('identity_birth_year')}</span>
-                    <input data-field="birth-year-input" type="number" class="field-input" bind:value={editBirthYear} placeholder="e.g. 1970" />
-                  </label>
-                  <label class="form-field">
-                    <span class="field-label">{t('identity_birth_year_type')}</span>
-                    <select data-field="birth-year-estimated" class="field-input" bind:value={editBirthYearEstimated}>
-                      <option value={false}>{t('identity_birth_year_exact')}</option>
-                      <option value={true}>{t('identity_birth_year_estimated')}</option>
-                    </select>
-                  </label>
-                </div>
-              </div>
+              <FencerFormFields
+                bind:surname={editSurname}
+                bind:firstName={editFirstName}
+                bind:gender={editGender}
+                bind:birthYear={editBirthYear}
+                bind:estimated={editBirthYearEstimated}
+                estimate={estimateBirthYear(categoryOf(candidate), seasonEndOf(candidate))}
+                category={categoryOf(candidate)}
+                seasonEndYear={seasonEndOf(candidate)}
+                genderWarning={isEditGenderMismatch(candidate) ? t('identity_gender_mismatch') : ''}
+              />
 
               <div class="form-actions">
-                <button data-field="save-btn" class="action-btn save" disabled={!canSave} onclick={() => { handleSave(candidate) }}>
+                <button data-field="save-btn" class="action-btn save" disabled={!canSave || !yearAllowed(candidate)} onclick={() => { handleSave(candidate) }}>
                   {t('identity_save')}
                 </button>
                 {#if candidate.enum_status === 'PENDING' || candidate.enum_status === 'UNMATCHED' || candidate.enum_status === 'AUTO_MATCHED'}
@@ -192,6 +162,9 @@
 <script lang="ts">
   import type { MatchCandidate, MatchStatus, FencerListItem, GenderType } from '../lib/types'
   import { t } from '../lib/locale.svelte'
+  import { estimateBirthYear } from '../lib/birthYearEstimate'
+  import { birthYearRange, inRange } from '../lib/birthYearRange'
+  import FencerFormFields from './FencerFormFields.svelte'
 
   let {
     candidates = [] as MatchCandidate[],
@@ -217,7 +190,8 @@
     onupdategender?: (fencerId: number, gender: GenderType) => void
   } = $props()
 
-  let statusFilter = $state<MatchStatus | 'ALL'>('PENDING')
+  // ADR-129 release 2 (S7, C6, D8 A): the record of each link opens on All.
+  let statusFilter = $state<MatchStatus | 'ALL'>('ALL')
   let editingMatchId: number | null = $state(null)
 
   // Edit form state
@@ -270,6 +244,22 @@
     editSurname.trim().length > 0 && editFirstName.trim().length > 0
       && (editChoice !== 'SEARCH' || editFencerId != null)
   )
+
+  // S6: the category and the season end year from the tournament code
+  // (…-V2-M-FOIL-2026-2027), for the suggested year and the range of FR-182.
+  function categoryOf(candidate: MatchCandidate): string | null {
+    return /-(V[0-4])-/.exec(candidate.txt_tournament_code ?? '')?.[1] ?? null
+  }
+
+  function seasonEndOf(candidate: MatchCandidate): number | null {
+    const m = /(\d{4})$/.exec(candidate.txt_tournament_code ?? '')
+    return m ? Number(m[1]) : null
+  }
+
+  // A year is optional here; a typed one must be in the range.
+  function yearAllowed(candidate: MatchCandidate): boolean {
+    return editBirthYear == null || inRange(editBirthYear, birthYearRange(seasonEndOf(candidate)))
+  }
 
   function confidenceClass(confidence: number | null): string {
     if (confidence == null) return 'confidence-low'
