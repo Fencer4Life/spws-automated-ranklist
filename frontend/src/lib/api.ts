@@ -1110,7 +1110,16 @@ export async function updateFencerGender(fencerId: number, gender: GenderType): 
 // ---------------------------------------------------------------------------
 
 /** S2: the fencers that a finished ingest made (the run records; none on PROD). */
-export async function fetchFencersMadeByIngest(): Promise<{ id_fencer: number; txt_event_code: string; dt_made: string }[]> {
+export interface FencerMadeByIngest {
+  id_fencer: number
+  txt_event_code: string
+  dt_made: string
+  /** Release 3 (R10): PROD does not have him yet. */
+  bool_waits?: boolean
+  jsonb_results?: { category: string; weapon: string; place: number | null }[]
+}
+
+export async function fetchFencersMadeByIngest(): Promise<FencerMadeByIngest[]> {
   const { data, error } = await getClient().rpc('fn_fencers_made_by_ingest')
   if (error) throw error
   return data ?? []

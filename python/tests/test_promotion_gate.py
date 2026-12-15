@@ -705,3 +705,65 @@ class TestTheCommandLine:
             ["--event", "PPW1-2026-2027", "--target", "local", "--main-commit", COMMIT],
         )
         assert recorded["target"].read_only is False
+
+
+class TestEventFields:
+    """GATE.EVENT.01-05 (ADR-129 release 3, R13): the check input.event names
+    each field of the event that differs, with the two values. The words
+    "Refresh CERT from PROD" stay only for a field that the refresh copies."""
+
+    FIELDS = {
+        "dt_start": "2026-12-12",
+        "dt_end": "2026-12-13",
+        "season": "SPWS-2026-2027",
+        "prior_event": None,
+        "source_overrides": None,
+    }
+
+    def _event(self, cert: dict | None, prod: dict | None) -> g.Finding:
+        state = g.ProdState(
+            parts=dict(PARTS, event="other"), taken_ids=frozenset(), event_fields=prod
+        )
+        result = _eval(prod=state, event_fields=cert)
+        assert _kinds(result) == [("precondition", "input.event")]
+        return result.findings[0]
+
+    def test_an_empty_prior_event_on_cert_is_named_and_the_refresh_fills_it(self):
+        """GATE.EVENT.01 — the case of PEW5efs-2026-2027, 15 Dec 2026."""
+        f = self._event(self.FIELDS, dict(self.FIELDS, prior_event="PEW6efs-2025-2026"))
+        assert "prior_event: CERT has nothing, PROD has PEW6efs-2025-2026" in f.message
+        assert "Refresh CERT from PROD" in f.message
+        assert "re-ingest CERT" in f.message
+
+    def test_another_field_is_named_with_no_refresh_advice(self):
+        """GATE.EVENT.02"""
+        f = self._event(
+            dict(self.FIELDS, prior_event="PEW1efs-2025-2026"),
+            dict(self.FIELDS, prior_event="PEW6efs-2025-2026", dt_end="2026-12-14"),
+        )
+        assert "dt_end: CERT has 2026-12-13, PROD has 2026-12-14" in f.message
+        assert "prior_event: CERT has PEW1efs-2025-2026, PROD has PEW6efs-2025-2026" in f.message
+        assert "Refresh CERT from PROD" not in f.message
+        assert "Make each field equal on CERT and PROD" in f.message
+
+    def test_fields_equal_now_only_need_a_new_ingest(self):
+        """GATE.EVENT.03 — the administrator made them equal after the run."""
+        f = self._event(self.FIELDS, dict(self.FIELDS))
+        assert "is equal on CERT and PROD now" in f.message
+        assert "Refresh CERT from PROD" not in f.message
+        assert "Re-ingest CERT" in f.message
+
+    def test_without_the_fields_the_text_gives_no_refresh_advice(self):
+        """GATE.EVENT.04 — a read of the fields that gave nothing."""
+        f = self._event(None, None)
+        assert "PROD's event changed since the CERT run" in f.message
+        assert "Refresh CERT from PROD" not in f.message
+
+    def test_the_season_part_gives_no_refresh_advice_and_the_roster_keeps_it(self):
+        """GATE.EVENT.05 — the refresh copies the roster and the registrations,
+        not the season."""
+        result = _eval(prod=_prod(parts=dict(PARTS, season="s2", roster="r2")))
+        by = {f.check: f.message for f in result.findings}
+        assert "Refresh CERT from PROD" in by["input.roster"]
+        assert "Refresh CERT from PROD" not in by["input.season"]
+        assert "Make the season equal on CERT and PROD" in by["input.season"]

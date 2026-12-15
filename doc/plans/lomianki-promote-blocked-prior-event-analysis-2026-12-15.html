@@ -1,0 +1,258 @@
+<meta charset="utf-8">
+<title>Why the promote of Łomianki stopped — analysis 2026-12-15</title>
+<style>
+  :root{
+    --bg:#e8ecf3; --surface:#ffffff; --surface-2:#dce2ec;
+    --ink:#0f1319; --muted:#414b59; --faint:#6b7482;
+    --line:#c9d1dc; --line-strong:#b3bdcc;
+    --accent:#12467e; --accent-ink:#0d3763; --accent-soft:#dbe7f5;
+    --danger:#9e2418; --danger-soft:#f7ddd9;
+    --good:#0f5f37; --good-soft:#d8eede;
+    --warn:#7a4d02; --warn-soft:#f4e6c8;
+    --serif:"Iowan Old Style","Charter","Palatino Linotype",Palatino,Georgia,serif;
+    --sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,"Cascadia Code",Consolas,monospace;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --bg:#12151b; --surface:#1b2029; --surface-2:#232935;
+      --ink:#f1f4f8; --muted:#aeb8c6; --faint:#7c8797;
+      --line:#2c333f; --line-strong:#3c4552;
+      --accent:#8cbdec; --accent-ink:#a9d0f5; --accent-soft:#1a2a3c;
+      --danger:#f59a90; --danger-soft:#331d1a;
+      --good:#6cdc98; --good-soft:#15271b;
+      --warn:#e6bd6f; --warn-soft:#282011;
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#12151b; --surface:#1b2029; --surface-2:#232935;
+    --ink:#f1f4f8; --muted:#aeb8c6; --faint:#7c8797;
+    --line:#2c333f; --line-strong:#3c4552;
+    --accent:#8cbdec; --accent-ink:#a9d0f5; --accent-soft:#1a2a3c;
+    --danger:#f59a90; --danger-soft:#331d1a;
+    --good:#6cdc98; --good-soft:#15271b;
+    --warn:#e6bd6f; --warn-soft:#282011;
+  }
+  :root[data-theme="light"]{
+    --bg:#e8ecf3; --surface:#ffffff; --surface-2:#dce2ec;
+    --ink:#0f1319; --muted:#414b59; --faint:#6b7482;
+    --line:#c9d1dc; --line-strong:#b3bdcc;
+    --accent:#12467e; --accent-ink:#0d3763; --accent-soft:#dbe7f5;
+    --danger:#9e2418; --danger-soft:#f7ddd9;
+    --good:#0f5f37; --good-soft:#d8eede;
+    --warn:#7a4d02; --warn-soft:#f4e6c8;
+  }
+
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:20px;line-height:1.62;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:56rem;margin:0 auto;padding:60px 30px 110px}
+  code,.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+  code{background:var(--surface-2);color:var(--ink);padding:.1em .4em;border-radius:5px;font-size:.82em;font-weight:600;border:1px solid var(--line)}
+  a{color:var(--accent)}
+  a:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:2px}
+
+  .eyebrow{font-family:var(--mono);font-size:14px;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);margin:0 0 16px;font-weight:700}
+  h1{font-family:var(--serif);font-weight:700;font-size:clamp(38px,6vw,56px);line-height:1.06;letter-spacing:-.015em;margin:0 0 20px;text-wrap:balance;max-width:19ch;color:var(--ink)}
+  .dek{font-size:23px;line-height:1.5;color:var(--muted);margin:0 0 28px;max-width:56ch}
+  .dek b{color:var(--ink);font-weight:700}
+  .meta{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 8px}
+  .pill{display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);font-size:14px;letter-spacing:.02em;font-weight:600;padding:7px 13px;border-radius:7px;border:1px solid var(--line-strong);background:var(--surface);color:var(--muted)}
+  .pill .dot{width:8px;height:8px;border-radius:50%;background:var(--accent)}
+  .pill.warn .dot{background:var(--warn)}
+  .pill.danger .dot{background:var(--danger)}
+
+  .rule{height:2px;background:var(--line);border:0;margin:48px 0}
+  section{margin-top:52px}
+  .kicker{font-family:var(--mono);font-size:14px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:700;margin:0 0 10px}
+  h2{font-family:var(--serif);font-weight:700;font-size:33px;line-height:1.14;letter-spacing:-.012em;margin:0 0 18px;text-wrap:balance;color:var(--ink)}
+  h3{font-size:20px;font-weight:800;margin:26px 0 10px;letter-spacing:.005em;color:var(--ink)}
+  p{margin:0 0 16px;max-width:64ch}
+  ul,ol{margin:0 0 16px;padding-left:1.4em;max-width:64ch}
+  li{margin:9px 0}
+  li::marker{color:var(--accent)}
+  strong{font-weight:700;color:var(--ink)}
+  em{font-style:italic;color:var(--ink)}
+
+  .note{border:1px solid var(--line);border-left-width:5px;border-radius:10px;background:var(--surface);padding:18px 22px;margin:20px 0;max-width:none}
+  .note>:last-child{margin-bottom:0}
+  .note .lede{font-weight:800;font-size:19px;margin:0 0 8px;display:flex;align-items:center;gap:11px}
+  .note p{max-width:62ch}
+  .note.danger{border-left-color:var(--danger);background:var(--danger-soft)}
+  .note.danger .lede{color:var(--danger)}
+  .note.good{border-left-color:var(--good);background:var(--good-soft)}
+  .note.good .lede{color:var(--good)}
+  .note.warn{border-left-color:var(--warn);background:var(--warn-soft)}
+  .note.warn .lede{color:var(--warn)}
+  .note.accent{border-left-color:var(--accent);background:var(--accent-soft)}
+  .note.accent .lede{color:var(--accent-ink)}
+  .tick{font-family:var(--mono);font-weight:800;font-size:17px}
+
+  .op{margin:22px 0}
+  .op-tag{display:inline-block;font-family:var(--mono);font-size:14px;font-weight:800;letter-spacing:.09em;padding:5px 12px;border-radius:6px;margin-bottom:2px;background:var(--surface-2);border:1px solid var(--line);color:var(--muted)}
+  .op-tag.c{color:var(--good);background:var(--good-soft);border-color:transparent}
+  .op-tag.u{color:var(--accent);background:var(--accent-soft);border-color:transparent}
+  .op-tag.d{color:var(--danger);background:var(--danger-soft);border-color:transparent}
+  .op .set{font-family:var(--mono);font-size:16px;color:var(--faint);margin-left:10px}
+
+  .tablewrap{overflow-x:auto;margin:18px 0;border:1px solid var(--line);border-radius:10px}
+  table{border-collapse:collapse;width:100%;font-size:17px;min-width:560px}
+  th,td{text-align:left;vertical-align:top;padding:13px 16px;border-bottom:1px solid var(--line)}
+  tr:last-child td{border-bottom:0}
+  thead th{background:var(--surface-2);font-family:var(--mono);font-size:13px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:700}
+  tbody tr:hover{background:var(--surface-2)}
+  td code{background:transparent;border:0;padding:0;font-size:.9em;color:var(--muted)}
+  .chip{font-family:var(--mono);font-size:13px;font-weight:800;letter-spacing:.03em;padding:3px 9px;border-radius:6px;white-space:nowrap}
+  .chip.over{color:var(--danger);background:var(--danger-soft)}
+  .chip.fill{color:var(--accent);background:var(--accent-soft)}
+  .chip.never{color:var(--good);background:var(--good-soft)}
+  .chip.warn{color:var(--warn);background:var(--warn-soft)}
+  .chip.plain{color:var(--muted);background:var(--surface-2);border:1px solid var(--line)}
+  .strike{text-decoration:line-through;color:var(--faint)}
+
+  pre.trace{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-left:5px solid var(--warn);border-radius:10px;padding:16px 20px;margin:18px 0;font-family:var(--mono);font-size:15px;line-height:1.7;color:var(--ink)}
+  pre.trace b{color:var(--danger)}
+
+  ol.steps{counter-reset:step;list-style:none;padding-left:0;max-width:64ch}
+  ol.steps>li{position:relative;padding-left:48px;margin:15px 0;min-height:32px}
+  ol.steps>li::before{counter-increment:step;content:counter(step);position:absolute;left:0;top:-2px;width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:16px;font-weight:800;background:var(--accent);color:#fff;border:0}
+  .foot{margin-top:60px;padding-top:24px;border-top:2px solid var(--line);font-size:15px;color:var(--faint);font-family:var(--mono)}
+</style>
+
+<div class="wrap">
+
+  <p class="eyebrow">ADR-129 · Łomianki (PEW5efs-2026-2027) · CERT → PROD · Analysis</p>
+  <h1>Why the promote of Łomianki stopped</h1>
+  <p class="dek">The ingest wrote Łomianki on CERT. The gate then blocked the promote, because one field of the event row is different on CERT and on PROD: the <b>prior event</b> (the carry-over link). This difference is from 2 September. Today's ingest did not cause it, and the refresh that the gate tells you to run cannot remove it. Analysis only: I changed nothing.</p>
+  <div class="meta">
+    <span class="pill warn"><span class="dot"></span>Analysis, 15 Dec 2026, read-only</span>
+    <span class="pill">CERT run 27</span>
+    <span class="pill danger"><span class="dot"></span>promote refused, nothing written to PROD</span>
+  </div>
+
+  <hr class="rule">
+
+  <section>
+    <p class="kicker">What happened</p>
+    <h2>The two runs, in sequence</h2>
+    <div class="tablewrap"><table>
+      <thead><tr><th>UTC</th><th>Run</th><th>Result</th></tr></thead>
+      <tbody>
+        <tr><td>10:14</td><td>Ingest · PEW5efs-2026-2027 (<a href="https://github.com/Fencer4Life/spws-automated-ranklist/actions/runs/49516400648">49516400648</a>)</td><td>CERT run record 27: 6 listings, 14 writes, <b>1 fencer created</b>, status COMPLETED. Then <code>gate: BLOCKED (1 precondition)</code>, so the job ends red and does not start the promote.</td></tr>
+        <tr><td>14:24</td><td>Promote · PEW5efs-2026-2027 (<a href="https://github.com/Fencer4Life/spws-automated-ranklist/actions/runs/49562489685">49562489685</a>)</td><td>The replay reads the gate of run 27 and refuses: "The gate blocks promote of PEW5efs-2026-2027 (CERT run 27)". The replay writes nothing to PROD. The refusal is on CERT's run row (<code>jsonb_promote.kind = gate</code>).</td></tr>
+      </tbody>
+    </table></div>
+    <div class="note danger">
+      <p class="lede"><span class="tick">1</span> The one result of the gate</p>
+      <p><code>input.event</code>: "PROD's event changed since the CERT run. Refresh CERT from PROD, then re-ingest CERT and run the gate again."</p>
+    </div>
+    <p>The ingest itself is correct. ADR-129 did its work: the run made no identity refusal and created 1 fencer.</p>
+  </section>
+
+  <section>
+    <p class="kicker">The cause</p>
+    <h2>One field: the prior event</h2>
+    <p>The gate compares 5 parts of the CERT run's inputs with PROD (<code>gate.py:240</code>). The part <code>event</code> is a hash of 6 fields of the event row (<code>fn_event_input_fingerprint</code>). I compared the 6 fields on both databases:</p>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Field</th><th>CERT</th><th>PROD</th></tr></thead>
+      <tbody>
+        <tr><td>code, dt_start, dt_end, season, source_overrides</td><td colspan="2">the same on both</td></tr>
+        <tr><td><b>prior_event</b> (<code>id_prior_event</code>)</td><td><b>empty</b></td><td><b>PEW6efs-2025-2026</b> (EVF Circuit Jabłonna, 28 Mar 2026)</td></tr>
+        <tr><td>hash of the part <code>event</code></td><td><code>f7d8d454…</code> (recorded in run 27)</td><td><code>aaf5356d…</code></td></tr>
+      </tbody>
+    </table></div>
+    <p>The audit log of PROD shows that a write set the link on <b>2 Sep 2026 14:47</b> (log 15366, empty → 76). The audit log of CERT has no entry that sets it: CERT never had this link. Today's PROD entry (00:56) changed only <code>url_event</code>.</p>
+  </section>
+
+  <section>
+    <p class="kicker">Why it stays</p>
+    <h2>Neither sync makes the two rows equal</h2>
+    <figure>
+      <svg viewBox="0 0 980 330" role="img" aria-label="Flow: neither the refresh nor the mirror carries the prior event between PROD and CERT; the gate compares them" style="width:100%;height:auto;font-family:inherit">
+        <defs>
+          <marker id="an-arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--ink,#222)"/></marker>
+          <marker id="an-arr-x" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--danger,#b3261e)"/></marker>
+        </defs>
+        <rect x="20" y="30" width="250" height="90" rx="8" fill="var(--card,#fff)" stroke="var(--ink,#222)"/>
+        <text x="145" y="62" text-anchor="middle" font-size="15" font-weight="700" fill="var(--ink,#222)">PROD event row</text>
+        <text x="145" y="86" text-anchor="middle" font-size="13" fill="var(--ink,#222)">prior = PEW6efs-2025-2026</text>
+        <text x="145" y="106" text-anchor="middle" font-size="12" fill="var(--muted,#666)">since 2 Sep 2026</text>
+
+        <rect x="710" y="30" width="250" height="90" rx="8" fill="var(--card,#fff)" stroke="var(--ink,#222)"/>
+        <text x="835" y="62" text-anchor="middle" font-size="15" font-weight="700" fill="var(--ink,#222)">CERT event row</text>
+        <text x="835" y="86" text-anchor="middle" font-size="13" fill="var(--ink,#222)">prior = empty</text>
+        <text x="835" y="106" text-anchor="middle" font-size="12" fill="var(--muted,#666)">never set</text>
+
+        <line x1="270" y1="55" x2="706" y2="55" stroke="var(--danger,#b3261e)" stroke-dasharray="6 4" marker-end="url(#an-arr-x)"/>
+        <rect x="335" y="40" width="310" height="30" fill="var(--bg,#fff)"/>
+        <text x="490" y="60" text-anchor="middle" font-size="12" fill="var(--danger,#b3261e)">refresh: copies roster, registrations, URLs only</text>
+
+        <line x1="710" y1="100" x2="274" y2="100" stroke="var(--danger,#b3261e)" stroke-dasharray="6 4" marker-end="url(#an-arr-x)"/>
+        <rect x="335" y="86" width="310" height="30" fill="var(--bg,#fff)"/>
+        <text x="490" y="106" text-anchor="middle" font-size="12" fill="var(--danger,#b3261e)">mirror: COALESCE(CERT, PROD) keeps PROD's</text>
+
+        <rect x="710" y="200" width="250" height="80" rx="8" fill="var(--card,#fff)" stroke="var(--ink,#222)"/>
+        <text x="835" y="232" text-anchor="middle" font-size="15" font-weight="700" fill="var(--ink,#222)">CERT ingest run 27</text>
+        <text x="835" y="256" text-anchor="middle" font-size="13" fill="var(--ink,#222)">records CERT's hash f7d8…</text>
+        <line x1="835" y1="120" x2="835" y2="196" stroke="var(--ink,#222)" marker-end="url(#an-arr)"/>
+
+        <rect x="365" y="200" width="250" height="80" rx="8" fill="var(--card,#fff)" stroke="var(--danger,#b3261e)" stroke-width="2"/>
+        <text x="490" y="232" text-anchor="middle" font-size="15" font-weight="700" fill="var(--danger,#b3261e)">gate: input.event</text>
+        <text x="490" y="256" text-anchor="middle" font-size="13" fill="var(--ink,#222)">f7d8… ≠ aaf5… → BLOCKED</text>
+        <line x1="710" y1="240" x2="619" y2="240" stroke="var(--ink,#222)" marker-end="url(#an-arr)"/>
+        <path d="M145,120 L145,240 L361,240" fill="none" stroke="var(--ink,#222)" marker-end="url(#an-arr)"/>
+        <text x="155" y="230" font-size="12" fill="var(--muted,#666)">PROD's hash aaf5…</text>
+
+        <rect x="20" y="290" width="250" height="34" rx="6" fill="var(--card,#fff)" stroke="var(--ink,#222)"/>
+        <text x="145" y="312" text-anchor="middle" font-size="13" fill="var(--ink,#222)">promote: refused, 0 writes</text>
+        <path d="M490,280 L490,307 L274,307" fill="none" stroke="var(--ink,#222)" marker-end="url(#an-arr)"/>
+      </svg>
+      <figcaption>The diagram shows the loop: each sync leaves the field as it is, so the hashes stay different after any number of re-ingests.</figcaption>
+    </figure>
+    <div class="note warn">
+      <p class="lede"><span class="tick">2</span> The gate's advice does not work for this part</p>
+      <p>"Refresh CERT from PROD" copies the fencer roster, the registrations and the 5 result URLs (<code>refresh.py:505</code>). It does not copy <code>id_prior_event</code>, the dates, the season or <code>json_source_overrides</code>. A refresh and a re-ingest give the same hash again, and the gate blocks again.</p>
+    </div>
+    <div class="note warn">
+      <p class="lede"><span class="tick">3</span> The CERT → PROD event mirror cannot make them equal either</p>
+      <p><code>fn_mirror_events_to_prod</code> sets <code>id_prior_event := COALESCE(CERT's value, PROD's value)</code> (migration <code>20261129000002</code>, line 385). An empty CERT value keeps PROD's value. Thus the two rows stay different.</p>
+    </div>
+    <p>Budapest and Madrid passed because their prior events are the same on CERT and PROD.</p>
+  </section>
+
+  <section>
+    <p class="kicker">Same defect, not yet seen</p>
+    <h2>A second event has the same difference</h2>
+    <p>I compared the prior event of each of the 37 events of season 2026-2027. One more differs: <b>PEW12ef-2026-2027</b> (EVF Circuit Stockholm, cancelled). PROD has <code>PEW5ef-2025-2026</code>, CERT has none. Its promote will block in the same way. No other event differs.</p>
+  </section>
+
+  <section>
+    <p class="kicker">Not related</p>
+    <h2>The other red runs of today</h2>
+    <ul>
+      <li>Results sync 14:12 (<a href="https://github.com/Fencer4Life/spws-automated-ranklist/actions/runs/49559981547">49559981547</a>): Supabase answered "Service temporarily unavailable for scheduled maintenance" (until 15:00 UTC).</li>
+      <li>Results sync 05:00 (<a href="https://github.com/Fencer4Life/spws-automated-ranklist/actions/runs/49467428648">49467428648</a>): the old Jakimiak refusal (runs 24 and 25), from before release 1.</li>
+    </ul>
+  </section>
+
+  <section>
+    <p class="kicker">Decide this</p>
+    <h2>How to continue (not done: you said do not fix)</h2>
+    <div class="note">
+      <p class="lede"><span class="tick">Q1</span> Which value is correct for Łomianki's prior event?</p>
+      <p>PROD links Łomianki 2026-2027 to <b>EVF Circuit Jabłonna</b> (PEW6efs-2025-2026). I do not know whether this link is correct. It is your decision. <b>Recommendation:</b> keep PROD's link if Jabłonna was last season's edition of this circuit stop. Then CERT must get the same value.</p>
+    </div>
+    <div class="note">
+      <p class="lede"><span class="tick">Q2</span> How to unblock now</p>
+      <p><b>A (recommended):</b> one CERT write that sets CERT's prior event of PEW5efs-2026-2027 to PEW6efs-2025-2026, then re-ingest Łomianki on CERT (it records the new hash), then promote. Nothing writes to PROD before the promote.<br>
+      <b>B:</b> first fix the code (Q3), then re-ingest and promote. This takes a release.</p>
+    </div>
+    <div class="note">
+      <p class="lede"><span class="tick">Q3</span> The code defect, for a plan later</p>
+      <p>The refresh does not copy the event fields that the gate compares, so its own advice cannot clear <code>input.event</code>. <b>Recommendation:</b> make a plan. In it, the refresh copies each event field of the fingerprint from PROD to CERT. Or the gate names the different field and the correct step. Include PEW12ef-2026-2027.</p>
+    </div>
+  </section>
+
+</div>
+</body>
+</html>

@@ -130,6 +130,8 @@ describe('TR.02 — every key family built at runtime is complete', () => {
     // FR-176 — the revenue forecast page (and its .ods, which reads the same keys).
     { shape: 'rev_tier_*', keys: range(1, 3).map((n) => `rev_tier_${n}`), why: 'revenue forecast, entries by number of weapons' },
     { shape: 'rev_w_*', keys: unionOf('lib/types.ts', 'WeaponType').map((w) => `rev_w_${w}`), why: 'revenue forecast weapons' },
+    // ADR-129 release 3 (R10) — the weapon of a result in the row of a new fencer that waits.
+    { shape: 'fencer_new_weapon_*', keys: unionOf('lib/types.ts', 'WeaponType').map((w) => `fencer_new_weapon_${w}`), why: 'new fencer row, weapon of the result' },
     { shape: 'rev_g_*', keys: unionOf('lib/types.ts', 'GenderType').map((g) => `rev_g_${g}`), why: 'revenue forecast gender letter' },
   ]
 

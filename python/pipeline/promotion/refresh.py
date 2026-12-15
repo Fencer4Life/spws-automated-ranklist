@@ -523,6 +523,50 @@ def result_links_sql(event_code: str) -> str:
     )
 
 
+def prior_events_sql(event_code: str) -> str:
+    """The events of the season of `event_code` that have a prior event on
+    PROD, by code (ADR-129 release 3, R13): the refresh fills an empty prior
+    event of the target from them."""
+    if not _EVENT_CODE.match(event_code or ""):
+        raise RefreshError(f"not an exact event code: {event_code!r}")
+    return (
+        "SELECT coalesce(jsonb_agg(jsonb_build_object('code', e.txt_code, 'prior', p.txt_code) "
+        "ORDER BY e.txt_code), '[]'::jsonb) AS j "
+        "FROM tbl_event s JOIN tbl_event e ON e.id_season = s.id_season "
+        "JOIN tbl_event p ON p.id_event = e.id_prior_event "
+        f"WHERE s.txt_code = '{event_code}'"
+    )
+
+
+def prior_events_line(out: Mapping[str, Any] | None) -> str:
+    """The line of the report head for the prior events (R13). It names event
+    codes only."""
+    if out is None:
+        return "prior events: -"
+    parts = [f"filled {x['code']} ← {x['prior']}" for x in out.get("filled") or []]
+    parts += [
+        f"DIFFERENT {x['code']}: here {x['prior']}, PROD {x['prod']}"
+        for x in out.get("different") or []
+    ]
+    parts += [
+        f"not filled {x['code']} ← {x['prod']} ({x['reason']})" for x in out.get("not_filled") or []
+    ]
+    return "prior events: " + ("; ".join(parts) if parts else "equal to PROD")
+
+
+def waiting_reason(plan: Any, waiting: set[int]) -> str | None:
+    """R10: the reason line of a refresh that stops on a new fencer of an
+    ingest. PROD gets such a fencer by the promote of his event or by the save
+    of the administrator in the view Fencers. The text names no fencer."""
+    n = len({u.id_fencer for u in plan.unpaired if u.side == "target"} & set(waiting))
+    if n == 0:
+        return None
+    return (
+        f"{n} new fencer{' waits' if n == 1 else 's wait'} in the view Fencers on CERT (Nowo zaczytani). "
+        "Check each one and save it. The save sends the fencer to PROD and starts the ingest again."
+    )
+
+
 class ProdReader:
     """Reads PROD. It cannot be built on a transport that could write."""
 
@@ -548,6 +592,9 @@ class ProdReader:
 
     def result_links(self, event_code: str) -> dict[str, Any]:
         return dict(self.transport.fetch_json(result_links_sql(event_code)) or {})
+
+    def prior_events(self, event_code: str) -> list[dict[str, Any]]:
+        return list(self.transport.fetch_json(prior_events_sql(event_code)) or [])
 
 
 class TargetDb:
@@ -632,6 +679,28 @@ class TargetDb:
         except SqlError as e:
             raise RefreshError(str(e)) from e
 
+    def fill_prior_events(
+        self, event_code: str, priors: Sequence[Mapping[str, Any]]
+    ) -> dict[str, Any]:
+        """R13: an empty prior event of an event of the season takes PROD's,
+        by code; a different value is reported (fn_fill_event_prior_events)."""
+        if not _EVENT_CODE.match(event_code or ""):
+            raise RefreshError(f"not an exact event code: {event_code!r}")
+        clean = [{"code": p.get("code"), "prior": p.get("prior")} for p in priors]
+        sql = f"SELECT fn_fill_event_prior_events('{event_code}', {_literal(clean)}) AS j"
+        try:
+            return dict(self.transport.fetch_json(sql) or {})
+        except SqlError as e:
+            raise RefreshError(str(e)) from e
+
+    def waiting_fencers(self) -> set[int]:
+        """R10: the fencers that a finished run made and PROD does not have."""
+        rows = self.transport.fetch_json(
+            "SELECT coalesce(jsonb_agg(jsonb_build_object('id_fencer', m.id_fencer)), '[]'::jsonb) AS j "
+            "FROM fn_fencers_made_by_ingest() m WHERE m.bool_waits"
+        )
+        return {int(r["id_fencer"]) for r in rows or []}
+
 
 def check_drain_target(target: str, supabase_url: str) -> None:
     """The queue drained is the target's: refuse any other database's URL."""
@@ -657,6 +726,7 @@ class RefreshOutcome:
     align_summary: dict[str, Any] | None = None
     registrations: dict[str, Any] | None = None
     result_links: dict[str, Any] | None = None
+    prior_events: dict[str, Any] | None = None
 
 
 def run_refresh(
@@ -720,6 +790,9 @@ def run_refresh(
     result_links = (
         target.copy_result_links(event_code, prod.result_links(event_code)) if event_code else None
     )
+    prior_events = (
+        target.fill_prior_events(event_code, prod.prior_events(event_code)) if event_code else None
+    )
     if drain is not None:
         for _ in range(MAX_DRAIN_ROUNDS):
             if not drain():
@@ -740,6 +813,7 @@ def run_refresh(
         align_summary=summary,
         registrations=registrations,
         result_links=result_links,
+        prior_events=prior_events,
     )
 
 
@@ -978,7 +1052,18 @@ def main(argv: list[str] | None = None) -> int:
         f"database: {json.dumps(out.align_summary) if out.align_summary else '-'}",
         f"registrations: {json.dumps(out.registrations) if out.registrations else '-'}",
         f"results links: {json.dumps(out.result_links) if out.result_links else '-'}",
+        prior_events_line(out.prior_events),
     ]
+    if out.status == "stopped_unpaired":
+        # R10: say where the administrator finds a new fencer that waits. The
+        # line follows the status, so the workflow's message and the cycle's
+        # line give it in place of the bare counts.
+        try:
+            reason = waiting_reason(out.plan, target.waiting_fencers())
+        except (RefreshError, SqlError):
+            reason = None  # the stop and its report do not depend on this read
+        if reason:
+            head.insert(3, f"reason: {reason}")
     full = "\n".join([*head, "", *out.report.lines])
     if args.report_storage:
         head.append(f"stored: {_stored(args.event, full, now)}")

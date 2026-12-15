@@ -1,6 +1,8 @@
 # ADR-129: Each Result Printed POL at an International Event Gets a Fencer Table Entry
 
-**Status:** Accepted. The user signed the decisions in chat on 2026-12-15 (D1 to D4, D6 to D9, the sequence of the events). In chat on 2026-12-15, the user signed this text ("Sign ADR-129"), answered A1 to A4 and signed D10 to D13. Release 1 (§1 to §4, with D10 to D12) is released to CERT and PROD on 2026-12-15 (main 237a6b3f). The user added D14 and approved the sheet of release 2 (S1 to S10, Q1 to Q3 as recommended) and I13 in chat on 2026-12-15. Release 2 (the view Fencers, D13, D14) is built test-first and is not released.
+**Status:** Accepted. The user signed the decisions in chat on 2026-12-15 (D1 to D4, D6 to D9, the sequence of the events). In chat on 2026-12-15, the user signed this text ("Sign ADR-129"), answered A1 to A4 and signed D10 to D13. Release 1 (§1 to §4, with D10 to D12) is released to CERT and PROD on 2026-12-15 (main 237a6b3f). The user added D14 and approved the sheet of release 2 (S1 to S10, Q1 to Q3 as recommended) and I13 in chat on 2026-12-15. Release 2 (the view Fencers, D13, D14) is released to CERT and PROD on 2026-12-15 (main b07653e9).
+
+**Release 3:** the user signed its plan in chat on 2026-12-15 ("Approve as recommended", D1 to D9, with the user's text "Nowo zaczytani"). The user signed the amendment "release 3" below in chat on 2026-12-15 ("Sign ADR-129"). Release 3 is built test-first on LOCAL. The user approved its sheet in chat on 2026-12-15 ("Approve the sheet": S1 to S4, F1 to F4, with the correction of R12). Release 3 is not released.
 
 **Date:** 2026-12-15
 
@@ -154,6 +156,59 @@ The decision diagram of this record is new, drawn from the decision and not from
 - **Code.** Migration `20261216000001_fencer_admin_actions.sql`. The workflow `.github/workflows/fencer-to-prod.yml` and its place in the allowlist of `dispatch-workflow`. `fencer_to_prod.py`. `FencerView.svelte`, `FencerActionConfirm.svelte`, `FencerFormFields.svelte`, `src/lib/fencerAdmin.ts`. `CreateFencerModal.svelte` is removed.
 - **Tests.** pgTAP `160_fencer_admin_actions.sql` (FADM.01 to FADM.57, 60 assertions). pytest FTP.01 to FTP.13 and ADM.POL.32 to ADM.POL.39. Vitest FADMUI.01 to FADMUI.48.
 - **Not fixed here.** The domestic route (D4 A). The club table (A1). Munich and MSW (D5).
+
+## Amendment of 2026-12-15 — release 3: a new fencer waits in the view Fencers
+
+Source: `doc/plans/fencer-of-blocked-promote-to-prod-plan-2026-12-15.html` (rev 3, signed). The analysis is in `doc/plans/lomianki-promote-blocked-prior-event-analysis-2026-12-15.html`.
+
+### R9 · What the first ingest of Łomianki showed
+
+§2 says: "Promote makes the same fencer on PROD". Release 2 assumed that a promote follows each ingest. On 2026-12-15 the CERT run 27 of `PEW5efs-2026-2027` made one fencer. Then the gate blocked the promote for a reason that the fencer did not cause. The prior event of the event was different on CERT and on PROD. The result was two blocks that held each other:
+
+- The fencer was only on CERT. The view Fencers did not show that he waited, because a declared birth year is a confirmed year.
+- The next ingest started with the refresh. The refresh stopped, because a CERT fencer had no partner on PROD (ADR-108 §2).
+- The refresh does not copy the prior event, so a new ingest could not clear the gate.
+
+### R10 · The view Fencers lists each new fencer that waits (D3 A, D4, D5 A)
+
+A fencer **waits** when these three conditions are true. A finished CERT run made him. The promote of that event did not apply. No send of him has the state WRITTEN. The browser cannot read PROD, so the records of CERT give the answer.
+
+The tab "Rok urodzenia" has a new count and a new filter, "Nowo zaczytani" (the user's text). The count of the tab includes them. The view starts on this filter when a fencer waits. The row shows the declared birth year. When the year is estimated, the row shows the category of the result. The row also shows the event and the place, and the mark "czeka na PROD".
+
+The administrator checks the fencer and saves. The button has the text "Zapisz i wyślij na PROD". It does what a save does (R5): the write on CERT, the send record, the workflow "Fencer to PROD", and then the CERT ingest again. A merge and a delete stay as they are.
+
+No part of the system sends a new fencer to PROD without a person (D5 A). The effect is known and accepted: while a fencer waits, each ingest stops in the refresh.
+
+Telegram tells the administrator. After a CERT run that made fencers and whose promote does not follow, the message gives the count and names the view. When the refresh stops on a fencer that waits, the message says the same.
+
+### R11 · What does not change (D6 A, D7 A)
+
+A run whose gate passes: its promote takes the new fencer to PROD with no check, as §3 says. After the ingest again of R5, the administrator sends the promote.
+
+### R12 · A plan made before the save is not replayed (D8 A, corrected by the build)
+
+The plan had this decision (D8 A): the promote skips a new fencer that PROD has as the same person. The build found that this has no effect, so it is not built. The promote and the gate compare the fencers of PROD with the fencers that the CERT run started from (`PROMOTE_INPUT_CHANGED: roster`, the check `input.roster`). After a save, PROD has one more fencer. Thus a plan made before the save is refused before it reaches its operation `insert_fencer`.
+
+The save already starts the CERT ingest again (R5). The new run finds the fencer by his name, and its plan has no `insert_fencer`. `fn_promote_event_apply` does not change. The user approved this correction with the sheet in chat on 2026-12-15 ("Approve the sheet", F1).
+
+### R13 · The prior event (D2 A, D9 A)
+
+The refresh fills an empty prior event of CERT from PROD, by event code, for each event of the season of the ingest. This is the rule of the result links (ADR-117, D2 A). If the two values are different, the refresh writes nothing and reports it. The event mirror from CERT to PROD (ADR-118) does not change.
+
+For the check `input.event`, the gate names each field that differs, with the two values. The words "Refresh CERT from PROD" stay only for a field that the refresh copies.
+
+### R14 · The pictures
+
+The decision diagram of this record stays correct. Its last box says that the administrator decides in the view Fencers on CERT. The two sequence diagrams of the handbook page Identity and recompute change with the build. The ingest diagram gets the prior event in the refresh. The diagram "fencer to PROD" gets the list of the fencers that wait.
+
+### R15 · Consequences
+
+- **Data, done on 2026-12-15.** The prior event of `PEW5efs-2026-2027` and of `PEW12ef-2026-2027` on CERT now equals PROD's. The administrator set the first in the Admin page, and one SQL statement set the second.
+- **Database.** Migration `20261217000001_new_fencer_waits_and_prior_event.sql`: `fn_fencers_made_by_ingest` also gives the wait and the results of the event. `fn_fill_event_prior_events` is new, for the refresh. `fn_event_input_fields` is new, for the gate.
+- **Admin page.** `BirthYearReview.svelte`, `FencerView.svelte`, `fencerAdmin.ts`, the two locale files. The card of a new fencer with a known year no longer says that the year is an estimate.
+- **Pipeline.** `refresh.py` fills the prior events and gives the reason of a stop on a fencer that waits. `gate.py` names the event fields. `cert_apply.py` sends the Telegram message of a blocked run with new fencers. No workflow file changes.
+- **Tests.** pgTAP `161_new_fencer_waits.sql` (NFW.01 to NFW.16). Vitest FADMUI.50 to FADMUI.60. pytest PRIOR.01 to PRIOR.04, NFWT.01 to NFWT.03, GATE.EVENT.01 to GATE.EVENT.05 and ADM.POL.40.
+- **Sheet.** `doc/plans/new-fencer-waits-release-3-sheet-2026-12-15.html`: the before and after pictures of the built view, for the user's approval before the push.
 
 ## Open items
 

@@ -1,0 +1,494 @@
+<meta charset="utf-8">
+<title>The view Fencers shows each new fencer of an ingest — plan rev 2, 2026-12-15</title>
+<style>
+  :root{
+    --bg:#e8ecf3; --surface:#ffffff; --surface-2:#dce2ec;
+    --ink:#0f1319; --muted:#414b59; --faint:#6b7482;
+    --line:#c9d1dc; --line-strong:#b3bdcc;
+    --accent:#12467e; --accent-ink:#0d3763; --accent-soft:#dbe7f5;
+    --danger:#9e2418; --danger-soft:#f7ddd9;
+    --good:#0f5f37; --good-soft:#d8eede;
+    --warn:#7a4d02; --warn-soft:#f4e6c8;
+    --serif:"Iowan Old Style","Charter","Palatino Linotype",Palatino,Georgia,serif;
+    --sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,"Cascadia Code",Consolas,monospace;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --bg:#12151b; --surface:#1b2029; --surface-2:#232935;
+      --ink:#f1f4f8; --muted:#aeb8c6; --faint:#7c8797;
+      --line:#2c333f; --line-strong:#3c4552;
+      --accent:#8cbdec; --accent-ink:#a9d0f5; --accent-soft:#1a2a3c;
+      --danger:#f59a90; --danger-soft:#331d1a;
+      --good:#6cdc98; --good-soft:#15271b;
+      --warn:#e6bd6f; --warn-soft:#282011;
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#12151b; --surface:#1b2029; --surface-2:#232935;
+    --ink:#f1f4f8; --muted:#aeb8c6; --faint:#7c8797;
+    --line:#2c333f; --line-strong:#3c4552;
+    --accent:#8cbdec; --accent-ink:#a9d0f5; --accent-soft:#1a2a3c;
+    --danger:#f59a90; --danger-soft:#331d1a;
+    --good:#6cdc98; --good-soft:#15271b;
+    --warn:#e6bd6f; --warn-soft:#282011;
+  }
+  :root[data-theme="light"]{
+    --bg:#e8ecf3; --surface:#ffffff; --surface-2:#dce2ec;
+    --ink:#0f1319; --muted:#414b59; --faint:#6b7482;
+    --line:#c9d1dc; --line-strong:#b3bdcc;
+    --accent:#12467e; --accent-ink:#0d3763; --accent-soft:#dbe7f5;
+    --danger:#9e2418; --danger-soft:#f7ddd9;
+    --good:#0f5f37; --good-soft:#d8eede;
+    --warn:#7a4d02; --warn-soft:#f4e6c8;
+  }
+
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:20px;line-height:1.62;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:56rem;margin:0 auto;padding:60px 30px 110px}
+  code,.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+  code{background:var(--surface-2);color:var(--ink);padding:.1em .4em;border-radius:5px;font-size:.82em;font-weight:600;border:1px solid var(--line)}
+  a{color:var(--accent)}
+  a:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:2px}
+
+  .eyebrow{font-family:var(--mono);font-size:14px;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);margin:0 0 16px;font-weight:700}
+  h1{font-family:var(--serif);font-weight:700;font-size:clamp(38px,6vw,56px);line-height:1.06;letter-spacing:-.015em;margin:0 0 20px;text-wrap:balance;max-width:19ch;color:var(--ink)}
+  .dek{font-size:23px;line-height:1.5;color:var(--muted);margin:0 0 28px;max-width:56ch}
+  .dek b{color:var(--ink);font-weight:700}
+  .meta{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 8px}
+  .pill{display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);font-size:14px;letter-spacing:.02em;font-weight:600;padding:7px 13px;border-radius:7px;border:1px solid var(--line-strong);background:var(--surface);color:var(--muted)}
+  .pill .dot{width:8px;height:8px;border-radius:50%;background:var(--accent)}
+  .pill.warn .dot{background:var(--warn)}
+  .pill.danger .dot{background:var(--danger)}
+
+  .rule{height:2px;background:var(--line);border:0;margin:48px 0}
+  section{margin-top:52px}
+  .kicker{font-family:var(--mono);font-size:14px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:700;margin:0 0 10px}
+  h2{font-family:var(--serif);font-weight:700;font-size:33px;line-height:1.14;letter-spacing:-.012em;margin:0 0 18px;text-wrap:balance;color:var(--ink)}
+  h3{font-size:20px;font-weight:800;margin:26px 0 10px;letter-spacing:.005em;color:var(--ink)}
+  p{margin:0 0 16px;max-width:64ch}
+  ul,ol{margin:0 0 16px;padding-left:1.4em;max-width:64ch}
+  li{margin:9px 0}
+  li::marker{color:var(--accent)}
+  strong{font-weight:700;color:var(--ink)}
+  em{font-style:italic;color:var(--ink)}
+
+  .note{border:1px solid var(--line);border-left-width:5px;border-radius:10px;background:var(--surface);padding:18px 22px;margin:20px 0;max-width:none}
+  .note>:last-child{margin-bottom:0}
+  .note .lede{font-weight:800;font-size:19px;margin:0 0 8px;display:flex;align-items:center;gap:11px}
+  .note p{max-width:62ch}
+  .note.danger{border-left-color:var(--danger);background:var(--danger-soft)}
+  .note.danger .lede{color:var(--danger)}
+  .note.good{border-left-color:var(--good);background:var(--good-soft)}
+  .note.good .lede{color:var(--good)}
+  .note.warn{border-left-color:var(--warn);background:var(--warn-soft)}
+  .note.warn .lede{color:var(--warn)}
+  .note.accent{border-left-color:var(--accent);background:var(--accent-soft)}
+  .note.accent .lede{color:var(--accent-ink)}
+  .tick{font-family:var(--mono);font-weight:800;font-size:17px}
+
+  .op{margin:22px 0}
+  .op-tag{display:inline-block;font-family:var(--mono);font-size:14px;font-weight:800;letter-spacing:.09em;padding:5px 12px;border-radius:6px;margin-bottom:2px;background:var(--surface-2);border:1px solid var(--line);color:var(--muted)}
+  .op-tag.c{color:var(--good);background:var(--good-soft);border-color:transparent}
+  .op-tag.u{color:var(--accent);background:var(--accent-soft);border-color:transparent}
+  .op-tag.d{color:var(--danger);background:var(--danger-soft);border-color:transparent}
+  .op .set{font-family:var(--mono);font-size:16px;color:var(--faint);margin-left:10px}
+
+  .tablewrap{overflow-x:auto;margin:18px 0;border:1px solid var(--line);border-radius:10px}
+  table{border-collapse:collapse;width:100%;font-size:17px;min-width:560px}
+  th,td{text-align:left;vertical-align:top;padding:13px 16px;border-bottom:1px solid var(--line)}
+  tr:last-child td{border-bottom:0}
+  thead th{background:var(--surface-2);font-family:var(--mono);font-size:13px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:700}
+  tbody tr:hover{background:var(--surface-2)}
+  td code{background:transparent;border:0;padding:0;font-size:.9em;color:var(--muted)}
+  .chip{font-family:var(--mono);font-size:13px;font-weight:800;letter-spacing:.03em;padding:3px 9px;border-radius:6px;white-space:nowrap}
+  .chip.over{color:var(--danger);background:var(--danger-soft)}
+  .chip.fill{color:var(--accent);background:var(--accent-soft)}
+  .chip.never{color:var(--good);background:var(--good-soft)}
+  .chip.warn{color:var(--warn);background:var(--warn-soft)}
+  .chip.plain{color:var(--muted);background:var(--surface-2);border:1px solid var(--line)}
+  .strike{text-decoration:line-through;color:var(--faint)}
+
+  pre.trace{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-left:5px solid var(--warn);border-radius:10px;padding:16px 20px;margin:18px 0;font-family:var(--mono);font-size:15px;line-height:1.7;color:var(--ink)}
+  pre.trace b{color:var(--danger)}
+
+  ol.steps{counter-reset:step;list-style:none;padding-left:0;max-width:64ch}
+  ol.steps>li{position:relative;padding-left:48px;margin:15px 0;min-height:32px}
+  ol.steps>li::before{counter-increment:step;content:counter(step);position:absolute;left:0;top:-2px;width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:16px;font-weight:800;background:var(--accent);color:#fff;border:0}
+  .foot{margin-top:60px;padding-top:24px;border-top:2px solid var(--line);font-size:15px;color:var(--faint);font-family:var(--mono)}
+</style>
+
+<div class="wrap">
+
+  <p class="eyebrow">ADR-129 · release 3 · CERT → PROD · Plan rev 3</p>
+  <h1>The view Fencers shows each new fencer of an ingest, and your save sends him to PROD</h1>
+  <p class="dek">Today the promote is the only automatic route that takes a fencer of an ingest to PROD. When the promote does not apply, the fencer stays only on CERT. The view does not show that he waits, and the next ingest stops in the refresh. With this plan the view Fencers lists each such fencer with his birth year or his category. You check him and save. The save sends him to PROD and starts the ingest again.</p>
+  <div class="meta">
+    <span class="pill"><span class="dot"></span>Plan rev 3, SIGNED 15 Dec 2026: "Approve as recommended" (D1 to D9 = A)</span>
+    <span class="pill">no code before your sign-off</span>
+    <span class="pill danger"><span class="dot"></span>Part 1 writes CERT and PROD</span>
+  </div>
+
+  <div class="note">
+    <p class="lede"><span class="tick">rev 2</span> What changed from rev 1</p>
+    <p>Your words: "make sure the UI picks this use case and shows all new fencers like this one, with their BY if available or category if not. so I can validate save and automatically send them to PROD". Thus rev 2 has no job that sends a fencer without a person (C1 of rev 1). The view is the route (U1 to U3). C2, C3 and C4 stay.</p>
+  </div>
+
+  <div class="note"><p class="lede"><span class="tick">P1</span> Done 15 Dec 2026</p><p>The admin set the prior event of PEW5efs-2026-2027 on CERT in the Admin page at 17:11 UTC. I set PEW12ef-2026-2027 at 17:32 UTC. The event hash of each is now equal on CERT and PROD.</p></div>
+
+  <hr class="rule">
+
+  <section>
+    <p class="kicker">The facts</p>
+    <h2>Two blocks that hold each other</h2>
+    <div class="tablewrap"><table>
+      <thead><tr><th>#</th><th>Fact</th><th>Evidence</th></tr></thead>
+      <tbody>
+        <tr><td>F1</td><td>The gate check <code>input.event</code> blocks the promote of PEW5efs-2026-2027. PROD's prior event is PEW6efs-2025-2026 (since 2 Sep 2026). CERT's is empty.</td><td>CERT run 27, <code>jsonb_gate</code>. PROD audit log 15366</td></tr>
+        <tr><td>F2</td><td>The refresh copies fencers, registrations and 5 result links. It does not copy the prior event. The event mirror keeps PROD's value when CERT's is empty.</td><td><code>refresh.py:505</code>. Migration <code>20261129000002</code> line 385</td></tr>
+        <tr><td>F3</td><td>Run 27 made the fencer 375 (PUZA Krzysztof, 1962) on CERT. Only the promote writes him to PROD (<code>insert_fencer</code>). The gate refused the promote.</td><td>CERT 375 fencers, PROD 374</td></tr>
+        <tr><td>F4</td><td>Each ingest starts with the refresh. The refresh stops when a CERT fencer has no partner on PROD.</td><td>run 49599400333: <code>stopped_unpaired</code></td></tr>
+        <tr><td>F5</td><td>The card of a fencer in the tab "Rok urodzenia" has all that a check needs. It has the line "made by event, date, category", the registrations, the year, and a save that sends to PROD. A save that makes the fencer on PROD starts the CERT ingest again.</td><td><code>BirthYearReview.svelte:92, 227</code>. <code>fencer-to-prod.yml</code></td></tr>
+        <tr><td>F6</td><td>But no count, no filter and no Telegram message tells you that a fencer waits. A declared year is "confirmed", so the fencer is in no list of things to do.</td><td><code>FencerView.svelte:15</code>: the count is of estimated years only</td></tr>
+        <tr><td>F7</td><td>If PROD has the fencer before the promote of an old plan, that promote refuses: <code>PROMOTE_FENCER_ID_TAKEN</code>.</td><td>migration <code>20261215000001</code> line 159</td></tr>
+        <tr><td>F8</td><td>PEW12ef-2026-2027 has the same difference of the prior event (PROD: PEW5ef-2025-2026, CERT: empty).</td><td>compare of 37 events</td></tr>
+      </tbody>
+    </table></div>
+    <p>My error in the plan of release 2: I assumed that a promote always follows an ingest. No test had a blocked promote after a run that made a fencer.</p>
+  </section>
+
+  <section>
+    <p class="kicker">Part 1 · today</p>
+    <h2>Łomianki on PROD with the released tools</h2>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Step</th><th>Who</th><th>Action</th></tr></thead>
+      <tbody>
+        <tr><td>P1</td><td>I, after your word</td><td>On CERT, set the prior event of PEW5efs-2026-2027 to PEW6efs-2025-2026, and of PEW12ef-2026-2027 to PEW5ef-2025-2026: the values that PROD has. 2 rows of <code>tbl_event</code>.</td></tr>
+        <tr><td>P2</td><td>You</td><td>Admin page of CERT, view Fencers, tab "Rok urodzenia", filter "Wszystkie", search "puza". Open the card, check the year 1962 and the line of the event, press "Zapisz". The released view then starts "Fencer to PROD": dry run on PROD, write of the fencer 375, then the CERT ingest of Łomianki again.</td></tr>
+        <tr><td>P3</td><td>I</td><td>I read the runs: the fencer is on PROD, the refresh pairs 375 fencers, the gate passes. Read only.</td></tr>
+        <tr><td>P4</td><td>You</td><td>You send the promote in Telegram. The new plan has no <code>insert_fencer</code> for 375, because the ingest finds him by exact name.</td></tr>
+        <tr><td>P5</td><td>I</td><td>Proof: PROD's fingerprint equals CERT's. PUZA has place 3 of 10. Jakimiak has place 14. Read only.</td></tr>
+      </tbody>
+    </table></div>
+    <div class="note warn">
+      <p class="lede"><span class="tick">!</span> P2 is the first live run of "Fencer to PROD"</p>
+      <p>If PROD refuses, PROD stays as it is. The card shows the reason and the button "Wyślij na PROD ponownie", and Telegram gives the reason too.</p>
+    </div>
+  </section>
+
+  <section>
+    <p class="kicker">Part 2 · the view</p>
+    <h2>U1 to U3: the view finds the fencers that wait</h2>
+
+    <div class="op">
+      <span class="op-tag c">U1</span><span class="set">The list "Nowo zaczytani" in the tab "Rok urodzenia"</span>
+      <ul>
+        <li>A fencer <b>waits</b> when these 3 conditions are true: a finished CERT run made him. The promote of that event did not apply. No send of him has the state WRITTEN. The browser cannot read PROD, so CERT's own records give the answer (the rule of <code>runs_to_ingest_again</code>).</li>
+        <li>A new count "Nowo zaczytani: N" and a new filter value with the same name. The count of the tab adds N. When N is more than 0, the view starts on this filter.</li>
+        <li>The data: <code>fn_fencers_made_by_ingest</code> gets 3 new columns: waits (yes or no), the category of his result in that event, and his place.</li>
+      </ul>
+    </div>
+
+    <div class="op">
+      <span class="op-tag c">U2</span><span class="set">The row shows the birth year, or the category</span>
+      <ul>
+        <li>A declared year: "ur. 1962". An estimated year: "kat. V3 · rok szacowany". Then the event code and the place.</li>
+        <li>A mark "czeka na PROD" in the row.</li>
+        <li>The save button of a fencer that waits has the text "Zapisz i wyślij na PROD". It does what "Zapisz" does today: write on CERT, record the send, start "Fencer to PROD". After the write on PROD the fencer leaves the list.</li>
+        <li>"Połącz" and "Usuń" stay as they are, for a fencer who is a duplicate or an error.</li>
+      </ul>
+    </div>
+
+    <div class="op">
+      <span class="op-tag c">U3</span><span class="set">Telegram tells you that a fencer waits</span>
+      <ul>
+        <li>A CERT run made fencers and its promote does not follow. Then the message is: "N new fencers wait in the view Fencers on CERT: check and save".</li>
+        <li>When the refresh stops on a fencer that waits, the message says the same, in place of the bare "unpaired".</li>
+      </ul>
+    </div>
+
+    <figure>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;font-size:13px">
+        <div style="border:1px solid #cbd3df;border-radius:8px;background:#fff;padding:12px">
+          <div style="font-weight:700;margin-bottom:8px;color:#666">BEFORE (today)</div>
+          <div style="border-bottom:2px solid #dee2e6;margin-bottom:8px"><span style="padding:6px 10px;display:inline-block;color:#4a90d9;font-weight:600;border-bottom:2px solid #4a90d9">Rok urodzenia</span><span style="padding:6px 10px;color:#888;font-weight:600">Aliasy</span><span style="padding:6px 10px;color:#888;font-weight:600">Dopasowania</span></div>
+          <div style="margin-bottom:8px"><span style="background:#fff3cd;border-radius:10px;padding:2px 8px">Szacowany: 0</span> <span style="background:#f8d7da;border-radius:10px;padding:2px 8px">Brak: 0</span> <span style="background:#d4edda;border-radius:10px;padding:2px 8px">Potwierdzony: 375</span></div>
+          <div style="color:#888;font-style:italic">The list starts on "Szacowany" and is empty. PUZA is one of 375 confirmed rows. Nothing says that he waits.</div>
+        </div>
+        <div style="border:1px solid #b3261e;border-radius:8px;background:#fff;padding:12px">
+          <div style="font-weight:700;margin-bottom:8px;color:#b3261e">AFTER (proposal)</div>
+          <div style="border-bottom:2px solid #dee2e6;margin-bottom:8px"><span style="padding:6px 10px;display:inline-block;color:#4a90d9;font-weight:600;border-bottom:2px solid #4a90d9">Rok urodzenia <span style="background:#fff3cd;color:#856404;border-radius:10px;padding:1px 6px;font-size:11px">1</span></span><span style="padding:6px 10px;color:#888;font-weight:600">Aliasy</span><span style="padding:6px 10px;color:#888;font-weight:600">Dopasowania</span></div>
+          <div style="margin-bottom:8px"><span style="background:#cfe2ff;border-radius:10px;padding:2px 8px;font-weight:600">Nowo zaczytani: 1</span> <span style="background:#fff3cd;border-radius:10px;padding:2px 8px">Szacowany: 0</span> <span style="background:#f8d7da;border-radius:10px;padding:2px 8px">Brak: 0</span> <span style="background:#d4edda;border-radius:10px;padding:2px 8px">Potwierdzony: 375</span></div>
+          <div style="border:1px solid #dee2e6;border-radius:6px;padding:8px;margin-bottom:6px"><b>PUZA Krzysztof</b> · M · ur. 1962 <span style="background:#cfe2ff;border-radius:10px;padding:1px 8px;font-size:11px">czeka na PROD</span><br><span style="color:#666">PEW5efs-2026-2027 · V3 floret · miejsce 3</span><br><span style="display:inline-block;margin-top:6px;background:#198754;color:#fff;border-radius:4px;padding:3px 10px">Zapisz i wyślij na PROD</span> <span style="display:inline-block;border:1px solid #888;border-radius:4px;padding:2px 10px">Połącz</span> <span style="display:inline-block;border:1px solid #b3261e;color:#b3261e;border-radius:4px;padding:2px 10px">Usuń</span></div>
+          <div style="border:1px dashed #dee2e6;border-radius:6px;padding:8px;color:#666"><b>NOWAK Jan</b> · M · kat. V2 · rok szacowany <span style="background:#cfe2ff;border-radius:10px;padding:1px 8px;font-size:11px">czeka na PROD</span><br>(an invented row: the case with no declared year)</div>
+        </div>
+      </div>
+      <figcaption>A sketch of the proposal, not the built view. After the build, a before and after sheet from the real view comes to you before the push.</figcaption>
+    </figure>
+  </section>
+
+  <section>
+    <p class="kicker">Part 2 · the pipeline</p>
+    <h2>C2 to C4: the blocks do not hold each other again</h2>
+
+    <div class="op">
+      <span class="op-tag u">C2</span><span class="set">The promote accepts a fencer that PROD has as the same person</span>
+      <ul>
+        <li><code>fn_promote_event_apply</code>, operation <code>insert_fencer</code>: if PROD has the id and <code>fn_fencer_same_person</code> says that it is the same person, the operation is a skip. Another person under the id refuses as today (<code>PROMOTE_FENCER_ID_TAKEN</code>).</li>
+        <li>Thus a plan made before your save stays valid.</li>
+      </ul>
+    </div>
+
+    <div class="op">
+      <span class="op-tag u">C3</span><span class="set">The refresh fills the empty prior event of CERT from PROD</span>
+      <ul>
+        <li>For each event of the season of the ingest: if CERT's prior event is empty and PROD has one, CERT gets it (by event code). This is the rule of the result links (ADR-117, D2 A).</li>
+        <li>If the two have different values, the refresh writes nothing and puts a line in its report. The mirror CERT → PROD stays as it is.</li>
+      </ul>
+    </div>
+
+    <div class="op">
+      <span class="op-tag u">C4</span><span class="set">The gate names the field</span>
+      <ul>
+        <li>For <code>input.event</code> the gate reads the 6 fields on CERT and on PROD and names each field that differs, with the two values.</li>
+        <li>The text "Refresh CERT from PROD" stays only for a field that the refresh copies.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section>
+    <p class="kicker">Diagrams</p>
+    <h2>Where a fencer and the prior event go</h2>
+    <figure>
+<svg viewBox="0 0 980 400" role="img" aria-label="Flow diagram: the view Fencers lists the fencers that a CERT run made and that wait; the save of the admin sends each one to PROD; the refresh copies fencers and the prior event from PROD to CERT; the ingest writes CERT; the gate compares CERT and PROD; the promote writes PROD" style="width:100%;height:auto;font-family:inherit">
+  <defs>
+    <marker id="pf-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--ink,#222)"/></marker>
+    <marker id="pf-r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--danger,#b3261e)"/></marker>
+  </defs>
+  <!-- row 1 -->
+  <rect x="20" y="20" width="220" height="70" rx="8" fill="var(--card,#fff)" stroke="var(--ink,#222)"/>
+  <text x="130" y="50" text-anchor="middle" font-size="14" font-weight="700" fill="var(--ink,#222)">CERT database</text>
+  <text x="130" y="72" text-anchor="middle" font-size="12" fill="var(--muted,#666)">fencers that a run made</text>
+
+  <rect x="380" y="20" width="220" height="70" rx="8" fill="var(--card,#fff)" stroke="var(--danger,#b3261e)" stroke-width="2"/>
+  <text x="490" y="50" text-anchor="middle" font-size="14" font-weight="700" fill="var(--danger,#b3261e)">U1 · View Fencers</text>
+  <text x="490" y="72" text-anchor="middle" font-size="12" fill="var(--ink,#222)">lists them; your save sends</text>
+
+  <rect x="740" y="20" width="220" height="70" rx="8" fill="var(--card,#fff)" stroke="var(--ink,#222)"/>
+  <text x="850" y="50" text-anchor="middle" font-size="14" font-weight="700" fill="var(--ink,#222)">PROD database</text>
+  <text x="850" y="72" text-anchor="middle" font-size="12" fill="var(--muted,#666)">fencers, events, results</text>
+
+  <line x1="240" y1="55" x2="376" y2="55" stroke="var(--danger,#b3261e)" marker-end="url(#pf-r)"/>
+  <text x="308" y="46" text-anchor="middle" font-size="11" fill="var(--danger,#b3261e)">fencers that wait</text>
+  <line x1="600" y1="55" x2="736" y2="55" stroke="var(--danger,#b3261e)" marker-end="url(#pf-r)"/>
+  <text x="668" y="46" text-anchor="middle" font-size="11" fill="var(--danger,#b3261e)">fencer, same id</text>
+
+  <!-- row 2 refresh -->
+  <rect x="380" y="150" width="220" height="70" rx="8" fill="var(--card,#fff)" stroke="var(--ink,#222)"/>
+  <text x="490" y="180" text-anchor="middle" font-size="14" font-weight="700" fill="var(--ink,#222)">Refresh CERT from PROD</text>
+  <text x="490" y="202" text-anchor="middle" font-size="12" fill="var(--danger,#b3261e)">C3 · also the prior event</text>
+
+  <path d="M850,90 L850,185 L604,185" fill="none" stroke="var(--ink,#222)" marker-end="url(#pf-a)"/>
+  <text x="696" y="176" text-anchor="middle" font-size="11" fill="var(--ink,#222)">fencers, registrations, links</text>
+  <text x="696" y="200" text-anchor="middle" font-size="11" fill="var(--danger,#b3261e)">prior events</text>
+  <path d="M380,185 L130,185 L130,94" fill="none" stroke="var(--ink,#222)" marker-end="url(#pf-a)"/>
+  <text x="255" y="176" text-anchor="middle" font-size="11" fill="var(--ink,#222)">CERT made equal to PROD</text>
+
+  <!-- row 3 -->
+  <rect x="20" y="300" width="200" height="70" rx="8" fill="var(--card,#fff)" stroke="var(--ink,#222)"/>
+  <text x="120" y="330" text-anchor="middle" font-size="14" font-weight="700" fill="var(--ink,#222)">Ingest</text>
+  <text x="120" y="352" text-anchor="middle" font-size="12" fill="var(--muted,#666)">plan, then CERT write</text>
+  <path d="M60,300 L60,94" fill="none" stroke="var(--ink,#222)" marker-end="url(#pf-a)"/>
+  <text x="66" y="262" font-size="11" fill="var(--ink,#222)">results,</text>
+  <text x="66" y="276" font-size="11" fill="var(--ink,#222)">new fencers</text>
+
+  <rect x="380" y="300" width="220" height="70" rx="8" fill="var(--card,#fff)" stroke="var(--ink,#222)"/>
+  <text x="490" y="330" text-anchor="middle" font-size="14" font-weight="700" fill="var(--ink,#222)">Gate</text>
+  <text x="490" y="352" text-anchor="middle" font-size="12" fill="var(--danger,#b3261e)">C4 · names the field that differs</text>
+  <line x1="220" y1="335" x2="376" y2="335" stroke="var(--ink,#222)" marker-end="url(#pf-a)"/>
+  <text x="298" y="326" text-anchor="middle" font-size="11" fill="var(--ink,#222)">run record, input parts</text>
+
+  <rect x="740" y="300" width="220" height="70" rx="8" fill="var(--card,#fff)" stroke="var(--ink,#222)"/>
+  <text x="850" y="330" text-anchor="middle" font-size="14" font-weight="700" fill="var(--ink,#222)">Promote</text>
+  <text x="850" y="352" text-anchor="middle" font-size="12" fill="var(--danger,#b3261e)">C2 · skips a fencer that is there</text>
+  <line x1="600" y1="335" x2="736" y2="335" stroke="var(--ink,#222)" marker-end="url(#pf-a)"/>
+  <text x="668" y="326" text-anchor="middle" font-size="11" fill="var(--ink,#222)">passed</text>
+  <path d="M900,300 L900,94" fill="none" stroke="var(--ink,#222)" marker-end="url(#pf-a)"/>
+  <text x="906" y="262" font-size="11" fill="var(--ink,#222)">the plan</text>
+  <path d="M800,90 L800,250 L540,250 L540,296" fill="none" stroke="var(--ink,#222)" stroke-dasharray="5 4" marker-end="url(#pf-a)"/>
+  <text x="670" y="243" text-anchor="middle" font-size="11" fill="var(--ink,#222)">PROD's input parts</text>
+</svg>
+
+      <figcaption>Flow. Red: the parts that the plan adds or changes. Each arrow is one output.</figcaption>
+    </figure>
+    <figure>
+<svg viewBox="0 0 1050 916" role="img" aria-label="Sequence diagram: an ingest makes a fencer on CERT and the promote does not apply; Telegram tells the admin; the view Fencers lists the fencer with his birth year or category; the admin checks and saves; the workflow Fencer to PROD writes him to PROD and runs the CERT ingest again; the refresh fills the empty prior event; the gate passes and the promote skips nothing or skips the fencer that is there" style="width:100%;height:auto;color:var(--ink,#0f1319)">
+  <defs>
+    <marker id="r3b-call" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="10" refX="10" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--accent,#12467e)"/></marker>
+    <marker id="r3b-open" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M1,1 L10,6 L1,11" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6"/></marker>
+    <marker id="r3b-call-r" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="10" refX="10" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--danger,#9e2418)"/></marker>
+    <marker id="r3b-open-r" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M1,1 L10,6 L1,11" fill="none" stroke="var(--danger,#9e2418)" stroke-width="1.6"/></marker>
+  </defs>
+  <rect x="4" y="4" width="1042" height="908" rx="6" fill="none" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4"/>
+  <path d="M4 4 h791 v15 l-8 8 H4 z" fill="var(--accent-soft,#dbe7f5)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4"/>
+  <text x="14" y="21" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="11.5" font-weight="700" fill="var(--accent,#12467e)">sd With the plan: the view Fencers lists a new fencer of an ingest; the admin's save sends him to PROD</text>
+  <rect x="346" y="36" width="168" height="808" rx="10" fill="var(--accent-soft,#dbe7f5)" fill-opacity="0.45" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.2" stroke-dasharray="3 4"/>
+  <text x="430" y="52" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="10.5" font-weight="700" letter-spacing="1" fill="var(--accent,#12467e)">CERT</text>
+  <rect x="526" y="36" width="348" height="808" rx="10" fill="var(--accent-soft,#dbe7f5)" fill-opacity="0.45" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.2" stroke-dasharray="3 4"/>
+  <text x="700" y="52" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="10.5" font-weight="700" letter-spacing="1" fill="var(--accent,#12467e)">GITHUB ACTIONS</text>
+  <rect x="876" y="36" width="168" height="808" rx="10" fill="var(--accent-soft,#dbe7f5)" fill-opacity="0.45" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.2" stroke-dasharray="3 4"/>
+  <text x="960" y="52" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="10.5" font-weight="700" letter-spacing="1" fill="var(--accent,#12467e)">PROD</text>
+  <path d="M60 138 L60 838" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <path d="M235 118 L235 838" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <path d="M430 138 L430 838" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <path d="M610 118 L610 838" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <path d="M790 118 L790 838" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <path d="M960 138 L960 838" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="60" cy="70" r="6.5" fill="var(--surface,#fff)"/><path d="M60 76.5 V90 M49 81 H71 M60 90 L51 102 M60 90 L69 102"/></g>
+  <text x="60" y="119" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">Admin</text>
+  <text x="60" y="134" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">Telegram, browser</text>
+  <rect x="159" y="68" width="152" height="50" rx="8" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.6"/>
+  <text x="235" y="89" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">Admin page</text>
+  <text x="235" y="106" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">view Fencers</text>
+  <g fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.6"><path d="M404 71 v24 a26 7 0 0 0 52 0 v-24"/><ellipse cx="430" cy="71" rx="26" ry="7"/></g>
+  <text x="430" y="119" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">Database</text>
+  <text x="430" y="134" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">CERT</text>
+  <rect x="534" y="68" width="152" height="50" rx="8" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.6"/>
+  <text x="610" y="89" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">Ingest event</text>
+  <text x="610" y="106" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">ingest-event.yml</text>
+  <rect x="714" y="68" width="152" height="50" rx="8" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.6"/>
+  <text x="790" y="89" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">Fencer to PROD</text>
+  <text x="790" y="106" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">fencer-to-prod.yml</text>
+  <g fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.6"><path d="M934 71 v24 a26 7 0 0 0 52 0 v-24"/><ellipse cx="960" cy="71" rx="26" ry="7"/></g>
+  <text x="960" y="119" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">Database</text>
+  <text x="960" y="134" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">PROD</text>
+  <rect x="785" y="544" width="10" height="130" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <path d="M610 194 L430 194" fill="none" stroke="var(--accent,#12467e)" stroke-width="2.2" marker-end="url(#r3b-call)"/>
+  <text x="520" y="174" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" font-weight="700" fill="var(--accent,#12467e)">1 · write the run:</text>
+  <text x="520" y="188" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" font-weight="700" fill="var(--accent,#12467e)">a new fencer</text>
+  <path d="M610 256 L60 256" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#r3b-open)"/>
+  <text x="520" y="222" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">2 · NEW Telegram:</text>
+  <text x="520" y="236" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">1 new fencer waits</text>
+  <text x="520" y="250" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">in the view Fencers</text>
+  <path d="M60 304 L235 304" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#r3b-call)"/>
+  <text x="148" y="284" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">3 · open the</text>
+  <text x="148" y="298" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">view Fencers</text>
+  <path d="M235 352 L430 352" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#r3b-call)"/>
+  <text x="332" y="332" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">4 · NEW: read the</text>
+  <text x="332" y="346" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">fencers that wait</text>
+  <path d="M430 400 L235 400" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#r3b-open)"/>
+  <text x="332" y="380" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">year or category,</text>
+  <text x="332" y="394" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">event, place</text>
+  <path d="M60 448 L235 448" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#r3b-call)"/>
+  <text x="148" y="428" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">5 · check, then</text>
+  <text x="148" y="442" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">save</text>
+  <path d="M235 496 L430 496" fill="none" stroke="var(--accent,#12467e)" stroke-width="2.2" marker-end="url(#r3b-call)"/>
+  <text x="332" y="476" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" font-weight="700" fill="var(--accent,#12467e)">6 · write the fencer</text>
+  <text x="332" y="490" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" font-weight="700" fill="var(--accent,#12467e)">and the send record</text>
+  <path d="M235 544 L785 544" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#r3b-open)"/>
+  <text x="332" y="524" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">7 · start the workflow</text>
+  <text x="332" y="538" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">(Edge Function, MFA)</text>
+  <path d="M795 592 L960 592" fill="none" stroke="var(--accent,#12467e)" stroke-width="2.2" marker-end="url(#r3b-call)"/>
+  <text x="875" y="572" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" font-weight="700" fill="var(--accent,#12467e)">8 · dry run, then</text>
+  <text x="875" y="586" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" font-weight="700" fill="var(--accent,#12467e)">write the fencer</text>
+  <path d="M785 640 L430 640" fill="none" stroke="var(--accent,#12467e)" stroke-width="2.2" marker-end="url(#r3b-call)"/>
+  <text x="700" y="620" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" font-weight="700" fill="var(--accent,#12467e)">9 · write the state:</text>
+  <text x="700" y="634" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" font-weight="700" fill="var(--accent,#12467e)">WRITTEN</text>
+  <path d="M785 674 L610 674" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#r3b-call)"/>
+  <text x="700" y="668" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">10 · ingest again</text>
+  <path d="M610 722 L960 722" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#r3b-call)"/>
+  <text x="700" y="702" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">11 · read fencers, and</text>
+  <text x="700" y="716" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">NEW: prior events</text>
+  <path d="M610 770 L430 770" fill="none" stroke="var(--accent,#12467e)" stroke-width="2.2" marker-end="url(#r3b-call)"/>
+  <text x="520" y="750" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" font-weight="700" fill="var(--accent,#12467e)">12 · write the refresh</text>
+  <text x="520" y="764" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" font-weight="700" fill="var(--accent,#12467e)">and the new run</text>
+  <path d="M610 818 L60 818" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#r3b-open)"/>
+  <text x="520" y="798" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">13 · Telegram: the gate</text>
+  <text x="520" y="812" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">passed; send promote</text>
+  <path d="M12 848 H1038" stroke="var(--line-strong,#b3bdcc)" stroke-width="1" fill="none"/>
+  <path d="M20 868 H52" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#r3b-call)"/>
+  <text x="60" y="872" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">call: the sender waits</text>
+  <path d="M220 868 H252" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#r3b-open)"/>
+  <text x="260" y="872" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">message: the sender does not wait</text>
+  <path d="M489 868 H521" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#r3b-open)"/>
+  <text x="529" y="872" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">answer</text>
+  <g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="604" cy="862" r="3.2"/><path d="M604 865.2 V871 M599 867.5 H609 M604 871 L600 876 M604 871 L608 876"/></g>
+  <text x="628" y="872" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">person</text>
+  <rect x="690" y="861" width="28" height="14" rx="3" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.4"/>
+  <text x="728" y="872" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">part of our system</text>
+  <g fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"><path d="M869 863 v9 a10 3 0 0 0 20 0 v-9"/><ellipse cx="879" cy="863" rx="10" ry="3"/></g>
+  <text x="903" y="872" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">data store</text>
+  <rect x="22" y="885" width="28" height="14" rx="4" fill="var(--accent-soft,#dbe7f5)" fill-opacity="0.6" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.2" stroke-dasharray="3 4"/>
+  <text x="60" y="896" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">environment or platform</text>
+</svg>
+
+      <figcaption>Sequence, from the run that makes a fencer to the message "send promote". A step that says "write" changes a database.</figcaption>
+    </figure>
+  </section>
+
+  <section>
+    <p class="kicker">Decide this first</p>
+    <h2>Nine decisions, each with a recommendation</h2>
+    <div class="note">
+      <p class="lede"><span class="tick">D1</span> Do Part 1 today?</p>
+      <p><b>A (recommended):</b> yes. Your word allows my write P1. Then you do P2 and P4.<br><b>B:</b> no. Łomianki waits for the release of Part 2.</p>
+    </div>
+    <div class="note">
+      <p class="lede"><span class="tick">D2</span> Is PROD's prior event correct?</p>
+      <p>PROD links Łomianki to EVF Circuit Jabłonna (PEW6efs-2025-2026), and Stockholm 2027 to Stockholm 2026. <b>A (recommended):</b> yes, CERT gets PROD's values (P1, C3). <b>B:</b> no. Tell me the correct value, and PROD changes too.</p>
+    </div>
+    <div class="note">
+      <p class="lede"><span class="tick">D3</span> Where is the list?</p>
+      <p><b>A (recommended):</b> in the tab "Rok urodzenia", as a count and a filter (U1). The card of that tab has the year, the registrations, the save, the merge and the delete.<br><b>B:</b> a fourth tab "Nowo zaczytani" with the same cards.</p>
+    </div>
+    <div class="note">
+      <p class="lede"><span class="tick">D4</span> The Polish texts</p>
+      <p>"Nowo zaczytani: N" is your text of 15 Dec (rev 3). The other texts are my proposals: "czeka na PROD", "ur. 1962", "kat. V3 · rok szacowany", "Zapisz i wyślij na PROD". <b>A (recommended):</b> these. <b>B:</b> your words.</p>
+    </div>
+    <div class="note">
+      <p class="lede"><span class="tick">D5</span> A send with no person</p>
+      <p><b>A (recommended, from your words):</b> none. You check each new fencer. The effect: while a fencer waits, each ingest stops in the refresh, and Telegram names the view (U3).<br><b>B:</b> after 24 hours with no save, the next ingest sends him without a person.</p>
+    </div>
+    <div class="note">
+      <p class="lede"><span class="tick">D6</span> A run whose gate passes</p>
+      <p>Today the promote of such a run takes the new fencer to PROD with no check (release 1, D2 A: "a new fencer is in the public ranking at once"). <b>A (recommended):</b> unchanged. Telegram names each new fencer, and you can correct him in the view after it.<br><b>B:</b> the gate blocks the promote until you saved each new fencer of the run. Then no result of a new fencer is public before your check, and each hourly sync of an event day waits for you.</p>
+    </div>
+    <div class="note">
+      <p class="lede"><span class="tick">D7</span> After the ingest again</p>
+      <p><b>A (recommended):</b> as today: Telegram says that the gate passed, and you send the promote.<br><b>B:</b> the promote follows without a person when the gate passes.</p>
+    </div>
+    <div class="note">
+      <p class="lede"><span class="tick">D8</span> C2: the promote skips a fencer that is there as the same person</p>
+      <p><b>A (recommended):</b> yes. <b>B:</b> no: then each save before a promote needs a new ingest.</p>
+    </div>
+    <div class="note">
+      <p class="lede"><span class="tick">D9</span> C3 and C4 in this release?</p>
+      <p><b>A (recommended):</b> both. <b>B:</b> only C3.</p>
+    </div>
+  </section>
+
+  <section>
+    <p class="kicker">Order of work and proof</p>
+    <h2>Part 2, after your sign-off</h2>
+    <ol>
+      <li><b>ADR-129, amendment "release 3"</b>, signed before code. I draw the decision diagram and the two handbook sequence diagrams again.</li>
+      <li><b>RED tests:</b>
+        <ul>
+          <li>pgTAP: <code>fn_fencers_made_by_ingest</code> gives "waits", the category and the place. A promote that applied, and a send WRITTEN, end the wait.</li>
+          <li>pgTAP for C2: the same person is a skip, another person refuses.</li>
+          <li>Vitest for U1 and U2: the count, the filter, the start filter and the button text. Also the row text for a declared year and for an estimated year.</li>
+          <li>Refresh tests for C3: the refresh fills an empty value, and a different value gives a report line and no write.</li>
+          <li>Gate tests for C4. Tests of the two Telegram texts (U3).</li>
+          <li>The case of today: a run makes a fencer, the gate blocks, the save sends him, the next ingest passes the refresh and the gate.</li>
+        </ul></li>
+      <li><b>GREEN:</b> one migration (U1, C2, a read function for C4), <code>BirthYearReview.svelte</code>, <code>FencerView.svelte</code>, the locale files, <code>refresh.py</code>, <code>gate.py</code>, the Telegram texts.</li>
+      <li><b>The before and after sheet</b> from the built view, for your approval before the push. The Admin page has no telemetry names.</li>
+      <li><b>Documents:</b> handbook (identity-and-recompute, the admin guide "A Polish result with no fencer"), specification Appendix C, RTM.</li>
+      <li><b>Gates:</b> preflight exit 0. Then the release to CERT and PROD, on your word.</li>
+    </ol>
+  </section>
+
+</div>
+</body>
+</html>

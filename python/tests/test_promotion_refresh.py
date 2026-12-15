@@ -355,9 +355,12 @@ class TestTransports:
                 rf.check_drain_target(target, url)
 
 
-def _world(target_rows, prod_rows, *, refs=None, after=None):
+def _world(target_rows, prod_rows, *, refs=None, after=None, waiting=None):
     prod = _FakeTransport(
         {
+            "p.id_event = e.id_prior_event": [
+                {"code": "PEW5efs-2026-2027", "prior": "PEW6efs-2025-2026"}
+            ],
             "FROM tbl_fencer f": prod_rows,
             "tbl_fencer_id_fencer_seq": 367,
             "FROM tbl_event e WHERE e.txt_code": {
@@ -397,6 +400,12 @@ def _world(target_rows, prod_rows, *, refs=None, after=None):
             "AS n FROM": refs or {},
             "fn_replace_event_registrations": {"deleted": 8, "inserted": 1},
             "fn_copy_event_result_links": {"changed": True},
+            "fn_fill_event_prior_events": {
+                "filled": [{"code": "PEW5efs-2026-2027", "prior": "PEW6efs-2025-2026"}],
+                "different": [],
+                "not_filled": [],
+            },
+            "fn_fencers_made_by_ingest": waiting or [],
             "fn_align_fencers_to(": {
                 "renumbered": 1,
                 "created": 0,
@@ -880,3 +889,108 @@ def test_LOG_PRIV_06_the_report_is_uploaded_beside_the_staging_report():
     assert args[0] == path and kwargs["file_options"]["upsert"] == "false"
     with pytest.raises(ValueError):
         StorageMdHandler(sb).upload_refresh("PEW2efs-2026-2027", b"x", "today")
+
+
+class TestPriorEvents:
+    """PRIOR.01-04 (ADR-129 release 3, R13): the refresh fills an empty prior
+    event of the target from PROD, for the events of the season of the ingest.
+    Without it the gate check input.event blocks each promote of such an event,
+    and no refresh clears it (the ingest of PEW5efs-2026-2027, 15 Dec 2026)."""
+
+    def test_apply_fills_the_prior_events_after_the_results_links(self):
+        """PRIOR.01"""
+        prod, target, t = _world(
+            [_f(38, "WYMYŚLONY", "Tomasz", 1980)], [_f(38, "WYMYŚLONY", "Tomasz", 1977)]
+        )
+        out = rf.run_refresh(
+            prod, target, mode="apply", event_code="PEW5efs-2026-2027", drain=lambda: []
+        )
+        assert out.status == "applied"
+        calls = [s for s in t.sql if "fn_" in s]
+        assert "fn_copy_event_result_links('PEW5efs-2026-2027'" in calls[3]
+        assert "fn_fill_event_prior_events('PEW5efs-2026-2027'" in calls[4]
+        assert '"prior": "PEW6efs-2025-2026"' in calls[4]
+        assert out.prior_events == {
+            "filled": [{"code": "PEW5efs-2026-2027", "prior": "PEW6efs-2025-2026"}],
+            "different": [],
+            "not_filled": [],
+        }
+
+    def test_without_an_event_or_a_write_nothing_is_filled(self):
+        """PRIOR.02: plan, dry run, a stopped refresh and an apply without an
+        event fill no prior event."""
+        for mode, event in (
+            ("plan", "PEW5efs-2026-2027"),
+            ("dry-run", "PEW5efs-2026-2027"),
+            ("apply", None),
+        ):
+            prod, target, t = _world(
+                [_f(38, "WYMYŚLONY", "Tomasz", 1980)], [_f(38, "WYMYŚLONY", "Tomasz", 1977)]
+            )
+            out = rf.run_refresh(prod, target, mode=mode, event_code=event, drain=lambda: [])
+            assert not any("fn_fill_event_prior_events" in s for s in t.sql), mode
+            assert out.prior_events is None
+        prod, target, t = _world([_f(400, "TESTOWY", "Test", 1970)], [], refs={"400": 2})
+        rf.run_refresh(prod, target, mode="apply", event_code="PEW5efs-2026-2027")
+        assert not any("fn_fill_event_prior_events" in s for s in t.sql)
+
+    def test_the_prod_read_takes_an_exact_code_only(self):
+        """PRIOR.03: the read gives the events of the season of the event that
+        have a prior event, by code."""
+        with pytest.raises(rf.RefreshError):
+            rf.prior_events_sql("PEW5efs-2026-2027'; DROP TABLE tbl_event; --")
+        sql = rf.prior_events_sql("PEW5efs-2026-2027")
+        assert "WHERE s.txt_code = 'PEW5efs-2026-2027'" in sql
+        assert "p.id_event = e.id_prior_event" in sql
+
+    def test_the_report_line_of_the_prior_events(self):
+        """PRIOR.04: the head of the report says what the fill did, and names
+        a different value."""
+        assert rf.prior_events_line(None) == "prior events: -"
+        assert rf.prior_events_line({"filled": [], "different": [], "not_filled": []}) == (
+            "prior events: equal to PROD"
+        )
+        line = rf.prior_events_line(
+            {
+                "filled": [{"code": "PEW5efs-2026-2027", "prior": "PEW6efs-2025-2026"}],
+                "different": [{"code": "PEW9fs-2026-2027", "prior": "A", "prod": "B"}],
+                "not_filled": [{"code": "PEW1f-2026-2027", "prod": "C", "reason": "why"}],
+            }
+        )
+        assert "filled PEW5efs-2026-2027 ← PEW6efs-2025-2026" in line
+        assert "DIFFERENT PEW9fs-2026-2027: here A, PROD B" in line
+        assert "not filled PEW1f-2026-2027 ← C (why)" in line
+
+
+class TestWaitingFencers:
+    """NFWT.01-03 (ADR-129 release 3, R10): a refresh that stops on a new
+    fencer of an ingest says where the administrator finds him. The text names
+    no fencer: it goes to the public log and to the cycle's line."""
+
+    def test_the_stop_names_the_view_when_an_unpaired_fencer_waits(self):
+        """NFWT.01"""
+        prod, target, _ = _world(
+            [_f(400, "TESTOWY", "Test", 1970), _f(401, "DRUGI", "Test", 1971)],
+            [],
+            refs={"400": 1, "401": 1},
+            waiting=[{"id_fencer": 400}],
+        )
+        out = rf.run_refresh(prod, target, mode="apply", event_code="PEW5efs-2026-2027")
+        assert out.status == "stopped_unpaired"
+        reason = rf.waiting_reason(out.plan, target.waiting_fencers())
+        assert reason is not None
+        assert reason.startswith("1 new fencer waits in the view Fencers on CERT (Nowo zaczytani).")
+        assert "TESTOWY" not in reason and "400" not in reason
+
+    def test_no_text_when_no_unpaired_fencer_waits(self):
+        """NFWT.02"""
+        prod, target, _ = _world([_f(400, "TESTOWY", "Test", 1970)], [], refs={"400": 1})
+        out = rf.run_refresh(prod, target, mode="apply", event_code="PEW5efs-2026-2027")
+        assert rf.waiting_reason(out.plan, target.waiting_fencers()) is None
+        assert rf.waiting_reason(out.plan, {999}) is None
+
+    def test_the_read_asks_only_for_the_fencers_that_wait(self):
+        """NFWT.03"""
+        _, target, t = _world([], [], waiting=[{"id_fencer": 7}, {"id_fencer": 9}])
+        assert target.waiting_fencers() == {7, 9}
+        assert "fn_fencers_made_by_ingest() m WHERE m.bool_waits" in t.sql[-1]

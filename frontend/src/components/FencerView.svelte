@@ -99,7 +99,9 @@
 <script lang="ts">
   import { onMount } from 'svelte'
   import { t } from '../lib/locale.svelte'
-  import { aliasWaitCount, birthYearWaitCount, startBirthYearFilter, startTab, type FencerTab } from '../lib/fencerAdmin'
+  import {
+    aliasWaitCount, birthYearWaitCount, startBirthYearFilter, startTab, type FencerOrigin, type FencerTab,
+  } from '../lib/fencerAdmin'
   import type {
     BirthYearFilter, DeletedFencer, FencerListItem, FencerRegistration, FencerSendState, FencerTournamentRow,
     FencerWithAliases, GenderType, IdentityProposal, MatchCandidate,
@@ -114,7 +116,10 @@
   type SendRow = FencerSendState & { id_fencer: number; jsonb_payload?: Record<string, unknown> }
   /** The calls of release 2; App gives those of lib/api.ts. */
   export interface FencerViewApi {
-    fetchFencersMadeByIngest: () => Promise<{ id_fencer: number; txt_event_code: string; dt_made: string }[]>
+    fetchFencersMadeByIngest: () => Promise<{
+      id_fencer: number; txt_event_code: string; dt_made: string
+      bool_waits?: boolean; jsonb_results?: FencerOrigin['results']
+    }[]>
     fetchFencerRegistrations: (id: number) => Promise<FencerRegistration[]>
     updateFencerName: (id: number, surname: string, firstName: string) => Promise<void>
     adminMergeFencers: (survivor: number, duplicate: number) => Promise<void>
@@ -200,7 +205,10 @@
   let fencerTab = $state<FencerTab>('birth_year_review')
   let started = $state(false)
   let birthFilter = $state<BirthYearFilter>('ALL')
-  let origins = $state<Record<number, { event: string; date: string }>>({})
+  let origins = $state<Record<number, FencerOrigin>>({})
+  // Release 3 (R10): the start filter needs the fencers that wait, so the view
+  // starts when the extras are there (or their read failed).
+  let extrasLoaded = $state(false)
   let sendStates = $state<Record<number, SendRow>>({})
   let deleted = $state<DeletedFencer[]>([])
   let viewError = $state<string | null>(null)
@@ -211,14 +219,14 @@
   let busy = $state(false)
   const timers = new Map<number, ReturnType<typeof setTimeout>>()
 
-  let birthWait = $derived(birthYearWaitCount(fencers, proposals.length))
+  let birthWait = $derived(birthYearWaitCount(fencers, proposals.length, origins))
   let aliasWait = $derived(aliasWaitCount(aliasFencers))
 
   // S1: the start tab and the start filter, once, when the data is there.
   $effect(() => {
-    if (started || (fencers.length === 0 && aliasFencers.length === 0)) return
+    if (started || !extrasLoaded || (fencers.length === 0 && aliasFencers.length === 0)) return
     fencerTab = startTab(birthWait, aliasWait)
-    birthFilter = startBirthYearFilter(fencers)
+    birthFilter = startBirthYearFilter(fencers, origins)
     started = true
   })
 
@@ -233,11 +241,15 @@
   async function loadExtras() {
     try {
       const made = await api.fetchFencersMadeByIngest()
-      origins = Object.fromEntries(made.map((m) => [m.id_fencer, { event: m.txt_event_code, date: m.dt_made }]))
+      origins = Object.fromEntries(made.map((m) => [m.id_fencer, {
+        event: m.txt_event_code, date: m.dt_made, waits: m.bool_waits === true, results: m.jsonb_results ?? [],
+      }]))
       deleted = await api.fetchDeletedFencers()
       if (isCert) await loadSendStates()
     } catch (e: unknown) {
       viewError = message(e)
+    } finally {
+      extrasLoaded = true
     }
   }
 

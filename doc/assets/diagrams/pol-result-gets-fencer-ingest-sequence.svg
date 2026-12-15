@@ -1,26 +1,26 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- ADR-129, as built: python/pipeline/stages.py (_admit_international_rows), international_admission.admit, plugins/resolve_fencers.py, promotion/plan.py. Source: the sequence-diagram generator; change it with the code. -->
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1050 1230" role="img" aria-label="Sequence diagram: the ingest run refreshes the fencers from PROD, reads each final bracket and the registrations, the SPWS starters and the deleted names, decides each row with admit(), plans the year, the alias or the new fencer, writes CERT in one transaction, and reports; promote replays the run on PROD" style="width:100%;height:auto;color:var(--ink,#0f1319)">
+<!-- ADR-129, as built: python/pipeline/promotion/refresh.py (run_refresh, waiting_reason), python/pipeline/stages.py (_admit_international_rows), international_admission.admit, plugins/resolve_fencers.py, promotion/plan.py, promotion/gate.py, promotion/cert_apply.py (waiting_fencers_text). Source: the sequence-diagram generator; change it with the code. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1050 1574" role="img" aria-label="Sequence diagram: the ingest run reads the fencers of PROD; when a fencer is on CERT only, it stops and tells the admin that a new fencer waits in the view Fencers; else CERT takes the fencers of PROD and an empty prior event takes the prior event of PROD; the run reads each final bracket, the SPWS starters, the registrations and the deleted names, decides each row with admit(), plans the year, the alias or the new fencer, writes CERT in one transaction, closes the run, runs the gate against PROD; when the gate blocks and the run made a fencer, a message sends the admin to the view Fencers; the run reports; promote replays the run on PROD" style="width:100%;height:auto;color:var(--ink,#0f1319)">
   <defs>
     <marker id="pi-call" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="10" refX="10" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--accent,#12467e)"/></marker>
     <marker id="pi-open" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M1,1 L10,6 L1,11" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6"/></marker>
     <marker id="pi-call-r" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="10" refX="10" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--danger,#9e2418)"/></marker>
     <marker id="pi-open-r" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M1,1 L10,6 L1,11" fill="none" stroke="var(--danger,#9e2418)" stroke-width="1.6"/></marker>
   </defs>
-  <rect x="4" y="4" width="1042" height="1222" rx="6" fill="none" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4"/>
+  <rect x="4" y="4" width="1042" height="1566" rx="6" fill="none" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4"/>
   <path d="M4 4 h640 v15 l-8 8 H4 z" fill="var(--accent-soft,#dbe7f5)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4"/>
   <text x="14" y="21" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="11.5" font-weight="700" fill="var(--accent,#12467e)">sd Ingest: each row of an international bracket gets its fencer, or none (ADR-129)</text>
-  <rect x="186" y="36" width="168" height="1122" rx="10" fill="var(--accent-soft,#dbe7f5)" fill-opacity="0.45" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.2" stroke-dasharray="3 4"/>
+  <rect x="186" y="36" width="168" height="1466" rx="10" fill="var(--accent-soft,#dbe7f5)" fill-opacity="0.45" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.2" stroke-dasharray="3 4"/>
   <text x="270" y="52" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="10.5" font-weight="700" letter-spacing="1" fill="var(--accent,#12467e)">GITHUB ACTIONS</text>
-  <rect x="416" y="36" width="168" height="1122" rx="10" fill="var(--accent-soft,#dbe7f5)" fill-opacity="0.45" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.2" stroke-dasharray="3 4"/>
+  <rect x="416" y="36" width="168" height="1466" rx="10" fill="var(--accent-soft,#dbe7f5)" fill-opacity="0.45" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.2" stroke-dasharray="3 4"/>
   <text x="500" y="52" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="10.5" font-weight="700" letter-spacing="1" fill="var(--accent,#12467e)">CERT</text>
-  <rect x="636" y="36" width="168" height="1122" rx="10" fill="var(--accent-soft,#dbe7f5)" fill-opacity="0.45" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.2" stroke-dasharray="3 4"/>
+  <rect x="636" y="36" width="168" height="1466" rx="10" fill="var(--accent-soft,#dbe7f5)" fill-opacity="0.45" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.2" stroke-dasharray="3 4"/>
   <text x="720" y="52" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="10.5" font-weight="700" letter-spacing="1" fill="var(--accent,#12467e)">PROD</text>
-  <path d="M62 138 L62 1152" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
-  <path d="M270 118 L270 1152" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
-  <path d="M500 138 L500 1152" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
-  <path d="M720 138 L720 1152" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
-  <path d="M940 118 L940 1152" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <path d="M62 138 L62 1496" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <path d="M270 118 L270 1496" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <path d="M500 138 L500 1496" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <path d="M720 138 L720 1496" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <path d="M940 118 L940 1496" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
   <g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="62" cy="70" r="6.5" fill="var(--surface,#fff)"/><path d="M62 76.5 V90 M51 81 H73 M62 90 L53 102 M62 90 L71 102"/></g>
   <text x="62" y="119" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">Admin</text>
   <text x="62" y="134" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">sends ingest</text>
@@ -37,95 +37,120 @@
   <text x="940" y="81" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10" font-style="italic" fill="var(--muted,#414b59)">«external system»</text>
   <text x="940" y="96" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">Results engine</text>
   <text x="940" y="111" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11" fill="var(--muted,#414b59)">API or website</text>
-  <rect x="265" y="194" width="10" height="946" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
-  <rect x="935" y="338" width="10" height="34" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
-  <rect x="495" y="950" width="10" height="34" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
-  <rect x="16" y="518" width="566" height="360" rx="3" fill="none" stroke="var(--muted,#414b59)" stroke-width="1.2"/>
-  <path d="M16 518 h44 v12 l-7 7 H16 z" fill="var(--accent-soft,#dbe7f5)" stroke="var(--muted,#414b59)" stroke-width="1.2"/>
-  <text x="24" y="532" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="11" font-weight="700" fill="var(--accent,#12467e)">alt</text>
-  <rect x="63" y="519" width="125" height="18" rx="3" fill="var(--surface,#fff)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1"/>
-  <text x="68" y="532" font-family="system-ui,sans-serif" font-size="11.5" font-style="italic" fill="currentColor">[one fencer found]</text>
-  <path d="M16 618 H582" stroke="var(--muted,#414b59)" stroke-width="1.2" stroke-dasharray="7 4" fill="none"/>
-  <rect x="21" y="621" width="350" height="18" rx="3" fill="var(--surface,#fff)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1"/>
-  <text x="26" y="634" font-family="system-ui,sans-serif" font-size="11.5" font-style="italic" fill="currentColor">[printed POL, no fencer, the name of a deleted fencer]</text>
-  <path d="M16 700 H582" stroke="var(--muted,#414b59)" stroke-width="1.2" stroke-dasharray="7 4" fill="none"/>
-  <rect x="21" y="703" width="162" height="18" rx="3" fill="var(--surface,#fff)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1"/>
-  <text x="26" y="716" font-family="system-ui,sans-serif" font-size="11.5" font-style="italic" fill="currentColor">[printed POL, no fencer]</text>
-  <path d="M16 796 H582" stroke="var(--muted,#414b59)" stroke-width="1.2" stroke-dasharray="7 4" fill="none"/>
-  <rect x="21" y="799" width="213" height="18" rx="3" fill="var(--surface,#fff)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1"/>
-  <text x="26" y="812" font-family="system-ui,sans-serif" font-size="11.5" font-style="italic" fill="currentColor">[another country, no SPWS start]</text>
-  <rect x="10" y="434" width="578" height="464" rx="3" fill="none" stroke="var(--muted,#414b59)" stroke-width="1.2"/>
-  <path d="M10 434 h52 v12 l-7 7 H10 z" fill="var(--accent-soft,#dbe7f5)" stroke="var(--muted,#414b59)" stroke-width="1.2"/>
-  <text x="18" y="448" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="11" font-weight="700" fill="var(--accent,#12467e)">loop</text>
-  <rect x="65" y="435" width="250" height="18" rx="3" fill="var(--surface,#fff)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1"/>
-  <text x="70" y="448" font-family="system-ui,sans-serif" font-size="11.5" font-style="italic" fill="currentColor">[each row of an international bracket]</text>
-  <rect x="182" y="1094" width="626" height="34" rx="3" fill="none" stroke="var(--muted,#414b59)" stroke-width="1.2"/>
-  <path d="M182 1094 h44 v12 l-7 7 H182 z" fill="var(--accent-soft,#dbe7f5)" stroke="var(--muted,#414b59)" stroke-width="1.2"/>
-  <text x="190" y="1108" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="11" font-weight="700" fill="var(--accent,#12467e)">ref</text>
-  <rect x="229" y="1095" width="444" height="18" rx="3" fill="var(--surface,#fff)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1"/>
-  <text x="234" y="1108" font-family="system-ui,sans-serif" font-size="11.5" font-style="italic" fill="currentColor">Promote: the run replays on PROD; a new fencer keeps its id (ADR-108)</text>
+  <rect x="265" y="194" width="10" height="1290" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <rect x="935" y="534" width="10" height="34" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <rect x="495" y="1146" width="10" height="34" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <rect x="10" y="256" width="798" height="130" rx="3" fill="none" stroke="var(--muted,#414b59)" stroke-width="1.2"/>
+  <path d="M10 256 h59 v12 l-7 7 H10 z" fill="var(--accent-soft,#dbe7f5)" stroke="var(--muted,#414b59)" stroke-width="1.2"/>
+  <text x="18" y="270" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="11" font-weight="700" fill="var(--accent,#12467e)">break</text>
+  <rect x="72" y="257" width="175" height="18" rx="3" fill="var(--surface,#fff)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1"/>
+  <text x="77" y="270" font-family="system-ui,sans-serif" font-size="11.5" font-style="italic" fill="currentColor">[a fencer is on CERT only]</text>
+  <rect x="16" y="714" width="566" height="360" rx="3" fill="none" stroke="var(--muted,#414b59)" stroke-width="1.2"/>
+  <path d="M16 714 h44 v12 l-7 7 H16 z" fill="var(--accent-soft,#dbe7f5)" stroke="var(--muted,#414b59)" stroke-width="1.2"/>
+  <text x="24" y="728" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="11" font-weight="700" fill="var(--accent,#12467e)">alt</text>
+  <rect x="63" y="715" width="125" height="18" rx="3" fill="var(--surface,#fff)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1"/>
+  <text x="68" y="728" font-family="system-ui,sans-serif" font-size="11.5" font-style="italic" fill="currentColor">[one fencer found]</text>
+  <path d="M16 814 H582" stroke="var(--muted,#414b59)" stroke-width="1.2" stroke-dasharray="7 4" fill="none"/>
+  <rect x="21" y="817" width="350" height="18" rx="3" fill="var(--surface,#fff)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1"/>
+  <text x="26" y="830" font-family="system-ui,sans-serif" font-size="11.5" font-style="italic" fill="currentColor">[printed POL, no fencer, the name of a deleted fencer]</text>
+  <path d="M16 896 H582" stroke="var(--muted,#414b59)" stroke-width="1.2" stroke-dasharray="7 4" fill="none"/>
+  <rect x="21" y="899" width="162" height="18" rx="3" fill="var(--surface,#fff)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1"/>
+  <text x="26" y="912" font-family="system-ui,sans-serif" font-size="11.5" font-style="italic" fill="currentColor">[printed POL, no fencer]</text>
+  <path d="M16 992 H582" stroke="var(--muted,#414b59)" stroke-width="1.2" stroke-dasharray="7 4" fill="none"/>
+  <rect x="21" y="995" width="213" height="18" rx="3" fill="var(--surface,#fff)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1"/>
+  <text x="26" y="1008" font-family="system-ui,sans-serif" font-size="11.5" font-style="italic" fill="currentColor">[another country, no SPWS start]</text>
+  <rect x="10" y="630" width="578" height="464" rx="3" fill="none" stroke="var(--muted,#414b59)" stroke-width="1.2"/>
+  <path d="M10 630 h52 v12 l-7 7 H10 z" fill="var(--accent-soft,#dbe7f5)" stroke="var(--muted,#414b59)" stroke-width="1.2"/>
+  <text x="18" y="644" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="11" font-weight="700" fill="var(--accent,#12467e)">loop</text>
+  <rect x="65" y="631" width="250" height="18" rx="3" fill="var(--surface,#fff)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1"/>
+  <text x="70" y="644" font-family="system-ui,sans-serif" font-size="11.5" font-style="italic" fill="currentColor">[each row of an international bracket]</text>
+  <rect x="10" y="1290" width="578" height="82" rx="3" fill="none" stroke="var(--muted,#414b59)" stroke-width="1.2"/>
+  <path d="M10 1290 h44 v12 l-7 7 H10 z" fill="var(--accent-soft,#dbe7f5)" stroke="var(--muted,#414b59)" stroke-width="1.2"/>
+  <text x="18" y="1304" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="11" font-weight="700" fill="var(--accent,#12467e)">opt</text>
+  <rect x="57" y="1291" width="288" height="18" rx="3" fill="var(--surface,#fff)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1"/>
+  <text x="62" y="1304" font-family="system-ui,sans-serif" font-size="11.5" font-style="italic" fill="currentColor">[the gate blocks, and the run made a fencer]</text>
+  <rect x="182" y="1438" width="626" height="34" rx="3" fill="none" stroke="var(--muted,#414b59)" stroke-width="1.2"/>
+  <path d="M182 1438 h44 v12 l-7 7 H182 z" fill="var(--accent-soft,#dbe7f5)" stroke="var(--muted,#414b59)" stroke-width="1.2"/>
+  <text x="190" y="1452" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="11" font-weight="700" fill="var(--accent,#12467e)">ref</text>
+  <rect x="229" y="1439" width="413" height="18" rx="3" fill="var(--surface,#fff)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1"/>
+  <text x="234" y="1452" font-family="system-ui,sans-serif" font-size="11.5" font-style="italic" fill="currentColor">Promote, when the gate passes: the run replays on PROD (ADR-108)</text>
   <path d="M62 194 L265 194" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#pi-open)"/>
   <text x="166" y="174" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">1 · ingest &lt;code&gt;</text>
   <text x="166" y="188" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">(Telegram bot)</text>
   <path d="M275 242 L720 242" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#pi-call)"/>
   <text x="385" y="222" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">2 · refresh: read the</text>
   <text x="385" y="236" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">fencers of PROD</text>
-  <path d="M275 290 L500 290" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#pi-call)"/>
-  <text x="385" y="270" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">3 · CERT takes the</text>
-  <text x="385" y="284" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">fencers of PROD</text>
-  <path d="M275 338 L935 338" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#pi-call)"/>
-  <text x="385" y="318" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">4 · read each</text>
-  <text x="385" y="332" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">final bracket</text>
-  <path d="M935 372 L275 372" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#pi-open)"/>
-  <text x="830" y="366" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">rows: place, name, country</text>
-  <path d="M275 420 L500 420" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#pi-call)"/>
-  <text x="385" y="400" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">5 · read: SPWS starters,</text>
-  <text x="385" y="414" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">registrations, deleted names</text>
-  <path d="M275 472 h30 v32 h-30" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#pi-call)"/>
-  <text x="315" y="484" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">6 · admit(): exact, alias,</text>
-  <text x="315" y="498" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">registration, fuzzy</text>
-  <path d="M275 556 h30 v46 h-30" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#pi-call)"/>
-  <text x="315" y="568" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">7 · plan: the row's year</text>
-  <text x="315" y="582" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">(D10, D14); a fuzzy</text>
-  <text x="315" y="596" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">link plans an alias</text>
-  <path d="M275 652 h30 v32 h-30" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#pi-call)"/>
-  <text x="315" y="664" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">8 · EXCLUDED: no</text>
-  <text x="315" y="678" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">fencer, no result</text>
-  <path d="M275 734 h30 v46 h-30" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#pi-call)"/>
-  <text x="315" y="746" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">9 · plan insert_fencer:</text>
-  <text x="315" y="760" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">the declared year, or</text>
-  <text x="315" y="774" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">an estimated year</text>
-  <path d="M275 830 h30 v32 h-30" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#pi-call)"/>
-  <text x="315" y="842" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">10 · REJECTED:</text>
-  <text x="315" y="856" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">not stored</text>
-  <path d="M275 950 L495 950" fill="none" stroke="var(--accent,#12467e)" stroke-width="2.2" marker-end="url(#pi-call)"/>
-  <text x="385" y="930" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" font-weight="700" fill="var(--accent,#12467e)">11 · WRITE on CERT:</text>
-  <text x="385" y="944" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" font-weight="700" fill="var(--accent,#12467e)">fn_promote_event_apply</text>
-  <path d="M495 984 L275 984" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#pi-open)"/>
-  <text x="385" y="978" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">one transaction</text>
-  <path d="M275 1032 L500 1032" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#pi-call)"/>
-  <text x="385" y="1012" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">12 · close the run: the</text>
-  <text x="385" y="1026" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">new fencers in the record</text>
-  <path d="M265 1080 L62 1080" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#pi-open)"/>
-  <text x="166" y="1060" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">13 · report: the new</text>
-  <text x="166" y="1074" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">fencers; send promote</text>
-  <path d="M12 1162 H1038" stroke="var(--line-strong,#b3bdcc)" stroke-width="1" fill="none"/>
-  <path d="M20 1182 H52" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#pi-call)"/>
-  <text x="60" y="1186" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">call: the sender waits</text>
-  <path d="M220 1182 H252" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#pi-open)"/>
-  <text x="260" y="1186" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">message: the sender does not wait</text>
-  <path d="M489 1182 H521" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#pi-open)"/>
-  <text x="529" y="1186" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">answer</text>
-  <rect x="600" y="1174" width="9" height="16" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
-  <text x="628" y="1186" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">a participant at work</text>
-  <g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="798" cy="1176" r="3.2"/><path d="M798 1179.2 V1185 M793 1181.5 H803 M798 1185 L794 1190 M798 1185 L802 1190"/></g>
-  <text x="822" y="1186" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">person</text>
-  <rect x="22" y="1199" width="28" height="14" rx="3" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.4"/>
-  <text x="60" y="1210" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">part of our system</text>
-  <g fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"><path d="M201 1201 v9 a10 3 0 0 0 20 0 v-9"/><ellipse cx="211" cy="1201" rx="10" ry="3"/></g>
-  <text x="235" y="1210" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">data store</text>
-  <rect x="321" y="1199" width="28" height="14" rx="1" fill="var(--bg,#fff)" stroke="var(--muted,#414b59)" stroke-width="1.3" stroke-dasharray="5 3"/>
-  <text x="359" y="1210" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">system of a different party</text>
-  <rect x="553" y="1199" width="28" height="14" rx="4" fill="var(--accent-soft,#dbe7f5)" fill-opacity="0.6" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.2" stroke-dasharray="3 4"/>
-  <text x="591" y="1210" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">environment or platform</text>
+  <path d="M275 322 L500 322" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#pi-call)"/>
+  <text x="385" y="302" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">3 · read: which fencers</text>
+  <text x="385" y="316" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">wait (bool_waits)</text>
+  <path d="M265 370 L62 370" fill="none" stroke="var(--danger,#9e2418)" stroke-width="2.2" marker-end="url(#pi-open-r)"/>
+  <text x="166" y="350" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" font-weight="700" fill="var(--danger,#9e2418)">4 · stop: the new fencer</text>
+  <text x="166" y="364" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" font-weight="700" fill="var(--danger,#9e2418)">waits in the view Fencers</text>
+  <path d="M275 438 L500 438" fill="none" stroke="var(--accent,#12467e)" stroke-width="2.2" marker-end="url(#pi-call)"/>
+  <text x="385" y="418" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" font-weight="700" fill="var(--accent,#12467e)">5 · WRITE: CERT takes</text>
+  <text x="385" y="432" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" font-weight="700" fill="var(--accent,#12467e)">the fencers of PROD</text>
+  <path d="M275 486 L500 486" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#pi-call)"/>
+  <text x="385" y="466" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">6 · write: an empty prior</text>
+  <text x="385" y="480" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">event takes PROD's</text>
+  <path d="M275 534 L935 534" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#pi-call)"/>
+  <text x="385" y="514" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">7 · read each</text>
+  <text x="385" y="528" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">final bracket</text>
+  <path d="M935 568 L275 568" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#pi-open)"/>
+  <text x="830" y="562" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">rows: place, name, country</text>
+  <path d="M275 616 L500 616" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#pi-call)"/>
+  <text x="385" y="596" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">8 · read: SPWS starters,</text>
+  <text x="385" y="610" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">registrations, deleted names</text>
+  <path d="M275 668 h30 v32 h-30" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#pi-call)"/>
+  <text x="315" y="680" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">9 · admit(): exact, alias,</text>
+  <text x="315" y="694" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">registration, fuzzy</text>
+  <path d="M275 752 h30 v46 h-30" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#pi-call)"/>
+  <text x="315" y="764" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">10 · plan: the row's year</text>
+  <text x="315" y="778" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">(D10, D14); a fuzzy</text>
+  <text x="315" y="792" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">link plans an alias</text>
+  <path d="M275 848 h30 v32 h-30" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#pi-call)"/>
+  <text x="315" y="860" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">11 · EXCLUDED: no</text>
+  <text x="315" y="874" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">fencer, no result</text>
+  <path d="M275 930 h30 v46 h-30" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#pi-call)"/>
+  <text x="315" y="942" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">12 · plan insert_fencer:</text>
+  <text x="315" y="956" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">the declared year, or</text>
+  <text x="315" y="970" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">an estimated year</text>
+  <path d="M275 1026 h30 v32 h-30" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#pi-call)"/>
+  <text x="315" y="1038" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">13 · REJECTED:</text>
+  <text x="315" y="1052" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">not stored</text>
+  <path d="M275 1146 L495 1146" fill="none" stroke="var(--accent,#12467e)" stroke-width="2.2" marker-end="url(#pi-call)"/>
+  <text x="385" y="1126" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" font-weight="700" fill="var(--accent,#12467e)">14 · WRITE on CERT:</text>
+  <text x="385" y="1140" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" font-weight="700" fill="var(--accent,#12467e)">fn_promote_event_apply</text>
+  <path d="M495 1180 L275 1180" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#pi-open)"/>
+  <text x="385" y="1174" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">one transaction</text>
+  <path d="M275 1228 L500 1228" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#pi-call)"/>
+  <text x="385" y="1208" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">15 · close the run: the</text>
+  <text x="385" y="1222" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">new fencers in the record</text>
+  <path d="M275 1276 L720 1276" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#pi-call)"/>
+  <text x="385" y="1256" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">16 · gate: read the inputs</text>
+  <text x="385" y="1270" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">of PROD, name the difference</text>
+  <path d="M265 1356 L62 1356" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#pi-open)"/>
+  <text x="166" y="1336" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">17 · message: N new fencers</text>
+  <text x="166" y="1350" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">wait (Nowo zaczytani)</text>
+  <path d="M265 1424 L62 1424" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#pi-open)"/>
+  <text x="166" y="1404" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">18 · report: the new</text>
+  <text x="166" y="1418" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">fencers, the gate</text>
+  <path d="M12 1506 H1038" stroke="var(--line-strong,#b3bdcc)" stroke-width="1" fill="none"/>
+  <path d="M20 1526 H52" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#pi-call)"/>
+  <text x="60" y="1530" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">call: the sender waits</text>
+  <path d="M220 1526 H252" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#pi-open)"/>
+  <text x="260" y="1530" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">message: the sender does not wait</text>
+  <path d="M489 1526 H521" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#pi-open)"/>
+  <text x="529" y="1530" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">answer</text>
+  <rect x="600" y="1518" width="9" height="16" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <text x="628" y="1530" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">a participant at work</text>
+  <g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="798" cy="1520" r="3.2"/><path d="M798 1523.2 V1529 M793 1525.5 H803 M798 1529 L794 1534 M798 1529 L802 1534"/></g>
+  <text x="822" y="1530" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">person</text>
+  <rect x="22" y="1543" width="28" height="14" rx="3" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.4"/>
+  <text x="60" y="1554" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">part of our system</text>
+  <g fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"><path d="M201 1545 v9 a10 3 0 0 0 20 0 v-9"/><ellipse cx="211" cy="1545" rx="10" ry="3"/></g>
+  <text x="235" y="1554" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">data store</text>
+  <rect x="321" y="1543" width="28" height="14" rx="1" fill="var(--bg,#fff)" stroke="var(--muted,#414b59)" stroke-width="1.3" stroke-dasharray="5 3"/>
+  <text x="359" y="1554" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">system of a different party</text>
+  <rect x="553" y="1543" width="28" height="14" rx="4" fill="var(--accent-soft,#dbe7f5)" fill-opacity="0.6" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.2" stroke-dasharray="3 4"/>
+  <text x="591" y="1554" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">environment or platform</text>
 </svg>
