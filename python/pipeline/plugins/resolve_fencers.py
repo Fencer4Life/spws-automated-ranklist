@@ -31,7 +31,7 @@ from python.matcher.fuzzy_match import find_best_match
 from python.matcher.pipeline import estimate_birth_year
 from python.pipeline.age_split import birth_year_to_vcat
 from python.pipeline.core.contract import Context, PluginKind, Services
-from python.pipeline.international_admission import fold_federation, roster_nationality
+from python.pipeline.international_admission import NEW, fold_federation, roster_nationality
 from python.pipeline.overrides import resolve_fencer_keys
 from python.pipeline.plugins.base import BasePlugin
 from python.pipeline.plugins.bridge import get_pctx
@@ -92,10 +92,17 @@ class ResolveFencers(BasePlugin):
         ]
         # ADR-106 §1: an international event's rows are decided by identity and
         # never reach the exact or fuzzy phase, so no foreign name links or
-        # creates a fencer. A row the override file names keeps its override.
+        # creates a fencer. A row printed POL follows ADR-129: its own four
+        # steps, else a new fencer. A row the override file names keeps its
+        # override.
         if _is_international_intake(pctx.event):
-            matches = self._international(pctx, rows, db, fencer_db, season_end)
-            self._finish(ctx, pctx, matches, [])
+            written_aliases: list[dict] = []
+            self._finish(
+                ctx,
+                pctx,
+                self._international(ctx, pctx, rows, db, fencer_db, season_end, written_aliases),
+                written_aliases,
+            )
             return
 
         matches: list[StageMatchResult] = []
@@ -205,7 +212,10 @@ class ResolveFencers(BasePlugin):
                 continue
 
             if best.id_fencer is not None and self._should_link(best, auto_thresh):
-                self._alias_writeback(db, best.id_fencer, r.fencer_name)
+                # Unchanged (ADR-129 §5). No connector has update_fencer_aliases,
+                # so this writes nothing on LOCAL, CERT or PROD; ADR-129 D4
+                # gives the domestic route the alias write of the plan later.
+                self._domestic_alias_writeback(db, best.id_fencer, r.fencer_name)
                 alias_writebacks.append(
                     {
                         "scraped": r.fencer_name,
@@ -299,11 +309,29 @@ class ResolveFencers(BasePlugin):
 
         self._finish(ctx, pctx, matches, alias_writebacks)
 
-    def _international(self, pctx, rows, db, fencer_db, season_end) -> list[StageMatchResult]:
-        """ADR-106 §1: each row's admission, or its override."""
+    def _international(
+        self, ctx, pctx, rows, db, fencer_db, season_end, alias_writebacks
+    ) -> list[StageMatchResult]:
+        """ADR-106 §1: each row's admission, or its override. ADR-129: a NEW
+        row makes its fencer, and a fuzzy link writes its alias."""
         matches: list[StageMatchResult] = []
+        gender = getattr(pctx.parsed, "gender", None)
         for vcat, r, admission in _admit_international_rows(pctx, rows, fencer_db, db):
+            if admission is not None and admission.decision == NEW:
+                matches.append(
+                    self._create_admitted(
+                        ctx, db, fencer_db, r, vcat, season_end, gender, admission
+                    )
+                )
+                continue
             if admission is not None:
+                if admission.birth_year is not None and admission.id_fencer is not None:
+                    self._take_row_year(pctx, db, fencer_db, r, vcat, admission)
+                if admission.alias is not None and admission.id_fencer is not None:
+                    self._alias_writeback(db, admission.id_fencer, admission.alias)
+                    alias_writebacks.append(
+                        {"scraped": admission.alias, "id_fencer": admission.id_fencer}
+                    )
                 matches.append(_admitted_match(r, admission))
                 continue
             entered_for = fold_federation(getattr(r, "fencer_country", None))
@@ -329,6 +357,78 @@ class ResolveFencers(BasePlugin):
             )
         return matches
 
+    @staticmethod
+    def _take_row_year(pctx, db, fencer_db, r, vcat, admission) -> None:
+        """D10 A: a stored fencer whose own birth year is an estimate or
+        unknown takes the known year of the row, confirmed. One write, and
+        the move is in the run's report (the gate reads it, ADR-108 §5)."""
+        row = next((f for f in fencer_db if f["id_fencer"] == admission.id_fencer), None)
+        if row is None:
+            return
+        old = row.get("int_birth_year")
+        db.update_fencer_birth_year(admission.id_fencer, admission.birth_year, estimated=False)
+        row["int_birth_year"] = admission.birth_year
+        row["bool_birth_year_estimated"] = False
+        source = getattr(pctx.parsed.source_kind, "value", str(pctx.parsed.source_kind))
+        pctx.reconciled_fencers.append(
+            {
+                "id_fencer": admission.id_fencer,
+                "scraped_name": r.fencer_name,
+                "vcat": vcat,
+                "old_birth_year": old,
+                "new_birth_year": admission.birth_year,
+                "was_confirmed": False,
+                "anchor": "birth year of the row",
+                "source": source,
+            }
+        )
+
+    def _create_admitted(
+        self, ctx, db, fencer_db, r, vcat, season_end, gender, admission
+    ) -> StageMatchResult:
+        """ADR-129 §2: the new fencer of a NEW row, from its registration
+        (the declared year) or from the source (the category's estimated
+        year), stored for the row in the same write."""
+        data = admission.fencer
+        if data is not None:
+            new_id, gby = self._create(
+                db,
+                fencer_db,
+                r,
+                vcat,
+                season_end,
+                data.get("enum_gender") or gender,
+                ctx,
+                declared_by=data["int_birth_year"],
+                name=(data["txt_surname"], data["txt_first_name"]),
+                declared_fits=True,
+            )
+            notes = "new fencer (registration, ADR-129)"
+        else:
+            new_id, gby = self._create(
+                db,
+                fencer_db,
+                r,
+                vcat,
+                season_end,
+                gender if gender in ("M", "F") else None,
+                ctx,
+                # D10 A: the year that the source gives for the row is his year.
+                declared_by=admission.birth_year,
+                declared_fits=admission.birth_year is not None,
+            )
+            notes = f"new fencer ({admission.reason}, ADR-129)"
+        return StageMatchResult(
+            scraped_name=r.fencer_name,
+            place=r.place,
+            id_fencer=new_id,
+            confidence=admission.confidence,
+            method="AUTO_CREATED",
+            governed_birth_year=gby,
+            notes=notes,
+            entered_for=admission.entered_for,
+        )
+
     def _finish(self, ctx, pctx, matches, alias_writebacks) -> None:
         pctx.matches = matches
         ctx.set("matches", matches)
@@ -347,6 +447,8 @@ class ResolveFencers(BasePlugin):
                     "confidence": m.confidence,
                     "governed_birth_year": m.governed_birth_year,
                     "notes": getattr(m, "notes", None),
+                    # I7 (ADR-129 plan): the federation the source printed.
+                    "entered_for": getattr(m, "entered_for", None),
                 }
                 for m in matches
             ],
@@ -428,17 +530,32 @@ class ResolveFencers(BasePlugin):
         )
 
     def _create(
-        self, db, fencer_db, r, vcat, season_end, gender, ctx, best=None, declared_by=None
+        self,
+        db,
+        fencer_db,
+        r,
+        vcat,
+        season_end,
+        gender,
+        ctx,
+        best=None,
+        declared_by=None,
+        name: tuple[str, str] | None = None,
+        declared_fits: bool = False,
     ) -> tuple[int, int | None]:
+        """A new fencer. ``name`` (surname, first name) replaces the parse of
+        the printed name, and ``declared_fits`` says that the caller already
+        checked the declared year against the bracket (ADR-129 §1 step 3,
+        which accepts the year before the season's end year, EVF)."""
         from python.matcher.fuzzy_match import parse_scraped_name
 
-        surname, first_name = parse_scraped_name(r.fencer_name)
+        surname, first_name = name or parse_scraped_name(r.fencer_name)
         nat = getattr(r, "fencer_country", None)
         # The year the fencer declared for this event, confirmed, when it fits
         # the bracket they fenced; otherwise the band midpoint, estimated, and
         # the disagreement is reported — the Stage 0 rule (DECL.RF.01–02).
         if declared_by is not None and (
-            vcat is None or birth_year_to_vcat(declared_by, season_end) == vcat
+            declared_fits or vcat is None or birth_year_to_vcat(declared_by, season_end) == vcat
         ):
             by, estimated = declared_by, False
         else:
@@ -531,12 +648,22 @@ class ResolveFencers(BasePlugin):
         )
 
     @staticmethod
-    def _alias_writeback(db, id_fencer, scraped_name) -> None:
-        """Record the scraped spelling as an alias so next run exact-matches.
-        Best-effort: fn_update_fencer_aliases when the connector exposes it."""
+    def _domestic_alias_writeback(db, id_fencer, scraped_name) -> None:
+        """The domestic route's alias write, as before ADR-129: best effort,
+        through update_fencer_aliases when the connector has it."""
         fn = getattr(db, "update_fencer_aliases", None)
         if callable(fn):
             try:
                 fn(id_fencer, [scraped_name])
             except Exception:  # never block ingestion on an alias writeback
                 pass
+
+    @staticmethod
+    def _alias_writeback(db, id_fencer, scraped_name) -> None:
+        """Record the scraped spelling as an alias so the next run finds it
+        (ADR-129 §1 step 4): ``add_fencer_alias``, which a recorded run keeps
+        as a plan operation and the apply writes with
+        fn_update_fencer_aliases. A connector without it writes nothing."""
+        fn = getattr(db, "add_fencer_alias", None)
+        if callable(fn):
+            fn(id_fencer, scraped_name)

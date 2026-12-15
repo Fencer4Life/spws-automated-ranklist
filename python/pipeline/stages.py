@@ -21,6 +21,7 @@ from __future__ import annotations
 
 import re
 from collections import defaultdict
+from collections.abc import Iterator
 from dataclasses import dataclass
 from typing import Any
 
@@ -77,34 +78,55 @@ def _is_international_intake(event: dict | None) -> bool:
     return route_of((event or {}).get("txt_code")) == INTERNATIONAL
 
 
+class _Registrations:
+    """The registrations of every event (ADR-129 §1 step 3), read once, on the
+    first row that reaches step 3. A failed read stops the run: without it a
+    registered Pole would become a second fencer."""
+
+    def __init__(self, db: Any):
+        self._db = db
+        self._rows: list[dict] | None = None
+
+    def __iter__(self) -> Iterator[dict]:
+        if self._rows is None:
+            self._rows = list(self._db.fetch_registrations_for_identity() or [])
+        return iter(self._rows)
+
+
 def _admit_international_rows(
     ctx: PipelineContext,
     rows: list[tuple[Any, Any]],
     fencer_db: list[dict],
     db: Any,
-) -> list[tuple[Any, Any, Any]]:
+) -> Iterator[tuple[Any, Any, Any]]:
     """The (category, row, admission) triples of an event that go on to matching.
 
     ADR-106 §1: for an international event every row is decided once by
     ``international_admission.admit`` — stored by identity (SURNAME, first given
-    name, age category, and an SPWS start), PENDING when printed POL, or
-    rejected and recorded in ``ctx.rejected``. A row the event's override file
-    names (identity or match_method) is a person's decision and keeps its
-    override path (admission None). Every other event keeps all rows, with no
-    admission.
+    name, age category, and an SPWS start), or rejected and recorded in
+    ``ctx.rejected``. A row printed POL follows ADR-129 §1: stored by one of
+    four steps, or NEW. A row the event's override file names (identity or
+    match_method) is a person's decision and keeps its override path
+    (admission None). Every other event keeps all rows, with no admission.
+
+    The triples come one by one, so a fencer that the caller adds to
+    ``fencer_db`` for one row is in the roster of the next row (ADR-129 §2:
+    one person twice in one event is one fencer).
     """
     if not _is_international_intake(ctx.event):
-        return [(cat, r, None) for cat, r in rows]
+        yield from ((cat, r, None) for cat, r in rows)
+        return
     from python.pipeline.db_connector import derive_tourn_type_from_event_code
 
     # The FIE amendment keys on the type: the IMSW code derives to MSW.
     ttype = derive_tourn_type_from_event_code((ctx.event or {}).get("txt_code") or "")
     starters = set(db.fetch_spws_starter_ids())
-    kept: list[tuple[Any, Any, Any]] = []
+    registrations = _Registrations(db)
+    gender = getattr(ctx.parsed, "gender", None)
     for cat, r in rows:
         name = r.fencer_name
         if ctx.overrides.identity_for(name) or ctx.overrides.match_method_for(name):
-            kept.append((cat, r, None))
+            yield (cat, r, None)
             continue
         country = getattr(r, "fencer_country", None)
         a = admit(
@@ -116,19 +138,22 @@ def _admit_international_rows(
             spws_starters=starters,
             tournament_type=ttype,
             readings=readings_for(ctx.parsed, r),
+            registrations=registrations,
+            bracket_gender=gender if gender in ("M", "F") else None,
+            row_birth_year=getattr(r, "birth_year", None),  # D10 A
         )
         if a.decision == REJECTED:
             ctx.rejected.append(
                 {"name": name, "place": r.place, "country": country, "reason": a.reason}
             )
             continue
-        kept.append((cat, r, a))
-    return kept
+        yield (cat, r, a)
 
 
 def _admitted_match(r: Any, a: Any) -> StageMatchResult:
-    """The match an admission gives: stored is AUTO_MATCHED, PENDING keeps the
-    candidate (possibly none) for a person to resolve (ADR-106 §1)."""
+    """The match an admission gives: stored is AUTO_MATCHED. A NEW row
+    (ADR-129 §2) is PENDING here, for the Phase 5 path, which makes no
+    fencer; ResolveFencers makes the fencer before it gets here."""
     return StageMatchResult(
         scraped_name=r.fencer_name,
         place=r.place,
@@ -1101,7 +1126,7 @@ def s6_resolve_identity(ctx: PipelineContext, db: Any) -> None:
         ctx.overrides = resolve_fencer_keys(ctx.overrides, fencer_db)
     except OverrideValidationError as e:
         raise HaltError(HaltReason.OVERRIDE_INVALID, str(e)) from e
-    triples = _admit_international_rows(ctx, rows, fencer_db, db)
+    triples = list(_admit_international_rows(ctx, rows, fencer_db, db))
     rows = [(cat, r) for cat, r, _a in triples]
 
     # V0/EVF check FIRST — halt before fetching fencer DB. Keyed on the route

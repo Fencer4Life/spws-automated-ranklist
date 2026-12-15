@@ -192,9 +192,15 @@ def _identity(ctx: Any) -> dict:
                 "scraped_name": m.get("scraped_name"),
                 "place": m.get("place"),
                 "notes": m.get("notes"),
+                "entered_for": m.get("entered_for"),
             }
             for m in clean.get("matches") or []
             if m.get("method") == "PENDING"
+        ],
+        # ADR-129 §1 step 4: the printed names a fuzzy link wrote as aliases.
+        "aliases": [
+            {"scraped": a.get("scraped"), "id_fencer": a.get("id_fencer")}
+            for a in clean.get("alias_writebacks") or []
         ],
     }
 

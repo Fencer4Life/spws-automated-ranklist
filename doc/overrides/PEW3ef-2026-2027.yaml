@@ -3,10 +3,7 @@
 # 28 Nov 2026 through the FTL_API reader (doc/plans/ftl-api-local-ingest-test-budapest-2026-11-28.html).
 # When the event gets SABRE, its code becomes PEW3efs-2026-2027, and the ingest still reads
 # this file (load_for_event; plan ftl-results-api-reader rev 9, 03.11).
-# The user, 28 Nov 2026: "the correct behaviour is to ingest the results for fencers in our DB
-# fencer table, and give them points for the place they earned. as is. fencers outside of the
-# ranking are skipped". Each entry below is a row printed POL that is no fencer of the fencer
-# table (ADR-106 §1). A scraped name is the name as the Final Results API gives it.
-match_method:
-- {scraped_name: Jakimiak Slawomir, force_method: EXCLUDED, note: 'Vet-50 Mens Foil, place 21:
-    printed POL, not in the fencer table; outside the ranking (the user, 28 Nov 2026)'}
+# 15 Dec 2026, ADR-129 (signed by the user): each result printed POL gets a fencer, so the
+# EXCLUDED entry of "Jakimiak Slawomir" (Vet-50 Mens Foil, place 21) is gone. The user:
+# "not if this is a POL, polish fencer. ... any POL result requires a fencer table entry".
+match_method: []

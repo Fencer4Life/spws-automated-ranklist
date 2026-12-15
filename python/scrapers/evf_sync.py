@@ -933,7 +933,9 @@ def _match_against_spws(
                     "entered_for": a.entered_for,
                 }
             )
-        elif a.decision == "PENDING":
+        elif a.decision in ("PENDING", "NEW"):
+            # ADR-129: a POL row with no match is NEW. The sync makes no
+            # fencer, so it reports the row, as it reported a PENDING one.
             pending.append({**r, "candidate": a.id_fencer, "reason": a.reason})
     return stored, pending
 

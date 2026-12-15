@@ -621,24 +621,6 @@ NAMED_REFUSAL = (
 )
 
 
-def _international_pending() -> None:
-    """The commit of an international bracket holding a PENDING row, as the
-    real Commit plugin refuses it (G37 A)."""
-    from python.pipeline.types import StageMatchResult
-    from python.tests.test_international_field import _db, _ingest_ctx, _parsed
-    from python.tests.test_international_field import _run as commit
-
-    held = StageMatchResult(
-        scraped_name="PRZYKŁADOWA Anna PRZYKŁADOWA Anna",
-        place=11,
-        id_fencer=None,
-        confidence=0.0,
-        method="PENDING",
-        notes="no identity match",
-    )
-    commit(_ingest_ctx({"V2": [held]}, _parsed(20)), _db())
-
-
 class TestSyncMode:
     """SYNC.CYCLE.06, SYNC.PAUSE.04, LOG.PRIV.01 and the ingest step's outputs,
     through `ingest_cli.main()` as the workflow runs it."""
@@ -728,30 +710,6 @@ class TestSyncMode:
         (call,) = notifier.notify_pipeline_failure.call_args_list
         assert NAMED_REFUSAL in call.args[0]
         assert NAMED_REFUSAL in _run(db)["error"]
-
-    def test_LOG_PRIV_04_an_international_pending_row_logs_its_kind_and_listing(
-        self, monkeypatch, tmp_path, capsys
-    ):
-        """G37 A: the commit's own refusal of an international PENDING row,
-        through the recorded run, as the workflow runs it: the log has its kind
-        and listing and no traceback; the run row and Telegram name the row."""
-        code, notifier, values, db = self._main(
-            monkeypatch, tmp_path, refuse=_international_pending
-        )
-        log = capsys.readouterr()
-        text = log.out + log.err
-        assert code == 1
-        summary = "1 row(s) fit no single roster fencer (no identity match: 1)"
-        assert f"ListingRefused [identity] Szabla Mężczyzn kat. 2: {summary}" in text
-        assert f"failed: ListingRefused [identity] Szabla Mężczyzn kat. 2: {summary}" in text
-        for leak in ("PRZYKŁADOWA", "Traceback"):
-            assert leak not in text, leak
-        assert "PRZYKŁADOWA Anna" in notifier.notify_pipeline_failure.call_args.args[0]
-        assert "PRZYKŁADOWA Anna" in _run(db)["error"]
-        refusal = _run(db)["listings"]["refusal"]
-        assert (refusal["kind"], refusal["listing"]) == ("identity", "Szabla Mężczyzn kat. 2")
-        assert refusal["public"] == summary  # REFUSAL.SAY (G60 A): the sync pauses with it
-        assert values["error"] == "ListingRefused"
 
     def test_LOG_PRIV_05_any_other_error_logs_its_type_and_frames(
         self, monkeypatch, tmp_path, capsys

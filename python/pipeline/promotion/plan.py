@@ -42,6 +42,7 @@ PASS_THROUGH = (
     "call_age_categories_batch",
     "get_type_engine",
     "events_sharing_a_link",  # Q14 A: a read, never a write
+    "fetch_registrations_for_identity",  # ADR-129 §1 step 3: a read
 )
 
 _FENCER_DEFAULTS = {
@@ -211,6 +212,16 @@ class RecordingConnector:
             self._new[fencer_id]["bool_birth_year_estimated"] = estimated
         else:
             self._birth_years[fencer_id] = (birth_year, estimated)
+
+    def add_fencer_alias(self, id_fencer: int, alias: str) -> None:
+        """ADR-129 §1 step 4: the printed name of a fuzzy link, as an alias of
+        the fencer. Recorded; the apply writes it."""
+        self.ops.append({"op": "add_fencer_alias", "id_fencer": id_fencer, "alias": alias})
+        if id_fencer in self._new:
+            self._new[id_fencer]["json_name_aliases"] = [
+                *(self._new[id_fencer].get("json_name_aliases") or []),
+                alias,
+            ]
 
     def find_or_create_tournament(
         self,
@@ -533,6 +544,8 @@ def apply_plan(
             db.update_fencer_birth_year(
                 op["id_fencer"], op["birth_year"], estimated=op["estimated"]
             )
+        elif kind == "add_fencer_alias":
+            db.add_fencer_alias(op["id_fencer"], op["alias"])
         elif kind == "find_or_create_tournament":
             got = db.find_or_create_tournament(
                 op["event_id"],

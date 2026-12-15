@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="adr-source" content="129-pol-result-gets-fencer-entry.md">
+<meta name="adr-source-sha256" content="98d096dfc71943dcb6c7c0483125e7cab3b812e192b35778e4fba07287013edc">
+<title>ADR-129 · Each Result Printed POL at an International Event Gets a Fencer Table Entry</title>
+<link rel="stylesheet" href="assets/adr.css">
+</head>
+<body><div class="page">
+<header class="mast">
+  <div><p class="eyebrow">Architecture Decision Record · 129</p><h1>Each Result Printed POL at an International Event Gets a Fencer Table Entry</h1><p class="dek">Official architecture decision record for the SPWS Automated Ranklist System.</p></div>
+  <aside class="facts" aria-label="Decision metadata"><dl><div><dt>Status</dt><dd class="accepted">Accepted. The user signed the decisions in chat on 2026-12-15 (D1 to D4, D6 to D9, the sequence of the events). The user signed this text in chat on 2026-12-15 with the words &quot;Sign ADR-129&quot;. The user answered the amendment A1 to A4 and signed D10 to D13 in chat on 2026-12-15. Release 1 (§1 to §4, with D10 to D12) is built test-first, and release 2 (the Admin UI, D13) is not started. Nothing is released.</dd></div><div><dt>Date</dt><dd class="">2026-12-15</dd></div><div><dt>Source</dt><dd class=""><code>129-pol-result-gets-fencer-entry.md</code></dd></div><div><dt>Length</dt><dd class="">99 lines</dd></div></dl></aside>
+  <div class="source-note"><p><strong>Status:</strong> Accepted. The user signed the decisions in chat on 2026-12-15 (D1 to D4, D6 to D9, the sequence of the events). The user signed this text in chat on 2026-12-15 with the words &quot;Sign ADR-129&quot;. The user answered the amendment A1 to A4 and signed D10 to D13 in chat on 2026-12-15. Release 1 (§1 to §4, with D10 to D12) is built test-first, and release 2 (the Admin UI, D13) is not started. Nothing is released.</p>
+<p><strong>Date:</strong> 2026-12-15</p>
+<p><strong>Amends:</strong> <a href="106-international-intake-by-identity-nationality-per-season.html">ADR-106</a> §1 (a row printed POL is matched in four steps, and makes a fencer when nothing matches. It needs no SPWS start.), §2 (no row is PENDING and nothing stops a listing for identity), and Alternatives item 2 (reversed, with the answer below). <a href="110-ranking-entry-by-roster.html">ADR-110</a> §1 (a third way into the fencer table).</p>
+<p><strong>Relates to:</strong> <a href="093-registration-as-birth-year-source.html">ADR-093</a> (a registration is the source of a declared birth year), <a href="056-vcat-from-birthyear.html">ADR-056</a> (the estimated birth year and its mark), <a href="105-international-results-keep-source-bracket.html">ADR-105</a> (place and N come from the source bracket, unchanged), <a href="108-promote-replays-verified-cert-ingestion.html">ADR-108</a> and <a href="113-ingest-and-promote-carry-every-organizer.html">ADR-113</a> (promote replays the CERT run, new fencers included), <a href="119-partial-ingest-promote-and-organizer-registry.html">ADR-119</a> §3 (one write for each event, unchanged), <a href="038-evf-intake-polish-only.html">ADR-038</a> (the old POL gate, already replaced by ADR-106).</p>
+<p><strong>Source:</strong> <code>doc/plans/pol-result-gets-pending-fencer-entry-plan-2026-12-15.html</code> (rev 9, decisions signed 2026-12-15)</p>
+</div>
+</header>
+<div class="layout">
+  <nav class="toc" aria-label="Contents"><p class="kicker">On this record</p><ol><li class="depth-2"><a href="#context">Context</a></li><li class="depth-2"><a href="#decision">Decision</a></li><li class="depth-3"><a href="#1-a-row-printed-pol-is-matched-in-four-steps">1 · A row printed POL is matched in four steps</a></li><li class="depth-3"><a href="#2-when-nothing-matches-the-row-makes-a-fencer">2 · When nothing matches, the row makes a fencer</a></li><li class="depth-3"><a href="#3-pending-is-the-estimate-mark">3 · PENDING is the estimate mark</a></li><li class="depth-3"><a href="#4-no-identity-question-stops-a-listing">4 · No identity question stops a listing</a></li><li class="depth-3"><a href="#5-what-does-not-change">5 · What does not change</a></li><li class="depth-2"><a href="#alternatives-considered">Alternatives considered</a></li><li class="depth-2"><a href="#consequences">Consequences</a></li><li class="depth-2"><a href="#amendment-of-2026-12-15-what-the-build-found-and-the-user-s-decisions">Amendment of 2026-12-15 — what the build found, and the user&#x27;s decisions</a></li><li class="depth-2"><a href="#open-items">Open items</a></li></ol></nav>
+  <main><section class="section-card adr-section context"><p class="kicker">context</p><h2 id="context">Context</h2>
+<p>On 2026-12-15 the CERT ingest of <code>PEW5efs-2026-2027</code> (EVF Circuit, Łomianki) failed. One row, <code>Jakimiak Sławomir</code>, V2 men's foil, place 14, printed POL, matched no fencer of the fencer table. ADR-106 §2 made it PENDING. <code>_refuse_international_pending</code> (<code>python/pipeline/plugins/ingest.py</code>) refused its listing, and the one write of ADR-119 §3 closed run 24 FAILED. The five other final brackets were not written either. Madrid (<code>PEW2efs-2026-2027</code>, run 9, 2026-11-01) failed the same way.</p>
+<p>The same person stopped the Budapest ingest (<code>PEW3efs-2026-2027</code>) on 2026-11-28. The only route that ADR-106 §2 gives is an entry in the override file of one event. An EXCLUDED entry went into <code>doc/overrides/PEW3ef-2026-2027.yaml</code>, so his place 21 at Budapest is not stored, and the decision did not carry to Łomianki.</p>
+<p>Evidence, 2026-12-15:</p>
+<ul>
+<li>He registered for Łomianki in our form: JAKIMIAK Sławomir, M, born 1973, foil, Wrocławianie, POL (<code>tbl_registration</code> 400). The international route never reads registrations: in <code>python/pipeline/plugins/resolve_fencers.py</code> a PEW event goes to <code>_international</code> before <code>declared_birth_years</code>.</li>
+<li>16 registrations for Łomianki with country POL have no fencer link. 12 of them have Polish names.</li>
+<li>&quot;Pending&quot; had six meanings, and none was a fencer entry. The run record keeps <code>identity.pending</code> only for a run that fails. The Admin identity screen reads <code>vw_match_candidates</code>, which shows only written results. CERT has 0 PENDING candidates of 3,059.</li>
+</ul>
+<p>The user's rules, 2026-12-15:</p>
+<ul>
+<li>&quot;any POL result requires a fencer table entry for that fencer&quot;</li>
+<li>&quot;we enter the fencer to the fencer table with declared or estimated BY&quot;</li>
+<li>&quot;make sure we try hard to (fuzzy) match, and enter alias before we create a new fencer&quot;</li>
+<li>&quot;pending row will only confirm the BY, and possibly need reingest. but with D1 it will not stop the ingestion&quot;</li>
+</ul>
+</section>
+<section class="section-card adr-section decision"><p class="kicker">decision</p><h2 id="decision">Decision</h2>
+<h3 id="1-a-row-printed-pol-is-matched-in-four-steps">1 · A row printed POL is matched in four steps</h3>
+<p>For an international event, a row whose source prints POL (folded, <code>fold_federation</code>) is matched in this sequence. The first step that gives exactly one fencer ends the search.</p>
+<ol>
+<li>
+<p><strong>Exact identity</strong>, as ADR-106 §1: SURNAME, first given name, and a birth year in the category of the bracket.</p>
+</li>
+<li>
+<p><strong>Alias.</strong> The printed name is a stored alias of one fencer, and the alias is not revoked. The birth year of the fencer must not contradict the category.</p>
+</li>
+<li>
+<p><strong>Registration.</strong> The row fits exactly one registration of any event (D1c A). To fit, the folded surname, first given name and gender are equal. The declared birth year is in the category of the bracket. A row with its two name words reversed fits too (D9). If that registration has a fencer link, the row gets the fencer of the link.</p>
+</li>
+<li>
+<p><strong>Fuzzy match.</strong> <code>find_best_match</code> (<code>python/matcher/fuzzy_match.py</code>) gives one best fencer. The ingest links the row only if four conditions are true (D1b A):</p>
+<ul>
+<li>The score is 95 or more, and no other fencer has the same score.</li>
+<li><code>classify_alias_pair</code> (<code>python/pipeline/name_classify.py</code>) gives &quot;✓&quot; (same person).</li>
+<li>The birth year of the fencer does not contradict the category.</li>
+<li>The gender fits the bracket.</li>
+</ul>
+<p>Then the ingest writes the printed name as an alias of the fencer. A later event finds him at step 2.</p>
+</li>
+</ol>
+<p>A matched row is stored. It needs no SPWS start (the rule that the FIE amendment of ADR-106 already applied to MSW and PSW now applies to each international event).</p>
+<h3 id="2-when-nothing-matches-the-row-makes-a-fencer">2 · When nothing matches, the row makes a fencer</h3>
+<p>The ingest enters a new fencer in the fencer table and stores the result for it, in the same write. The data comes from the registration of step 3 when one fits without a fencer link: name, gender, declared birth year, POL (amendment A1: the fencer table has no club column). Otherwise it comes from the source: the printed name and the gender of the bracket. The birth year is estimated from the category, with <code>bool_birth_year_estimated</code> set (ADR-056). Each international bracket has one category: a combined bracket is refused before anything is written (ADR-105). Promote makes the same fencer on PROD (ADR-108).</p>
+<h3 id="3-pending-is-the-estimate-mark">3 · PENDING is the estimate mark</h3>
+<p>A fencer with <code>bool_birth_year_estimated</code> set is PENDING: the admin confirms the year, or changes it, in the Admin UI (D7 A). A new fencer with a declared year is not PENDING. After a changed year, the admin can ingest the event again.</p>
+<p>The Telegram message of each run names each new fencer and each fuzzy link. A new fencer is in the public ranking at once, as a new fencer of a domestic event is today (D2 A). The admin decides on PROD, after the promote. CERT takes the change with its next refresh (D3 A).</p>
+<h3 id="4-no-identity-question-stops-a-listing">4 · No identity question stops a listing</h3>
+<p><code>_refuse_international_pending</code> and the PENDING outcome of <code>admit</code> for a row printed POL go. A refused listing still closes the run FAILED for every other reason (ADR-119 §3, unchanged).</p>
+<h3 id="5-what-does-not-change">5 · What does not change</h3>
+<p>A row of another country is decided as in ADR-106 §1: exact identity to a fencer with an SPWS start, else not stored. It never makes a fencer and gets no fuzzy match. The domestic and PZSz routes do not change in this record (D4 A: the domestic route follows in a later release). Closed seasons are not ingested again (D6 A).</p>
+</section>
+<section class="section-card adr-section alternatives"><p class="kicker">alternatives</p><h2 id="alternatives-considered">Alternatives considered</h2>
+<ol>
+<li><strong>ADR-106 Alternatives item 2, &quot;create a fencer for any row printed POL&quot;</strong>, was rejected because FencingTimeLive publishes no birth year. It is answered here. The year comes from our registration when there is one (ADR-093). Otherwise it is an estimate with the mark, and the admin confirms it. The category of the bracket bounds the estimate.</li>
+<li><strong>Skip a POL row with no fencer</strong> (plan rev 2, D1). Rejected by the user on 2026-12-15: &quot;not if this is a POL, polish fencer&quot;.</li>
+<li><strong>A PENDING row that holds back only its own listing</strong> (plan rev 2, D2). Not chosen: with §2 no row waits, so nothing is held back.</li>
+<li><strong>Each fuzzy score of 95 or more links</strong> (D1b B). Rejected: the matcher scores &quot;GOLA Marcin&quot; 95 against GOLA Maciej, two persons. <code>classify_alias_pair</code> refuses that pair.</li>
+<li><strong>A new state for each new fencer until the admin accepts it</strong> (D7 B). Rejected: a click and a migration for each new fencer with a declared year. The admin has nothing to check there.</li>
+<li><strong>A new Admin screen for PENDING fencers.</strong> Rejected by the user: the view &quot;Fencers&quot; has a tab for estimated birth years. That view becomes coherent instead (plan section 08, release 2).</li>
+</ol>
+</section>
+<section class="section-card adr-section consequences"><p class="kicker">consequences</p><h2 id="consequences">Consequences</h2>
+<ul>
+<li><strong>Code.</strong> <code>python/pipeline/international_admission.py</code> (the four steps, the registration and alias readers, no PENDING for POL), <code>python/pipeline/plugins/resolve_fencers.py</code> (the international route reads the registrations of each event. It uses the parts of the domestic route: <code>_should_link</code>, <code>_alias_writeback</code>, the Stage-0 create), <code>python/pipeline/plugins/ingest.py</code> (<code>_refuse_international_pending</code> goes), the run record (the folded country of each row), the report and the Telegram text.</li>
+<li><strong>Data.</strong> A migration flips the registration of <code>PEW5efs-2026-2027</code> (<code>MICHAŁ</code> / <code>Tyczyński</code>, born 1993) to <code>TYCZYŃSKI</code> / <code>Michał</code> (D9). The EXCLUDED entry of <code>doc/overrides/PEW3ef-2026-2027.yaml</code> goes before Budapest is ingested again.</li>
+<li><strong>Tests.</strong> New pytest IDs for the four steps, the new fencer, the alias write and the reversed name. ADM.ID.08 (a PENDING row blocks sign-off) and LOG.PRIV.04 (an international PENDING row refuses its listing) are amended: a row printed POL is never PENDING. ADM.ID.01–07 stay for rows of another country.</li>
+<li><strong>Events.</strong> After the release: Madrid, then Budapest, then Łomianki are ingested again on CERT and promoted, each after a dry run that the user signs.</li>
+<li><strong>Not fixed here.</strong> The domestic route (D4 A, later). The Admin UI changes C1 to C7 (release 2). Munich and MSW (D5, asked after the release).</li>
+</ul>
+</section>
+<section class="section-card adr-section decision"><p class="kicker">decision</p><h2 id="amendment-of-2026-12-15-what-the-build-found-and-the-user-s-decisions">Amendment of 2026-12-15 — what the build found, and the user's decisions</h2>
+<p>The build of release 1 found four points, A1 to A4. The user answered each one in chat on 2026-12-15. The user signed the decisions D10 to D13 of the plan (rev 11): &quot;other wise i sign all as recommended&quot;.</p>
+<ul>
+<li><strong>A1 · No club.</strong> The fencer table has no club column, so a new fencer gets no club. The registration keeps its club. The user: &quot;for now clubs are just a declaration at registration time. and there will be a separate enhancement to add the club table to the system. out of scope for now&quot;.</li>
+<li><strong>A2 · Always three values (D10 A).</strong> The user: &quot;we always compare SURNAME Name BY. always the 3 only then we do this Namesake stuff&quot;. The birth year of a row is the year that the source gives. Without one, it is the declared year of the one registration of the row that has no fencer link. With a known year, a fencer with a confirmed birth year fits only if the two years are equal. A fencer with an estimated year fits if that estimate is in the category of the bracket. He then gets the year of the row, confirmed. With no known year, the category is the third value. This holds for the steps exact, alias and fuzzy. A new fencer of a row with a year from the source gets that year, not an estimate.</li>
+<li><strong>A2 · Namesakes (D11 A).</strong> When two or more fencers still fit after the three values, steps 2 and 4 do not run, because they compare names only. Only a registration that links one of the namesakes decides (step 3). Otherwise the row makes a new fencer, and the Telegram message names him.</li>
+<li><strong>A3 · The CERT gate (D12 A).</strong> The check <code>identity.estimated_year</code> blocks the promote when a fencer of the event has an estimated birth year. A new fencer of §2 without a known year has an estimated year. He is not on PROD before the promote, so the admin cannot confirm the year there. At an international event, the estimated year of a fencer that the run created is now information that names him, not a block. Each other estimated year still blocks. The user: &quot;this is fine&quot;.</li>
+<li><strong>A3 · From CERT to PROD (D13 A, release 2).</strong> The refresh before each CERT ingest makes the fencers of CERT equal to the fencers of PROD (ADR-108 §2). A year confirmed only on CERT is thus lost. In release 2, each save of a fencer in the Admin UI on CERT starts the workflow &quot;fencer to PROD&quot;. The start goes through the Edge Function <code>dispatch-workflow</code> (ADR-041). The workflow creates the fencer on PROD with the id of CERT, or updates him. It refuses if another person has the id or the name. A handbook page, the admin guide, describes the use case with its diagrams and the actions of the admin.</li>
+<li><strong>A4 · The alias write.</strong> No database connector had <code>update_fencer_aliases</code>, so a fuzzy link of the plugin pipeline wrote no alias (on LOCAL, CERT or PROD). The recorded run now keeps the new plan operation <code>add_fencer_alias</code>, and <code>fn_promote_event_apply</code> writes it with <code>fn_update_fencer_aliases</code> (migration <code>20261215000001</code>). Step 4 uses the AUTO_MATCHED status of the matcher. That status needs a score of 95 or more and a birth year that does not contradict. A tie counts only when the category tells the fencers apart. The domestic route and the PZSz route do not change. The user: &quot;Domestic is out of scope for now. as well as PZSz organized events&quot;.</li>
+</ul>
+</section>
+<section class="section-card adr-section detail"><p class="kicker">Decision record</p><h2 id="open-items">Open items</h2>
+<ul>
+<li><strong>D5 · Munich (<code>PEW4fs-2026-2027</code>) and MSW (<code>MSW-2026-2027</code>).</strong> Recommendation: a dry run of each after the release. An ingest again only if its list shows a POL row with a new link, fencer or result.</li>
+</ul>
+</section></main>
+</div>
+<nav class="pager" aria-label="ADR navigation"><a class="previous" href="128-browser-tests-in-ci-and-live-check-after-release.html">← ADR-128: Browser Tests in CI and a Live Check of the Public Pages After a Release</a><a class="registry" href="index.html">ADR registry</a><span class="next"></span></nav>
+<footer class="foot">Generated from <code>129-pol-result-gets-fencer-entry.md</code> · source SHA-256 <code>98d096dfc71943dcb6c7c0483125e7cab3b812e192b35778e4fba07287013edc</code></footer>
+</div></body></html>

@@ -4,17 +4,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="doc-source" content="requirements-traceability-matrix.md">
-<meta name="doc-source-sha256" content="beb996870dbb4f12a795bf4683b9a1d8255a643dcca214c0df3e33aa6fc4a591">
+<meta name="doc-source-sha256" content="95fe1456f54cfe78b8bf71c449be0c470b6e1eb54f4be936e6e87a6061718785">
 <title>Requirements Traceability Matrix (RTM) · SPWS</title>
 <link rel="stylesheet" href="adr/assets/adr.css">
 </head>
 <body><div class="page">
 <header class="mast">
   <div><p class="eyebrow">SPWS · Project Documentation</p><h1>Requirements Traceability Matrix (RTM)</h1><p class="dek">Project documentation for the SPWS Automated Ranklist System — generated from the retained Markdown source.</p></div>
-  <aside class="facts" aria-label="Document metadata"><dl><div><dt>Source</dt><dd><code>requirements-traceability-matrix.md</code></dd></div><div><dt>Length</dt><dd>1807 lines</dd></div><div><dt>Kind</dt><dd>Project documentation</dd></div></dl></aside>
+  <aside class="facts" aria-label="Document metadata"><dl><div><dt>Source</dt><dd><code>requirements-traceability-matrix.md</code></dd></div><div><dt>Length</dt><dd>1827 lines</dd></div><div><dt>Kind</dt><dd>Project documentation</dd></div></dl></aside>
 </header>
 <div class="layout">
-  <nav class="toc" aria-label="Contents"><p class="kicker">On this page</p><ol><li class="depth-2"><a href="#functional-requirements">Functional Requirements</a></li><li class="depth-2"><a href="#non-functional-requirements">Non-Functional Requirements</a></li><li class="depth-2"><a href="#coverage-summary">Coverage Summary</a></li><li class="depth-2"><a href="#rebuild-infrastructure-phase-2b-adr-050-adr-055">Rebuild Infrastructure (Phase 2b — ADR-050 / ADR-055)</a></li><li class="depth-2"><a href="#versioned-season-scoring-and-pzsz-ranking-ss26">Versioned season scoring and PZSz ranking (SS26.*)</a></li><li class="depth-3"><a href="#migration-preflight-over-existing-constants-and-data">Migration preflight over existing constants and data</a></li><li class="depth-2"><a href="#2026-2027-scoring-engine-se27">2026/2027 scoring engine (SE27.*)</a></li><li class="depth-2"><a href="#admin-ranking-buckets-and-the-season-edit-card-adm27">Admin ranking buckets and the season edit card (ADM27.*)</a></li><li class="depth-2"><a href="#international-field-size-and-recompute-provenance-intl-recomp-prov">International field size and recompute provenance (INTL.*, RECOMP.PROV.*)</a></li><li class="depth-2"><a href="#international-admission-and-nationality-per-season-adm-id-nat">International admission and nationality per season (ADM.ID.*, NAT.*)</a></li><li class="depth-2"><a href="#wordpress-site-navigation-and-the-environment-split-wp-ce-demo">WordPress site navigation and the environment split (WP.*, CE.DEMO.*)</a></li><li class="depth-2"><a href="#calendar-drum-step-buttons-and-translation-completeness-cm-cb-tr-title">Calendar drum, step buttons and translation completeness (CM.*, CB.*, TR.*, TITLE.*)</a></li><li class="depth-2"><a href="#active-season-computed-on-read-as">Active season computed on read (AS.*)</a></li><li class="depth-2"><a href="#pzsz-results-by-surname-first-name-and-birth-year-pzsz-adm-pzsz-sl-pzsz-route-pzsz-js-pzsz-cal-pzsz-date-pzsz-cap-pzsz-store-pzsz-let-pzsz-prov-pzsz-mirror">PZSz results by surname, first name and birth year (PZSZ.ADM.*, PZSZ.SL.*, PZSZ.ROUTE.*, PZSZ.JS.*, PZSZ.CAL.*, PZSZ.DATE.*, PZSZ.CAP.*, PZSZ.STORE.*, PZSZ.LET.*, PZSZ.PROV.*, PZSZ.MIRROR.*)</a></li><li class="depth-2"><a href="#ingest-and-promote-for-every-organizer-route">Ingest and promote for every organizer (ROUTE.*)</a></li><li class="depth-2"><a href="#ranklist-points-display-rt-round">Ranklist points display (RT.ROUND.*)</a></li><li class="depth-2"><a href="#equal-totals-share-a-place-rank-tie">Equal totals share a place (RANK.TIE.*)</a></li><li class="depth-2"><a href="#github-actions-workflows-and-the-repository-wf-repo-fetool">GitHub Actions workflows and the repository (WF*, REPO.*, FETOOL.*)</a></li><li class="depth-2"><a href="#results-links-set-in-admin-only-calurl">Results links set in Admin only (CALURL.*)</a></li><li class="depth-2"><a href="#first-names-in-capitals-and-local-s-start-lists-namecase-localsl">First names in capitals and LOCAL&#x27;s start lists (NAMECASE.*, LOCALSL.*)</a></li><li class="depth-2"><a href="#event-details-from-cert-to-prod-one-contract-for-every-calendar-scraper-calsync">Event details from CERT to PROD, one contract for every calendar scraper (CALSYNC.*)</a></li><li class="depth-2"><a href="#branch-merge-and-release-names-naming">Branch, merge and release names (NAMING.*)</a></li><li class="depth-2"><a href="#release-notes-on-every-release-run-relnotes">Release notes on every Release run (RELNOTES.*)</a></li><li class="depth-2"><a href="#ci-test-summaries-cisum">CI test summaries (CISUM.*)</a></li><li class="depth-2"><a href="#final-brackets-the-organizer-registry-and-run-names-final-engine-route-org-runname">Final brackets, the organizer registry and run names (FINAL.*, ENGINE.*, ROUTE.ORG.*, RUNNAME.*)</a></li><li class="depth-2"><a href="#one-apply-on-both-sides-and-the-promote-ledger-certapply-apply-replace-apply-reserve-ledger-run-prior">One apply on both sides and the promote ledger (CERTAPPLY.*, APPLY.REPLACE.*, APPLY.RESERVE.*, LEDGER.*, RUN.PRIOR.*)</a></li><li class="depth-2"><a href="#the-hourly-results-sync-sync">The hourly results sync (SYNC.*)</a></li><li class="depth-2"><a href="#stuck-competitions-and-repeated-name-cells-stuck-name-cells">Stuck competitions and repeated name cells (STUCK.*, NAME.CELLS.*)</a></li><li class="depth-2"><a href="#override-drift-linked-rows-and-an-event-s-weapons-ovr-drift-excluded-weapon-event">Override drift, linked rows and an event&#x27;s weapons (OVR.DRIFT.*, EXCLUDED.*, WEAPON.EVENT.*)</a></li><li class="depth-2"><a href="#source-consistency-and-the-source-re-read-src-cons-src-regr">Source consistency and the source re-read (SRC.CONS.*, SRC.REGR.*)</a></li><li class="depth-2"><a href="#each-fencer-once-and-refusals-that-say-what-they-mean-identity-once-refusal-say">Each fencer once, and refusals that say what they mean (IDENTITY.ONCE.*, REFUSAL.SAY.*)</a></li><li class="depth-2"><a href="#a-run-that-writes-nothing-says-so-plan-line">A run that writes nothing says so (PLAN.LINE.*)</a></li><li class="depth-2"><a href="#a-past-season-s-open-event-4fence-s-second-bronze-every-known-combined-bracket-a-refused-ftl-sign-in-promo-life-18-fourfence-bronze-03-07-src-regr-05-ftl-refused-01-04">A past season&#x27;s open event, 4fence&#x27;s second bronze, every known combined bracket, a refused FTL sign-in (PROMO.LIFE.18, FOURFENCE.BRONZE.03–07, SRC.REGR.05, FTL.REFUSED.01–04)</a></li><li class="depth-2"><a href="#fencingtimelive-read-under-a-daily-cap-with-one-reused-session-and-a-name-ftl-sync-ftl-01-sync-sel-06-09-sync-cycle-10-16-src-regr-10-13">FencingTimeLive read under a daily cap, with one reused session and a name (FTL.*, SYNC.FTL.01, SYNC.SEL.06–09, SYNC.CYCLE.10–16, SRC.REGR.10–13)</a></li><li class="depth-2"><a href="#the-closing-plan-of-4-november-2026-past-season-events-closed-pool-rounds-known-by-content-the-second-ftl-block-close-past-01-05-event-past-ftl-de-01-05-intl-sched-03-04-and-06-07-ftl-off-01-02-ftl-403-01-ftl-budget-10-ftl-wf-02-src-regr-14">The closing plan of 4 November 2026: past-season events closed, pool rounds known by content, the second FTL block (CLOSE.PAST.01–05, EVENT.PAST, FTL.DE.01–05, INTL.SCHED.03–04 and 06–07, FTL.OFF.01–02, FTL.403.01, FTL.BUDGET.10, FTL.WF.02, SRC.REGR.14)</a></li><li class="depth-2"><a href="#when-the-daily-close-looks-at-past-seasons-4-november-2026-close-win-01-02-close-seed-01-02-life-season-01-07">When the daily close looks at past seasons, 4 November 2026 (CLOSE.WIN.01–02, CLOSE.SEED.01–02, LIFE.SEASON.01–07)</a></li><li class="depth-2"><a href="#the-entry-list-s-tiles-show-the-selection-fold-elsel">The entry list&#x27;s tiles show the selection (FOLD.*, ELSEL.*)</a></li><li class="depth-2"><a href="#an-administrator-removes-an-entry-regdel-elrem">An administrator removes an entry (REGDEL.*, ELREM.*)</a></li><li class="depth-2"><a href="#registration-names-one-form-titles-apart-reversed-fields-caught-rfname">Registration names: one form, titles apart, reversed fields caught (RFNAME.*)</a></li><li class="depth-2"><a href="#registration-birth-year-a-decade-grid-inside-the-season-s-range-rfyear">Registration birth year: a decade grid inside the season&#x27;s range (RFYEAR.*)</a></li><li class="depth-2"><a href="#registration-country-a-pick-list-a-flag-and-a-filter-rfctry">Registration country: a pick-list, a flag and a filter (RFCTRY.*)</a></li><li class="depth-2"><a href="#the-evf-ranking-s-countries-fill-entries-without-one-evfctry">The EVF ranking&#x27;s countries fill entries without one (EVFCTRY.*)</a></li><li class="depth-2"><a href="#the-roster-s-nationality-one-spelling-kept-to-the-evf-ranking-rnat">The roster&#x27;s nationality: one spelling, kept to the EVF ranking (RNAT.*)</a></li><li class="depth-2"><a href="#an-administrator-edits-an-entry-rfadm">An administrator edits an entry (RFADM.*)</a></li><li class="depth-2"><a href="#the-name-list-under-surname-rfac-01-30-rfac-34-35">The name list under SURNAME (RFAC.01–30, RFAC.34–35)</a></li><li class="depth-2"><a href="#name-folding-repaired-every-accented-letter-folds-to-its-base-i27-rfac-31-33">Name folding repaired: every accented letter folds to its base (I27, RFAC.31–33)</a></li><li class="depth-2"><a href="#seeding-by-the-organiser-s-ranking-evfseed">Seeding by the organiser&#x27;s ranking (EVFSEED.*)</a></li><li class="depth-2"><a href="#the-entry-list-shows-the-ranking-place-elrank">The entry list shows the ranking place (ELRANK.*)</a></li><li class="depth-2"><a href="#event-revenue-forecast-revfc">Event revenue forecast (REVFC.*)</a></li><li class="depth-2"><a href="#preflight-s-whitespace-gate-sees-uncommitted-and-new-files-wsgate">Preflight&#x27;s whitespace gate sees uncommitted and new files (WSGATE.*)</a></li><li class="depth-2"><a href="#the-api-test-of-fencing-time-s-final-results-api-ftlchk">The API test of Fencing Time&#x27;s Final Results API (FTLCHK.*)</a></li><li class="depth-2"><a href="#fencingtimelive-read-through-the-final-results-api-and-a-weapon-in-the-results-joins-the-event-adr-121">FencingTimeLive read through the Final Results API, and a weapon in the results joins the event (ADR-121)</a></li><li class="depth-2"><a href="#a-listing-that-the-final-results-api-does-not-give-from-a-local-file-adr-122">A listing that the Final Results API does not give, from a local file (ADR-122)</a></li><li class="depth-2"><a href="#a-renamed-event-the-gate-the-apply-the-dry-run-of-the-mirror-and-its-report-adr-121-adr-108-adr-081-amendments-of-2026-11-29">A renamed event: the gate, the apply, the dry run of the mirror and its report (ADR-121, ADR-108, ADR-081 amendments of 2026-11-29)</a></li><li class="depth-2"><a href="#planned-completed-in-one-write-i139-adr-077-and-adr-108-amendments-of-2026-11-29">PLANNED → COMPLETED in one write (I139, ADR-077 and ADR-108 amendments of 2026-11-29)</a></li><li class="depth-2"><a href="#evf-seed-files-for-an-evf-event-evffile-evfpick-evffill-evfmirror">EVF seed files for an EVF event (EVFFILE.*, EVFPICK.*, EVFFILL.*, EVFMIRROR.*)</a></li><li class="depth-2"><a href="#pools-mixed-only-for-ppw-and-mpw-events-mixorg-ftlsum">POOLS-MIXED only for PPW and MPW events (MIXORG.*, FTLSUM.*)</a></li><li class="depth-2"><a href="#the-age-category-of-each-de-file-ftage">The age category of each DE file (FTAGE.*)</a></li><li class="depth-2"><a href="#a-fencer-s-birth-year-range-and-the-recompute-move-report-byrange-rord">A fencer&#x27;s birth year range and the recompute move report (BYRANGE.*, RORD.*)</a></li><li class="depth-2"><a href="#hourly-results-sync-cycles-only-on-a-day-with-an-event-sync-day-fr-186">Hourly results-sync cycles only on a day with an event (SYNC.DAY.*, FR-186)</a></li><li class="depth-2"><a href="#the-results-sync-reads-an-engine-with-a-delay-after-the-delay-delay-readers-01-fr-187">The results sync reads an engine with a delay after the delay (DELAY.*, READERS.01, FR-187)</a></li><li class="depth-2"><a href="#reports-the-ophardt-reader-and-the-tools-of-the-international-route-stg-popurl-oph-oph-row-oph-evt-05-07-final-wpn-13-14-gate-local-01-planchk">Reports, the Ophardt reader and the tools of the international route (STG.*, POPURL.OPH.*, OPH.ROW.*, OPH.EVT.05–07, FINAL.WPN.13–14, GATE.LOCAL.01, PLANCHK.*)</a></li><li class="depth-2"><a href="#the-audit-log-stays-small-and-a-check-measures-the-size-audsz-fr-188">The audit log stays small, and a check measures the size (AUDSZ.*, FR-188)</a></li><li class="depth-2"><a href="#health-snapshot-telemetry-counts-and-the-health-dashboard-health-telem-tm-tmgate-tmperf-tmarch-hdash-fr-189-fr-190-fr-191-fr-192">Health snapshot, telemetry counts and the Health dashboard (HEALTH.*, TELEM.*, TM.*, TMGATE.*, TMPERF.*, TMARCH.*, HDASH.*, FR-189, FR-190, FR-191, FR-192)</a></li><li class="depth-2"><a href="#the-graph-and-the-rag-before-a-commit-and-a-push-know-nfr-19">The graph and the RAG before a commit and a push (KNOW.*, NFR-19)</a></li><li class="depth-2"><a href="#each-page-runs-one-whole-release-verstamp-verguard-nfr-20">Each page runs one whole release (VERSTAMP.*, VERGUARD.*, NFR-20)</a></li><li class="depth-2"><a href="#browser-tests-in-ci-and-the-live-check-after-a-release-pwci-cisum-09-n1-n3-live-nfr-21">Browser tests in CI and the live check after a release (PWCI.*, CISUM.09, N1–N3, LIVE.*, NFR-21)</a></li><li class="depth-2"><a href="#cross-references">Cross-references</a></li></ol></nav>
+  <nav class="toc" aria-label="Contents"><p class="kicker">On this page</p><ol><li class="depth-2"><a href="#functional-requirements">Functional Requirements</a></li><li class="depth-2"><a href="#non-functional-requirements">Non-Functional Requirements</a></li><li class="depth-2"><a href="#coverage-summary">Coverage Summary</a></li><li class="depth-2"><a href="#rebuild-infrastructure-phase-2b-adr-050-adr-055">Rebuild Infrastructure (Phase 2b — ADR-050 / ADR-055)</a></li><li class="depth-2"><a href="#versioned-season-scoring-and-pzsz-ranking-ss26">Versioned season scoring and PZSz ranking (SS26.*)</a></li><li class="depth-3"><a href="#migration-preflight-over-existing-constants-and-data">Migration preflight over existing constants and data</a></li><li class="depth-2"><a href="#2026-2027-scoring-engine-se27">2026/2027 scoring engine (SE27.*)</a></li><li class="depth-2"><a href="#admin-ranking-buckets-and-the-season-edit-card-adm27">Admin ranking buckets and the season edit card (ADM27.*)</a></li><li class="depth-2"><a href="#international-field-size-and-recompute-provenance-intl-recomp-prov">International field size and recompute provenance (INTL.*, RECOMP.PROV.*)</a></li><li class="depth-2"><a href="#international-admission-and-nationality-per-season-adm-id-nat">International admission and nationality per season (ADM.ID.*, NAT.*)</a></li><li class="depth-2"><a href="#each-result-printed-pol-gets-a-fencer-adm-pol">Each result printed POL gets a fencer (ADM.POL.*)</a></li><li class="depth-2"><a href="#wordpress-site-navigation-and-the-environment-split-wp-ce-demo">WordPress site navigation and the environment split (WP.*, CE.DEMO.*)</a></li><li class="depth-2"><a href="#calendar-drum-step-buttons-and-translation-completeness-cm-cb-tr-title">Calendar drum, step buttons and translation completeness (CM.*, CB.*, TR.*, TITLE.*)</a></li><li class="depth-2"><a href="#active-season-computed-on-read-as">Active season computed on read (AS.*)</a></li><li class="depth-2"><a href="#pzsz-results-by-surname-first-name-and-birth-year-pzsz-adm-pzsz-sl-pzsz-route-pzsz-js-pzsz-cal-pzsz-date-pzsz-cap-pzsz-store-pzsz-let-pzsz-prov-pzsz-mirror">PZSz results by surname, first name and birth year (PZSZ.ADM.*, PZSZ.SL.*, PZSZ.ROUTE.*, PZSZ.JS.*, PZSZ.CAL.*, PZSZ.DATE.*, PZSZ.CAP.*, PZSZ.STORE.*, PZSZ.LET.*, PZSZ.PROV.*, PZSZ.MIRROR.*)</a></li><li class="depth-2"><a href="#ingest-and-promote-for-every-organizer-route">Ingest and promote for every organizer (ROUTE.*)</a></li><li class="depth-2"><a href="#ranklist-points-display-rt-round">Ranklist points display (RT.ROUND.*)</a></li><li class="depth-2"><a href="#equal-totals-share-a-place-rank-tie">Equal totals share a place (RANK.TIE.*)</a></li><li class="depth-2"><a href="#github-actions-workflows-and-the-repository-wf-repo-fetool">GitHub Actions workflows and the repository (WF*, REPO.*, FETOOL.*)</a></li><li class="depth-2"><a href="#results-links-set-in-admin-only-calurl">Results links set in Admin only (CALURL.*)</a></li><li class="depth-2"><a href="#first-names-in-capitals-and-local-s-start-lists-namecase-localsl">First names in capitals and LOCAL&#x27;s start lists (NAMECASE.*, LOCALSL.*)</a></li><li class="depth-2"><a href="#event-details-from-cert-to-prod-one-contract-for-every-calendar-scraper-calsync">Event details from CERT to PROD, one contract for every calendar scraper (CALSYNC.*)</a></li><li class="depth-2"><a href="#branch-merge-and-release-names-naming">Branch, merge and release names (NAMING.*)</a></li><li class="depth-2"><a href="#release-notes-on-every-release-run-relnotes">Release notes on every Release run (RELNOTES.*)</a></li><li class="depth-2"><a href="#ci-test-summaries-cisum">CI test summaries (CISUM.*)</a></li><li class="depth-2"><a href="#final-brackets-the-organizer-registry-and-run-names-final-engine-route-org-runname">Final brackets, the organizer registry and run names (FINAL.*, ENGINE.*, ROUTE.ORG.*, RUNNAME.*)</a></li><li class="depth-2"><a href="#one-apply-on-both-sides-and-the-promote-ledger-certapply-apply-replace-apply-reserve-ledger-run-prior">One apply on both sides and the promote ledger (CERTAPPLY.*, APPLY.REPLACE.*, APPLY.RESERVE.*, LEDGER.*, RUN.PRIOR.*)</a></li><li class="depth-2"><a href="#the-hourly-results-sync-sync">The hourly results sync (SYNC.*)</a></li><li class="depth-2"><a href="#stuck-competitions-and-repeated-name-cells-stuck-name-cells">Stuck competitions and repeated name cells (STUCK.*, NAME.CELLS.*)</a></li><li class="depth-2"><a href="#override-drift-linked-rows-and-an-event-s-weapons-ovr-drift-excluded-weapon-event">Override drift, linked rows and an event&#x27;s weapons (OVR.DRIFT.*, EXCLUDED.*, WEAPON.EVENT.*)</a></li><li class="depth-2"><a href="#source-consistency-and-the-source-re-read-src-cons-src-regr">Source consistency and the source re-read (SRC.CONS.*, SRC.REGR.*)</a></li><li class="depth-2"><a href="#each-fencer-once-and-refusals-that-say-what-they-mean-identity-once-refusal-say">Each fencer once, and refusals that say what they mean (IDENTITY.ONCE.*, REFUSAL.SAY.*)</a></li><li class="depth-2"><a href="#a-run-that-writes-nothing-says-so-plan-line">A run that writes nothing says so (PLAN.LINE.*)</a></li><li class="depth-2"><a href="#a-past-season-s-open-event-4fence-s-second-bronze-every-known-combined-bracket-a-refused-ftl-sign-in-promo-life-18-fourfence-bronze-03-07-src-regr-05-ftl-refused-01-04">A past season&#x27;s open event, 4fence&#x27;s second bronze, every known combined bracket, a refused FTL sign-in (PROMO.LIFE.18, FOURFENCE.BRONZE.03–07, SRC.REGR.05, FTL.REFUSED.01–04)</a></li><li class="depth-2"><a href="#fencingtimelive-read-under-a-daily-cap-with-one-reused-session-and-a-name-ftl-sync-ftl-01-sync-sel-06-09-sync-cycle-10-16-src-regr-10-13">FencingTimeLive read under a daily cap, with one reused session and a name (FTL.*, SYNC.FTL.01, SYNC.SEL.06–09, SYNC.CYCLE.10–16, SRC.REGR.10–13)</a></li><li class="depth-2"><a href="#the-closing-plan-of-4-november-2026-past-season-events-closed-pool-rounds-known-by-content-the-second-ftl-block-close-past-01-05-event-past-ftl-de-01-05-intl-sched-03-04-and-06-07-ftl-off-01-02-ftl-403-01-ftl-budget-10-ftl-wf-02-src-regr-14">The closing plan of 4 November 2026: past-season events closed, pool rounds known by content, the second FTL block (CLOSE.PAST.01–05, EVENT.PAST, FTL.DE.01–05, INTL.SCHED.03–04 and 06–07, FTL.OFF.01–02, FTL.403.01, FTL.BUDGET.10, FTL.WF.02, SRC.REGR.14)</a></li><li class="depth-2"><a href="#when-the-daily-close-looks-at-past-seasons-4-november-2026-close-win-01-02-close-seed-01-02-life-season-01-07">When the daily close looks at past seasons, 4 November 2026 (CLOSE.WIN.01–02, CLOSE.SEED.01–02, LIFE.SEASON.01–07)</a></li><li class="depth-2"><a href="#the-entry-list-s-tiles-show-the-selection-fold-elsel">The entry list&#x27;s tiles show the selection (FOLD.*, ELSEL.*)</a></li><li class="depth-2"><a href="#an-administrator-removes-an-entry-regdel-elrem">An administrator removes an entry (REGDEL.*, ELREM.*)</a></li><li class="depth-2"><a href="#registration-names-one-form-titles-apart-reversed-fields-caught-rfname">Registration names: one form, titles apart, reversed fields caught (RFNAME.*)</a></li><li class="depth-2"><a href="#registration-birth-year-a-decade-grid-inside-the-season-s-range-rfyear">Registration birth year: a decade grid inside the season&#x27;s range (RFYEAR.*)</a></li><li class="depth-2"><a href="#registration-country-a-pick-list-a-flag-and-a-filter-rfctry">Registration country: a pick-list, a flag and a filter (RFCTRY.*)</a></li><li class="depth-2"><a href="#the-evf-ranking-s-countries-fill-entries-without-one-evfctry">The EVF ranking&#x27;s countries fill entries without one (EVFCTRY.*)</a></li><li class="depth-2"><a href="#the-roster-s-nationality-one-spelling-kept-to-the-evf-ranking-rnat">The roster&#x27;s nationality: one spelling, kept to the EVF ranking (RNAT.*)</a></li><li class="depth-2"><a href="#an-administrator-edits-an-entry-rfadm">An administrator edits an entry (RFADM.*)</a></li><li class="depth-2"><a href="#the-name-list-under-surname-rfac-01-30-rfac-34-35">The name list under SURNAME (RFAC.01–30, RFAC.34–35)</a></li><li class="depth-2"><a href="#name-folding-repaired-every-accented-letter-folds-to-its-base-i27-rfac-31-33">Name folding repaired: every accented letter folds to its base (I27, RFAC.31–33)</a></li><li class="depth-2"><a href="#seeding-by-the-organiser-s-ranking-evfseed">Seeding by the organiser&#x27;s ranking (EVFSEED.*)</a></li><li class="depth-2"><a href="#the-entry-list-shows-the-ranking-place-elrank">The entry list shows the ranking place (ELRANK.*)</a></li><li class="depth-2"><a href="#event-revenue-forecast-revfc">Event revenue forecast (REVFC.*)</a></li><li class="depth-2"><a href="#preflight-s-whitespace-gate-sees-uncommitted-and-new-files-wsgate">Preflight&#x27;s whitespace gate sees uncommitted and new files (WSGATE.*)</a></li><li class="depth-2"><a href="#the-api-test-of-fencing-time-s-final-results-api-ftlchk">The API test of Fencing Time&#x27;s Final Results API (FTLCHK.*)</a></li><li class="depth-2"><a href="#fencingtimelive-read-through-the-final-results-api-and-a-weapon-in-the-results-joins-the-event-adr-121">FencingTimeLive read through the Final Results API, and a weapon in the results joins the event (ADR-121)</a></li><li class="depth-2"><a href="#a-listing-that-the-final-results-api-does-not-give-from-a-local-file-adr-122">A listing that the Final Results API does not give, from a local file (ADR-122)</a></li><li class="depth-2"><a href="#a-renamed-event-the-gate-the-apply-the-dry-run-of-the-mirror-and-its-report-adr-121-adr-108-adr-081-amendments-of-2026-11-29">A renamed event: the gate, the apply, the dry run of the mirror and its report (ADR-121, ADR-108, ADR-081 amendments of 2026-11-29)</a></li><li class="depth-2"><a href="#planned-completed-in-one-write-i139-adr-077-and-adr-108-amendments-of-2026-11-29">PLANNED → COMPLETED in one write (I139, ADR-077 and ADR-108 amendments of 2026-11-29)</a></li><li class="depth-2"><a href="#evf-seed-files-for-an-evf-event-evffile-evfpick-evffill-evfmirror">EVF seed files for an EVF event (EVFFILE.*, EVFPICK.*, EVFFILL.*, EVFMIRROR.*)</a></li><li class="depth-2"><a href="#pools-mixed-only-for-ppw-and-mpw-events-mixorg-ftlsum">POOLS-MIXED only for PPW and MPW events (MIXORG.*, FTLSUM.*)</a></li><li class="depth-2"><a href="#the-age-category-of-each-de-file-ftage">The age category of each DE file (FTAGE.*)</a></li><li class="depth-2"><a href="#a-fencer-s-birth-year-range-and-the-recompute-move-report-byrange-rord">A fencer&#x27;s birth year range and the recompute move report (BYRANGE.*, RORD.*)</a></li><li class="depth-2"><a href="#hourly-results-sync-cycles-only-on-a-day-with-an-event-sync-day-fr-186">Hourly results-sync cycles only on a day with an event (SYNC.DAY.*, FR-186)</a></li><li class="depth-2"><a href="#the-results-sync-reads-an-engine-with-a-delay-after-the-delay-delay-readers-01-fr-187">The results sync reads an engine with a delay after the delay (DELAY.*, READERS.01, FR-187)</a></li><li class="depth-2"><a href="#reports-the-ophardt-reader-and-the-tools-of-the-international-route-stg-popurl-oph-oph-row-oph-evt-05-07-final-wpn-13-14-gate-local-01-planchk">Reports, the Ophardt reader and the tools of the international route (STG.*, POPURL.OPH.*, OPH.ROW.*, OPH.EVT.05–07, FINAL.WPN.13–14, GATE.LOCAL.01, PLANCHK.*)</a></li><li class="depth-2"><a href="#the-audit-log-stays-small-and-a-check-measures-the-size-audsz-fr-188">The audit log stays small, and a check measures the size (AUDSZ.*, FR-188)</a></li><li class="depth-2"><a href="#health-snapshot-telemetry-counts-and-the-health-dashboard-health-telem-tm-tmgate-tmperf-tmarch-hdash-fr-189-fr-190-fr-191-fr-192">Health snapshot, telemetry counts and the Health dashboard (HEALTH.*, TELEM.*, TM.*, TMGATE.*, TMPERF.*, TMARCH.*, HDASH.*, FR-189, FR-190, FR-191, FR-192)</a></li><li class="depth-2"><a href="#the-graph-and-the-rag-before-a-commit-and-a-push-know-nfr-19">The graph and the RAG before a commit and a push (KNOW.*, NFR-19)</a></li><li class="depth-2"><a href="#each-page-runs-one-whole-release-verstamp-verguard-nfr-20">Each page runs one whole release (VERSTAMP.*, VERGUARD.*, NFR-20)</a></li><li class="depth-2"><a href="#browser-tests-in-ci-and-the-live-check-after-a-release-pwci-cisum-09-n1-n3-live-nfr-21">Browser tests in CI and the live check after a release (PWCI.*, CISUM.09, N1–N3, LIVE.*, NFR-21)</a></li><li class="depth-2"><a href="#cross-references">Cross-references</a></li></ol></nav>
   <main><section class="section-card detail"><p><em>Externalized from Project Specification Appendix C in Phase 0.5 (2026-05-01). The spec retains Appendix C as the Architecture Decision registry only.</em></p>
 <p>Every functional and non-functional requirement is listed below with its source section and verifying test(s). Test IDs reference the development plan test numbering; test files are in <code>supabase/tests/</code>, <code>python/tests/</code>, and <code>frontend/tests/</code>.</p>
 <p>For ADR-to-FR cross-references, see Project Specification Appendix C — Architecture Decisions.</p>
@@ -89,10 +89,10 @@
 </tr>
 <tr>
 <td>FR-09</td>
-<td><strong>International intake by identity</strong> (ADR-106 §1): each row of a PEW, MEW, MSW or PSW source is decided once. It is stored when it is exactly one roster fencer by SURNAME, first given name and a birth year fitting the bracket's category, and that fencer has a PPW or MPW result in any season, whatever country is printed. Otherwise a row printed POL is PENDING and blocks sign-off until the event's override file resolves it. Every other row is rejected. No fencer is ever created. At an FIE event (MSW, PSW, the IMSW code) a row printed POL that is exactly one roster fencer is stored without an SPWS start, and a user-confirmed, unrevoked alias counts as identity (ADR-106 amendment of 2026-10-17, D9 A).</td>
+<td><strong>International intake by identity</strong> (ADR-106 §1): each row of a PEW, MEW, MSW or PSW source is decided once. It is stored when it is exactly one roster fencer by SURNAME, first given name and a birth year fitting the bracket's category, and that fencer has a PPW or MPW result in any season, whatever country is printed. A row printed POL follows ADR-129 (amended 2026-12-15): it is stored by exact identity without an SPWS start, by an alias, by a registration of any event, or by a same-person fuzzy link; with no match the ingest makes a new fencer (declared or estimated birth year). It is never PENDING, and no identity question refuses a listing. Every other row with no identity to an SPWS starter is rejected and never makes a fencer. At an FIE event (MSW, PSW, the IMSW code) a row printed POL that is exactly one roster fencer is stored without an SPWS start, and a user-confirmed, unrevoked alias counts as identity (ADR-106 amendment of 2026-10-17, D9 A).</td>
 <td>§8.5, ADR-106</td>
-<td>4.15–4.18, 4.61–4.68, ADM.ID.01–08, ADM.ID.10, ADM.FIE.01–12, INTL.POL.01–06, NAME.CELLS.01–07, OVR.DRIFT.01–07, EXCLUDED.01–04, SRC.CONS.01–10, SRC.REGR.01–09, RUNNAME.04, IDENTITY.ONCE.01–04</td>
-<td>Covered (amended 2026-10-17, ADR-106; a name the source repeats in both name cells read as an exception, NAME.CELLS, amended 2026-11-01, released main d5947612; OVR.DRIFT and EXCLUDED released main af30c76d; SRC.CONS, SRC.REGR and RUNNAME.04 released main 9fc4cbc1; a fencer found twice counted once, IDENTITY.ONCE, released main b65deadb)</td>
+<td>4.15–4.18, 4.61–4.68, ADM.ID.01–08, ADM.ID.10, ADM.FIE.01–12, INTL.POL.01–06, NAME.CELLS.01–07, OVR.DRIFT.01–07, EXCLUDED.01–04, SRC.CONS.01–10, SRC.REGR.01–09, RUNNAME.04, IDENTITY.ONCE.01–04, ADM.POL.01–31</td>
+<td>Covered (amended 2026-12-15 by ADR-129: built, not released; amended 2026-10-17, ADR-106; a name the source repeats in both name cells read as an exception, NAME.CELLS, amended 2026-11-01, released main d5947612; OVR.DRIFT and EXCLUDED released main af30c76d; SRC.CONS, SRC.REGR and RUNNAME.04 released main 9fc4cbc1; a fencer found twice counted once, IDENTITY.ONCE, released main b65deadb)</td>
 </tr>
 <tr>
 <td>FR-10</td>
@@ -2308,14 +2308,14 @@
 </tr>
 <tr>
 <td>ADM.ID.07</td>
-<td>The same six rows give the same decisions on every path: <code>s6_resolve_identity</code>, <code>ResolveFencers</code>, <code>resolve_tournament_results</code> and the EVF sync, which stores the admitted rows and reports the PENDING ones.</td>
+<td>The same six rows give the same decisions on every path: <code>s6_resolve_identity</code>, <code>ResolveFencers</code>, <code>resolve_tournament_results</code> and the EVF sync. Since ADR-129 a POL row with no match is NEW: <code>ResolveFencers</code> makes its fencer; the other paths make none and keep it PENDING (the EVF sync reports it).</td>
 <td>pytest</td>
 <td><code>python/tests/test_international_admission.py</code></td>
-<td><strong>Landed</strong> (2026-10-02, LOCAL)</td>
+<td>Amended 2026-12-15 (ADR-129), <strong>Built</strong> (2026-12-15, LOCAL, ADR-129 release 1), not released</td>
 </tr>
 <tr>
 <td>ADM.ID.08</td>
-<td>A PENDING row is written to the Phase 5 draft with no match method; the staging summary lists it with its candidate and the override file that resolves it; sign-off refuses while one remains (with REPAIR.RUN.02, INTL.INV.03).</td>
+<td>Amended by ADR-129 §4: a row printed POL is never PENDING. A PENDING row (only a person's own override makes one) is written to the Phase 5 draft with no match method; the staging summary lists it with its candidate and the override file that resolves it; sign-off refuses while one remains (with REPAIR.RUN.02, INTL.INV.03).</td>
 <td>pytest</td>
 <td><code>python/tests/test_international_intake.py</code></td>
 <td><strong>Landed</strong> (2026-10-02, LOCAL)</td>
@@ -2346,14 +2346,14 @@
 <td><code>international_admission.admit</code> with <code>tournament_type</code> (ADR-106 amendment of 2026-10-17): at MSW and PSW a row printed POL that is exactly one roster fencer is stored without an SPWS start (01: SZUMIELEWICZ Paweł); PEW, MEW and a call naming no type keep it PENDING (02); a Pole not in the fencer table (03), a birth year outside the category (04) and two namesakes who fit (05) stay PENDING; a row not printed POL still needs an SPWS start (06); a user-confirmed alias is identity at an FIE event only (07: &quot;LYNCH Patrick&quot;); a merely recorded alias and a revoked one never are (08: &quot;GERTSMAN Alexandr&quot;, &quot;KARMAN Iren&quot;; D9 A).</td>
 <td>pytest</td>
 <td><code>python/tests/test_international_admission.py</code></td>
-<td><strong>Landed</strong> (2026-10-17, LOCAL)</td>
+<td>Amended 2026-12-15 (ADR-129: ADM.FIE.02 stores a POL row without an SPWS start at every type; 03–05 are NEW, never PENDING), <strong>Built</strong> (2026-12-15, LOCAL, ADR-129 release 1), not released</td>
 </tr>
 <tr>
 <td>ADM.FIE.09</td>
-<td><code>s6_resolve_identity</code>, <code>ResolveFencers</code> and <code>resolve_tournament_results</code> decide an MSW row identically, for the MSW and the IMSW code, and none creates a fencer.</td>
+<td><code>s6_resolve_identity</code>, <code>ResolveFencers</code> and <code>resolve_tournament_results</code> decide an MSW row identically, for the MSW and the IMSW code. Only <code>ResolveFencers</code> makes the fencer of a NEW row (ADR-129 §2).</td>
 <td>pytest</td>
 <td><code>python/tests/test_international_admission.py</code></td>
-<td><strong>Landed</strong> (2026-10-17, LOCAL)</td>
+<td>Amended 2026-12-15 (ADR-129), <strong>Built</strong> (2026-12-15, LOCAL, ADR-129 release 1), not released</td>
 </tr>
 <tr>
 <td>ADM.FIE.11</td>
@@ -2388,7 +2388,7 @@
 <td>Identity is SURNAME, first given name and age category, exactly: &quot;GOLA Marcin&quot; against GOLA Maciej and &quot;KOWALCZYK Pjotr&quot; against KOWALCZYK Piotr are not identities; a second given name in the source, a compound surname and folded Polish letters still match; two fencers who both fit, a birth year outside the category or an unknown birth year do not.</td>
 <td>pytest</td>
 <td><code>python/tests/test_international_admission.py</code></td>
-<td><strong>Landed</strong> (2026-10-02, LOCAL)</td>
+<td>Amended 2026-12-15 (ADR-129: &quot;GOLA Marcin&quot; printed POL is NEW, two namesakes are NEW), <strong>Built</strong> (2026-12-15, LOCAL, ADR-129 release 1), not released</td>
 </tr>
 <tr>
 <td>NAT.SEASON.01–06</td>
@@ -2417,6 +2417,113 @@
 <td>pytest, pgTAP</td>
 <td><code>python/tests/test_promotion_replay.py</code> (PROMO.REPLAY.15–16), <code>supabase/tests/103_promote_apply.sql</code></td>
 <td>Superseded</td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section class="section-card detail"><h2 id="each-result-printed-pol-gets-a-fencer-adm-pol">Each result printed POL gets a fencer (ADM.POL.*)</h2>
+<p>Acceptance IDs for <a href="adr/129-pol-result-gets-fencer-entry.html">ADR-129</a> and <a href="plans/pol-result-gets-pending-fencer-entry-plan-2026-12-15.html">doc/plans/pol-result-gets-pending-fencer-entry-plan-2026-12-15.html</a> rev 9. All names in the tests are invented.</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>Acceptance IDs</th>
+<th>Contract</th>
+<th>Layer</th>
+<th>File</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ADM.POL.01–03</td>
+<td>Step 1: an exact identity of a POL row is stored without an SPWS start. Step 2: a stored, unrevoked alias of one fencer stores the row; a revoked alias, or a confirmed year that contradicts the category, does not.</td>
+<td>pytest</td>
+<td><code>python/tests/test_pol_row_gets_fencer.py</code></td>
+<td><strong>Built</strong> (2026-12-15, LOCAL, ADR-129 release 1), not released</td>
+</tr>
+<tr>
+<td>ADM.POL.04–08</td>
+<td>Step 3: a registration of any event that links a fencer gives that fencer; one without a link gives the new fencer its name, gender and declared year; reversed name words fit and take the source's order (D9); one person registered twice is one fit, two years are none; a year out of the category, or another gender, is no fit.</td>
+<td>pytest</td>
+<td><code>python/tests/test_pol_row_gets_fencer.py</code></td>
+<td><strong>Built</strong> (2026-12-15, LOCAL, ADR-129 release 1), not released</td>
+</tr>
+<tr>
+<td>ADM.POL.09–11</td>
+<td>Step 4: a fuzzy link with the matcher's AUTO_MATCHED status and the alias checker's &quot;same person&quot; is stored with the printed name as the alias to write; another first name, or another gender, never links.</td>
+<td>pytest</td>
+<td><code>python/tests/test_pol_row_gets_fencer.py</code></td>
+<td><strong>Built</strong> (2026-12-15, LOCAL, ADR-129 release 1), not released</td>
+</tr>
+<tr>
+<td>ADM.POL.12–13</td>
+<td>A POL row with no match is NEW and never PENDING; a row of another country is decided as before (no registration, no fuzzy step, no new fencer).</td>
+<td>pytest</td>
+<td><code>python/tests/test_pol_row_gets_fencer.py</code></td>
+<td><strong>Built</strong> (2026-12-15, LOCAL, ADR-129 release 1), not released</td>
+</tr>
+<tr>
+<td>ADM.POL.14–18</td>
+<td><code>ResolveFencers</code> makes the new fencer (POL, the bracket's gender, the estimated year marked, or the declared year unmarked), writes the alias of a fuzzy link through the connector, reads the registrations once for an event and only for a POL row whose source gives no year, and makes one fencer for one person who appears twice in a run.</td>
+<td>pytest</td>
+<td><code>python/tests/test_pol_row_gets_fencer.py</code></td>
+<td><strong>Built</strong> (2026-12-15, LOCAL, ADR-129 release 1), not released</td>
+</tr>
+<tr>
+<td>ADM.POL.19–20</td>
+<td>The recorded run keeps <code>add_fencer_alias</code> as a plan operation and passes the registration read through; <code>apply_plan</code> and <code>DbConnector.add_fencer_alias</code> write it with <code>fn_update_fencer_aliases</code>.</td>
+<td>pytest</td>
+<td><code>python/tests/test_pol_row_gets_fencer.py</code></td>
+<td><strong>Built</strong> (2026-12-15, LOCAL, ADR-129 release 1), not released</td>
+</tr>
+<tr>
+<td>ADM.POL.21</td>
+<td>Namesakes who both fit are never picked by an alias or a fuzzy step; a registration that links one of them decides, otherwise the row is NEW (amendment A2).</td>
+<td>pytest</td>
+<td><code>python/tests/test_pol_row_gets_fencer.py</code></td>
+<td><strong>Built</strong> (2026-12-15, LOCAL, ADR-129 release 1), not released</td>
+</tr>
+<tr>
+<td>ADM.POL.22</td>
+<td><code>fn_promote_event_apply</code> writes <code>add_fencer_alias</code>; the same alias twice is one alias; an alias for a fencer who is not there, or an empty alias, refuses the plan.</td>
+<td>pgTAP</td>
+<td><code>supabase/tests/159_promote_apply_fencer_alias.sql</code></td>
+<td><strong>Built</strong> (2026-12-15, LOCAL, ADR-129 release 1), not released</td>
+</tr>
+<tr>
+<td>ADM.POL.23</td>
+<td>At an international event, the estimated year of a fencer that the run created is CERT-gate information that names him; any other estimated year, and a new domestic fencer's, still blocks (amendment A3).</td>
+<td>pytest</td>
+<td><code>python/tests/test_pol_row_gets_fencer.py</code></td>
+<td><strong>Built</strong> (2026-12-15, LOCAL, ADR-129 release 1), not released</td>
+</tr>
+<tr>
+<td>ADM.POL.24</td>
+<td>The Telegram message of a run names each new fencer (year, declared or estimated) and each fuzzy link (printed name → fencer); a plan with neither sends none.</td>
+<td>pytest</td>
+<td><code>python/tests/test_pol_row_gets_fencer.py</code></td>
+<td><strong>Built</strong> (2026-12-15, LOCAL, ADR-129 release 1), not released</td>
+</tr>
+<tr>
+<td>ADM.POL.25</td>
+<td>The run record keeps the printed federation of a held row and the aliases that fuzzy links wrote (I7).</td>
+<td>pytest</td>
+<td><code>python/tests/test_pol_row_gets_fencer.py</code></td>
+<td><strong>Built</strong> (2026-12-15, LOCAL, ADR-129 release 1), not released</td>
+</tr>
+<tr>
+<td>ADM.POL.26–30</td>
+<td>D10 A, &quot;always SURNAME, name and birth year&quot;: with a known year of the row (from the source, else the declared year of its one registration with no fencer link) a confirmed fencer fits only when the years are equal; a fencer with an estimated year fits by his category and takes the year of the row; the registration's year tells namesakes apart; the alias and fuzzy steps need the same year; a row of another country ignores the year.</td>
+<td>pytest</td>
+<td><code>python/tests/test_pol_row_gets_fencer.py</code></td>
+<td><strong>Built</strong> (2026-12-15, LOCAL, ADR-129 release 1), not released</td>
+</tr>
+<tr>
+<td>ADM.POL.31</td>
+<td><code>ResolveFencers</code> gives the admission the birth year that the source printed, writes the year of a fencer who had an estimate (one write, reported as a move), and a new fencer of such a row gets the year, not an estimate.</td>
+<td>pytest</td>
+<td><code>python/tests/test_pol_row_gets_fencer.py</code></td>
+<td><strong>Built</strong> (2026-12-15, LOCAL, ADR-129 release 1), not released</td>
 </tr>
 </tbody>
 </table></div>
@@ -4680,10 +4787,10 @@
 </tr>
 <tr>
 <td>LOG.PRIV.04</td>
-<td>An international PENDING row refuses its listing with <code>ListingRefused(&quot;identity&quot;)</code>, whose message names the row and the fix (an override identity entry, or <code>match_method: EXCLUDED</code> with a note; at an FIE event the add-fencer route) and never the Phase 5 runner; through a recorded run as the workflow runs it, the log has its kind, its listing and its counted summary (G60 A) and no traceback, the run row and Telegram the row's name (G37 A).</td>
+<td>Amended by ADR-129 §4: an international listing is never refused for identity. A row held only by a person's own override is not written, and the rest of the listing is. (Before: an international PENDING row refused its listing with <code>ListingRefused(&quot;identity&quot;)</code>.)</td>
 <td>pytest</td>
 <td><code>python/tests/test_international_field.py</code>, <code>python/tests/test_cert_apply.py</code></td>
-<td><strong>Released</strong> (2026-11-01, main d5947612, CERT + PROD)</td>
+<td>Amended 2026-12-15 (ADR-129; the recorded-run log test of the refusal is gone with the refusal), <strong>Built</strong> (2026-12-15, LOCAL, ADR-129 release 1), not released</td>
 </tr>
 <tr>
 <td>LOG.PRIV.05</td>
@@ -4871,10 +4978,10 @@
 </tr>
 <tr>
 <td>NAME.CELLS.05</td>
-<td>The international rule reads the exception: exactly one fit with an SPWS start is stored; two fits, no fit, or a fit without an SPWS start stay PENDING when printed POL, and a foreign row with no fit is rejected; without the exception the row is PENDING as before.</td>
+<td>The international rule reads the exception: exactly one fit is stored (a POL row needs no SPWS start since ADR-129; another country still does); two fits or no fit make a NEW row when printed POL, and a foreign row with no fit is rejected; without the exception the doubled name fits nobody.</td>
 <td>pytest</td>
 <td><code>python/tests/test_name_cells.py</code></td>
-<td><strong>Released</strong> (2026-11-01, main d5947612, CERT + PROD)</td>
+<td>Amended 2026-12-15 (ADR-129), <strong>Built</strong> (2026-12-15, LOCAL, ADR-129 release 1), not released</td>
 </tr>
 <tr>
 <td>NAME.CELLS.06</td>
@@ -5185,17 +5292,17 @@
 </tr>
 <tr>
 <td>IDENTITY.ONCE.04</td>
-<td>Two fencers who both fit are still two: PENDING, &quot;two roster fencers fit&quot;.</td>
+<td>Two fencers who both fit are still two: no step picks between them, so the row is NEW, &quot;two roster fencers fit&quot; (ADR-129 amendment A2).</td>
 <td>pytest</td>
 <td><code>python/tests/test_identity_counted_once.py</code></td>
-<td>Covered (released 2026-11-01, main b65deadb)</td>
+<td>Amended 2026-12-15 (ADR-129), <strong>Built</strong> (2026-12-15, LOCAL, ADR-129 release 1), not released</td>
 </tr>
 <tr>
 <td>REFUSAL.SAY.01–02</td>
-<td>An international PENDING refusal's summary counts its rows and the admission's reasons; another reason is counted, never printed.</td>
+<td>Retired by ADR-129 §4 (2026-12-15): <code>_refuse_international_pending</code> is gone, so there is no international identity refusal to summarise. (Before: its summary counted its rows and the admission's reasons.)</td>
 <td>pytest</td>
 <td><code>python/tests/test_refusals_explained.py</code></td>
-<td>Covered (released 2026-11-01, main b65deadb)</td>
+<td>Retired 2026-12-15 (ADR-129), tests removed</td>
 </tr>
 <tr>
 <td>REFUSAL.SAY.03–04</td>
@@ -10084,5 +10191,5 @@
 </section></main>
 </div>
 <nav class="pager" aria-label="Documentation navigation"><a class="registry" href="handbook/index.html">← Current handbook</a><a class="next" href="adr/index.html">ADR registry →</a></nav>
-<footer class="foot">Generated from <code>requirements-traceability-matrix.md</code> · source SHA-256 <code>beb996870dbb4f12a795bf4683b9a1d8255a643dcca214c0df3e33aa6fc4a591</code></footer>
+<footer class="foot">Generated from <code>requirements-traceability-matrix.md</code> · source SHA-256 <code>95fe1456f54cfe78b8bf71c449be0c470b6e1eb54f4be936e6e87a6061718785</code></footer>
 </div></body></html>

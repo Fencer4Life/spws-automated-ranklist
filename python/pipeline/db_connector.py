@@ -88,6 +88,25 @@ class DbConnector:
         )
         return resp.data or []
 
+    def fetch_registrations_for_identity(self) -> list[dict]:
+        """Every registration of every event, with its fencer link, for step 3
+        of ADR-129 §1: a row printed POL that fits one registration gets that
+        fencer, or a new fencer with the declared birth year. The caller folds
+        and compares the names; this read gives the raw rows."""
+        resp = (
+            self._sb.table("tbl_registration")
+            .select("txt_surname, txt_first_name, enum_gender, int_birth_year, id_fencer, txt_club")
+            .execute()
+        )
+        return resp.data or []
+
+    def add_fencer_alias(self, id_fencer: int, alias: str) -> None:
+        """Write one alias of a fencer (ADR-129 §1 step 4) with
+        fn_update_fencer_aliases, which ignores an alias already there."""
+        self._sb.rpc(
+            "fn_update_fencer_aliases", {"p_id_fencer": id_fencer, "p_alias": alias}
+        ).execute()
+
     def find_event_by_date(self, date: str) -> dict | None:
         """Find event in active season by date (ADR-025).
 

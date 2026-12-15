@@ -338,7 +338,20 @@ def _identity(out, rounds, master, checks, roster, env) -> None:
                 ),
             )
         )
+    made_here = _created_at_international_event(master, checks)
     for f in checks.get("estimated_years") or []:
+        if f.get("id_fencer") in made_here:
+            # ADR-129 §3 (D2 A, D3 A): a fencer that this international run
+            # created is public at once; the admin confirms his year on PROD.
+            out.append(
+                Finding(
+                    "info.new_fencer_estimated_year",
+                    INFORMATION,
+                    f"New fencer {_who(f)} has birth year {f.get('birth_year') or 'unknown'}, "
+                    "an estimate. Confirm the year on PROD in the Birth-year review tab.",
+                )
+            )
+            continue
         out.append(
             Finding(
                 "identity.estimated_year",
@@ -350,6 +363,20 @@ def _identity(out, rounds, master, checks, roster, env) -> None:
             )
         )
     _duplicates(out, master, roster, env)
+
+
+def _created_at_international_event(
+    master: Mapping[str, Any], checks: Mapping[str, Any]
+) -> frozenset[int]:
+    """The ids of the fencers that the run created, when the event is on the
+    international route (ADR-129 §2); none for any other route (§5)."""
+    from python.pipeline.organizers import INTERNATIONAL, route_of
+
+    if route_of(checks.get("event")) != INTERNATIONAL:
+        return frozenset()
+    return frozenset(
+        int(c["id_fencer"]) for c in master.get("created") or [] if c.get("id_fencer") is not None
+    )
 
 
 def _reconciled(out, m, fitting, env) -> None:

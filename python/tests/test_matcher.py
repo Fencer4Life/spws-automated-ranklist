@@ -565,10 +565,12 @@ class TestInternationalIntake:
         assert resolved.auto_created == [] and resolved.skipped == []
 
     def test_pew_pending_provisionally_linked(self, intl_roster):
-        """4.16 PEW near match printed POL → PENDING with the candidate; the
-        caller never stores it automatically."""
+        """4.16 PEW near match printed POL: "KOWALSKY" is not a same-person
+        spelling of KOWALSKI for the alias checker, so no step links it and the
+        row is NEW (ADR-129 §2). This path makes no fencer, so it reports the
+        row PENDING with no candidate; it never stores it."""
         resolved = _intl(["KOWALSKY Jan"], intl_roster, countries=["POL"])
-        assert [(m.status, m.id_fencer) for m in resolved.matched] == [("PENDING", 3)]
+        assert [(m.status, m.id_fencer) for m in resolved.matched] == [("PENDING", None)]
 
     def test_pew_unmatched_skipped(self, intl_roster):
         """4.17 PEW stranger → skipped, never created."""
