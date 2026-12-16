@@ -6,12 +6,14 @@
 --   01-07  fn_fencers_made_by_ingest: who waits, and the results of his event
 --   08-13  fn_fill_event_prior_events: the refresh fills an empty prior event
 --   14-16  fn_event_input_fields: the event fields that the gate names
+--   17-19  an alignment with PROD after the run ends the wait (fix plan
+--          doc/plans/fencer-waits-false-mark-fix-plan-2026-12-15.html)
 --
 -- All names are invented. Everything rolls back.
 -- =============================================================================
 
 BEGIN;
-SELECT plan(16);
+SELECT plan(19);
 
 DO $setup$
 DECLARE
@@ -62,7 +64,9 @@ BEGIN
               (981002, 'PRZENIESIONY', 'Olgierd', 2050, TRUE, 'POL', 'M'), -- the promote of his run applied
               (981003, 'PÓŹNIEJSZY', 'Iwo', 2050, TRUE, 'POL', 'M'),     -- a later run of his event was promoted
               (981004, 'WYSŁANY', 'Bogumił', 2040, TRUE, 'POL', 'M'),    -- his send is WRITTEN
-              (981005, 'ODMÓWIONY', 'Cezary', 2040, TRUE, 'POL', 'M');   -- his send is REFUSED: he waits
+              (981005, 'ODMÓWIONY', 'Cezary', 2040, TRUE, 'POL', 'M'),   -- his send is REFUSED: he waits
+              (981006, 'WYRÓWNANY', 'Mieszko', 2040, TRUE, 'POL', 'M'),  -- no promote record, CERT aligned later
+              (981007, 'NIEWYRÓWNANY', 'Lech', 2040, TRUE, 'POL', 'M');  -- the alignment came before his run
 
   INSERT INTO tbl_result (id_fencer, id_tournament, int_place) VALUES (981001, v_t1, 3), (981001, v_t1b, 7);
   INSERT INTO tbl_result (id_fencer, id_tournament, int_place) VALUES (981002, v_t2, 2), (981003, v_t3, 4);
@@ -84,6 +88,21 @@ BEGIN
                TIMESTAMPTZ '2103-05-16 10:00+00', NULL),
               ('NFW-E3', 'local', repeat('d', 40), 2103, 'https://example.test/e3', 'FINISHED', 'x', '{}', '[]',
                '{"created": []}', TIMESTAMPTZ '2103-05-17 10:00+00', '{"outcome": "skipped"}');
+
+  -- Two runs of an older kind: no promote record. A refresh aligned the
+  -- database with PROD between them; then an audit row of another action.
+  INSERT INTO tbl_ingest_run (txt_event_code, txt_environment, txt_git_commit, int_season_end_year, url_event, txt_status,
+                              txt_input_fingerprint, jsonb_input_parts, jsonb_roster_before, jsonb_master_data, ts_finished,
+                              jsonb_promote)
+       VALUES ('NFW-E4', 'local', repeat('e', 40), 2103, 'https://example.test/e4', 'FINISHED', 'x', '{}', '[]',
+               jsonb_build_object('created', jsonb_build_array(jsonb_build_object('id_fencer', 981006))),
+               TIMESTAMPTZ '2103-01-01 10:00+00', NULL),
+              ('NFW-E5', 'local', repeat('f', 40), 2103, 'https://example.test/e5', 'FINISHED', 'x', '{}', '[]',
+               jsonb_build_object('created', jsonb_build_array(jsonb_build_object('id_fencer', 981007))),
+               TIMESTAMPTZ '2103-01-03 10:00+00', NULL);
+  INSERT INTO tbl_audit_log (txt_table_name, id_row, txt_action, ts_created)
+       VALUES ('tbl_fencer', 0, 'ALIGN_TO_PROD', TIMESTAMPTZ '2103-01-02 10:00+00'),
+              ('tbl_fencer', 981001, 'UPDATE', TIMESTAMPTZ '2103-03-18 10:00+00');
 
   PERFORM fn_fencer_send_start(981004, 'SAVE', '{}'::jsonb);
   PERFORM fn_fencer_send_finish(981004, 'WRITTEN', NULL);
@@ -162,6 +181,17 @@ SELECT ok(
   AND NOT has_function_privilege('authenticated', 'fn_event_input_fields(text)', 'EXECUTE')
   AND has_function_privilege('service_role', 'fn_event_input_fields(text)', 'EXECUTE'),
   'NFW.16 the service role only');
+
+-- ===== 17-19 an alignment with PROD after the run ends the wait =============
+SELECT is(
+  (SELECT bool_waits FROM fn_fencers_made_by_ingest() WHERE id_fencer = 981006), FALSE,
+  'NFW.17 his run has no promote record, but a refresh aligned with PROD after the run: he does not wait');
+SELECT is(
+  (SELECT bool_waits FROM fn_fencers_made_by_ingest() WHERE id_fencer = 981007), TRUE,
+  'NFW.18 the only alignment with PROD came before his run: he waits');
+SELECT is(
+  (SELECT bool_waits FROM fn_fencers_made_by_ingest() WHERE id_fencer = 981001), TRUE,
+  'NFW.19 an audit row of another action after the run does not end the wait');
 
 SELECT * FROM finish();
 ROLLBACK;

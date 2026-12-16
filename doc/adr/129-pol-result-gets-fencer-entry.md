@@ -2,7 +2,7 @@
 
 **Status:** Accepted. The user signed the decisions in chat on 2026-12-15 (D1 to D4, D6 to D9, the sequence of the events). In chat on 2026-12-15, the user signed this text ("Sign ADR-129"), answered A1 to A4 and signed D10 to D13. Release 1 (§1 to §4, with D10 to D12) is released to CERT and PROD on 2026-12-15 (main 237a6b3f). The user added D14 and approved the sheet of release 2 (S1 to S10, Q1 to Q3 as recommended) and I13 in chat on 2026-12-15. Release 2 (the view Fencers, D13, D14) is released to CERT and PROD on 2026-12-15 (main b07653e9).
 
-**Release 3:** the user signed its plan in chat on 2026-12-15 ("Approve as recommended", D1 to D9, with the user's text "Nowo zaczytani"). The user signed the amendment "release 3" below in chat on 2026-12-15 ("Sign ADR-129"). Release 3 is built test-first on LOCAL. The user approved its sheet in chat on 2026-12-15 ("Approve the sheet": S1 to S4, F1 to F4, with the correction of R12). Release 3 is not released.
+**Release 3:** the user signed its plan in chat on 2026-12-15 ("Approve as recommended", D1 to D9, with the user's text "Nowo zaczytani"). The user signed the amendment "release 3" below in chat on 2026-12-15 ("Sign ADR-129"). Release 3 is built test-first. The user approved its sheet in chat on 2026-12-15 ("Approve the sheet": S1 to S4, F1 to F4, with the correction of R12). Release 3 is released to CERT and PROD on 2026-12-15 (main cc648021). A fix of R10 (the fourth condition: an alignment with PROD after the run) was signed by the user in chat on 2026-12-16 ("Sign as recommended", plan `doc/plans/fencer-waits-false-mark-fix-plan-2026-12-15.html`). The fix is built test-first and is not released.
 
 **Date:** 2026-12-15
 
@@ -171,7 +171,9 @@ Source: `doc/plans/fencer-of-blocked-promote-to-prod-plan-2026-12-15.html` (rev 
 
 ### R10 · The view Fencers lists each new fencer that waits (D3 A, D4, D5 A)
 
-A fencer **waits** when these three conditions are true. A finished CERT run made him. The promote of that event did not apply. No send of him has the state WRITTEN. The browser cannot read PROD, so the records of CERT give the answer.
+A fencer **waits** when these four conditions are true. A finished CERT run made him. The promote of that event did not apply. No send of him has the state WRITTEN. No refresh aligned CERT with PROD after his run ended. The browser cannot read PROD, so the records of CERT give the answer.
+
+The fourth condition is the fix of 2026-12-16. A run from before the promote record (October 2026) has no promote outcome, so its fencers stayed marked as waiting although PROD had them. A real alignment writes the audit row `ALIGN_TO_PROD` only when each CERT fencer has a pair on PROD. A dry run and a stopped refresh write no row, and ADR-125 never moves the row out of the audit log. Thus an `ALIGN_TO_PROD` row newer than the end of the run proves that PROD has the fencers of the run.
 
 The tab "Rok urodzenia" has a new count and a new filter, "Nowo zaczytani" (the user's text). The count of the tab includes them. The view starts on this filter when a fencer waits. The row shows the declared birth year. When the year is estimated, the row shows the category of the result. The row also shows the event and the place, and the mark "czeka na PROD".
 
