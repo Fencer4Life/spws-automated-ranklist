@@ -358,6 +358,16 @@ INSERT INTO tbl_season (txt_code, dt_start, dt_end, enum_european_event_type)
 
 SELECT fn_init_season((SELECT id_season FROM tbl_season WHERE txt_code = 'SPWS-2026-2027'));
 
+-- Day 1 of the season, on any date: vw_eligible_event keeps a prior event only
+-- while prior.dt_end + int_carryover_days >= CURRENT_DATE. The window of the
+-- test season counts from its first day (2026-09-01), so no prior event leaves
+-- it as the clock moves (PPW3-2025-2026 left on 2026-12-16 and made this test
+-- red; plan doc/plans/test-ph3-12-date-independent-fix-plan-2026-12-16.html).
+-- The savepoint rolls it back.
+UPDATE tbl_season
+   SET int_carryover_days = 366 + (CURRENT_DATE - DATE '2026-09-01')
+ WHERE txt_code = 'SPWS-2026-2027';
+
 -- Day-1 rolling for the new season (all-CREATED skeletons) must surface
 -- carry-over scores from the prior season — i.e. the FK engine successfully
 -- traces id_prior_event linkages from the freshly-created skeletons back to

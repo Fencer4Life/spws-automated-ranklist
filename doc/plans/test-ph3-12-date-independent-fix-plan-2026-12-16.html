@@ -1,0 +1,194 @@
+<meta charset="utf-8">
+<title>Test ph3.12 does not depend on the date · fix plan</title>
+<style>
+  :root{
+    --bg:#e8ecf3; --surface:#ffffff; --surface-2:#dce2ec;
+    --ink:#0f1319; --muted:#414b59; --faint:#6b7482;
+    --line:#c9d1dc; --line-strong:#b3bdcc;
+    --accent:#12467e; --accent-ink:#0d3763; --accent-soft:#dbe7f5;
+    --danger:#9e2418; --danger-soft:#f7ddd9;
+    --good:#0f5f37; --good-soft:#d8eede;
+    --warn:#7a4d02; --warn-soft:#f4e6c8;
+    --serif:"Iowan Old Style","Charter","Palatino Linotype",Palatino,Georgia,serif;
+    --sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,"Cascadia Code",Consolas,monospace;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --bg:#12151b; --surface:#1b2029; --surface-2:#232935;
+      --ink:#f1f4f8; --muted:#aeb8c6; --faint:#7c8797;
+      --line:#2c333f; --line-strong:#3c4552;
+      --accent:#8cbdec; --accent-ink:#a9d0f5; --accent-soft:#1a2a3c;
+      --danger:#f59a90; --danger-soft:#331d1a;
+      --good:#6cdc98; --good-soft:#15271b;
+      --warn:#e6bd6f; --warn-soft:#282011;
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#12151b; --surface:#1b2029; --surface-2:#232935;
+    --ink:#f1f4f8; --muted:#aeb8c6; --faint:#7c8797;
+    --line:#2c333f; --line-strong:#3c4552;
+    --accent:#8cbdec; --accent-ink:#a9d0f5; --accent-soft:#1a2a3c;
+    --danger:#f59a90; --danger-soft:#331d1a;
+    --good:#6cdc98; --good-soft:#15271b;
+    --warn:#e6bd6f; --warn-soft:#282011;
+  }
+  :root[data-theme="light"]{
+    --bg:#e8ecf3; --surface:#ffffff; --surface-2:#dce2ec;
+    --ink:#0f1319; --muted:#414b59; --faint:#6b7482;
+    --line:#c9d1dc; --line-strong:#b3bdcc;
+    --accent:#12467e; --accent-ink:#0d3763; --accent-soft:#dbe7f5;
+    --danger:#9e2418; --danger-soft:#f7ddd9;
+    --good:#0f5f37; --good-soft:#d8eede;
+    --warn:#7a4d02; --warn-soft:#f4e6c8;
+  }
+
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:20px;line-height:1.62;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:56rem;margin:0 auto;padding:60px 30px 110px}
+  code,.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+  code{background:var(--surface-2);color:var(--ink);padding:.1em .4em;border-radius:5px;font-size:.82em;font-weight:600;border:1px solid var(--line)}
+  a{color:var(--accent)}
+  a:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:2px}
+
+  .eyebrow{font-family:var(--mono);font-size:14px;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);margin:0 0 16px;font-weight:700}
+  h1{font-family:var(--serif);font-weight:700;font-size:clamp(38px,6vw,56px);line-height:1.06;letter-spacing:-.015em;margin:0 0 20px;text-wrap:balance;max-width:19ch;color:var(--ink)}
+  .dek{font-size:23px;line-height:1.5;color:var(--muted);margin:0 0 28px;max-width:56ch}
+  .dek b{color:var(--ink);font-weight:700}
+  .meta{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 8px}
+  .pill{display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);font-size:14px;letter-spacing:.02em;font-weight:600;padding:7px 13px;border-radius:7px;border:1px solid var(--line-strong);background:var(--surface);color:var(--muted)}
+  .pill .dot{width:8px;height:8px;border-radius:50%;background:var(--accent)}
+  .pill.warn .dot{background:var(--warn)}
+  .pill.danger .dot{background:var(--danger)}
+
+  .rule{height:2px;background:var(--line);border:0;margin:48px 0}
+  section{margin-top:52px}
+  .kicker{font-family:var(--mono);font-size:14px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:700;margin:0 0 10px}
+  h2{font-family:var(--serif);font-weight:700;font-size:33px;line-height:1.14;letter-spacing:-.012em;margin:0 0 18px;text-wrap:balance;color:var(--ink)}
+  h3{font-size:20px;font-weight:800;margin:26px 0 10px;letter-spacing:.005em;color:var(--ink)}
+  p{margin:0 0 16px;max-width:64ch}
+  ul,ol{margin:0 0 16px;padding-left:1.4em;max-width:64ch}
+  li{margin:9px 0}
+  li::marker{color:var(--accent)}
+  strong{font-weight:700;color:var(--ink)}
+  em{font-style:italic;color:var(--ink)}
+
+  .note{border:1px solid var(--line);border-left-width:5px;border-radius:10px;background:var(--surface);padding:18px 22px;margin:20px 0;max-width:none}
+  .note>:last-child{margin-bottom:0}
+  .note .lede{font-weight:800;font-size:19px;margin:0 0 8px;display:flex;align-items:center;gap:11px}
+  .note p{max-width:62ch}
+  .note.danger{border-left-color:var(--danger);background:var(--danger-soft)}
+  .note.danger .lede{color:var(--danger)}
+  .note.good{border-left-color:var(--good);background:var(--good-soft)}
+  .note.good .lede{color:var(--good)}
+  .note.warn{border-left-color:var(--warn);background:var(--warn-soft)}
+  .note.warn .lede{color:var(--warn)}
+  .note.accent{border-left-color:var(--accent);background:var(--accent-soft)}
+  .note.accent .lede{color:var(--accent-ink)}
+  .tick{font-family:var(--mono);font-weight:800;font-size:17px}
+
+  .op{margin:22px 0}
+  .op-tag{display:inline-block;font-family:var(--mono);font-size:14px;font-weight:800;letter-spacing:.09em;padding:5px 12px;border-radius:6px;margin-bottom:2px;background:var(--surface-2);border:1px solid var(--line);color:var(--muted)}
+  .op-tag.c{color:var(--good);background:var(--good-soft);border-color:transparent}
+  .op-tag.u{color:var(--accent);background:var(--accent-soft);border-color:transparent}
+  .op-tag.d{color:var(--danger);background:var(--danger-soft);border-color:transparent}
+  .op .set{font-family:var(--mono);font-size:16px;color:var(--faint);margin-left:10px}
+
+  .tablewrap{overflow-x:auto;margin:18px 0;border:1px solid var(--line);border-radius:10px}
+  table{border-collapse:collapse;width:100%;font-size:17px;min-width:560px}
+  th,td{text-align:left;vertical-align:top;padding:13px 16px;border-bottom:1px solid var(--line)}
+  tr:last-child td{border-bottom:0}
+  thead th{background:var(--surface-2);font-family:var(--mono);font-size:13px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:700}
+  tbody tr:hover{background:var(--surface-2)}
+  td code{background:transparent;border:0;padding:0;font-size:.9em;color:var(--muted)}
+  .chip{font-family:var(--mono);font-size:13px;font-weight:800;letter-spacing:.03em;padding:3px 9px;border-radius:6px;white-space:nowrap}
+  .chip.over{color:var(--danger);background:var(--danger-soft)}
+  .chip.fill{color:var(--accent);background:var(--accent-soft)}
+  .chip.never{color:var(--good);background:var(--good-soft)}
+  .chip.warn{color:var(--warn);background:var(--warn-soft)}
+  .chip.plain{color:var(--muted);background:var(--surface-2);border:1px solid var(--line)}
+  .strike{text-decoration:line-through;color:var(--faint)}
+
+  pre.trace{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-left:5px solid var(--warn);border-radius:10px;padding:16px 20px;margin:18px 0;font-family:var(--mono);font-size:15px;line-height:1.7;color:var(--ink)}
+  pre.trace b{color:var(--danger)}
+
+  ol.steps{counter-reset:step;list-style:none;padding-left:0;max-width:64ch}
+  ol.steps>li{position:relative;padding-left:48px;margin:15px 0;min-height:32px}
+  ol.steps>li::before{counter-increment:step;content:counter(step);position:absolute;left:0;top:-2px;width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:16px;font-weight:800;background:var(--accent);color:#fff;border:0}
+  .foot{margin-top:60px;padding-top:24px;border-top:2px solid var(--line);font-size:15px;color:var(--faint);font-family:var(--mono)}
+</style>
+<body><div class="wrap">
+<header>
+  <p class="eyebrow">pgTAP 19_phase3_wizard · fix plan · rev 1 · 16 Dec 2026 · signed 16 Dec 2026</p>
+  <h1>Test ph3.12 does not depend on the date</h1>
+  <p class="lede">The preflight of the fix of R10 (ADR-129) is red in one gate: <code>supabase test db</code>, test ph3.12 of <code>19_phase3_wizard.sql</code>. My change did not cause it. The test reads the clock, and on 16 Dec 2026 one event of the season 2025-2026 left the carry-over window. CI on main uses the same clock, so the next CI run of each push fails too. This plan corrects the test. No code before your signature.</p>
+  <div class="meta"><span class="pill"><span class="dot"></span>SIGNED by the user in chat on 16 Dec 2026 ("Sign as recommended": E1, E2, E3 = A)</span></div>
+</header>
+
+<section>
+  <p class="kicker">What I found</p>
+  <h2>One event left the window on 16 Dec</h2>
+  <div class="tablewrap"><table><thead><tr><th>Fact</th><th>Evidence</th></tr></thead><tbody>
+  <tr><td>ph3.12 makes a new season SPWS-2026-2027 with skeleton events only, and counts the fencers of the rolling kadra M EPEE V2. The count must be at least the count of the final kadra of 2025-2026, minus 5.</td><td><code>supabase/tests/19_phase3_wizard.sql</code>, lines 320 to 383.</td></tr>
+  <tr><td>A prior event counts for the new season only while <code>prior.dt_end + int_carryover_days &gt;= CURRENT_DATE</code> (366 days).</td><td><code>vw_eligible_event</code>, migration <code>20261002000007_carryover_without_successor.sql</code>, lines 48 and 69.</td></tr>
+  <tr><td>PPW3-2025-2026 ended on 14 Dec 2025. Its last day in the window was 15 Dec 2026. The last day of PEW3fs-2025-2026 was 8 Dec 2026.</td><td>LOCAL database, season 3.</td></tr>
+  <tr><td>Today the test gives 14 fencers, and it needs 19 or more (24 &minus; 5).</td><td>Preflight of 16 Dec 2026. On 15 Dec the preflight and CI 49660868717 were green.</td></tr>
+  <tr><td>The other 2246 pgTAP assertions and each other gate pass.</td><td>Preflight log of 16 Dec 2026.</td></tr>
+  </tbody></table></div>
+  <p><strong>The cause:</strong> the name of the test is "Day-1 parity": on the first day of the new season, the new season carries the prior results. But the test runs on the date of today, not on day 1. Each day after 1 Sep 2026, more prior events leave the window. In September 2027 no prior event stays in the window.</p>
+  <figure><svg viewBox="0 0 900 250" role="img" aria-label="Timeline diagram from 1 December 2026 to 31 January 2027. The last day in the carry-over window is 8 December for PEW3fs-2025-2026, 15 December for PPW3-2025-2026 and 12 January for PEW62efs-2025-2026. The test is green up to 15 December and red from 16 December. With the fix, the test window starts on 1 September 2026, so every prior event counts on any day." style="width:100%;height:auto;font-family:inherit">
+    <defs><marker id="tl-arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--muted,#666)"/></marker></defs>
+    <text x="20" y="28" font-size="14" font-weight="600" fill="var(--ink,#111)">The carry-over window and the clock of the test</text>
+    <line x1="170" y1="70" x2="880" y2="70" stroke="var(--muted,#666)" stroke-width="1.5" marker-end="url(#tl-arr)"/>
+    <text x="170" y="58" font-size="12" fill="var(--muted,#666)" text-anchor="middle">1 Dec 2026</text>
+    <text x="520" y="58" font-size="12" fill="var(--muted,#666)" text-anchor="middle">1 Jan 2027</text>
+    <text x="850" y="58" font-size="12" fill="var(--muted,#666)" text-anchor="middle">31 Jan</text>
+    <line x1="520" y1="64" x2="520" y2="76" stroke="var(--muted,#666)"/>
+    <text x="20" y="108" font-size="13" fill="var(--ink,#111)">Prior events</text>
+    <line x1="249" y1="95" x2="249" y2="118" stroke="var(--warn,#b7791f)" stroke-width="2"/>
+    <text x="249" y="133" font-size="11" fill="var(--ink,#111)" text-anchor="middle">8 Dec: last day of PEW3fs</text>
+    <line x1="328" y1="95" x2="328" y2="118" stroke="var(--danger,#c53030)" stroke-width="2"/>
+    <text x="345" y="110" font-size="11" fill="var(--ink,#111)">15 Dec: last day of PPW3</text>
+    <line x1="644" y1="95" x2="644" y2="118" stroke="var(--warn,#b7791f)" stroke-width="2"/>
+    <text x="644" y="133" font-size="11" fill="var(--ink,#111)" text-anchor="middle">12 Jan: last day of PEW62efs</text>
+    <text x="20" y="175" font-size="13" fill="var(--ink,#111)">Before the plan</text>
+    <rect x="170" y="163" width="165" height="16" rx="3" fill="var(--accent,#2f855a)" opacity=".75"/>
+    <text x="252" y="175" font-size="11" fill="#fff" text-anchor="middle">ph3.12 green</text>
+    <rect x="339" y="163" width="530" height="16" rx="3" fill="var(--danger,#c53030)" opacity=".75"/>
+    <text x="604" y="175" font-size="11" fill="#fff" text-anchor="middle">ph3.12 red from 16 Dec (each push, CI and preflight)</text>
+    <text x="20" y="220" font-size="13" fill="var(--ink,#111)">With the plan</text>
+    <rect x="170" y="208" width="699" height="16" rx="3" fill="var(--accent,#2f855a)" opacity=".75"/>
+    <text x="520" y="220" font-size="11" fill="#fff" text-anchor="middle">the test season counts its window from 1 Sep 2026: green on each day</text>
+  </svg></figure>
+</section>
+
+<section>
+  <p class="kicker">The fix</p>
+  <h2>The test season starts its window on day 1</h2>
+  <p>Inside the savepoint of ph3.12, after <code>fn_init_season</code>, the test sets the window of the test season: <code>int_carryover_days = 366 + (CURRENT_DATE - DATE '2026-09-01')</code>. Then each day of the test is the same as day 1 of the season, and the assertion stays the same (at least the prior count minus 5). The savepoint rolls the change back. No function, no view and no data of an environment changes.</p>
+  <p>I did a check on LOCAL with a copy of the file in the scratch folder (in a transaction that rolls back): ph3.12 gives <code>ok 16</code>. The file in the repository did not change.</p>
+</section>
+
+<section>
+  <p class="kicker">Decide this first</p>
+  <h2>Decisions</h2>
+  <div class="tablewrap"><table><thead><tr><th>#</th><th>Question</th><th>Options</th><th>Recommendation</th></tr></thead><tbody>
+  <tr><td>E1</td><td>How does the test stop to depend on the date?</td><td><b>A</b> the test season gets the window of day 1 (one <code>UPDATE</code> in the savepoint).<br><b>B</b> the test compares with a prior count that uses the same window of today.<br><b>C</b> a larger tolerance than 5.</td><td><b>A.</b> It is what the name of the test says, and the assertion stays as strong. B is more code for the same result. C makes the gate weaker, and it fails again later: no.</td></tr>
+  <tr><td>E2</td><td>How does it go to main?</td><td><b>A</b> in the same commit as the fix of R10 (the branch cannot pass preflight without it).<br><b>B</b> a separate branch first.</td><td><b>A.</b> One release, and the commit message names both changes.</td></tr>
+  <tr><td>E3</td><td>Other tests with the same clock?</td><td><b>A</b> I search the pgTAP and pytest files for <code>CURRENT_DATE</code> or "today" with the carry-over window. I add each test that I find to this plan before code.</td><td><b>A.</b></td></tr>
+  </tbody></table></div>
+</section>
+
+<section>
+  <p class="kicker">Order of work, after your signature</p>
+  <h2>Steps</h2>
+  <ol class="steps">
+  <li>RED is the preflight of today: ph3.12 fails with 14 of 19.</li>
+  <li>GREEN: the <code>UPDATE</code> in the savepoint, with a comment that gives the reason. postgrestools.</li>
+  <li>E3: the search for other tests with the same clock.<ul><li>Result of 16 Dec 2026: no other test. On LOCAL, each season got a window of 366 &minus; 258 days, which is the same as the date 31 Aug 2027 for the carry-over window. All 2247 pgTAP assertions passed. Then each season got 366 again.</li><li>The limit of the check. A season that a test makes gets 366 from the function. For such a season, the check did not move the clock. ph3.12 makes such a season. It now has its own window.</li></ul></li>
+  <li>Preflight exit 0, then commit with the fix of R10. Release on your word.</li>
+  </ol>
+  <div class="note accent">I built the fix of R10, and it waits for this gate. pgTAP 161 has 19 of 19 green. On CERT the new rule ends the wait of 368 to 373. 375 continues to wait.</div>
+</section>
+</div></body></html>
