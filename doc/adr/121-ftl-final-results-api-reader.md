@@ -2,6 +2,8 @@
 
 **Status:** Accepted (the user signed plan rev 8 on 2026-11-28 and rev 9 on 2026-11-29, and decided Q21 B, I105, I106 and Q22 A on 2026-11-29). The words of each sign-off are in section 06 of the plan. Implemented test-first on branch `claude/ftl-results-api-reader`. Released on 2026-11-29 (main `4e612d7e`; CERT and PROD at that commit). Amended on 2026-11-29 (§7: a renamed event passes the gate and the apply; I129, I132), implemented test-first and released on 2026-11-29 (main `c1964271`; CERT and PROD at that commit). **Amended 2026-12-04 (FR-186):** the hours of an FTL event in the results sync (finding N1). Built test-first and released to CERT and PROD on 2026-12-04 (main `20bc90f2`, CI run 47290142620, Release run 47290495885). **Amended 2026-12-06 by [ADR-124](124-results-delay-of-fencingtimelive.md) (released to CERT and PROD on 2026-12-06, main `0a2e6ab3`):** the delay of FencingTimeLive (see the amendment of that date).
 
+**Amendment of 2026-12-17 (§4):** the kept list has eight fields of each entry. The reader and the database function have the same list of fields. The user signed it with the fix plan in chat on 2026-12-17 ("Sign, D1 = A, D2 = A"). The build is of 2026-12-17 and is not released yet.
+
 **Date:** 2026-11-29
 
 **Supersedes:** [ADR-119](119-partial-ingest-promote-and-organizer-registry.md) G52 A (the route reads only the listings of the weapons of the event). §6 of this record replaces it. The rest of ADR-119 stands, with the amendments below.
@@ -62,7 +64,7 @@ A real change still changes the hash: a place, a letter of a name, a country, a 
 - The FTL_API reader draws each request from the ledger of ADR-120 §1, in its own column `int_api_requests`, before it sends the request. Its cap is 1200 requests a day (Q5 A). The old reader keeps its cap of 120.
 - One second goes between two requests, and one run stops at 200 requests. The reader sends no cookie of a response with a later request.
 - The document of the API asks for a minimum of 15 minutes between two requests for the Tournament Events List of one event. The reader never waits (Q2 B). It keeps the last response of each event with its time on CERT (`tbl_ftl_events_list`). While that response is younger than 15 minutes, the reader gives it again (Q17 A, the user: "A, keep it").
-- The kept response is master data: six fields of each entry, and no fencer. The table is on CERT only, and the PROD seed export never names it.
+- The kept response is master data: eight fields of each entry, and no fencer. The fields are event_id, name, gender, finished, date, weapon, age and size. The field age is the age text of the entry, and the field size is its competitor count. The content validation of ADR-130 reads the two. The reader and the database function that keeps the list have the same list of fields, and a test compares the two lists. The table is on CERT only, and the PROD seed export never names it. (Amendment of 2026-12-17. The text until then: six fields of each entry.)
 
 ### 5 · A weapon of the event that is absent from the source
 
@@ -198,3 +200,20 @@ At the EVF circuit event of Łomianki (`PEW5efs-2026-2027`), the rule "`gender` 
 - **Unchanged.** §1, the status rule of §2, §3 and §5 to §8.
 
 The rule is in [ADR-130](130-ingest-content-validation.md) §1 to §5. Tests: FTLAPI.05 (rewritten: the field `gender` is a hint) and FTLAPI.18 to FTLAPI.21, CV.C2 and CV.C3, INTL.CV. The tests of the two ended rules (FTLAPI.11, FTLSRC.05) are removed.
+
+## Amendment (2026-12-17, plan kept-events-list-accepts-age-and-size) — the kept list has eight fields of each entry
+
+**Source:** `doc/plans/kept-events-list-accepts-age-and-size-fix-plan-2026-12-17.html` rev 1, signed by the user in chat on 2026-12-17 ("Sign, D1 = A, D2 = A").
+
+Release 1 of [ADR-130](130-ingest-content-validation.md) gave the reader two more fields of each entry: `age` and `size` (`KEPT_FIELDS` of `python/scrapers/ftl_api.py`). The function `fn_ftl_events_list_put` accepted the six fields of 2026-11-29 and refused the list. The first ingest after that release (`PEW5efs-2026-2027`, run 50113886910 of 2026-12-17) stopped when the reader gave the list to CERT. It sent one request and wrote nothing.
+
+- **§4, the text now.** The kept response is master data: eight fields of each entry, and no fencer. The fields are event_id, name, gender, finished, date, weapon, age and size. The field age is the age text of the entry, and the field size is its competitor count. The content validation of ADR-130 reads the two. The reader and the database function that keeps the list have the same list of fields, and a test compares the two lists.
+- **The function.** `fn_ftl_events_list_put` accepts the eight fields and refuses each other field. That guard keeps a fencer out of the kept list. Migration: `supabase/migrations/20261219000001_ftl_events_list_keeps_age_and_size.sql`.
+- **One list in two places.** The list of fields is in the reader and in the function. FTLAPI.KEPT.08 reads the newest migration of the function and compares its list with `KEPT_FIELDS` (CI). FTLAPI.KEPT.09 gives the list that the reader makes to the function of the LOCAL database and reads it back. The pgTAP assertions 142.11, 142.11b and 142.11c hold the eight fields, a ninth field and the text of the refusal.
+- **The message of a refused list.** `CertKeptLists` gives the sentence of the function (`FTL_EVENTS_LIST: …`) with the kind of the error. The sentence names fields only. For each other error the message has the kind only, as before (FTL.STORE.10, FTL.STORE.12).
+- **Unchanged.** The 15 minutes, the table on CERT only, no fencer in the kept list, and §1 to §3 and §5 to §8.
+
+**Open, release 2 (signed D1 A and D2 A, own plan page):**
+
+- The reader records the time of each request for the list on CERT before it sends the request.
+- The refresh of an ingest stops while a fencer send is in progress.

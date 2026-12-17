@@ -35,7 +35,7 @@ before it is sent (ADR-120 §1): ten at a draw, the rest given back when the cli
 closes, 1200 a day (Q5 A); the old reader keeps its own count and its cap of 120.
 The Tournament Events List of one event goes out a maximum of one time in 15
 minutes (the API document). The client keeps the last list of each event on CERT,
-six fields of each entry and no fencer, and in those 15 minutes it gives that list
+eight fields of each entry and no fencer, and in those 15 minutes it gives that list
 again with no request (Q17 A, the user, 29 Nov 2026: "A, keep it"). The reader
 never waits (Q2 B). The clock of CERT decides the age, so CI and LOCAL agree.
 

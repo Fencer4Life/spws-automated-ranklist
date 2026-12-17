@@ -16,6 +16,8 @@ LOCAL through scripts/run_local_integration.py, which fails on a skip.
 
 Plan IDs P3.INT.1 - P3.INT.5 (P3.INT.5: the module leaves LOCAL as it found
 it, ADR-119 G20) and DRYRUN.02 (the XML dry run on LOCAL, ADR-119 G23).
+FTLAPI.KEPT.09: the real database function keeps the list that the reader makes
+(fix plan kept-events-list-accepts-age-and-size, F2b, 17 Dec 2026).
 """
 
 from __future__ import annotations
@@ -408,3 +410,43 @@ def test_mixorg_05_only_spws_events_carry_a_code_that_gets_the_pools_mixed_file(
     with_mix = [(code, org) for code, org in events if event_has_pools_mixed(code)]
     assert with_mix, "no PPW or MPW event on LOCAL"
     assert {org for _, org in with_mix} == {"SPWS"}, [e for e in with_mix if e[1] != "SPWS"]
+
+
+def test_FTLAPI_KEPT_09_the_database_keeps_the_list_that_the_reader_makes():
+    """FTLAPI.KEPT.09 (ADR-121 §4, amendment of 17 Dec 2026; fix plan
+    kept-events-list-accepts-age-and-size, F2b). The output of the reader goes
+    through its store to the real function on LOCAL and comes back with each
+    field of KEPT_FIELDS. Each other test of the kept list has a stand-in for
+    the database, and that hid the defect of 17 Dec 2026: the reader kept eight
+    fields and the function accepted six.
+
+    The answer has the form of the API and names no fencer. The test removes
+    its row, so LOCAL stays as it found it."""
+    from python.pipeline.promotion.refresh import LocalTransport
+    from python.scrapers import ftl_api
+    from python.scrapers.ftl_ledger import CertKeptLists
+
+    tid = "F2B0F2B0F2B0F2B0F2B0F2B0F2B0F2B0"
+    answer = [
+        {
+            "event_id": "1A" * 16,
+            "name": "V1-2 Women's foil direct",
+            "gender": "Mixed",
+            "finished": True,
+            "date": "2087-12-12",
+            "weapon": "Foil",
+            "age": "Veteran",
+            "size": 6,
+            "a_field_that_the_reader_does_not_read": "x",
+        }
+    ]
+    entries = ftl_api.kept_entries(answer)
+    assert [set(e) for e in entries] == [set(ftl_api.KEPT_FIELDS)]
+    store = CertKeptLists(LocalTransport())
+    before = _psql("SELECT count(*) FROM tbl_ftl_events_list")
+    try:
+        store.put(tid, entries)
+        assert store.get(tid, ftl_api.KEPT_SECONDS) == entries
+    finally:
+        _psql(f"DELETE FROM tbl_ftl_events_list WHERE txt_tournament_id = '{tid}'")
+    assert _psql("SELECT count(*) FROM tbl_ftl_events_list") == before

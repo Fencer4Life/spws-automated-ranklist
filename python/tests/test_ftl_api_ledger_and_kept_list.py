@@ -18,7 +18,9 @@ only the lists that CERT gives as younger than 15 minutes.
 
 from __future__ import annotations
 
+import re
 from datetime import date
+from pathlib import Path
 
 import httpx
 import pytest
@@ -298,3 +300,31 @@ def test_FTLAPI_KEPT_07_the_reader_holds_the_15_minutes():
 
     assert ftl_api.KEPT_SECONDS == 15 * 60
     assert set(ftl_api.KEPT_FIELDS) == KEPT_FIELDS
+
+
+def test_FTLAPI_KEPT_08_the_database_function_accepts_the_fields_of_the_reader():
+    """FTLAPI.KEPT.08 (ADR-121 §4, amendment of 17 Dec 2026; fix plan
+    kept-events-list-accepts-age-and-size, F2a). The reader and the database
+    function that keeps the list have the same list of fields. ADR-130 release 1
+    gave the reader the fields age and size, the function accepted six fields,
+    and the first ingest after the release stopped (Łomianki, 17 Dec 2026).
+
+    The list of the function comes from the newest migration that defines it."""
+    from python.scrapers import ftl_api
+
+    migrations = Path(__file__).resolve().parents[2] / "supabase" / "migrations"
+    head = "FUNCTION fn_ftl_events_list_put("
+    newest = max(
+        (m for m in migrations.glob("*.sql") if head in m.read_text(encoding="utf-8")),
+        key=lambda m: m.name,
+    )
+    text = newest.read_text(encoding="utf-8")
+    body = text[text.index(head) :]
+    body = body[: body.index("$$;")]
+    allowed = re.search(r"k\.field NOT IN \(([^)]*)\)", body)
+    assert allowed, f"{newest.name}: the function has no list of fields"
+    assert sorted(re.findall(r"'([a-z_]+)'", allowed.group(1))) == sorted(ftl_api.KEPT_FIELDS)
+    # The error of a refused list names each field that the function accepts.
+    refusal = re.search(r"RAISE EXCEPTION '(FTL_EVENTS_LIST:[^']*)'", body)
+    assert refusal
+    assert all(re.search(rf"\b{field}\b", refusal.group(1)) for field in ftl_api.KEPT_FIELDS)

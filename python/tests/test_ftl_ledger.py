@@ -246,6 +246,30 @@ def test_FTL_STORE_10_a_failed_kept_store_names_the_kind_only():
         assert failed.value.__suppress_context__
 
 
+def test_FTL_STORE_12_a_refused_kept_list_gives_the_reason_of_the_function():
+    """FTL.STORE.12 (fix plan kept-events-list-accepts-age-and-size, F3, 17 Dec
+    2026). When the database function refuses a list, the error gives the text
+    of the function: it names fields only. The statement, which has the names
+    of the entries, stays out. On 17 Dec 2026 the message gave only the type of
+    the error, and the administrator could not see the cause."""
+    from python.scrapers.ftl_api import FtlApiError
+    from python.scrapers.ftl_ledger import CertKeptLists
+
+    reason = (
+        "FTL_EVENTS_LIST: a kept list is an array of entries with the fields event_id, "
+        "name, gender, finished, date, weapon, age and size only, for a 32-character ID"
+    )
+    refused = f"Failed to run sql query: ERROR:  P0001: {reason}\nCONTEXT:  PL/pgSQL function"
+    store = CertKeptLists(_Transport(fail=refused))
+    with pytest.raises(FtlApiError) as failed:
+        store.put("AB" * 16, [{"name": "Vet-50 Men's Epee", "club": "x"}])
+    text = str(failed.value)
+    assert text.endswith(reason)
+    assert "could not be kept on CERT" in text
+    assert "Epee" not in text and "SELECT" not in text and "CONTEXT" not in text
+    assert failed.value.__suppress_context__
+
+
 def test_FTL_STORE_11_without_the_token_the_api_reader_has_no_ledger():
     from python.scrapers.ftl_api import FtlApiError
     from python.scrapers.ftl_ledger import cert_api_stores
