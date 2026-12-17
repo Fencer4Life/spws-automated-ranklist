@@ -124,3 +124,15 @@ The rule is in [ADR-124](124-results-delay-of-fencingtimelive.md). Tests: DELAY.
 <p><img src="../assets/diagrams/results-delay-sequence-day-1.svg" alt="The results sync on the day of a FencingTimeLive event" style="max-width:100%"></p>
 
 <p><img src="../assets/diagrams/results-delay-sequence-day-2.svg" alt="The results sync on the day after a FencingTimeLive event" style="max-width:100%"></p>
+
+## Amendment (2026-12-17, by ADR-130) — the sign-in to FencingTimeLive ended
+
+**Source:** [ADR-130](130-ingest-content-validation.md). The user signed plan `doc/plans/ingest-content-validation-plan-2026-12-16.html` rev 2 in chat on 2026-12-16 ("Sign as recommended") and the text of ADR-130 in chat on 2026-12-17 ("Sign ADR-130").
+
+On 2026-12-16 the user ordered the removal of each stored e-mail and password pair of FencingTimeLive. The pairs are deleted from the secrets of the repository and from the local environment file.
+
+- **§1 and §2.** The sign-in function refuses each call, and no variable turns it on. No session is made, kept or reused. The workflows have no line for the two secrets.
+- **Each read** of FencingTimeLive goes through the FTL_API reader, with its own cap of 1,200 requests ([ADR-121](121-ftl-final-results-api-reader.md) §4).
+- **Unchanged.** §3 to §5 for the FTL_API reader, and `FTL_READS`, which stays off. The parsers of a results page stay for the local files and the tests ([ADR-122](122-listings-from-local-files.md)).
+
+The rule is in [ADR-130](130-ingest-content-validation.md) §10. Tests: FTLAUTH.END.01 to FTLAUTH.END.04 (`python/tests/test_ftl_sign_in_ended.py`). The older tests of the sign-in call the function `_sign_in_session`, which nothing in the pipeline calls.

@@ -143,7 +143,14 @@ def check(
         from python.pipeline.international_sources import with_others
 
         event_row = with_others(
-            {"txt_code": code, "arr_weapons": cert_event.get("arr_weapons")},
+            {
+                "txt_code": code,
+                "arr_weapons": cert_event.get("arr_weapons"),
+                # ADR-130: the content validation of the re-read decides as the
+                # run decided: with the end date and the source choices.
+                "dt_end": cert_event.get("dt_end"),
+                "json_source_overrides": cert_event.get("json_source_overrides"),
+            },
             cert_event.get("events_sharing_a_link") or [],
         )
         kept, skipped = read_sources([s["url"] for s in listings["sources"]], event=event_row)
@@ -499,6 +506,7 @@ class SqlEnv:
         return self.transport.fetch_json(
             "SELECT jsonb_build_object('code', txt_code, 'status', enum_status, "
             "'dt_end', dt_end, 'url_event', url_event, 'arr_weapons', arr_weapons, "
+            "'json_source_overrides', json_source_overrides, "
             "'events_sharing_a_link', fn_events_sharing_a_link(txt_code)) AS j "
             f"FROM tbl_event WHERE txt_code = '{_code(code)}'"
         )

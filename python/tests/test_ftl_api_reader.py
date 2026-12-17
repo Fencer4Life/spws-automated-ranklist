@@ -126,6 +126,13 @@ def _bodies() -> dict:
         f"/v2/events/{U_V2}/results": RESULT_ROWS,
         f"/v2/events/{U_W3}/fencers": FENCERS[:2],
         f"/v2/events/{U_W3}/results": RESULT_ROWS[:2],
+        # ADR-130: a run reads each final entry. This one has no place for a
+        # fencer, so it gives no result.
+        f"/v2/events/{U_MIX}/fencers": FENCERS[:2],
+        f"/v2/events/{U_MIX}/results": [
+            {"competitor_id": "c1", "place": "", "excluded": False},
+            {"competitor_id": "c2", "place": "", "excluded": False},
+        ],
     }
 
 
@@ -253,30 +260,6 @@ def test_FTLAPI_04_the_age_marker_in_the_surname_is_read_as_today():
 # ---------------------------------------------------------------------------
 # FTLAPI.05 · direct elimination (decision D3: the user's rule)
 # ---------------------------------------------------------------------------
-
-
-def test_FTLAPI_05_gender_mixed_is_pool_only_and_no_request_asks():
-    """The user, 28 Nov 2026: "the gender field value is the signal when
-    gender=mixed this is the pool only and we skip". Each other entry has a
-    direct-elimination round. The verdict comes from the Tournament Events List
-    the reader holds, with no request."""
-    from python.scrapers import ftl_api
-
-    api = Api()
-    with _reader(api) as reader:
-        reader.tournament_events_list(SCHEDULE)
-        assert reader.has_direct_elimination(U_MIX) is False
-        assert reader.has_direct_elimination(U_V2) is True
-        assert reader.has_direct_elimination(U_W3) is True
-        assert len(api.requests) == 1
-        with pytest.raises(ftl_api.FtlApiError, match="not in the Tournament Events List"):
-            reader.has_direct_elimination("0" * 32)
-
-    for spelling in ("mixed", "MIXED", " Mixed "):
-        entries = [_entry(U_MIX, "Vet-50 Epee Pools", spelling, "2026-11-14")]
-        with _reader(Api({f"/v2/tournaments/{T}/events": entries})) as reader:
-            reader.tournament_events_list(SCHEDULE)
-            assert reader.has_direct_elimination(U_MIX) is False, spelling
 
 
 # ---------------------------------------------------------------------------
@@ -570,44 +553,98 @@ def _read(api: Api, event: dict | None = None):
 # link names sabre, so the sabre entry belongs to it.
 SABRE_ELSEWHERE = {**EVENT, "weapons_of_others": ["SABRE"]}
 
+# ADR-130: the content decides what an entry is. The pool round of the event
+# holds the fencers of its two épée entries, in the sequence of a pool ranking.
+U_V3E = "8D" * 16
+MORE_FENCERS = [
+    {
+        "competitor_id": "d1",
+        "id": "y1",
+        "first_name": "Olaf",
+        "last_name": "Muster",
+        "country": "GER",
+    },
+    {
+        "competitor_id": "d2",
+        "id": "y2",
+        "first_name": "Karel",
+        "last_name": "Vzor",
+        "country": "CZE",
+    },
+]
+TWO_PLACES = [
+    {"competitor_id": "d1", "place": "1", "excluded": False},
+    {"competitor_id": "d2", "place": "2", "excluded": False},
+]
+POOL_FENCERS = [*FENCERS[:4], *MORE_FENCERS]
+POOL_ROWS = [
+    {"competitor_id": f["competitor_id"], "place": str(i + 1), "excluded": False}
+    for i, f in enumerate(POOL_FENCERS)
+]
 
-def test_INTL_API_01_the_route_reads_an_spws_event_through_the_ftl_api_reader():
-    """The rules of the route do not change: the weapons of the SPWS event, the
-    final entries, the pool-only skip, the name of the entry, the source N. Only
-    the requests differ: the Tournament Events List, then the fencers and the
-    results of each kept entry. No request asks for a skipped entry."""
-    from python.pipeline import international_sources as src
+
+def _route_bodies() -> dict:
+    """The event of ENTRIES with one more épée entry, and the content of each
+    entry that the route reads."""
+    return {
+        **_bodies(),
+        f"/v2/tournaments/{T}/events": [
+            *ENTRIES,
+            _entry(U_V3E, "Vet-60 Mens Epee", "Mens", "2026-11-14"),
+        ],
+        f"/v2/events/{U_MIX}/fencers": POOL_FENCERS,
+        f"/v2/events/{U_MIX}/results": POOL_ROWS,
+        f"/v2/events/{U_V3E}/fencers": MORE_FENCERS,
+        f"/v2/events/{U_V3E}/results": TWO_PLACES,
+    }
+
+
+def test_INTL_API_01_the_route_reads_an_event_through_the_ftl_api_reader():
+    """The rules of the route: the weapons of the event, the final entries, the
+    name of the entry, the source N. ADR-130: the route reads the fencers and
+    the results of each final entry, and the content says that the entry with
+    the fencers of the two épée entries is their pool round. No request asks
+    for a team entry, an entry that is not final, or the weapon of a second
+    event."""
     from python.pipeline.promotion import lifecycle
 
-    api = Api()
+    api = Api(_route_bodies())
     recs, kept, skipped = _read(api, SABRE_ELSEWHERE)
 
     assert api.paths == [
         f"/v2/tournaments/{T}/events",
-        f"/v2/events/{U_V2}/fencers",
-        f"/v2/events/{U_V2}/results",
-        f"/v2/events/{U_W3}/fencers",
-        f"/v2/events/{U_W3}/results",
+        *(
+            f"/v2/events/{u}/{what}"
+            for u in (U_V2, U_W3, U_MIX, U_V3E)
+            for what in ("fencers", "results")
+        ),
     ]
     assert [(r["uuid"], r["weapon"], r["gender"], r["cats"], r["count"]) for r in recs] == [
         (U_V2, "EPEE", "M", ["V2"], 4),
         (U_W3, "FOIL", "F", ["V3"], 2),
+        (U_V3E, "EPEE", "M", ["V3"], 2),
     ]
     first = recs[0]["_base"]
     assert recs[0]["url"] == RESULTS + U_V2
     assert first.raw_pool_size == 4
     assert first.tournament_name == "Vet-50 Mens Epee"
     assert first.parsed_date == date(2026, 11, 14)
-    assert [k["uuid"] for k in kept] == [U_V2, U_W3]
+    assert [k["uuid"] for k in kept] == [U_V2, U_W3, U_V3E]
 
     reasons = {s["uuid"]: s["reason"] for s in skipped}
-    assert reasons[U_MIX] == src.POOL_ROUND
+    assert reasons[U_MIX].startswith("pool round (6 fencers")
     assert not lifecycle.is_not_final(reasons[U_MIX])  # a pool round never holds the event open
     assert lifecycle.is_not_final(reasons[U_OPEN])
     assert reasons[U_TEAM] == "team event (not an individual result)"
-    assert reasons[U_SABRE] == src.OTHER_WEAPON  # the second event's weapon
+    assert reasons[U_SABRE] == src_other_weapon()  # the second event's weapon
     pool = next(s for s in skipped if s["uuid"] == U_MIX)
     assert pool["url"] == RESULTS + U_MIX
+
+
+def src_other_weapon() -> str:
+    from python.pipeline import international_sources as src
+
+    return src.OTHER_WEAPON
 
 
 def test_INTL_API_08_a_weapon_that_no_second_event_names_is_read():
@@ -615,24 +652,23 @@ def test_INTL_API_08_a_weapon_that_no_second_event_names_is_read():
     a weapon of the event, and no second event on the link names it: it is read."""
     api = Api(
         {
-            **_bodies(),
+            **_route_bodies(),
             f"/v2/events/{U_SABRE}/fencers": FENCERS[:2],
             f"/v2/events/{U_SABRE}/results": RESULT_ROWS[:2],
         }
     )
     recs, _kept, skipped = _read(api)
-    assert [r["weapon"] for r in recs] == ["EPEE", "FOIL", "SABRE"]
+    assert [r["weapon"] for r in recs] == ["EPEE", "FOIL", "SABRE", "EPEE"]
     assert f"/v2/events/{U_SABRE}/results" in api.paths
     assert U_SABRE not in {s["uuid"] for s in skipped}
 
 
-def test_INTL_API_02_a_joined_direct_elimination_stops_the_read():
-    """The existing refusal (ADR-105): no category is derived from a birth year.
-    A listing for two age categories whose results hold a direct elimination is
-    the open case C3 (one older fencer in the younger direct elimination). It
-    stops the read before a request for fencers."""
-    from python.pipeline.core.contract import SourceRefused
-
+def test_INTL_API_02_a_direct_elimination_of_two_named_categories_is_one_tournament():
+    """ADR-130 §6 (D3 A) closes the open case C3: a listing for two age
+    categories whose content holds results is the direct elimination of the
+    younger category with fencers of the older one. The route keeps it as one
+    tournament under the younger category, with the place and the N of the
+    listing. Before, the route refused the event."""
     entries = [
         *ENTRIES[:1],
         _entry(U_JOINT, "Vet-60-70 Women's Foil", "Womens", "2026-11-15", weapon="Foil"),
@@ -640,14 +676,16 @@ def test_INTL_API_02_a_joined_direct_elimination_stops_the_read():
     bodies = {
         **_bodies(),
         f"/v2/tournaments/{T}/events": entries,
+        f"/v2/events/{U_JOINT}/fencers": FENCERS,
         f"/v2/events/{U_JOINT}/results": RESULT_ROWS,  # two fencers at place 3
     }
-    api = Api(bodies)
-    with pytest.raises(SourceRefused) as e:
-        _read(api)
-
-    assert e.value.kind == "combined"
-    assert api.paths == [f"/v2/tournaments/{T}/events", f"/v2/events/{U_JOINT}/results"]
+    recs, kept, _skipped = _read(Api(bodies))
+    assert [(r["uuid"], r["cats"], r["count"]) for r in recs] == [
+        (U_V2, ["V2"], 4),
+        (U_JOINT, ["V3"], 4),
+    ]
+    assert recs[1]["_base"].category_hint == "V3"
+    assert [k["uuid"] for k in kept] == [U_V2, U_JOINT]
 
 
 @pytest.mark.old_reader
@@ -680,9 +718,6 @@ def test_INTL_API_03_the_route_opens_the_reader_of_the_run_and_closes_it():
 # ---------------------------------------------------------------------------
 
 U_POULES = "8B" * 16
-POOL_RANKING = [
-    {"competitor_id": f"c{i}", "place": str(i), "excluded": False} for i in range(1, 5)
-]  # places 1, 2, 3, 4: no direct elimination gives this
 
 
 @pytest.mark.parametrize(
@@ -721,75 +756,25 @@ def test_INTL_SCHED_05c_one_age_is_one_age_category(name, expected):
     assert parse_tournament_name(name) == expected
 
 
-def test_FTLAPI_11_the_results_show_if_a_joined_listing_is_a_direct_elimination():
-    """The EVF way by content, as the old reader does with the results page. In a
-    direct elimination of an EVF event both semi-final losers are third (EVF
-    Circuit Handbook v6.3), so its results hold two fencers at place 3. A listing
-    of four or more results without them is the joint pool round. With fewer
-    than four results the content cannot say, and the listing is not called a
-    pool round. One request, for the results."""
-    bodies = {
-        f"/v2/events/{U_JOINT}/results": RESULT_ROWS,  # 1, 2, 3T, 3T, and one excluded
-        f"/v2/events/{U_POULES}/results": POOL_RANKING,
-        f"/v2/events/{U_W3}/results": RESULT_ROWS[:2],
-    }
-    api = Api(bodies)
-    with _reader(api) as reader:
-        assert reader.joined_listing_has_direct_elimination(U_JOINT) is True
-        assert reader.joined_listing_has_direct_elimination(U_POULES) is False
-        assert reader.joined_listing_has_direct_elimination(U_W3) is True
-
-    assert api.paths == [
-        f"/v2/events/{U_JOINT}/results",
-        f"/v2/events/{U_POULES}/results",
-        f"/v2/events/{U_W3}/results",
-    ]
-
-
-def test_FTLSRC_05_the_old_reader_needs_no_second_look_at_a_joined_listing():
-    """The page check of the old reader already removed a joint pool round, so a
-    joined listing that the route still holds has a direct elimination. No
-    request."""
-    from python.scrapers import ftl_source
-
-    pages = _Pages()
-    reader = ftl_source.FtlPageReader.over(pages)
-    assert reader.joined_listing_has_direct_elimination("E1") is True
-    assert pages.got == []
-
-
 def test_INTL_API_04_the_joint_pool_round_of_an_evf_event_is_skipped():
     """Budapest 2026 in small: the joint pool round of V1 and V2, and the two
-    listings of its age categories. The route skips the joint pool round with
-    the reason of a pool round, sends no request for its fencers, and reads the
-    two listings. The kept listings of the run record do not hold it."""
-    from python.pipeline import international_sources as src
+    listings of its age categories. ADR-130: the content shows the joint pool
+    round, because each of its fencers has a final place in one of the two
+    smaller listings. The route skips it and reads the two listings. The kept
+    listings of the run record do not hold it."""
     from python.pipeline.promotion import lifecycle
 
-    u_v1 = "9C" * 16
-    entries = [
-        _entry(U_POULES, "Vet-40-50 Poules Men's Foil", "Mens", "2026-11-15", weapon="Foil"),
-        _entry(u_v1, "Vet-40 Mens Foil", "Mens", "2026-11-15", weapon="Foil"),
-        _entry(U_V2, "Vet-50 Mens Foil", "Mens", "2026-11-15", weapon="Foil"),
-    ]
-    bodies = {
-        f"/v2/tournaments/{T}/events": entries,
-        f"/v2/events/{U_POULES}/results": POOL_RANKING,
-        f"/v2/events/{u_v1}/fencers": FENCERS[:2],
-        f"/v2/events/{u_v1}/results": RESULT_ROWS[:2],
-        f"/v2/events/{U_V2}/fencers": FENCERS,
-        f"/v2/events/{U_V2}/results": RESULT_ROWS,
-    }
-    api = Api(bodies)
+    api = Api(_evf_bodies())
     recs, kept, skipped = _read(api)
+    u_v1 = "9C" * 16
 
     assert api.paths == [
         f"/v2/tournaments/{T}/events",
-        f"/v2/events/{U_POULES}/results",
-        f"/v2/events/{u_v1}/fencers",
-        f"/v2/events/{u_v1}/results",
-        f"/v2/events/{U_V2}/fencers",
-        f"/v2/events/{U_V2}/results",
+        *(
+            f"/v2/events/{u}/{what}"
+            for u in (U_POULES, u_v1, U_V2)
+            for what in ("fencers", "results")
+        ),
     ]
     assert [(r["uuid"], r["cats"], r["count"]) for r in recs] == [
         (u_v1, ["V1"], 2),
@@ -797,18 +782,19 @@ def test_INTL_API_04_the_joint_pool_round_of_an_evf_event_is_skipped():
     ]
     assert [k["uuid"] for k in kept] == [u_v1, U_V2]
     pool = next(s for s in skipped if s["uuid"] == U_POULES)
-    assert pool["reason"] == src.POOL_ROUND
+    assert pool["reason"].startswith("pool round (6 fencers")
+    assert "Vet-40 Mens Foil" in pool["reason"] and "Vet-50 Mens Foil" in pool["reason"]
     assert pool["name"] == "Vet-40-50 Poules Men's Foil"
     assert pool["url"] == RESULTS + U_POULES
     assert not lifecycle.is_not_final(pool["reason"])
 
 
 @pytest.mark.old_reader
-def test_INTL_API_05_a_joined_listing_of_the_old_reader_is_refused_as_before():
-    """With the old reader the page check runs first, so a listing for two age
-    categories that the route still holds is refused, with no more request."""
+def test_INTL_API_05_a_joined_listing_of_the_old_reader_is_one_tournament_too():
+    """ADR-130 §6 holds for each reader: a listing for two age categories
+    whose page lists a direct elimination is one tournament under the younger
+    category. Three requests: the list, the page, the rows."""
     from python.pipeline import international_sources as src
-    from python.pipeline.core.contract import SourceRefused
 
     pages = _Pages()
     listed = (
@@ -819,12 +805,11 @@ def test_INTL_API_05_a_joined_listing_of_the_old_reader_is_refused_as_before():
         patch("python.scrapers.ftl_auth.get_authed_ftl_client", return_value=pages),
         patch("python.scrapers.ftl_auth.normalize_ftl_url", side_effect=lambda u: u),
         patch("python.tools.scrape_ftl_event_urls.parse_event_schedule", return_value=listed),
-        pytest.raises(SourceRefused) as e,
     ):
-        src.read_brackets({"txt_code": "PEW9f-2026-2027"}, [SCHEDULE])
+        recs, _kept, _skipped = src.read_brackets({"txt_code": "PEW9f-2026-2027"}, [SCHEDULE])
 
-    assert e.value.kind == "combined"
-    assert pages.got == [SCHEDULE, RESULTS + "J1"]
+    assert [(r["uuid"], r["cats"]) for r in recs] == [("J1", ["V3"])]
+    assert pages.got == [SCHEDULE, RESULTS + "J1", RESULTS + "data/J1"]
 
 
 # ---------------------------------------------------------------------------
@@ -944,9 +929,10 @@ def _evf_bodies() -> dict:
     ]
     return {
         f"/v2/tournaments/{T}/events": entries,
-        f"/v2/events/{U_POULES}/results": POOL_RANKING,
-        f"/v2/events/{u_v1}/fencers": FENCERS[:2],
-        f"/v2/events/{u_v1}/results": RESULT_ROWS[:2],
+        f"/v2/events/{U_POULES}/fencers": POOL_FENCERS,
+        f"/v2/events/{U_POULES}/results": POOL_ROWS,
+        f"/v2/events/{u_v1}/fencers": MORE_FENCERS,
+        f"/v2/events/{u_v1}/results": TWO_PLACES,
         f"/v2/events/{U_V2}/fencers": FENCERS,
         f"/v2/events/{U_V2}/results": RESULT_ROWS,
     }
@@ -955,7 +941,8 @@ def _evf_bodies() -> dict:
 def test_INTL_API_06_the_close_reads_an_evf_event_as_the_ingest_read_it():
     """The daily close hashes the Tournament Events List again with the rules of
     the ingest: the joint pool round and a name that gives no age category are
-    skipped the same way. It reads no results of a kept listing."""
+    skipped the same way. ADR-130: the close reads the content of each final
+    entry, as the ingest does, because the content decides what an entry is."""
     from python.pipeline import international_sources as src
     from python.pipeline.promotion.run_record import schedule_sha256
     from python.scrapers import ftl_source
@@ -969,7 +956,7 @@ def test_INTL_API_06_the_close_reads_an_evf_event_as_the_ingest_read_it():
     assert {s["uuid"]: s["reason"] for s in again_skipped} == {
         s["uuid"]: s["reason"] for s in skipped
     }
-    assert api.paths == [f"/v2/tournaments/{T}/events", f"/v2/events/{U_POULES}/results"]
+    assert len(api.paths) == 1 + 2 * 3  # the list, and the content of the three entries
 
 
 @pytest.mark.old_reader

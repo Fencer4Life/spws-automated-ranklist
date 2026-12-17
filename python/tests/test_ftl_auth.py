@@ -145,7 +145,7 @@ def test_extracts_csrf_raises_on_missing_meta():
 @respx.mock
 def test_post_body_contains_username_password(ftl_creds):
     """3.20b Login POST sends form-encoded {username, password}."""
-    from python.scrapers.ftl_auth import get_authed_ftl_client
+    from python.scrapers.ftl_auth import _sign_in_session
 
     respx.get("https://www.fencingtimelive.com/account/login").mock(
         return_value=httpx.Response(
@@ -162,7 +162,7 @@ def test_post_body_contains_username_password(ftl_creds):
         )
     )
 
-    with get_authed_ftl_client():
+    with _sign_in_session():
         pass
 
     assert login_route.called
@@ -178,7 +178,7 @@ def test_post_body_contains_username_password(ftl_creds):
 @respx.mock
 def test_post_sends_x_csrf_token_header(ftl_creds):
     """3.20c x-csrf-token header carries the meta-tag value."""
-    from python.scrapers.ftl_auth import get_authed_ftl_client
+    from python.scrapers.ftl_auth import _sign_in_session
 
     respx.get("https://www.fencingtimelive.com/account/login").mock(
         return_value=httpx.Response(200, html=_LOGIN_HTML)
@@ -187,7 +187,7 @@ def test_post_sends_x_csrf_token_header(ftl_creds):
         return_value=httpx.Response(200, text="/")
     )
 
-    with get_authed_ftl_client():
+    with _sign_in_session():
         pass
 
     headers = login_route.calls.last.request.headers
@@ -200,7 +200,7 @@ def test_post_sends_x_csrf_token_header(ftl_creds):
 @respx.mock
 def test_returns_client_with_authed_cookies(ftl_creds):
     """3.20d After login, client.cookies has connect.sid set to authed value."""
-    from python.scrapers.ftl_auth import get_authed_ftl_client
+    from python.scrapers.ftl_auth import _sign_in_session
 
     respx.get("https://www.fencingtimelive.com/account/login").mock(
         return_value=httpx.Response(
@@ -217,7 +217,7 @@ def test_returns_client_with_authed_cookies(ftl_creds):
         )
     )
 
-    with get_authed_ftl_client() as client:
+    with _sign_in_session() as client:
         sid = client.cookies.get("connect.sid")
         assert sid == "AUTHED-SID"
 
@@ -227,10 +227,10 @@ def test_returns_client_with_authed_cookies(ftl_creds):
 # ===========================================================================
 def test_raises_on_missing_creds(no_ftl_creds):
     """3.20e Env vars absent → FtlAuthError before any HTTP call."""
-    from python.scrapers.ftl_auth import FtlAuthError, get_authed_ftl_client
+    from python.scrapers.ftl_auth import FtlAuthError, _sign_in_session
 
     with pytest.raises(FtlAuthError, match="FTL_USERNAME"):
-        with get_authed_ftl_client():
+        with _sign_in_session():
             pass
 
 
@@ -240,7 +240,7 @@ def test_raises_on_missing_creds(no_ftl_creds):
 @respx.mock
 def test_raises_on_login_post_failure(ftl_creds):
     """3.20f POST /login returns 401 → FtlAuthError raised, response body included."""
-    from python.scrapers.ftl_auth import FtlAuthError, get_authed_ftl_client
+    from python.scrapers.ftl_auth import FtlAuthError, _sign_in_session
 
     respx.get("https://www.fencingtimelive.com/account/login").mock(
         return_value=httpx.Response(200, html=_LOGIN_HTML)
@@ -250,7 +250,7 @@ def test_raises_on_login_post_failure(ftl_creds):
     )
 
     with pytest.raises(FtlAuthError, match="Invalid email"):
-        with get_authed_ftl_client():
+        with _sign_in_session():
             pass
 
 
@@ -266,7 +266,7 @@ def test_raises_when_redirected_back_to_login(ftl_creds):
     treats as a rejected-credential signal. The error must tell the operator
     to update credentials in .env and GitHub Secrets.
     """
-    from python.scrapers.ftl_auth import FtlAuthError, get_authed_ftl_client
+    from python.scrapers.ftl_auth import FtlAuthError, _sign_in_session
 
     respx.get("https://www.fencingtimelive.com/account/login").mock(
         return_value=httpx.Response(200, html=_LOGIN_HTML)
@@ -280,7 +280,7 @@ def test_raises_when_redirected_back_to_login(ftl_creds):
     )
 
     with pytest.raises(FtlAuthError, match="credentials rejected"):
-        with get_authed_ftl_client():
+        with _sign_in_session():
             pass
 
 
@@ -310,13 +310,13 @@ def _refusing_ftl():
 
 @respx.mock
 def test_FTL_REFUSED_01_a_refused_sign_in_is_not_tried_again_in_the_process(ftl_creds):
-    from python.scrapers.ftl_auth import FtlAuthError, get_authed_ftl_client
+    from python.scrapers.ftl_auth import FtlAuthError, _sign_in_session
 
     page, login = _refusing_ftl()
     messages = []
     for _ in range(3):
         with pytest.raises(FtlAuthError) as refused:
-            with get_authed_ftl_client():
+            with _sign_in_session():
                 pass
         messages.append(str(refused.value))
     assert login.call_count == 1 and page.call_count == 1
@@ -325,12 +325,12 @@ def test_FTL_REFUSED_01_a_refused_sign_in_is_not_tried_again_in_the_process(ftl_
 
 @respx.mock
 def test_FTL_REFUSED_02_forcing_a_login_makes_no_new_attempt_either(ftl_creds):
-    from python.scrapers.ftl_auth import FtlAuthError, get_authed_ftl_client
+    from python.scrapers.ftl_auth import FtlAuthError, _sign_in_session
 
     _page, login = _refusing_ftl()
     for force in (False, True):
         with pytest.raises(FtlAuthError, match="contact customer support"):
-            with get_authed_ftl_client(force_login=force):
+            with _sign_in_session(force_login=force):
                 pass
     assert login.call_count == 1
 
@@ -341,19 +341,19 @@ def test_FTL_REFUSED_03_a_new_process_tries_once_again(ftl_creds, ledger):
     through its ledger too (ADR-120)."""
     from python.scrapers.ftl_auth import (
         FtlAuthError,
-        get_authed_ftl_client,
+        _sign_in_session,
         reset_session_cache,
         use_stores,
     )
 
     _page, login = _refusing_ftl()
     with pytest.raises(FtlAuthError):
-        with get_authed_ftl_client():
+        with _sign_in_session():
             pass
     reset_session_cache()
     use_stores(ledger)
     with pytest.raises(FtlAuthError):
-        with get_authed_ftl_client():
+        with _sign_in_session():
             pass
     assert login.call_count == 2
 
@@ -361,14 +361,14 @@ def test_FTL_REFUSED_03_a_new_process_tries_once_again(ftl_creds, ledger):
 @respx.mock
 def test_FTL_REFUSED_04_a_login_page_that_fails_to_load_is_not_a_refusal(ftl_creds):
     """FTL down is not the account refused: the next read tries again."""
-    from python.scrapers.ftl_auth import FtlAuthError, get_authed_ftl_client
+    from python.scrapers.ftl_auth import FtlAuthError, _sign_in_session
 
     page = respx.get("https://www.fencingtimelive.com/account/login").mock(
         return_value=httpx.Response(503, text="Service Unavailable")
     )
     for _ in range(2):
         with pytest.raises(FtlAuthError, match="503"):
-            with get_authed_ftl_client():
+            with _sign_in_session():
                 pass
     assert page.call_count == 2
 
@@ -384,23 +384,23 @@ def test_FTL_REFUSED_04_a_login_page_that_fails_to_load_is_not_a_refusal(ftl_cre
 # ===========================================================================
 @respx.mock
 def test_FTL_BUDGET_01_no_ledger_no_request(ftl_creds):
-    from python.scrapers.ftl_auth import FtlAuthError, get_authed_ftl_client, reset_session_cache
+    from python.scrapers.ftl_auth import FtlAuthError, _sign_in_session, reset_session_cache
 
     reset_session_cache()
     page, login = _signs_in()
     with pytest.raises(FtlAuthError, match="only with a ledger"):
-        with get_authed_ftl_client():
+        with _sign_in_session():
             pass
     assert not page.called and not login.called
 
 
 @respx.mock
 def test_FTL_BUDGET_02_a_draw_comes_before_the_first_request(ftl_creds, ledger):
-    from python.scrapers.ftl_auth import get_authed_ftl_client
+    from python.scrapers.ftl_auth import _sign_in_session
 
     _signs_in()
     data = respx.get(DATA).mock(return_value=httpx.Response(200, json=[]))
-    with get_authed_ftl_client() as client:
+    with _sign_in_session() as client:
         client.get(DATA)
     assert ledger.takes == [
         (10, 0),
@@ -411,11 +411,11 @@ def test_FTL_BUDGET_02_a_draw_comes_before_the_first_request(ftl_creds, ledger):
 
 @respx.mock
 def test_FTL_BUDGET_03_the_eleventh_request_draws_again(ftl_creds, ledger):
-    from python.scrapers.ftl_auth import get_authed_ftl_client
+    from python.scrapers.ftl_auth import _sign_in_session
 
     _signs_in()
     respx.get(DATA).mock(return_value=httpx.Response(200, json=[]))
-    with get_authed_ftl_client() as client:
+    with _sign_in_session() as client:
         for _ in range(9):  # 2 for the sign-in, 9 here: the 11th draws
             client.get(DATA)
     assert ledger.takes == [(10, 0), (0, 1), (10, 0)]
@@ -423,23 +423,23 @@ def test_FTL_BUDGET_03_the_eleventh_request_draws_again(ftl_creds, ledger):
 
 @respx.mock
 def test_FTL_BUDGET_04_at_the_cap_nothing_is_sent(ftl_creds):
-    from python.scrapers.ftl_auth import FtlBudgetSpent, get_authed_ftl_client, use_stores
+    from python.scrapers.ftl_auth import FtlBudgetSpent, _sign_in_session, use_stores
 
     use_stores(_Ledger(used_requests=120))
     page, _login = _signs_in()
     with pytest.raises(FtlBudgetSpent, match=r"120/120 requests"):
-        with get_authed_ftl_client():
+        with _sign_in_session():
             pass
     assert not page.called
 
 
 @respx.mock
 def test_FTL_BUDGET_05_what_a_run_did_not_use_is_given_back(ftl_creds, ledger):
-    from python.scrapers.ftl_auth import get_authed_ftl_client
+    from python.scrapers.ftl_auth import _sign_in_session
 
     _signs_in()
     respx.get(DATA).mock(return_value=httpx.Response(200, json=[]))
-    with get_authed_ftl_client() as client:
+    with _sign_in_session() as client:
         client.get(DATA)  # 3 of the 10 drawn: login page, sign-in, this
     assert ledger.given == [7]
     assert ledger.used_requests == 3
@@ -447,22 +447,22 @@ def test_FTL_BUDGET_05_what_a_run_did_not_use_is_given_back(ftl_creds, ledger):
 
 @respx.mock
 def test_FTL_BUDGET_06_a_sign_in_is_drawn_on_its_own(ftl_creds, ledger):
-    from python.scrapers.ftl_auth import get_authed_ftl_client
+    from python.scrapers.ftl_auth import _sign_in_session
 
     _signs_in()
-    with get_authed_ftl_client():
+    with _sign_in_session():
         pass
     assert ledger.used_sign_ins == 1
 
 
 @respx.mock
 def test_FTL_BUDGET_07_no_sign_in_left_no_sign_in_tried(ftl_creds):
-    from python.scrapers.ftl_auth import FtlBudgetSpent, get_authed_ftl_client, use_stores
+    from python.scrapers.ftl_auth import FtlBudgetSpent, _sign_in_session, use_stores
 
     use_stores(_Ledger(used_requests=30, used_sign_ins=2))
     page, login = _signs_in()
     with pytest.raises(FtlBudgetSpent, match=r"2/2 sign-ins"):
-        with get_authed_ftl_client():
+        with _sign_in_session():
             pass
     assert not page.called and not login.called
 
@@ -474,6 +474,7 @@ def test_FTL_BUDGET_08_the_audit_tool_reads_ftl_through_the_gate(ftl_creds, ledg
     under the library's name FTL refuses. The tool reads through the reader of
     the run, which needs the 32-character ID of a listing (plan
     ftl-results-api-reader rev 8, step 11)."""
+    from python.scrapers.ftl_auth import FtlAuthError
     from python.tools import audit_results
 
     listing = "AB" * 16
@@ -481,19 +482,22 @@ def test_FTL_BUDGET_08_the_audit_tool_reads_ftl_through_the_gate(ftl_creds, ledg
     data = respx.get(f"{FTL}/events/results/data/{listing}").mock(
         return_value=httpx.Response(200, json=[])
     )
-    audit_results.scrape_url(f"{FTL}/events/results/{listing}")
-    assert data.called
-    assert ledger.takes == [(10, 0), (0, 1)]
+    # ADR-130 §10: the gate is closed now. The tool stops at the sign-in that
+    # ended, and it sends nothing.
+    with pytest.raises(FtlAuthError, match="sign-in to FencingTimeLive ended"):
+        audit_results.scrape_url(f"{FTL}/events/results/{listing}")
+    assert not data.called
+    assert ledger.takes == []
 
 
 @respx.mock
 def test_FTL_BUDGET_09_the_run_can_say_the_days_count(ftl_creds):
-    from python.scrapers.ftl_auth import ftl_today_line, get_authed_ftl_client, use_stores
+    from python.scrapers.ftl_auth import _sign_in_session, ftl_today_line, use_stores
 
     use_stores(_Ledger(used_requests=28))
     _signs_in()
     respx.get(DATA).mock(return_value=httpx.Response(200, json=[]))
-    with get_authed_ftl_client() as client:
+    with _sign_in_session() as client:
         client.get(DATA)
     assert ftl_today_line() == "FTL today: 31/120 requests, 1/2 sign-ins"
 
@@ -508,12 +512,12 @@ def test_FTL_BUDGET_09_the_run_can_say_the_days_count(ftl_creds):
 # ===========================================================================
 @respx.mock
 def test_FTL_SESSION_01_a_stored_session_is_used_without_a_sign_in(ftl_creds, ledger):
-    from python.scrapers.ftl_auth import get_authed_ftl_client, use_stores
+    from python.scrapers.ftl_auth import _sign_in_session, use_stores
 
     use_stores(ledger, _Store("STORED-SID", dt.datetime.now(dt.UTC) + dt.timedelta(days=5)))
     page, login = _signs_in()
     data = respx.get(DATA).mock(return_value=httpx.Response(200, json=[]))
-    with get_authed_ftl_client() as client:
+    with _sign_in_session() as client:
         client.get(DATA)
     assert not page.called and not login.called
     assert "connect.sid=STORED-SID" in data.calls.last.request.headers["cookie"]
@@ -522,12 +526,12 @@ def test_FTL_SESSION_01_a_stored_session_is_used_without_a_sign_in(ftl_creds, le
 
 @respx.mock
 def test_FTL_SESSION_02_a_session_near_its_end_is_renewed(ftl_creds, ledger):
-    from python.scrapers.ftl_auth import get_authed_ftl_client, use_stores
+    from python.scrapers.ftl_auth import _sign_in_session, use_stores
 
     store = _Store("OLD-SID", dt.datetime.now(dt.UTC) + dt.timedelta(hours=11))
     use_stores(ledger, store)
     _page, login = _signs_in()
-    with get_authed_ftl_client():
+    with _sign_in_session():
         pass
     assert login.called
     assert store.session is not None and store.session.cookie == "AUTHED-SID"
@@ -535,12 +539,12 @@ def test_FTL_SESSION_02_a_session_near_its_end_is_renewed(ftl_creds, ledger):
 
 @respx.mock
 def test_FTL_SESSION_03_a_sign_in_is_stored_before_any_other_request(ftl_creds, ledger):
-    from python.scrapers.ftl_auth import get_authed_ftl_client, use_stores
+    from python.scrapers.ftl_auth import _sign_in_session, use_stores
 
     store = _Store()
     use_stores(ledger, store)
     _signs_in()
-    with get_authed_ftl_client():
+    with _sign_in_session():
         assert [cookie for cookie, _ in store.puts] == ["AUTHED-SID"]
         expires = store.puts[0][1]
     left = expires - dt.datetime.now(dt.UTC)
@@ -549,7 +553,7 @@ def test_FTL_SESSION_03_a_sign_in_is_stored_before_any_other_request(ftl_creds, 
 
 @respx.mock
 def test_FTL_SESSION_04_a_bounced_session_is_dropped_and_the_next_read_signs_in(ftl_creds, ledger):
-    from python.scrapers.ftl_auth import FtlAuthError, get_authed_ftl_client, use_stores
+    from python.scrapers.ftl_auth import FtlAuthError, _sign_in_session, use_stores
 
     store = _Store("STALE-SID", dt.datetime.now(dt.UTC) + dt.timedelta(days=5))
     use_stores(ledger, store)
@@ -558,23 +562,23 @@ def test_FTL_SESSION_04_a_bounced_session_is_dropped_and_the_next_read_signs_in(
         return_value=httpx.Response(302, headers={"location": f"{FTL}/account/login"})
     )
     with pytest.raises(FtlAuthError, match="session"):
-        with get_authed_ftl_client() as client:
+        with _sign_in_session() as client:
             client.get(DATA)
     assert store.drops == ["STALE-SID"] and store.session is None
-    with get_authed_ftl_client():
+    with _sign_in_session():
         pass
     assert login.call_count == 1
 
 
 @respx.mock
 def test_FTL_SESSION_05_a_refused_sign_in_stores_nothing(ftl_creds, ledger):
-    from python.scrapers.ftl_auth import FtlAuthError, get_authed_ftl_client, use_stores
+    from python.scrapers.ftl_auth import FtlAuthError, _sign_in_session, use_stores
 
     store = _Store()
     use_stores(ledger, store)
     _refusing_ftl()
     with pytest.raises(FtlAuthError, match="contact customer support"):
-        with get_authed_ftl_client():
+        with _sign_in_session():
             pass
     assert store.puts == []
     assert ledger.used_sign_ins == 1
@@ -588,11 +592,11 @@ def test_FTL_SESSION_05_a_refused_sign_in_stores_nothing(ftl_creds, ledger):
 # ===========================================================================
 @respx.mock
 def test_FTL_NAME_01_every_request_carries_the_associations_name(ftl_creds):
-    from python.scrapers.ftl_auth import USER_AGENT, get_authed_ftl_client
+    from python.scrapers.ftl_auth import USER_AGENT, _sign_in_session
 
     page, login = _signs_in()
     data = respx.get(DATA).mock(return_value=httpx.Response(200, json=[]))
-    with get_authed_ftl_client() as client:
+    with _sign_in_session() as client:
         client.get(DATA)
     for route in (page, login, data):
         assert route.calls.last.request.headers["user-agent"] == USER_AGENT
@@ -618,7 +622,7 @@ def test_FTL_PACE_01_a_request_waits_for_the_pause(ftl_creds, monkeypatch):
     monkeypatch.setattr(ftl_auth, "_sleep", sleep)
     _signs_in()
     respx.get(DATA).mock(return_value=httpx.Response(200, json=[]))
-    with ftl_auth.get_authed_ftl_client() as client:
+    with ftl_auth._sign_in_session() as client:
         clock[0] += 0.25
         client.get(DATA)
     assert slept == [1.0, 0.75]  # the sign-in's POST after its page, then this read
@@ -633,13 +637,13 @@ def test_FTL_PACE_01_a_request_waits_for_the_pause(ftl_creds, monkeypatch):
 # ===========================================================================
 @respx.mock
 def test_FTL_OFF_01_with_ftl_reads_off_nothing_is_sent(ftl_creds, ledger, monkeypatch):
-    from python.scrapers.ftl_auth import FtlAuthError, get_authed_ftl_client
+    from python.scrapers.ftl_auth import FtlAuthError, _sign_in_session
 
     monkeypatch.setenv("FTL_READS", "off")
     page, login = _signs_in()
     data = respx.get(DATA).mock(return_value=httpx.Response(200, json=[]))
     with pytest.raises(FtlAuthError, match="FTL_READS=off"):
-        with get_authed_ftl_client() as client:
+        with _sign_in_session() as client:
             client.get(DATA)
     assert not page.called and not login.called and not data.called
     assert ledger.takes == []
@@ -647,12 +651,12 @@ def test_FTL_OFF_01_with_ftl_reads_off_nothing_is_sent(ftl_creds, ledger, monkey
 
 @respx.mock
 def test_FTL_OFF_02_any_other_value_reads_as_before(ftl_creds, ledger, monkeypatch):
-    from python.scrapers.ftl_auth import get_authed_ftl_client
+    from python.scrapers.ftl_auth import _sign_in_session
 
     monkeypatch.setenv("FTL_READS", "on")
     _signs_in()
     data = respx.get(DATA).mock(return_value=httpx.Response(200, json=[]))
-    with get_authed_ftl_client() as client:
+    with _sign_in_session() as client:
         client.get(DATA)
     assert data.called and ledger.takes == [(10, 0), (0, 1)]
 
@@ -661,12 +665,12 @@ def test_FTL_OFF_02_any_other_value_reads_as_before(ftl_creds, ledger, monkeypat
 def test_FTL_403_01_a_refusal_is_recorded_without_the_cookie(ftl_creds, ledger, capsys):
     """The client prints the status, the URL and the body's first 300 characters;
     the caller's error is unchanged, and the cookie never appears."""
-    from python.scrapers.ftl_auth import get_authed_ftl_client, use_stores
+    from python.scrapers.ftl_auth import _sign_in_session, use_stores
 
     use_stores(ledger, _Store("STORED-SID", dt.datetime.now(dt.UTC) + dt.timedelta(days=5)))
     body = "<html>Forbidden: " + "x" * 400
     respx.get(DATA).mock(return_value=httpx.Response(403, text=body))
-    with get_authed_ftl_client() as client:
+    with _sign_in_session() as client:
         resp = client.get(DATA)
     assert resp.status_code == 403
     out = capsys.readouterr().out
@@ -688,7 +692,11 @@ def test_FTL_BUDGET_10_the_legacy_fetcher_reads_ftl_through_the_gate(ftl_creds, 
             200, json=[{"id": "f1", "name": "SURNAME Jan", "place": "1", "country": "POL"}]
         )
     )
-    Fetcher().fetch_url(DATA)
-    assert data.called
-    assert ledger.takes == [(10, 0), (0, 1)]
-    assert data.calls.last.request.headers["user-agent"].startswith("SPWS-ranklist/")
+    from python.scrapers.ftl_auth import FtlAuthError
+
+    # ADR-130 §10: the gate is closed now. The fetcher stops at the sign-in
+    # that ended, and it sends nothing.
+    with pytest.raises(FtlAuthError, match="sign-in to FencingTimeLive ended"):
+        Fetcher().fetch_url(DATA)
+    assert not data.called
+    assert ledger.takes == []

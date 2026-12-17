@@ -185,3 +185,16 @@ The rule is in [ADR-124](124-results-delay-of-fencingtimelive.md). Tests: DELAY.
 <p><img src="../assets/diagrams/results-delay-sequence-day-1.svg" alt="The results sync on the day of a FencingTimeLive event" style="max-width:100%"></p>
 
 <p><img src="../assets/diagrams/results-delay-sequence-day-2.svg" alt="The results sync on the day after a FencingTimeLive event" style="max-width:100%"></p>
+
+## Amendment (2026-12-17, by ADR-130) — the two rules of a pool round end, and the content decides
+
+**Source:** [ADR-130](130-ingest-content-validation.md). The user signed plan `doc/plans/ingest-content-validation-plan-2026-12-16.html` rev 2 in chat on 2026-12-16 ("Sign as recommended") and the text of ADR-130 in chat on 2026-12-17 ("Sign ADR-130").
+
+At the EVF circuit event of Łomianki (`PEW5efs-2026-2027`), the rule "`gender` = Mixed is a pool round" skipped 17 of 23 entries with results. 29 of the 35 entries had a field `gender` that disagrees with the name.
+
+- **§2, superseded.** The SPWS rule (an entry with `gender` = Mixed) and the EVF rule (a name of two or more age categories with one fencer at place 3) end as rules.
+- **§2, the rule now.** The run reads the fencers and the places of each final entry before it decides. An entry is a pool round when each of its fencers has a final place in a smaller entry of the same weapon and gender. The field `gender`, the field `weapon`, the field `age` and the name are hints. A hint that disagrees gives a warning.
+- **§4, the requests.** Each run reads each final entry: one request for the list and two for each entry. The cap of 1,200 requests and the 15 minutes of the kept list are unchanged.
+- **Unchanged.** §1, the status rule of §2, §3 and §5 to §8.
+
+The rule is in [ADR-130](130-ingest-content-validation.md) §1 to §5. Tests: FTLAPI.05 (rewritten: the field `gender` is a hint) and FTLAPI.18 to FTLAPI.21, CV.C2 and CV.C3, INTL.CV. The tests of the two ended rules (FTLAPI.11, FTLSRC.05) are removed.

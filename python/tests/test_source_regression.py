@@ -362,8 +362,10 @@ def test_SRC_REGR_09_a_manual_run_always_re_reads():
     assert step["run"].strip().startswith("python -m python.pipeline.source_regression")
     assert "--manual" in step["run"]
     assert step["env"]["MANUAL"] == "${{ github.event_name == 'workflow_dispatch' }}"
-    for name in ("SUPABASE_ACCESS_TOKEN", "SUPABASE_URL", "SUPABASE_KEY", "FTL_USERNAME"):
+    for name in ("SUPABASE_ACCESS_TOKEN", "SUPABASE_URL", "SUPABASE_KEY", "FTL_API_KEY"):
         assert name in step["env"]
+    # ADR-130 §10: the sign-in ended, and the step holds no login.
+    assert "FTL_USERNAME" not in step["env"] and "FTL_PASSWORD" not in step["env"]
     assert step["env"]["SUPABASE_URL"] == "${{ secrets.SUPABASE_CERT_URL }}"
 
 

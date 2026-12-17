@@ -238,6 +238,10 @@ class ListingLog:
         # The run then holds the new code; promote finds the PROD event by the
         # old code until PROD has the new one. Not hashed, and compared by nothing.
         self.event_weapons: dict | None = None
+        # ADR-130 §8: the report of the content validation: each entry, its
+        # facts, its kind, each finding and each warning. Not hashed, and
+        # compared by nothing; the gate reads its findings.
+        self.content_validation: dict | None = None
         # Each listing's entry, by the record it was read from, so the commit
         # adds its outcome to the entry the read made (ADR-119 §3, B9).
         self._entries: dict[int, dict] = {}
@@ -249,6 +253,8 @@ class ListingLog:
             self.add_pzsz_event(int(read.pzsz_event))
         if read.sources is not None:
             self.add_sources(read.sources)
+        if getattr(read, "validation", None) is not None:
+            self.content_validation = read.validation.to_record()
         self.add_schedule(read.kept, read.skipped)
         for u in read.unparseable:
             self.add_unparseable(u["name"], u["uuid"])
@@ -352,6 +358,8 @@ class ListingLog:
             out["lifecycle_warnings"] = list(self.lifecycle_warnings)
         if self.event_weapons:
             out["event_weapons"] = dict(self.event_weapons)
+        if self.content_validation is not None:
+            out["content_validation"] = self.content_validation
         return out
 
 

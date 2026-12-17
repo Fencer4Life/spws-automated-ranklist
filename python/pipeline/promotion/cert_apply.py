@@ -360,6 +360,39 @@ def _refuse_absent_files(event_code: str, read: Any, db: Any, notifier: Any, tar
     raise stopped
 
 
+def _send_content_warnings(event_code: str, read: Any, notifier: Any, target: str) -> None:
+    """One warning for a read whose content validation has warnings and no
+    finding (ADR-130 §5): the summary with the count of each kind. A warning
+    stops nothing. The text names no fencer."""
+    report = getattr(read, "validation", None)
+    if report is None or report.findings or not report.warnings:
+        return
+    text = f"{event_code} on {target}: {report.summary_text()}"
+    print(text)
+    if notifier is not None:
+        notifier.warning(text)
+
+
+def _send_content_findings(
+    event_code: str, run_id: int, error: BaseException, notifier: Any, target: str
+) -> None:
+    """The error of a run that the content validation stopped (ADR-130 §8):
+    the summary, each finding and how the administrator answers. The text
+    names entries and counts, never a fencer."""
+    from python.pipeline.content_validation import ANSWER, ContentFindings
+
+    if not isinstance(error, ContentFindings):
+        return
+    text = (
+        f"⛔ {event_code} on {target}: the content validation stopped run {run_id}. "
+        f"Nothing was written.\n{error.report.summary_text()}\n{ANSWER}"
+    )
+    print(text)
+    if notifier is not None:
+        notifier.error(text)
+        error.reported = True  # pyright: ignore[reportAttributeAccessIssue]
+
+
 def _send_file_notes(event_code: str, read: Any, notifier: Any) -> None:
     """The local files of the run (plan budapest-listings-from-screenshots rev 2):
     a file with no URL is an error for the admin, and its rows are read (the
@@ -491,6 +524,8 @@ def ingest_recorded(
     # notes of the local files go to Telegram.
     _refuse_absent_files(event_code, read, db, notifier, target)
     _send_file_notes(event_code, read, notifier)
+    # ADR-130 §5: the warnings of the content validation, as one message.
+    _send_content_warnings(event_code, read, notifier, target)
 
     # 2) A link given with the command is the administrator's write (N15),
     # saved once the listings it names were read.
@@ -532,6 +567,9 @@ def ingest_recorded(
         if isinstance(e, ListingRefused):
             e.listing = run.current  # the CLI's log names the listing, never the fencer (D12)
         run.fail(f"{type(e).__name__}: {e}", kind=kind, message=str(e), public=public)
+        # ADR-130 §8: a finding of the content validation stopped the run
+        # before a write. Telegram gets the summary and each finding.
+        _send_content_findings(event_code, run.run_id, e, notifier, target)
         # R4: the message is on this run's row; the CLI's log says so.
         e.run_id = run.run_id  # pyright: ignore[reportAttributeAccessIssue]
         ingest_cli._github_output(finished="false", gate="")

@@ -85,6 +85,19 @@ class PromoteRefused(Exception):
 SOURCE_CHANGED = "source_changed"
 
 
+def planned(call: Any) -> Any:
+    """The plan of the promote, or the refusal of the promote. The plan reads
+    the source again, so the content validation runs again (ADR-130 §8): a
+    finding there stops the promote before a write on PROD."""
+    from python.pipeline.content_validation import ContentFindings
+    from python.pipeline.promotion.plan import PlanRefused
+
+    try:
+        return call()
+    except (PlanRefused, ContentFindings) as e:
+        raise PromoteRefused(f"[{e.kind}] {e}", kind="plan") from e
+
+
 class ApplyError(Exception):
     """fn_promote_event_apply raised, and PostgreSQL rolled its transaction back; or,
     with `uncertain`, the call ended without an answer, so nobody knows yet."""
@@ -439,7 +452,7 @@ def _replay_run(
 ) -> Outcome:
     """`replay` once the run is known: steps 1–6 of the module's description."""
     from python.pipeline.promotion.gate import run_gate
-    from python.pipeline.promotion.plan import PlanRefused, plan_event
+    from python.pipeline.promotion.plan import plan_event
 
     gate_call = gate_fn or run_gate
     plan_call = plan_fn or plan_event
@@ -481,8 +494,8 @@ def _replay_run(
     # ADR-113: an international run's result slots and URLs, which the plan
     # reads exactly; a domestic run records none.
     extra = {"sources": listings["sources"]} if listings.get("sources") is not None else {}
-    try:
-        plan = plan_call(
+    plan = planned(
+        lambda: plan_call(
             on_prod,
             int(run["int_season_end_year"]),
             prod_db,
@@ -493,8 +506,7 @@ def _replay_run(
             taken=listings.get("rounds") or [],
             **extra,
         )
-    except PlanRefused as e:
-        raise PromoteRefused(f"[{e.kind}] {e}", kind="plan") from e
+    )
     diffs = source_differences(run.get("jsonb_listings") or {}, plan.listings)
     if diffs:
         raise PromoteRefused(

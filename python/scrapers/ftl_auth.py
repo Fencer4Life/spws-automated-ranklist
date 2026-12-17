@@ -40,8 +40,14 @@ and 13 sign-ins, nothing counting them) adds four rules every read obeys:
 * **A name.** Every request says who reads (`USER_AGENT`); FTL's edge refuses
   the library's default name, the name of the traffic it blocked.
 
-Credentials come from FTL_USERNAME (the account email) and FTL_PASSWORD, read
-only when a sign-in is needed.
+Credentials came from FTL_USERNAME (the account email) and FTL_PASSWORD, read
+only when a sign-in was needed.
+
+**The sign-in ended on 16 Dec 2026 (ADR-130 §10).** `get_authed_ftl_client`
+refuses each call. The user ordered the removal of each stored e-mail and
+password pair; the secrets of the repository and the local environment file
+hold none. The code of this module below `get_authed_ftl_client` can do
+nothing, and it waits for its own plan (D6 B).
 """
 
 from __future__ import annotations
@@ -301,11 +307,41 @@ def _usable(session: StoredSession | None, now: dt.datetime) -> bool:
     return session is not None and now < session.expires_at - _SESSION_MARGIN
 
 
+SIGN_IN_ENDED = (
+    "the sign-in to FencingTimeLive ended on 16 Dec 2026 (ADR-130 §10): each read of "
+    "FencingTimeLive goes through the FTL_API reader; nothing was sent"
+)
+
+
 @contextmanager
 def get_authed_ftl_client(
     timeout: float = 15.0, *, force_login: bool = False
 ) -> Generator[httpx.Client]:
-    """Yield an httpx.Client authenticated to fencingtimelive.com (ADR-120).
+    """Refuse each call: the sign-in to FencingTimeLive ended (ADR-130 §10).
+
+    On 16 Dec 2026 the user ordered the removal of each stored e-mail and
+    password pair of FencingTimeLive, after FencingTimeLive blocked the e-mail
+    addresses of the user two times. No variable and no argument turns the
+    sign-in on. Each read of FencingTimeLive goes through the FTL_API reader
+    (python/scrapers/ftl_api.py). Nothing is drawn from a ledger, and nothing
+    is sent.
+
+    The code of the sign-in stays below as `_sign_in_session` until its own
+    plan deletes it with the page reader (D6 B of the plan
+    ingest-content-validation-plan-2026-12-16). Nothing calls it.
+    """
+    raise FtlAuthError(SIGN_IN_ENDED)
+    yield  # pragma: no cover  (a generator, so the caller's `with` refuses)
+
+
+@contextmanager
+def _sign_in_session(
+    timeout: float = 15.0, *, force_login: bool = False
+) -> Generator[httpx.Client]:
+    """The sign-in of before 16 Dec 2026 (ADR-120). Nothing calls it: see
+    `get_authed_ftl_client`. Its tests are python/tests/test_ftl_auth.py.
+
+    Yield an httpx.Client authenticated to fencingtimelive.com (ADR-120).
 
     The session is the one this process already holds, else the stored one,
     else a fresh sign-in (`force_login` skips the first two), which is stored
