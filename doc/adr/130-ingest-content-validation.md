@@ -2,7 +2,9 @@
 
 **Status:** Accepted. The user signed the plan in chat on 2026-12-16 ("Sign as recommended": D1 A, D2 A, D3 A, D4b A, D5 A, D6 A, D7 A, D8 A, D9 A). The user decided D4 in chat on 2026-12-16 with the words "DNF - did not finished. no result". The user signed this text in chat on 2026-12-17 ("Sign ADR-130"), with the place texts "DNS" and "DNQ" of a lone fencer as no result (§7). Release 1 was built test-first and released to CERT and PROD on 2026-12-17 (main a8d53ae5, CI run 50001409995, Release run 50001860941). The user signed two corrections of fact (K1, K2) and five readings of the build (R1 to R5) in chat on 2026-12-17 ("Sign, G1 = B").
 
-**Amendment of 2026-12-17:** the age of a fencer in an entry with two age categories. The user signed it in chat on 2026-12-17 ("Sign both"). The build is not released yet.
+**Correction K3 of 2026-12-17:** release 1 needed a migration for the kept Tournament Events List and did not have it. The user signed the correction in chat on 2026-12-17 ("Sign, D1 = A, D2 = A"). The fix is built and is not released yet.
+
+**Amendment of 2026-12-17:** the age of a fencer in an entry with two age categories. The user signed it in chat on 2026-12-17 ("Sign both"). It is released to CERT and PROD on 2026-12-17 (main fe8e7cfe, CI run 50105540090, Release run 50106084711).
 
 **Date:** 2026-12-16
 
@@ -163,7 +165,7 @@ How it is built: the handbook page of the ingestion ([Ingestion](../handbook/sub
 
 ## Consequences
 
-- **New code, release 1:** one module for the content validation, `python/pipeline/content_validation.py`. The ingest, the daily close, the results sync and the plan of the promote use it. The international route calls it from the classifier of the FencingTimeLive list (`_classify_ftl` of `python/pipeline/international_sources.py`). The domestic route calls it from the read of `python/pipeline/ingest_cli.py`. No migration: the report is a part of the run record (`jsonb_listings.content_validation`).
+- **New code, release 1:** one module for the content validation, `python/pipeline/content_validation.py`. The ingest, the daily close, the results sync and the plan of the promote use it. The international route calls it from the classifier of the FencingTimeLive list (`_classify_ftl` of `python/pipeline/international_sources.py`). The domestic route calls it from the read of `python/pipeline/ingest_cli.py`. No migration for the report: the report is a part of the run record (`jsonb_listings.content_validation`). The kept Tournament Events List needed a migration, and release 1 did not have it (correction K3).
 - **Changed code, release 1:** the FTL_API reader gives the content of each entry. The run record, the gate of the promote and the Telegram message get the report. The FTL parser gives place 1 to a lone fencer only for an empty place. The daily EVF check gets the second direction. The sign-in function refuses each call, and 8 workflow files lose the lines of the two secrets.
 - **Tests, RED first:** a test event with the structure of Łomianki (35 entries, invented names, `python/tests/content_event.py`), and one test group for each check:
   - The validation: CV.C2 to CV.C8, CV.OVR, CV.WALK, CV.EVT and CV.REC.
@@ -194,6 +196,7 @@ The build of release 1 found two wrong sentences of fact in this record, and fiv
 
 - **K1, the Context.** The signed text said of an entry whose name gives two categories: "The route of today refuses such an entry." That was wrong. The name reader took the first category of a name such as "V1-2", by accident and with no rule. It refused only a name that lists the categories apart, such as "V0 V1". The text of the Context is corrected.
 - **K2, §8.** The signed text said that the administrator answers a finding "with the override file of the event". No such file is the mechanism of today. The mechanism that exists is the source choices of the event in the event form of Admin (skip a link, process a link). The text of §8 is corrected.
+- **K3, the Consequences (signed by the user in chat on 2026-12-17 ("Sign, D1 = A, D2 = A")).** Release 1 said "no migration". That was wrong. Since release 1 the reader keeps the fields age and size of each entry, and the function fn_ftl_events_list_put accepted six fields. The first ingest after the release (Łomianki, run 50113886910 of 2026-12-17) stopped when the reader gave the list to CERT. It wrote nothing. The fix has the migration 20261219000001. The amendment of 2026-12-17 of [ADR-121](121-ftl-final-results-api-reader.md) §4 has the rule. The reader and the function have the same list of eight fields. A test compares the two lists (FTLAPI.KEPT.08, FTLAPI.KEPT.09). The fix is built test-first on 2026-12-17 and is not released yet.
 
 **Readings of the build (signed 2026-12-17):**
 
@@ -205,7 +208,7 @@ The build of release 1 found two wrong sentences of fact in this record, and fiv
 
 ## Amendment (2026-12-17) — a bracket of two age categories says nothing about the age of one fencer
 
-**Status of this amendment:** Accepted. The user signed its plan in chat on 2026-12-17 ("Sign, D2 = A": `doc/plans/person-of-a-row-not-by-entry-category-plan-2026-12-17.html`, rev 4), and this text in chat on 2026-12-17 ("Sign both"). The build is not released yet.
+**Status of this amendment:** Accepted. The user signed its plan in chat on 2026-12-17 ("Sign, D2 = A": `doc/plans/person-of-a-row-not-by-entry-category-plan-2026-12-17.html`, rev 4), and this text in chat on 2026-12-17 ("Sign both"). It is released to CERT and PROD on 2026-12-17 (main fe8e7cfe, CI run 50105540090, Release run 50106084711).
 
 The dry run of Łomianki with release 1 made 3 fencers a second time. §6 gives an entry with two age categories the youngest category. The admission of [ADR-129](129-pol-result-gets-fencer-entry.md) then read that category as the age of each fencer of the entry.
 

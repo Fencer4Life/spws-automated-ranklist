@@ -20,7 +20,7 @@
 
 BEGIN;
 
-SELECT plan(24);
+SELECT plan(26);
 
 -- 142.1 — service_role only (ADR-083)
 SELECT ok(
@@ -157,8 +157,26 @@ SELECT throws_ok(
   $$SELECT fn_ftl_events_list_put('ABCDEF0123456789ABCDEF0123456789',
       '[{"event_id": "1A1A1A1A1A1A1A1A1A1A1A1A1A1A1A1A", "fencers": [{"last_name": "Przykładowy"}]}]'::jsonb)$$,
   'P0001',
-  'FTL_EVENTS_LIST: a kept list is an array of entries with the fields event_id, name, gender, finished, date and weapon only, for a 32-character ID',
-  '142.11 — an entry with a field out of the six is refused'
+  'FTL_EVENTS_LIST: a kept list is an array of entries with the fields event_id, name, gender, finished, date, weapon, age and size only, for a 32-character ID',
+  '142.11 — an entry with a field out of the eight is refused'
+);
+
+-- 142.11b, 142.11c — the fields age and size of the reader (ADR-121 §4, amendment
+-- of 17 Dec 2026). ADR-130 gave the reader the two fields, and the function
+-- accepted six: the first ingest after that release stopped.
+SELECT is(
+  fn_ftl_events_list_put(
+    'ABCDEF0123456789ABCDEF0123456789',
+    '[{"event_id": "1A1A1A1A1A1A1A1A1A1A1A1A1A1A1A1A", "name": "V1-2 Women''s foil direct", "gender": "Mixed", "finished": true, "date": "2087-11-29", "weapon": "Foil", "age": "Veteran", "size": 6}]'::jsonb),
+  '{"kept": true, "entries": 1}'::jsonb,
+  '142.11b — an entry with the eight fields of the reader is kept'
+);
+SELECT throws_ok(
+  $$SELECT fn_ftl_events_list_put('ABCDEF0123456789ABCDEF0123456789',
+      '[{"event_id": "1A1A1A1A1A1A1A1A1A1A1A1A1A1A1A1A", "age": "Veteran", "size": 6, "club": "x"}]'::jsonb)$$,
+  'P0001',
+  'FTL_EVENTS_LIST: a kept list is an array of entries with the fields event_id, name, gender, finished, date, weapon, age and size only, for a 32-character ID',
+  '142.11c — a ninth field is refused'
 );
 
 -- 142.12 — the events that hold one of the result links of an event (Q14 A)

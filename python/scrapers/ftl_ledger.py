@@ -20,6 +20,7 @@ and keeps the last Tournament Events List of each event (`fn_ftl_events_list_get
 from __future__ import annotations
 
 import datetime as dt
+import re
 from collections.abc import Callable
 from typing import Any
 from zoneinfo import ZoneInfo
@@ -139,6 +140,11 @@ class CertApiLedger:
         return int(j["used_requests"])
 
 
+# The refusal of fn_ftl_events_list_put: its own text, up to the first character
+# that the function does not write (a line break, a quote of the statement).
+_REFUSED_LIST = re.compile(r"FTL_EVENTS_LIST: [A-Za-z0-9_ ,-]+")
+
+
 class CertKeptLists:
     """The last Tournament Events List of each event on CERT (tbl_ftl_events_list).
     CERT's clock decides the age."""
@@ -154,8 +160,13 @@ class CertKeptLists:
                 sql.replace("{p}", f"(SELECT {literal(params)} AS p) a")
             )
         except Exception as e:  # the message could repeat the statement and its names
+            # The text of the database function names fields only, so it goes
+            # out: on 17 Dec 2026 a refused list gave the type of the error and
+            # no cause.
+            reason = _REFUSED_LIST.search(str(e))
             raise FtlApiError(
                 f"the kept Tournament Events List could not be {what} on CERT ({type(e).__name__})"
+                + (f": {reason.group(0)}" if reason else "")
             ) from None
 
     def get(self, tournament_id: str, max_age_seconds: int) -> list[dict[str, Any]] | None:

@@ -4,7 +4,7 @@
 
 **Release 3:** the user signed its plan in chat on 2026-12-15 ("Approve as recommended", D1 to D9, with the user's text "Nowo zaczytani"). The user signed the amendment "release 3" below in chat on 2026-12-15 ("Sign ADR-129"). Release 3 is built test-first. The user approved its sheet in chat on 2026-12-15 ("Approve the sheet": S1 to S4, F1 to F4, with the correction of R12). Release 3 is released to CERT and PROD on 2026-12-15 (main cc648021). A fix of R10 (the fourth condition: an alignment with PROD after the run) was signed by the user in chat on 2026-12-16 ("Sign as recommended", plan `doc/plans/fencer-waits-false-mark-fix-plan-2026-12-15.html`). The fix was built test-first and released to CERT and PROD on 2026-12-16 (main bc70dcbc, Release run 49729169408).
 
-**Amendment of 2026-12-17 (R16 to R21):** the age of a fencer does not come from a bracket of two age categories. The birth year has an order of sources. The user signed its plan in chat on 2026-12-17 ("Sign, D2 = A"). The user signed the text of the amendment in chat on 2026-12-17 ("Sign both"). R22 records the build, and the user signed its reading F1 in chat on 2026-12-17 ("Sign F1 = A"). The build is not released yet.
+**Amendment of 2026-12-17 (R16 to R21):** the age of a fencer does not come from a bracket of two age categories. The birth year has an order of sources. The user signed its plan in chat on 2026-12-17 ("Sign, D2 = A"). The user signed the text of the amendment in chat on 2026-12-17 ("Sign both"). R22 records the build, and the user signed its reading F1 in chat on 2026-12-17 ("Sign F1 = A"). It is released to CERT and PROD on 2026-12-17 (main fe8e7cfe, CI run 50105540090, Release run 50106084711).
 
 **Date:** 2026-12-15
 
@@ -216,7 +216,7 @@ The decision diagram of this record stays correct. Its last box says that the ad
 
 ## Amendment of 2026-12-17 — the age of a fencer does not come from a bracket of two age categories
 
-**Status of this amendment:** Accepted. The user signed its plan in chat on 2026-12-17 ("Sign, D2 = A": `doc/plans/person-of-a-row-not-by-entry-category-plan-2026-12-17.html`, rev 4), and this text in chat on 2026-12-17 ("Sign both"). The build is not released yet.
+**Status of this amendment:** Accepted. The user signed its plan in chat on 2026-12-17 ("Sign, D2 = A": `doc/plans/person-of-a-row-not-by-entry-category-plan-2026-12-17.html`, rev 4), and this text in chat on 2026-12-17 ("Sign both"). It is released to CERT and PROD on 2026-12-17 (main fe8e7cfe, CI run 50105540090, Release run 50106084711).
 
 ### R16 · What the dry run of Łomianki showed
 
@@ -298,7 +298,7 @@ The decision diagram of this record is redrawn in one box, "No fencer: a new fen
 
 ### R22 · The build of 2026-12-17
 
-**Status of R22:** Accepted. The user signed F1 in chat on 2026-12-17 ("Sign F1 = A"). R22 records the build of R16 to R21. The build is not released yet.
+**Status of R22:** Accepted. The user signed F1 in chat on 2026-12-17 ("Sign F1 = A"). R22 records the build of R16 to R21. It is released to CERT and PROD on 2026-12-17 (main fe8e7cfe, CI run 50105540090, Release run 50106084711).
 
 The build is test-first: FAGE.01 to FAGE.20, with invented fencers. Two facts of the build are not in R21:
 

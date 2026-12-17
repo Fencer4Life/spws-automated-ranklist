@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Build report: the kept Tournament Events List accepts age and size</title>
+<style>
+  :root{
+    --bg:#e8ecf3; --surface:#ffffff; --surface-2:#dce2ec;
+    --ink:#0f1319; --muted:#414b59; --faint:#6b7482;
+    --line:#c9d1dc; --line-strong:#b3bdcc;
+    --accent:#12467e; --accent-ink:#0d3763; --accent-soft:#dbe7f5;
+    --danger:#9e2418; --danger-soft:#f7ddd9;
+    --good:#0f5f37; --good-soft:#d8eede;
+    --warn:#7a4d02; --warn-soft:#f4e6c8;
+    --serif:"Iowan Old Style","Charter","Palatino Linotype",Palatino,Georgia,serif;
+    --sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,"Cascadia Code",Consolas,monospace;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --bg:#12151b; --surface:#1b2029; --surface-2:#232935;
+      --ink:#f1f4f8; --muted:#aeb8c6; --faint:#7c8797;
+      --line:#2c333f; --line-strong:#3c4552;
+      --accent:#8cbdec; --accent-ink:#a9d0f5; --accent-soft:#1a2a3c;
+      --danger:#f59a90; --danger-soft:#331d1a;
+      --good:#6cdc98; --good-soft:#15271b;
+      --warn:#e6bd6f; --warn-soft:#282011;
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#12151b; --surface:#1b2029; --surface-2:#232935;
+    --ink:#f1f4f8; --muted:#aeb8c6; --faint:#7c8797;
+    --line:#2c333f; --line-strong:#3c4552;
+    --accent:#8cbdec; --accent-ink:#a9d0f5; --accent-soft:#1a2a3c;
+    --danger:#f59a90; --danger-soft:#331d1a;
+    --good:#6cdc98; --good-soft:#15271b;
+    --warn:#e6bd6f; --warn-soft:#282011;
+  }
+  :root[data-theme="light"]{
+    --bg:#e8ecf3; --surface:#ffffff; --surface-2:#dce2ec;
+    --ink:#0f1319; --muted:#414b59; --faint:#6b7482;
+    --line:#c9d1dc; --line-strong:#b3bdcc;
+    --accent:#12467e; --accent-ink:#0d3763; --accent-soft:#dbe7f5;
+    --danger:#9e2418; --danger-soft:#f7ddd9;
+    --good:#0f5f37; --good-soft:#d8eede;
+    --warn:#7a4d02; --warn-soft:#f4e6c8;
+  }
+
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:20px;line-height:1.62;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:56rem;margin:0 auto;padding:60px 30px 110px}
+  code,.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+  code{background:var(--surface-2);color:var(--ink);padding:.1em .4em;border-radius:5px;font-size:.82em;font-weight:600;border:1px solid var(--line)}
+  a{color:var(--accent)}
+  a:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:2px}
+
+  .eyebrow{font-family:var(--mono);font-size:14px;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);margin:0 0 16px;font-weight:700}
+  h1{font-family:var(--serif);font-weight:700;font-size:clamp(38px,6vw,56px);line-height:1.06;letter-spacing:-.015em;margin:0 0 20px;text-wrap:balance;max-width:19ch;color:var(--ink)}
+  .dek{font-size:23px;line-height:1.5;color:var(--muted);margin:0 0 28px;max-width:56ch}
+  .dek b{color:var(--ink);font-weight:700}
+  .meta{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 8px}
+  .pill{display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);font-size:14px;letter-spacing:.02em;font-weight:600;padding:7px 13px;border-radius:7px;border:1px solid var(--line-strong);background:var(--surface);color:var(--muted)}
+  .pill .dot{width:8px;height:8px;border-radius:50%;background:var(--accent)}
+  .pill.warn .dot{background:var(--warn)}
+  .pill.danger .dot{background:var(--danger)}
+
+  .rule{height:2px;background:var(--line);border:0;margin:48px 0}
+  section{margin-top:52px}
+  .kicker{font-family:var(--mono);font-size:14px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:700;margin:0 0 10px}
+  h2{font-family:var(--serif);font-weight:700;font-size:33px;line-height:1.14;letter-spacing:-.012em;margin:0 0 18px;text-wrap:balance;color:var(--ink)}
+  h3{font-size:20px;font-weight:800;margin:26px 0 10px;letter-spacing:.005em;color:var(--ink)}
+  p{margin:0 0 16px;max-width:64ch}
+  ul,ol{margin:0 0 16px;padding-left:1.4em;max-width:64ch}
+  li{margin:9px 0}
+  li::marker{color:var(--accent)}
+  strong{font-weight:700;color:var(--ink)}
+  em{font-style:italic;color:var(--ink)}
+
+  .note{border:1px solid var(--line);border-left-width:5px;border-radius:10px;background:var(--surface);padding:18px 22px;margin:20px 0;max-width:none}
+  .note>:last-child{margin-bottom:0}
+  .note .lede{font-weight:800;font-size:19px;margin:0 0 8px;display:flex;align-items:center;gap:11px}
+  .note p{max-width:62ch}
+  .note.danger{border-left-color:var(--danger);background:var(--danger-soft)}
+  .note.danger .lede{color:var(--danger)}
+  .note.good{border-left-color:var(--good);background:var(--good-soft)}
+  .note.good .lede{color:var(--good)}
+  .note.warn{border-left-color:var(--warn);background:var(--warn-soft)}
+  .note.warn .lede{color:var(--warn)}
+  .note.accent{border-left-color:var(--accent);background:var(--accent-soft)}
+  .note.accent .lede{color:var(--accent-ink)}
+  .tick{font-family:var(--mono);font-weight:800;font-size:17px}
+
+  .op{margin:22px 0}
+  .op-tag{display:inline-block;font-family:var(--mono);font-size:14px;font-weight:800;letter-spacing:.09em;padding:5px 12px;border-radius:6px;margin-bottom:2px;background:var(--surface-2);border:1px solid var(--line);color:var(--muted)}
+  .op-tag.c{color:var(--good);background:var(--good-soft);border-color:transparent}
+  .op-tag.u{color:var(--accent);background:var(--accent-soft);border-color:transparent}
+  .op-tag.d{color:var(--danger);background:var(--danger-soft);border-color:transparent}
+  .op .set{font-family:var(--mono);font-size:16px;color:var(--faint);margin-left:10px}
+
+  .tablewrap{overflow-x:auto;margin:18px 0;border:1px solid var(--line);border-radius:10px}
+  table{border-collapse:collapse;width:100%;font-size:17px;min-width:560px}
+  th,td{text-align:left;vertical-align:top;padding:13px 16px;border-bottom:1px solid var(--line)}
+  tr:last-child td{border-bottom:0}
+  thead th{background:var(--surface-2);font-family:var(--mono);font-size:13px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:700}
+  tbody tr:hover{background:var(--surface-2)}
+  td code{background:transparent;border:0;padding:0;font-size:.9em;color:var(--muted)}
+  .chip{font-family:var(--mono);font-size:13px;font-weight:800;letter-spacing:.03em;padding:3px 9px;border-radius:6px;white-space:nowrap}
+  .chip.over{color:var(--danger);background:var(--danger-soft)}
+  .chip.fill{color:var(--accent);background:var(--accent-soft)}
+  .chip.never{color:var(--good);background:var(--good-soft)}
+  .chip.warn{color:var(--warn);background:var(--warn-soft)}
+  .chip.plain{color:var(--muted);background:var(--surface-2);border:1px solid var(--line)}
+  .strike{text-decoration:line-through;color:var(--faint)}
+
+  pre.trace{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-left:5px solid var(--warn);border-radius:10px;padding:16px 20px;margin:18px 0;font-family:var(--mono);font-size:15px;line-height:1.7;color:var(--ink)}
+  pre.trace b{color:var(--danger)}
+
+  ol.steps{counter-reset:step;list-style:none;padding-left:0;max-width:64ch}
+  ol.steps>li{position:relative;padding-left:48px;margin:15px 0;min-height:32px}
+  ol.steps>li::before{counter-increment:step;content:counter(step);position:absolute;left:0;top:-2px;width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:16px;font-weight:800;background:var(--accent);color:#fff;border:0}
+  .foot{margin-top:60px;padding-top:24px;border-top:2px solid var(--line);font-size:15px;color:var(--faint);font-family:var(--mono)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <p class="eyebrow">Build report · rev 2 · ADR-121 §4 amendment, ADR-130 correction K3 · 17 Dec 2026 · preflight exit 0 · not committed</p>
+  <h1>The fix is built: the function on CERT accepts the list that the reader keeps.</h1>
+  <p class="dek">I built release 1 of the plan that you signed (“Sign, D1 = A, D2 = A”), tests first. The four new tests failed before the fix, and one of them gave the same error on LOCAL as your ingest got on CERT. They pass now.</p>
+  <p class="dek"><b>Nothing is committed, and nothing is on CERT or PROD.</b> Do not start the Łomianki ingest before the Release run is green. Each start before that sends one more request for the list and stops.</p>
+  <div class="meta">
+    <span class="pill"><span class="dot"></span>Tests: 5 new, RED first.</span>
+    <span class="pill"><span class="dot"></span>pytest: 3,799 passed, 8 skipped, 2 deselected.</span>
+    <span class="pill"><span class="dot"></span>pgTAP: 2,249 assertions in 162 files.</span>
+    <span class="pill"><span class="dot"></span>Preflight: exit 0, 26 of 26 gates pass.</span>
+  </div>
+  <hr class="rule">
+
+  <section>
+    <p class="kicker">00 · Your steps and your decisions</p>
+    <h2>Step 1: the command for the branch</h2>
+    <div class="note good"><p class="lede">Done</p><p>You ran this command on 17 Dec 2026. The gate “branch, merge and release named” passes.</p></div>
+    <pre style="white-space:pre-wrap;word-break:break-word"><code>git -C /Users/aleks/coding/SPWSranklist-claude-session-20261215-0225-6ed2e8 config branch.claude/kept-events-list-accepts-age-and-size.description $&#x27;The kept Tournament Events List accepts the fields age and size\n\nThe Łomianki ingest on CERT stopped on 17 Dec 2026 before it read a result. Since ADR-130 release 1 the FTL API reader keeps eight fields of each entry of the Tournament Events List, and the function fn_ftl_events_list_put on CERT accepted six, so it refused the list. Migration 20261219000001 makes the function accept the fields age and size. Two tests now compare the list of fields of the reader with the list of the function, one in CI and one on the LOCAL database. A refused list now gives the reason of the function in the error. The merge also records the fix of the age of a fencer (ADR-129 R16 to R22) as released. The Release deploys to CERT and PROD: one migration and Python code.\n\nCo-Authored-By: Claude Fable 5.2 &lt;noreply@anthropic.com&gt;&#x27;</code></pre>
+    <p>The CI run and the Release run on GitHub get the title of this command, its first line.</p>
+
+    <h2>Step 2: your word for the commit and the release</h2>
+    <p>Preflight has exit 0. I commit and release only on your word. The Release deploys to CERT and to PROD: one migration and Python code.</p>
+
+    <h2>R1: the release record of the fix of the age of a fencer (your item 1)</h2>
+    <p>ADR-129, ADR-130, the specification and the RTM said “not released” for the fix that is on CERT and PROD since today (main <code>fe8e7cfe</code>). This branch changes ADR-130, the specification and the RTM in each case.</p>
+    <div class="tablewrap"><table><thead><tr><th>Option</th><th>What occurs</th><th>Effect</th></tr></thead><tbody>
+    <tr><td><strong>A (done on this branch, recommended)</strong></td><td>The record is a part of this merge. ADR-129 (3 places), ADR-130 (2 places), the specification (2 places) and 9 rows of the RTM say “released to CERT and PROD on 2026-12-17 (main fe8e7cfe, CI run 50105540090, Release run 50106084711)”.</td><td>You run one branch command, not two. The documents are correct with this release.</td></tr>
+    <tr><td>B</td><td>I take the record out of this branch. It goes on its own branch after this release.</td><td>One more branch command and one more push to main. The documents stay wrong until then.</td></tr>
+    </tbody></table></div>
+    <div class="note"><p class="lede">Your word</p><p>With no word from you, the commit has option A. Write “R1 = B” before the commit if you want the record on its own branch.</p></div>
+
+    <h2>R2: the two code paths that still use the category of the bracket (your item 2, I6)</h2>
+    <p>The daily EVF sync (<code>python/scrapers/evf_sync.py</code>, <code>_match_against_spws</code>) and the old path in <code>python/matcher/pipeline.py</code> give the admission the category of the bracket. Neither writes a fencer. The EVF sync can report Wasilczuk, Jabłońska or Irzyk as “no match”. Issue I1 (the view <code>vw_vcat_violation</code> lists the 3 rows of a bracket of two age categories) is of the same kind.</p>
+    <div class="tablewrap"><table><thead><tr><th>Option</th><th>What occurs</th><th>Effect</th></tr></thead><tbody>
+    <tr><td><strong>A (recommended)</strong></td><td>One small plan page for I1 and I6, after your ingest of Łomianki and the promote.</td><td>The ingest of Łomianki has nothing in its way. The two paths write no result, so no data is wrong in that time.</td></tr>
+    <tr><td>B</td><td>I write the plan page for I1 and I6 now, before the ingest.</td><td>You get the page earlier. The release of this fix does not wait for it.</td></tr>
+    </tbody></table></div>
+    <div class="note"><p class="lede">A question, not a conclusion</p><p>Your last message had these two items and no instruction. I did item 1 as option A of R1, because it is documents only and you can refuse it before the commit. For item 2 I wrote no plan and no code. Tell me “R2 = B” if you want the plan page now.</p></div>
+  </section>
+
+  <section>
+    <p class="kicker">01 · What is built</p>
+    <h2>Five parts, as the plan says</h2>
+    <div class="tablewrap"><table><thead><tr><th>Part</th><th>What it does now</th><th>Where</th></tr></thead><tbody>
+    <tr><td><strong>F1</strong></td><td>The function <code>fn_ftl_events_list_put</code> accepts the eight fields of the reader: <code>event_id</code>, <code>name</code>, <code>gender</code>, <code>finished</code>, <code>date</code>, <code>weapon</code>, <code>age</code>, <code>size</code>. It refuses each other field, so no fencer can get into the kept list. The text of the refusal names the eight fields.</td><td><code>supabase/migrations/20261219000001_ftl_events_list_keeps_age_and_size.sql</code></td></tr>
+    <tr><td><strong>F2a</strong></td><td>A test in CI reads the newest migration of the function and compares its list of fields with <code>KEPT_FIELDS</code> of the reader. A change of one side only fails in CI.</td><td>FTLAPI.KEPT.08, <code>python/tests/test_ftl_api_ledger_and_kept_list.py</code></td></tr>
+    <tr><td><strong>F2b</strong></td><td>A test makes the list of the reader from an answer of the API and gives it to the function of the LOCAL database. Then it reads the list back. Before the fix this test got the error of your ingest.</td><td>FTLAPI.KEPT.09, <code>python/tests/test_pipeline_integration.py</code></td></tr>
+    <tr><td><strong>F2c</strong></td><td>pgTAP: an entry with the eight fields is kept, a ninth field is refused, and the refusal names the eight fields.</td><td>142.11, 142.11b, 142.11c, <code>supabase/tests/142_ftl_api_ledger_and_kept_list.sql</code></td></tr>
+    <tr><td><strong>F3</strong></td><td>When the function refuses a list, the error gives the sentence of the function (“FTL_EVENTS_LIST: …”) after the kind of the error. The sentence names fields only. For each other error the message has the kind only, as before.</td><td><code>CertKeptLists._call</code>, <code>python/scrapers/ftl_ledger.py</code>. Test FTL.STORE.12</td></tr>
+    </tbody></table></div>
+    <p>The flow diagram and the sequence diagram of the fix are on the signed plan page (section 03). The build did not change them.</p>
+  </section>
+
+  <section>
+    <p class="kicker">02 · Tests and checks</p>
+    <h2>RED first, then green</h2>
+    <div class="tablewrap"><table><thead><tr><th>Check</th><th>Before the fix</th><th>Now</th></tr></thead><tbody>
+    <tr><td>FTLAPI.KEPT.08 (CI)</td><td>RED: the function has 6 fields, the reader has 8</td><td>Pass</td></tr>
+    <tr><td>FTLAPI.KEPT.09 (LOCAL database)</td><td>RED: “the kept Tournament Events List could not be kept” (the error of run 50113886910)</td><td>Pass</td></tr>
+    <tr><td>pgTAP file 142</td><td>RED: 7 of 26 assertions failed</td><td>26 of 26 pass</td></tr>
+    <tr><td>FTL.STORE.12</td><td>RED: the message had the kind “SqlError” only</td><td>Pass. FTL.STORE.10 stays green</td></tr>
+    <tr><td>Full pytest</td><td></td><td>3,799 passed, 8 skipped, 2 deselected</td></tr>
+    <tr><td>Vitest / Playwright</td><td></td><td>1,935 passed / 154 passed</td></tr>
+    <tr><td>pgTAP, all files</td><td></td><td>2,249 assertions in 162 files. The documented total is 2,249</td></tr>
+    <tr><td>LOCAL-database tests</td><td></td><td>7 passed, 0 skipped</td></tr>
+    <tr><td>ruff, basedpyright, postgrestools</td><td></td><td>0 findings each (postgrestools: 214 files)</td></tr>
+    <tr><td>Preflight</td><td></td><td>Exit 0. 26 of 26 gates pass (second run, after your branch command)</td></tr>
+    </tbody></table></div>
+  </section>
+
+  <section>
+    <p class="kicker">03 · The rehearsal on LOCAL</p>
+    <h2>The Łomianki ingest on LOCAL, with the store that my earlier dry runs did not have</h2>
+    <p>LOCAL was a copy of PROD with the new migration. The reader got the saved answers of the API of 17 Dec, with no request to FencingTimeLive. It also got the store of LOCAL, as the run on CERT has the store of CERT.</p>
+    <div class="tablewrap"><table><thead><tr><th>Proof</th><th>Result</th></tr></thead><tbody>
+    <tr><td>The kept list on LOCAL</td><td>1 row for the event: 35 entries, each with the 8 fields</td></tr>
+    <tr><td>Requests to the saved answers</td><td>71: 1 for the list, 2 for each of the 35 entries</td></tr>
+    <tr><td>Content validation</td><td>35 entries read: 23 with results, 8 pool rounds, 4 with no place. Findings: 0</td></tr>
+    <tr><td>The run</td><td>Finished: 23 brackets, 52 writes, status COMPLETED</td></tr>
+    <tr><td>Łomianki on LOCAL after the run</td><td>22 tournaments, 110 results, 7 new fencers. Fencers 318, 105 and 103 have their results, and no second fencer exists</td></tr>
+    <tr><td>The promote gate on LOCAL</td><td>Blocked with one precondition: “The schemas of LOCAL's run and PROD differ.” That is correct. LOCAL had the new migration, and PROD does not have it before the release. See I14.</td></tr>
+    </tbody></table></div>
+    <p>After the rehearsal I made LOCAL a copy of PROD again for preflight. The test ingest is not on LOCAL now.</p>
+  </section>
+
+  <section>
+    <p class="kicker">04 · Documents</p>
+    <h2>What the documents say now</h2>
+    <ul>
+      <li><b>ADR-121 §4</b> has the amendment text that you signed with the plan, and a section “Amendment (2026-12-17)” with the cause, the migration and the tests.</li>
+      <li><b>ADR-130</b> has correction K3 with the text that you signed, and the sentence “No migration” of the Consequences now points to K3.</li>
+      <li><b>Handbook</b>: “Security posture” (the kept list has eight fields, the function refuses each other field) and “Ingestion” (one list of fields in two places, the tests, the message of a refused list).</li>
+      <li><b>RTM</b>: 4 new rows (FTLAPI.KEPT.08, FTLAPI.KEPT.09, FTL.STORE.12, 142.11 to 142.11c), state “Built, not released”. <b>Specification</b>: Appendix C rows of ADR-121 and ADR-130, pgTAP total 2,249.</li>
+      <li><b>Release record of the earlier fix</b> (R1, option A): ADR-129, ADR-130, the specification and the RTM.</li>
+      <li>The signed plan page has the mark “signed” with your words.</li>
+    </ul>
+  </section>
+
+  <section>
+    <p class="kicker">05 · Issues</p>
+    <h2>Each issue has a number and a state</h2>
+    <div class="tablewrap"><table><thead><tr><th>#</th><th>Issue</th><th>State</th></tr></thead><tbody>
+    <tr><td>I7</td><td>The CERT function refuses the kept list of the reader.</td><td>Fixed on LOCAL (F1). On CERT and PROD after the release.</td></tr>
+    <tr><td>I8</td><td>No test gives the output of the reader to the real function.</td><td>Closed: F2a, F2b, F2c.</td></tr>
+    <tr><td>I9</td><td>The message of a refused keep does not say the cause.</td><td>Closed: F3.</td></tr>
+    <tr><td>I10</td><td>The 15-minute rule has no protection when the keep fails.</td><td>Open: release 2 (D1 A), own plan page after Łomianki.</td></tr>
+    <tr><td>I11</td><td>A save of a fencer is lost when an ingest starts before its send.</td><td>Open: release 2 (D2 A). Until then: do not start an ingest while a fencer send runs.</td></tr>
+    <tr><td>I12</td><td>ADR-130 says “no migration” for release 1.</td><td>Closed: correction K3.</td></tr>
+    <tr><td>I13</td><td>My dry run script gave the reader no store.</td><td>Closed: the rehearsal of section 03 has the store of LOCAL.</td></tr>
+    <tr><td>I14 (new)</td><td>Between the deploy to CERT and the deploy to PROD, the promote gate stops a promote with “the schemas differ”.</td><td>No defect: the gate does its work. Start the ingest after the Release run is green for CERT and PROD.</td></tr>
+    <tr><td>I15 (new)</td><td>The older text of ADR-121 has 5 findings of the STE checker. 3 are your words, quoted in a line and not in a quote block. 2 are in the status paragraph. My new text has 0.</td><td>Open. I recommend to correct them with the small plan of I1 and I6.</td></tr>
+    <tr><td>I1, I6</td><td>The view <code>vw_vcat_violation</code> and the two code paths of R2.</td><td>Open: R2 of section 00.</td></tr>
+    </tbody></table></div>
+  </section>
+
+  <section>
+    <p class="kicker">06 · What comes next</p>
+    <h2>The sequence</h2>
+    <ol>
+      <li>Done: you ran the branch command, and preflight has exit 0.</li>
+      <li>On your word I commit and merge to main.</li>
+      <li>I watch the CI run and the Release run to CERT and PROD.</li>
+      <li>I read the function on CERT and on PROD and tell you that each accepts the eight fields.</li>
+      <li>You start the Łomianki ingest on CERT. I do not start it.</li>
+      <li>I read CERT and report the kept list, the run, the 7 new fencers and fencers 318, 105 and 103.</li>
+      <li>You save the 7 new fencers under “Nowo zaczytani”, and the promote follows.</li>
+      <li>I compare each person with EVF and write the plan page of release 2 (D1 A, D2 A).</li>
+    </ol>
+  </section>
+
+  <p class="foot">Build report · rev 1 · the kept Tournament Events List · rev 2 · 17 Dec 2026 · preflight exit 0 · waits for your word</p>
+</div>
+</body>
+</html>
