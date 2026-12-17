@@ -120,21 +120,22 @@
 </style>
 <body>
 <div class="wrap">
-  <p class="eyebrow">Ingest · content validation · build report · release 1 · rev 2 · 17 Dec 2026</p>
-  <h1>Release 1 is built. On the saved read of Łomianki it keeps 23 entries, not 6.</h1>
-  <p class="dek">You signed ADR-130 on 17 Dec 2026. Release 1 is built test-first. It has the content validation for FencingTimeLive, on the international and on the domestic route. It also has the second direction of the daily EVF check and the end of the sign-in. <b>Nothing is committed, nothing is released, and no write went to CERT or PROD.</b></p>
-  <p class="dek">You signed the corrections and the readings and chose option B for G1 (“Sign, G1 = B”), and you ran the command of the branch description. <b>Preflight is at exit 0: each of the 26 gates passes.</b> The build waits for your word “commit”, and then for your word “release”.</p>
+  <p class="eyebrow">Ingest · content validation · build report · release 1 · rev 3 · 17 Dec 2026</p>
+  <h1>Release 1 is released. On the saved read of Łomianki it keeps 23 entries, not 6.</h1>
+  <p class="dek">You signed ADR-130 on 17 Dec 2026. Release 1 is built test-first. It has the content validation for FencingTimeLive, on the international and on the domestic route. It also has the second direction of the daily EVF check and the end of the sign-in. <b>Release 1 is on CERT and PROD since 17 Dec 2026</b> (main a8d53ae5, CI run 50001409995, Release run 50001860941). The release wrote no data: it has no migration.</p>
+  <p class="dek">You signed the corrections and the readings and chose option B for G1 (“Sign, G1 = B”), and you ran the command of the branch description. Preflight was at exit 0 with each of its 26 gates. On your word “commit and release” I committed, integrated and pushed. The next step is the dry run of Łomianki, with a report page for your sign-off.</p>
   <div class="meta">
     <span class="pill"><span class="dot"></span>3,773 pytest tests pass, 8 skip. Vitest 1,935, Playwright 154, pgTAP 2,247.</span>
     <span class="pill"><span class="dot"></span>Łomianki, saved read: 23 results, 8 pool rounds, 4 no place, 0 findings.</span>
     <span class="pill"><span class="dot"></span>Preflight: exit 0, 26 of 26 gates PASS.</span>
+    <span class="pill"><span class="dot"></span>Released 17 Dec: CI and Release green, CERT and PROD verified.</span>
     <span class="pill">No request to FencingTimeLive in this build.</span>
   </div>
   <hr class="rule">
 
   <section>
     <p class="kicker">00 · Decide this first</p>
-    <h2>Three of four things are done. The commit and the release wait for your word.</h2>
+    <h2>Each of the four things is done</h2>
     <div class="note good"><p class="lede">Signed on 17 Dec 2026</p><p>You answered in chat with the words “Sign, G1 = B”. K1 and K2 are accepted. R1 to R5 are signed as recommended (A: keep). For G1, this branch carries the override file of the branch <code>claude/registration-birth-year-sync</code>, byte for byte. You ran the command of item 3. ADR-130 has the signature.</p></div>
 
     <h3>1 · Sign two corrections and five readings of ADR-130</h3>
@@ -168,7 +169,16 @@
     <pre style="white-space:pre-wrap;word-break:break-word"><code>git -C /Users/aleks/coding/SPWSranklist-claude-session-20261215-0225-6ed2e8 config branch.claude/ingest-content-validation.description $'The content of a source decides what an entry is (ADR-130 release 1)\n\nThe ingest of Łomianki kept 6 of 23 entries with results, because the rule that the field gender = Mixed is a pool round met wrong fields of the source. Now the run reads the fencers and the places of each final FencingTimeLive entry, and the content validation decides what the entry is. A finding stops the run before a write, and the gate of the promote reads the report. The daily EVF check compares in two directions, and the sign-in to FencingTimeLive ended. The Release deploys: Python and workflows change, and there is no migration.\n\nCo-Authored-By: Claude Fable 5.2 &lt;noreply@anthropic.com&gt;'</code></pre>
 
     <h3>4 · Your word for the commit, then for the release</h3>
-    <p>Preflight is at exit 0. I commit on your word “commit”, and I release on your word “release”. The Release deploys to CERT and PROD, because Python files and workflow files change. There is no migration.</p>
+    <p>You gave the word “commit and release” on 17 Dec 2026.</p>
+    <div class="tablewrap"><table><thead><tr><th>Step</th><th>Result</th></tr></thead><tbody>
+    <tr><td>Commit on the branch <code>claude/ingest-content-validation</code></td><td><code>66e03af4</code>, 80 files</td></tr>
+    <tr><td>Merge to main through <code>integration/main</code></td><td><code>a8d53ae5</code>, “The content of a source decides what an entry is (ADR-130 release 1)”</td></tr>
+    <tr><td>CI run 50001409995</td><td>Green: pytest, Vitest, pgTAP, Playwright (Chromium and WebKit), coherence, override files</td></tr>
+    <tr><td>Release run 50001860941</td><td>Green: gate, build, deploy-pages, deploy-cert, deploy-prod</td></tr>
+    <tr><td>CERT and PROD</td><td>No migration to apply. The fingerprint check and the security posture check pass on each. The Edge Functions are deployed.</td></tr>
+    <tr><td>The public page</td><td><code>version.json</code> on github.io gives the build <code>a8d53ae5</code>.</td></tr>
+    <tr><td>The sign-in</td><td>The repository secrets hold <code>FTL_API_KEY</code> and <code>FTL_API_BASE</code> only. No workflow on main names the pair. <code>FTL_READS</code> is <code>off</code>.</td></tr>
+    </tbody></table></div>
   </section>
 
   <section>
@@ -355,7 +365,7 @@
 
   <section>
     <p class="kicker">04 · The checks</p>
-    <h2>Preflight of 17 Dec, second whole run: exit 0</h2>
+    <h2>Preflight of 17 Dec before the commit, second whole run: exit 0</h2>
     <div class="tablewrap"><table><thead><tr><th>Gate</th><th>Result</th></tr></thead><tbody>
     <tr><td>ruff check, ruff format, basedpyright</td><td>PASS, 0 findings</td></tr>
     <tr><td>ADR pages, document pages, handbook frame, <code>check_docs.py</code>, coherence, spec sync</td><td>PASS</td></tr>
@@ -387,6 +397,6 @@
     </ul>
   </section>
 
-  <p class="foot">Build report of release 1 of ADR-130 · rev 2 · 17 Dec 2026 · preflight exit 0 · nothing committed · nothing released</p>
+  <p class="foot">Build report of release 1 of ADR-130 · rev 3 · 17 Dec 2026 · released to CERT and PROD (main a8d53ae5)</p>
 </div>
 </body>

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="doc-source" content="requirements-traceability-matrix.md">
-<meta name="doc-source-sha256" content="feca9176f121aeaae3aa36b3d93b355b247b5834beac4caa7c740960087ca311">
+<meta name="doc-source-sha256" content="f35686ec337878805bdca73b6fc41d6c3e9323630416ac25b2297ee4e24bc49b">
 <title>Requirements Traceability Matrix (RTM) · SPWS</title>
 <link rel="stylesheet" href="adr/assets/adr.css">
 </head>
@@ -796,7 +796,7 @@
 </tr>
 <tr>
 <td>FR-111</td>
-<td>Min-participants threshold gates ingestion: tournaments with <code>n_competitors &lt; threshold</code> are skipped at ingestion (no <code>tbl_tournament</code> row created). Threshold read per-season + per-type: PPW/MPW/PSW use <code>tbl_scoring_config.int_min_participants_ppw</code> (default 1); PEW/MEW/MSW use <code>int_min_participants_evf</code> (default 1 since 2026-10-02, when every season was revised to 1: EVF events follow EVF's category rule, <a href="adr/066-min-participants-ingestion-gate.html">ADR-066</a> amendment; it was 5). Strict less-than semantics: threshold=1 includes single-competitor walkover brackets; threshold=2 excludes them. Walkover semantics in FTL (<code>parse_ftl_json</code>, <code>parse_json</code>) and PPW1 XLSX parsers: when exactly one non-<code>excluded</code> entry has null/empty place, assign place=1 so the threshold can do its job. Amended 2026-12-17 by ADR-130 §7 (not released): the FTL parsers give place 1 only for an empty place; a lone fencer with the place text DNF, DNS or DNQ gets no result (5.M3.11–14). Staging summary lists every gated drop with name + weapon + gender + V-cat + n + reason + URL. Schema unchanged (columns existed since <code>20250301000001</code>).</td>
+<td>Min-participants threshold gates ingestion: tournaments with <code>n_competitors &lt; threshold</code> are skipped at ingestion (no <code>tbl_tournament</code> row created). Threshold read per-season + per-type: PPW/MPW/PSW use <code>tbl_scoring_config.int_min_participants_ppw</code> (default 1); PEW/MEW/MSW use <code>int_min_participants_evf</code> (default 1 since 2026-10-02, when every season was revised to 1: EVF events follow EVF's category rule, <a href="adr/066-min-participants-ingestion-gate.html">ADR-066</a> amendment; it was 5). Strict less-than semantics: threshold=1 includes single-competitor walkover brackets; threshold=2 excludes them. Walkover semantics in FTL (<code>parse_ftl_json</code>, <code>parse_json</code>) and PPW1 XLSX parsers: when exactly one non-<code>excluded</code> entry has null/empty place, assign place=1 so the threshold can do its job. Amended 2026-12-17 by ADR-130 §7 (released 2026-12-17, main a8d53ae5): the FTL parsers give place 1 only for an empty place; a lone fencer with the place text DNF, DNS or DNQ gets no result (5.M3.11–14). Staging summary lists every gated drop with name + weapon + gender + V-cat + n + reason + URL. Schema unchanged (columns existed since <code>20250301000001</code>).</td>
 <td>UC22(f), ADR-066</td>
 <td>pytest 5.M3.1–5.M3.14 (<code>test_ftl_walkover.py</code>), 5.M4.1–5.M6.7 (<code>test_min_participants_helper.py</code>), 5.M7.1–5.M7.3 (<code>test_min_participants_summary.py</code>), 5.M9.1–5.M9.5 (<code>test_ppw1_xlsx_walkover.py</code>); pgTAP 5.M8.1–5.M8.4 (<code>42_min_participants_threshold.sql</code>); CFG.EVFMIN.01, REV.EMPTY.01–02, INTL.MIN.01, WIZ.EVFMIN.01 (2026-10-02)</td>
 <td>Covered</td>
@@ -1301,14 +1301,14 @@
 <td><strong>The content of a source decides what an entry is.</strong> The run reads the fencers and the places of each final entry of a FencingTimeLive source before it decides, on the international and on the domestic route. An entry where no fencer has a place gives no result. An entry is a pool round when each fencer with a place has a final place in a smaller entry with results of the same weapon and gender. Each other entry holds results. The fields <code>gender</code>, <code>weapon</code> and <code>age</code> and the name are hints: a hint that disagrees is a warning and never stops a run. A finding stops the run before a write: results with the place pattern of a pool round (after the event; before, the entry waits), a fencer with a place and no kept entry, a fencer with a place in two kept entries (international), fewer result rows than competitors in a kept entry. An international entry with results is one tournament under the youngest category that its name gives. A lone fencer with DNF, DNS or DNQ gets no result; the walkover is for an empty place only. The run record keeps the report, Telegram gets the summary and each finding with no name of a fencer, and the gate of the promote refuses an open finding and compares the write with the read. The administrator answers with the source choices of the event (skip a link, process a link). Cause: the ingest of Łomianki kept 6 of 23 entries with results. Plan <code>doc/plans/ingest-content-validation-plan-2026-12-16.html</code> (rev 2, signed 2026-12-16).</td>
 <td>FR-162, FR-163, FR-187, ADR-130, ADR-121, ADR-105, ADR-066, ADR-119</td>
 <td>CV.C2–C8, CV.OVR, CV.WALK, CV.EVT, CV.REC, NAME.RANGE, NAME.FACTS, FTLAPI.05, FTLAPI.18–21, INTL.CV.01–11, DOM.CV.01–04, RUN.CV.01–08, GATE.CV.01–11, PROMOTE.CV.01, 5.M3.11–14</td>
-<td><strong>Landed</strong> (2026-12-17, LOCAL; release 1 of ADR-130 is built and not released)</td>
+<td><strong>Released</strong> (2026-12-17, main a8d53ae5, CERT + PROD, ADR-130 release 1)</td>
 </tr>
 <tr>
 <td>FR-194</td>
 <td><strong>The daily EVF check compares in two directions.</strong> The first direction is unchanged: each PROD result against EVF's row. The second direction names what EVF published and PROD does not hold: each EVF competition with a row printed POL and no tournament on PROD, and each EVF row with the country POL and a place and no result on PROD. An event that is over and has no result on PROD is compared too. The check reads only and sends one Telegram message for an event with a difference. Cause: at Łomianki the check was silent about 14 EVF competitions and 54 rows with the country POL.</td>
 <td>ADR-130 §9, ADR-053, ADR-129</td>
 <td>EVFCHK.12–18</td>
-<td><strong>Landed</strong> (2026-12-17, LOCAL; release 1 of ADR-130 is built and not released)</td>
+<td><strong>Released</strong> (2026-12-17, main a8d53ae5, CERT + PROD, ADR-130 release 1)</td>
 </tr>
 <tr>
 <td>NFR-15</td>
@@ -1364,7 +1364,7 @@
 <td><strong>No sign-in to FencingTimeLive.</strong> The user's order of 16 Dec 2026, after FencingTimeLive blocked the e-mail addresses of the association two times: remove each stored e-mail and password pair and read through the API only. The sign-in function refuses each call, no variable turns it on, no workflow names the two secrets, and the old page reader cannot open. Each read of FencingTimeLive goes through the FTL_API reader.</td>
 <td>ADR-130 §10, ADR-120, ADR-121</td>
 <td>FTLAUTH.END.01–04</td>
-<td><strong>Landed</strong> (2026-12-17, LOCAL; release 1 of ADR-130 is built and not released)</td>
+<td><strong>Released</strong> (2026-12-17, main a8d53ae5, CERT + PROD, ADR-130 release 1)</td>
 </tr>
 </tbody>
 </table></div>
@@ -5620,7 +5620,7 @@
 </tr>
 <tr>
 <td>FTL.BUDGET.08</td>
-<td>The audit tool reads FTL's data through the reader of the run, counted, never with a bare request (ADR-121). Since ADR-130 §10 the old reader cannot open: the tool stops at the sign-in that ended and sends nothing (amended 2026-12-17, not released).</td>
+<td>The audit tool reads FTL's data through the reader of the run, counted, never with a bare request (ADR-121). Since ADR-130 §10 the old reader cannot open: the tool stops at the sign-in that ended and sends nothing (amended 2026-12-17, released main a8d53ae5).</td>
 <td>pytest</td>
 <td><code>python/tests/test_ftl_auth.py</code></td>
 <td><strong>Released</strong> (2026-11-04, main 7f35731a, CERT + PROD)</td>
@@ -5860,7 +5860,7 @@
 </tr>
 <tr>
 <td>FTL.BUDGET.10</td>
-<td>The legacy <code>review_cli.Fetcher</code>, built without a client, reads an FTL URL through the gated client: counted, with the stored session, under the client's name. Since ADR-130 §10 the fetcher stops at the sign-in that ended and sends nothing (amended 2026-12-17, not released).</td>
+<td>The legacy <code>review_cli.Fetcher</code>, built without a client, reads an FTL URL through the gated client: counted, with the stored session, under the client's name. Since ADR-130 §10 the fetcher stops at the sign-in that ended and sends nothing (amended 2026-12-17, released main a8d53ae5).</td>
 <td>pytest</td>
 <td><code>python/tests/test_ftl_auth.py</code></td>
 <td>Covered (main e0eb95a5, 2026-11-04)</td>
@@ -8270,7 +8270,7 @@
 <td>The field <code>gender</code> is a hint and decides nothing (FTLAPI.05, rewritten 2026-12-17 by ADR-130; FTLAPI.11, the rule of two fencers at place 3 of a joined listing, is removed: the content validation decides). A refusal names the request and the HTTP status only. One run stops at 200 requests. <code>listings</code> gives the entries in source order. The three page-only functions send nothing.</td>
 <td>pytest</td>
 <td><code>python/tests/test_ftl_api_reader.py</code>, <code>python/tests/test_content_reader.py</code></td>
-<td>Covered (released 2026-11-29, main 4e612d7e; FTLAPI.05 amended 2026-12-17 by ADR-130, not released)</td>
+<td>Covered (released 2026-11-29, main 4e612d7e; FTLAPI.05 amended 2026-12-17 by ADR-130, released main a8d53ae5)</td>
 </tr>
 <tr>
 <td>FTLAPI.08–10</td>
@@ -8298,7 +8298,7 @@
 <td>The international route reads an event through the FTL_API reader. The route opens the reader of the run and closes it. Two ages in a name are the age categories between them. Amended 2026-12-17 by ADR-130: the route reads the content of each final entry, the content finds the joint pool round of an EVF event, and an entry with results whose name gives two categories is one tournament of the youngest, with the old reader too (INTL.API.01, 02 and 05 rewritten).</td>
 <td>pytest</td>
 <td><code>python/tests/test_ftl_api_reader.py</code></td>
-<td>Covered (released 2026-11-29, main 4e612d7e; amended 2026-12-17 by ADR-130, not released)</td>
+<td>Covered (released 2026-11-29, main 4e612d7e; amended 2026-12-17 by ADR-130, released main a8d53ae5)</td>
 </tr>
 <tr>
 <td>INTL.API.06–08, FINAL.API.01</td>
@@ -10339,147 +10339,147 @@
 <td>An entry is a pool round when each fencer with a place has a final place in a smaller entry with results of the same weapon and gender. No field and no word of the name decides. An entry where no fencer has a place is &quot;no place&quot;. A pool round does not prove a larger pool round. A name with no gender word agrees with each gender.</td>
 <td>pytest</td>
 <td><code>python/tests/test_content_validation.py</code></td>
-<td><strong>Landed</strong> (2026-12-17, LOCAL; release 1 of ADR-130 is built and not released)</td>
+<td><strong>Released</strong> (2026-12-17, main a8d53ae5, CERT + PROD, ADR-130 release 1)</td>
 </tr>
 <tr>
 <td>CV.C3.01–04</td>
 <td>Results with four or more placed fencers and one fencer at place 3 is a finding after the event; while the event holds open, the entry waits as a listing that is not final. Fewer than four placed fencers say nothing. A pool round with two fencers at place 3 is a finding.</td>
 <td>pytest</td>
 <td><code>python/tests/test_content_validation.py</code></td>
-<td><strong>Landed</strong> (2026-12-17, LOCAL; release 1 of ADR-130 is built and not released)</td>
+<td><strong>Released</strong> (2026-12-17, main a8d53ae5, CERT + PROD, ADR-130 release 1)</td>
 </tr>
 <tr>
 <td>CV.C4.01–02, CV.C5.01–02</td>
 <td>A fencer with a place and no final place in a kept entry of the same weapon and gender is a finding. A fencer with a place in two kept entries is a finding on the international route; the domestic route has the keep rule of ADR-076 for this.</td>
 <td>pytest</td>
 <td><code>python/tests/test_content_validation.py</code></td>
-<td><strong>Landed</strong> (2026-12-17, LOCAL; release 1 of ADR-130 is built and not released)</td>
+<td><strong>Released</strong> (2026-12-17, main a8d53ae5, CERT + PROD, ADR-130 release 1)</td>
 </tr>
 <tr>
 <td>CV.C6.01–04</td>
 <td>Fewer result rows than competitors is a finding for a kept entry and a warning for an entry that is not stored (reading R3, signed 2026-12-17). A row with no place is a result row. No competitor count is no check.</td>
 <td>pytest</td>
 <td><code>python/tests/test_content_validation.py</code></td>
-<td><strong>Landed</strong> (2026-12-17, LOCAL; release 1 of ADR-130 is built and not released)</td>
+<td><strong>Released</strong> (2026-12-17, main a8d53ae5, CERT + PROD, ADR-130 release 1)</td>
 </tr>
 <tr>
 <td>CV.C7.01–03</td>
 <td>A field <code>gender</code>, <code>weapon</code> or <code>age</code> that disagrees with the name is a warning and never a finding. The age field of a name with two categories agrees with one of them. An entry with no hint gives no warning.</td>
 <td>pytest</td>
 <td><code>python/tests/test_content_validation.py</code></td>
-<td><strong>Landed</strong> (2026-12-17, LOCAL; release 1 of ADR-130 is built and not released)</td>
+<td><strong>Released</strong> (2026-12-17, main a8d53ae5, CERT + PROD, ADR-130 release 1)</td>
 </tr>
 <tr>
 <td>CV.C8.01–05</td>
 <td>The category of an international entry is the youngest category that its name gives. A fencer with a different age mark is named in the report; a fencer with no mark is no difference. The domestic route takes the category from the birth year. A kept international entry with no category in its name has none.</td>
 <td>pytest</td>
 <td><code>python/tests/test_content_validation.py</code></td>
-<td><strong>Landed</strong> (2026-12-17, LOCAL; release 1 of ADR-130 is built and not released)</td>
+<td><strong>Released</strong> (2026-12-17, main a8d53ae5, CERT + PROD, ADR-130 release 1)</td>
 </tr>
 <tr>
 <td>CV.OVR.01–02</td>
 <td>The source choices of the event answer a finding: &quot;process&quot; keeps an entry with one fencer at place 3, and &quot;skip&quot; takes an entry out, and its fencers are not lost.</td>
 <td>pytest</td>
 <td><code>python/tests/test_content_validation.py</code></td>
-<td><strong>Landed</strong> (2026-12-17, LOCAL; release 1 of ADR-130 is built and not released)</td>
+<td><strong>Released</strong> (2026-12-17, main a8d53ae5, CERT + PROD, ADR-130 release 1)</td>
 </tr>
 <tr>
 <td>CV.WALK.01–04</td>
 <td>A lone fencer with an empty place is a walkover, and the report says so. A lone fencer with DNF, DNS or DNQ is no walkover. Two fencers with an empty place are no walkover. A walkover fencer with a place in a second entry is a finding.</td>
 <td>pytest</td>
 <td><code>python/tests/test_content_validation.py</code></td>
-<td><strong>Landed</strong> (2026-12-17, LOCAL; release 1 of ADR-130 is built and not released)</td>
+<td><strong>Released</strong> (2026-12-17, main a8d53ae5, CERT + PROD, ADR-130 release 1)</td>
 </tr>
 <tr>
 <td>CV.EVT.01–05</td>
 <td>The test event of 35 entries gives 23 results, 8 pool rounds and 4 entries with no place, with 29 gender warnings, 14 weapon warnings and 22 age warnings. The five entries with the marks of two categories are one tournament each. The fencer with DNF has one result only. A lost entry is a finding.</td>
 <td>pytest</td>
 <td><code>python/tests/test_content_validation.py</code></td>
-<td><strong>Landed</strong> (2026-12-17, LOCAL; release 1 of ADR-130 is built and not released)</td>
+<td><strong>Released</strong> (2026-12-17, main a8d53ae5, CERT + PROD, ADR-130 release 1)</td>
 </tr>
 <tr>
 <td>CV.REC.01–03</td>
 <td>The record of a report has each entry, each finding and each warning. The lines of a report name no fencer. Two reports join into one.</td>
 <td>pytest</td>
 <td><code>python/tests/test_content_validation.py</code></td>
-<td><strong>Landed</strong> (2026-12-17, LOCAL; release 1 of ADR-130 is built and not released)</td>
+<td><strong>Released</strong> (2026-12-17, main a8d53ae5, CERT + PROD, ADR-130 release 1)</td>
 </tr>
 <tr>
 <td>NAME.RANGE.01–02, NAME.FACTS.01</td>
 <td>A range of two category marks in a name (&quot;V3-4&quot;, &quot;V0-4&quot;, &quot;V2 – V4&quot;) is each category between them; each other name reads as before. The facts of a name: the weapon, the gender word, the categories.</td>
 <td>pytest</td>
 <td><code>python/tests/test_content_reader.py</code></td>
-<td><strong>Landed</strong> (2026-12-17, LOCAL; release 1 of ADR-130 is built and not released)</td>
+<td><strong>Released</strong> (2026-12-17, main a8d53ae5, CERT + PROD, ADR-130 release 1)</td>
 </tr>
 <tr>
 <td>FTLAPI.18–21</td>
 <td>The content of an entry is each fencer with or without a place, the competitor count and the three hints. The content and the results of an entry cost two requests. An excluded fencer is no content, and an absent field is an empty hint. The kept list keeps the age and the size and no fencer.</td>
 <td>pytest</td>
 <td><code>python/tests/test_content_reader.py</code></td>
-<td><strong>Landed</strong> (2026-12-17, LOCAL; release 1 of ADR-130 is built and not released)</td>
+<td><strong>Released</strong> (2026-12-17, main a8d53ae5, CERT + PROD, ADR-130 release 1)</td>
 </tr>
 <tr>
 <td>INTL.CV.01–11</td>
 <td>The international route keeps each entry with results, whatever its fields say. An entry with two categories in its name is one tournament of the youngest. No pool round and no entry with DNF gives a listing. A finding does not stop the read, and the report has it. While the event holds open, a pool round with no proof waits. The source choices of the event answer. The close reads the event as the ingest read it. An entry with results and no category in its name is refused as before. A read that fails stops the run. A name skip rule is a hint, and its entry is read. A team entry is not read.</td>
 <td>pytest</td>
 <td><code>python/tests/test_content_route.py</code></td>
-<td><strong>Landed</strong> (2026-12-17, LOCAL; release 1 of ADR-130 is built and not released)</td>
+<td><strong>Released</strong> (2026-12-17, main a8d53ae5, CERT + PROD, ADR-130 release 1)</td>
 </tr>
 <tr>
 <td>DOM.CV.01–04</td>
 <td>The pool round of an SPWS event is found by its fencers. The rule of the field <code>gender</code> ended on the domestic route. A pool round with no direct elimination yet waits; after the event it is a finding.</td>
 <td>pytest</td>
 <td><code>python/tests/test_content_route.py</code></td>
-<td><strong>Landed</strong> (2026-12-17, LOCAL; release 1 of ADR-130 is built and not released)</td>
+<td><strong>Released</strong> (2026-12-17, main a8d53ae5, CERT + PROD, ADR-130 release 1)</td>
 </tr>
 <tr>
 <td>RUN.CV.01–04</td>
 <td>The read of an event carries the report. The listing log keeps the report, and a finding stops before the commit. A run with no finding keeps the report too. The report does not change the hash of the source.</td>
 <td>pytest</td>
 <td><code>python/tests/test_content_route.py</code></td>
-<td><strong>Landed</strong> (2026-12-17, LOCAL; release 1 of ADR-130 is built and not released)</td>
+<td><strong>Released</strong> (2026-12-17, main a8d53ae5, CERT + PROD, ADR-130 release 1)</td>
 </tr>
 <tr>
 <td>RUN.CV.05–08</td>
 <td>A recorded run with a finding fails with its report and writes nothing. Telegram gets the summary and each finding, and no name of a fencer. A run with warnings only says so on Telegram and goes on. A run with no warning sends no message about the content.</td>
 <td>pytest</td>
 <td><code>python/tests/test_content_gate.py</code></td>
-<td><strong>Landed</strong> (2026-12-17, LOCAL; release 1 of ADR-130 is built and not released)</td>
+<td><strong>Released</strong> (2026-12-17, main a8d53ae5, CERT + PROD, ADR-130 release 1)</td>
 </tr>
 <tr>
 <td>GATE.CV.01–11</td>
 <td>The gate blocks with the kind <code>content</code>: a run that stopped at a finding, a finished run with an open finding, a kept entry with a POL row and no tournament, a POL row with no result, two tournaments for one international entry, an N that differs from the placed fencers of the entry. The write that equals the read gives no finding. A kept entry with no POL row has no tournament, and that is no finding. A pool round and an entry with no place are not compared. A domestic run is compared by its tournaments only. A run of before the content validation has no report and no finding.</td>
 <td>pytest</td>
 <td><code>python/tests/test_content_gate.py</code></td>
-<td><strong>Landed</strong> (2026-12-17, LOCAL; release 1 of ADR-130 is built and not released)</td>
+<td><strong>Released</strong> (2026-12-17, main a8d53ae5, CERT + PROD, ADR-130 release 1)</td>
 </tr>
 <tr>
 <td>PROMOTE.CV.01</td>
 <td>A finding in the plan of the promote is a refusal of the plan.</td>
 <td>pytest</td>
 <td><code>python/tests/test_content_gate.py</code></td>
-<td><strong>Landed</strong> (2026-12-17, LOCAL; release 1 of ADR-130 is built and not released)</td>
+<td><strong>Released</strong> (2026-12-17, main a8d53ae5, CERT + PROD, ADR-130 release 1)</td>
 </tr>
 <tr>
 <td>5.M3.11–14</td>
 <td>A lone fencer with the place text DNF, DNS or DNQ gets no result from each FTL parser. The walkover stays for an empty place.</td>
 <td>pytest</td>
 <td><code>python/tests/test_ftl_walkover.py</code></td>
-<td><strong>Landed</strong> (2026-12-17, LOCAL; release 1 of ADR-130 is built and not released)</td>
+<td><strong>Released</strong> (2026-12-17, main a8d53ae5, CERT + PROD, ADR-130 release 1)</td>
 </tr>
 <tr>
 <td>EVFCHK.12–18</td>
 <td>The second direction of the daily EVF check: an EVF competition with POL rows and no tournament on PROD is named; an EVF row with the country POL and no result on PROD is named; rows of EVF with no country give nothing; a POL row that EVF lists without a place is no lost result; an ended event with no result on PROD that EVF published is named; an event that is not over and has no result is not read; <code>read_evf</code> gives the country of each row.</td>
 <td>pytest</td>
 <td><code>python/tests/test_evf_parity_sweep.py</code></td>
-<td><strong>Landed</strong> (2026-12-17, LOCAL; release 1 of ADR-130 is built and not released)</td>
+<td><strong>Released</strong> (2026-12-17, main a8d53ae5, CERT + PROD, ADR-130 release 1)</td>
 </tr>
 <tr>
 <td>FTLAUTH.END.01–04</td>
 <td>The sign-in function refuses each call. No workflow names the two secrets. The old reader cannot open. The reader in use is the FTL_API reader.</td>
 <td>pytest</td>
 <td><code>python/tests/test_ftl_sign_in_ended.py</code></td>
-<td><strong>Landed</strong> (2026-12-17, LOCAL; release 1 of ADR-130 is built and not released)</td>
+<td><strong>Released</strong> (2026-12-17, main a8d53ae5, CERT + PROD, ADR-130 release 1)</td>
 </tr>
 </tbody>
 </table></div>
@@ -10494,5 +10494,5 @@
 </section></main>
 </div>
 <nav class="pager" aria-label="Documentation navigation"><a class="registry" href="handbook/index.html">← Current handbook</a><a class="next" href="adr/index.html">ADR registry →</a></nav>
-<footer class="foot">Generated from <code>requirements-traceability-matrix.md</code> · source SHA-256 <code>feca9176f121aeaae3aa36b3d93b355b247b5834beac4caa7c740960087ca311</code></footer>
+<footer class="foot">Generated from <code>requirements-traceability-matrix.md</code> · source SHA-256 <code>f35686ec337878805bdca73b6fc41d6c3e9323630416ac25b2297ee4e24bc49b</code></footer>
 </div></body></html>

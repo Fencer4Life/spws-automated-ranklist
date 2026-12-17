@@ -1,6 +1,6 @@
 # ADR-130: The Content of a Source Decides What an Entry Is — the Content Validation of the Ingest
 
-**Status:** Accepted. The user signed the plan in chat on 2026-12-16 ("Sign as recommended": D1 A, D2 A, D3 A, D4b A, D5 A, D6 A, D7 A, D8 A, D9 A). The user decided D4 in chat on 2026-12-16 with the words "DNF - did not finished. no result". The user signed this text in chat on 2026-12-17 ("Sign ADR-130"), with the place texts "DNS" and "DNQ" of a lone fencer as no result (§7). Release 1 is built and not released yet. The user signed two corrections of fact (K1, K2) and five readings of the build (R1 to R5) in chat on 2026-12-17 ("Sign, G1 = B").
+**Status:** Accepted. The user signed the plan in chat on 2026-12-16 ("Sign as recommended": D1 A, D2 A, D3 A, D4b A, D5 A, D6 A, D7 A, D8 A, D9 A). The user decided D4 in chat on 2026-12-16 with the words "DNF - did not finished. no result". The user signed this text in chat on 2026-12-17 ("Sign ADR-130"), with the place texts "DNS" and "DNQ" of a lone fencer as no result (§7). Release 1 was built test-first and released to CERT and PROD on 2026-12-17 (main a8d53ae5, CI run 50001409995, Release run 50001860941). The user signed two corrections of fact (K1, K2) and five readings of the build (R1 to R5) in chat on 2026-12-17 ("Sign, G1 = B").
 
 **Date:** 2026-12-16
 
