@@ -1,16 +1,18 @@
 {
   "version": "0.1.0",
-  "sha": "fe8e7cfe7cd9f8728ce606d4db29a79e5761a888",
-  "created": "2026-12-17T16:53:41Z",
-  "schema_fingerprint": "2b70eda69703ac573cf233c975542c8a",
+  "sha": "bc7e2af5ff1f5ff6e5b275fe922b12ef746b7a7a",
+  "created": "2026-12-17T21:14:48Z",
+  "schema_fingerprint": "0d87f6b15ab01b8bcb1c2bbd36ca59ad",
   "migrations": {
-    "total": 271,
-    "new_since_last": []
+    "total": 272,
+    "new_since_last": [
+      "20261219000001_ftl_events_list_keeps_age_and_size.sql"
+    ]
   },
   "tests": {
     "pgtap": {
       "files": 162,
-      "assertions": 2247
+      "assertions": 2249
     },
     "pytest": {
       "files": 216
@@ -21,9 +23,9 @@
   },
   "deployed": {
     "cert": {
-      "at": "2026-12-17T16:53:43Z",
-      "sha": "fe8e7cfe7cd9f8728ce606d4db29a79e5761a888",
-      "schema_fingerprint": "2b70eda69703ac573cf233c975542c8a"
+      "at": "2026-12-17T21:14:50Z",
+      "sha": "bc7e2af5ff1f5ff6e5b275fe922b12ef746b7a7a",
+      "schema_fingerprint": "0d87f6b15ab01b8bcb1c2bbd36ca59ad"
     },
     "prod": {
       "at": "2026-12-17T16:59:11Z",
