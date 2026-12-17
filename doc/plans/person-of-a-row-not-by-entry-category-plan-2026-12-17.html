@@ -1,0 +1,446 @@
+<meta charset="utf-8">
+<title>Fix plan: the person of a row does not depend on the category of the entry</title>
+<style>
+  :root{
+    --bg:#e8ecf3; --surface:#ffffff; --surface-2:#dce2ec;
+    --ink:#0f1319; --muted:#414b59; --faint:#6b7482;
+    --line:#c9d1dc; --line-strong:#b3bdcc;
+    --accent:#12467e; --accent-ink:#0d3763; --accent-soft:#dbe7f5;
+    --danger:#9e2418; --danger-soft:#f7ddd9;
+    --good:#0f5f37; --good-soft:#d8eede;
+    --warn:#7a4d02; --warn-soft:#f4e6c8;
+    --serif:"Iowan Old Style","Charter","Palatino Linotype",Palatino,Georgia,serif;
+    --sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,"Cascadia Code",Consolas,monospace;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --bg:#12151b; --surface:#1b2029; --surface-2:#232935;
+      --ink:#f1f4f8; --muted:#aeb8c6; --faint:#7c8797;
+      --line:#2c333f; --line-strong:#3c4552;
+      --accent:#8cbdec; --accent-ink:#a9d0f5; --accent-soft:#1a2a3c;
+      --danger:#f59a90; --danger-soft:#331d1a;
+      --good:#6cdc98; --good-soft:#15271b;
+      --warn:#e6bd6f; --warn-soft:#282011;
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#12151b; --surface:#1b2029; --surface-2:#232935;
+    --ink:#f1f4f8; --muted:#aeb8c6; --faint:#7c8797;
+    --line:#2c333f; --line-strong:#3c4552;
+    --accent:#8cbdec; --accent-ink:#a9d0f5; --accent-soft:#1a2a3c;
+    --danger:#f59a90; --danger-soft:#331d1a;
+    --good:#6cdc98; --good-soft:#15271b;
+    --warn:#e6bd6f; --warn-soft:#282011;
+  }
+  :root[data-theme="light"]{
+    --bg:#e8ecf3; --surface:#ffffff; --surface-2:#dce2ec;
+    --ink:#0f1319; --muted:#414b59; --faint:#6b7482;
+    --line:#c9d1dc; --line-strong:#b3bdcc;
+    --accent:#12467e; --accent-ink:#0d3763; --accent-soft:#dbe7f5;
+    --danger:#9e2418; --danger-soft:#f7ddd9;
+    --good:#0f5f37; --good-soft:#d8eede;
+    --warn:#7a4d02; --warn-soft:#f4e6c8;
+  }
+
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:20px;line-height:1.62;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:56rem;margin:0 auto;padding:60px 30px 110px}
+  code,.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+  code{background:var(--surface-2);color:var(--ink);padding:.1em .4em;border-radius:5px;font-size:.82em;font-weight:600;border:1px solid var(--line)}
+  a{color:var(--accent)}
+  a:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:2px}
+
+  .eyebrow{font-family:var(--mono);font-size:14px;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);margin:0 0 16px;font-weight:700}
+  h1{font-family:var(--serif);font-weight:700;font-size:clamp(38px,6vw,56px);line-height:1.06;letter-spacing:-.015em;margin:0 0 20px;text-wrap:balance;max-width:19ch;color:var(--ink)}
+  .dek{font-size:23px;line-height:1.5;color:var(--muted);margin:0 0 28px;max-width:56ch}
+  .dek b{color:var(--ink);font-weight:700}
+  .meta{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 8px}
+  .pill{display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);font-size:14px;letter-spacing:.02em;font-weight:600;padding:7px 13px;border-radius:7px;border:1px solid var(--line-strong);background:var(--surface);color:var(--muted)}
+  .pill .dot{width:8px;height:8px;border-radius:50%;background:var(--accent)}
+  .pill.warn .dot{background:var(--warn)}
+  .pill.danger .dot{background:var(--danger)}
+
+  .rule{height:2px;background:var(--line);border:0;margin:48px 0}
+  section{margin-top:52px}
+  .kicker{font-family:var(--mono);font-size:14px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:700;margin:0 0 10px}
+  h2{font-family:var(--serif);font-weight:700;font-size:33px;line-height:1.14;letter-spacing:-.012em;margin:0 0 18px;text-wrap:balance;color:var(--ink)}
+  h3{font-size:20px;font-weight:800;margin:26px 0 10px;letter-spacing:.005em;color:var(--ink)}
+  p{margin:0 0 16px;max-width:64ch}
+  ul,ol{margin:0 0 16px;padding-left:1.4em;max-width:64ch}
+  li{margin:9px 0}
+  li::marker{color:var(--accent)}
+  strong{font-weight:700;color:var(--ink)}
+  em{font-style:italic;color:var(--ink)}
+
+  .note{border:1px solid var(--line);border-left-width:5px;border-radius:10px;background:var(--surface);padding:18px 22px;margin:20px 0;max-width:none}
+  .note>:last-child{margin-bottom:0}
+  .note .lede{font-weight:800;font-size:19px;margin:0 0 8px;display:flex;align-items:center;gap:11px}
+  .note p{max-width:62ch}
+  .note.danger{border-left-color:var(--danger);background:var(--danger-soft)}
+  .note.danger .lede{color:var(--danger)}
+  .note.good{border-left-color:var(--good);background:var(--good-soft)}
+  .note.good .lede{color:var(--good)}
+  .note.warn{border-left-color:var(--warn);background:var(--warn-soft)}
+  .note.warn .lede{color:var(--warn)}
+  .note.accent{border-left-color:var(--accent);background:var(--accent-soft)}
+  .note.accent .lede{color:var(--accent-ink)}
+  .tick{font-family:var(--mono);font-weight:800;font-size:17px}
+
+  .op{margin:22px 0}
+  .op-tag{display:inline-block;font-family:var(--mono);font-size:14px;font-weight:800;letter-spacing:.09em;padding:5px 12px;border-radius:6px;margin-bottom:2px;background:var(--surface-2);border:1px solid var(--line);color:var(--muted)}
+  .op-tag.c{color:var(--good);background:var(--good-soft);border-color:transparent}
+  .op-tag.u{color:var(--accent);background:var(--accent-soft);border-color:transparent}
+  .op-tag.d{color:var(--danger);background:var(--danger-soft);border-color:transparent}
+  .op .set{font-family:var(--mono);font-size:16px;color:var(--faint);margin-left:10px}
+
+  .tablewrap{overflow-x:auto;margin:18px 0;border:1px solid var(--line);border-radius:10px}
+  table{border-collapse:collapse;width:100%;font-size:17px;min-width:560px}
+  th,td{text-align:left;vertical-align:top;padding:13px 16px;border-bottom:1px solid var(--line)}
+  tr:last-child td{border-bottom:0}
+  thead th{background:var(--surface-2);font-family:var(--mono);font-size:13px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:700}
+  tbody tr:hover{background:var(--surface-2)}
+  td code{background:transparent;border:0;padding:0;font-size:.9em;color:var(--muted)}
+  .chip{font-family:var(--mono);font-size:13px;font-weight:800;letter-spacing:.03em;padding:3px 9px;border-radius:6px;white-space:nowrap}
+  .chip.over{color:var(--danger);background:var(--danger-soft)}
+  .chip.fill{color:var(--accent);background:var(--accent-soft)}
+  .chip.never{color:var(--good);background:var(--good-soft)}
+  .chip.warn{color:var(--warn);background:var(--warn-soft)}
+  .chip.plain{color:var(--muted);background:var(--surface-2);border:1px solid var(--line)}
+  .strike{text-decoration:line-through;color:var(--faint)}
+
+  pre.trace{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-left:5px solid var(--warn);border-radius:10px;padding:16px 20px;margin:18px 0;font-family:var(--mono);font-size:15px;line-height:1.7;color:var(--ink)}
+  pre.trace b{color:var(--danger)}
+
+  ol.steps{counter-reset:step;list-style:none;padding-left:0;max-width:64ch}
+  ol.steps>li{position:relative;padding-left:48px;margin:15px 0;min-height:32px}
+  ol.steps>li::before{counter-increment:step;content:counter(step);position:absolute;left:0;top:-2px;width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:16px;font-weight:800;background:var(--accent);color:#fff;border:0}
+  .foot{margin-top:60px;padding-top:24px;border-top:2px solid var(--line);font-size:15px;color:var(--faint);font-family:var(--mono)}
+</style>
+<body>
+<div class="wrap">
+  <p class="eyebrow">Łomianki · the person of a row · fix plan · rev 4 · signed · 17 Dec 2026</p>
+  <h1>A direct elimination with two age categories: no invented birth year, no second person</h1>
+  <p class="dek">I read EVF's results of Łomianki again today (event number 96, 20 competitions, 226 results). The dry run agrees with EVF in each competition, each place and each N. <b>It differs in one thing: for 3 rows EVF has the one known fencer, and the dry run made a second person.</b></p>
+  <p class="dek">Your words of 17 Dec: such a direct elimination is an exception from the general rule, rare, and it occurs. We must not make a second fencer with a birth year that we invent from such a bracket. <b>The released code does that today.</b> This plan stops it. No code before your signature of the ADR amendment.</p>
+  <div class="meta">
+    <span class="pill"><span class="dot"></span>87 of EVF's 87 rows with POL: same competition and place on LOCAL.</span>
+    <span class="pill"><span class="dot"></span>N agrees in each of the 20 competitions.</span>
+    <span class="pill danger"><span class="dot"></span>3 rows: a second person in place of the known fencer.</span>
+    <span class="pill danger"><span class="dot"></span>Today: not supported in the identity step.</span>
+    <span class="pill"><span class="dot"></span>Signed on 17 Dec 2026: “Sign, D2 = A”.</span>
+  </div>
+  <hr class="rule">
+
+  <section>
+    <div class="note good"><p class="lede">Signed</p><p>You signed this plan (rev 4) in chat on 17 Dec 2026 with the words “Sign, D2 = A”. The next step is the amendment of ADR-129 and of ADR-130, which you sign before code.</p></div>
+  </section>
+
+  <section>
+    <p class="kicker">00 · Your question</p>
+    <h2>Do we support a direct elimination with fencers of two age categories?</h2>
+    <p><b>In part. The part that makes the person is wrong today.</b></p>
+    <div class="tablewrap"><table><thead><tr><th>Part</th><th>The released code today</th><th>With this plan</th></tr></thead><tbody>
+    <tr><td>The tournament of such an entry</td><td>Supported. One tournament under the youngest category of the entry, with the place and the N of the entry. EVF publishes it the same way.</td><td>No change.</td></tr>
+    <tr><td>The report</td><td>Supported. The content validation names each fencer whose age mark differs from the category of the entry.</td><td>No change.</td></tr>
+    <tr><td>Who the fencer is</td><td><strong>Not supported.</strong> The code reads each fencer of the entry as a fencer of the youngest category. A V2 fencer in a “V1-2” entry fits no fencer of the table.</td><td>The age category of a fencer is the age mark that the organizer wrote for that fencer. The fencer of the table matches.</td></tr>
+    <tr><td>The birth year of a fencer with no match</td><td><strong>Wrong.</strong> The code invents a birth year from the category of the bracket (1982 for V1) and makes a second fencer.</td><td>No birth year comes from such a bracket. The sources are the fencer table, the entry list, then the fencer's own age mark. With none of them, the run gives an error.</td></tr>
+    </tbody></table></div>
+    <h3>The exception at Łomianki: 5 of the 23 entries with results</h3>
+    <p>The organizer wrote an age mark, “(0)” to “(4)”, after the last name of each fencer. The marks show which entries hold two age categories. The other 18 entries with results hold one category each.</p>
+    <div class="tablewrap"><table><thead><tr><th>Entry</th><th>Fencers by age mark</th><th>EVF's competition</th><th>Fencers of ours with a different age</th></tr></thead><tbody>
+    <tr><td>“V1-2 Women's foil direct”</td><td>V1: 1, V2: 5</td><td>Women's foil, Cat 1 (6)</td><td>Wasilczuk Beata, Jabłońska Ewa (V2)</td></tr>
+    <tr><td>“V1 Women's épée direct”</td><td>V0: 1, V1: 8</td><td>Women's épée, Cat 1 (9)</td><td>Irzyk Sabina (V0)</td></tr>
+    <tr><td>“V3 Women's épée direct”</td><td>V3: 5, V4: 1</td><td>Women's épée, Cat 3 (6)</td><td>None. No fencer of ours.</td></tr>
+    <tr><td>“V3-4 Women's foil direct”</td><td>V3: 2, V4: 1</td><td>Women's foil, Cat 3 (3)</td><td>Owczarek Elżbieta (V4). She matched, because her birth year 1957 is at the limit of V3 and V4.</td></tr>
+    <tr><td>“V3-4 Women's Sabre”</td><td>V3: 1, V4: 1</td><td>Women's sabre, Cat 3 (2)</td><td>Owczarek Elżbieta (V4), as above.</td></tr>
+    </tbody></table></div>
+    <p>The code finds the exception from the content. There are two signs. The first sign: the fencers of a kept entry have the age marks of two or more categories. The second sign: the name of the entry gives two or more categories. For each other entry the general rule stays as it is.</p>
+  </section>
+
+  <section>
+    <p class="kicker">01 · What EVF published</p>
+    <h2>EVF puts the fencer in the competition of the entry, as one person</h2>
+    <div class="tablewrap"><table><thead><tr><th>Fencer</th><th>The entry at FencingTimeLive</th><th>EVF's competition</th><th>EVF's place</th><th>EVF's birth date</th><th>The same person at EVF</th></tr></thead><tbody>
+    <tr><td>Wasilczuk Beata</td><td>“V1-2 Women's foil direct”, mark (2)</td><td>Women's foil, Cat 1</td><td>3 of 6</td><td>1971-03-31</td><td>Yes. She is also place 11 of 14 in Women's épée, Cat 2.</td></tr>
+    <tr><td>Jabłońska Ewa</td><td>“V1-2 Women's foil direct”, mark (2)</td><td>Women's foil, Cat 1</td><td>6 of 6</td><td>1971-04-05</td><td>Yes</td></tr>
+    <tr><td>Irzyk Sabina</td><td>“V1 Women's épée direct”, mark (0)</td><td>Women's épée, Cat 1</td><td>7 of 9</td><td>1986-12-31, a filler date of EVF</td><td>Yes</td></tr>
+    </tbody></table></div>
+    <p>So the rule of EVF is this. A direct elimination is one competition under the youngest category of the entry. Each fencer who fenced in it is in that competition, with the place and the N of that competition. This is so also when the age of the fencer is of a different category. The fencer stays the same person.</p>
+    <div class="tablewrap"><table><thead><tr><th>The dry run on LOCAL against EVF</th><th>Result</th></tr></thead><tbody>
+    <tr><td>EVF competitions with a row printed POL that have a tournament on LOCAL</td><td>20 of 20</td></tr>
+    <tr><td>EVF rows with the country POL that are a result on LOCAL, in the same competition, with the same place</td><td>87 of 87</td></tr>
+    <tr><td>N of the tournament equals the fencers with a place at EVF</td><td>20 of 20</td></tr>
+    <tr><td>The row is the fencer that the fencer table holds</td><td><strong>3 rows are a second person</strong></td></tr>
+    <tr><td>Results on LOCAL that EVF does not have</td><td>13 of the V0 entries (EVF has no V0), and 10 of our fencers whom the source printed with a different country</td></tr>
+    </tbody></table></div>
+    <div class="note danger"><p class="lede">My error</p><p>Your rule says: for a question about an EVF event, read EVF's own results first. I asked you D1 on the dry run page before I read EVF for these 3 rows. EVF had the answer.</p></div>
+  </section>
+
+  <section>
+    <p class="kicker">02 · The rule</p>
+    <h2>In the exception, the bracket says nothing about the age of one fencer</h2>
+    <p><b>The cause in the code.</b> <code>_admit_international_rows</code> of <code>python/pipeline/stages.py</code> gives the category of the entry to <code>admit</code> of <code>python/pipeline/international_admission.py</code>. Each step of the admission then needs a birth year that fits that category: the exact identity, the alias, the registration and the fuzzy link. A V2 fencer in an entry that is stored as V1 thus fits no step, and the run makes a new fencer.</p>
+    <ol>
+      <li><strong>The result does not change.</strong> It stays in the tournament of the entry, with the place, the N and the category of the entry (ADR-105, ADR-130 §6). This is as EVF publishes it, and the dry run has it in 87 of 87 rows.</li>
+      <li><strong>In the exception, the age category of the fencer comes from the fencer, not from the bracket.</strong> The source can give an age mark for the row. Then the birth year of the fencer must fit the category of that mark. With no mark, the birth year must fit one of the categories of the name of the entry (“V1-2” gives V1 and V2). An entry with one category, in its name and in its age marks, follows the general rule of today.</li>
+      <li><strong>Each step of the admission uses that category.</strong> The steps are the exact identity, the alias, the registration and the fuzzy link. The rule of the declared year (D14 of ADR-129) uses it too. It applies to each row, also to a row that the source printed with a different country.</li>
+      <li><strong>The birth year of a fencer has this order of sources (your words of 17 Dec, rev 3):</strong>
+        <ol>
+          <li>The fencer table. The fencer that matches has the year.</li>
+          <li>The entry list of the event. The registration has the declared year.</li>
+          <li>For a late entry with neither: an estimate from the age mark in the name, if the name has one.</li>
+          <li>If not: an estimate from the age category of the bracket, if the bracket holds one age category.</li>
+          <li>If not: the run gives an error, because no data gives a birth year.</li>
+        </ol></li>
+      <li><strong>The report</strong> of the content validation names each fencer whose age mark differs from the category of the entry. It does so today (5 such entries at Łomianki).</li>
+    </ol>
+    <div class="note good"><p class="lede">Your words, 17 Dec 2026</p>
+    <blockquote>“on Turnaments where we are doing the registration for the event, we should have 99% of the fencers either in fencer table or the entry list this means BY is available. the 1% left are the late commers, which should be forbidden but we must support it. so only in such cases, we should estimate from: the age mark in the name if available if not from the age group of the bracket, if it is a single age group bracket, if not, we put an error, that the BY cannot be estimated, there is simply no data..”</blockquote></div>
+    <h3>The error of source 5</h3>
+    <p>The message gives each fact that you named, and the link to the results of the bracket:</p>
+    <pre style="white-space:pre-wrap;word-break:break-word"><code>PEW5efs-2026-2027: the birth year of &lt;Surname First name&gt; cannot be estimated. There is no data:
+- no fencer of the fencer table has this name
+- the entry list of the event has no registration with this name
+- the name has no age mark in the source
+- the bracket "V1-2 Women's foil direct" holds more than one age category (V1, V2)
+Results of the bracket: https://www.fencingtimelive.com/events/results/&lt;ID of the bracket&gt;</code></pre>
+    <p>The message goes to Telegram, and the run record keeps it. The public log of the job gives only the count, with no name.</p>
+    <h3>D2: what the run does with that row</h3>
+    <p>This is the one decision of the plan. Rev 3 had a decision D1 about a case that no fencer has. I made that case up, and I withdrew it in rev 4.</p>
+    <div class="tablewrap"><table><thead><tr><th>Option</th><th>What occurs</th></tr></thead><tbody>
+    <tr><td><strong>A (your choice)</strong></td><td>The run sends the error and goes on. It stores the result on a new fencer with no birth year, and that fencer waits under “Nowo zaczytani” for the year from you. This follows your rule of 29 Nov 2026: “send a Telegram error. let the admin look. but make sure you accept ALL data that comes”.</td></tr>
+    <tr><td><strong>B</strong></td><td>The error stops the run before a write, as a finding of the content validation does. Nothing of the event is stored until the fencer has a registration or a fencer table entry.</td></tr>
+    </tbody></table></div>
+    <p>With this rule, Wasilczuk and Jabłońska (mark 2, born 1971) and Irzyk (mark 0, born 1993) are the fencers 318, 105 and 103. Their registrations, with the declared years 1971, 1971 and 1993, agree.</p>
+  </section>
+
+  <section>
+    <p class="kicker">03 · Your second question</p>
+    <h2>Wait for EVF with such brackets, or is the logic clear?</h2>
+    <p>The logic of EVF is clear to me now, and section 01 states it. I do not recommend a wait for EVF as the rule:</p>
+    <ul>
+      <li>The dry run agrees with EVF in each competition, place and N without a wait. The one defect was in our identity step, and rule 2 corrects it with facts that the source has on the day of the event.</li>
+      <li>EVF published Łomianki 3 days after the event. A wait holds the results of our fencers back for those days.</li>
+      <li>EVF has no category V0. The 3 V0 entries of Łomianki (13 results) never come from EVF.</li>
+      <li>EVF's birth date is not a fact for each fencer: 15 of 226 dates are “1986-12-31”, also the date of one of the 3 fencers.</li>
+      <li>EVF's host gave its bot-verification page to our workflow on 13 and 16 December. On such a day we cannot read EVF.</li>
+    </ul>
+    <p>EVF stays the second source. The daily EVF check, released today, compares PROD with EVF in two directions after EVF publishes, and it names each difference.</p>
+  </section>
+
+  <section>
+    <p class="kicker">04 · The design in two pictures</p>
+    <h2>Which part gives what to which part</h2>
+    <p>The flow diagram shows the parts and their outputs. The change is in “Resolve fencers”. It finds the age category of the fencer and gives it to the “Admission” in place of the category of the entry.</p>
+    <div style="overflow-x:auto"><svg viewBox="0 0 1100 430" role="img" aria-label="Flow diagram: the FTL_API reader gives each row of a kept entry with its age mark, and the name of the entry, to the step Resolve fencers. Resolve fencers gives the name of the fencer and the age category of the fencer to the Admission. The database gives the fencers and the declared birth years to the Admission. The Admission gives the fencer that fits, or a new fencer, back to Resolve fencers. Resolve fencers gives one fencer for each row to the ingest run. The ingest run gives each result to the database: in the tournament of the entry, with the place, the N and the category of the entry, as EVF published it." xmlns="http://www.w3.org/2000/svg" style="max-width:100%;height:auto;font-family:Inter,system-ui,sans-serif">
+  <defs>
+    <marker id="idflow-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--accent,#12467e)"/></marker>
+  </defs>
+  <rect x="0" y="0" width="1100" height="430" fill="var(--surface,#ffffff)" stroke="var(--line,#c9d1dc)" rx="8"/>
+
+  <!-- inputs -->
+  <rect x="30" y="50" width="190" height="90" rx="8" fill="var(--surface-2,#dce2ec)" stroke="var(--line-strong,#b3bdcc)"/>
+  <text x="125" y="88" text-anchor="middle" font-size="14" font-weight="700" fill="var(--ink,#0f1319)">FTL_API reader</text>
+  <text x="125" y="110" text-anchor="middle" font-size="12" fill="var(--muted,#414b59)">a kept entry of the source</text>
+
+  <rect x="30" y="290" width="190" height="90" rx="8" fill="var(--surface-2,#dce2ec)" stroke="var(--line-strong,#b3bdcc)"/>
+  <text x="125" y="322" text-anchor="middle" font-size="14" font-weight="700" fill="var(--ink,#0f1319)">Database</text>
+  <text x="125" y="344" text-anchor="middle" font-size="12" fill="var(--muted,#414b59)">the fencer table,</text>
+  <text x="125" y="361" text-anchor="middle" font-size="12" fill="var(--muted,#414b59)">the registrations</text>
+
+  <!-- Resolve fencers -->
+  <rect x="350" y="40" width="250" height="110" rx="8" fill="var(--surface,#ffffff)" stroke="var(--accent,#12467e)" stroke-width="2"/>
+  <text x="475" y="70" text-anchor="middle" font-size="14" font-weight="700" fill="var(--ink,#0f1319)">Resolve fencers</text>
+  <text x="475" y="93" text-anchor="middle" font-size="12" fill="var(--muted,#414b59)">finds the category of the fencer:</text>
+  <text x="475" y="110" text-anchor="middle" font-size="12" fill="var(--muted,#414b59)">the age mark of the row,</text>
+  <text x="475" y="127" text-anchor="middle" font-size="12" fill="var(--muted,#414b59)">else the name of the entry</text>
+
+  <!-- Admission -->
+  <rect x="350" y="280" width="250" height="110" rx="8" fill="var(--surface,#ffffff)" stroke="var(--accent,#12467e)" stroke-width="2"/>
+  <text x="475" y="310" text-anchor="middle" font-size="14" font-weight="700" fill="var(--ink,#0f1319)">Admission</text>
+  <text x="475" y="333" text-anchor="middle" font-size="12" fill="var(--muted,#414b59)">the surname, the first name</text>
+  <text x="475" y="350" text-anchor="middle" font-size="12" fill="var(--muted,#414b59)">and a birth year that fits</text>
+  <text x="475" y="367" text-anchor="middle" font-size="12" fill="var(--muted,#414b59)">the category of the fencer</text>
+
+  <!-- Ingest run -->
+  <rect x="800" y="40" width="250" height="110" rx="8" fill="var(--surface,#ffffff)" stroke="var(--accent,#12467e)" stroke-width="2"/>
+  <text x="925" y="88" text-anchor="middle" font-size="14" font-weight="700" fill="var(--ink,#0f1319)">Ingest run</text>
+  <text x="925" y="110" text-anchor="middle" font-size="12" fill="var(--muted,#414b59)">one write of the event</text>
+
+  <!-- output -->
+  <rect x="760" y="280" width="310" height="110" rx="8" fill="var(--surface-2,#dce2ec)" stroke="var(--line-strong,#b3bdcc)"/>
+  <text x="915" y="308" text-anchor="middle" font-size="14" font-weight="700" fill="var(--ink,#0f1319)">Database: the result</text>
+  <text x="915" y="330" text-anchor="middle" font-size="12" fill="var(--muted,#414b59)">in the tournament of the entry, with the place,</text>
+  <text x="915" y="347" text-anchor="middle" font-size="12" fill="var(--muted,#414b59)">the N and the category of the entry.</text>
+  <text x="915" y="364" text-anchor="middle" font-size="12" fill="var(--muted,#414b59)">As EVF published it.</text>
+
+  <!-- reader to Resolve fencers -->
+  <line x1="220" y1="95" x2="348" y2="95" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#idflow-arrow)"/>
+  <text x="284" y="70" text-anchor="middle" font-size="11" fill="var(--ink,#0f1319)">each row,</text>
+  <text x="284" y="85" text-anchor="middle" font-size="11" fill="var(--ink,#0f1319)">its age mark,</text>
+  <text x="284" y="112" text-anchor="middle" font-size="11" fill="var(--ink,#0f1319)">the name of the entry</text>
+
+  <!-- Resolve fencers to Admission -->
+  <line x1="410" y1="150" x2="410" y2="278" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#idflow-arrow)"/>
+  <text x="400" y="205" text-anchor="end" font-size="11" fill="var(--ink,#0f1319)">the name of the fencer,</text>
+  <text x="400" y="221" text-anchor="end" font-size="11" fill="var(--ink,#0f1319)">the category of the fencer</text>
+
+  <!-- Admission to Resolve fencers -->
+  <line x1="540" y1="280" x2="540" y2="152" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#idflow-arrow)"/>
+  <text x="550" y="205" font-size="11" fill="var(--ink,#0f1319)">the fencer that fits,</text>
+  <text x="550" y="221" font-size="11" fill="var(--ink,#0f1319)">or a new fencer</text>
+
+  <!-- Database to Admission -->
+  <line x1="220" y1="335" x2="348" y2="335" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#idflow-arrow)"/>
+  <text x="284" y="311" text-anchor="middle" font-size="11" fill="var(--ink,#0f1319)">the fencers, the</text>
+  <text x="284" y="326" text-anchor="middle" font-size="11" fill="var(--ink,#0f1319)">declared birth years</text>
+
+  <!-- Resolve fencers to Ingest run -->
+  <line x1="600" y1="95" x2="798" y2="95" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#idflow-arrow)"/>
+  <text x="699" y="85" text-anchor="middle" font-size="11" fill="var(--ink,#0f1319)">one fencer for each row</text>
+
+  <!-- Ingest run to the result -->
+  <line x1="925" y1="150" x2="925" y2="278" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#idflow-arrow)"/>
+  <text x="915" y="205" text-anchor="end" font-size="11" fill="var(--ink,#0f1319)">the result of each row, with</text>
+  <text x="915" y="221" text-anchor="end" font-size="11" fill="var(--ink,#0f1319)">the category of the entry</text>
+</svg>
+</div>
+    <h2>Who calls whom, for one row</h2>
+    <p>The sequence diagram shows the calls for the rows of one kept entry. The write of the result is unchanged: the tournament of the entry.</p>
+    <div style="overflow-x:auto"><svg style="max-width:100%;height:auto" viewBox="0 0 1130 900" role="img" aria-label="Sequence diagram: the ingest run gives the rows of one kept entry and the category of the entry to the step Resolve fencers. For each row, Resolve fencers finds the age category of the fencer: the category of the age mark of the row, or else the categories of the name of the entry. It asks the Admission with the name and the category of the fencer. The Admission reads the registrations of that name from the database, and tries the exact identity, an alias, a registration and a fuzzy link. If a fencer fits, it returns that fencer. If no fencer fits, it returns a new fencer, and Resolve fencers makes the fencer with the declared year or with an estimate from the category of the fencer. After the rows, the ingest run writes each result in the tournament of the entry, with the place, the N and the category of the entry." style="width:100%;height:auto;color:var(--ink,#0f1319)">
+  <defs>
+    <marker id="idfix-call" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="10" refX="10" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--accent,#12467e)"/></marker>
+    <marker id="idfix-open" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M1,1 L10,6 L1,11" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6"/></marker>
+    <marker id="idfix-call-r" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="10" refX="10" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--danger,#9e2418)"/></marker>
+    <marker id="idfix-open-r" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M1,1 L10,6 L1,11" fill="none" stroke="var(--danger,#9e2418)" stroke-width="1.6"/></marker>
+  </defs>
+  <rect x="4" y="4" width="1122" height="892" rx="6" fill="none" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4"/>
+  <path d="M4 4 h444 v15 l-8 8 H4 z" fill="var(--accent-soft,#dbe7f5)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4"/>
+  <text x="14" y="21" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="11.5" font-weight="700" fill="var(--accent,#12467e)">sd The identity of one row of a kept entry, with the fix</text>
+  <rect x="26" y="36" width="738" height="792" rx="10" fill="var(--accent-soft,#dbe7f5)" fill-opacity="0.45" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.2" stroke-dasharray="3 4"/>
+  <text x="395" y="52" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="10.5" font-weight="700" letter-spacing="1" fill="var(--accent,#12467e)">GITHUB ACTIONS</text>
+  <rect x="906" y="36" width="168" height="792" rx="10" fill="var(--accent-soft,#dbe7f5)" fill-opacity="0.45" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.2" stroke-dasharray="3 4"/>
+  <text x="990" y="52" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="10.5" font-weight="700" letter-spacing="1" fill="var(--accent,#12467e)">CERT (OR LOCAL)</text>
+  <path d="M110 118 L110 822" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <path d="M380 118 L380 822" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <path d="M680 118 L680 822" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <path d="M990 138 L990 822" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <rect x="34" y="68" width="152" height="50" rx="8" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.6"/>
+  <text x="110" y="89" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">Ingest run</text>
+  <text x="110" y="106" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">cert_apply.py</text>
+  <rect x="304" y="68" width="152" height="50" rx="8" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.6"/>
+  <text x="380" y="89" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">Resolve fencers</text>
+  <text x="380" y="106" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">stages.py</text>
+  <rect x="604" y="68" width="152" height="50" rx="8" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.6"/>
+  <text x="680" y="89" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">Admission</text>
+  <text x="680" y="106" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">admit()</text>
+  <g fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.6"><path d="M964 71 v24 a26 7 0 0 0 52 0 v-24"/><ellipse cx="990" cy="71" rx="26" ry="7"/></g>
+  <text x="990" y="119" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">Database</text>
+  <text x="990" y="134" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">of the run</text>
+  <rect x="375" y="194" width="10" height="546" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <rect x="675" y="340" width="10" height="264" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <rect x="298" y="488" width="774" height="194" rx="3" fill="none" stroke="var(--muted,#414b59)" stroke-width="1.2"/>
+  <path d="M298 488 h44 v12 l-7 7 H298 z" fill="var(--accent-soft,#dbe7f5)" stroke="var(--muted,#414b59)" stroke-width="1.2"/>
+  <text x="306" y="502" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="11" font-weight="700" fill="var(--accent,#12467e)">alt</text>
+  <rect x="345" y="489" width="106" height="18" rx="3" fill="var(--surface,#fff)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1"/>
+  <text x="350" y="502" font-family="system-ui,sans-serif" font-size="11.5" font-style="italic" fill="currentColor">[a fencer fits]</text>
+  <path d="M298 556 H1072" stroke="var(--muted,#414b59)" stroke-width="1.2" stroke-dasharray="7 4" fill="none"/>
+  <rect x="303" y="559" width="112" height="18" rx="3" fill="var(--surface,#fff)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1"/>
+  <text x="308" y="572" font-family="system-ui,sans-serif" font-size="11.5" font-style="italic" fill="currentColor">[no fencer fits]</text>
+  <rect x="292" y="208" width="786" height="494" rx="3" fill="none" stroke="var(--muted,#414b59)" stroke-width="1.2"/>
+  <path d="M292 208 h52 v12 l-7 7 H292 z" fill="var(--accent-soft,#dbe7f5)" stroke="var(--muted,#414b59)" stroke-width="1.2"/>
+  <text x="300" y="222" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="11" font-weight="700" fill="var(--accent,#12467e)">loop</text>
+  <rect x="347" y="209" width="156" height="18" rx="3" fill="var(--surface,#fff)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1"/>
+  <text x="352" y="222" font-family="system-ui,sans-serif" font-size="11.5" font-style="italic" fill="currentColor">[each row of the entry]</text>
+  <path d="M110 194 L375 194" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#idfix-call)"/>
+  <text x="245" y="174" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">1 · rows of a kept entry,</text>
+  <text x="245" y="188" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">category of the entry</text>
+  <path d="M385 246 h30 v46 h-30" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#idfix-call)"/>
+  <text x="425" y="258" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">2 · category of the fencer:</text>
+  <text x="425" y="272" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">the age mark of the row,</text>
+  <text x="425" y="286" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">else the name of the entry</text>
+  <path d="M385 340 L675 340" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#idfix-call)"/>
+  <text x="530" y="320" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">3 · admit(name,</text>
+  <text x="530" y="334" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">category of the fencer)</text>
+  <path d="M685 388 L990 388" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#idfix-call)"/>
+  <text x="835" y="368" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">4 · read the registrations</text>
+  <text x="835" y="382" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">of the name</text>
+  <path d="M990 422 L685 422" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#idfix-open)"/>
+  <text x="835" y="416" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">the declared birth year</text>
+  <path d="M685 442 h30 v32 h-30" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#idfix-call)"/>
+  <text x="725" y="454" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">5 · exact identity, alias,</text>
+  <text x="725" y="468" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">registration, fuzzy link</text>
+  <path d="M675 540 L385 540" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#idfix-open)"/>
+  <text x="530" y="534" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">the fencer that fits</text>
+  <path d="M675 604 L385 604" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#idfix-open)"/>
+  <text x="530" y="598" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">a new fencer</text>
+  <path d="M385 666 L990 666" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#idfix-call)"/>
+  <text x="530" y="632" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">6 · write the new fencer:</text>
+  <text x="530" y="646" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">the declared year, or an estimate</text>
+  <text x="530" y="660" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">from the category of the fencer</text>
+  <path d="M375 740 L110 740" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#idfix-open)"/>
+  <text x="245" y="734" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">one fencer for each row</text>
+  <path d="M110 802 L990 802" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#idfix-call)"/>
+  <text x="245" y="768" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">7 · write each result in the</text>
+  <text x="245" y="782" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">tournament of the entry: the place,</text>
+  <text x="245" y="796" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">the N, the category of the entry</text>
+  <path d="M12 832 H1118" stroke="var(--line-strong,#b3bdcc)" stroke-width="1" fill="none"/>
+  <path d="M20 852 H52" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#idfix-call)"/>
+  <text x="60" y="856" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">call: the sender waits</text>
+  <path d="M220 852 H252" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#idfix-open)"/>
+  <text x="260" y="856" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">message: the sender does not wait</text>
+  <path d="M489 852 H521" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#idfix-open)"/>
+  <text x="529" y="856" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">answer</text>
+  <rect x="600" y="844" width="9" height="16" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <text x="628" y="856" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">a participant at work</text>
+  <rect x="784" y="845" width="28" height="14" rx="3" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.4"/>
+  <text x="822" y="856" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">part of our system</text>
+  <g fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"><path d="M963 847 v9 a10 3 0 0 0 20 0 v-9"/><ellipse cx="973" cy="847" rx="10" ry="3"/></g>
+  <text x="997" y="856" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">data store</text>
+  <rect x="22" y="869" width="28" height="14" rx="4" fill="var(--accent-soft,#dbe7f5)" fill-opacity="0.6" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.2" stroke-dasharray="3 4"/>
+  <text x="60" y="880" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">environment or platform</text>
+</svg>
+</div>
+  </section>
+
+  <section>
+    <p class="kicker">05 · The work</p>
+    <h2>Order of work, after your signature</h2>
+    <ol class="steps">
+      <li><strong>Records first.</strong> An amendment of ADR-129 §1 (the third value of identity) and of ADR-130 §6, for your signature before code.</li>
+      <li><strong>Tests, RED first, with invented fencers:</strong>
+        <ul>
+          <li>A V2 fencer with the mark (2) in a “V1-2” entry is the fencer of the table.</li>
+          <li>A V0 fencer with the mark (0) in a V1 entry is the fencer of the table.</li>
+          <li>With no mark, a name of two categories accepts each of them.</li>
+          <li>A namesake of a different category does not match.</li>
+          <li>The run uses a registration with a year of the fencer's category.</li>
+          <li>A late entry with an age mark gets the estimate of that mark.</li>
+          <li>A late entry with no age mark in a bracket of one age category gets the estimate of that category.</li>
+          <li>A late entry with no age mark in a bracket of two age categories gives the error. The text has the four facts and the link to the results of the bracket.</li>
+          <li>With the error, the run stores each result of the event (D2 A).</li>
+          <li>An entry with one category follows the general rule of today.</li>
+          <li>A row of a different country follows the same rule.</li>
+          <li>The result keeps the category of the entry.</li>
+          <li>The test event with the structure of Łomianki gives 0 new fencers that the table holds.</li>
+        </ul></li>
+      <li><strong>Code.</strong> <code>python/pipeline/stages.py</code> (<code>_admit_international_rows</code>), <code>python/pipeline/international_admission.py</code> (<code>admit</code>, <code>registration_fit</code>), <code>python/pipeline/plugins/resolve_fencers.py</code> (the estimate of a new fencer). No migration.</li>
+      <li><strong>Documents.</strong> The handbook page of the ingestion, the specification, the RTM.</li>
+      <li><strong>Gates.</strong> <code>scripts/preflight.sh</code> with exit 0. A commit and a release on your word.</li>
+      <li><strong>The second dry run of Łomianki on LOCAL</strong>, with a report page for your sign-off. Then the ingest on CERT, your save under “Nowo zaczytani”, and the promote.</li>
+    </ol>
+    <h3>The proof</h3>
+    <ul>
+      <li>The second dry run gives 22 tournaments and 110 results, 7 new fencers and 0 duplicates, and no finding of the kind “identity”.</li>
+      <li>Each of EVF's 87 rows with the country POL is a result in the same competition, with the same place and N.</li>
+      <li>Each such result is on the fencer that the table holds, or on one of the 3 new fencers that EVF also has.</li>
+    </ul>
+    <h3>What I need from you for the second dry run</h3>
+    <p>LOCAL holds the first dry run. The second dry run needs LOCAL as a copy of PROD again. Tell me when your check of LOCAL is over, and I make the copy.</p>
+  </section>
+
+  <p class="foot">Fix plan · the person of a row · rev 4 · signed 17 Dec 2026 (D2 A) · no code yet</p>
+</div>
+</body>

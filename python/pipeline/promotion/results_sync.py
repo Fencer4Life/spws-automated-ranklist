@@ -526,8 +526,9 @@ def _said(c: Cycle) -> _Said:
     the admin look"). A cycle whose run gave the event a weapon and a new code
     names them before the error (Q22 A, 03.13): the ingest of the sync is
     quiet. A cycle whose run dropped rows of the source adds that error too
-    (OPH.ROW.05, D4 B of the plan fixes-after-munich-trial). The lines change no
-    verdict and no pause.
+    (OPH.ROW.05, D4 B of the plan fixes-after-munich-trial), and so does a
+    cycle whose run made a fencer with no birth year (ADR-129 R18). The lines
+    change no verdict and no pause.
 
     ADR-124, D4 A: in the safe delay window of the engines that the run read,
     the error of an absent weapon waits, and the line says that the event waits
@@ -543,7 +544,20 @@ def _said(c: Cycle) -> _Said:
         line = f"{line}\n{'❌' if due else '⏳'} {text}"
     if (error := _dropped_rows_error(c)) is not None:
         line = f"{line}\n❌ {error}"
+    if (error := _birth_year_error(c)) is not None:
+        line = f"{line}\n❌ {error}"
     return _Said(said.verdict, line, said.pause)
+
+
+def _birth_year_error(c: Cycle) -> str | None:
+    """The new fencers of the cycle's run whose birth year no data gives
+    (ADR-129 R18), as a manual CERT ingest sends them."""
+    from python.pipeline import international_admission
+
+    cmp, run = c.comparison, c.run
+    if cmp is None or not cmp.changed or run is None or run.get("status") != "FINISHED":
+        return None
+    return international_admission.birth_year_no_data_error(c.code, run.get("listings") or {})
 
 
 def _dropped_rows_error(c: Cycle) -> str | None:

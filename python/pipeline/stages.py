@@ -32,6 +32,8 @@ from python.pipeline.international_admission import (
     REJECTED,
     STORED,
     admit,
+    bracket_age_categories,
+    fencer_age_categories,
     fold_federation,
     roster_nationality,
 )
@@ -112,6 +114,12 @@ def _admit_international_rows(
     The triples come one by one, so a fencer that the caller adds to
     ``fencer_db`` for one row is in the roster of the next row (ADR-129 §2:
     one person twice in one event is one fencer).
+
+    ADR-129 R17 (17 Dec 2026): the admission gets the age category of the
+    fencer, not of the bracket. It is the age mark of the row. With no mark it
+    is one of the categories that the bracket holds. The category of the
+    triple stays the category of the bracket, so the result is in its
+    tournament.
     """
     if not _is_international_intake(ctx.event):
         yield from ((cat, r, None) for cat, r in rows)
@@ -123,16 +131,18 @@ def _admit_international_rows(
     starters = set(db.fetch_spws_starter_ids())
     registrations = _Registrations(db)
     gender = getattr(ctx.parsed, "gender", None)
+    held = bracket_age_categories(ctx.parsed)
     for cat, r in rows:
         name = r.fencer_name
         if ctx.overrides.identity_for(name) or ctx.overrides.match_method_for(name):
             yield (cat, r, None)
             continue
         country = getattr(r, "fencer_country", None)
+        who = fencer_age_categories(r, held)
         a = admit(
             name,
             country,
-            category=cat,
+            category=(who[0] if len(who) == 1 else who) if who else cat,
             season_end_year=ctx.season_end_year,
             roster=fencer_db,
             spws_starters=starters,

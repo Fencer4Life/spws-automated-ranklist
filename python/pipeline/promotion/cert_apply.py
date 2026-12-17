@@ -301,6 +301,26 @@ def _send_dropped_rows_error(event_code: str, plan: Any, notifier: Any) -> None:
         notifier.error(text)
 
 
+def _send_birth_year_errors(event_code: str, plan: Any, notifier: Any) -> None:
+    """ADR-129 R18, source 5 (the user's rule of 17 Dec 2026): the error of each
+    new fencer whose birth year no data gives. It stops nothing (D2 A): the run
+    stored the result on a fencer with no birth year. Telegram gets the full
+    text, with the name, the four facts and the link to the results of the
+    bracket. The log gives the count only, because it names no fencer."""
+    from python.pipeline import international_admission
+
+    text = international_admission.birth_year_no_data_error(event_code, plan.listings)
+    if text is None:
+        return
+    n = len(international_admission.no_data_fencers(plan.listings))
+    print(
+        f"{event_code}: {n} new fencer{'' if n == 1 else 's'} with no birth year, because no "
+        "data gives one. Telegram and the run row have the names."
+    )
+    if notifier is not None:
+        notifier.error(text)
+
+
 def _refuse_a_taken_code(event: dict, read: Any, db: Any, notifier: Any, target: str) -> None:
     """Stop the run before a write when the weapons read give the event the
     code of a second event (plan ftl-results-api-reader rev 9, 03.11). Telegram
@@ -674,6 +694,8 @@ def ingest_recorded(
     _send_absent_error(event, plan, notifier)
     # D4 B: the rows that a reader dropped are one error for the admin.
     _send_dropped_rows_error(event_code, plan, notifier)
+    # ADR-129 R18: a new fencer whose birth year no data gives is one error.
+    _send_birth_year_errors(event_code, plan, notifier)
     # ADR-129 §3: each new fencer and each fuzzy link, by name, to Telegram.
     _send_identity_changes(event_code, plan, db, notifier, target)
     # S2 A: an event of an ended season was completed although something would

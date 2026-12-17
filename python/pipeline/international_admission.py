@@ -41,8 +41,9 @@ from __future__ import annotations
 
 import json
 import re
-from collections.abc import Callable, Iterable
+from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass
+from typing import Any
 
 from python.matcher.fuzzy_match import (
     _birth_year_contradicts,  # pyright: ignore[reportPrivateUsage]
@@ -53,6 +54,12 @@ from python.matcher.fuzzy_match import (
 )
 from python.pipeline import organizers as _organizers
 from python.pipeline.name_classify import classify_alias_pair
+
+# ADR-129 R17 (17 Dec 2026): the age category of a fencer. One category for a
+# bracket of one age category, or for a row with an age mark. Two or more for
+# a row with no age mark in a bracket that holds two or more: the birth year
+# then fits when it fits one of them.
+Category = str | Sequence[str] | None
 
 STORED = "STORED"
 PENDING = "PENDING"  # ADR-106 §2; since ADR-129 no row of admit() is PENDING
@@ -127,21 +134,145 @@ def _words(text: str) -> list[str]:
     return fold_diacritics(canonicalize_scraped_name(text)).upper().split()
 
 
-def _fits(birth_year: int | None, category: str | None, season_end_year: int) -> bool:
-    """The birth year fits the bracket's category. EVF categories go by
-    calendar year, so the year before the season's end year is accepted too
-    (an autumn event). An unknown birth year cannot confirm the category."""
-    if birth_year is None or category is None:
+def _cats(category: Category) -> tuple[str, ...]:
+    """The categories of ``category`` as a tuple; none for None."""
+    if category is None:
+        return ()
+    return (category,) if isinstance(category, str) else tuple(category)
+
+
+def _fits(birth_year: int | None, category: Category, season_end_year: int) -> bool:
+    """The birth year fits the category of the fencer (one of them, when the
+    bracket holds two or more and the row has no age mark, ADR-129 R17). EVF
+    categories go by calendar year, so the year before the season's end year
+    is accepted too (an autumn event). An unknown birth year cannot confirm
+    the category."""
+    if birth_year is None:
         return False
     return any(
-        birth_year_matches_category(birth_year, category, y)
+        birth_year_matches_category(birth_year, c, y)
+        for c in _cats(category)
         for y in (season_end_year, season_end_year - 1)
     )
 
 
+def _contradicts(fencer: dict, category: Category, season_end_year: int) -> bool:
+    """The confirmed birth year of the fencer puts him outside each category
+    of ``category``. An unknown or estimated year contradicts nothing."""
+    cats = _cats(category)
+    if not cats:
+        return False
+    return all(_birth_year_contradicts(fencer, c, season_end_year) for c in cats)
+
+
+_MARK = re.compile(r"[0-4]")
+
+
+def mark_category(marker: object) -> str | None:
+    """The age category of an age mark of the source ("2", "(2)"), or None."""
+    if marker is None:
+        return None
+    found = _MARK.search(str(marker))
+    return f"V{found.group(0)}" if found else None
+
+
+def bracket_age_categories(parsed: Any) -> tuple[str, ...]:
+    """ADR-129 R17: the age categories that a bracket holds, in order. They
+    come from the age marks of its fencers, from its name when the name gives
+    an age category, and from its own category. Two or more is the exception:
+    the bracket then says nothing about the age of one fencer."""
+    from python.tools.scrape_ftl_event_urls import name_facts
+
+    held: set[str] = set()
+    for r in getattr(parsed, "results", None) or []:
+        mark = mark_category(getattr(r, "raw_age_marker", None))
+        if mark:
+            held.add(mark)
+    name = getattr(parsed, "tournament_name", None)
+    if name:
+        facts = name_facts(str(name))
+        if facts.names_a_category:
+            held.update(facts.categories)
+    own = getattr(parsed, "category_hint", None)
+    if isinstance(own, str) and re.fullmatch(r"V[0-4]", own):
+        held.add(own)
+    return tuple(sorted(held))
+
+
+def fencer_age_categories(row: Any, held: Sequence[str]) -> tuple[str, ...]:
+    """ADR-129 R17: the age category of the fencer of a row. It is the age
+    mark of the row. With no mark it is one of the categories that the bracket
+    holds (``held``)."""
+    mark = mark_category(getattr(row, "raw_age_marker", None))
+    return (mark,) if mark else tuple(held)
+
+
+def estimate_category(row: Any, held: Sequence[str]) -> str | None:
+    """ADR-129 R18, sources 3 and 4: the category that gives the estimate of a
+    birth year. It is the age mark of the row, else the category of a bracket
+    that holds one age category. None: no data gives a birth year (source 5)."""
+    mark = mark_category(getattr(row, "raw_age_marker", None))
+    if mark:
+        return mark
+    return held[0] if len(held) == 1 else None
+
+
+# ADR-129 R18: where the birth year of a new fencer comes from.
+BY_ENTRY_LIST, BY_SOURCE, BY_AGE_MARK, BY_BRACKET, BY_NONE = (
+    "entry list",
+    "source",
+    "age mark",
+    "bracket",
+    "none",
+)
+
+
+def no_data_fencers(listings: Mapping[str, Any]) -> list[tuple[dict, dict]]:
+    """The new fencers of a run for whom no data gives a birth year (ADR-129
+    R18, source 5), each with the record of its bracket. ``listings`` is the
+    record of the run (``jsonb_listings``)."""
+    return [
+        (made, entry)
+        for entry in listings.get("rounds") or []
+        for made in (entry.get("identity") or {}).get("created") or []
+        if made.get("birth_year_source") == BY_NONE
+    ]
+
+
+def birth_year_no_data_error(code: str, listings: Mapping[str, Any]) -> str | None:
+    """ADR-129 R18, source 5: the error of a run for each new fencer whose
+    birth year no data gives, or None. The user's rule of 17 Dec 2026: the
+    message names each absent fact and has the link to the results of the
+    bracket. The error stops nothing (D2 A): the run stored the result on a
+    fencer with no birth year. The text names a fencer, so it goes to Telegram
+    and to the run record, never to the public log."""
+    blocks = []
+    for made, entry in no_data_fencers(listings):
+        who = f"{made.get('txt_surname')} {made.get('txt_first_name')}"
+        held = ", ".join(made.get("bracket_categories") or [])
+        # A bracket of one age category gives an estimate, so here it holds two
+        # or more. A bracket with no age category at all gives none either.
+        bracket = f"holds more than one age category ({held})" if held else "gives no age category"
+        blocks.append(
+            "\n".join(
+                [
+                    f"{code}: the birth year of {who} cannot be estimated. There is no data:",
+                    "- no fencer of the fencer table has this name",
+                    "- the entry list of the event has no registration with this name",
+                    "- the name has no age mark in the source",
+                    f'- the bracket "{entry.get("name")}" {bracket}',
+                    f"Results of the bracket: {entry.get('url')}",
+                    "The result is stored on a new fencer with no birth year. "
+                    "Give the year in the view Fencers (Nowo zaczytani).",
+                ]
+            )
+        )
+    return "\n\n".join(blocks) if blocks else None
+
+
 def _year_fits(
     fencer: dict,
-    category: str | None,
+    category: Category,
     season_end_year: int,
     row_year: int | None,
     *,
@@ -159,7 +290,7 @@ def _year_fits(
     by = fencer.get("int_birth_year")
     if row_year is None:
         if unknown_ok:
-            return not _birth_year_contradicts(fencer, category, season_end_year)
+            return not _contradicts(fencer, category, season_end_year)
         return _fits(by, category, season_end_year)
     if by is None:
         return unknown_ok
@@ -170,7 +301,7 @@ def _year_fits(
 
 def identity_matches(
     name: str,
-    category: str | None,
+    category: Category,
     season_end_year: int,
     roster: Iterable[dict],
     row_year: int | None = None,
@@ -206,7 +337,7 @@ def _alias_list(value: object) -> list[str]:
 
 
 def alias_matches(
-    name: str, category: str | None, season_end_year: int, roster: Iterable[dict]
+    name: str, category: Category, season_end_year: int, roster: Iterable[dict]
 ) -> list[int]:
     """The roster fencers one of whose user-confirmed, unrevoked aliases is
     this source row's name (whole words, Polish letters folded, a further
@@ -228,7 +359,7 @@ def alias_matches(
 
 def stored_alias_matches(
     name: str,
-    category: str | None,
+    category: Category,
     season_end_year: int,
     roster: Iterable[dict],
     row_year: int | None = None,
@@ -261,7 +392,7 @@ def _first_up(text: str) -> str:
 
 def registration_fit(
     name: str,
-    category: str | None,
+    category: Category,
     season_end_year: int,
     registrations: Iterable[dict],
     bracket_gender: str | None,
@@ -318,7 +449,7 @@ def registration_fit(
 
 def fuzzy_link(
     name: str,
-    category: str | None,
+    category: Category,
     season_end_year: int,
     roster: list[dict],
     bracket_gender: str | None,
@@ -329,24 +460,34 @@ def fuzzy_link(
     category tells the fencers apart, a birth year that does not contradict),
     the gender of the fencer fits the bracket, and ``classify_alias_pair``
     says the same person. (id_fencer or None, the score)."""
-    best = find_best_match(
-        name,
-        roster,
-        age_category=category,
-        season_end_year=season_end_year,
-        bracket_gender=bracket_gender,
-    )
-    if best.id_fencer is None or best.status != "AUTO_MATCHED" or not best.matched_name:
-        return None, best.confidence
-    fencer = next((f for f in roster if f["id_fencer"] == best.id_fencer), {})
-    gender = fencer.get("enum_gender")
-    if bracket_gender is not None and gender is not None and gender != bracket_gender:
-        return None, best.confidence
-    if classify_alias_pair(name, best.matched_name)[0] != "✓":
-        return None, best.confidence
-    if not _year_fits(fencer, category, season_end_year, row_year, unknown_ok=True):
-        return None, best.confidence
-    return best.id_fencer, best.confidence
+    # ADR-129 R17: with two or more categories of the fencer, the matcher runs
+    # for each of them, and the link needs one fencer over them all.
+    linked: dict[int, float] = {}
+    confidence = 0.0
+    for one in _cats(category) or (None,):
+        best = find_best_match(
+            name,
+            roster,
+            age_category=one,
+            season_end_year=season_end_year,
+            bracket_gender=bracket_gender,
+        )
+        confidence = max(confidence, best.confidence)
+        if best.id_fencer is None or best.status != "AUTO_MATCHED" or not best.matched_name:
+            continue
+        fencer = next((f for f in roster if f["id_fencer"] == best.id_fencer), {})
+        gender = fencer.get("enum_gender")
+        if bracket_gender is not None and gender is not None and gender != bracket_gender:
+            continue
+        if classify_alias_pair(name, best.matched_name)[0] != "✓":
+            continue
+        if not _year_fits(fencer, one, season_end_year, row_year, unknown_ok=True):
+            continue
+        linked[best.id_fencer] = best.confidence
+    if len(linked) != 1:
+        return None, confidence
+    ((id_fencer, score),) = linked.items()
+    return id_fencer, score
 
 
 def is_fie_type(tournament_type: str | None) -> bool:
@@ -359,7 +500,7 @@ def admit(
     name: str,
     printed_country: str | None,
     *,
-    category: str | None,
+    category: Category,
     season_end_year: int,
     roster: list[dict],
     spws_starters: set[int] | frozenset[int],
@@ -515,7 +656,7 @@ def _admit_pol(
     hits: list[int],
     reason: str,
     *,
-    category: str | None,
+    category: Category,
     season_end_year: int,
     roster: list[dict],
     registration: Callable[[], tuple[int | None, dict | None]],
