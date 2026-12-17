@@ -30,7 +30,7 @@
   </g>
   <g font-family="system-ui,sans-serif" fill="currentColor" font-size="13.5" font-weight="700">
     <text x="32" y="174">A row printed POL</text>
-    <text x="32" y="354">A row of another country</text>
+    <text x="32" y="354">A row of another</text><text x="32" y="372">country</text>
     <text x="252" y="120">Four steps; the first that</text><text x="252" y="137">gives one fencer ends it</text>
     <text x="532" y="68">One fencer found</text>
     <text x="532" y="196">No fencer: a new fencer</text>
@@ -41,14 +41,14 @@
   </g>
   <g font-family="system-ui,sans-serif" fill="var(--muted,#414b59)" font-size="12">
     <text x="32" y="194">in a bracket of an</text><text x="32" y="210">international event</text><text x="32" y="226">(EVF, FIE)</text>
-    <text x="32" y="374">not changed by</text><text x="32" y="390">this decision</text>
+    <text x="32" y="392">not changed by</text><text x="32" y="408">this decision</text>
     <text x="252" y="164">1 · same surname, first name</text><text x="252" y="180">    and birth year</text>
     <text x="252" y="204">2 · a known alias</text>
     <text x="252" y="228">3 · a registration for an event</text>
     <text x="252" y="252">4 · a sure fuzzy match;</text><text x="252" y="268">    the name becomes an alias</text>
     <text x="252" y="290">Namesakes: only a registration</text>
     <text x="532" y="88">The result is stored for that</text><text x="532" y="104">fencer. An estimated or no</text><text x="532" y="120">birth year takes the year of</text><text x="532" y="136">the row; so can a declared year.</text>
-    <text x="532" y="216">The declared birth year, else an</text><text x="532" y="232">estimate from the category,</text><text x="532" y="248">marked as an estimate.</text><text x="532" y="264">The result is stored. No wait.</text>
+    <text x="532" y="216">The declared birth year, else an</text><text x="532" y="232">estimate: the fencer's age mark,</text><text x="532" y="248">or a bracket of one category.</text><text x="532" y="264">No data: no year, and an error.</text>
     <text x="532" y="344">of a deleted fencer: no new</text><text x="532" y="360">fencer, no result</text>
     <text x="532" y="436">stored only for a fencer</text><text x="532" y="452">with an SPWS start</text>
     <text x="812" y="164">in the view Fencers, on CERT:</text><text x="812" y="180">confirm the year, correct the</text><text x="812" y="196">name, merge two entries,</text><text x="812" y="212">delete, or take a delete back.</text><text x="812" y="230">No listing waits for this.</text>

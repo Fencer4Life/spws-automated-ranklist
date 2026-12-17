@@ -1688,6 +1688,40 @@ class TestFtlOutcome:
         sent, _ = self._run(run=run, comparison=promote_only)
         assert "❌" not in sent[0]
 
+    def test_FAGE_19_a_cycle_that_ingested_sends_the_error_of_a_fencer_with_no_birth_year(self):
+        """ADR-129 R18, source 5 (the user's rule of 17 Dec 2026): the ingest of the
+        sync is quiet, so the cycle's line carries the error of a new fencer whose
+        birth year no data gives. The error has the name, the four facts, the
+        bracket with its age categories and the link to its results. It changes no
+        verdict and no pause."""
+        made = {
+            "id_fencer": 901,
+            "txt_surname": "BEZDANYCH",
+            "txt_first_name": "Irena",
+            "birth_year": None,
+            "birth_year_source": "none",
+            "bracket_categories": ["V1", "V2"],
+        }
+        run = self._promoted()
+        run["listings"]["rounds"][1]["url"] = "https://o/results/u5"
+        run["listings"]["rounds"][1]["identity"] = {"created": [made]}
+        sent, writes = self._run(run=run)
+        assert writes == [("cycle", PPW, "promoted")]
+        head, error = sent[0].split("\n❌ ", 1)
+        assert head.startswith(f"✅ {PPW}")
+        assert error.startswith(f"{PPW}: the birth year of BEZDANYCH Irena cannot be estimated")
+        assert 'the bracket "Women\'s Foil V1" holds more than one age category (V1, V2)' in error
+        assert "https://o/results/u5" in error
+        # A fencer whose year has a source gives no error.
+        made["birth_year"], made["birth_year_source"] = 1981, "age mark"
+        sent, _ = self._run(run=run)
+        assert "❌" not in sent[0]
+        # A cycle that only promotes ingested nothing: it sends no error.
+        made["birth_year"], made["birth_year_source"] = None, "none"
+        promote_only = rs.Comparison(changed=False, promote_only=True, previous_run=14, new=[])
+        sent, _ = self._run(run=run, comparison=promote_only)
+        assert "❌" not in sent[0]
+
     def test_SYNC_CYCLE_21_a_cycle_that_only_promotes_and_a_run_that_read_each_weapon_send_none(
         self,
     ):

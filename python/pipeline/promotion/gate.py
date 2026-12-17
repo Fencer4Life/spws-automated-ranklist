@@ -389,7 +389,10 @@ def _identity(out, rounds, master, checks, roster, env) -> None:
             )
         )
     made_here = _created_at_international_event(master, checks)
+    no_data = _new_fencers_with_no_birth_year(out, rounds, env)
     for f in checks.get("estimated_years") or []:
+        if f.get("id_fencer") in no_data:
+            continue
         if f.get("id_fencer") in made_here:
             # ADR-129 §3 (D2 A, D3 A): a fencer that this international run
             # created is public at once; the admin confirms his year on PROD.
@@ -413,6 +416,31 @@ def _identity(out, rounds, master, checks, roster, env) -> None:
             )
         )
     _duplicates(out, master, roster, env)
+
+
+def _new_fencers_with_no_birth_year(out, rounds, env) -> frozenset[int]:
+    """ADR-129 R18, source 5 (D2 A): a new fencer whose birth year no data gives
+    waits in the view Fencers under "Nowo zaczytani" for the year from the
+    administrator. A fencer that waits is on CERT only (R9), so the finding
+    holds the promote. The run itself stored each result. Returns the ids, so
+    the line of an estimated year does not name the same fencer again."""
+    from python.pipeline.international_admission import no_data_fencers
+
+    ids: set[int] = set()
+    for made, entry in no_data_fencers({"rounds": rounds}):
+        who = f"{made.get('txt_surname')} {made.get('txt_first_name')} (#{made.get('id_fencer')})"
+        out.append(
+            Finding(
+                "identity.new_fencer_no_birth_year",
+                IDENTITY,
+                f"New fencer {who} of {entry.get('name')} has no birth year: no data gives one. "
+                f"Give the year in the view Fencers on {env.name} (Nowo zaczytani). "
+                "The save sends the fencer to PROD and starts the ingest again.",
+            )
+        )
+        if made.get("id_fencer") is not None:
+            ids.add(int(made["id_fencer"]))
+    return frozenset(ids)
 
 
 def _created_at_international_event(

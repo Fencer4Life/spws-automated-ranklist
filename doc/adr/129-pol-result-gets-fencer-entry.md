@@ -4,6 +4,8 @@
 
 **Release 3:** the user signed its plan in chat on 2026-12-15 ("Approve as recommended", D1 to D9, with the user's text "Nowo zaczytani"). The user signed the amendment "release 3" below in chat on 2026-12-15 ("Sign ADR-129"). Release 3 is built test-first. The user approved its sheet in chat on 2026-12-15 ("Approve the sheet": S1 to S4, F1 to F4, with the correction of R12). Release 3 is released to CERT and PROD on 2026-12-15 (main cc648021). A fix of R10 (the fourth condition: an alignment with PROD after the run) was signed by the user in chat on 2026-12-16 ("Sign as recommended", plan `doc/plans/fencer-waits-false-mark-fix-plan-2026-12-15.html`). The fix was built test-first and released to CERT and PROD on 2026-12-16 (main bc70dcbc, Release run 49729169408).
 
+**Amendment of 2026-12-17 (R16 to R21):** the age of a fencer does not come from a bracket of two age categories. The birth year has an order of sources. The user signed its plan in chat on 2026-12-17 ("Sign, D2 = A"). The user signed the text of the amendment in chat on 2026-12-17 ("Sign both"). R22 records the build, and the user signed its reading F1 in chat on 2026-12-17 ("Sign F1 = A"). The build is not released yet.
+
 **Date:** 2026-12-15
 
 **Amends:** [ADR-106](106-international-intake-by-identity-nationality-per-season.md) §1 (a row printed POL is matched in four steps, and makes a fencer when nothing matches. It needs no SPWS start.), §2 (no row is PENDING and nothing stops a listing for identity), and Alternatives item 2 (reversed, with the answer below). [ADR-110](110-ranking-entry-by-roster.md) §1 (a third way into the fencer table).
@@ -72,7 +74,7 @@ A row of another country is decided as in ADR-106 §1: exact identity to a fence
 
 The decision in one picture: the row, the four match steps in their order, the outcomes, and what the administrator decides later. The picture uses no code names. An amendment that makes it wrong redraws it or deletes it.
 
-![Decision diagram: a result row printed POL at an international event goes through four match steps in order: same surname, first name and birth year; a known alias; a registration for an event; a sure fuzzy match, which writes an alias. One fencer found: the result is stored for that fencer, and an estimated or no birth year takes the year of the row, as a declared year can. No fencer: a new fencer with the declared or an estimated birth year, and the result is stored. No fencer and the name of a deleted fencer: nothing is stored. A row of another country follows ADR-106. Later the administrator decides in the view Fencers on CERT, and each change goes to PROD.](../assets/diagrams/pol-result-gets-fencer-decision.svg)
+![Decision diagram: a result row printed POL at an international event goes through four match steps in order: same surname, first name and birth year; a known alias; a registration for an event; a sure fuzzy match, which writes an alias. One fencer found: the result is stored for that fencer, and an estimated or no birth year takes the year of the row, as a declared year can. No fencer: a new fencer, and the result is stored. The birth year is the declared year, else an estimate from the age mark of the fencer, else an estimate from a bracket of one age category. With no data the fencer has no birth year, and the run gives an error. No fencer and the name of a deleted fencer: nothing is stored. A row of another country follows ADR-106. Later the administrator decides in the view Fencers on CERT, and each change goes to PROD.](../assets/diagrams/pol-result-gets-fencer-decision.svg)
 
 How it is built: the handbook page [Identity and recompute](../handbook/subsystems/identity-and-recompute.html#pol-result-gets-fencer) shows two sequence diagrams of the code. One shows the ingest of an international bracket, the other "fencer to PROD". They change with the code.
 
@@ -211,6 +213,99 @@ The decision diagram of this record stays correct. Its last box says that the ad
 - **Pipeline.** `refresh.py` fills the prior events and gives the reason of a stop on a fencer that waits. `gate.py` names the event fields. `cert_apply.py` sends the Telegram message of a blocked run with new fencers. No workflow file changes.
 - **Tests.** pgTAP `161_new_fencer_waits.sql` (NFW.01 to NFW.16). Vitest FADMUI.50 to FADMUI.60. pytest PRIOR.01 to PRIOR.04, NFWT.01 to NFWT.03, GATE.EVENT.01 to GATE.EVENT.05 and ADM.POL.40.
 - **Sheet.** `doc/plans/new-fencer-waits-release-3-sheet-2026-12-15.html`: the before and after pictures of the built view, for the user's approval before the push.
+
+## Amendment of 2026-12-17 — the age of a fencer does not come from a bracket of two age categories
+
+**Status of this amendment:** Accepted. The user signed its plan in chat on 2026-12-17 ("Sign, D2 = A": `doc/plans/person-of-a-row-not-by-entry-category-plan-2026-12-17.html`, rev 4), and this text in chat on 2026-12-17 ("Sign both"). The build is not released yet.
+
+### R16 · What the dry run of Łomianki showed
+
+On 2026-12-17 the released code ran on LOCAL with the saved read of `PEW5efs-2026-2027`. It gave 22 tournaments and 110 results. It made 10 new fencers, and 3 of them are fencers that the fencer table holds:
+
+| Result in the source | Entry | The fencer in the fencer table |
+| --- | --- | --- |
+| Wasilczuk Beata, place 3 of 6 | "V1-2 Women's foil direct" | 318, born 1971 (V2) |
+| Jabłońska Ewa, place 6 of 6 | "V1-2 Women's foil direct" | 105, born 1971 (V2) |
+| Irzyk Sabina, place 7 of 9 | "V1 Women's épée direct" | 103, born 1993 (V0) |
+
+The cause is in §1 and §2 of this record. Each of the four steps needs a birth year that fits "the category of the bracket". §2 says that each international bracket has one category. [ADR-130](130-ingest-content-validation.md) §6 changed that: an entry with fencers of two age categories is stored as one tournament under the youngest category. A fencer of the older category then fits no step. The run made a new fencer and estimated the birth year 1982 from the category V1.
+
+Each of the 3 fencers has an age mark in the source ("(2)", "(2)", "(0)") and a registration for the event with the correct year. The run used neither. The gate named each of the 3 as a possible duplicate and blocked the run. Nothing went to CERT or PROD.
+
+EVF published each of the 3 results in the competition of the entry, with the same place, for the one known fencer (event number 96, read on 2026-12-17). The dry run agrees with EVF in each competition, place and N. Only the person of the 3 rows differs.
+
+### R17 · A bracket of two age categories is the exception
+
+The user's words of 2026-12-17:
+
+> here we have a mixe categoty direct elimination. so there are V2 and V1 fencers.
+
+> this is an exception from the general rule. rare but unfortunately occuring
+
+> we should not be duplicating fencers by inventing their BY from a mixed age group bracket.
+
+- **The general rule stays.** A bracket with one age category follows §1 and §2 as they are.
+- **The exception has two signs.** The fencers of the bracket have the age marks of two or more categories. Or the name of the bracket gives two or more categories.
+- **In the exception, the bracket says nothing about the age of one fencer.** The age category of a fencer is the age mark that the source gives for that fencer. With no age mark, it is one of the categories that the bracket holds.
+- **Each step of §1 uses that category** in place of "the category of the bracket". The steps are the exact identity, the alias, the registration and the fuzzy match. Rule R2 (the declared year against a confirmed year, D14) uses it too.
+- **The rule applies to each row.** The exact identity decides a row of another country ([ADR-106](106-international-intake-by-identity-nationality-per-season.md) §1), and that identity uses the same category.
+
+### R18 · The order of the sources of a birth year
+
+The user's words of 2026-12-17:
+
+> on Turnaments where we are doing the registration for the event, we should have 99% of the fencers either in fencer table or the entry list this means BY is available. the 1% left are the late commers, which should be forbidden but we must support it. so only in such cases, we should estimate from: the age mark in the name if available if not from the age group of the bracket, if it is a single age group bracket, if not, we put an error, that the BY cannot be estimated, there is simply no data.. (no fencer table entry, no entry list data, no age group mark for the name, and the bracket is more than one age group.. put all this in the Error message along wiith a link to the bracket results URL)
+
+The birth year of a row comes from the first source of this list that has it:
+
+1. The fencer table: the fencer that the steps of §1 find.
+2. The entry list of the event: the declared year of the registration.
+3. An estimate from the age mark in the name, with `bool_birth_year_estimated` set.
+4. An estimate from the age category of the bracket, only if the bracket holds one age category. The estimate has the same mark.
+5. No birth year. The run gives an error.
+
+The error of source 5 names each fact:
+
+- No fencer of the fencer table has the name.
+- The entry list has no registration with the name.
+- The name has no age mark.
+- The bracket holds more than one age category.
+
+The error names the bracket and its categories, and it has the link to the results of the bracket.
+
+The run sends the error and goes on (D2 A). It stores the result on a new fencer with no birth year. That fencer waits in the view Fencers under "Nowo zaczytani" for the year from the administrator. This follows the user's rule of 2026-11-29: an error for the administrator never stops a run and never drops data. The Telegram message and the run record have the full text. The public log of the job gives the count only.
+
+This replaces one sentence of §2: "The birth year is estimated from the category". No birth year is estimated from a bracket of two or more age categories.
+
+### R19 · What does not change
+
+- The result stays in the tournament of the bracket, with the place, the N and the category of the bracket ([ADR-105](105-international-results-keep-source-bracket.md), [ADR-130](130-ingest-content-validation.md) §6). EVF publishes it the same way.
+- A bracket with one age category: §1 and §2 as they are.
+- No identity question stops a listing (§4). A new fencer is public at once, and the administrator decides in the view Fencers (R1).
+- The gate check of a possible duplicate stays as it is.
+
+[ADR-130](130-ingest-content-validation.md) §6 supersedes one sentence of §2: "Each international bracket has one category: a combined bracket is refused before anything is written".
+
+### R20 · The pictures
+
+The decision diagram of this record is redrawn in one box, "No fencer: a new fencer". It now gives the order of R18. The sequence diagram of the ingest on the handbook page Identity and recompute changes with the build.
+
+### R21 · Consequences
+
+- **Code, with the build.** `python/pipeline/stages.py` (`_admit_international_rows` gives the age category of the fencer to `admit`), `python/pipeline/international_admission.py` (`admit`, `registration_fit`), `python/pipeline/plugins/resolve_fencers.py` (the birth year of a new fencer, and the error of source 5). No migration.
+- **Tests, RED first, with invented fencers.** A fencer with the mark of the older category in a bracket of two categories is the fencer of the table. A fencer with the mark of a younger category in a bracket with one category in its name is the fencer of the table. With no mark, a bracket of two categories accepts each of them. A namesake of a different category does not match. A late entry gets the estimate of the age mark, then of a bracket of one category, then the error with no birth year. The run with the error stores each result. The test event with the structure of Łomianki gives no new fencer that the table holds.
+- **The proof.** A second dry run of Łomianki on LOCAL: 22 tournaments, 110 results, 7 new fencers, and no finding of the kind "identity".
+
+### R22 · The build of 2026-12-17
+
+**Status of R22:** Accepted. The user signed F1 in chat on 2026-12-17 ("Sign F1 = A"). R22 records the build of R16 to R21. The build is not released yet.
+
+The build is test-first: FAGE.01 to FAGE.20, with invented fencers. Two facts of the build are not in R21:
+
+- **F1 · How "waits" is built.** R18 says that a fencer with no birth year waits in the view Fencers under "Nowo zaczytani". In this record, a fencer that waits is on CERT only (R9). The gate thus holds the promote of the event with the finding `identity.new_fencer_no_birth_year`. The run stores each result on CERT before that. When the administrator gives the year, the save sends the fencer to PROD and starts the ingest again (R9). The user did not select reading B: the fencer goes to PROD at once with no birth year, as an estimated year does (§3).
+- **F2 · More code than R21 lists.** `python/pipeline/promotion/cert_apply.py` sends the error (`_send_birth_year_errors`). `python/pipeline/promotion/results_sync.py` puts the error in the line of a sync cycle, because the ingest of the sync is quiet. `python/pipeline/promotion/gate.py` has the finding of F1. The run record keeps the source of the year of each new fencer (`birth_year_source`) and the age categories of its bracket.
+
+The proof of R21 is done: the second dry run of Łomianki on LOCAL of 2026-12-17 gives 22 tournaments and 110 results. It makes 7 new fencers, each with the year declared in the entry list. The gate passes. Each of the 87 rows that EVF published with the country POL has the same competition and place on LOCAL. The report is `doc/plans/lomianki-second-dry-run-2026-12-17.html`.
 
 ## Open items
 

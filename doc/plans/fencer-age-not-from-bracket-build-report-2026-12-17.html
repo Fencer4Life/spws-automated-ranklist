@@ -1,0 +1,409 @@
+<meta charset="utf-8">
+<title>Build report: the age of a fencer comes from the own age mark</title>
+<style>
+  :root{
+    --bg:#e8ecf3; --surface:#ffffff; --surface-2:#dce2ec;
+    --ink:#0f1319; --muted:#414b59; --faint:#6b7482;
+    --line:#c9d1dc; --line-strong:#b3bdcc;
+    --accent:#12467e; --accent-ink:#0d3763; --accent-soft:#dbe7f5;
+    --danger:#9e2418; --danger-soft:#f7ddd9;
+    --good:#0f5f37; --good-soft:#d8eede;
+    --warn:#7a4d02; --warn-soft:#f4e6c8;
+    --serif:"Iowan Old Style","Charter","Palatino Linotype",Palatino,Georgia,serif;
+    --sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,"Cascadia Code",Consolas,monospace;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --bg:#12151b; --surface:#1b2029; --surface-2:#232935;
+      --ink:#f1f4f8; --muted:#aeb8c6; --faint:#7c8797;
+      --line:#2c333f; --line-strong:#3c4552;
+      --accent:#8cbdec; --accent-ink:#a9d0f5; --accent-soft:#1a2a3c;
+      --danger:#f59a90; --danger-soft:#331d1a;
+      --good:#6cdc98; --good-soft:#15271b;
+      --warn:#e6bd6f; --warn-soft:#282011;
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#12151b; --surface:#1b2029; --surface-2:#232935;
+    --ink:#f1f4f8; --muted:#aeb8c6; --faint:#7c8797;
+    --line:#2c333f; --line-strong:#3c4552;
+    --accent:#8cbdec; --accent-ink:#a9d0f5; --accent-soft:#1a2a3c;
+    --danger:#f59a90; --danger-soft:#331d1a;
+    --good:#6cdc98; --good-soft:#15271b;
+    --warn:#e6bd6f; --warn-soft:#282011;
+  }
+  :root[data-theme="light"]{
+    --bg:#e8ecf3; --surface:#ffffff; --surface-2:#dce2ec;
+    --ink:#0f1319; --muted:#414b59; --faint:#6b7482;
+    --line:#c9d1dc; --line-strong:#b3bdcc;
+    --accent:#12467e; --accent-ink:#0d3763; --accent-soft:#dbe7f5;
+    --danger:#9e2418; --danger-soft:#f7ddd9;
+    --good:#0f5f37; --good-soft:#d8eede;
+    --warn:#7a4d02; --warn-soft:#f4e6c8;
+  }
+
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:20px;line-height:1.62;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:56rem;margin:0 auto;padding:60px 30px 110px}
+  code,.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+  code{background:var(--surface-2);color:var(--ink);padding:.1em .4em;border-radius:5px;font-size:.82em;font-weight:600;border:1px solid var(--line)}
+  a{color:var(--accent)}
+  a:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:2px}
+
+  .eyebrow{font-family:var(--mono);font-size:14px;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);margin:0 0 16px;font-weight:700}
+  h1{font-family:var(--serif);font-weight:700;font-size:clamp(38px,6vw,56px);line-height:1.06;letter-spacing:-.015em;margin:0 0 20px;text-wrap:balance;max-width:19ch;color:var(--ink)}
+  .dek{font-size:23px;line-height:1.5;color:var(--muted);margin:0 0 28px;max-width:56ch}
+  .dek b{color:var(--ink);font-weight:700}
+  .meta{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 8px}
+  .pill{display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);font-size:14px;letter-spacing:.02em;font-weight:600;padding:7px 13px;border-radius:7px;border:1px solid var(--line-strong);background:var(--surface);color:var(--muted)}
+  .pill .dot{width:8px;height:8px;border-radius:50%;background:var(--accent)}
+  .pill.warn .dot{background:var(--warn)}
+  .pill.danger .dot{background:var(--danger)}
+
+  .rule{height:2px;background:var(--line);border:0;margin:48px 0}
+  section{margin-top:52px}
+  .kicker{font-family:var(--mono);font-size:14px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:700;margin:0 0 10px}
+  h2{font-family:var(--serif);font-weight:700;font-size:33px;line-height:1.14;letter-spacing:-.012em;margin:0 0 18px;text-wrap:balance;color:var(--ink)}
+  h3{font-size:20px;font-weight:800;margin:26px 0 10px;letter-spacing:.005em;color:var(--ink)}
+  p{margin:0 0 16px;max-width:64ch}
+  ul,ol{margin:0 0 16px;padding-left:1.4em;max-width:64ch}
+  li{margin:9px 0}
+  li::marker{color:var(--accent)}
+  strong{font-weight:700;color:var(--ink)}
+  em{font-style:italic;color:var(--ink)}
+
+  .note{border:1px solid var(--line);border-left-width:5px;border-radius:10px;background:var(--surface);padding:18px 22px;margin:20px 0;max-width:none}
+  .note>:last-child{margin-bottom:0}
+  .note .lede{font-weight:800;font-size:19px;margin:0 0 8px;display:flex;align-items:center;gap:11px}
+  .note p{max-width:62ch}
+  .note.danger{border-left-color:var(--danger);background:var(--danger-soft)}
+  .note.danger .lede{color:var(--danger)}
+  .note.good{border-left-color:var(--good);background:var(--good-soft)}
+  .note.good .lede{color:var(--good)}
+  .note.warn{border-left-color:var(--warn);background:var(--warn-soft)}
+  .note.warn .lede{color:var(--warn)}
+  .note.accent{border-left-color:var(--accent);background:var(--accent-soft)}
+  .note.accent .lede{color:var(--accent-ink)}
+  .tick{font-family:var(--mono);font-weight:800;font-size:17px}
+
+  .op{margin:22px 0}
+  .op-tag{display:inline-block;font-family:var(--mono);font-size:14px;font-weight:800;letter-spacing:.09em;padding:5px 12px;border-radius:6px;margin-bottom:2px;background:var(--surface-2);border:1px solid var(--line);color:var(--muted)}
+  .op-tag.c{color:var(--good);background:var(--good-soft);border-color:transparent}
+  .op-tag.u{color:var(--accent);background:var(--accent-soft);border-color:transparent}
+  .op-tag.d{color:var(--danger);background:var(--danger-soft);border-color:transparent}
+  .op .set{font-family:var(--mono);font-size:16px;color:var(--faint);margin-left:10px}
+
+  .tablewrap{overflow-x:auto;margin:18px 0;border:1px solid var(--line);border-radius:10px}
+  table{border-collapse:collapse;width:100%;font-size:17px;min-width:560px}
+  th,td{text-align:left;vertical-align:top;padding:13px 16px;border-bottom:1px solid var(--line)}
+  tr:last-child td{border-bottom:0}
+  thead th{background:var(--surface-2);font-family:var(--mono);font-size:13px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:700}
+  tbody tr:hover{background:var(--surface-2)}
+  td code{background:transparent;border:0;padding:0;font-size:.9em;color:var(--muted)}
+  .chip{font-family:var(--mono);font-size:13px;font-weight:800;letter-spacing:.03em;padding:3px 9px;border-radius:6px;white-space:nowrap}
+  .chip.over{color:var(--danger);background:var(--danger-soft)}
+  .chip.fill{color:var(--accent);background:var(--accent-soft)}
+  .chip.never{color:var(--good);background:var(--good-soft)}
+  .chip.warn{color:var(--warn);background:var(--warn-soft)}
+  .chip.plain{color:var(--muted);background:var(--surface-2);border:1px solid var(--line)}
+  .strike{text-decoration:line-through;color:var(--faint)}
+
+  pre.trace{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-left:5px solid var(--warn);border-radius:10px;padding:16px 20px;margin:18px 0;font-family:var(--mono);font-size:15px;line-height:1.7;color:var(--ink)}
+  pre.trace b{color:var(--danger)}
+
+  ol.steps{counter-reset:step;list-style:none;padding-left:0;max-width:64ch}
+  ol.steps>li{position:relative;padding-left:48px;margin:15px 0;min-height:32px}
+  ol.steps>li::before{counter-increment:step;content:counter(step);position:absolute;left:0;top:-2px;width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:16px;font-weight:800;background:var(--accent);color:#fff;border:0}
+  .foot{margin-top:60px;padding-top:24px;border-top:2px solid var(--line);font-size:15px;color:var(--faint);font-family:var(--mono)}
+</style>
+<body>
+<div class="wrap">
+  <p class="eyebrow">Build report · rev 3 · ADR-129 R16 to R22, ADR-130 amendment · 17 Dec 2026 · built, preflight exit 0, committed on your word</p>
+  <h1>The fix is built: the age of a fencer comes from the own age mark, not from the bracket.</h1>
+  <p class="dek">I built the plan that you signed (“Sign, D2 = A”) and the amendment that you signed (“Sign both”), tests first. The second dry run of Łomianki proves it: 7 new fencers in place of 10, and the gate passes.</p>
+  <p class="dek"><b>At the time of this page, nothing is on CERT or PROD.</b> The release record comes after the Release run. You signed F1 (“Sign F1 = A”) and ran the command for the branch. You gave the word for the commit and the push to main on 17 Dec 2026.</p>
+  <div class="meta">
+    <span class="pill"><span class="dot"></span>Tests: 23 new test cases (FAGE.01 to FAGE.20), RED first.</span>
+    <span class="pill"><span class="dot"></span>pytest: 3,796 passed, 8 skipped, 2 deselected.</span>
+    <span class="pill"><span class="dot"></span>Preflight: exit 0, 26 of 26 gates pass.</span>
+    <span class="pill"><span class="dot"></span>F1 signed. Branch description set.</span>
+  </div>
+  <hr class="rule">
+
+  <section>
+    <p class="kicker">00 · Decide this first</p>
+    <h2>F1: how “the fencer waits” is built</h2>
+    <p>Your rule gives 5 sources of a birth year. Source 5 is “no data”. For it, the signed text of R18 says: the run stores the result on a new fencer with no birth year. That fencer waits under “Nowo zaczytani” for the year from you.</p>
+    <p>In the system, a fencer that waits is a fencer that is on CERT only (R9). The signed text does not say what the promote does. I had to select one reading for the build. No row of Łomianki has source 5: the second dry run sent 0 such errors.</p>
+    <div class="tablewrap"><table><thead><tr><th>Option</th><th>What occurs when a new fencer has no birth year</th><th>Effect</th></tr></thead><tbody>
+    <tr><td><strong>A (built, your choice)</strong></td><td>The run stores each result on CERT and sends the error. The gate holds the promote of the event with one finding that names the fencer. You give the year under “Nowo zaczytani”, and the save sends the fencer to PROD and starts the ingest again.</td><td>No fencer gets to PROD with no birth year. The error text and the list agree in each case, also in a results sync cycle. PROD gets the event after your save.</td></tr>
+    <tr><td>B</td><td>The gate gives information only, as for a fencer with an estimated year. The promote takes the fencer to PROD with no birth year.</td><td>PROD gets the event at once. The fencer is then not under “Nowo zaczytani”, but on the tab “Rok urodzenia” with the filter of an absent year.</td></tr>
+    </tbody></table></div>
+    <div class="note good"><p class="lede">Signed</p><p>You signed F1 in chat on 17 Dec 2026 with the words “Sign F1 = A”. ADR-129 R22 is accepted, and the build stays as it is.</p></div>
+
+    <h3>The command for the branch</h3>
+    <div class="note good"><p class="lede">Done</p><p>You ran this command on 17 Dec 2026. The gate “branch, merge and release named” passes.</p></div>
+    <pre style="white-space:pre-wrap;word-break:break-word"><code>git -C /Users/aleks/coding/SPWSranklist-claude-session-20261215-0225-6ed2e8 config branch.claude/fencer-age-from-own-mark-not-bracket.description $'The age of a fencer comes from the own age mark, not the bracket\n\nThe dry run of Łomianki made 3 fencers a second time. An international bracket of two age categories is stored under the youngest category, and the admission read that category as the age of each fencer. Now the admission uses the age category of the fencer: the age mark of the row, and with no mark each category that the bracket holds (ADR-129 R17). A new fencer gets the birth year from the entry list, then from the age mark, then from a bracket of one age category. With no data the fencer has no birth year: the run sends an error with the link to the bracket, and the gate holds the promote until the administrator gives the year (R18). The merge also carries the record of ADR-130 release 1 as released (commit 0f2df344). The Release deploys: Python code changes, and there is no migration.\n\nCo-Authored-By: Claude Fable 5.2 &lt;noreply@anthropic.com&gt;'</code></pre>
+    <p>The CI run and the Release run on GitHub get the title of this command, its first line.</p>
+
+    <h3>Your word for the commit and the release</h3>
+    <p>Preflight has exit 0. Your words of 17 Dec 2026:</p>
+    <blockquote>now commit and push to main.. then refresh local and so on..</blockquote>
+    <p>The merge carries two things: this fix, and the record commit <code>0f2df344</code> (ADR-130 release 1 recorded as released). The Release deploys to CERT and PROD, because Python code changes. There is no migration.</p>
+  </section>
+
+  <section>
+    <p class="kicker">01 · What is built</p>
+    <h2>The rule, and where the code has it</h2>
+    <div class="tablewrap"><table><thead><tr><th>Rule</th><th>What the code does now</th><th>Where</th></tr></thead><tbody>
+    <tr><td>R17: which age categories a bracket holds</td><td>The age marks of its fencers, the categories of its name, and its own category. Two or more is the exception.</td><td style="overflow-wrap:anywhere"><code style="white-space:normal">international_admission.bracket_age_categories</code></td></tr>
+    <tr><td>R17: the age category of a fencer</td><td>The age mark of the row. With no mark, each category that the bracket holds.</td><td style="overflow-wrap:anywhere"><code style="white-space:normal">fencer_age_categories</code>, <code style="white-space:normal">stages._admit_international_rows</code></td></tr>
+    <tr><td>R17: each step uses that category</td><td>Exact identity, alias, registration, fuzzy link and rule R2 (D14) take the category of the fencer. A row of a different country too.</td><td style="overflow-wrap:anywhere"><code style="white-space:normal">international_admission.admit</code> and its steps</td></tr>
+    <tr><td>R19: the result stays in its bracket</td><td>The tournament, the place, the N and the category of the bracket do not change.</td><td style="overflow-wrap:anywhere"><code style="white-space:normal">_admit_international_rows</code></td></tr>
+    <tr><td>R18: the birth year of a new fencer</td><td>Entry list, then the year of the source, then an estimate from the age mark, then an estimate from a bracket of one age category. Else no birth year.</td><td style="overflow-wrap:anywhere"><code style="white-space:normal">plugins/resolve_fencers._create_admitted</code></td></tr>
+    <tr><td>R18: the error of source 5</td><td>Telegram gets the fencer, the four absent facts, the bracket with its categories and the link to its results. The public log gives the count only. The run goes on (D2 A).</td><td style="overflow-wrap:anywhere"><code style="white-space:normal">birth_year_no_data_error</code>, <code style="white-space:normal">cert_apply._send_birth_year_errors</code></td></tr>
+    <tr><td>R18 in a results sync cycle</td><td>The ingest of the sync is quiet, so the line of the cycle has the error.</td><td style="overflow-wrap:anywhere"><code style="white-space:normal">results_sync._birth_year_error</code></td></tr>
+    <tr><td>F1: the fencer waits</td><td>The gate holds the promote with the finding <code>identity.new_fencer_no_birth_year</code>.</td><td style="overflow-wrap:anywhere"><code style="white-space:normal">promotion/gate.py</code></td></tr>
+    </tbody></table></div>
+    <p>The run record keeps the source of the year of each new fencer: “entry list”, “source”, “age mark”, “bracket” or “none”.</p>
+  </section>
+
+  <section>
+    <p class="kicker">02 · The picture</p>
+    <h2>The ingest of an international bracket, as built</h2>
+    <p>This is the sequence diagram of the handbook page “Identity and recompute”, redrawn from the built code. Step 9 and step 17 are new, and step 13 changed.</p>
+    <figure style="margin:0;overflow-x:auto"><svg viewBox="0 0 1050 1740" role="img" aria-label="Sequence diagram: the ingest run reads the fencers of PROD; when a fencer is on CERT only, it stops and tells the admin that a new fencer waits in the view Fencers; else CERT takes the fencers of PROD and an empty prior event takes the prior event of PROD; the run reads each final bracket, the SPWS starters, the registrations and the deleted names; for each row it takes the age category of the fencer from the age mark of the row, else from the bracket, decides the row with admit(), and plans the year, the alias or the new fencer, whose birth year comes from its source or is absent; it writes CERT in one transaction and closes the run; when no data gives the birth year of a new fencer, an error tells the admin the facts and the link to the bracket; the run runs the gate against PROD; when the gate blocks and the run made a fencer, a message sends the admin to the view Fencers; the run reports; promote replays the run on PROD" style="width:100%;height:auto;color:var(--ink,#0f1319)">
+  <defs>
+    <marker id="pi-call" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="10" refX="10" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--accent,#12467e)"/></marker>
+    <marker id="pi-open" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M1,1 L10,6 L1,11" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6"/></marker>
+    <marker id="pi-call-r" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="10" refX="10" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--danger,#9e2418)"/></marker>
+    <marker id="pi-open-r" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M1,1 L10,6 L1,11" fill="none" stroke="var(--danger,#9e2418)" stroke-width="1.6"/></marker>
+  </defs>
+  <rect x="4" y="4" width="1042" height="1732" rx="6" fill="none" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4"/>
+  <path d="M4 4 h640 v15 l-8 8 H4 z" fill="var(--accent-soft,#dbe7f5)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4"/>
+  <text x="14" y="21" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="11.5" font-weight="700" fill="var(--accent,#12467e)">sd Ingest: each row of an international bracket gets its fencer, or none (ADR-129)</text>
+  <rect x="186" y="36" width="168" height="1632" rx="10" fill="var(--accent-soft,#dbe7f5)" fill-opacity="0.45" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.2" stroke-dasharray="3 4"/>
+  <text x="270" y="52" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="10.5" font-weight="700" letter-spacing="1" fill="var(--accent,#12467e)">GITHUB ACTIONS</text>
+  <rect x="416" y="36" width="168" height="1632" rx="10" fill="var(--accent-soft,#dbe7f5)" fill-opacity="0.45" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.2" stroke-dasharray="3 4"/>
+  <text x="500" y="52" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="10.5" font-weight="700" letter-spacing="1" fill="var(--accent,#12467e)">CERT</text>
+  <rect x="636" y="36" width="168" height="1632" rx="10" fill="var(--accent-soft,#dbe7f5)" fill-opacity="0.45" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.2" stroke-dasharray="3 4"/>
+  <text x="720" y="52" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="10.5" font-weight="700" letter-spacing="1" fill="var(--accent,#12467e)">PROD</text>
+  <path d="M62 138 L62 1662" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <path d="M270 118 L270 1662" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <path d="M500 138 L500 1662" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <path d="M720 138 L720 1662" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <path d="M940 118 L940 1662" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="62" cy="70" r="6.5" fill="var(--surface,#fff)"/><path d="M62 76.5 V90 M51 81 H73 M62 90 L53 102 M62 90 L71 102"/></g>
+  <text x="62" y="119" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">Admin</text>
+  <text x="62" y="134" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">sends ingest</text>
+  <rect x="194" y="68" width="152" height="50" rx="8" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.6"/>
+  <text x="270" y="89" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">Ingest run</text>
+  <text x="270" y="106" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">ingest-event.yml</text>
+  <g fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.6"><path d="M474 71 v24 a26 7 0 0 0 52 0 v-24"/><ellipse cx="500" cy="71" rx="26" ry="7"/></g>
+  <text x="500" y="119" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">Database</text>
+  <text x="500" y="134" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">fencers, results</text>
+  <g fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.6"><path d="M694 71 v24 a26 7 0 0 0 52 0 v-24"/><ellipse cx="720" cy="71" rx="26" ry="7"/></g>
+  <text x="720" y="119" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">Database</text>
+  <text x="720" y="134" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">fencers, results</text>
+  <rect x="864" y="68" width="152" height="50" rx="2" fill="var(--bg,#fff)" stroke="var(--muted,#414b59)" stroke-width="1.5" stroke-dasharray="6 3"/>
+  <text x="940" y="81" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10" font-style="italic" fill="var(--muted,#414b59)">«external system»</text>
+  <text x="940" y="96" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">Results engine</text>
+  <text x="940" y="111" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11" fill="var(--muted,#414b59)">API or website</text>
+  <rect x="265" y="194" width="10" height="1456" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <rect x="935" y="534" width="10" height="34" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <rect x="495" y="1212" width="10" height="34" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <rect x="10" y="256" width="798" height="130" rx="3" fill="none" stroke="var(--muted,#414b59)" stroke-width="1.2"/>
+  <path d="M10 256 h59 v12 l-7 7 H10 z" fill="var(--accent-soft,#dbe7f5)" stroke="var(--muted,#414b59)" stroke-width="1.2"/>
+  <text x="18" y="270" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="11" font-weight="700" fill="var(--accent,#12467e)">break</text>
+  <rect x="72" y="257" width="175" height="18" rx="3" fill="var(--surface,#fff)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1"/>
+  <text x="77" y="270" font-family="system-ui,sans-serif" font-size="11.5" font-style="italic" fill="currentColor">[a fencer is on CERT only]</text>
+  <rect x="16" y="780" width="566" height="360" rx="3" fill="none" stroke="var(--muted,#414b59)" stroke-width="1.2"/>
+  <path d="M16 780 h44 v12 l-7 7 H16 z" fill="var(--accent-soft,#dbe7f5)" stroke="var(--muted,#414b59)" stroke-width="1.2"/>
+  <text x="24" y="794" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="11" font-weight="700" fill="var(--accent,#12467e)">alt</text>
+  <rect x="63" y="781" width="125" height="18" rx="3" fill="var(--surface,#fff)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1"/>
+  <text x="68" y="794" font-family="system-ui,sans-serif" font-size="11.5" font-style="italic" fill="currentColor">[one fencer found]</text>
+  <path d="M16 880 H582" stroke="var(--muted,#414b59)" stroke-width="1.2" stroke-dasharray="7 4" fill="none"/>
+  <rect x="21" y="883" width="350" height="18" rx="3" fill="var(--surface,#fff)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1"/>
+  <text x="26" y="896" font-family="system-ui,sans-serif" font-size="11.5" font-style="italic" fill="currentColor">[printed POL, no fencer, the name of a deleted fencer]</text>
+  <path d="M16 962 H582" stroke="var(--muted,#414b59)" stroke-width="1.2" stroke-dasharray="7 4" fill="none"/>
+  <rect x="21" y="965" width="162" height="18" rx="3" fill="var(--surface,#fff)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1"/>
+  <text x="26" y="978" font-family="system-ui,sans-serif" font-size="11.5" font-style="italic" fill="currentColor">[printed POL, no fencer]</text>
+  <path d="M16 1058 H582" stroke="var(--muted,#414b59)" stroke-width="1.2" stroke-dasharray="7 4" fill="none"/>
+  <rect x="21" y="1061" width="213" height="18" rx="3" fill="var(--surface,#fff)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1"/>
+  <text x="26" y="1074" font-family="system-ui,sans-serif" font-size="11.5" font-style="italic" fill="currentColor">[another country, no SPWS start]</text>
+  <rect x="10" y="630" width="578" height="530" rx="3" fill="none" stroke="var(--muted,#414b59)" stroke-width="1.2"/>
+  <path d="M10 630 h52 v12 l-7 7 H10 z" fill="var(--accent-soft,#dbe7f5)" stroke="var(--muted,#414b59)" stroke-width="1.2"/>
+  <text x="18" y="644" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="11" font-weight="700" fill="var(--accent,#12467e)">loop</text>
+  <rect x="65" y="631" width="250" height="18" rx="3" fill="var(--surface,#fff)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1"/>
+  <text x="70" y="644" font-family="system-ui,sans-serif" font-size="11.5" font-style="italic" fill="currentColor">[each row of an international bracket]</text>
+  <rect x="10" y="1308" width="578" height="82" rx="3" fill="none" stroke="var(--muted,#414b59)" stroke-width="1.2"/>
+  <path d="M10 1308 h44 v12 l-7 7 H10 z" fill="var(--accent-soft,#dbe7f5)" stroke="var(--muted,#414b59)" stroke-width="1.2"/>
+  <text x="18" y="1322" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="11" font-weight="700" fill="var(--accent,#12467e)">opt</text>
+  <rect x="57" y="1309" width="300" height="18" rx="3" fill="var(--surface,#fff)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1"/>
+  <text x="62" y="1322" font-family="system-ui,sans-serif" font-size="11.5" font-style="italic" fill="currentColor">[no data gives the birth year of a new fencer]</text>
+  <rect x="10" y="1456" width="578" height="82" rx="3" fill="none" stroke="var(--muted,#414b59)" stroke-width="1.2"/>
+  <path d="M10 1456 h44 v12 l-7 7 H10 z" fill="var(--accent-soft,#dbe7f5)" stroke="var(--muted,#414b59)" stroke-width="1.2"/>
+  <text x="18" y="1470" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="11" font-weight="700" fill="var(--accent,#12467e)">opt</text>
+  <rect x="57" y="1457" width="288" height="18" rx="3" fill="var(--surface,#fff)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1"/>
+  <text x="62" y="1470" font-family="system-ui,sans-serif" font-size="11.5" font-style="italic" fill="currentColor">[the gate blocks, and the run made a fencer]</text>
+  <rect x="182" y="1604" width="626" height="34" rx="3" fill="none" stroke="var(--muted,#414b59)" stroke-width="1.2"/>
+  <path d="M182 1604 h44 v12 l-7 7 H182 z" fill="var(--accent-soft,#dbe7f5)" stroke="var(--muted,#414b59)" stroke-width="1.2"/>
+  <text x="190" y="1618" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="11" font-weight="700" fill="var(--accent,#12467e)">ref</text>
+  <rect x="229" y="1605" width="413" height="18" rx="3" fill="var(--surface,#fff)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1"/>
+  <text x="234" y="1618" font-family="system-ui,sans-serif" font-size="11.5" font-style="italic" fill="currentColor">Promote, when the gate passes: the run replays on PROD (ADR-108)</text>
+  <path d="M62 194 L265 194" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#pi-open)"/>
+  <text x="166" y="174" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">1 · ingest &lt;code&gt;</text>
+  <text x="166" y="188" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">(Telegram bot)</text>
+  <path d="M275 242 L720 242" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#pi-call)"/>
+  <text x="385" y="222" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">2 · refresh: read the</text>
+  <text x="385" y="236" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">fencers of PROD</text>
+  <path d="M275 322 L500 322" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#pi-call)"/>
+  <text x="385" y="302" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">3 · read: which fencers</text>
+  <text x="385" y="316" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">wait (bool_waits)</text>
+  <path d="M265 370 L62 370" fill="none" stroke="var(--danger,#9e2418)" stroke-width="2.2" marker-end="url(#pi-open-r)"/>
+  <text x="166" y="350" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" font-weight="700" fill="var(--danger,#9e2418)">4 · stop: the new fencer</text>
+  <text x="166" y="364" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" font-weight="700" fill="var(--danger,#9e2418)">waits in the view Fencers</text>
+  <path d="M275 438 L500 438" fill="none" stroke="var(--accent,#12467e)" stroke-width="2.2" marker-end="url(#pi-call)"/>
+  <text x="385" y="418" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" font-weight="700" fill="var(--accent,#12467e)">5 · WRITE: CERT takes</text>
+  <text x="385" y="432" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" font-weight="700" fill="var(--accent,#12467e)">the fencers of PROD</text>
+  <path d="M275 486 L500 486" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#pi-call)"/>
+  <text x="385" y="466" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">6 · write: an empty prior</text>
+  <text x="385" y="480" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">event takes PROD's</text>
+  <path d="M275 534 L935 534" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#pi-call)"/>
+  <text x="385" y="514" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">7 · read each</text>
+  <text x="385" y="528" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">final bracket</text>
+  <path d="M935 568 L275 568" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#pi-open)"/>
+  <text x="830" y="562" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">rows: place, name, country</text>
+  <path d="M275 616 L500 616" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#pi-call)"/>
+  <text x="385" y="596" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">8 · read: SPWS starters,</text>
+  <text x="385" y="610" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">registrations, deleted names</text>
+  <path d="M275 668 h30 v46 h-30" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#pi-call)"/>
+  <text x="315" y="680" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">9 · the fencer's category:</text>
+  <text x="315" y="694" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">the age mark of the row,</text>
+  <text x="315" y="708" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">else the bracket's (R17)</text>
+  <path d="M275 734 h30 v32 h-30" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#pi-call)"/>
+  <text x="315" y="746" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">10 · admit(): exact,</text>
+  <text x="315" y="760" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">alias, registration, fuzzy</text>
+  <path d="M275 818 h30 v46 h-30" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#pi-call)"/>
+  <text x="315" y="830" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">11 · plan: the row's year</text>
+  <text x="315" y="844" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">(D10, D14); a fuzzy</text>
+  <text x="315" y="858" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">link plans an alias</text>
+  <path d="M275 914 h30 v32 h-30" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#pi-call)"/>
+  <text x="315" y="926" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">12 · EXCLUDED: no</text>
+  <text x="315" y="940" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">fencer, no result</text>
+  <path d="M275 996 h30 v46 h-30" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#pi-call)"/>
+  <text x="315" y="1008" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">13 · plan insert_fencer:</text>
+  <text x="315" y="1022" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">the year by its source</text>
+  <text x="315" y="1036" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">(R18), or no year</text>
+  <path d="M275 1092 h30 v32 h-30" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#pi-call)"/>
+  <text x="315" y="1104" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">14 · REJECTED:</text>
+  <text x="315" y="1118" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">not stored</text>
+  <path d="M275 1212 L495 1212" fill="none" stroke="var(--accent,#12467e)" stroke-width="2.2" marker-end="url(#pi-call)"/>
+  <text x="385" y="1192" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" font-weight="700" fill="var(--accent,#12467e)">15 · WRITE on CERT:</text>
+  <text x="385" y="1206" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" font-weight="700" fill="var(--accent,#12467e)">fn_promote_event_apply</text>
+  <path d="M495 1246 L275 1246" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#pi-open)"/>
+  <text x="385" y="1240" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">one transaction</text>
+  <path d="M275 1294 L500 1294" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#pi-call)"/>
+  <text x="385" y="1274" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">16 · close the run: the</text>
+  <text x="385" y="1288" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">new fencers in the record</text>
+  <path d="M265 1374 L62 1374" fill="none" stroke="var(--danger,#9e2418)" stroke-width="2.2" marker-end="url(#pi-open-r)"/>
+  <text x="166" y="1354" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" font-weight="700" fill="var(--danger,#9e2418)">17 · error: no birth year,</text>
+  <text x="166" y="1368" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" font-weight="700" fill="var(--danger,#9e2418)">the facts, the link</text>
+  <path d="M275 1442 L720 1442" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#pi-call)"/>
+  <text x="385" y="1422" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">18 · gate: read the inputs</text>
+  <text x="385" y="1436" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">of PROD, name the difference</text>
+  <path d="M265 1522 L62 1522" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#pi-open)"/>
+  <text x="166" y="1502" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">19 · message: N new fencers</text>
+  <text x="166" y="1516" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">wait (Nowo zaczytani)</text>
+  <path d="M265 1590 L62 1590" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#pi-open)"/>
+  <text x="166" y="1570" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">20 · report: the new</text>
+  <text x="166" y="1584" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">fencers, the gate</text>
+  <path d="M12 1672 H1038" stroke="var(--line-strong,#b3bdcc)" stroke-width="1" fill="none"/>
+  <path d="M20 1692 H52" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#pi-call)"/>
+  <text x="60" y="1696" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">call: the sender waits</text>
+  <path d="M220 1692 H252" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#pi-open)"/>
+  <text x="260" y="1696" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">message: the sender does not wait</text>
+  <path d="M489 1692 H521" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#pi-open)"/>
+  <text x="529" y="1696" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">answer</text>
+  <rect x="600" y="1684" width="9" height="16" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <text x="628" y="1696" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">a participant at work</text>
+  <g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="798" cy="1686" r="3.2"/><path d="M798 1689.2 V1695 M793 1691.5 H803 M798 1695 L794 1700 M798 1695 L802 1700"/></g>
+  <text x="822" y="1696" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">person</text>
+  <rect x="22" y="1709" width="28" height="14" rx="3" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.4"/>
+  <text x="60" y="1720" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">part of our system</text>
+  <g fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"><path d="M201 1711 v9 a10 3 0 0 0 20 0 v-9"/><ellipse cx="211" cy="1711" rx="10" ry="3"/></g>
+  <text x="235" y="1720" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">data store</text>
+  <rect x="321" y="1709" width="28" height="14" rx="1" fill="var(--bg,#fff)" stroke="var(--muted,#414b59)" stroke-width="1.3" stroke-dasharray="5 3"/>
+  <text x="359" y="1720" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">system of a different party</text>
+  <rect x="553" y="1709" width="28" height="14" rx="4" fill="var(--accent-soft,#dbe7f5)" fill-opacity="0.6" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.2" stroke-dasharray="3 4"/>
+  <text x="591" y="1720" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">environment or platform</text>
+</svg>
+</figure>
+    <p>The decision diagram of ADR-129 (one box redrawn, “No fencer: a new fencer”) is in the amendment that you signed.</p>
+  </section>
+
+  <section>
+    <p class="kicker">03 · Tests and checks</p>
+    <h2>Each check that I ran, and its result</h2>
+    <div class="tablewrap"><table><thead><tr><th>Check</th><th>Result</th></tr></thead><tbody>
+    <tr><td>New tests, RED first</td><td>20 of 21 failed before the code (1 is a guard that must pass before and after). FAGE.20 failed before its code. I wrote FAGE.19 after its code, so I took the 2 code lines out, saw the test fail, and put them back.</td></tr>
+    <tr><td>New tests, GREEN</td><td>23 test cases pass: FAGE.01 to FAGE.20, with invented fencers.</td></tr>
+    <tr><td>pytest, the full suite</td><td>3,796 passed, 8 skipped, 2 deselected. No older test changed.</td></tr>
+    <tr><td>ruff check, ruff format, basedpyright</td><td>0 findings</td></tr>
+    <tr><td>Vitest</td><td>1,935 passed (108 files)</td></tr>
+    <tr><td>Playwright, chromium and webkit</td><td>154 passed</td></tr>
+    <tr><td>pgTAP</td><td>2,247 assertions in 162 files, each plan ran</td></tr>
+    <tr><td>postgrestools</td><td>213 files, 0 findings</td></tr>
+    <tr><td>ADR, handbook, specification and RTM checks, coherence, spec-sync</td><td>pass</td></tr>
+    <tr><td>Graph and documentation index</td><td>refreshed</td></tr>
+    <tr><td><strong>Preflight</strong></td><td><strong>Exit 0. 26 of 26 gates pass</strong> (third run). The first run failed on the branch description. The second run failed on “graph + RAG refreshed”: see I5.</td></tr>
+    <tr><td>Second dry run of Łomianki on LOCAL</td><td>22 tournaments, 110 results, 7 new fencers, gate passed, 87 of 87 rows of EVF agree. See its report page.</td></tr>
+    </tbody></table></div>
+  </section>
+
+  <section>
+    <p class="kicker">04 · Documents</p>
+    <h2>What changed with the code</h2>
+    <ul>
+      <li><strong>ADR-129:</strong> R22, the record of the build, accepted with your signature of F1. R16 to R21 are the text that you signed before the build.</li>
+      <li><strong>Handbook, “Identity and recompute”:</strong> the age category of a fencer, and the order of the sources of a birth year. Also the error, the gate finding and the new sequence diagram.</li>
+      <li><strong>Handbook, “A Polish result with no fencer”:</strong> where an estimate comes from, and what you do with an entry that has no year.</li>
+      <li><strong>Specification, Appendix C:</strong> the rows of ADR-129 and ADR-130.</li>
+      <li><strong>RTM:</strong> FR-09, and 8 rows for FAGE.01 to FAGE.20 with the state “Built, not released”.</li>
+    </ul>
+  </section>
+
+  <section>
+    <p class="kicker">05 · Issues</p>
+    <h2>What I found, numbered</h2>
+    <div class="tablewrap"><table><thead><tr><th>#</th><th>Issue</th><th>State</th></tr></thead><tbody>
+    <tr><td>I1</td><td>The view <code>vw_vcat_violation</code> lists the 3 rows of Wasilczuk, Jabłońska and Irzyk, because the category of the tournament is not the category of the fencer. No workflow, gate or page reads the view.</td><td>Open. Recommendation: its own small plan after the ingest of Łomianki. The dry run report has the detail.</td></tr>
+    <tr><td>I2</td><td>F1: the signed text of R18 did not say what the promote does with a fencer that has no birth year.</td><td>Built as option A. You signed it on 17 Dec 2026.</td></tr>
+    <tr><td>I3</td><td>The code of R21 is in 3 more files than R21 lists: <code>cert_apply.py</code>, <code style="white-space:normal">results_sync.py</code>, <code style="white-space:normal">gate.py</code>.</td><td>Recorded in R22.</td></tr>
+    <tr><td>I4</td><td>The record commit <code>0f2df344</code> of ADR-130 release 1 is not on main.</td><td>It goes to main with this branch, as you said.</td></tr>
+    <tr><td>I5</td><td>During the build, main got 2 automatic commits (two reconcile run logs, new files only). The documentation index refuses a rebuild from a checkout that is behind main, so the second preflight failed on that gate.</td><td>Closed. I merged <code>origin/main</code> into the branch on LOCAL. The merge holds none of my files, and it is not pushed. The third preflight has exit 0.</td></tr>
+    <tr><td>I6</td><td>Two more paths call the same admission with the category of the bracket: <code>python/scrapers/evf_sync.py</code> (<code>_match_against_spws</code>, the workflow <code>evf-sync.yml</code>) and <code>python/matcher/pipeline.py</code> (the path before ADR-113). They are not in the signed plan, and they behave as before the fix. For Wasilczuk, Jabłońska and Irzyk, the EVF sync can report a row with no match. It writes no fencer.</td><td>Open. Recommendation: its own small plan, with I1, after the ingest of Łomianki.</td></tr>
+    </tbody></table></div>
+  </section>
+
+  <section>
+    <p class="kicker">06 · What comes next</p>
+    <h2>The sequence after your answer</h2>
+    <ol>
+      <li>Done: you signed F1 and ran the command for the branch.</li>
+      <li>Done: LOCAL was a copy of PROD for preflight.</li>
+      <li>Done: preflight has exit 0.</li>
+      <li>Done: the dry run is on LOCAL again for your check, with the same result.</li>
+      <li><strong>Now, on your word:</strong> commit, merge to main, CI and Release to CERT and PROD. I check both environments.</li>
+      <li>You ingest Łomianki on CERT after the release (your decision of 17 Dec 2026). I do not start that ingest.</li>
+      <li>You save the 7 new fencers under “Nowo zaczytani”. Then the promote.</li>
+      <li>I compare PROD with CERT and with the 20 competitions of EVF.</li>
+      <li>Then the read-only check of each event of season 2026-2027 with an FTL link (D7 A), and release 2 (D8 A).</li>
+    </ol>
+  </section>
+
+  <p class="foot">Build report · rev 3 · the age of a fencer · 17 Dec 2026 · built on LOCAL · preflight exit 0 · committed on your word</p>
+</div>
+</body>

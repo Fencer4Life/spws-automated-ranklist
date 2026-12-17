@@ -1,6 +1,8 @@
 # ADR-130: The Content of a Source Decides What an Entry Is — the Content Validation of the Ingest
 
-**Status:** Accepted. The user signed the plan in chat on 2026-12-16 ("Sign as recommended": D1 A, D2 A, D3 A, D4b A, D5 A, D6 A, D7 A, D8 A, D9 A). The user decided D4 in chat on 2026-12-16 with the words "DNF - did not finished. no result". The user signed this text in chat on 2026-12-17 ("Sign ADR-130"), with the place texts "DNS" and "DNQ" of a lone fencer as no result (§7). Release 1 is built and not released yet. The user signed two corrections of fact (K1, K2) and five readings of the build (R1 to R5) in chat on 2026-12-17 ("Sign, G1 = B").
+**Status:** Accepted. The user signed the plan in chat on 2026-12-16 ("Sign as recommended": D1 A, D2 A, D3 A, D4b A, D5 A, D6 A, D7 A, D8 A, D9 A). The user decided D4 in chat on 2026-12-16 with the words "DNF - did not finished. no result". The user signed this text in chat on 2026-12-17 ("Sign ADR-130"), with the place texts "DNS" and "DNQ" of a lone fencer as no result (§7). Release 1 was built test-first and released to CERT and PROD on 2026-12-17 (main a8d53ae5, CI run 50001409995, Release run 50001860941). The user signed two corrections of fact (K1, K2) and five readings of the build (R1 to R5) in chat on 2026-12-17 ("Sign, G1 = B").
+
+**Amendment of 2026-12-17:** the age of a fencer in an entry with two age categories. The user signed it in chat on 2026-12-17 ("Sign both"). The build is not released yet.
 
 **Date:** 2026-12-16
 
@@ -200,6 +202,17 @@ The build of release 1 found two wrong sentences of fact in this record, and fiv
 - **R3, the competitor count (§4).** The text says that each failure is a finding. The build gives a finding for a kept entry only. For an entry that the run does not store, a different count is a warning. The reason: two pool rounds of Łomianki have a competitor count of one more than their rows (36 and 35, 31 and 30), and nothing of them is stored. Signed: keep.
 - **R4, the domestic route (§4, §6).** The check "no fencer has a final place in two kept entries" and the age marks of §6 apply to the international route only. On the domestic route, the keep rule of [ADR-076](076-pool-round-discard-and-listing-keep-rule.md) decides which entries a fencer keeps, and the age category comes from the birth year. Signed: keep.
 - **R5, the second direction (§9).** The text says "each EVF competition of the event has a tournament on PROD". The build reports an EVF competition only when it has a row printed POL. The reason: the ingest stores no source bracket without a fencer of ours, so such a competition is not on PROD by rule. An event that is over and has no result on PROD is compared too. Signed: keep.
+
+## Amendment (2026-12-17) — a bracket of two age categories says nothing about the age of one fencer
+
+**Status of this amendment:** Accepted. The user signed its plan in chat on 2026-12-17 ("Sign, D2 = A": `doc/plans/person-of-a-row-not-by-entry-category-plan-2026-12-17.html`, rev 4), and this text in chat on 2026-12-17 ("Sign both"). The build is not released yet.
+
+The dry run of Łomianki with release 1 made 3 fencers a second time. §6 gives an entry with two age categories the youngest category. The admission of [ADR-129](129-pol-result-gets-fencer-entry.md) then read that category as the age of each fencer of the entry.
+
+- **§6, unchanged.** The entry is one tournament under the youngest category that its name gives. Each fencer keeps the place and the N of the entry. EVF published each of the 5 such entries of Łomianki in this way.
+- **§6, added.** The category of the tournament is not the age category of a fencer. In such an entry the age category of a fencer is the age mark of the row. With no mark, it is one of the categories that the entry holds. The rule and the order of the sources of a birth year are in [ADR-129](129-pol-result-gets-fencer-entry.md), R17 and R18.
+- **The sign of such an entry.** The validation of §6 has it already: the age marks of the fencers of the entry, and the categories of the name.
+- **The report.** It names each fencer whose age mark differs from the category of the entry, as today.
 
 ## Open items
 

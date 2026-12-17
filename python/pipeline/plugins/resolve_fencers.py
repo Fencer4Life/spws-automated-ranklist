@@ -31,7 +31,19 @@ from python.matcher.fuzzy_match import find_best_match
 from python.matcher.pipeline import estimate_birth_year
 from python.pipeline.age_split import birth_year_to_vcat
 from python.pipeline.core.contract import Context, PluginKind, Services
-from python.pipeline.international_admission import NEW, fold_federation, roster_nationality
+from python.pipeline.international_admission import (
+    BY_AGE_MARK,
+    BY_BRACKET,
+    BY_ENTRY_LIST,
+    BY_NONE,
+    BY_SOURCE,
+    NEW,
+    bracket_age_categories,
+    estimate_category,
+    fold_federation,
+    mark_category,
+    roster_nationality,
+)
 from python.pipeline.overrides import resolve_fencer_keys
 from python.pipeline.plugins.base import BasePlugin
 from python.pipeline.plugins.bridge import get_pctx
@@ -317,6 +329,7 @@ class ResolveFencers(BasePlugin):
         matches: list[StageMatchResult] = []
         gender = getattr(pctx.parsed, "gender", None)
         deleted = _deleted_names(db)
+        held = bracket_age_categories(pctx.parsed)
         for vcat, r, admission in _admit_international_rows(pctx, rows, fencer_db, db):
             if admission is not None and admission.decision == NEW and _is_deleted(r, deleted):
                 # ADR-129 release 2 (C3, Q1 A): the administrator deleted this
@@ -336,7 +349,7 @@ class ResolveFencers(BasePlugin):
             if admission is not None and admission.decision == NEW:
                 matches.append(
                     self._create_admitted(
-                        ctx, db, fencer_db, r, vcat, season_end, gender, admission
+                        ctx, db, fencer_db, r, vcat, season_end, gender, admission, held
                     )
                 )
                 continue
@@ -405,11 +418,16 @@ class ResolveFencers(BasePlugin):
         )
 
     def _create_admitted(
-        self, ctx, db, fencer_db, r, vcat, season_end, gender, admission
+        self, ctx, db, fencer_db, r, vcat, season_end, gender, admission, held=()
     ) -> StageMatchResult:
-        """ADR-129 §2: the new fencer of a NEW row, from its registration
-        (the declared year) or from the source (the category's estimated
-        year), stored for the row in the same write."""
+        """ADR-129 §2: the new fencer of a NEW row, stored for the row in the
+        same write. The birth year has the order of ADR-129 R18 (the user,
+        17 Dec 2026): the entry list (the declared year of the registration),
+        the year that the source gives for the row, an estimate from the age
+        mark of the row, an estimate from a bracket of one age category. With
+        none of them the fencer has no birth year (D2 A: the run goes on, and
+        cert_apply sends the error). ``held`` is the age categories that the
+        bracket holds: no year comes from a bracket of two or more."""
         data = admission.fencer
         if data is not None:
             new_id, gby = self._create(
@@ -423,9 +441,20 @@ class ResolveFencers(BasePlugin):
                 declared_by=data["int_birth_year"],
                 name=(data["txt_surname"], data["txt_first_name"]),
                 declared_fits=True,
+                by_source=BY_ENTRY_LIST,
             )
             notes = "new fencer (registration, ADR-129)"
         else:
+            own = tuple(held) or ((vcat,) if vcat else ())
+            estimate = estimate_category(r, own)
+            if admission.birth_year is not None:
+                source = BY_SOURCE
+            elif estimate is None:
+                source = BY_NONE
+            elif mark_category(getattr(r, "raw_age_marker", None)):
+                source = BY_AGE_MARK
+            else:
+                source = BY_BRACKET
             new_id, gby = self._create(
                 db,
                 fencer_db,
@@ -437,6 +466,9 @@ class ResolveFencers(BasePlugin):
                 # D10 A: the year that the source gives for the row is his year.
                 declared_by=admission.birth_year,
                 declared_fits=admission.birth_year is not None,
+                estimate_from=(estimate,),
+                by_source=source,
+                bracket_categories=list(own),
             )
             notes = f"new fencer ({admission.reason}, ADR-129)"
         return StageMatchResult(
@@ -563,11 +595,21 @@ class ResolveFencers(BasePlugin):
         declared_by=None,
         name: tuple[str, str] | None = None,
         declared_fits: bool = False,
+        estimate_from: tuple[str | None] | None = None,
+        by_source: str | None = None,
+        bracket_categories: list[str] | None = None,
     ) -> tuple[int, int | None]:
         """A new fencer. ``name`` (surname, first name) replaces the parse of
         the printed name, and ``declared_fits`` says that the caller already
         checked the declared year against the bracket (ADR-129 §1 step 3,
-        which accepts the year before the season's end year, EVF)."""
+        which accepts the year before the season's end year, EVF).
+
+        ``estimate_from`` (ADR-129 R18) holds the category that gives the
+        estimate of the birth year in place of ``vcat``: the age mark of the
+        row, or a bracket of one age category, or None when no data gives a
+        year. ``by_source`` says where the year comes from, and
+        ``bracket_categories`` the age categories of the bracket: the run
+        record keeps them for the error of a fencer with no data."""
         from python.matcher.fuzzy_match import parse_scraped_name
 
         surname, first_name = name or parse_scraped_name(r.fencer_name)
@@ -593,7 +635,8 @@ class ResolveFencers(BasePlugin):
                         "declared_birth_year": declared_by,
                     }
                 )
-            by = estimate_birth_year(vcat, season_end) if vcat else None
+            estimate = estimate_from[0] if estimate_from is not None else vcat
+            by = estimate_birth_year(estimate, season_end) if estimate else None
             estimated = by is not None
         payload = {
             "txt_surname": surname,
@@ -637,6 +680,9 @@ class ResolveFencers(BasePlugin):
                 "birth_year": by,
                 "estimated": estimated,
                 "near_miss": near_miss,
+                # ADR-129 R18: where the year comes from ("none": no data).
+                **({"birth_year_source": by_source} if by_source else {}),
+                **({"bracket_categories": bracket_categories} if bracket_categories else {}),
             }
         )
         return new_id, by

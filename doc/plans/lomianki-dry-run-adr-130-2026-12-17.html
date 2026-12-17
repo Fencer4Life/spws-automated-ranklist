@@ -1,0 +1,238 @@
+<meta charset="utf-8">
+<title>Dry run of Łomianki with ADR-130 release 1</title>
+<style>
+  :root{
+    --bg:#e8ecf3; --surface:#ffffff; --surface-2:#dce2ec;
+    --ink:#0f1319; --muted:#414b59; --faint:#6b7482;
+    --line:#c9d1dc; --line-strong:#b3bdcc;
+    --accent:#12467e; --accent-ink:#0d3763; --accent-soft:#dbe7f5;
+    --danger:#9e2418; --danger-soft:#f7ddd9;
+    --good:#0f5f37; --good-soft:#d8eede;
+    --warn:#7a4d02; --warn-soft:#f4e6c8;
+    --serif:"Iowan Old Style","Charter","Palatino Linotype",Palatino,Georgia,serif;
+    --sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,"Cascadia Code",Consolas,monospace;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --bg:#12151b; --surface:#1b2029; --surface-2:#232935;
+      --ink:#f1f4f8; --muted:#aeb8c6; --faint:#7c8797;
+      --line:#2c333f; --line-strong:#3c4552;
+      --accent:#8cbdec; --accent-ink:#a9d0f5; --accent-soft:#1a2a3c;
+      --danger:#f59a90; --danger-soft:#331d1a;
+      --good:#6cdc98; --good-soft:#15271b;
+      --warn:#e6bd6f; --warn-soft:#282011;
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#12151b; --surface:#1b2029; --surface-2:#232935;
+    --ink:#f1f4f8; --muted:#aeb8c6; --faint:#7c8797;
+    --line:#2c333f; --line-strong:#3c4552;
+    --accent:#8cbdec; --accent-ink:#a9d0f5; --accent-soft:#1a2a3c;
+    --danger:#f59a90; --danger-soft:#331d1a;
+    --good:#6cdc98; --good-soft:#15271b;
+    --warn:#e6bd6f; --warn-soft:#282011;
+  }
+  :root[data-theme="light"]{
+    --bg:#e8ecf3; --surface:#ffffff; --surface-2:#dce2ec;
+    --ink:#0f1319; --muted:#414b59; --faint:#6b7482;
+    --line:#c9d1dc; --line-strong:#b3bdcc;
+    --accent:#12467e; --accent-ink:#0d3763; --accent-soft:#dbe7f5;
+    --danger:#9e2418; --danger-soft:#f7ddd9;
+    --good:#0f5f37; --good-soft:#d8eede;
+    --warn:#7a4d02; --warn-soft:#f4e6c8;
+  }
+
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:20px;line-height:1.62;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:56rem;margin:0 auto;padding:60px 30px 110px}
+  code,.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+  code{background:var(--surface-2);color:var(--ink);padding:.1em .4em;border-radius:5px;font-size:.82em;font-weight:600;border:1px solid var(--line)}
+  a{color:var(--accent)}
+  a:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:2px}
+
+  .eyebrow{font-family:var(--mono);font-size:14px;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);margin:0 0 16px;font-weight:700}
+  h1{font-family:var(--serif);font-weight:700;font-size:clamp(38px,6vw,56px);line-height:1.06;letter-spacing:-.015em;margin:0 0 20px;text-wrap:balance;max-width:19ch;color:var(--ink)}
+  .dek{font-size:23px;line-height:1.5;color:var(--muted);margin:0 0 28px;max-width:56ch}
+  .dek b{color:var(--ink);font-weight:700}
+  .meta{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 8px}
+  .pill{display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);font-size:14px;letter-spacing:.02em;font-weight:600;padding:7px 13px;border-radius:7px;border:1px solid var(--line-strong);background:var(--surface);color:var(--muted)}
+  .pill .dot{width:8px;height:8px;border-radius:50%;background:var(--accent)}
+  .pill.warn .dot{background:var(--warn)}
+  .pill.danger .dot{background:var(--danger)}
+
+  .rule{height:2px;background:var(--line);border:0;margin:48px 0}
+  section{margin-top:52px}
+  .kicker{font-family:var(--mono);font-size:14px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:700;margin:0 0 10px}
+  h2{font-family:var(--serif);font-weight:700;font-size:33px;line-height:1.14;letter-spacing:-.012em;margin:0 0 18px;text-wrap:balance;color:var(--ink)}
+  h3{font-size:20px;font-weight:800;margin:26px 0 10px;letter-spacing:.005em;color:var(--ink)}
+  p{margin:0 0 16px;max-width:64ch}
+  ul,ol{margin:0 0 16px;padding-left:1.4em;max-width:64ch}
+  li{margin:9px 0}
+  li::marker{color:var(--accent)}
+  strong{font-weight:700;color:var(--ink)}
+  em{font-style:italic;color:var(--ink)}
+
+  .note{border:1px solid var(--line);border-left-width:5px;border-radius:10px;background:var(--surface);padding:18px 22px;margin:20px 0;max-width:none}
+  .note>:last-child{margin-bottom:0}
+  .note .lede{font-weight:800;font-size:19px;margin:0 0 8px;display:flex;align-items:center;gap:11px}
+  .note p{max-width:62ch}
+  .note.danger{border-left-color:var(--danger);background:var(--danger-soft)}
+  .note.danger .lede{color:var(--danger)}
+  .note.good{border-left-color:var(--good);background:var(--good-soft)}
+  .note.good .lede{color:var(--good)}
+  .note.warn{border-left-color:var(--warn);background:var(--warn-soft)}
+  .note.warn .lede{color:var(--warn)}
+  .note.accent{border-left-color:var(--accent);background:var(--accent-soft)}
+  .note.accent .lede{color:var(--accent-ink)}
+  .tick{font-family:var(--mono);font-weight:800;font-size:17px}
+
+  .op{margin:22px 0}
+  .op-tag{display:inline-block;font-family:var(--mono);font-size:14px;font-weight:800;letter-spacing:.09em;padding:5px 12px;border-radius:6px;margin-bottom:2px;background:var(--surface-2);border:1px solid var(--line);color:var(--muted)}
+  .op-tag.c{color:var(--good);background:var(--good-soft);border-color:transparent}
+  .op-tag.u{color:var(--accent);background:var(--accent-soft);border-color:transparent}
+  .op-tag.d{color:var(--danger);background:var(--danger-soft);border-color:transparent}
+  .op .set{font-family:var(--mono);font-size:16px;color:var(--faint);margin-left:10px}
+
+  .tablewrap{overflow-x:auto;margin:18px 0;border:1px solid var(--line);border-radius:10px}
+  table{border-collapse:collapse;width:100%;font-size:17px;min-width:560px}
+  th,td{text-align:left;vertical-align:top;padding:13px 16px;border-bottom:1px solid var(--line)}
+  tr:last-child td{border-bottom:0}
+  thead th{background:var(--surface-2);font-family:var(--mono);font-size:13px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:700}
+  tbody tr:hover{background:var(--surface-2)}
+  td code{background:transparent;border:0;padding:0;font-size:.9em;color:var(--muted)}
+  .chip{font-family:var(--mono);font-size:13px;font-weight:800;letter-spacing:.03em;padding:3px 9px;border-radius:6px;white-space:nowrap}
+  .chip.over{color:var(--danger);background:var(--danger-soft)}
+  .chip.fill{color:var(--accent);background:var(--accent-soft)}
+  .chip.never{color:var(--good);background:var(--good-soft)}
+  .chip.warn{color:var(--warn);background:var(--warn-soft)}
+  .chip.plain{color:var(--muted);background:var(--surface-2);border:1px solid var(--line)}
+  .strike{text-decoration:line-through;color:var(--faint)}
+
+  pre.trace{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-left:5px solid var(--warn);border-radius:10px;padding:16px 20px;margin:18px 0;font-family:var(--mono);font-size:15px;line-height:1.7;color:var(--ink)}
+  pre.trace b{color:var(--danger)}
+
+  ol.steps{counter-reset:step;list-style:none;padding-left:0;max-width:64ch}
+  ol.steps>li{position:relative;padding-left:48px;margin:15px 0;min-height:32px}
+  ol.steps>li::before{counter-increment:step;content:counter(step);position:absolute;left:0;top:-2px;width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:16px;font-weight:800;background:var(--accent);color:#fff;border:0}
+  .foot{margin-top:60px;padding-top:24px;border-top:2px solid var(--line);font-size:15px;color:var(--faint);font-family:var(--mono)}
+</style>
+<body>
+<div class="wrap">
+  <p class="eyebrow">Łomianki · PEW5efs-2026-2027 · dry run on LOCAL · ADR-130 release 1 · 17 Dec 2026</p>
+  <h1>The dry run gives 22 tournaments and 110 results. Three duplicate fencers stop it.</h1>
+  <p class="dek">I ran the released code on LOCAL, which was a copy of PROD of today. The source was the saved read of the FTL API of 16 Dec. <b>The run made no request to FencingTimeLive and no write on CERT or PROD.</b></p>
+  <p class="dek">The content validation works: 23 entries with results, 0 findings. But the run made 3 fencers that the fencer table holds already, and the gate blocked the run. <b>I do not ingest Łomianki on CERT before this is fixed.</b> This page asks you for one decision.</p>
+  <div class="meta">
+    <span class="pill"><span class="dot"></span>LOCAL after the run: 22 tournaments, 110 results (PROD today: 6 and 37).</span>
+    <span class="pill"><span class="dot"></span>Content validation: 35 read, 23 results, 8 pool rounds, 4 no place, 0 findings.</span>
+    <span class="pill danger"><span class="dot"></span>Gate: BLOCKED, 3 possible duplicates.</span>
+    <span class="pill">71 reads of the saved data. 0 requests to FencingTimeLive.</span>
+  </div>
+  <hr class="rule">
+
+  <section>
+    <p class="kicker">00 · Decide this first</p>
+    <h2>D1: a fencer whose age category is not the category of the entry</h2>
+    <div class="note good"><p class="lede">EVF answers D1 (added on 17 Dec, after your order to read EVF)</p><p>EVF published each of the 3 fencers in the competition of the entry (Cat 1), with the same place, as the one known fencer. That is the outcome of option A. The fix plan is the page <code>doc/plans/person-of-a-row-not-by-entry-category-plan-2026-12-17.html</code>.</p></div>
+    <div class="note danger"><p class="lede">What went wrong</p>
+    <p>The run made a new fencer for 3 results of fencers that the fencer table holds. In each case the age category of the fencer is not the category of the entry.</p>
+    <div class="tablewrap"><table><thead><tr><th>Result in the source</th><th>Entry, and its category</th><th>The fencer in the fencer table</th><th>What the run did</th></tr></thead><tbody>
+    <tr><td>Wasilczuk Beata, place 3 of 6</td><td>“V1-2 Women's foil direct”: V1, the youngest category of the name</td><td>Fencer 318, born 1971: V2</td><td>New fencer, estimated year 1982</td></tr>
+    <tr><td>Jabłońska Ewa, place 6 of 6</td><td>“V1-2 Women's foil direct”: V1</td><td>Fencer 105, born 1971: V2</td><td>New fencer, estimated year 1982</td></tr>
+    <tr><td>Irzyk Sabina, place 7 of 9</td><td>“V1 Women's épée direct”: V1. The V0 entry of the women had one fencer.</td><td>Fencer 103, born 1993: V0</td><td>New fencer, estimated year 1982</td></tr>
+    </tbody></table></div>
+    <p><b>The cause.</b> ADR-129 matches a row by the surname, the first name and the birth year. When the source gives no year, the birth year must fit the category of the entry. ADR-130 §6 gives an entry with two categories the youngest category of its name. A fencer of the older category then does not fit, so the run finds no match and makes a new fencer. Each rule is correct alone, and together they fail for such a fencer.</p>
+    <p><b>The registration did not help.</b> Each of the 3 fencers has a registration for this event with the correct birth year: 1971, 1971 and 1993. The run did not use it, because a declared year must also fit the category of the entry (<code>registration_fit</code> of <code>python/pipeline/international_admission.py</code>).</p>
+    <p><b>The gate did its work.</b> It named each of the 3 as a possible duplicate and blocked the run. On CERT the promote would stop in the same way. But a new fencer is public at once (ADR-129), so CERT would show 3 duplicates until a person removes them.</p></div>
+
+    <p>The organizer wrote the age category of each fencer after the last name: “(0)” to “(4)”. The reader has this mark for each row. The three fencers have the marks 2, 2 and 0, which agree with their birth years.</p>
+    <div class="tablewrap"><table><thead><tr><th>Option</th><th>The rule</th><th>Effect</th></tr></thead><tbody>
+    <tr><td><strong>A (recommended)</strong></td><td>The birth year of a row must fit the category of the fencer's own age mark, when the source gives a mark. With no mark, and a name of two or more categories, the year must fit one of the categories of the name. In each other case the rule is as today.</td><td>The category of the mark replaces the category of the entry in the identity step and in the registration step. The 3 fencers match their rows in the fencer table. The place, the N and the category of the entry do not change. A namesake of a different age still does not match.</td></tr>
+    <tr><td><strong>B</strong></td><td>No change of the rule. A person links each such fencer in the view Fencers (merge), and then the ingest runs again.</td><td>Each EVF event with such an entry makes duplicates first and stops at the gate. Łomianki needs 3 merges.</td></tr>
+    <tr><td><strong>C</strong></td><td>For a row printed POL: if exactly one fencer has the surname and the first name, link it, whatever the birth year.</td><td>No duplicate. But two persons with one name (for example a father and a son) become one fencer, and the birth year is the only protection against that.</td></tr>
+    </tbody></table></div>
+    <p>After your answer I write the fix plan as its own page, with the flow diagram and the sequence diagram. The page also has the amendment of ADR-129 and ADR-130 for your signature. Then tests first, the code, a release on your word, and a second dry run of Łomianki.</p>
+
+    <h3>D2: the LOCAL trial</h3>
+    <p>LOCAL holds the result of this dry run, so you can look at it in the local Admin. LOCAL is thus not a copy of PROD now, and the preflight of the next push needs a copy of PROD. I keep the trial until you say that your check is over. Then I make LOCAL a copy of PROD again.</p>
+  </section>
+
+  <section>
+    <p class="kicker">01 · The result on LOCAL</p>
+    <h2>22 tournaments, 110 results</h2>
+    <p>The source has 23 entries with results. One of them, “V3 Women's épée direct”, has no fencer of ours, so the run stores no tournament for it. Each tournament has the place and the N of its entry.</p>
+    <div class="tablewrap"><table><thead><tr><th>Weapon</th><th>Gender</th><th>Category</th><th>N of the entry</th><th>Our results</th><th>New fencers</th><th>On PROD today</th></tr></thead><tbody>
+    <tr><td>Épée</td><td>Men</td><td>V0</td><td>8</td><td>8</td><td>2</td><td><strong>new</strong></td></tr>
+    <tr><td>Épée</td><td>Men</td><td>V1</td><td>27</td><td>13</td><td>3</td><td><strong>new</strong></td></tr>
+    <tr><td>Épée</td><td>Men</td><td>V2</td><td>38</td><td>11</td><td></td><td>yes</td></tr>
+    <tr><td>Épée</td><td>Men</td><td>V3</td><td>23</td><td>7</td><td></td><td><strong>new</strong></td></tr>
+    <tr><td>Épée</td><td>Men</td><td>V4</td><td>7</td><td>4</td><td></td><td><strong>new</strong></td></tr>
+    <tr><td>Épée</td><td>Women</td><td>V1</td><td>9</td><td>4</td><td>1</td><td><strong>new</strong></td></tr>
+    <tr><td>Épée</td><td>Women</td><td>V2</td><td>14</td><td>7</td><td></td><td><strong>new</strong></td></tr>
+    <tr><td>Foil</td><td>Men</td><td>V0</td><td>2</td><td>2</td><td>2</td><td><strong>new</strong></td></tr>
+    <tr><td>Foil</td><td>Men</td><td>V1</td><td>13</td><td>9</td><td></td><td><strong>new</strong></td></tr>
+    <tr><td>Foil</td><td>Men</td><td>V2</td><td>15</td><td>5</td><td></td><td>yes</td></tr>
+    <tr><td>Foil</td><td>Men</td><td>V3</td><td>10</td><td>4</td><td></td><td>yes</td></tr>
+    <tr><td>Foil</td><td>Men</td><td>V4</td><td>3</td><td>2</td><td></td><td><strong>new</strong></td></tr>
+    <tr><td>Foil</td><td>Women</td><td>V1</td><td>6</td><td>3</td><td>2</td><td><strong>new</strong></td></tr>
+    <tr><td>Foil</td><td>Women</td><td>V3</td><td>3</td><td>1</td><td></td><td><strong>new</strong></td></tr>
+    <tr><td>Sabre</td><td>Men</td><td>V0</td><td>3</td><td>3</td><td></td><td><strong>new</strong></td></tr>
+    <tr><td>Sabre</td><td>Men</td><td>V1</td><td>6</td><td>5</td><td></td><td><strong>new</strong></td></tr>
+    <tr><td>Sabre</td><td>Men</td><td>V2</td><td>15</td><td>10</td><td></td><td>yes</td></tr>
+    <tr><td>Sabre</td><td>Men</td><td>V3</td><td>6</td><td>2</td><td></td><td>yes</td></tr>
+    <tr><td>Sabre</td><td>Men</td><td>V4</td><td>9</td><td>5</td><td></td><td>yes</td></tr>
+    <tr><td>Sabre</td><td>Women</td><td>V1</td><td>6</td><td>2</td><td></td><td><strong>new</strong></td></tr>
+    <tr><td>Sabre</td><td>Women</td><td>V2</td><td>8</td><td>1</td><td></td><td><strong>new</strong></td></tr>
+    <tr><td>Sabre</td><td>Women</td><td>V3</td><td>2</td><td>2</td><td></td><td><strong>new</strong></td></tr>
+    </tbody></table></div>
+    <div class="tablewrap"><table><thead><tr><th>Results by the country that the source printed</th><th>Count</th></tr></thead><tbody>
+    <tr><td>POL, matched to a fencer of the fencer table</td><td>90</td></tr>
+    <tr><td>POL, a new fencer</td><td>10 (7 correct, 3 duplicates)</td></tr>
+    <tr><td>A different country, matched by identity to a fencer of ours (UKR 3, CZE 2, GER 2, GBR 1, ITA 1, SVK 1)</td><td>10</td></tr>
+    <tr><td><strong>Total</strong></td><td><strong>110</strong></td></tr>
+    </tbody></table></div>
+    <p>The 100 results printed POL are two groups. 87 are the rows that EVF published with the country POL. 13 are the rows of the V0 entries, which EVF does not have.</p>
+  </section>
+
+  <section>
+    <p class="kicker">02 · The new fencers</p>
+    <h2>7 new fencers are correct, 3 are duplicates</h2>
+    <div class="tablewrap"><table><thead><tr><th>Fencer</th><th>Entry</th><th>Place</th><th>Birth year</th><th>Verdict</th></tr></thead><tbody>
+    <tr><td>Mróz Rafał</td><td>Épée Men V0</td><td>6 of 8</td><td>1991, declared</td><td>New</td></tr>
+    <tr><td>Sotwin Hubert</td><td>Épée Men V0</td><td>7 of 8</td><td>1994, declared</td><td>New</td></tr>
+    <tr><td>Michalski Tomasz</td><td>Épée Men V1</td><td>21 of 27</td><td>1983, declared</td><td>New</td></tr>
+    <tr><td>Wieczorek Janusz</td><td>Épée Men V1</td><td>23 of 27</td><td>1982, declared</td><td>New</td></tr>
+    <tr><td>Białasiewicz Paweł</td><td>Épée Men V1</td><td>25 of 27</td><td>1985, declared</td><td>New</td></tr>
+    <tr><td>Kopczyński Artur</td><td>Foil Men V0</td><td>1 of 2</td><td>1988, declared</td><td>New</td></tr>
+    <tr><td>Tyczyński Michał</td><td>Foil Men V0</td><td>2 of 2</td><td>1993, declared</td><td>New</td></tr>
+    <tr><td>Irzyk Sabina</td><td>Épée Women V1</td><td>7 of 9</td><td>1982, estimated</td><td><strong>Duplicate of fencer 103</strong></td></tr>
+    <tr><td>Wasilczuk Beata</td><td>Foil Women V1</td><td>3 of 6</td><td>1982, estimated</td><td><strong>Duplicate of fencer 318</strong></td></tr>
+    <tr><td>Jabłońska Ewa</td><td>Foil Women V1</td><td>6 of 6</td><td>1982, estimated</td><td><strong>Duplicate of fencer 105</strong></td></tr>
+    </tbody></table></div>
+    <p>“Declared” is the birth year of the registration of the fencer for this event. The gate names no possible duplicate for the 7 new fencers. On CERT they wait under “Nowo zaczytani” for your save, as the fencer of 16 Dec did.</p>
+  </section>
+
+  <section>
+    <p class="kicker">03 · The content validation and the gate</p>
+    <h2>What the run said</h2>
+    <ul>
+      <li><strong>Content validation:</strong> 35 entries read. 23 with results, 8 pool rounds, 4 with no place, 0 waiting. Findings: 0. Warnings: 72 (29 gender, 14 weapon, 22 age, 2 count, 5 age marks).</li>
+      <li><strong>The run:</strong> finished, 23 listings, 55 writes, 10 fencers made, 0 deleted. The 6 tournaments that PROD holds keep their numbers.</li>
+      <li><strong>The gate:</strong> BLOCKED with 3 findings of the kind “identity” (possible duplicate), and 3 notes about an estimated birth year. No finding of the kind “content”.</li>
+      <li><strong>Requests:</strong> 71 reads, each from the saved data. The script gives the reader a host that does not exist, so no call can go to FencingTimeLive.</li>
+    </ul>
+  </section>
+
+  <section>
+    <p class="kicker">04 · The release record</p>
+    <h2>One command for the record branch</h2>
+    <p>Release 1 is on CERT and PROD (main a8d53ae5). The commit <code>0f2df344</code> on the branch <code>claude/adr130-release-1-record</code> writes “released” into ADR-130, the specification and the RTM. It is not pushed. It needs the description of its branch, and a hook refuses that write from my session. Run this one command:</p>
+    <pre style="white-space:pre-wrap;word-break:break-word"><code>git -C /Users/aleks/coding/SPWSranklist-claude-session-20261215-0225-6ed2e8 config branch.claude/adr130-release-1-record.description $'ADR-130 release 1 recorded as released to CERT and PROD\n\nRelease 1 of ADR-130 went to CERT and PROD on 2026-12-17 (main a8d53ae5), and the records still said that it is built and not released. ADR-130, the specification and the RTM say released now, and the build report page has the result of the release. Documents only: the Release deploys nothing.\n\nCo-Authored-By: Claude Fable 5.2 &lt;noreply@anthropic.com&gt;'</code></pre>
+    <p>I push the record after the command and after the end of the LOCAL trial (D2). The preflight needs LOCAL as a copy of PROD.</p>
+  </section>
+
+  <p class="foot">Dry run of Łomianki on LOCAL · 17 Dec 2026 · no write on CERT or PROD · waits for D1</p>
+</div>
+</body>

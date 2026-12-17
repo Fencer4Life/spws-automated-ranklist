@@ -4,16 +4,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="adr-source" content="129-pol-result-gets-fencer-entry.md">
-<meta name="adr-source-sha256" content="320364c48066000a2deda8a5eba1da7c83f2fabd8c0da4d10d57e0b03e96b1cf">
+<meta name="adr-source-sha256" content="4be9ae8cd12597f390c390f5415bef0e0f2d17f98f4660aa6db89a94ddec0aa9">
 <title>ADR-129 · Each Result Printed POL at an International Event Gets a Fencer Table Entry</title>
 <link rel="stylesheet" href="assets/adr.css">
 </head>
 <body><div class="page">
 <header class="mast">
   <div><p class="eyebrow">Architecture Decision Record · 129</p><h1>Each Result Printed POL at an International Event Gets a Fencer Table Entry</h1><p class="dek">Official architecture decision record for the SPWS Automated Ranklist System.</p></div>
-  <aside class="facts" aria-label="Decision metadata"><dl><div><dt>Status</dt><dd class="accepted">Accepted. The user signed the decisions in chat on 2026-12-15 (D1 to D4, D6 to D9, the sequence of the events). In chat on 2026-12-15, the user signed this text (&quot;Sign ADR-129&quot;), answered A1 to A4 and signed D10 to D13. Release 1 (§1 to §4, with D10 to D12) is released to CERT and PROD on 2026-12-15 (main 237a6b3f). The user added D14 and approved the sheet of release 2 (S1 to S10, Q1 to Q3 as recommended) and I13 in chat on 2026-12-15. Release 2 (the view Fencers, D13, D14) is released to CERT and PROD on 2026-12-15 (main b07653e9).</dd></div><div><dt>Date</dt><dd class="">2026-12-15</dd></div><div><dt>Source</dt><dd class=""><code>129-pol-result-gets-fencer-entry.md</code></dd></div><div><dt>Length</dt><dd class="">217 lines</dd></div></dl></aside>
+  <aside class="facts" aria-label="Decision metadata"><dl><div><dt>Status</dt><dd class="accepted">Accepted. The user signed the decisions in chat on 2026-12-15 (D1 to D4, D6 to D9, the sequence of the events). In chat on 2026-12-15, the user signed this text (&quot;Sign ADR-129&quot;), answered A1 to A4 and signed D10 to D13. Release 1 (§1 to §4, with D10 to D12) is released to CERT and PROD on 2026-12-15 (main 237a6b3f). The user added D14 and approved the sheet of release 2 (S1 to S10, Q1 to Q3 as recommended) and I13 in chat on 2026-12-15. Release 2 (the view Fencers, D13, D14) is released to CERT and PROD on 2026-12-15 (main b07653e9).</dd></div><div><dt>Date</dt><dd class="">2026-12-15</dd></div><div><dt>Source</dt><dd class=""><code>129-pol-result-gets-fencer-entry.md</code></dd></div><div><dt>Length</dt><dd class="">312 lines</dd></div></dl></aside>
   <div class="source-note"><p><strong>Status:</strong> Accepted. The user signed the decisions in chat on 2026-12-15 (D1 to D4, D6 to D9, the sequence of the events). In chat on 2026-12-15, the user signed this text (&quot;Sign ADR-129&quot;), answered A1 to A4 and signed D10 to D13. Release 1 (§1 to §4, with D10 to D12) is released to CERT and PROD on 2026-12-15 (main 237a6b3f). The user added D14 and approved the sheet of release 2 (S1 to S10, Q1 to Q3 as recommended) and I13 in chat on 2026-12-15. Release 2 (the view Fencers, D13, D14) is released to CERT and PROD on 2026-12-15 (main b07653e9).</p>
 <p><strong>Release 3:</strong> the user signed its plan in chat on 2026-12-15 (&quot;Approve as recommended&quot;, D1 to D9, with the user's text &quot;Nowo zaczytani&quot;). The user signed the amendment &quot;release 3&quot; below in chat on 2026-12-15 (&quot;Sign ADR-129&quot;). Release 3 is built test-first. The user approved its sheet in chat on 2026-12-15 (&quot;Approve the sheet&quot;: S1 to S4, F1 to F4, with the correction of R12). Release 3 is released to CERT and PROD on 2026-12-15 (main cc648021). A fix of R10 (the fourth condition: an alignment with PROD after the run) was signed by the user in chat on 2026-12-16 (&quot;Sign as recommended&quot;, plan <code>doc/plans/fencer-waits-false-mark-fix-plan-2026-12-15.html</code>). The fix was built test-first and released to CERT and PROD on 2026-12-16 (main bc70dcbc, Release run 49729169408).</p>
+<p><strong>Amendment of 2026-12-17 (R16 to R21):</strong> the age of a fencer does not come from a bracket of two age categories. The birth year has an order of sources. The user signed its plan in chat on 2026-12-17 (&quot;Sign, D2 = A&quot;). The user signed the text of the amendment in chat on 2026-12-17 (&quot;Sign both&quot;). R22 records the build, and the user signed its reading F1 in chat on 2026-12-17 (&quot;Sign F1 = A&quot;). The build is not released yet.</p>
 <p><strong>Date:</strong> 2026-12-15</p>
 <p><strong>Amends:</strong> <a href="106-international-intake-by-identity-nationality-per-season.html">ADR-106</a> §1 (a row printed POL is matched in four steps, and makes a fencer when nothing matches. It needs no SPWS start.), §2 (no row is PENDING and nothing stops a listing for identity), and Alternatives item 2 (reversed, with the answer below). <a href="110-ranking-entry-by-roster.html">ADR-110</a> §1 (a third way into the fencer table).</p>
 <p><strong>Relates to:</strong> <a href="093-registration-as-birth-year-source.html">ADR-093</a> (a registration is the source of a declared birth year), <a href="056-vcat-from-birthyear.html">ADR-056</a> (the estimated birth year and its mark), <a href="105-international-results-keep-source-bracket.html">ADR-105</a> (place and N come from the source bracket, unchanged), <a href="108-promote-replays-verified-cert-ingestion.html">ADR-108</a> and <a href="113-ingest-and-promote-carry-every-organizer.html">ADR-113</a> (promote replays the CERT run, new fencers included), <a href="119-partial-ingest-promote-and-organizer-registry.html">ADR-119</a> §3 (one write for each event, unchanged), <a href="038-evf-intake-polish-only.html">ADR-038</a> (the old POL gate, already replaced by ADR-106).</p>
@@ -21,7 +22,7 @@
 </div>
 </header>
 <div class="layout">
-  <nav class="toc" aria-label="Contents"><p class="kicker">On this record</p><ol><li class="depth-2"><a href="#context">Context</a></li><li class="depth-2"><a href="#decision">Decision</a></li><li class="depth-3"><a href="#1-a-row-printed-pol-is-matched-in-four-steps">1 · A row printed POL is matched in four steps</a></li><li class="depth-3"><a href="#2-when-nothing-matches-the-row-makes-a-fencer">2 · When nothing matches, the row makes a fencer</a></li><li class="depth-3"><a href="#3-pending-is-the-estimate-mark">3 · PENDING is the estimate mark</a></li><li class="depth-3"><a href="#4-no-identity-question-stops-a-listing">4 · No identity question stops a listing</a></li><li class="depth-3"><a href="#5-what-does-not-change">5 · What does not change</a></li><li class="depth-2"><a href="#the-design-in-pictures">The design in pictures</a></li><li class="depth-2"><a href="#alternatives-considered">Alternatives considered</a></li><li class="depth-2"><a href="#consequences">Consequences</a></li><li class="depth-2"><a href="#amendment-of-2026-12-15-what-the-build-found-and-the-user-s-decisions">Amendment of 2026-12-15 — what the build found, and the user&#x27;s decisions</a></li><li class="depth-2"><a href="#amendment-of-2026-12-15-release-2-the-view-fencers-and-fencer-to-prod">Amendment of 2026-12-15 — release 2: the view Fencers, and fencer to PROD</a></li><li class="depth-3"><a href="#r1-where-the-administrator-decides-d13-a-replaces-d3-a">R1 · Where the administrator decides (D13 A replaces D3 A)</a></li><li class="depth-3"><a href="#r2-the-declared-year-against-a-confirmed-year-d14">R2 · The declared year against a confirmed year (D14)</a></li><li class="depth-3"><a href="#r3-the-view-fencers">R3 · The view Fencers</a></li><li class="depth-3"><a href="#r4-a-deleted-fencer-stays-deleted-q1-a">R4 · A deleted fencer stays deleted (Q1 A)</a></li><li class="depth-3"><a href="#r5-fencer-to-prod">R5 · Fencer to PROD</a></li><li class="depth-3"><a href="#r6-the-category-check-leaves-out-a-senior-tournament-i13">R6 · The category check leaves out a SENIOR tournament (I13)</a></li><li class="depth-3"><a href="#r7-the-pictures">R7 · The pictures</a></li><li class="depth-3"><a href="#r8-consequences">R8 · Consequences</a></li><li class="depth-2"><a href="#amendment-of-2026-12-15-release-3-a-new-fencer-waits-in-the-view-fencers">Amendment of 2026-12-15 — release 3: a new fencer waits in the view Fencers</a></li><li class="depth-3"><a href="#r9-what-the-first-ingest-of-omianki-showed">R9 · What the first ingest of Łomianki showed</a></li><li class="depth-3"><a href="#r10-the-view-fencers-lists-each-new-fencer-that-waits-d3-a-d4-d5-a">R10 · The view Fencers lists each new fencer that waits (D3 A, D4, D5 A)</a></li><li class="depth-3"><a href="#r11-what-does-not-change-d6-a-d7-a">R11 · What does not change (D6 A, D7 A)</a></li><li class="depth-3"><a href="#r12-a-plan-made-before-the-save-is-not-replayed-d8-a-corrected-by-the-build">R12 · A plan made before the save is not replayed (D8 A, corrected by the build)</a></li><li class="depth-3"><a href="#r13-the-prior-event-d2-a-d9-a">R13 · The prior event (D2 A, D9 A)</a></li><li class="depth-3"><a href="#r14-the-pictures">R14 · The pictures</a></li><li class="depth-3"><a href="#r15-consequences">R15 · Consequences</a></li><li class="depth-2"><a href="#open-items">Open items</a></li></ol></nav>
+  <nav class="toc" aria-label="Contents"><p class="kicker">On this record</p><ol><li class="depth-2"><a href="#context">Context</a></li><li class="depth-2"><a href="#decision">Decision</a></li><li class="depth-3"><a href="#1-a-row-printed-pol-is-matched-in-four-steps">1 · A row printed POL is matched in four steps</a></li><li class="depth-3"><a href="#2-when-nothing-matches-the-row-makes-a-fencer">2 · When nothing matches, the row makes a fencer</a></li><li class="depth-3"><a href="#3-pending-is-the-estimate-mark">3 · PENDING is the estimate mark</a></li><li class="depth-3"><a href="#4-no-identity-question-stops-a-listing">4 · No identity question stops a listing</a></li><li class="depth-3"><a href="#5-what-does-not-change">5 · What does not change</a></li><li class="depth-2"><a href="#the-design-in-pictures">The design in pictures</a></li><li class="depth-2"><a href="#alternatives-considered">Alternatives considered</a></li><li class="depth-2"><a href="#consequences">Consequences</a></li><li class="depth-2"><a href="#amendment-of-2026-12-15-what-the-build-found-and-the-user-s-decisions">Amendment of 2026-12-15 — what the build found, and the user&#x27;s decisions</a></li><li class="depth-2"><a href="#amendment-of-2026-12-15-release-2-the-view-fencers-and-fencer-to-prod">Amendment of 2026-12-15 — release 2: the view Fencers, and fencer to PROD</a></li><li class="depth-3"><a href="#r1-where-the-administrator-decides-d13-a-replaces-d3-a">R1 · Where the administrator decides (D13 A replaces D3 A)</a></li><li class="depth-3"><a href="#r2-the-declared-year-against-a-confirmed-year-d14">R2 · The declared year against a confirmed year (D14)</a></li><li class="depth-3"><a href="#r3-the-view-fencers">R3 · The view Fencers</a></li><li class="depth-3"><a href="#r4-a-deleted-fencer-stays-deleted-q1-a">R4 · A deleted fencer stays deleted (Q1 A)</a></li><li class="depth-3"><a href="#r5-fencer-to-prod">R5 · Fencer to PROD</a></li><li class="depth-3"><a href="#r6-the-category-check-leaves-out-a-senior-tournament-i13">R6 · The category check leaves out a SENIOR tournament (I13)</a></li><li class="depth-3"><a href="#r7-the-pictures">R7 · The pictures</a></li><li class="depth-3"><a href="#r8-consequences">R8 · Consequences</a></li><li class="depth-2"><a href="#amendment-of-2026-12-15-release-3-a-new-fencer-waits-in-the-view-fencers">Amendment of 2026-12-15 — release 3: a new fencer waits in the view Fencers</a></li><li class="depth-3"><a href="#r9-what-the-first-ingest-of-omianki-showed">R9 · What the first ingest of Łomianki showed</a></li><li class="depth-3"><a href="#r10-the-view-fencers-lists-each-new-fencer-that-waits-d3-a-d4-d5-a">R10 · The view Fencers lists each new fencer that waits (D3 A, D4, D5 A)</a></li><li class="depth-3"><a href="#r11-what-does-not-change-d6-a-d7-a">R11 · What does not change (D6 A, D7 A)</a></li><li class="depth-3"><a href="#r12-a-plan-made-before-the-save-is-not-replayed-d8-a-corrected-by-the-build">R12 · A plan made before the save is not replayed (D8 A, corrected by the build)</a></li><li class="depth-3"><a href="#r13-the-prior-event-d2-a-d9-a">R13 · The prior event (D2 A, D9 A)</a></li><li class="depth-3"><a href="#r14-the-pictures">R14 · The pictures</a></li><li class="depth-3"><a href="#r15-consequences">R15 · Consequences</a></li><li class="depth-2"><a href="#amendment-of-2026-12-17-the-age-of-a-fencer-does-not-come-from-a-bracket-of-two-age-categories">Amendment of 2026-12-17 — the age of a fencer does not come from a bracket of two age categories</a></li><li class="depth-3"><a href="#r16-what-the-dry-run-of-omianki-showed">R16 · What the dry run of Łomianki showed</a></li><li class="depth-3"><a href="#r17-a-bracket-of-two-age-categories-is-the-exception">R17 · A bracket of two age categories is the exception</a></li><li class="depth-3"><a href="#r18-the-order-of-the-sources-of-a-birth-year">R18 · The order of the sources of a birth year</a></li><li class="depth-3"><a href="#r19-what-does-not-change">R19 · What does not change</a></li><li class="depth-3"><a href="#r20-the-pictures">R20 · The pictures</a></li><li class="depth-3"><a href="#r21-consequences">R21 · Consequences</a></li><li class="depth-3"><a href="#r22-the-build-of-2026-12-17">R22 · The build of 2026-12-17</a></li><li class="depth-2"><a href="#open-items">Open items</a></li></ol></nav>
   <main><section class="section-card adr-section context"><p class="kicker">context</p><h2 id="context">Context</h2>
 <p>On 2026-12-15 the CERT ingest of <code>PEW5efs-2026-2027</code> (EVF Circuit, Łomianki) failed. One row, <code>Jakimiak Sławomir</code>, V2 men's foil, place 14, printed POL, matched no fencer of the fencer table. ADR-106 §2 made it PENDING. <code>_refuse_international_pending</code> (<code>python/pipeline/plugins/ingest.py</code>) refused its listing, and the one write of ADR-119 §3 closed run 24 FAILED. The five other final brackets were not written either. Madrid (<code>PEW2efs-2026-2027</code>, run 9, 2026-11-01) failed the same way.</p>
 <p>The same person stopped the Budapest ingest (<code>PEW3efs-2026-2027</code>) on 2026-11-28. The only route that ADR-106 §2 gives is an entry in the override file of one event. An EXCLUDED entry went into <code>doc/overrides/PEW3ef-2026-2027.yaml</code>, so his place 21 at Budapest is not stored, and the decision did not carry to Łomianki.</p>
@@ -76,7 +77,7 @@
 </section>
 <section class="section-card adr-section detail"><p class="kicker">Decision record</p><h2 id="the-design-in-pictures">The design in pictures</h2>
 <p>The decision in one picture: the row, the four match steps in their order, the outcomes, and what the administrator decides later. The picture uses no code names. An amendment that makes it wrong redraws it or deletes it.</p>
-<p><img src="../assets/diagrams/pol-result-gets-fencer-decision.svg" alt="Decision diagram: a result row printed POL at an international event goes through four match steps in order: same surname, first name and birth year; a known alias; a registration for an event; a sure fuzzy match, which writes an alias. One fencer found: the result is stored for that fencer, and an estimated or no birth year takes the year of the row, as a declared year can. No fencer: a new fencer with the declared or an estimated birth year, and the result is stored. No fencer and the name of a deleted fencer: nothing is stored. A row of another country follows ADR-106. Later the administrator decides in the view Fencers on CERT, and each change goes to PROD." /></p>
+<p><img src="../assets/diagrams/pol-result-gets-fencer-decision.svg" alt="Decision diagram: a result row printed POL at an international event goes through four match steps in order: same surname, first name and birth year; a known alias; a registration for an event; a sure fuzzy match, which writes an alias. One fencer found: the result is stored for that fencer, and an estimated or no birth year takes the year of the row, as a declared year can. No fencer: a new fencer, and the result is stored. The birth year is the declared year, else an estimate from the age mark of the fencer, else an estimate from a bracket of one age category. With no data the fencer has no birth year, and the run gives an error. No fencer and the name of a deleted fencer: nothing is stored. A row of another country follows ADR-106. Later the administrator decides in the view Fencers on CERT, and each change goes to PROD." /></p>
 <p>How it is built: the handbook page <a href="../handbook/subsystems/identity-and-recompute.html#pol-result-gets-fencer">Identity and recompute</a> shows two sequence diagrams of the code. One shows the ingest of an international bracket, the other &quot;fencer to PROD&quot;. They change with the code.</p>
 </section>
 <section class="section-card adr-section alternatives"><p class="kicker">alternatives</p><h2 id="alternatives-considered">Alternatives considered</h2>
@@ -179,6 +180,105 @@
 <li><strong>Sheet.</strong> <code>doc/plans/new-fencer-waits-release-3-sheet-2026-12-15.html</code>: the before and after pictures of the built view, for the user's approval before the push.</li>
 </ul>
 </section>
+<section class="section-card adr-section detail"><p class="kicker">Decision record</p><h2 id="amendment-of-2026-12-17-the-age-of-a-fencer-does-not-come-from-a-bracket-of-two-age-categories">Amendment of 2026-12-17 — the age of a fencer does not come from a bracket of two age categories</h2>
+<p><strong>Status of this amendment:</strong> Accepted. The user signed its plan in chat on 2026-12-17 (&quot;Sign, D2 = A&quot;: <code>doc/plans/person-of-a-row-not-by-entry-category-plan-2026-12-17.html</code>, rev 4), and this text in chat on 2026-12-17 (&quot;Sign both&quot;). The build is not released yet.</p>
+<h3 id="r16-what-the-dry-run-of-omianki-showed">R16 · What the dry run of Łomianki showed</h3>
+<p>On 2026-12-17 the released code ran on LOCAL with the saved read of <code>PEW5efs-2026-2027</code>. It gave 22 tournaments and 110 results. It made 10 new fencers, and 3 of them are fencers that the fencer table holds:</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>Result in the source</th>
+<th>Entry</th>
+<th>The fencer in the fencer table</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Wasilczuk Beata, place 3 of 6</td>
+<td>&quot;V1-2 Women's foil direct&quot;</td>
+<td>318, born 1971 (V2)</td>
+</tr>
+<tr>
+<td>Jabłońska Ewa, place 6 of 6</td>
+<td>&quot;V1-2 Women's foil direct&quot;</td>
+<td>105, born 1971 (V2)</td>
+</tr>
+<tr>
+<td>Irzyk Sabina, place 7 of 9</td>
+<td>&quot;V1 Women's épée direct&quot;</td>
+<td>103, born 1993 (V0)</td>
+</tr>
+</tbody>
+</table></div>
+<p>The cause is in §1 and §2 of this record. Each of the four steps needs a birth year that fits &quot;the category of the bracket&quot;. §2 says that each international bracket has one category. <a href="130-ingest-content-validation.html">ADR-130</a> §6 changed that: an entry with fencers of two age categories is stored as one tournament under the youngest category. A fencer of the older category then fits no step. The run made a new fencer and estimated the birth year 1982 from the category V1.</p>
+<p>Each of the 3 fencers has an age mark in the source (&quot;(2)&quot;, &quot;(2)&quot;, &quot;(0)&quot;) and a registration for the event with the correct year. The run used neither. The gate named each of the 3 as a possible duplicate and blocked the run. Nothing went to CERT or PROD.</p>
+<p>EVF published each of the 3 results in the competition of the entry, with the same place, for the one known fencer (event number 96, read on 2026-12-17). The dry run agrees with EVF in each competition, place and N. Only the person of the 3 rows differs.</p>
+<h3 id="r17-a-bracket-of-two-age-categories-is-the-exception">R17 · A bracket of two age categories is the exception</h3>
+<p>The user's words of 2026-12-17:</p>
+<blockquote>
+<p>here we have a mixe categoty direct elimination. so there are V2 and V1 fencers.</p>
+</blockquote>
+<blockquote>
+<p>this is an exception from the general rule. rare but unfortunately occuring</p>
+</blockquote>
+<blockquote>
+<p>we should not be duplicating fencers by inventing their BY from a mixed age group bracket.</p>
+</blockquote>
+<ul>
+<li><strong>The general rule stays.</strong> A bracket with one age category follows §1 and §2 as they are.</li>
+<li><strong>The exception has two signs.</strong> The fencers of the bracket have the age marks of two or more categories. Or the name of the bracket gives two or more categories.</li>
+<li><strong>In the exception, the bracket says nothing about the age of one fencer.</strong> The age category of a fencer is the age mark that the source gives for that fencer. With no age mark, it is one of the categories that the bracket holds.</li>
+<li><strong>Each step of §1 uses that category</strong> in place of &quot;the category of the bracket&quot;. The steps are the exact identity, the alias, the registration and the fuzzy match. Rule R2 (the declared year against a confirmed year, D14) uses it too.</li>
+<li><strong>The rule applies to each row.</strong> The exact identity decides a row of another country (<a href="106-international-intake-by-identity-nationality-per-season.html">ADR-106</a> §1), and that identity uses the same category.</li>
+</ul>
+<h3 id="r18-the-order-of-the-sources-of-a-birth-year">R18 · The order of the sources of a birth year</h3>
+<p>The user's words of 2026-12-17:</p>
+<blockquote>
+<p>on Turnaments where we are doing the registration for the event, we should have 99% of the fencers either in fencer table or the entry list this means BY is available. the 1% left are the late commers, which should be forbidden but we must support it. so only in such cases, we should estimate from: the age mark in the name if available if not from the age group of the bracket, if it is a single age group bracket, if not, we put an error, that the BY cannot be estimated, there is simply no data.. (no fencer table entry, no entry list data, no age group mark for the name, and the bracket is more than one age group.. put all this in the Error message along wiith a link to the bracket results URL)</p>
+</blockquote>
+<p>The birth year of a row comes from the first source of this list that has it:</p>
+<ol>
+<li>The fencer table: the fencer that the steps of §1 find.</li>
+<li>The entry list of the event: the declared year of the registration.</li>
+<li>An estimate from the age mark in the name, with <code>bool_birth_year_estimated</code> set.</li>
+<li>An estimate from the age category of the bracket, only if the bracket holds one age category. The estimate has the same mark.</li>
+<li>No birth year. The run gives an error.</li>
+</ol>
+<p>The error of source 5 names each fact:</p>
+<ul>
+<li>No fencer of the fencer table has the name.</li>
+<li>The entry list has no registration with the name.</li>
+<li>The name has no age mark.</li>
+<li>The bracket holds more than one age category.</li>
+</ul>
+<p>The error names the bracket and its categories, and it has the link to the results of the bracket.</p>
+<p>The run sends the error and goes on (D2 A). It stores the result on a new fencer with no birth year. That fencer waits in the view Fencers under &quot;Nowo zaczytani&quot; for the year from the administrator. This follows the user's rule of 2026-11-29: an error for the administrator never stops a run and never drops data. The Telegram message and the run record have the full text. The public log of the job gives the count only.</p>
+<p>This replaces one sentence of §2: &quot;The birth year is estimated from the category&quot;. No birth year is estimated from a bracket of two or more age categories.</p>
+<h3 id="r19-what-does-not-change">R19 · What does not change</h3>
+<ul>
+<li>The result stays in the tournament of the bracket, with the place, the N and the category of the bracket (<a href="105-international-results-keep-source-bracket.html">ADR-105</a>, <a href="130-ingest-content-validation.html">ADR-130</a> §6). EVF publishes it the same way.</li>
+<li>A bracket with one age category: §1 and §2 as they are.</li>
+<li>No identity question stops a listing (§4). A new fencer is public at once, and the administrator decides in the view Fencers (R1).</li>
+<li>The gate check of a possible duplicate stays as it is.</li>
+</ul>
+<p><a href="130-ingest-content-validation.html">ADR-130</a> §6 supersedes one sentence of §2: &quot;Each international bracket has one category: a combined bracket is refused before anything is written&quot;.</p>
+<h3 id="r20-the-pictures">R20 · The pictures</h3>
+<p>The decision diagram of this record is redrawn in one box, &quot;No fencer: a new fencer&quot;. It now gives the order of R18. The sequence diagram of the ingest on the handbook page Identity and recompute changes with the build.</p>
+<h3 id="r21-consequences">R21 · Consequences</h3>
+<ul>
+<li><strong>Code, with the build.</strong> <code>python/pipeline/stages.py</code> (<code>_admit_international_rows</code> gives the age category of the fencer to <code>admit</code>), <code>python/pipeline/international_admission.py</code> (<code>admit</code>, <code>registration_fit</code>), <code>python/pipeline/plugins/resolve_fencers.py</code> (the birth year of a new fencer, and the error of source 5). No migration.</li>
+<li><strong>Tests, RED first, with invented fencers.</strong> A fencer with the mark of the older category in a bracket of two categories is the fencer of the table. A fencer with the mark of a younger category in a bracket with one category in its name is the fencer of the table. With no mark, a bracket of two categories accepts each of them. A namesake of a different category does not match. A late entry gets the estimate of the age mark, then of a bracket of one category, then the error with no birth year. The run with the error stores each result. The test event with the structure of Łomianki gives no new fencer that the table holds.</li>
+<li><strong>The proof.</strong> A second dry run of Łomianki on LOCAL: 22 tournaments, 110 results, 7 new fencers, and no finding of the kind &quot;identity&quot;.</li>
+</ul>
+<h3 id="r22-the-build-of-2026-12-17">R22 · The build of 2026-12-17</h3>
+<p><strong>Status of R22:</strong> Accepted. The user signed F1 in chat on 2026-12-17 (&quot;Sign F1 = A&quot;). R22 records the build of R16 to R21. The build is not released yet.</p>
+<p>The build is test-first: FAGE.01 to FAGE.20, with invented fencers. Two facts of the build are not in R21:</p>
+<ul>
+<li><strong>F1 · How &quot;waits&quot; is built.</strong> R18 says that a fencer with no birth year waits in the view Fencers under &quot;Nowo zaczytani&quot;. In this record, a fencer that waits is on CERT only (R9). The gate thus holds the promote of the event with the finding <code>identity.new_fencer_no_birth_year</code>. The run stores each result on CERT before that. When the administrator gives the year, the save sends the fencer to PROD and starts the ingest again (R9). The user did not select reading B: the fencer goes to PROD at once with no birth year, as an estimated year does (§3).</li>
+<li><strong>F2 · More code than R21 lists.</strong> <code>python/pipeline/promotion/cert_apply.py</code> sends the error (<code>_send_birth_year_errors</code>). <code>python/pipeline/promotion/results_sync.py</code> puts the error in the line of a sync cycle, because the ingest of the sync is quiet. <code>python/pipeline/promotion/gate.py</code> has the finding of F1. The run record keeps the source of the year of each new fencer (<code>birth_year_source</code>) and the age categories of its bracket.</li>
+</ul>
+<p>The proof of R21 is done: the second dry run of Łomianki on LOCAL of 2026-12-17 gives 22 tournaments and 110 results. It makes 7 new fencers, each with the year declared in the entry list. The gate passes. Each of the 87 rows that EVF published with the country POL has the same competition and place on LOCAL. The report is <code>doc/plans/lomianki-second-dry-run-2026-12-17.html</code>.</p>
+</section>
 <section class="section-card adr-section detail"><p class="kicker">Decision record</p><h2 id="open-items">Open items</h2>
 <ul>
 <li><strong>D5 · Munich (<code>PEW4fs-2026-2027</code>) and MSW (<code>MSW-2026-2027</code>).</strong> Recommendation: a dry run of each after the release. An ingest again only if its list shows a POL row with a new link, fencer or result.</li>
@@ -186,5 +286,5 @@
 </section></main>
 </div>
 <nav class="pager" aria-label="ADR navigation"><a class="previous" href="128-browser-tests-in-ci-and-live-check-after-release.html">← ADR-128: Browser Tests in CI and a Live Check of the Public Pages After a Release</a><a class="registry" href="index.html">ADR registry</a><a class="next" href="130-ingest-content-validation.html">→ ADR-130: The Content of a Source Decides What an Entry Is — the Content Validation of the Ingest</a></nav>
-<footer class="foot">Generated from <code>129-pol-result-gets-fencer-entry.md</code> · source SHA-256 <code>320364c48066000a2deda8a5eba1da7c83f2fabd8c0da4d10d57e0b03e96b1cf</code></footer>
+<footer class="foot">Generated from <code>129-pol-result-gets-fencer-entry.md</code> · source SHA-256 <code>4be9ae8cd12597f390c390f5415bef0e0f2d17f98f4660aa6db89a94ddec0aa9</code></footer>
 </div></body></html>
