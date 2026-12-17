@@ -114,6 +114,9 @@ def read_evf(evf_event_id: int) -> list[dict]:
                         "p": r["place"],
                         "surname": r["fencer_surname"],
                         "pts": r["total_points"],
+                        # ADR-130 §9: the second direction of the daily check
+                        # looks for each row printed POL.
+                        "country": r.get("country_abbr"),
                     }
                 )
         return rows

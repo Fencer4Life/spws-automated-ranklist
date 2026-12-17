@@ -83,9 +83,11 @@ def made_api(*, pool_round: str | None = None) -> Api:
             {"competitor_id": str(i), "place": row["place"], "excluded": row["excluded"]}
         )
     bodies: dict = {f"/v2/tournaments/{SCHED_ID}/events": entries}
-    for k in _kept():
-        bodies[f"/v2/events/{k['uuid']}/fencers"] = fencers
-        bodies[f"/v2/events/{k['uuid']}/results"] = results
+    # ADR-130 §2: a run reads the content of each final entry, also of an entry
+    # that the name calls a pool round ("MIKST").
+    for entry in entries:
+        bodies[f"/v2/events/{entry['event_id']}/fencers"] = fencers
+        bodies[f"/v2/events/{entry['event_id']}/results"] = results
     return Api(bodies)
 
 
@@ -157,28 +159,36 @@ def test_DOM_API_01_the_two_readers_of_one_event_give_one_plan(monkeypatch):
 
 def test_DOM_API_02_the_route_sends_the_requests_of_the_ftl_api_reader():
     """The Tournament Events List, then the fencers and the results of each
-    final listing. No request asks about a skipped entry or a direct
-    elimination: the field gender gives it."""
+    final listing, and of each final entry that the name calls a pool round
+    (ADR-130 §1: the name is a hint, and the content decides). The rows of an
+    entry are read one time."""
+    from python.tools.scrape_ftl_event_urls import parse_event_schedule
+
     api = made_api()
     _read, reader = _read_with_api(api)
 
+    _listed, skipped = parse_event_schedule(SCHEDULE_HTML, with_skips=True)
     expected = [f"/v2/tournaments/{SCHED_ID}/events"]
-    for k in _kept():
+    for k in [*_kept(), *skipped]:
         expected += [f"/v2/events/{k['uuid']}/fencers", f"/v2/events/{k['uuid']}/results"]
     assert api.paths == expected
-    assert reader.sent == 49
+    assert reader.sent == 1 + 2 * (24 + 3)
 
 
-def test_DOM_API_03_a_pool_round_of_all_participants_is_not_committed():
-    """The user's rule of 28 Nov 2026: gender Mixed is the pool round of all
-    participants at an SPWS event. Its name plays no part."""
-    pool = _kept()[0]["uuid"]
-    read, _reader_used = _read_with_api(made_api(pool_round=pool))
+def test_DOM_API_03_the_field_gender_decides_nothing():
+    """ADR-130 §1 supersedes the rule of 28 Nov 2026 ("gender Mixed is the pool
+    round of all participants"). A listing with results whose field says Mixed
+    is read and committed as each other listing. DOM.CV.01 to DOM.CV.04
+    (test_content_route.py) show how the content finds the pool round."""
+    marked = _kept()[0]["uuid"]
+    read, _reader_used = _read_with_api(made_api(pool_round=marked))
+    plain, _ = _read_with_api(made_api())
 
-    listing = next(r for r in read.listings if r["uuid"] == pool)
-    decision = read.decisions[read.listings.index(listing)]
-    assert listing["has_de"] is False
-    assert decision["status"] != "committed"
+    listing = next(r for r in read.listings if r["uuid"] == marked)
+    assert listing["has_de"] is True
+    assert _plan(read) == _plan(plain)
+    warned = [w["name"] for w in read.validation.warnings if w.get("hint") == "gender"]
+    assert listing["name"] in warned  # the field is a hint: a warning for the administrator
 
 
 def test_DOM_API_04_the_route_closes_the_reader_when_a_request_is_refused():
@@ -289,10 +299,13 @@ def test_PZSZ_API_01_the_two_readers_of_one_pzsz_event_give_one_plan(monkeypatch
 
 
 def test_PZSZ_API_02_the_pzsz_route_sends_the_requests_of_the_ftl_api_reader():
+    from python.tools.scrape_ftl_event_urls import parse_event_schedule
+
     api = made_api()
     _read_pzsz_with_api(api)
 
+    _listed, skipped = parse_event_schedule(SCHEDULE_HTML, with_skips=True)
     expected = [f"/v2/tournaments/{SCHED_ID}/events"]
-    for k in _kept():
+    for k in [*_kept(), *skipped]:  # ADR-130 §2: each final entry is read
         expected += [f"/v2/events/{k['uuid']}/fencers", f"/v2/events/{k['uuid']}/results"]
     assert api.paths == expected

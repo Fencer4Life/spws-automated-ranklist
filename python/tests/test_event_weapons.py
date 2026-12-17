@@ -180,7 +180,12 @@ class _Client:
 
 def _rows(n):
     return [
-        {"id": f"f{p}", "name": f"SURNAME{p} Jan", "place": str(p), "country": "POL"}
+        {
+            "id": f"f{p}",
+            "name": f"SURNAME{p} Jan",
+            "place": str(3 if p == 4 else p),
+            "country": "POL",
+        }
         for p in range(1, n + 1)
     ]
 
@@ -217,8 +222,12 @@ def _patched(client):
 JABLONNA_OTHERS = ["FOIL"]
 
 
+# ADR-130 §2: a run reads the content of each final listing of the event.
+DATA = {"E1": _rows(29), "S2": _rows(9), "F1": _rows(5), "F9": _rows(6)}
+
+
 def _read_ftl(code="PEW7es-2024-2025", others=JABLONNA_OTHERS):
-    client = _Client({"E1": _rows(29), "S2": _rows(9)})
+    client = _Client(dict(DATA))
     a, b, c = _patched(client)
     with a, b, c:
         event = {"txt_code": code, "weapons_of_others": others}
@@ -243,9 +252,15 @@ def test_WEAPON_EVENT_02_another_weapons_ftl_brackets_are_skipped_unfetched():
 
 @pytest.mark.old_reader
 def test_WEAPON_EVENT_02_a_code_without_letters_reads_every_weapon():
-    with pytest.raises(ValueError, match="no single source category"):
-        # No second event holds MSW's link: the combined foil bracket is this event's.
-        _read_ftl("MSW-2026-2027", others=[])
+    # No second event holds MSW's link: each foil bracket is this event's. A
+    # name of two age categories is one tournament under the younger (ADR-130 §6).
+    (recs, _kept, _skipped), _ = _read_ftl("MSW-2026-2027", others=[])
+    assert [(r["uuid"], r["weapon"], r["cats"]) for r in recs] == [
+        ("E1", "EPEE", ["V1"]),
+        ("F1", "FOIL", ["V1"]),
+        ("S2", "SABRE", ["V2"]),
+        ("F9", "FOIL", ["V1"]),
+    ]
 
 
 def _parsed(weapon: str, category: str = "V1") -> ParsedTournament:
@@ -314,7 +329,7 @@ def test_WEAPON_EVENT_04_another_weapons_evf_brackets_are_skipped():
 @pytest.mark.old_reader
 def test_WEAPON_EVENT_05_the_close_re_reads_as_the_ingest_read():
     (_recs, kept, skipped), _ = _read_ftl()
-    client = _Client({})
+    client = _Client(dict(DATA))  # the close reads the content as the ingest read it
     a, b, c = _patched(client)
     with a, b, c:
         again_kept, again_skipped = src.read_schedule(
@@ -467,7 +482,7 @@ def test_INTL_WEAPON_06_the_daily_close_reads_the_events_on_the_same_link_with_t
         "events_sharing_a_link": [{"txt_code": "PEW8f-2024-2025", "arr_weapons": None}],
     }
     env.latest_finished_run.return_value = {"listings": log_listings}
-    client = _Client({})
+    client = _Client(dict(DATA))
     a, b, c = _patched(client)
     with a, b, c:
         reasons = close.check(

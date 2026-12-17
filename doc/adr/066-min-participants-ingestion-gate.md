@@ -111,3 +111,14 @@ Plan and evidence: [doc/plans/evf-events-follow-evf-category-rule-2026-10-02.htm
 ## Originating ADR / Rule
 
 - Rule: `doc/rules/R013.md` — min-participant ingestion gate.
+
+## Amendment (2026-12-17, by ADR-130) — the walkover of the FTL parser is for an empty place only
+
+**Source:** [ADR-130](130-ingest-content-validation.md). The user signed plan `doc/plans/ingest-content-validation-plan-2026-12-16.html` rev 2 in chat on 2026-12-16 ("Sign as recommended") and the text of ADR-130 in chat on 2026-12-17 ("Sign ADR-130").
+
+The FTL parser read the place texts "DNS" and "DNF" as no place, the same as an empty place. Thus a lone fencer with "DNF" got place 1. At Łomianki, 4 entries hold one fencer with "DNF". Each of the 4 fencers has a place in a different entry of the same weapon and gender. EVF gives each of them only that place. The user's rule of 2026-12-16: "DNF - did not finished. no result".
+
+- **The rule now.** The parser gives place 1 to the one fencer of an entry only when the place of that fencer is empty. A lone fencer with the place text "DNF", "DNS" or "DNQ" gets no result, and the entry gives no tournament.
+- **Unchanged.** The minimum of the participants, the gate, and the rule for an entry with two or more fencers and no place.
+
+The rule is in [ADR-130](130-ingest-content-validation.md) §7. Tests: 5.M3.11 to 5.M3.14 (`python/tests/test_ftl_walkover.py`) and CV.WALK.01 to CV.WALK.04.

@@ -148,3 +148,51 @@ def test_5_M3_10_ir_parse_json_two_entries_one_null_place_drops_null():
     parsed = parse_json(data)
     assert len(parsed.results) == 1
     assert parsed.results[0].fencer_name == "A"
+
+
+# ---------------------------------------------------------------------------
+# 5.M3.11–14 · ADR-130 §7 (the user, 16 Dec 2026: "DNF - did not finished. no
+# result"): the walkover is for an empty place only. A lone fencer with the
+# place text "DNF", "DNS" or "DNQ" gets no result. Each name is invented.
+# ---------------------------------------------------------------------------
+
+import pytest  # noqa: E402
+
+NO_RESULT = ["DNF", "DNS", "DNQ", "dnf", " DNF "]
+
+
+@pytest.mark.parametrize("text", NO_RESULT)
+def test_5_M3_11_a_lone_fencer_with_a_no_result_text_gets_no_result(text):
+    from python.scrapers.ftl import parse_ftl_json
+
+    assert parse_ftl_json([{"name": "WYMYŚLONA Anna", "place": text, "country": "POL"}]) == []
+
+
+@pytest.mark.parametrize("text", NO_RESULT)
+def test_5_M3_12_the_marker_parser_gives_such_a_fencer_no_place(text):
+    from python.scrapers.ftl import parse_ftl_with_marker
+
+    rows = parse_ftl_with_marker([{"name": "WYMYŚLONA 2 Anna", "place": text, "country": "POL"}])
+    assert [r["place"] for r in rows] == [None]
+
+
+@pytest.mark.parametrize("text", NO_RESULT)
+def test_5_M3_13_the_ir_parsers_give_such_a_fencer_no_result(text):
+    from python.scrapers.ftl import parse_csv, parse_json
+
+    by_json = parse_json([{"id": "x1", "name": "WYMYŚLONA Anna", "place": text, "country": "POL"}])
+    by_csv = parse_csv(f"Place,Name,Country\n{text},WYMYŚLONA Anna,POL\n")
+    assert by_json.results == [] and by_json.raw_pool_size == 0
+    assert by_csv.results == [] and by_csv.raw_pool_size == 0
+
+
+@pytest.mark.parametrize("empty", [None, "", "  "])
+def test_5_M3_14_the_walkover_stays_for_an_empty_place(empty):
+    from python.scrapers.ftl import parse_csv, parse_ftl_json, parse_ftl_with_marker, parse_json
+
+    row = {"id": "x1", "name": "WYMYŚLONA Anna", "place": empty, "country": "POL"}
+    assert [r["place"] for r in parse_ftl_json([row])] == [1]
+    assert [r["place"] for r in parse_ftl_with_marker([row])] == [1]
+    assert [r.place for r in parse_json([row]).results] == [1]
+    csv_text = f"Place,Name,Country\n{empty or ''},WYMYŚLONA Anna,POL\n"
+    assert [r.place for r in parse_csv(csv_text).results] == [1]

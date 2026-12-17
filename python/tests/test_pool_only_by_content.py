@@ -112,7 +112,12 @@ PAGES = {"P1": _page(POOLS, POOLS_2), "E1": _page(POOLS, TABLEAU), "N1": _page(P
 
 def _rows(n: int) -> list[dict]:
     return [
-        {"id": f"f{p}", "name": f"SURNAME{p} Jan", "place": str(p), "country": "POL"}
+        {
+            "id": f"f{p}",
+            "name": f"SURNAME{p} Jan",
+            "place": str(3 if p == 4 else p),
+            "country": "POL",
+        }
         for p in range(1, n + 1)
     ]
 

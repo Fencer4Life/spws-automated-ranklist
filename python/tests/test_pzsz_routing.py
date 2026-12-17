@@ -64,7 +64,7 @@ FTL = _Ftl(
                 ("FIKCYJNY Antoni", 1),
                 ("PRZYKŁADOWY Jan", 2),
                 ("WZORCOWY Jakub", 3),
-                ("OBCY Ktoś", 4),
+                ("OBCY Ktoś", 3),  # two fencers at place 3: a direct elimination
             ],
         ),
         "UF": ("Szabla Kobiet Seniorki", [("TESTOWSKA Marta", 1), ("PRZYKŁADOWA Anna", 2)]),

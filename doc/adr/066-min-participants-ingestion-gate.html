@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="adr-source" content="066-min-participants-ingestion-gate.md">
-<meta name="adr-source-sha256" content="ea9d6c7073678addad7edf9767d749abc12e241074101396d4633a51dc258dfa">
+<meta name="adr-source-sha256" content="bfb1c0f5a8a882a2ea5b748ce0c97261a397b2c51175760005948de27ce1f34c">
 <title>ADR-066 · Min-participants threshold gates ingestion, not scoring</title>
 <link rel="stylesheet" href="assets/adr.css">
 </head>
 <body><div class="page">
 <header class="mast">
   <div><p class="eyebrow">Architecture Decision Record · 066</p><h1>Min-participants threshold gates ingestion, not scoring</h1><p class="dek">Official architecture decision record for the SPWS Automated Ranklist System.</p></div>
-  <aside class="facts" aria-label="Decision metadata"><dl><div><dt>Status</dt><dd class="accepted">Accepted (drafted 2026-05-10; amended 2026-10-02, see the amendment) <strong>Related:</strong> ADR-018 (Rolling Score), ADR-046 (PEW weapon-letter suffix — naming-shape sibling), ADR-050 (unified ingestion pipeline), ADR-052 (URL→data validation) <strong>Phase:</strong> 5 (operational rebuild) <strong>Amended by:</strong> the 2026-10-02 amendment below: EVF events follow EVF's category rule, so the EVF minimum is 1.</dd></div><div><dt>Date</dt><dd class="">Not recorded</dd></div><div><dt>Source</dt><dd class=""><code>066-min-participants-ingestion-gate.md</code></dd></div><div><dt>Length</dt><dd class="">113 lines</dd></div></dl></aside>
+  <aside class="facts" aria-label="Decision metadata"><dl><div><dt>Status</dt><dd class="accepted">Accepted (drafted 2026-05-10; amended 2026-10-02, see the amendment) <strong>Related:</strong> ADR-018 (Rolling Score), ADR-046 (PEW weapon-letter suffix — naming-shape sibling), ADR-050 (unified ingestion pipeline), ADR-052 (URL→data validation) <strong>Phase:</strong> 5 (operational rebuild) <strong>Amended by:</strong> the 2026-10-02 amendment below: EVF events follow EVF's category rule, so the EVF minimum is 1.</dd></div><div><dt>Date</dt><dd class="">Not recorded</dd></div><div><dt>Source</dt><dd class=""><code>066-min-participants-ingestion-gate.md</code></dd></div><div><dt>Length</dt><dd class="">124 lines</dd></div></dl></aside>
   <div class="source-note"><p><strong>Status:</strong> Accepted (drafted 2026-05-10; amended 2026-10-02, see the amendment)
 <strong>Related:</strong> ADR-018 (Rolling Score), ADR-046 (PEW weapon-letter suffix — naming-shape sibling), ADR-050 (unified ingestion pipeline), ADR-052 (URL→data validation)
 <strong>Phase:</strong> 5 (operational rebuild)
@@ -19,7 +19,7 @@
 </div>
 </header>
 <div class="layout">
-  <nav class="toc" aria-label="Contents"><p class="kicker">On this record</p><ol><li class="depth-2"><a href="#context">Context</a></li><li class="depth-2"><a href="#decision">Decision</a></li><li class="depth-3"><a href="#walkover-semantics-in-the-ftl-parser">Walkover semantics in the FTL parser</a></li><li class="depth-3"><a href="#implementation-surface">Implementation surface</a></li><li class="depth-2"><a href="#alternatives-considered">Alternatives considered</a></li><li class="depth-2"><a href="#consequences">Consequences</a></li><li class="depth-3"><a href="#backwards-compatible">Backwards-compatible</a></li><li class="depth-3"><a href="#operationally-visible">Operationally visible</a></li><li class="depth-3"><a href="#schema-unchanged">Schema unchanged</a></li><li class="depth-3"><a href="#re-ingestion-required-for-active-season-ppw2">Re-ingestion required for active-season PPW2</a></li><li class="depth-2"><a href="#amendment-2026-10-02-evf-events-follow-evf-s-category-rule">Amendment (2026-10-02) — EVF events follow EVF&#x27;s category rule</a></li><li class="depth-2"><a href="#tests">Tests</a></li><li class="depth-3"><a href="#pytest">pytest</a></li><li class="depth-3"><a href="#pgtap">pgTAP</a></li><li class="depth-2"><a href="#originating-adr-rule">Originating ADR / Rule</a></li></ol></nav>
+  <nav class="toc" aria-label="Contents"><p class="kicker">On this record</p><ol><li class="depth-2"><a href="#context">Context</a></li><li class="depth-2"><a href="#decision">Decision</a></li><li class="depth-3"><a href="#walkover-semantics-in-the-ftl-parser">Walkover semantics in the FTL parser</a></li><li class="depth-3"><a href="#implementation-surface">Implementation surface</a></li><li class="depth-2"><a href="#alternatives-considered">Alternatives considered</a></li><li class="depth-2"><a href="#consequences">Consequences</a></li><li class="depth-3"><a href="#backwards-compatible">Backwards-compatible</a></li><li class="depth-3"><a href="#operationally-visible">Operationally visible</a></li><li class="depth-3"><a href="#schema-unchanged">Schema unchanged</a></li><li class="depth-3"><a href="#re-ingestion-required-for-active-season-ppw2">Re-ingestion required for active-season PPW2</a></li><li class="depth-2"><a href="#amendment-2026-10-02-evf-events-follow-evf-s-category-rule">Amendment (2026-10-02) — EVF events follow EVF&#x27;s category rule</a></li><li class="depth-2"><a href="#tests">Tests</a></li><li class="depth-3"><a href="#pytest">pytest</a></li><li class="depth-3"><a href="#pgtap">pgTAP</a></li><li class="depth-2"><a href="#originating-adr-rule">Originating ADR / Rule</a></li><li class="depth-2"><a href="#amendment-2026-12-17-by-adr-130-the-walkover-of-the-ftl-parser-is-for-an-empty-place-only">Amendment (2026-12-17, by ADR-130) — the walkover of the FTL parser is for an empty place only</a></li></ol></nav>
   <main><section class="section-card adr-section context"><p class="kicker">context</p><h2 id="context">Context</h2>
 <p><code>tbl_scoring_config.int_min_participants_ppw</code> (default 1) and <code>int_min_participants_evf</code> (default 5) have existed since the initial schema, surfaced through <code>fn_export_scoring_config</code> / <code>fn_import_scoring_config</code> and the admin UI's scoring-config editor. <strong>No code consumed them.</strong> They were declared-but-dead knobs.</p>
 <p>The dead-knob status hit reality during Phase 5 active-season rebuild on 2026-05-10:</p>
@@ -152,8 +152,17 @@
 <ul>
 <li>Rule: <code>doc/rules/R013.md</code> — min-participant ingestion gate.</li>
 </ul>
+</section>
+<section class="section-card adr-section detail"><p class="kicker">Decision record</p><h2 id="amendment-2026-12-17-by-adr-130-the-walkover-of-the-ftl-parser-is-for-an-empty-place-only">Amendment (2026-12-17, by ADR-130) — the walkover of the FTL parser is for an empty place only</h2>
+<p><strong>Source:</strong> <a href="130-ingest-content-validation.html">ADR-130</a>. The user signed plan <code>doc/plans/ingest-content-validation-plan-2026-12-16.html</code> rev 2 in chat on 2026-12-16 (&quot;Sign as recommended&quot;) and the text of ADR-130 in chat on 2026-12-17 (&quot;Sign ADR-130&quot;).</p>
+<p>The FTL parser read the place texts &quot;DNS&quot; and &quot;DNF&quot; as no place, the same as an empty place. Thus a lone fencer with &quot;DNF&quot; got place 1. At Łomianki, 4 entries hold one fencer with &quot;DNF&quot;. Each of the 4 fencers has a place in a different entry of the same weapon and gender. EVF gives each of them only that place. The user's rule of 2026-12-16: &quot;DNF - did not finished. no result&quot;.</p>
+<ul>
+<li><strong>The rule now.</strong> The parser gives place 1 to the one fencer of an entry only when the place of that fencer is empty. A lone fencer with the place text &quot;DNF&quot;, &quot;DNS&quot; or &quot;DNQ&quot; gets no result, and the entry gives no tournament.</li>
+<li><strong>Unchanged.</strong> The minimum of the participants, the gate, and the rule for an entry with two or more fencers and no place.</li>
+</ul>
+<p>The rule is in <a href="130-ingest-content-validation.html">ADR-130</a> §7. Tests: 5.M3.11 to 5.M3.14 (<code>python/tests/test_ftl_walkover.py</code>) and CV.WALK.01 to CV.WALK.04.</p>
 </section></main>
 </div>
 <nav class="pager" aria-label="ADR navigation"><a class="previous" href="065-ftl-per-fencer-vcat-marker-check.html">← ADR-065: FTL per-fencer V-cat marker check at the splitter</a><a class="registry" href="index.html">ADR registry</a><a class="next" href="067-structural-pool-only-skip-unified-xml-ingest.html">→ ADR-067: Structural pool-only skip + unified XML ingest pipeline</a></nav>
-<footer class="foot">Generated from <code>066-min-participants-ingestion-gate.md</code> · source SHA-256 <code>ea9d6c7073678addad7edf9767d749abc12e241074101396d4633a51dc258dfa</code></footer>
+<footer class="foot">Generated from <code>066-min-participants-ingestion-gate.md</code> · source SHA-256 <code>bfb1c0f5a8a882a2ea5b748ce0c97261a397b2c51175760005948de27ce1f34c</code></footer>
 </div></body></html>

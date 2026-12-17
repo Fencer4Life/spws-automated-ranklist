@@ -1,0 +1,425 @@
+<meta charset="utf-8">
+<title>Plan: content validation of the ingest (rev 2)</title>
+<style>
+  :root{
+    --bg:#e8ecf3; --surface:#ffffff; --surface-2:#dce2ec;
+    --ink:#0f1319; --muted:#414b59; --faint:#6b7482;
+    --line:#c9d1dc; --line-strong:#b3bdcc;
+    --accent:#12467e; --accent-ink:#0d3763; --accent-soft:#dbe7f5;
+    --danger:#9e2418; --danger-soft:#f7ddd9;
+    --good:#0f5f37; --good-soft:#d8eede;
+    --warn:#7a4d02; --warn-soft:#f4e6c8;
+    --serif:"Iowan Old Style","Charter","Palatino Linotype",Palatino,Georgia,serif;
+    --sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,"Cascadia Code",Consolas,monospace;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --bg:#12151b; --surface:#1b2029; --surface-2:#232935;
+      --ink:#f1f4f8; --muted:#aeb8c6; --faint:#7c8797;
+      --line:#2c333f; --line-strong:#3c4552;
+      --accent:#8cbdec; --accent-ink:#a9d0f5; --accent-soft:#1a2a3c;
+      --danger:#f59a90; --danger-soft:#331d1a;
+      --good:#6cdc98; --good-soft:#15271b;
+      --warn:#e6bd6f; --warn-soft:#282011;
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#12151b; --surface:#1b2029; --surface-2:#232935;
+    --ink:#f1f4f8; --muted:#aeb8c6; --faint:#7c8797;
+    --line:#2c333f; --line-strong:#3c4552;
+    --accent:#8cbdec; --accent-ink:#a9d0f5; --accent-soft:#1a2a3c;
+    --danger:#f59a90; --danger-soft:#331d1a;
+    --good:#6cdc98; --good-soft:#15271b;
+    --warn:#e6bd6f; --warn-soft:#282011;
+  }
+  :root[data-theme="light"]{
+    --bg:#e8ecf3; --surface:#ffffff; --surface-2:#dce2ec;
+    --ink:#0f1319; --muted:#414b59; --faint:#6b7482;
+    --line:#c9d1dc; --line-strong:#b3bdcc;
+    --accent:#12467e; --accent-ink:#0d3763; --accent-soft:#dbe7f5;
+    --danger:#9e2418; --danger-soft:#f7ddd9;
+    --good:#0f5f37; --good-soft:#d8eede;
+    --warn:#7a4d02; --warn-soft:#f4e6c8;
+  }
+
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:20px;line-height:1.62;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:56rem;margin:0 auto;padding:60px 30px 110px}
+  code,.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+  code{background:var(--surface-2);color:var(--ink);padding:.1em .4em;border-radius:5px;font-size:.82em;font-weight:600;border:1px solid var(--line)}
+  a{color:var(--accent)}
+  a:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:2px}
+
+  .eyebrow{font-family:var(--mono);font-size:14px;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);margin:0 0 16px;font-weight:700}
+  h1{font-family:var(--serif);font-weight:700;font-size:clamp(38px,6vw,56px);line-height:1.06;letter-spacing:-.015em;margin:0 0 20px;text-wrap:balance;max-width:19ch;color:var(--ink)}
+  .dek{font-size:23px;line-height:1.5;color:var(--muted);margin:0 0 28px;max-width:56ch}
+  .dek b{color:var(--ink);font-weight:700}
+  .meta{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 8px}
+  .pill{display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);font-size:14px;letter-spacing:.02em;font-weight:600;padding:7px 13px;border-radius:7px;border:1px solid var(--line-strong);background:var(--surface);color:var(--muted)}
+  .pill .dot{width:8px;height:8px;border-radius:50%;background:var(--accent)}
+  .pill.warn .dot{background:var(--warn)}
+  .pill.danger .dot{background:var(--danger)}
+
+  .rule{height:2px;background:var(--line);border:0;margin:48px 0}
+  section{margin-top:52px}
+  .kicker{font-family:var(--mono);font-size:14px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:700;margin:0 0 10px}
+  h2{font-family:var(--serif);font-weight:700;font-size:33px;line-height:1.14;letter-spacing:-.012em;margin:0 0 18px;text-wrap:balance;color:var(--ink)}
+  h3{font-size:20px;font-weight:800;margin:26px 0 10px;letter-spacing:.005em;color:var(--ink)}
+  p{margin:0 0 16px;max-width:64ch}
+  ul,ol{margin:0 0 16px;padding-left:1.4em;max-width:64ch}
+  li{margin:9px 0}
+  li::marker{color:var(--accent)}
+  strong{font-weight:700;color:var(--ink)}
+  em{font-style:italic;color:var(--ink)}
+
+  .note{border:1px solid var(--line);border-left-width:5px;border-radius:10px;background:var(--surface);padding:18px 22px;margin:20px 0;max-width:none}
+  .note>:last-child{margin-bottom:0}
+  .note .lede{font-weight:800;font-size:19px;margin:0 0 8px;display:flex;align-items:center;gap:11px}
+  .note p{max-width:62ch}
+  .note.danger{border-left-color:var(--danger);background:var(--danger-soft)}
+  .note.danger .lede{color:var(--danger)}
+  .note.good{border-left-color:var(--good);background:var(--good-soft)}
+  .note.good .lede{color:var(--good)}
+  .note.warn{border-left-color:var(--warn);background:var(--warn-soft)}
+  .note.warn .lede{color:var(--warn)}
+  .note.accent{border-left-color:var(--accent);background:var(--accent-soft)}
+  .note.accent .lede{color:var(--accent-ink)}
+  .tick{font-family:var(--mono);font-weight:800;font-size:17px}
+
+  .op{margin:22px 0}
+  .op-tag{display:inline-block;font-family:var(--mono);font-size:14px;font-weight:800;letter-spacing:.09em;padding:5px 12px;border-radius:6px;margin-bottom:2px;background:var(--surface-2);border:1px solid var(--line);color:var(--muted)}
+  .op-tag.c{color:var(--good);background:var(--good-soft);border-color:transparent}
+  .op-tag.u{color:var(--accent);background:var(--accent-soft);border-color:transparent}
+  .op-tag.d{color:var(--danger);background:var(--danger-soft);border-color:transparent}
+  .op .set{font-family:var(--mono);font-size:16px;color:var(--faint);margin-left:10px}
+
+  .tablewrap{overflow-x:auto;margin:18px 0;border:1px solid var(--line);border-radius:10px}
+  table{border-collapse:collapse;width:100%;font-size:17px;min-width:560px}
+  th,td{text-align:left;vertical-align:top;padding:13px 16px;border-bottom:1px solid var(--line)}
+  tr:last-child td{border-bottom:0}
+  thead th{background:var(--surface-2);font-family:var(--mono);font-size:13px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:700}
+  tbody tr:hover{background:var(--surface-2)}
+  td code{background:transparent;border:0;padding:0;font-size:.9em;color:var(--muted)}
+  .chip{font-family:var(--mono);font-size:13px;font-weight:800;letter-spacing:.03em;padding:3px 9px;border-radius:6px;white-space:nowrap}
+  .chip.over{color:var(--danger);background:var(--danger-soft)}
+  .chip.fill{color:var(--accent);background:var(--accent-soft)}
+  .chip.never{color:var(--good);background:var(--good-soft)}
+  .chip.warn{color:var(--warn);background:var(--warn-soft)}
+  .chip.plain{color:var(--muted);background:var(--surface-2);border:1px solid var(--line)}
+  .strike{text-decoration:line-through;color:var(--faint)}
+
+  pre.trace{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-left:5px solid var(--warn);border-radius:10px;padding:16px 20px;margin:18px 0;font-family:var(--mono);font-size:15px;line-height:1.7;color:var(--ink)}
+  pre.trace b{color:var(--danger)}
+
+  ol.steps{counter-reset:step;list-style:none;padding-left:0;max-width:64ch}
+  ol.steps>li{position:relative;padding-left:48px;margin:15px 0;min-height:32px}
+  ol.steps>li::before{counter-increment:step;content:counter(step);position:absolute;left:0;top:-2px;width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:16px;font-weight:800;background:var(--accent);color:#fff;border:0}
+  .foot{margin-top:60px;padding-top:24px;border-top:2px solid var(--line);font-size:15px;color:var(--faint);font-family:var(--mono)}
+</style>
+<body>
+<div class="wrap">
+  <p class="eyebrow">Ingest · content validation · plan · rev 2 · 16 Dec 2026</p>
+  <h1>The content of the source decides. A field and a name are hints.</h1>
+  <p class="dek">The ingest of Łomianki lost <b>17 of 23 entries with results</b>, with no error and no warning. One field of the source was wrong, and the reader trusted it. This plan gives the ingest a <b>content validation</b>. It reads each entry and proves what the entry is from the fencers and the places. It stops when a fencer of the source has no place in the result.</p>
+  <p class="dek">EVF published the event on 16 Dec 2026. Its results agree with the content in each of the 226 results. The next step is the ADR draft, which you sign before code.</p>
+  <div class="meta">
+    <span class="pill"><span class="dot"></span>Rev 2. You signed it in chat on 16 Dec 2026.</span>
+    <span class="pill">Each decision is as recommended: A in D1 to D9 and in D4b.</span>
+    <span class="pill"><span class="dot"></span>EVF published the event. It agrees with the content in 226 of 226 results.</span>
+    <span class="pill danger"><span class="dot"></span>Done today on your order: the FTL e-mail and password pairs are removed.</span>
+  </div>
+  <hr class="rule">
+
+  <section>
+    <div class="note good"><p class="lede">Signed</p><p>You signed this plan in chat on 16 Dec 2026 with the words “Sign as recommended”. The decisions are: D1 A, D2 A, D3 A, D4 A (your word about “DNF”), D4b A, D5 A, D6 A, D7 A, D8 A and D9 A. The ADR draft is <code>doc/adr/130-ingest-content-validation.html</code>.</p></div>
+  </section>
+
+  <section>
+    <p class="kicker">00 · What changed in rev 2</p>
+    <h2>Your word about “DNF”, and the results that EVF published</h2>
+    <div class="note good"><p class="lede">EVF is the proof that the content rule is correct</p>
+    <p>I read the event from EVF’s results API on 16 Dec 2026 (event number 96, 20 competitions, 226 results). The reader is the reader of the project, <code>EvfApiClient</code> (ADR-028).</p>
+    <ul>
+      <li>The content rule C2 found 23 entries with results. 20 of them are the 20 competitions of EVF, with the same fencers and the same count.</li>
+      <li>226 of 226 results have the same place at EVF and in the FTL API.</li>
+      <li>The other 3 entries with results are the entries of V0. EVF has no category V0.</li>
+      <li>None of the 8 pool rounds and none of the 4 entries of one fencer with “DNF” is an EVF competition.</li>
+    </ul></div>
+    <div class="tablewrap"><table><thead><tr><th>Part</th><th>Rev 1</th><th>Rev 2</th></tr></thead><tbody>
+    <tr><td>D4</td><td>Open.</td><td><strong>Closed.</strong> Your word of 16 Dec 2026: “DNF - did not finished. no result”. EVF agrees. One new small question, D4b, is about a lone fencer with an empty place.</td></tr>
+    <tr><td>D3</td><td>I recommended the category with the most fencers.</td><td>I recommend the youngest category that the name gives. EVF published each of the 5 entries in that way.</td></tr>
+    <tr><td>C11, D9</td><td>Not in the plan.</td><td>New. The daily EVF check compares in two directions. Today it does not see an EVF competition that PROD does not hold.</td></tr>
+    <tr><td>Issues</td><td>I10 and I11 not checked.</td><td>I10 and I11 checked. New: I13, I14, I15 and I16.</td></tr>
+    <tr><td>Flow diagram</td><td>The ingest run only.</td><td>The daily EVF check is added.</td></tr>
+    </tbody></table></div>
+  </section>
+
+  <section>
+    <p class="kicker">01 · What went wrong</p>
+    <h2>A wrong field of the source decided, and nothing checked it</h2>
+    <div class="tablewrap"><table><thead><tr><th>#</th><th>Fact</th><th>Evidence</th></tr></thead><tbody>
+    <tr><td>1</td><td>The FTL API reader calls an entry “pool round only” when its FTL field <code>gender</code> says “Mixed”. The route then skips the entry and does not read its results.</td><td><code>python/scrapers/ftl_api.py</code>, <code>has_direct_elimination</code>. <code>python/pipeline/international_sources.py</code>, <code>_de_only</code>.</td></tr>
+    <tr><td>2</td><td>At Łomianki 29 of the 35 entries have the field gender “Mixed”. 14 have a field weapon that disagrees with the name. 22 have an empty field age. “V3 Men’s épée direct” has gender “Mixed” and weapon “Foil”.</td><td>Read through the FTL API reader on 16 Dec 2026. The summary page has each entry.</td></tr>
+    <tr><td>3</td><td>From the content, 23 entries hold a final placing, 8 are pool rounds and 4 hold one fencer with no place. The ingest kept 6 entries, the ones with gender “Mens”.</td><td>The fencers and places of each entry. CERT run 28. 6 tournaments on CERT and on PROD.</td></tr>
+    <tr><td>4</td><td>Your rule of 28 Nov 2026 said: the gender rule is “SPWS specific”, and “EVF turnaments do not have it”. The build applied it on the international route too.</td><td><code>doc/plans/ftl-api-local-ingest-test-budapest-2026-11-28.html</code>, decision D3. <code>_classify_ftl</code> calls <code>_de_only</code> for each FTL list.</td></tr>
+    <tr><td>5</td><td>The skip was silent. The run record lists 29 skipped entries with the reason “pool round”. No check compared the skipped entries with the kept entries. The run finished green, and the promote wrote PROD.</td><td>CERT run 28, <code>jsonb_listings.schedule.skipped</code>. Promote 49732838351.</td></tr>
+    <tr><td>6</td><td>Budapest (PEW3efs-2026-2027) is not affected: its 6 skipped entries are named “Poules”, and you checked them on 29 Nov. No other event ingested since 28 Nov has a suspect skip.</td><td>The last finished run of each event on CERT, read on 16 Dec 2026.</td></tr>
+    </tbody></table></div>
+    <div class="note danger"><p class="lede">The cause, in one sentence</p><p>The ingest decided what an entry is from a hint (one field). It did not read the content of the entry. It had no check that each fencer of the source is in the result. Facts 1 and 4 are my defects of the build of 28 Nov.</p></div>
+  </section>
+
+  <section>
+    <p class="kicker">02 · Done today, on your order</p>
+    <h2>The FTL sign-in has no e-mail and no password to use</h2>
+    <div class="tablewrap"><table><thead><tr><th>Where</th><th>Before</th><th>Now</th></tr></thead><tbody>
+    <tr><td>GitHub, secrets of the repository</td><td><code>FTL_USERNAME</code>, <code>FTL_PASSWORD</code></td><td>Deleted. The environments cert and production hold no secret. The API key and the API base URL stay.</td></tr>
+    <tr><td>The file <code>.env</code> of the primary checkout (each of the 14 worktrees links to it)</td><td>The pair, and no line <code>FTL_READS=off</code></td><td>The two lines are deleted. <code>FTL_READS=off</code> is added.</td></tr>
+    <tr><td>CERT, the stored FTL session (<code>tbl_ftl_session</code>)</td><td>Empty</td><td>Empty</td></tr>
+    <tr><td>Shell profile files, the environment of this session, the plan pages</td><td>No pair (one plan page holds placeholders only)</td><td>No change</td></tr>
+    </tbody></table></div>
+    <h3>What the records say about a sign-in</h3>
+    <ul>
+      <li>The ledger on CERT counts each FTL page request and each sign-in of CI and of LOCAL (ADR-120). It shows 0 page requests and 0 sign-ins on each day since 4 Nov 2026.</li>
+      <li>GitHub has the variable <code>FTL_READS=off</code> since 9 Nov 2026. With it, the sign-in function sends nothing.</li>
+      <li>LOCAL had the pair and no <code>FTL_READS=off</code>. A sign-in from LOCAL was possible. The ledger shows none.</li>
+      <li>I cannot name a run that signed in. I do not know why your e-mails are blocked.</li>
+      <li>My reads of this session went through the FTL API reader: about 135 of the 194 API requests of 16 Dec. The daily limit of the reader is 1,200.</li>
+    </ul>
+    <p>The code can still sign in if a pair comes back. Decision D6 closes that in the code.</p>
+  </section>
+
+  <section>
+    <p class="kicker">03 · The rules</p>
+    <h2>Four rules of the content validation</h2>
+    <ol>
+      <li><strong>The content decides.</strong> The content of an entry is its fencers and their places. A field of the source and a name are hints. The validation compares each hint with the content, and it reports a hint that disagrees.</li>
+      <li><strong>No entry is skipped before it is read.</strong> The ingest reads the fencers and the results of each entry of the source.</li>
+      <li><strong>No fencer is lost.</strong> Each fencer with a place in the source has a final place in an entry that the ingest keeps. If not, the run stops before a write.</li>
+      <li><strong>Each decision is on record.</strong> The run record keeps the report: each entry, its facts, its kind, each finding and each warning. The Telegram message gives the summary.</li>
+    </ol>
+  </section>
+
+  <section>
+    <p class="kicker">04 · The checks</p>
+    <h2>Ten checks before a write, and one check after EVF publishes</h2>
+    <div class="tablewrap"><table><thead><tr><th>#</th><th>Check</th><th>What it proves</th><th>If it fails</th></tr></thead><tbody>
+    <tr><td>C1</td><td>The run reads the fencers and the results of each entry of the source.</td><td>No entry leaves the run unread.</td><td>A read that fails stops the run.</td></tr>
+    <tr><td>C2</td><td>The kind of each entry, from the content. An entry is a <strong>pool round</strong> when each of its fencers has a final place in a smaller entry of the same weapon and gender. An entry where no fencer has a place is <strong>no place</strong>. Each other entry holds <strong>results</strong>.</td><td>What each entry is, with no use of a field.</td><td>Not applicable: C2 gives the kind.</td></tr>
+    <tr><td>C3</td><td>The place pattern agrees with C2. An entry with results and 4 or more placed fencers has two fencers at place 3. A pool round has one.</td><td>C2 does not rest on one sign.</td><td>Finding. While the event is not over, an entry with the pool pattern waits (ADR-119), because its direct elimination can be not finished.</td></tr>
+    <tr><td>C4</td><td>Each fencer with a place in the source has a final place in a kept entry of the same weapon and gender.</td><td>No fencer is lost.</td><td>Finding, with the count for each entry.</td></tr>
+    <tr><td>C5</td><td>No fencer has a final place in two kept entries of the same weapon and gender.</td><td>No fencer gets two results for one competition.</td><td>Finding.</td></tr>
+    <tr><td>C6</td><td>The count of the results of an entry agrees with the competitor count that the source gives. Each difference is a fencer with no place.</td><td>The read of the entry is complete.</td><td>Finding.</td></tr>
+    <tr><td>C7</td><td>The hints agree with the content and with each other: the fields gender, weapon and age, and the weapon and the gender in the name.</td><td>The admin sees a defect of the source.</td><td>Warning. The run continues.</td></tr>
+    <tr><td>C8</td><td>The age category of the entry agrees with the age mark of each fencer, when the source gives marks (Łomianki: “(3)” after the last name).</td><td>No result goes to a wrong age category in silence.</td><td>By decision D3.</td></tr>
+    <tr><td>C9</td><td>The run record keeps the report. The gate of the promote reads it.</td><td>PROD gets no run with an open finding.</td><td>The promote is refused.</td></tr>
+    <tr><td>C10</td><td>After the write, each kept entry has one tournament. N equals the placed fencers of the entry. Each row with country POL has a result (ADR-129 gives each such row a fencer).</td><td>The write equals the read.</td><td>Finding. The promote is refused.</td></tr>
+    <tr><td>C11</td><td>After EVF publishes the event, the daily EVF check compares in two directions. Today it compares each result on PROD with EVF. New: each EVF competition has a tournament on PROD with the same N, and each EVF row with country POL has a result on PROD.</td><td>A second source agrees with the ingest. A lost entry is seen without a person.</td><td>One Telegram message for the event, with each difference. The check writes nothing, as today.</td></tr>
+    </tbody></table></div>
+    <p>You answer a finding with the override file of the event, which exists today (skip an entry, process an entry). Then the run starts again.</p>
+    <figure><svg viewBox="0 0 1040 432" role="img" aria-label="Flow diagram: four groups of readers (the FTL API reader, the EVF API reader, the readers of Ophardt, Engarde, 4Fence and d'Artagnan, and the local files) each give the content of each entry to the content validation. The content validation gives the kept entries to the ingest run, the report to the run record, and the findings and warnings to the admin by Telegram. The ingest run writes the results to the CERT database. The gate of the promote reads the run record, and the promote writes the PROD database. After EVF publishes the event, the daily EVF check reads the competitions from EVF's results API and the results from the PROD database, and it gives each difference to the admin by Telegram." style="width:100%;height:auto;font-family:inherit"><defs><marker id="cva" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--ink,#1f3a5f)"/></marker></defs><g font-size="13" fill="var(--ink,#1f3a5f)"><rect x="10" y="14" width="220" height="54" rx="8" fill="var(--bg,#fff)" stroke="var(--ink,#1f3a5f)"/><text x="120.0" y="39.0" text-anchor="middle" font-weight="600">FTL API reader</text><text x="120.0" y="57.0" text-anchor="middle">release 1</text><rect x="10" y="92" width="220" height="54" rx="8" fill="var(--bg,#fff)" stroke="var(--ink,#1f3a5f)"/><text x="120.0" y="117.0" text-anchor="middle" font-weight="600">EVF API reader</text><text x="120.0" y="135.0" text-anchor="middle">release 2</text><rect x="10" y="170" width="220" height="54" rx="8" fill="var(--bg,#fff)" stroke="var(--ink,#1f3a5f)"/><text x="120.0" y="195.0" text-anchor="middle" font-weight="600">Ophardt, Engarde, 4Fence,</text><text x="120.0" y="213.0" text-anchor="middle">d’Artagnan readers · release 2</text><rect x="10" y="248" width="220" height="54" rx="8" fill="var(--bg,#fff)" stroke="var(--ink,#1f3a5f)"/><text x="120.0" y="273.0" text-anchor="middle" font-weight="600">Local files</text><text x="120.0" y="291.0" text-anchor="middle">release 2</text><path d="M230 41 L262 41 M230 119 L262 119 M230 197 L262 197 M230 275 L262 275 M262 41 L262 275" stroke="var(--ink,#1f3a5f)" fill="none"/><path d="M262 158 L318 158" stroke="var(--ink,#1f3a5f)" fill="none" marker-end="url(#cva)"/><rect x="263.9" y="138" width="54.199999999999996" height="16" fill="var(--bg,#fff)"/><text x="291" y="150" text-anchor="middle" font-size="12">content</text><rect x="320" y="118" width="220" height="80" rx="8" fill="var(--bg,#fff)" stroke="#b45309" stroke-width="2"/><text x="430.0" y="156.0" text-anchor="middle" font-weight="600">Content validation</text><text x="430.0" y="174.0" text-anchor="middle">checks C1 to C10 · NEW</text><path d="M540 140 L618 58" stroke="#b45309" stroke-width="2" fill="none" marker-end="url(#cva)"/><path d="M540 158 L618 158" stroke="#b45309" stroke-width="2" fill="none" marker-end="url(#cva)"/><path d="M540 176 L618 262" stroke="#b45309" stroke-width="2" fill="none" marker-end="url(#cva)"/><rect x="534.4" y="80" width="87.19999999999999" height="16" fill="var(--bg,#fff)"/><text x="578" y="92" text-anchor="middle" font-size="12">kept entries</text><rect x="556.2" y="141" width="47.599999999999994" height="16" fill="var(--bg,#fff)"/><text x="580" y="153" text-anchor="middle" font-size="12">report</text><rect x="547.6" y="214" width="60.8" height="16" fill="var(--bg,#fff)"/><text x="578" y="226" text-anchor="middle" font-size="12">findings</text><rect x="620" y="30" width="190" height="56" rx="8" fill="var(--bg,#fff)" stroke="var(--ink,#1f3a5f)"/><text x="715.0" y="56.0" text-anchor="middle" font-weight="600">Ingest run</text><text x="715.0" y="74.0" text-anchor="middle">writes the kept entries</text><rect x="620" y="130" width="190" height="56" rx="8" fill="var(--bg,#fff)" stroke="var(--ink,#1f3a5f)"/><text x="715.0" y="156.0" text-anchor="middle" font-weight="600">Run record</text><text x="715.0" y="174.0" text-anchor="middle">keeps the report</text><rect x="620" y="236" width="190" height="56" rx="8" fill="var(--bg,#fff)" stroke="var(--ink,#1f3a5f)"/><text x="715.0" y="262.0" text-anchor="middle" font-weight="600">Admin</text><text x="715.0" y="280.0" text-anchor="middle">Telegram message</text><path d="M810 58 L858 58" stroke="var(--ink,#1f3a5f)" fill="none" marker-end="url(#cva)"/><path d="M810 158 L858 158" stroke="var(--ink,#1f3a5f)" fill="none" marker-end="url(#cva)"/><rect x="860" y="30" width="170" height="56" rx="8" fill="var(--bg,#fff)" stroke="var(--ink,#1f3a5f)"/><text x="945.0" y="56.0" text-anchor="middle" font-weight="600">Database</text><text x="945.0" y="74.0" text-anchor="middle">CERT</text><rect x="860" y="130" width="170" height="56" rx="8" fill="var(--bg,#fff)" stroke="var(--ink,#1f3a5f)"/><text x="945.0" y="156.0" text-anchor="middle" font-weight="600">Gate of the promote</text><text x="945.0" y="174.0" text-anchor="middle">reads the report</text><path d="M945 186 L945 234" stroke="var(--ink,#1f3a5f)" fill="none" marker-end="url(#cva)"/><rect x="860" y="236" width="170" height="56" rx="8" fill="var(--bg,#fff)" stroke="var(--ink,#1f3a5f)"/><text x="945.0" y="262.0" text-anchor="middle" font-weight="600">Database</text><text x="945.0" y="280.0" text-anchor="middle">PROD</text><rect x="320" y="360" width="220" height="56" rx="8" fill="var(--bg,#fff)" stroke="var(--ink,#1f3a5f)" stroke-dasharray="5 4"/><text x="430.0" y="386.0" text-anchor="middle" font-weight="600">EVF’s results API</text><text x="430.0" y="404.0" text-anchor="middle">external · after EVF publishes</text><path d="M540 388 L618 388" stroke="var(--ink,#1f3a5f)" fill="none" marker-end="url(#cva)"/><rect x="536" y="366" width="86" height="16" fill="var(--bg,#fff)"/><text x="579" y="378" text-anchor="middle" font-size="12">competitions</text><rect x="620" y="360" width="190" height="56" rx="8" fill="var(--bg,#fff)" stroke="#b45309" stroke-width="2"/><text x="715.0" y="386.0" text-anchor="middle" font-weight="600">Daily EVF check</text><text x="715.0" y="404.0" text-anchor="middle">C11 · two directions NEW</text><path d="M945 292 L945 388 L812 388" stroke="var(--ink,#1f3a5f)" fill="none" marker-end="url(#cva)"/><rect x="851" y="366" width="52" height="16" fill="var(--bg,#fff)"/><text x="877" y="378" text-anchor="middle" font-size="12">results</text><path d="M715 360 L715 294" stroke="#b45309" stroke-width="2" fill="none" marker-end="url(#cva)"/><rect x="676" y="319" width="78" height="16" fill="var(--bg,#fff)"/><text x="715" y="331" text-anchor="middle" font-size="12">differences</text></g></svg><figcaption>Flow: each reader gives the content of each entry to the content validation. The orange parts are new.</figcaption></figure>
+    <figure><svg viewBox="0 0 1120 1078" role="img" aria-label="Sequence diagram: the admin starts the ingest run; the FTL API reader reads the list of entries and then the fencers and the results of each entry from the Final Results API; the content validation finds the kind of each entry and runs its cross-checks; with no finding that stops, the ingest run writes the results of the kept entries and the run record with the report to the CERT database; with a finding that stops, it writes only a failed run record with the report; then the admin gets a Telegram message" style="width:100%;height:auto;color:var(--ink,#0f1319)">
+  <defs>
+    <marker id="cv-call" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="10" refX="10" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--accent,#12467e)"/></marker>
+    <marker id="cv-open" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M1,1 L10,6 L1,11" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6"/></marker>
+    <marker id="cv-call-r" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="10" refX="10" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--danger,#9e2418)"/></marker>
+    <marker id="cv-open-r" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M1,1 L10,6 L1,11" fill="none" stroke="var(--danger,#9e2418)" stroke-width="1.6"/></marker>
+  </defs>
+  <rect x="4" y="4" width="1112" height="1070" rx="6" fill="none" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4"/>
+  <path d="M4 4 h361 v15 l-8 8 H4 z" fill="var(--accent-soft,#dbe7f5)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4"/>
+  <text x="14" y="21" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="11.5" font-weight="700" fill="var(--accent,#12467e)">sd One ingest run with the content validation</text>
+  <rect x="156" y="36" width="568" height="970" rx="10" fill="var(--accent-soft,#dbe7f5)" fill-opacity="0.45" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.2" stroke-dasharray="3 4"/>
+  <text x="440" y="52" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="10.5" font-weight="700" letter-spacing="1" fill="var(--accent,#12467e)">GITHUB ACTIONS</text>
+  <rect x="946" y="36" width="168" height="970" rx="10" fill="var(--accent-soft,#dbe7f5)" fill-opacity="0.45" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.2" stroke-dasharray="3 4"/>
+  <text x="1030" y="52" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="10.5" font-weight="700" letter-spacing="1" fill="var(--accent,#12467e)">CERT</text>
+  <path d="M60 138 L60 1000" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <path d="M240 118 L240 1000" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <path d="M440 118 L440 1000" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <path d="M640 118 L640 1000" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <path d="M840 118 L840 1000" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <path d="M1030 138 L1030 1000" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="60" cy="70" r="6.5" fill="var(--surface,#fff)"/><path d="M60 76.5 V90 M49 81 H71 M60 90 L51 102 M60 90 L69 102"/></g>
+  <text x="60" y="119" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">Admin</text>
+  <text x="60" y="134" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">starts the ingest</text>
+  <rect x="164" y="68" width="152" height="50" rx="8" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.6"/>
+  <text x="240" y="89" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">Ingest run</text>
+  <text x="240" y="106" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">ingest-event.yml</text>
+  <rect x="364" y="68" width="152" height="50" rx="8" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.6"/>
+  <text x="440" y="89" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">FTL API reader</text>
+  <text x="440" y="106" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">ftl_api.py</text>
+  <rect x="564" y="68" width="152" height="50" rx="8" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.6"/>
+  <text x="640" y="89" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">Content validation</text>
+  <text x="640" y="106" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">new module</text>
+  <rect x="764" y="68" width="152" height="50" rx="2" fill="var(--bg,#fff)" stroke="var(--muted,#414b59)" stroke-width="1.5" stroke-dasharray="6 3"/>
+  <text x="840" y="81" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10" font-style="italic" fill="var(--muted,#414b59)">«external system»</text>
+  <text x="840" y="96" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">Final Results API</text>
+  <text x="840" y="111" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11" fill="var(--muted,#414b59)">Fencing Time</text>
+  <g fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.6"><path d="M1004 71 v24 a26 7 0 0 0 52 0 v-24"/><ellipse cx="1030" cy="71" rx="26" ry="7"/></g>
+  <text x="1030" y="119" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">Database</text>
+  <text x="1030" y="134" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">results, run record</text>
+  <rect x="435" y="228" width="10" height="236" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <rect x="635" y="498" width="10" height="194" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <rect x="352" y="310" width="576" height="116" rx="3" fill="none" stroke="var(--muted,#414b59)" stroke-width="1.2"/>
+  <path d="M352 310 h52 v12 l-7 7 H352 z" fill="var(--accent-soft,#dbe7f5)" stroke="var(--muted,#414b59)" stroke-width="1.2"/>
+  <text x="360" y="324" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="11" font-weight="700" fill="var(--accent,#12467e)">loop</text>
+  <rect x="407" y="311" width="162" height="18" rx="3" fill="var(--surface,#fff)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1"/>
+  <text x="412" y="324" font-family="system-ui,sans-serif" font-size="11.5" font-style="italic" fill="currentColor">[each entry of the list]</text>
+  <rect x="152" y="706" width="958" height="222" rx="3" fill="none" stroke="var(--muted,#414b59)" stroke-width="1.2"/>
+  <path d="M152 706 h44 v12 l-7 7 H152 z" fill="var(--accent-soft,#dbe7f5)" stroke="var(--muted,#414b59)" stroke-width="1.2"/>
+  <text x="160" y="720" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="11" font-weight="700" fill="var(--accent,#12467e)">alt</text>
+  <rect x="199" y="707" width="156" height="18" rx="3" fill="var(--surface,#fff)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1"/>
+  <text x="204" y="720" font-family="system-ui,sans-serif" font-size="11.5" font-style="italic" fill="currentColor">[no finding that stops]</text>
+  <path d="M152 836 H1110" stroke="var(--muted,#414b59)" stroke-width="1.2" stroke-dasharray="7 4" fill="none"/>
+  <rect x="157" y="839" width="150" height="18" rx="3" fill="var(--surface,#fff)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1"/>
+  <text x="162" y="852" font-family="system-ui,sans-serif" font-size="11.5" font-style="italic" fill="currentColor">[a finding that stops]</text>
+  <path d="M60 194 L240 194" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#cv-open)"/>
+  <text x="150" y="174" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">1 · start the ingest</text>
+  <text x="150" y="188" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">of the event</text>
+  <path d="M240 228 L435 228" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#cv-call)"/>
+  <text x="340" y="222" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">2 · read each entry</text>
+  <path d="M445 262 L840 262" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#cv-call)"/>
+  <text x="540" y="256" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">3 · Get Tournament Events</text>
+  <path d="M840 296 L445 296" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#cv-open)"/>
+  <text x="740" y="290" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">the entries of the event</text>
+  <path d="M445 376 L840 376" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#cv-call)"/>
+  <text x="540" y="356" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">4 · Get Event Fencers,</text>
+  <text x="540" y="370" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">Get Event Results</text>
+  <path d="M840 410 L445 410" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#cv-open)"/>
+  <text x="740" y="404" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">the fencers and the places</text>
+  <path d="M435 464 L240 464" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#cv-open)"/>
+  <text x="340" y="458" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">the content of each entry</text>
+  <path d="M240 498 L635 498" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#cv-call)"/>
+  <text x="340" y="492" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">5 · validate the entries</text>
+  <path d="M645 518 h30 v46 h-30" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#cv-call)"/>
+  <text x="685" y="530" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">6 · kind of each</text>
+  <text x="685" y="544" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">entry: pool round,</text>
+  <text x="685" y="558" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">results, no place</text>
+  <path d="M645 584 h30 v60 h-30" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#cv-call)"/>
+  <text x="685" y="596" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">7 · cross-checks:</text>
+  <text x="685" y="610" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">place 3, coverage,</text>
+  <text x="685" y="624" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">double place,</text>
+  <text x="685" y="638" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">counts, hints</text>
+  <path d="M635 692 L240 692" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#cv-open)"/>
+  <text x="540" y="672" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">the report: kept</text>
+  <text x="540" y="686" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">entries, findings</text>
+  <path d="M240 772 L1030 772" fill="none" stroke="var(--accent,#12467e)" stroke-width="2.2" marker-end="url(#cv-call)"/>
+  <text x="340" y="752" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" font-weight="700" fill="var(--accent,#12467e)">8 · WRITE: the results</text>
+  <text x="340" y="766" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" font-weight="700" fill="var(--accent,#12467e)">of the kept entries</text>
+  <path d="M240 820 L1030 820" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#cv-call)"/>
+  <text x="340" y="800" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">9 · WRITE: the run</text>
+  <text x="340" y="814" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">record with the report</text>
+  <path d="M240 912 L1030 912" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#cv-call)"/>
+  <text x="340" y="878" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">10 · WRITE: a failed run</text>
+  <text x="340" y="892" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">record with the report,</text>
+  <text x="340" y="906" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">no result</text>
+  <path d="M240 980 L60 980" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#cv-open)"/>
+  <text x="150" y="960" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">11 · Telegram: summary,</text>
+  <text x="150" y="974" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">findings, warnings</text>
+  <path d="M12 1010 H1108" stroke="var(--line-strong,#b3bdcc)" stroke-width="1" fill="none"/>
+  <path d="M20 1030 H52" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#cv-call)"/>
+  <text x="60" y="1034" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">call: the sender waits</text>
+  <path d="M220 1030 H252" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#cv-open)"/>
+  <text x="260" y="1034" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">message: the sender does not wait</text>
+  <path d="M489 1030 H521" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#cv-open)"/>
+  <text x="529" y="1034" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">answer</text>
+  <rect x="600" y="1022" width="9" height="16" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <text x="628" y="1034" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">a participant at work</text>
+  <g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="798" cy="1024" r="3.2"/><path d="M798 1027.2 V1033 M793 1029.5 H803 M798 1033 L794 1038 M798 1033 L802 1038"/></g>
+  <text x="822" y="1034" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">person</text>
+  <rect x="884" y="1023" width="28" height="14" rx="3" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.4"/>
+  <text x="922" y="1034" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">part of our system</text>
+  <g fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"><path d="M26 1049 v9 a10 3 0 0 0 20 0 v-9"/><ellipse cx="36" cy="1049" rx="10" ry="3"/></g>
+  <text x="60" y="1058" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">data store</text>
+  <rect x="147" y="1047" width="28" height="14" rx="1" fill="var(--bg,#fff)" stroke="var(--muted,#414b59)" stroke-width="1.3" stroke-dasharray="5 3"/>
+  <text x="185" y="1058" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">system of a different party</text>
+  <rect x="378" y="1047" width="28" height="14" rx="4" fill="var(--accent-soft,#dbe7f5)" fill-opacity="0.6" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.2" stroke-dasharray="3 4"/>
+  <text x="416" y="1058" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">environment or platform</text>
+</svg>
+<figcaption>Sequence: one ingest run. Steps 5 to 7 and the report are new. Step 4 is new for an entry that the run skipped unread before.</figcaption></figure>
+  </section>
+
+  <section>
+    <p class="kicker">05 · Scenarios</p>
+    <h2>What the validation says in each case</h2>
+    <div class="tablewrap"><table><thead><tr><th>Scenario</th><th>Today</th><th>With the validation</th></tr></thead><tbody>
+    <tr><td>Łomianki: the fields gender and weapon are wrong on most entries.</td><td>6 entries kept, 29 skipped, no message.</td><td>23 entries with results, 8 pool rounds with proof, 4 entries with no place. Warnings: 29 gender, 14 weapon, 22 age. The entries S1 to S5 of the summary page go by D3. The 4 entries of S6 give no result (D4). EVF’s 20 competitions are 20 of the 23 entries.</td></tr>
+    <tr><td>EVF publishes a competition, and PROD has no tournament for it.</td><td>Not seen. The daily EVF check compares only the results that PROD holds.</td><td>C11: one Telegram message with the competition and its rows with country POL.</td></tr>
+    <tr><td>Budapest: 6 entries “Poules” for two or more age categories. The fields are correct.</td><td>Skipped as pool rounds.</td><td>The same result. Each fencer of the 6 entries has a place in an entry of one age category (your check of 29 Nov).</td></tr>
+    <tr><td>An SPWS event: one entry is the pool round of all fencers, with gender “Mixed”.</td><td>Skipped by the gender rule.</td><td>The same result, by C2. The field is a hint that agrees.</td></tr>
+    <tr><td>An event day: a pool round is finished, and its direct elimination is not finished.</td><td>The run skips the pool round from its name or its field.</td><td>C3: the entry has the pool pattern and no smaller entry yet. It waits. It is not a finding before the event ends.</td></tr>
+    <tr><td>An organizer fences a bout for place 3: one fencer at place 3 in an entry with results.</td><td>Kept, if the field says so.</td><td>C3 finding. You answer “process” in the override file.</td></tr>
+    <tr><td>One fencer fences two weapons.</td><td>No effect.</td><td>No effect. C2, C4 and C5 compare only entries of the same weapon and gender.</td></tr>
+    <tr><td>The API gives fewer results than the competitor count, and the missing fencers have no “DNF” row.</td><td>Not seen.</td><td>C6 finding.</td></tr>
+    </tbody></table></div>
+  </section>
+
+  <section>
+    <p class="kicker">06 · Decide this first</p>
+    <h2>Nine decisions, each signed as recommended</h2>
+    <div class="tablewrap"><table><thead><tr><th>#</th><th>Question</th><th>Options</th><th>Recommendation</th></tr></thead><tbody>
+    <tr><td>D1</td><td>Where does the content replace the gender field?</td><td><strong>A.</strong> On each route, international and domestic. The gender field stays as a hint of C7.<br><strong>B.</strong> On the international route only. The domestic route keeps your rule of 28 Nov.</td><td><strong>A.</strong> One rule for each event. A wrong field at an SPWS event has the same effect as at Łomianki.</td></tr>
+    <tr><td>D2</td><td>How does the content say “pool round”?</td><td><strong>A.</strong> C2 (each fencer has a final place in a smaller entry), with C3 (the place pattern) as the second sign. A disagreement is a finding.<br><strong>B.</strong> The place pattern only.</td><td><strong>A.</strong> The place pattern says nothing for an entry with fewer than 4 placed fencers. Łomianki has 5 such entries with results. At Łomianki C2 and C3 agree for each of the 26 entries where C3 can say something.</td></tr>
+    <tr><td>D3</td><td>An entry with results whose fencers have the age marks of two categories (S1 to S5 of the summary page). Today the run refuses an entry whose name gives two categories.</td><td><strong>A.</strong> One tournament for the entry. Its category is the youngest category that the name of the entry gives. Each fencer keeps the place and the N of the entry (ADR-105). The result keeps the category of the entry as its source label. The ranking counts each result in the fencer’s own category by birth year, as today (ADR-047). The report names each fencer with a different mark.<br><strong>B.</strong> The run stops at each such entry, and you give the category in the override file.<br><strong>C.</strong> Each fencer goes to the tournament of the fencer’s own mark, with the place and the N of the entry.</td><td><strong>A.</strong> EVF published each of the 5 entries in this way. “V1-2 Women’s foil direct” is “Womens Foil Cat 1” with 6 results. “V3-4 Women’s foil direct” is “Womens Foil Cat 3” with 3 results. With C, we store a tournament that EVF does not have. A is also option A of decision C3 of the plan of 3 Nov 2026, which is open. Your signature of D3 closes C3.</td></tr>
+    <tr><td>D4</td><td>An entry of one fencer with the place “DNF” (S6: 4 entries).</td><td><strong>Closed: A.</strong> “DNF” gives no result. The report gives the reason.</td><td><strong>Your word of 16 Dec 2026:</strong> “DNF - did not finished. no result”. EVF agrees: it has no competition for the 4 entries, and each of the 4 fencers has only the place of the other entry.</td></tr>
+    <tr><td>D4b</td><td>The code of today gives place 1 to a lone fencer whose place is “DNF” or empty (ADR-066). D4 takes “DNF” out. What about a lone fencer with an empty place?</td><td><strong>A.</strong> Place 1 of 1 stays for an empty place only. The validation reports each such entry.<br><strong>B.</strong> No result for an empty place too.</td><td><strong>A.</strong> Your word names “DNF” only. A domestic event can have a category with one fencer and no bout, and ADR-066 counts it.</td></tr>
+    <tr><td>D5</td><td>What does a finding do?</td><td><strong>A.</strong> The run stops before a write. The run record keeps the report. Telegram names each finding.<br><strong>B.</strong> The run writes the entries with no finding on CERT. The gate refuses the promote while a finding is open.</td><td><strong>A.</strong> CERT then never holds a part of an event that looks complete. A warning (C7) never stops a run.</td></tr>
+    <tr><td>D6</td><td>The FTL sign-in in the code.</td><td><strong>A.</strong> The sign-in function refuses always. No variable turns it on. The 8 workflows lose the lines of the two secrets. ADR-120 and the handbook say that the sign-in ended on 16 Dec 2026. The page parsers stay: the local files and the tests use them.<br><strong>B.</strong> A, and I delete the page reader and the sign-in code. That is a larger change with its own plan.</td><td><strong>A</strong> now. B only on your word.</td></tr>
+    <tr><td>D7</td><td>The events that are ingested already.</td><td><strong>A.</strong> After release 1, the validation reads each event of season 2026-2027 that has an FTL link, read only, and I give you a report page. Cost: 1 request for the list and 2 for each entry.<br><strong>B.</strong> Łomianki only.</td><td><strong>A.</strong> Only a check of each event shows that no other event lost an entry.</td></tr>
+    <tr><td>D8</td><td>The other results engines: the EVF API, Ophardt, Engarde, 4Fence, d’Artagnan and the local files.</td><td><strong>A.</strong> Release 1: FTL, the international route and the domestic route. Release 2: each other engine gives the same content to the same validation.<br><strong>B.</strong> Each engine in one release.</td><td><strong>A.</strong> Łomianki is repaired first.</td></tr>
+    <tr><td>D9</td><td>The daily EVF check (ADR-053) compares each result on PROD with EVF. It does not report an EVF competition that PROD does not hold. With Łomianki it gave no message about the 14 competitions.</td><td><strong>A.</strong> Check C11. The daily EVF check also reports each EVF competition with no tournament on PROD. It also reports each EVF row with country POL with no result on PROD. It reads only, as today.<br><strong>B.</strong> No change of the daily EVF check.</td><td><strong>A.</strong> EVF is a second source that the ingest does not read. The check then finds a lost entry of each results engine, not only of FTL. It is in release 1.</td></tr>
+    </tbody></table></div>
+  </section>
+
+  <section>
+    <p class="kicker">07 · Order of work, after your signature</p>
+    <h2>Steps</h2>
+    <ol class="steps">
+      <li><strong>ADR.</strong> A draft of a new ADR for the content validation, with its decision diagram. It amends ADR-121 §2 (the pool round by the gender field), ADR-066 (a “DNF” gives no result), ADR-105 (D3), ADR-053 (D9) and ADR-120 (the sign-in ended). You sign it before code.</li>
+      <li><strong>Tests first (RED).</strong> A test event with the structure of Łomianki: 35 entries, invented names. It has wrong fields, pool rounds and entries of fewer than 4 fencers. It has entries with marks of two categories, and one fencer with “DNF”. One test group for each check C1 to C11. The EVF data of the tests is invented too. The tests of the gender rule change with D1.</li>
+      <li><strong>Code (GREEN).</strong> A new module for the content validation. The FTL API reader gives the content of each entry. <code>_classify_ftl</code> uses the validation, so the ingest, the daily close and the results sync decide with one function. The run record keeps the report. The gate of the promote reads it. The Telegram message gets the summary.</li>
+      <li><strong>The sign-in block</strong> (D6).</li>
+      <li><strong>Documents.</strong> The handbook page of the ingestion, the specification, the RTM, the workflow catalog.</li>
+      <li><strong>Gates.</strong> <code>scripts/preflight.sh</code> with exit 0. A commit on your word. A release on your word.</li>
+      <li><strong>Łomianki.</strong> A dry run with a report page, then your sign-off. The ingest on CERT. The new fencers in “Nowo zaczytani”, and your save. The promote. Then I compare PROD with CERT, and PROD with the 20 competitions of EVF.</li>
+      <li><strong>The check of the other events</strong> (D7), then release 2 (D8).</li>
+    </ol>
+  </section>
+
+  <section>
+    <p class="kicker">08 · Issues</p>
+    <h2>Each issue that I found, with its state</h2>
+    <div class="tablewrap"><table><thead><tr><th>#</th><th>Issue</th><th>State</th></tr></thead><tbody>
+    <tr><td>I1</td><td>The gender rule decides on the international route.</td><td>Open. D1, D2.</td></tr>
+    <tr><td>I2</td><td>The run skips an entry before it reads the entry.</td><td>Open. C1.</td></tr>
+    <tr><td>I3</td><td>No check compares the fencers of the source with the fencers of the result.</td><td>Open. C4, C10.</td></tr>
+    <tr><td>I4</td><td>LOCAL had the FTL pair and no <code>FTL_READS=off</code>.</td><td>Closed today.</td></tr>
+    <tr><td>I5</td><td>The two FTL secrets stayed on GitHub after the amendment of ADR-120 of 4 Nov.</td><td>Closed today. The lines in the 8 workflows are open: D6.</td></tr>
+    <tr><td>I6</td><td>The handbook says: “For an SPWS event, a pool round is an entry with gender = Mixed”. The plan of 28 Nov says that an EVF event has no such entry. Łomianki shows that it has.</td><td>Open. Step 5.</td></tr>
+    <tr><td>I7</td><td>A lone fencer with “DNF” becomes place 1 (ADR-066), also when the fencer has a place in a different entry.</td><td>Decided: D4. Open until the code changes. D4b is open.</td></tr>
+    <tr><td>I8</td><td>The event has the status COMPLETED on PROD, and 17 entries with results are missing.</td><td>Open. Step 7. Run 29 shows that a COMPLETED event can be ingested again.</td></tr>
+    <tr><td>I9</td><td>Each run reads more: for Łomianki 71 API requests (1 list, 2 for each of 35 entries). The daily limit is 1,200.</td><td>Open. I measure the cost of an event day in step 3.</td></tr>
+    <tr><td>I10</td><td>The event row on PROD has <code>txt_evf_slug</code> “evf-circuit-drzonkow”, and its place is Łomianki. Its <code>id_evf_event</code> is empty. EVF’s number of the event is 96.</td><td>Checked on 16 Dec. Open. The daily EVF check finds the EVF event by its date, so it does not need the number. I change nothing without your word.</td></tr>
+    <tr><td>I11</td><td>The workflow “EVF Parity Sweep” failed on 13 Dec and on 16 Dec at 15:21 UTC.</td><td>Analysed. EVF’s host gave its bot-verification page to the GitHub runner. The reader refuses that page and does not go around it, as designed. On such a day the check does not run. The runs of 14 Dec and of 16 Dec at 00:19 UTC were green.</td></tr>
+    <tr><td>I12</td><td>My first answer of today said that 21 entries with results are missing. The correct number is 17, and 4 entries of one fencer with no place.</td><td>Corrected here.</td></tr>
+    <tr><td>I13</td><td>The daily EVF check compares in one direction only. An EVF competition with no tournament on PROD gives no message.</td><td>Open. C11, D9.</td></tr>
+    <tr><td>I14</td><td>For 4 of the 37 results of Łomianki on PROD, our birth year differs from EVF’s. No difference changes an age category. 15 of EVF’s 226 birth dates are “1986-12-31”, so EVF’s date is not a fact for each fencer.</td><td>Open. The summary page names the 4 fencers. I did not check which source is correct.</td></tr>
+    <tr><td>I15</td><td>EVF and FTL spell 5 first names in different ways.</td><td>No defect. C11 compares the last name and the place, as the daily EVF check does today.</td></tr>
+    <tr><td>I16</td><td>Decision C3 of the plan of 3 Nov 2026 (an entry of two categories with results) is open, and the run refuses such an entry.</td><td>Open. D3 closes it.</td></tr>
+    </tbody></table></div>
+  </section>
+
+  <section>
+    <p class="kicker">09 · Limits</p>
+    <h2>What I did not verify</h2>
+    <ul>
+      <li>Why your e-mails are blocked, and which program signed in.</li>
+      <li>The 3 entries of V0 against a second source. EVF has no category V0.</li>
+      <li>Why EVF’s host gives its bot-verification page to the GitHub runner on some days.</li>
+      <li>The content of the other results engines. Release 2 starts with a read of each engine.</li>
+      <li>The API cost of an event day with hourly cycles.</li>
+    </ul>
+  </section>
+  <p class="foot">Plan rev 2 of 16 Dec 2026, signed by the user in chat on 16 Dec 2026. Evidence: <code>doc/plans/lomianki-event-summary-2026-12-16.html</code>.</p>
+</div>
+</body></html>

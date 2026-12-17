@@ -338,3 +338,173 @@ def test_EVFCHK_11_the_run_log_names_each_failed_read(monkeypatch, capsys):
     assert "KOWALSKI" not in out and "1961" not in out
     assert out.index("Read failed:") < out.index("checked=")
     assert "errors=1" in out
+
+
+# ---------------------------------------------------------------------------
+# EVFCHK.12–17 · the second direction (ADR-130 §9, D9 A): what EVF published
+# and PROD does not hold. Before, the check compared only the results that
+# PROD holds, so it was silent about a competition that the ingest lost.
+# Each name is invented.
+# ---------------------------------------------------------------------------
+
+EVF_MORE = [
+    *[dict(r, country="POL" if r["surname"] != "Muller" else "GER") for r in EVF],
+    # A competition that PROD does not hold, with two rows printed POL.
+    {
+        "w": "SABRE",
+        "g": "M",
+        "v": "V3",
+        "n": 3,
+        "p": 1,
+        "surname": "Wymyślony",
+        "pts": 40.0,
+        "country": "POL",
+    },
+    {
+        "w": "SABRE",
+        "g": "M",
+        "v": "V3",
+        "n": 3,
+        "p": 2,
+        "surname": "Beispiel",
+        "pts": 30.0,
+        "country": "GER",
+    },
+    {
+        "w": "SABRE",
+        "g": "M",
+        "v": "V3",
+        "n": 3,
+        "p": 3,
+        "surname": "Zmyślony",
+        "pts": 20.0,
+        "country": "POL",
+    },
+    # A competition with no fencer of ours: PROD stores no tournament for it.
+    {
+        "w": "SABRE",
+        "g": "F",
+        "v": "V4",
+        "n": 1,
+        "p": 1,
+        "surname": "Exemple",
+        "pts": 10.0,
+        "country": "FRA",
+    },
+]
+
+
+def test_EVFCHK_12_an_evf_competition_with_pol_rows_and_no_tournament_on_prod_is_named():
+    counters, notifier, _reads, _ = _run(
+        [EVENT], {EVENT["txt_code"]: OURS}, [_evf_event(101, "2026-10-31")], {101: EVF_MORE}
+    )
+    assert (counters.matched, counters.differ) == (0, 1)
+    (message,) = notifier.warnings
+    assert "2 of 2 PROD results carry EVF's N and points" in message
+    assert "EVF competition with no tournament on PROD: V3 M SABRE" in message
+    assert "3 fencers with a place" in message and "2 rows with the country POL" in message
+    assert "Wymyślony" in message and "Zmyślony" in message
+    # A competition with no row printed POL is not stored by rule: no difference.
+    assert "V4 F SABRE" not in message
+
+
+def test_EVFCHK_13_an_evf_row_with_the_country_pol_and_no_result_on_prod_is_named():
+    evf = [
+        *[dict(r, country="POL") for r in EVF[:2]],
+        dict(EVF[2], country="POL"),  # place 2 of V1 F FOIL: PROD holds place 1 only
+    ]
+    counters, notifier, _reads, _ = _run(
+        [EVENT], {EVENT["txt_code"]: OURS}, [_evf_event(101, "2026-10-31")], {101: evf}
+    )
+    assert counters.differ == 1
+    (message,) = notifier.warnings
+    assert "EVF row with the country POL and no result on PROD: Muller V1 F FOIL place 2" in message
+    assert "no tournament on PROD" not in message
+
+
+def test_EVFCHK_14_rows_of_evf_with_no_country_give_no_second_direction():
+    """A reader of EVF rows that gives no country (an older caller): the first
+    direction only, as before."""
+    counters, notifier, _reads, _ = _run(
+        [EVENT], {EVENT["txt_code"]: OURS}, [_evf_event(101, "2026-10-31")], {101: EVF}
+    )
+    assert (counters.matched, counters.differ) == (1, 0) and notifier.warnings == []
+
+
+def test_EVFCHK_15_a_pol_row_that_evf_lists_without_a_place_is_no_lost_result():
+    evf = [
+        *[dict(r, country="POL" if r["surname"] != "Muller" else "GER") for r in EVF],
+        {
+            "w": "FOIL",
+            "g": "F",
+            "v": "V1",
+            "n": 9,
+            "p": 9999,
+            "surname": "Wymyślona",
+            "pts": 0,
+            "country": "POL",
+        },
+    ]
+    counters, notifier, _reads, _ = _run(
+        [EVENT], {EVENT["txt_code"]: OURS}, [_evf_event(101, "2026-10-31")], {101: evf}
+    )
+    assert not any("no result on PROD" in w for w in notifier.warnings)
+
+
+def test_EVFCHK_16_an_ended_event_with_no_result_on_prod_that_evf_published_is_named():
+    """The extreme case: the ingest lost each competition of the event."""
+    counters, notifier, reads, _ = _run(
+        [EVENT], {}, [_evf_event(101, "2026-10-31")], {101: EVF_MORE}
+    )
+    assert reads == [101]
+    assert (counters.no_results, counters.differ) == (1, 1)
+    (message,) = notifier.warnings
+    assert "PROD holds no result of PEW2efs-2026-2027" in message
+    assert message.count("EVF competition with no tournament on PROD") == 3
+
+
+def test_EVFCHK_17_an_event_that_is_not_over_and_has_no_result_is_not_read():
+    future = {**EVENT, "dt_start": "2026-11-07", "dt_end": "2026-11-08"}
+    counters, notifier, reads, _ = _run(
+        [future], {}, [_evf_event(101, "2026-11-07")], {101: EVF_MORE}
+    )
+    assert reads == [] and counters.no_results == 1 and notifier.warnings == []
+
+
+def test_EVFCHK_18_read_evf_gives_the_country_of_each_row(monkeypatch):
+    from python.tools import compare_evf_points as tool
+
+    class _Client:
+        def connect(self):
+            return None
+
+        def close(self):
+            return None
+
+        def get_competitions(self, _id):
+            return [{"id": 9, "weapon": {"abbr": "ME"}, "category": {"abbr": "2"}}]
+
+        def get_results(self, _id):
+            return [
+                {
+                    "entry": 12,
+                    "place": 3,
+                    "fencer_surname": "Wymyślony",
+                    "total_points": 50.0,
+                    "country_abbr": "POL",
+                }
+            ]
+
+    monkeypatch.setattr("python.scrapers.evf_results.EvfApiClient", _Client)
+    assert tool.read_evf(96) == [
+        {
+            "w": "EPEE",
+            "g": "M",
+            "v": "V2",
+            "n": 12,
+            "p": 3,
+            "surname": "Wymyślony",
+            "pts": 50.0,
+            "country": "POL",
+        }
+    ]

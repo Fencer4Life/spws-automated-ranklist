@@ -184,7 +184,7 @@ def _ftl_rows(n, *, pol_at=()):
         {
             "id": f"f{p}",
             "name": f"SURNAME{p} Jan",
-            "place": str(p),
+            "place": str(3 if p == 4 else p),
             "country": "POL" if p in pol_at else "ITA",
         }
         for p in range(1, n + 1)
@@ -243,16 +243,24 @@ class TestFtlSchedule:
         assert not any("A3" in u for u in client.got)
 
     def test_a_bracket_without_one_category_refuses_the_event_before_any_write(self):
-        """ROUTE.SRC.04 ADR-105 §5.3."""
+        """ROUTE.SRC.04 ADR-105 §5.3, for a name that gives no age category
+        (the name reader then gives each of the five)."""
         kept = [{"uuid": "C1", "name": "Vet Combined Men's Foil", "finished": True, "day": None}]
         with (
             patch(
                 "python.tools.scrape_ftl_event_urls.parse_tournament_name",
-                return_value=[("FOIL", "M", "V1"), ("FOIL", "M", "V2")],
+                return_value=[("FOIL", "M", f"V{i}") for i in range(5)],
             ),
             pytest.raises(ValueError, match="single source category"),
         ):
             _read_schedule(kept, [], {"C1": _ftl_rows(3)})
+
+    def test_a_bracket_of_two_named_categories_is_one_listing_of_the_younger(self):
+        """ROUTE.SRC.04b ADR-130 §6 (D3 A): the direct elimination of the
+        younger category with fencers of the older one."""
+        kept = [{"uuid": "C1", "name": "Vet-40-50 Men's Foil", "finished": True, "day": None}]
+        (recs, _kept, _skipped), _ = _read_schedule(kept, [], {"C1": _ftl_rows(6)})
+        assert [(r["uuid"], r["cats"], r["count"]) for r in recs] == [("C1", ["V1"], 6)]
 
 
 class TestOtherSources:
@@ -407,10 +415,24 @@ class TestOtherSources:
         from python.pipeline import international_sources as src
 
         kept = [{"uuid": "Z1", "name": "Something odd", "finished": True, "day": None}]
-        with patch("python.tools.scrape_ftl_event_urls.parse_tournament_name", return_value=None):
-            (recs, kept_out, skipped), _ = _read_schedule(kept, [], {})
+        reports: list = []
+        client = _Client({"Z1": _ftl_rows(3)})
+        with (
+            patch("python.tools.scrape_ftl_event_urls.parse_tournament_name", return_value=None),
+            patch("python.scrapers.ftl_auth.get_authed_ftl_client", return_value=client),
+            patch("python.scrapers.ftl_auth.normalize_ftl_url", side_effect=lambda u: u),
+            patch(
+                "python.tools.scrape_ftl_event_urls.parse_event_schedule",
+                return_value=(kept, []),
+            ),
+        ):
+            recs, kept_out, skipped = src.read_brackets(
+                {"txt_code": "MSW-2026-2027"}, [SCHEDULE], reports=reports
+            )
         assert recs == [] and [k["uuid"] for k in kept_out] == ["Z1"]
         assert skipped == [{"uuid": "Z1", "name": "Something odd", "reason": src.UNPARSEABLE}]
+        # ADR-130 §4: its three fencers have a place and no kept entry: a finding.
+        assert [(f["check"], f["count"]) for f in reports[0].findings] == [("C4", 3)]
 
     @pytest.mark.old_reader
     def test_the_schedule_reread_hashes_as_the_run_recorded_it(self):
@@ -426,8 +448,10 @@ class TestOtherSources:
         listed = TestFtlSchedule.KEPT
         fetcher = MagicMock()
         fetcher.fetch_event_url_with_skips.return_value = ([_parsed("V2", url="https://e/1")], [])
+        # ADR-130 §2: the close reads the content of each final listing too.
+        data = {"A1": _ftl_rows(6), "A2": _ftl_rows(5)}
         with (
-            patch("python.scrapers.ftl_auth.get_authed_ftl_client", return_value=_Client({})),
+            patch("python.scrapers.ftl_auth.get_authed_ftl_client", return_value=_Client(data)),
             patch("python.scrapers.ftl_auth.normalize_ftl_url", side_effect=lambda u: u),
             patch(
                 "python.tools.scrape_ftl_event_urls.parse_event_schedule",

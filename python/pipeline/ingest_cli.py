@@ -633,6 +633,41 @@ def _ftl_has_direct_elimination(client, uuid: str) -> bool:
     return has_direct_elimination(resp.text)
 
 
+def _content_report(reader, final, skipped, event):
+    """The content validation of a domestic or a roster event (ADR-130 §1):
+    (the report, the final listings without each one that waits, the skips of
+    those that wait). A listing with the places of a pool round and no direct
+    elimination in the source yet waits while the event holds open, as a
+    listing that is not final."""
+    from python.pipeline import content_validation, international_sources
+
+    report = international_sources._validated(
+        reader,
+        final,
+        international_sources.hinted_by_name(skipped),
+        event,
+        international=False,
+    )
+    waiting = {
+        v.entry.uuid: v.reason for v in report.verdicts if v.state == content_validation.WAITS
+    }
+    kept = [b for b in final if b["uuid"] not in waiting]
+    waits = [{**b, "reason": waiting[b["uuid"]]} for b in final if b["uuid"] in waiting]
+    return report, kept, waits
+
+
+def _has_results(report, uuid: str) -> tuple[bool, str | None]:
+    """(the listing holds results, the reason when it does not). The verdict
+    of the content validation replaces the field of the source (ADR-130 §1).
+    A link that the administrator skipped stays for the keep rule, which says so."""
+    from python.pipeline import content_validation as cv
+
+    v = report.verdict(uuid)
+    if v.state in (cv.KEPT, cv.ADMIN_SKIP):
+        return True, None
+    return False, v.reason
+
+
 def _resolve_sources(rounds, overrides=None):
     """Apply the keep-rule to the discovered FTL rounds (N13.3, ADR domain logic).
 
@@ -670,7 +705,7 @@ def _resolve_sources(rounds, overrides=None):
     for r in rounds:
         d = rec[r["uuid"]]
         if not r["has_de"]:
-            d["status"], d["reason"] = "dropped", "pools-only (no DE)"
+            d["status"], d["reason"] = "dropped", r.get("no_de_reason") or "pools-only (no DE)"
         elif r["url"] in skip_urls:
             d["status"], d["reason"] = "skipped", "admin: skipped"
         else:
@@ -841,6 +876,9 @@ class EventRead:
     sources: list | None = None
     pzsz_event: int | None = None
     start_lists: dict | None = None
+    # ADR-130: the report of the content validation (content_validation.Report),
+    # or None for a route that reads no FencingTimeLive link.
+    validation: Any = None
 
 
 def read_event(
@@ -934,6 +972,9 @@ def _read_domestic(event, event_code, season_end_year, url_event) -> EventRead:
         # skipped and listed; it keeps the event IN_PROGRESS.
         kept, not_final = split_final(kept)
         skipped = [*skipped, *not_final]
+        # ADR-130: the content of each final listing decides what it is.
+        report, kept, waits = _content_report(reader, kept, skipped, event)
+        skipped = [*skipped, *waits]
         print(f"discovered {len(kept)} round(s), {len(skipped)} schedule-skipped")
         for s in skipped:
             print(f"  schedule-skip {s['name']!r}: {s['reason']}")
@@ -949,7 +990,7 @@ def _read_domestic(event, event_code, season_end_year, url_event) -> EventRead:
             weapon, gender = (pn[0][0], pn[0][1]) if combined else (pn[0], pn[1])
             cats = [t[2] for t in pn] if combined else [pn[2]]
             url = f"{_FTL_RESULTS}{b['uuid']}"
-            has_de = reader.has_direct_elimination(b["uuid"])  # Rule 1 (pools-only drop)
+            has_de, no_de_reason = _has_results(report, b["uuid"])  # Rule 1, by the content
             # SRC.CONS (G42 A): the bracket is whole, so its places are checked;
             # SPWS admits every participant, so its countries are not.
             base = source_consistency.checked(reader.results(b["uuid"]), international=False)
@@ -965,6 +1006,7 @@ def _read_domestic(event, event_code, season_end_year, url_event) -> EventRead:
                     cats=cats,
                     count=len(base.results),
                     has_de=has_de,
+                    no_de_reason=no_de_reason,
                     _base=base,
                 )
             )
@@ -997,7 +1039,14 @@ def _read_domestic(event, event_code, season_end_year, url_event) -> EventRead:
             "start_list": None,
         }
     return EventRead(
-        organizers.DOMESTIC, kept, skipped, unparseable, round_recs, decisions, overrides
+        organizers.DOMESTIC,
+        kept,
+        skipped,
+        unparseable,
+        round_recs,
+        decisions,
+        overrides,
+        validation=report,
     )
 
 
@@ -1101,6 +1150,9 @@ def _ingest_event_rounds(
         )
     if run is not None:
         run.add_read(read)
+    # ADR-130 §8: a finding of the content validation stops the run here,
+    # before a write. The run record has the report already.
+    _stop_at_a_finding(read)
 
     # N15: an admin-managed write to tbl_event.url_event (operator-entered,
     # never auto-scraped), saved once the listings it names were read.
@@ -1144,6 +1196,19 @@ def _ingest_event_rounds(
     return contexts
 
 
+def _stop_at_a_finding(read) -> None:
+    """Print the report of the content validation, then stop at a finding."""
+    from python.pipeline import content_validation
+
+    report = getattr(read, "validation", None)
+    if report is None:
+        return
+    print(report.summary_text())
+    for line in report.lines():
+        print(line)
+    content_validation.require_no_findings(report)
+
+
 def _no_fencer_of_ours(ctx) -> bool:
     """An international bracket whose commit was skipped because no row
     resolved to one of our fencers: ValidateCounts counted 0 participants. A
@@ -1178,7 +1243,7 @@ def _read_international(
     from dataclasses import replace as _replace
     from datetime import date as _date
 
-    from python.pipeline import international_sources, organizers
+    from python.pipeline import content_validation, international_sources, organizers
     from python.pipeline.engine.flows import Flow
     from python.pipeline.overrides import load_for_event
 
@@ -1192,8 +1257,9 @@ def _read_international(
     read_as = international_sources.with_others(
         event, international_sources.events_sharing_a_link(db, event)
     )
+    reports: list = []
     recs, kept, skipped = international_sources.read_brackets(
-        read_as, [s["url"] for s in sources], finality=finality
+        read_as, [s["url"] for s in sources], finality=finality, reports=reports
     )
     # A finished FTL bracket whose name is not understood is recorded as not
     # read, as the domestic driver does, so the event stays IN_PROGRESS.
@@ -1260,6 +1326,7 @@ def _read_international(
         decisions,
         overrides,
         sources=[{"slot": s["slot"], "url": s["url"]} for s in sources],
+        validation=content_validation.join(reports),
     )
 
 
@@ -1370,6 +1437,9 @@ def _read_pzsz(
         )
         kept, not_final = split_final(kept)
         skipped = [*skipped, *not_final]
+        # ADR-130: the content of each final listing decides what it is.
+        report, kept, waits = _content_report(reader, kept, skipped, event)
+        skipped = [*skipped, *waits]
         print(f"discovered {len(kept)} round(s), {len(skipped)} schedule-skipped")
         for s in skipped:
             print(f"  schedule-skip {s['name']!r}: {s['reason']}")
@@ -1392,7 +1462,7 @@ def _read_pzsz(
                     raise PlanRefused("precondition", message)
                 raise ValueError(message)
             url = f"{_FTL_RESULTS}{b['uuid']}"
-            has_de = reader.has_direct_elimination(b["uuid"])
+            has_de, no_de_reason = _has_results(report, b["uuid"])
             # SRC.CONS (G42 A): a whole senior bracket; its places are checked.
             base = source_consistency.checked(reader.results(b["uuid"]), international=False)
             for line in source_consistency.lines(b["name"], base):
@@ -1408,6 +1478,7 @@ def _read_pzsz(
                     cats=["SENIOR"],
                     count=len(base.results),
                     has_de=has_de,
+                    no_de_reason=no_de_reason,
                     start_list_sha256=start_list_sha256(starters),
                     _base=base,
                     _starters=starters,

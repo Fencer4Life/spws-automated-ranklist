@@ -426,3 +426,13 @@ The rule is in [ADR-124](124-results-delay-of-fencingtimelive.md). Tests: DELAY.
 <p><img src="../assets/diagrams/results-ingest-run-sequence.svg" alt="The command ingest: one recorded run that writes CERT" style="max-width:100%"></p>
 
 <p><img src="../assets/diagrams/results-promote-sequence.svg" alt="The command promote: a second run that writes PROD" style="max-width:100%"></p>
+
+## Amendment (2026-12-17, by ADR-130) — the reading that G68 B waited for, and a run with a finding writes nothing
+
+**Source:** [ADR-130](130-ingest-content-validation.md). The user signed plan `doc/plans/ingest-content-validation-plan-2026-12-16.html` rev 2 in chat on 2026-12-16 ("Sign as recommended") and the text of ADR-130 in chat on 2026-12-17 ("Sign ADR-130").
+
+- **G68 B, closed.** The amendment of 2026-11-02 said that the reading of a FencingTimeLive listing named for two categories comes as its own plan. [ADR-130](130-ingest-content-validation.md) §3 and §6 are that reading. The content says if the listing is a joint pool round or a direct elimination. A direct elimination is one tournament under the youngest category of the name.
+- **§1.** A run reads each final bracket of the source before it decides what the bracket is.
+- **§3.** The content validation runs before the one write of an event. A finding stops the run, and nothing is written for the event. The run record keeps the report of the validation, and the gate of the promote refuses a run with an open finding.
+- **Unchanged.** One apply on both sides, the organizer registry, the results sync and its cycles.
+- **Tests.** RUN.CV.01 to RUN.CV.08 (a finding stops the run before a write, and the run record keeps the report), GATE.CV.01 to GATE.CV.11 and PROMOTE.CV.01 (the gate and the plan of the promote).

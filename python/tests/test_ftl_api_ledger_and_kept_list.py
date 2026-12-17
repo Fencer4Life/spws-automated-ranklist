@@ -28,7 +28,6 @@ from python.tests.test_ftl_api_reader import (
     ENTRIES,
     KEY,
     SCHEDULE,
-    U_MIX,
     U_V2,
     U_W3,
     Api,
@@ -36,7 +35,7 @@ from python.tests.test_ftl_api_reader import (
     _bodies,
 )
 
-KEPT_FIELDS = {"event_id", "name", "gender", "finished", "date", "weapon"}
+KEPT_FIELDS = {"event_id", "name", "gender", "finished", "date", "weapon", "age", "size"}
 
 
 class Ledger:
@@ -142,6 +141,7 @@ def test_FTLAPI_CAP_03_the_eleventh_request_draws_again(tmp_path):
     with _open(tmp_path, api, ledger, Kept()) as reader:
         reader.tournament_events_list(SCHEDULE)
         for _ in range(5):
+            reader._raw.clear()  # a run reads the rows of an entry one time (ADR-130)
             reader.results(U_V2)
     assert len(api.requests) == 11
     assert ledger.calls == [("take", 10), ("take", 10), ("give_back", 9)]
@@ -193,7 +193,7 @@ def test_FTLAPI_CAP_06_the_limit_of_one_run_stops_before_a_draw():
 # ----------------------------------------------------------------- the kept list
 
 
-def test_FTLAPI_KEPT_01_the_first_read_keeps_the_entries_with_six_fields(tmp_path):
+def test_FTLAPI_KEPT_01_the_first_read_keeps_the_entries_with_eight_fields(tmp_path):
     """The kept list is master data: the fields that the reader reads, no fencer."""
     kept = Kept()
     with _open(tmp_path, Api(), Ledger(), kept) as reader:
@@ -210,6 +210,8 @@ def test_FTLAPI_KEPT_01_the_first_read_keeps_the_entries_with_six_fields(tmp_pat
         "finished": True,
         "date": "2026-11-14",
         "weapon": "Epee",
+        "age": "Vet-50",
+        "size": 4,
     }
 
 
@@ -228,8 +230,9 @@ def test_FTLAPI_KEPT_02_a_kept_list_goes_out_again_with_no_request(tmp_path):
 
 
 def test_FTLAPI_KEPT_03_the_kept_list_serves_each_operation_of_the_event(tmp_path):
-    """has_direct_elimination reads the field gender, event_identity the field
-    weapon: both from the kept list. Only Get Tournament by ID goes out."""
+    """The hints of the content read the fields gender, weapon and age, and
+    event_identity the field weapon: each from the kept list. Get Tournament by
+    ID goes out, and the two requests for the content of one entry."""
     tournament = {
         "name": "Invented Veterans Cup",
         "city": "Sampletown",
@@ -240,10 +243,14 @@ def test_FTLAPI_KEPT_03_the_kept_list_serves_each_operation_of_the_event(tmp_pat
     api = Api({**_bodies(), f"/v2/tournaments/{T}": tournament})
     with _open(tmp_path, api, Ledger(), Kept({T: _kept_entries(tmp_path)})) as reader:
         reader.tournament_events_list(SCHEDULE)
-        assert reader.has_direct_elimination(U_V2) is True
-        assert reader.has_direct_elimination(U_MIX) is False
+        hints = reader.content(U_V2)["hints"]
         identity = reader.event_identity(SCHEDULE)
-    assert api.paths == [f"/v2/tournaments/{T}"]
+    assert hints == {"gender": "Mens", "weapon": "Epee", "age": "Vet-50"}
+    assert api.paths == [
+        f"/v2/events/{U_V2}/fencers",
+        f"/v2/events/{U_V2}/results",
+        f"/v2/tournaments/{T}",
+    ]
     assert identity.dates == frozenset({date(2026, 11, 14), date(2026, 11, 15)})
     assert identity.weapons == frozenset({"EPEE", "FOIL", "SABRE"})
 

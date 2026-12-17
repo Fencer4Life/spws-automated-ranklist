@@ -219,3 +219,13 @@ Each reader of the international route gives the source brackets. No rule of thi
 <p><img src="../assets/diagrams/results-readers.svg" alt="Which reader reads which results link, and where each reader gives its output" style="max-width:100%"></p>
 
 <p><img src="../assets/diagrams/results-ingest-sequence.svg" alt="The ingest of one event from its results links, as a sequence of calls" style="max-width:100%"></p>
+
+## Amendment (2026-12-17, by ADR-130) — the content finds a joint pool round, and an entry with two age categories in its name is stored
+
+**Source:** [ADR-130](130-ingest-content-validation.md). The user signed plan `doc/plans/ingest-content-validation-plan-2026-12-16.html` rev 2 in chat on 2026-12-16 ("Sign as recommended") and the text of ADR-130 in chat on 2026-12-17 ("Sign ADR-130").
+
+- **The amendment of 2026-11-29, superseded for FencingTimeLive.** The FTL_API reader does not find a joint pool round by its name and one fencer at place 3. The content finds it: each fencer of the entry has a final place in a smaller entry of the same weapon and gender ([ADR-130](130-ingest-content-validation.md) §3).
+- **§5.3, for a FencingTimeLive entry.** An entry with results whose name gives two age categories is not refused. It is one tournament under the youngest category that the name gives. Each fencer keeps the place and the N of the entry (§1). Each result keeps the category of the entry as its source label (§3). This is the direct elimination of the younger category with fencers of the older category, as EVF published it for 5 entries of Łomianki. It closes decision C3 of `doc/plans/international-combined-brackets-2026-11-02.html` with option A.
+- **A lone fencer with no place.** A fencer with the place text "DNF", "DNS" or "DNQ" gets no result, also as the only fencer of an entry ([ADR-130](130-ingest-content-validation.md) §7).
+- **Unchanged.** §1 to §4 and §6. No age category comes from a birth year. The rule of the amendment of 2026-12-05 for an Ophardt title with two age bands stays until release 2 of ADR-130.
+- **Tests.** NAME.RANGE.01 and NAME.RANGE.02 (a name such as "V1-2" gives each category between), CV.C8 (the age marks), INTL.CV (the route), INTL.API.02 (rewritten).

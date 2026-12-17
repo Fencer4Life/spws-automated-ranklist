@@ -6,7 +6,13 @@ contract (python/scrapers/ftl_source.py). The old reader stays in the code: one
 run on LOCAL names it with FTL_SOURCE=web_scrape (the mark old_reader). These
 tests record what it sends and what each place gives, from the saved pages of the
 repository (python/tests/fixtures/ftl/). They passed before the move, and they
-must pass after it with no edit.
+passed after it with no edit.
+
+ADR-130 (17 Dec 2026) changed what a run reads, for each reader: the content of
+each final listing decides what it is. FTLOLD.01 to FTLOLD.04 record that read:
+the results page and the results data of each final listing, and of each final
+listing that a skip rule of the name calls a pool round (the three "MIKST"
+listings of the saved schedule).
 
 The one boundary is the client of the old reader, `get_authed_ftl_client`
 (python/scrapers/ftl_auth.py, ADR-120). The fixture `pages` replaces it, also in
@@ -118,6 +124,19 @@ def _each_listing(*parts: str) -> list[str]:
     return [f"{part}{k['uuid']}" for k in _kept() for part in parts]
 
 
+def _each_pool_by_name(*parts: str) -> list[str]:
+    """The final listings that the name calls a pool round: the run reads them
+    too, because the name is a hint (ADR-130 §1)."""
+    from python.tools.scrape_ftl_event_urls import parse_event_schedule
+
+    _kept_listings, skipped = parse_event_schedule(SCHEDULE_HTML, with_skips=True)
+    return [f"{part}{s['uuid']}" for s in skipped if s["finished"] for part in parts]
+
+
+def _content_read() -> list[str]:
+    return [*_each_listing(RESULTS, DATA), *_each_pool_by_name(RESULTS, DATA)]
+
+
 def test_FTLOLD_00_the_saved_pages_hold_one_event_with_24_listings():
     kept = _kept()
     assert len(kept) == 24
@@ -138,9 +157,10 @@ def test_FTLOLD_01_the_spws_route(pages):
         {"dt_start": "2025-10-25"}, "PPW9-2025-2026", 2026, SCHEDULE + "#today"
     )
 
-    assert pages.got == [SCHEDULE + "#today", *_each_listing(RESULTS, DATA)]
+    assert pages.got == [SCHEDULE + "#today", *_content_read()]
     assert (len(read.kept), len(read.skipped), len(read.listings)) == (24, 3, 24)
     assert all(r["has_de"] for r in read.listings)
+    assert read.validation.findings == []
     assert {r["count"] for r in read.listings} == {len(DATA_JSON)}
     assert pages.opened == pages.closed == 1
 
@@ -165,31 +185,31 @@ def test_FTLOLD_02_the_pzsz_route(pages):
     )
 
     assert len(pairs) == 6
-    assert pages.got == [SCHEDULE, *_each_listing(RESULTS, DATA)]
+    assert pages.got == [SCHEDULE, *_content_read()]
     assert (len(read.kept), len(read.skipped), len(read.listings)) == (24, 3, 24)
     assert {r["cats"][0] for r in read.listings} == {"SENIOR"}
 
 
 def test_FTLOLD_03_the_schedule_of_an_international_event(pages):
     """Place 3, international_sources.read_schedule: the schedule page, then
-    the results page of each final listing (the pool round check)."""
+    the content of each final listing (ADR-130: the close reads as the ingest)."""
     from python.pipeline import international_sources as src
 
     kept, skipped = src.read_schedule([SCHEDULE], event={"txt_code": "PEW9-2025-2026"})
 
-    assert pages.got == [SCHEDULE, *_each_listing(RESULTS)]
+    assert pages.got == [SCHEDULE, *_content_read()]
     assert (len(kept), len(skipped)) == (24, 3)
 
 
 def test_FTLOLD_04_the_brackets_of_an_international_event(pages):
     """Place 4, international_sources.read_brackets through _ftl_schedule: the
-    schedule page, the results page of each final listing (the pool round
-    check), then the results data of each listing that it keeps."""
+    schedule page, then the results page and the results data of each final
+    listing. The rows of a listing are read one time."""
     from python.pipeline import international_sources as src
 
     recs, kept, skipped = src.read_brackets({"txt_code": "PEW9-2025-2026"}, [SCHEDULE])
 
-    assert pages.got == [SCHEDULE, *_each_listing(RESULTS), *_each_listing(DATA)]
+    assert pages.got == [SCHEDULE, *_content_read()]
     assert (len(recs), len(kept), len(skipped)) == (24, 24, 3)
     assert {tuple(r["cats"]) for r in recs} == {("V0",), ("V1",), ("V2",), ("V3",), ("V4",)}
     assert pages.opened == pages.closed == 1

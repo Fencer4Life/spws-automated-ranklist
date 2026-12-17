@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="adr-source" content="130-ingest-content-validation.md">
+<meta name="adr-source-sha256" content="78e7c16f2b8eaa0dade32ca0c6fc0792a77d20420dd6a901f94142521923d4b7">
+<title>ADR-130 · The Content of a Source Decides What an Entry Is — the Content Validation of the Ingest</title>
+<link rel="stylesheet" href="assets/adr.css">
+</head>
+<body><div class="page">
+<header class="mast">
+  <div><p class="eyebrow">Architecture Decision Record · 130</p><h1>The Content of a Source Decides What an Entry Is — the Content Validation of the Ingest</h1><p class="dek">Official architecture decision record for the SPWS Automated Ranklist System.</p></div>
+  <aside class="facts" aria-label="Decision metadata"><dl><div><dt>Status</dt><dd class="accepted">Accepted. The user signed the plan in chat on 2026-12-16 (&quot;Sign as recommended&quot;: D1 A, D2 A, D3 A, D4b A, D5 A, D6 A, D7 A, D8 A, D9 A). The user decided D4 in chat on 2026-12-16 with the words &quot;DNF - did not finished. no result&quot;. The user signed this text in chat on 2026-12-17 (&quot;Sign ADR-130&quot;), with the place texts &quot;DNS&quot; and &quot;DNQ&quot; of a lone fencer as no result (§7). Release 1 is built and not released yet. The user signed two corrections of fact (K1, K2) and five readings of the build (R1 to R5) in chat on 2026-12-17 (&quot;Sign, G1 = B&quot;).</dd></div><div><dt>Date</dt><dd class="">2026-12-16</dd></div><div><dt>Source</dt><dd class=""><code>130-ingest-content-validation.md</code></dd></div><div><dt>Length</dt><dd class="">207 lines</dd></div></dl></aside>
+  <div class="source-note"><p><strong>Status:</strong> Accepted. The user signed the plan in chat on 2026-12-16 (&quot;Sign as recommended&quot;: D1 A, D2 A, D3 A, D4b A, D5 A, D6 A, D7 A, D8 A, D9 A). The user decided D4 in chat on 2026-12-16 with the words &quot;DNF - did not finished. no result&quot;. The user signed this text in chat on 2026-12-17 (&quot;Sign ADR-130&quot;), with the place texts &quot;DNS&quot; and &quot;DNQ&quot; of a lone fencer as no result (§7). Release 1 is built and not released yet. The user signed two corrections of fact (K1, K2) and five readings of the build (R1 to R5) in chat on 2026-12-17 (&quot;Sign, G1 = B&quot;).</p>
+<p><strong>Date:</strong> 2026-12-16</p>
+<p><strong>Supersedes:</strong> <a href="121-ftl-final-results-api-reader.html">ADR-121</a> §2, the two rules of a pool round (SPWS: the field <code>gender</code> = Mixed. EVF: a name of two or more age categories with one fencer at place 3). The other parts of §2 and §1, §3 to §8 are untouched. <a href="053-evf-parity-gate.html">ADR-053</a>, one sentence of its amendment of 2026-10-25: &quot;A Polish result EVF lists that PROD does not hold is not reported&quot;.</p>
+<p><strong>Amends:</strong> <a href="105-international-results-keep-source-bracket.html">ADR-105</a> (amendment of 2026-11-29: the content finds a joint pool round. §5.3: the route stores a FencingTimeLive entry with results whose name gives two age categories), <a href="066-min-participants-ingestion-gate.html">ADR-066</a> (the walkover of the FTL parser: only an empty place), <a href="053-evf-parity-gate.html">ADR-053</a> (the daily check compares in two directions), <a href="120-ftl-read-cap-and-reused-session.html">ADR-120</a> §1 and §2 (the sign-in ended), <a href="119-partial-ingest-promote-and-organizer-registry.html">ADR-119</a> (G68 B: this record is the reading that G68 B waited for).</p>
+<p><strong>Relates to:</strong> <a href="129-pol-result-gets-fencer-entry.html">ADR-129</a> (each row printed POL gets a fencer, so a check of &quot;each POL row has a result&quot; is possible), <a href="124-results-delay-of-fencingtimelive.html">ADR-124</a> (an entry can be final late, so a pool round can wait for its direct elimination), <a href="108-promote-replays-verified-cert-ingestion.html">ADR-108</a> (the run record, the gate and the promote, which read the new report), <a href="113-ingest-and-promote-carry-every-organizer.html">ADR-113</a> (one route for each organizer), <a href="047-vcat-invariant-trigger-and-splitter-consolidation.html">ADR-047</a> (the ranking counts a result in the fencer's category by birth year, unchanged), <a href="076-pool-round-discard-and-listing-keep-rule.html">ADR-076</a> and <a href="122-listings-from-local-files.html">ADR-122</a> (the page rule of a local file, unchanged in release 1), <a href="028-evf-calendar-results-import.html">ADR-028</a> (the reader of EVF's results API).</p>
+<p><strong>Source:</strong> <code>doc/plans/ingest-content-validation-plan-2026-12-16.html</code> (rev 2, signed 2026-12-16). Evidence: <code>doc/plans/lomianki-event-summary-2026-12-16.html</code>.</p>
+</div>
+</header>
+<div class="layout">
+  <nav class="toc" aria-label="Contents"><p class="kicker">On this record</p><ol><li class="depth-2"><a href="#context">Context</a></li><li class="depth-2"><a href="#decision">Decision</a></li><li class="depth-3"><a href="#1-the-content-decides-on-each-route-d1-a">1 · The content decides, on each route (D1 A)</a></li><li class="depth-3"><a href="#2-the-run-reads-each-entry-before-it-decides">2 · The run reads each entry before it decides</a></li><li class="depth-3"><a href="#3-the-kind-of-an-entry-d2-a">3 · The kind of an entry (D2 A)</a></li><li class="depth-3"><a href="#4-no-fencer-is-lost-and-no-fencer-has-two-results">4 · No fencer is lost, and no fencer has two results</a></li><li class="depth-3"><a href="#5-a-hint-that-disagrees-gives-a-warning">5 · A hint that disagrees gives a warning</a></li><li class="depth-3"><a href="#6-an-entry-with-the-age-marks-of-two-categories-d3-a">6 · An entry with the age marks of two categories (D3 A)</a></li><li class="depth-3"><a href="#7-dnf-gives-no-result-d4-d4b-a">7 · &quot;DNF&quot; gives no result (D4, D4b A)</a></li><li class="depth-3"><a href="#8-a-finding-stops-the-run-before-a-write-d5-a">8 · A finding stops the run before a write (D5 A)</a></li><li class="depth-3"><a href="#9-the-daily-evf-check-compares-in-two-directions-d9-a">9 · The daily EVF check compares in two directions (D9 A)</a></li><li class="depth-3"><a href="#10-the-sign-in-to-fencingtimelive-ended-d6-a">10 · The sign-in to FencingTimeLive ended (D6 A)</a></li><li class="depth-3"><a href="#11-the-releases-and-the-events-that-are-ingested-already-d8-a-d7-a">11 · The releases, and the events that are ingested already (D8 A, D7 A)</a></li><li class="depth-3"><a href="#12-what-does-not-change">12 · What does not change</a></li><li class="depth-2"><a href="#the-design-in-pictures">The design in pictures</a></li><li class="depth-2"><a href="#alternatives-considered">Alternatives considered</a></li><li class="depth-2"><a href="#consequences">Consequences</a></li><li class="depth-2"><a href="#corrections-and-readings-of-the-build-2026-12-17">Corrections and readings of the build (2026-12-17)</a></li><li class="depth-2"><a href="#open-items">Open items</a></li></ol></nav>
+  <main><section class="section-card adr-section context"><p class="kicker">context</p><h2 id="context">Context</h2>
+<p>The ingest of the EVF circuit event of Łomianki (<code>PEW5efs-2026-2027</code>, 12 and 13 December 2026) kept 6 of 23 entries with results. It gave no error and no warning. The promote sent the 6 tournaments to PROD, and the event got the status COMPLETED.</p>
+<p>What the records show:</p>
+<ul>
+<li><strong>The rule that decided.</strong> The FTL_API reader calls an entry &quot;pool round only&quot; when its field <code>gender</code> says &quot;Mixed&quot; (<code>python/scrapers/ftl_api.py:71</code>, <code>has_direct_elimination</code> at line 420). The route skips such an entry and does not read its results (<code>python/pipeline/international_sources.py</code>, <code>_de_only</code> at line 481, called by <code>_classify_ftl</code> at line 507).</li>
+<li><strong>The rule was for SPWS events.</strong> The user gave it on 2026-11-28 with the words that it is &quot;SPWS specific&quot; and that EVF tournaments &quot;do not have it&quot;. The build applied it on the international route too. That was a defect of the build.</li>
+<li><strong>The fields were wrong at the source.</strong> The schedule of the event has 35 entries. 29 have a field <code>gender</code> that disagrees with the name. 14 have a field <code>weapon</code> that disagrees with the name. 22 have an empty field <code>age</code>. For example, &quot;V3 Men's épée direct&quot; has <code>gender</code> &quot;Mixed&quot; and <code>weapon</code> &quot;Foil&quot;, and its results are a direct elimination of 23 fencers.</li>
+<li><strong>Nothing checked the result.</strong> No check compared the fencers of the source with the fencers of the stored result. The run record names 29 skipped entries, each with the reason of a pool round.</li>
+<li><strong>The second source saw nothing.</strong> The daily EVF check compares each PROD result with EVF's row. It does not report an EVF competition that PROD does not hold. That was a decision of 2026-10-25 (<a href="053-evf-parity-gate.html">ADR-053</a>): &quot;the identity intake decides whom PROD holds&quot;.</li>
+</ul>
+<p>The content of the 35 entries, read through the FTL_API reader on 2026-12-16, gives a clear picture:</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>Kind, from the fencers and the places</th>
+<th>Entries</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Holds results</td>
+<td>23</td>
+</tr>
+<tr>
+<td>Pool round: each fencer has a final place in a smaller entry of the same weapon and gender</td>
+<td>8</td>
+</tr>
+<tr>
+<td>One fencer with the place &quot;DNF&quot;</td>
+<td>4</td>
+</tr>
+</tbody>
+</table></div>
+<p>EVF published the event on 2026-12-16 (event number 96 of EVF's results API, 20 competitions, 226 results). The 20 competitions are 20 of the 23 entries with results, with the same fencers and the same count. 226 of 226 results have the same place in the two sources. The other 3 entries with results are the entries of V0, and EVF has no category V0. None of the 8 pool rounds and none of the 4 entries of one fencer is an EVF competition.</p>
+<p>Two more facts of the event need a rule:</p>
+<ul>
+<li><strong>Entries with the age marks of two categories.</strong> The organizer wrote the age category of each fencer after the last name. 5 entries with results hold fencers of two categories. 3 of them have a name that gives two categories, for example &quot;V1-2 Women's foil direct&quot; (one fencer of V1, five of V2). The name reader of today takes the first category of such a name, by accident and with no rule. It refuses only a name that lists the categories apart, such as &quot;V0 V1&quot;. EVF published each of the 5 as one competition, under the youngest category that the name gives.</li>
+<li><strong>A lone fencer with &quot;DNF&quot;.</strong> The FTL parser gives place 1 to the one fencer of an entry when that fencer has no place (<code>python/scrapers/ftl.py</code>, the walkover of <a href="066-min-participants-ingestion-gate.html">ADR-066</a>). The parser reads &quot;DNF&quot; as no place. Each of the 4 fencers has a place in a different entry of the same weapon and gender. EVF gives each of them only that place.</li>
+</ul>
+</section>
+<section class="section-card adr-section decision"><p class="kicker">decision</p><h2 id="decision">Decision</h2>
+<h3 id="1-the-content-decides-on-each-route-d1-a">1 · The content decides, on each route (D1 A)</h3>
+<p>The content of an entry is its fencers and their places. The content decides what the entry is. A field of the source and the name of the entry are hints.</p>
+<p>This holds for each route, international and domestic. The rule &quot;the field <code>gender</code> = Mixed is a pool round&quot; ends as a rule. The field stays as a hint of §5.</p>
+<h3 id="2-the-run-reads-each-entry-before-it-decides">2 · The run reads each entry before it decides</h3>
+<p>The run reads the fencers and the results of each final entry of the source. No entry is skipped before the run reads it. A read that fails stops the run.</p>
+<p>The cost for FencingTimeLive is one request for the list and two requests for each entry. Łomianki costs 71 requests. The cap of the reader is 1,200 requests for each day (<a href="121-ftl-final-results-api-reader.html">ADR-121</a> §4, unchanged).</p>
+<h3 id="3-the-kind-of-an-entry-d2-a">3 · The kind of an entry (D2 A)</h3>
+<p>Each entry has one of three kinds:</p>
+<ul>
+<li><strong>No place.</strong> No fencer of the entry has a place. The entry gives no result (§7).</li>
+<li><strong>Pool round.</strong> Each fencer of the entry has a final place in a smaller entry of the same weapon and gender. The run does not store a pool round. The report gives the proof: the count of the fencers, and the entries that hold their final places.</li>
+<li><strong>Results.</strong> Each other entry holds results, and the run keeps it.</li>
+</ul>
+<p>The place pattern is the second sign. An entry with results and 4 or more placed fencers has two fencers at place 3. A pool round has one. If the second sign disagrees with the kind, that is a finding. For an entry with fewer than 4 placed fencers, the second sign says nothing.</p>
+<p>While the event is not over, an entry with the pool pattern and no smaller entry waits. Its direct elimination can be not final yet (<a href="124-results-delay-of-fencingtimelive.html">ADR-124</a>). It is a finding only after the end of the event.</p>
+<h3 id="4-no-fencer-is-lost-and-no-fencer-has-two-results">4 · No fencer is lost, and no fencer has two results</h3>
+<ul>
+<li>Each fencer with a place in the source has a final place in a kept entry of the same weapon and gender.</li>
+<li>No fencer has a final place in two kept entries of the same weapon and gender.</li>
+<li>The count of the results of an entry agrees with the competitor count of the source. Each difference is a fencer with no place.</li>
+</ul>
+<p>Each failure is a finding. The checks compare only entries of the same weapon and gender, so a fencer who fences two weapons has no effect.</p>
+<h3 id="5-a-hint-that-disagrees-gives-a-warning">5 · A hint that disagrees gives a warning</h3>
+<p>The hints are the fields <code>gender</code>, <code>weapon</code> and <code>age</code>, and the weapon and the gender in the name. The validation compares each hint with the content and with the other hints. A hint that disagrees gives a warning for the administrator. A warning never stops a run.</p>
+<h3 id="6-an-entry-with-the-age-marks-of-two-categories-d3-a">6 · An entry with the age marks of two categories (D3 A)</h3>
+<p>An entry with results is one tournament, also when its fencers have the age marks of two categories:</p>
+<ul>
+<li>The category of the tournament is the youngest category that the name of the entry gives.</li>
+<li>Each fencer keeps the place and the N of the entry (<a href="105-international-results-keep-source-bracket.html">ADR-105</a> §1).</li>
+<li>Each result keeps the category of the entry as its source label (<a href="105-international-results-keep-source-bracket.html">ADR-105</a> §3).</li>
+<li>The ranking counts each result in the fencer's own category by birth year, as today (<a href="047-vcat-invariant-trigger-and-splitter-consolidation.html">ADR-047</a>).</li>
+<li>The report names each fencer whose age mark differs from the category of the entry.</li>
+</ul>
+<p>This is what EVF published for each of the 5 entries of Łomianki. It is also option A of decision C3 of <code>doc/plans/international-combined-brackets-2026-11-02.html</code>, which was open. This record closes C3.</p>
+<p>A source can give no age marks while the name gives two categories. Then the kind of §3 still decides. A pool round is not stored, and an entry with results gets the youngest category of its name.</p>
+<h3 id="7-dnf-gives-no-result-d4-d4b-a">7 · &quot;DNF&quot; gives no result (D4, D4b A)</h3>
+<p>A fencer with the place text &quot;DNF&quot; has no place and gets no result. An entry whose only fencer has &quot;DNF&quot; gives no tournament. The report gives the reason.</p>
+<p>The place texts &quot;DNS&quot; and &quot;DNQ&quot; give the same outcome. <a href="105-international-results-keep-source-bracket.html">ADR-105</a> lists the three texts together, and the user confirmed this reading with the signature of this record.</p>
+<p>The walkover of <a href="066-min-participants-ingestion-gate.html">ADR-066</a> stays for one case only: the entry has one fencer, and the place of that fencer is empty. The validation reports each such entry.</p>
+<h3 id="8-a-finding-stops-the-run-before-a-write-d5-a">8 · A finding stops the run before a write (D5 A)</h3>
+<ul>
+<li>The validation runs before the write of an event. A finding stops the run, and nothing is written for the event.</li>
+<li>The run record keeps the report: each entry, its facts, its kind, each finding and each warning. A run that stops is a failed run with its report.</li>
+<li>The Telegram message of the run gives the summary and names each finding.</li>
+<li>The gate of the promote reads the report. It refuses a run with an open finding.</li>
+<li>After the write, a last check compares the write with the read. Each kept entry has one tournament. N equals the placed fencers of the entry. Each row printed POL has a result (<a href="129-pol-result-gets-fencer-entry.html">ADR-129</a>). A difference is a finding, and the gate refuses the promote.</li>
+<li>The administrator answers a finding with the source choices of the event in the event form of Admin, which exist (skip a link, process a link). Then the administrator sends the ingest again.</li>
+</ul>
+<h3 id="9-the-daily-evf-check-compares-in-two-directions-d9-a">9 · The daily EVF check compares in two directions (D9 A)</h3>
+<p>The daily EVF check keeps its first direction: each PROD result against EVF's row. It gets a second direction:</p>
+<ul>
+<li>Each EVF competition of the event has a tournament on PROD with the same N.</li>
+<li>Each EVF row with the country POL has a result on PROD.</li>
+</ul>
+<p>The check sends one Telegram message for an event with a difference. It reads only, as today. It runs after EVF publishes the event, which can be days after the ingest. Thus it is a second source, not a gate of the ingest.</p>
+<h3 id="10-the-sign-in-to-fencingtimelive-ended-d6-a">10 · The sign-in to FencingTimeLive ended (D6 A)</h3>
+<p>On 2026-12-16 the user ordered the removal of each stored e-mail and password pair of FencingTimeLive. The pairs are deleted from the secrets of the repository and from the local environment file.</p>
+<ul>
+<li>The sign-in function refuses each call. No variable turns it on.</li>
+<li>The workflows lose the lines of the two secrets.</li>
+<li>Each read of FencingTimeLive goes through the FTL_API reader.</li>
+<li>The parsers of a results page stay, because the local files and the tests use them (<a href="122-listings-from-local-files.html">ADR-122</a>).</li>
+</ul>
+<h3 id="11-the-releases-and-the-events-that-are-ingested-already-d8-a-d7-a">11 · The releases, and the events that are ingested already (D8 A, D7 A)</h3>
+<ul>
+<li><strong>Release 1:</strong> the validation for FencingTimeLive, on the international route and on the domestic route. The second direction of the daily EVF check. The end of the sign-in.</li>
+<li><strong>Release 2:</strong> each other results engine gives the same content to the same validation: EVF's results API, Ophardt, Engarde, 4Fence, d'Artagnan and the local files. Until release 2, the rule of <a href="105-international-results-keep-source-bracket.html">ADR-105</a> for an Ophardt title with two age bands is unchanged.</li>
+<li><strong>After release 1:</strong> the validation reads each event of season 2026-2027 that has a FencingTimeLive link. It reads only, and the user gets a report.</li>
+</ul>
+<h3 id="12-what-does-not-change">12 · What does not change</h3>
+<ul>
+<li>The place and the N of an international result come from the source (<a href="105-international-results-keep-source-bracket.html">ADR-105</a>).</li>
+<li>The status rule of a final entry, the cap of 1,200 requests and the 15 minutes of the kept list (<a href="121-ftl-final-results-api-reader.html">ADR-121</a>, <a href="124-results-delay-of-fencingtimelive.html">ADR-124</a>).</li>
+<li>One write for each event, and the promote that replays the CERT run (<a href="119-partial-ingest-promote-and-organizer-registry.html">ADR-119</a> §3, <a href="108-promote-replays-verified-cert-ingestion.html">ADR-108</a>).</li>
+<li>The stored link text of an event.</li>
+</ul>
+</section>
+<section class="section-card adr-section detail"><p class="kicker">Decision record</p><h2 id="the-design-in-pictures">The design in pictures</h2>
+<p>The decision in one picture: what the run reads, how the content gives the kind of an entry, the cross-checks, and the two outcomes. The picture uses no code names. An amendment that makes it wrong redraws it or deletes it.</p>
+<p><img src="../assets/diagrams/content-validation-decision.svg" alt="Decision diagram: the run reads the fencers and the places of each entry of the source before it decides. A field of the source and a name are hints, and a hint that disagrees gives a warning only. An entry where no fencer has a place gives no result, and DNF gives no result. An entry where each fencer has a final place in a smaller entry of the same weapon and gender is a pool round and is not stored. Each other entry holds results and the run keeps it. The cross-checks ask if each fencer with a place is in one kept entry and in one only, if the place pattern and the count agree, and if the age marks agree with the entry. A finding stops the run before a write. With no finding, each kept entry becomes one tournament with its place, its N and the youngest category that its name gives. The promote reads the report. After EVF publishes, the daily EVF check compares PROD and EVF in two directions." /></p>
+<p>How it is built: the handbook page of the ingestion (<a href="../handbook/subsystems/ingestion.html">Ingestion</a>) has the implementation diagram of one recorded run, drawn from the built code. The plan has the flow diagram and the sequence diagram of the design.</p>
+</section>
+<section class="section-card adr-section alternatives"><p class="kicker">alternatives</p><h2 id="alternatives-considered">Alternatives considered</h2>
+<ol>
+<li><strong>The content rule on the international route only (D1 B).</strong> Rejected. A wrong field at an SPWS event has the same effect as at Łomianki. One rule for each event is simpler to test.</li>
+<li><strong>The place pattern only (D2 B).</strong> Rejected. The pattern says nothing for an entry with fewer than 4 placed fencers. Łomianki has 5 such entries with results.</li>
+<li><strong>Stop at each entry with the marks of two categories (D3 B).</strong> Rejected. Each EVF circuit event can have such an entry, and EVF's own result shows the answer.</li>
+<li><strong>Each fencer to the tournament of the own age mark (D3 C).</strong> Rejected. We then store a tournament that EVF does not have, with a place and an N of a different entry.</li>
+<li><strong>Place 1 for a lone fencer with &quot;DNF&quot; (D4 B).</strong> Rejected by the user's rule. The fencer also gets two results for one competition, and §4 fails.</li>
+<li><strong>Write the entries with no finding, and block the promote (D5 B).</strong> Rejected. CERT then holds a part of an event that looks complete.</li>
+<li><strong>Delete the page reader and the sign-in code (D6 B).</strong> Not now. It is a larger change with its own plan, and it waits for the user's word.</li>
+<li><strong>No report of an EVF result that PROD does not hold.</strong> This was the rule of <a href="053-evf-parity-gate.html">ADR-053</a> since 2026-10-25, with the reason that the identity intake decides whom PROD holds. The reason is gone. Since <a href="129-pol-result-gets-fencer-entry.html">ADR-129</a>, each row printed POL gets a fencer and a result. An EVF row with the country POL that PROD does not hold is thus a lost result. At Łomianki the check was silent about 14 competitions and 54 such rows.</li>
+<li><strong>Read EVF's results API as the source of an EVF event.</strong> Not chosen. EVF publishes days after the event, and it has no category V0. It stays the second source.</li>
+</ol>
+</section>
+<section class="section-card adr-section consequences"><p class="kicker">consequences</p><h2 id="consequences">Consequences</h2>
+<ul>
+<li><strong>New code, release 1:</strong> one module for the content validation, <code>python/pipeline/content_validation.py</code>. The ingest, the daily close, the results sync and the plan of the promote use it. The international route calls it from the classifier of the FencingTimeLive list (<code>_classify_ftl</code> of <code>python/pipeline/international_sources.py</code>). The domestic route calls it from the read of <code>python/pipeline/ingest_cli.py</code>. No migration: the report is a part of the run record (<code>jsonb_listings.content_validation</code>).</li>
+<li><strong>Changed code, release 1:</strong> the FTL_API reader gives the content of each entry. The run record, the gate of the promote and the Telegram message get the report. The FTL parser gives place 1 to a lone fencer only for an empty place. The daily EVF check gets the second direction. The sign-in function refuses each call, and 8 workflow files lose the lines of the two secrets.</li>
+<li><strong>Tests, RED first:</strong> a test event with the structure of Łomianki (35 entries, invented names, <code>python/tests/content_event.py</code>), and one test group for each check:
+<ul>
+<li>The validation: CV.C2 to CV.C8, CV.OVR, CV.WALK, CV.EVT and CV.REC.</li>
+<li>The name and the reader: NAME.RANGE, NAME.FACTS, and FTLAPI.18 to FTLAPI.21.</li>
+<li>The routes and the run: INTL.CV, DOM.CV and RUN.CV.</li>
+<li>The gate and the promote: GATE.CV and PROMOTE.CV.</li>
+<li>The walkover: 5.M3.11 to 5.M3.14.</li>
+<li>The second direction of the daily EVF check: EVFCHK.12 to EVFCHK.18.</li>
+<li>The sign-in: FTLAUTH.END.</li>
+</ul>
+</li>
+<li><strong>Tests that pin a superseded rule change with it:</strong>
+<ul>
+<li>FTLAPI.05 (the field <code>gender</code>).</li>
+<li>INTL.API.01, INTL.API.02 and INTL.API.05 (a name of two categories). INTL.SCHED.05b stays, because it tests the name reader only.</li>
+<li>The walkover tests 5.M3.1 to 5.M3.7, where they use &quot;DNF&quot;.</li>
+<li>EVFCHK.01 to EVFCHK.10, for the second direction.</li>
+</ul>
+</li>
+<li><strong>Records to amend in the same change:</strong> ADR-121, ADR-105, ADR-066, ADR-053, ADR-120 and ADR-119 each get an amendment section with a link to this record. The handbook page of the ingestion says today: &quot;For an SPWS event, a pool round is an entry with gender = Mixed&quot;. That sentence changes.</li>
+<li><strong>More requests.</strong> Each run reads each entry. The build measures the cost of an event day with hourly cycles.</li>
+<li><strong>Łomianki.</strong> After release 1: a dry run with a report, the user's sign-off, the ingest on CERT, the save of the new fencers, the promote. Then PROD is compared with CERT and with the 20 competitions of EVF.</li>
+<li><strong>Defects found and not fixed here:</strong>
+<ul>
+<li>The event row of Łomianki has no EVF event number, and its EVF slug names a different place. The daily EVF check finds the EVF event by its date, so it works without them.</li>
+<li>EVF's host gave its bot-verification page to the workflow of the daily EVF check on 13 and 16 December 2026. The reader refuses that page and does not go around it. On such a day the check does not run.</li>
+<li>For 4 results of Łomianki on PROD, the birth year of our fencer table differs from EVF's. No difference changes an age category. EVF's birth date is not a fact for each fencer: 15 of 226 dates are &quot;1986-12-31&quot;.</li>
+</ul>
+</li>
+</ul>
+</section>
+<section class="section-card adr-section detail"><p class="kicker">Decision record</p><h2 id="corrections-and-readings-of-the-build-2026-12-17">Corrections and readings of the build (2026-12-17)</h2>
+<p>The build of release 1 found two wrong sentences of fact in this record, and five points where the text needs a reading. The user gets them on the build report <code>doc/plans/ingest-content-validation-build-report-2026-12-17.html</code>. <strong>The user signed the corrections K1 and K2 and the readings R1 to R5 in chat on 2026-12-17 (&quot;Sign, G1 = B&quot;), each as recommended.</strong></p>
+<p><strong>Corrections of fact (the signed decisions are unchanged):</strong></p>
+<ul>
+<li><strong>K1, the Context.</strong> The signed text said of an entry whose name gives two categories: &quot;The route of today refuses such an entry.&quot; That was wrong. The name reader took the first category of a name such as &quot;V1-2&quot;, by accident and with no rule. It refused only a name that lists the categories apart, such as &quot;V0 V1&quot;. The text of the Context is corrected.</li>
+<li><strong>K2, §8.</strong> The signed text said that the administrator answers a finding &quot;with the override file of the event&quot;. No such file is the mechanism of today. The mechanism that exists is the source choices of the event in the event form of Admin (skip a link, process a link). The text of §8 is corrected.</li>
+</ul>
+<p><strong>Readings of the build (signed 2026-12-17):</strong></p>
+<ul>
+<li><strong>R1, which entries the run reads (§2).</strong> The text says &quot;each final entry&quot;. The build reads each final entry that can hold individual veteran results. It does not read a team entry, a junior entry, an amateur entry or an entry of a guest event. It also does not read an entry of a weapon that belongs to a second event. The reason: such an entry gives no result on any route, and each read costs two requests. Signed: keep.</li>
+<li><strong>R2, the weapon and the gender of an entry (§3, §4).</strong> The checks compare entries &quot;of the same weapon and gender&quot;. The build takes the weapon and the gender from the name of the entry. At Łomianki the field <code>gender</code> was wrong on 29 of the 35 entries, and the field <code>weapon</code> on 14. A name with no gender word agrees with each gender. An entry with results whose name gives no weapon is a finding. Signed: keep.</li>
+<li><strong>R3, the competitor count (§4).</strong> The text says that each failure is a finding. The build gives a finding for a kept entry only. For an entry that the run does not store, a different count is a warning. The reason: two pool rounds of Łomianki have a competitor count of one more than their rows (36 and 35, 31 and 30), and nothing of them is stored. Signed: keep.</li>
+<li><strong>R4, the domestic route (§4, §6).</strong> The check &quot;no fencer has a final place in two kept entries&quot; and the age marks of §6 apply to the international route only. On the domestic route, the keep rule of <a href="076-pool-round-discard-and-listing-keep-rule.html">ADR-076</a> decides which entries a fencer keeps, and the age category comes from the birth year. Signed: keep.</li>
+<li><strong>R5, the second direction (§9).</strong> The text says &quot;each EVF competition of the event has a tournament on PROD&quot;. The build reports an EVF competition only when it has a row printed POL. The reason: the ingest stores no source bracket without a fencer of ours, so such a competition is not on PROD by rule. An event that is over and has no result on PROD is compared too. Signed: keep.</li>
+</ul>
+</section>
+<section class="section-card adr-section detail"><p class="kicker">Decision record</p><h2 id="open-items">Open items</h2>
+<ol>
+<li><strong>The EVF event number of an event row.</strong> Decision C2 of 2026-11-03 said that the EVF calendar sync stores it. The row of Łomianki has none. Recommendation: its own small fix after release 1, because the daily EVF check does not need the number.</li>
+<li><strong>The page reader and the sign-in code (D6 B).</strong> They stay in the code and can do nothing. Recommendation: delete them with their own plan, on the user's word.</li>
+</ol>
+</section></main>
+</div>
+<nav class="pager" aria-label="ADR navigation"><a class="previous" href="129-pol-result-gets-fencer-entry.html">← ADR-129: Each Result Printed POL at an International Event Gets a Fencer Table Entry</a><a class="registry" href="index.html">ADR registry</a><span class="next"></span></nav>
+<footer class="foot">Generated from <code>130-ingest-content-validation.md</code> · source SHA-256 <code>78e7c16f2b8eaa0dade32ca0c6fc0792a77d20420dd6a901f94142521923d4b7</code></footer>
+</div></body></html>

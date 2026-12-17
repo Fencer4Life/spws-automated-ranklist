@@ -1,0 +1,136 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- ADR-130, as built: python/pipeline/promotion/cert_apply.py (ingest_recorded), python/pipeline/ingest_cli.py (read_event, _ingest_event_rounds, _stop_at_a_finding), python/pipeline/international_sources.py (_classify_ftl, _validated), python/pipeline/content_validation.py (validate), python/scrapers/ftl_api.py (content), python/pipeline/promotion/gate.py (_content). Made by the generator of the skill sequence-diagram. Do not edit by hand: change the description, then write the file again. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1290 1294" role="img" aria-label="Sequence diagram: the admin sends the command ingest. The ingest run asks the route reader for the event. The route reader gets the Tournament Events List and then the content of each final entry through the FTL_API reader, which sends Get Tournament Events, Get Event Fencers and Get Event Results to the Final Results API. The content validation gives the kind of each entry and its cross-checks, and returns the report. The ingest run writes the run row with the report. With a finding it writes the run as failed, writes no result and sends the findings on Telegram. With no finding it writes the results of the kept entries, writes the run as finished, runs the gate, which compares the write with the read, and sends the staging report and the warnings on Telegram." style="width:100%;height:auto;color:var(--ink,#0f1319)">
+  <defs>
+    <marker id="cvrun-call" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="10" refX="10" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--accent,#12467e)"/></marker>
+    <marker id="cvrun-open" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M1,1 L10,6 L1,11" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6"/></marker>
+    <marker id="cvrun-call-r" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="10" refX="10" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--danger,#9e2418)"/></marker>
+    <marker id="cvrun-open-r" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M1,1 L10,6 L1,11" fill="none" stroke="var(--danger,#9e2418)" stroke-width="1.6"/></marker>
+  </defs>
+  <rect x="4" y="4" width="1282" height="1286" rx="6" fill="none" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4"/>
+  <path d="M4 4 h527 v15 l-8 8 H4 z" fill="var(--accent-soft,#dbe7f5)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4"/>
+  <text x="14" y="21" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="11.5" font-weight="700" fill="var(--accent,#12467e)">sd The command ingest with the content validation: one recorded run</text>
+  <rect x="156" y="36" width="758" height="1186" rx="10" fill="var(--accent-soft,#dbe7f5)" fill-opacity="0.45" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.2" stroke-dasharray="3 4"/>
+  <text x="535" y="52" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="10.5" font-weight="700" letter-spacing="1" fill="var(--accent,#12467e)">GITHUB ACTIONS</text>
+  <rect x="1086" y="36" width="168" height="1186" rx="10" fill="var(--accent-soft,#dbe7f5)" fill-opacity="0.45" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.2" stroke-dasharray="3 4"/>
+  <text x="1170" y="52" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="10.5" font-weight="700" letter-spacing="1" fill="var(--accent,#12467e)">CERT (OR LOCAL)</text>
+  <path d="M60 138 L60 1216" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <path d="M240 118 L240 1216" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <path d="M440 118 L440 1216" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <path d="M640 118 L640 1216" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <path d="M830 118 L830 1216" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <path d="M1010 118 L1010 1216" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <path d="M1170 138 L1170 1216" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="60" cy="70" r="6.5" fill="var(--surface,#fff)"/><path d="M60 76.5 V90 M49 81 H71 M60 90 L51 102 M60 90 L69 102"/></g>
+  <text x="60" y="119" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">Admin</text>
+  <text x="60" y="134" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">sends ingest</text>
+  <rect x="164" y="68" width="152" height="50" rx="8" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.6"/>
+  <text x="240" y="89" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">Ingest run</text>
+  <text x="240" y="106" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">cert_apply.py</text>
+  <rect x="364" y="68" width="152" height="50" rx="8" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.6"/>
+  <text x="440" y="89" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">Route reader</text>
+  <text x="440" y="106" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">read_event</text>
+  <rect x="564" y="68" width="152" height="50" rx="8" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.6"/>
+  <text x="640" y="89" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">Content validation</text>
+  <text x="640" y="106" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">content_validation.py</text>
+  <rect x="754" y="68" width="152" height="50" rx="8" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.6"/>
+  <text x="830" y="89" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">FTL_API reader</text>
+  <text x="830" y="106" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">ftl_api.py</text>
+  <rect x="934" y="68" width="152" height="50" rx="2" fill="var(--bg,#fff)" stroke="var(--muted,#414b59)" stroke-width="1.5" stroke-dasharray="6 3"/>
+  <text x="1010" y="81" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10" font-style="italic" fill="var(--muted,#414b59)">«external system»</text>
+  <text x="1010" y="96" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">Final Results API</text>
+  <text x="1010" y="111" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11" fill="var(--muted,#414b59)">Fencing Time</text>
+  <g fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.6"><path d="M1144 71 v24 a26 7 0 0 0 52 0 v-24"/><ellipse cx="1170" cy="71" rx="26" ry="7"/></g>
+  <text x="1170" y="119" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">Database</text>
+  <text x="1170" y="134" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">of the run</text>
+  <rect x="435" y="214" width="10" height="546" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <rect x="635" y="532" width="10" height="180" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <rect x="352" y="344" width="746" height="150" rx="3" fill="none" stroke="var(--muted,#414b59)" stroke-width="1.2"/>
+  <path d="M352 344 h52 v12 l-7 7 H352 z" fill="var(--accent-soft,#dbe7f5)" stroke="var(--muted,#414b59)" stroke-width="1.2"/>
+  <text x="360" y="358" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="11" font-weight="700" fill="var(--accent,#12467e)">loop</text>
+  <rect x="407" y="345" width="125" height="18" rx="3" fill="var(--surface,#fff)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1"/>
+  <text x="412" y="358" font-family="system-ui,sans-serif" font-size="11.5" font-style="italic" fill="currentColor">[each final entry]</text>
+  <rect x="10" y="822" width="1248" height="370" rx="3" fill="none" stroke="var(--muted,#414b59)" stroke-width="1.2"/>
+  <path d="M10 822 h44 v12 l-7 7 H10 z" fill="var(--accent-soft,#dbe7f5)" stroke="var(--muted,#414b59)" stroke-width="1.2"/>
+  <text x="18" y="836" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="11" font-weight="700" fill="var(--accent,#12467e)">alt</text>
+  <rect x="57" y="823" width="219" height="18" rx="3" fill="var(--surface,#fff)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1"/>
+  <text x="62" y="836" font-family="system-ui,sans-serif" font-size="11.5" font-style="italic" fill="currentColor">[a finding: no result is written]</text>
+  <path d="M10 952 H1258" stroke="var(--muted,#414b59)" stroke-width="1.2" stroke-dasharray="7 4" fill="none"/>
+  <rect x="15" y="955" width="87" height="18" rx="3" fill="var(--surface,#fff)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1"/>
+  <text x="20" y="968" font-family="system-ui,sans-serif" font-size="11.5" font-style="italic" fill="currentColor">[no finding]</text>
+  <path d="M60 180 L240 180" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#cvrun-open)"/>
+  <text x="150" y="174" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">1 · ingest &lt;code&gt;</text>
+  <path d="M240 214 L435 214" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#cvrun-call)"/>
+  <text x="340" y="208" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">2 · read_event(code)</text>
+  <path d="M445 248 L830 248" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#cvrun-call)"/>
+  <text x="540" y="242" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">3 · tournament_events_list</text>
+  <path d="M830 296 L1010 296" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#cvrun-call)"/>
+  <text x="920" y="276" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">4 · Get Tournament</text>
+  <text x="920" y="290" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">Events</text>
+  <path d="M1010 330 L830 330" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#cvrun-open)"/>
+  <text x="920" y="324" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">the final entries</text>
+  <path d="M445 396 L830 396" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#cvrun-call)"/>
+  <text x="540" y="390" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">5 · content(uuid)</text>
+  <path d="M830 444 L1010 444" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#cvrun-call)"/>
+  <text x="920" y="424" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">6 · Get Event Fencers,</text>
+  <text x="920" y="438" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">Get Event Results</text>
+  <path d="M1010 478 L830 478" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#cvrun-open)"/>
+  <text x="920" y="472" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">fencers and places</text>
+  <path d="M445 532 L635 532" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#cvrun-call)"/>
+  <text x="540" y="526" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">7 · validate(entries)</text>
+  <path d="M645 552 h30 v46 h-30" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#cvrun-call)"/>
+  <text x="685" y="564" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">8 · C2: the kind</text>
+  <text x="685" y="578" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">of each entry,</text>
+  <text x="685" y="592" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">from its fencers</text>
+  <path d="M645 618 h30 v46 h-30" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#cvrun-call)"/>
+  <text x="685" y="630" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">9 · C3 to C8: the</text>
+  <text x="685" y="644" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">cross-checks,</text>
+  <text x="685" y="658" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">the hints</text>
+  <path d="M635 712 L445 712" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#cvrun-open)"/>
+  <text x="540" y="692" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">the report: verdicts,</text>
+  <text x="540" y="706" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">findings, warnings</text>
+  <path d="M435 760 L240 760" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#cvrun-open)"/>
+  <text x="340" y="740" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">EventRead with</text>
+  <text x="340" y="754" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">the report</text>
+  <path d="M240 808 L1170 808" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#cvrun-call)"/>
+  <text x="340" y="788" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">10 · write: the run row</text>
+  <text x="340" y="802" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">opens</text>
+  <path d="M240 888 L1170 888" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#cvrun-call)"/>
+  <text x="340" y="868" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">11 · write: the run</text>
+  <text x="340" y="882" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">FAILED, with the report</text>
+  <path d="M240 936 L60 936" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#cvrun-open)"/>
+  <text x="150" y="916" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">12 · Telegram:</text>
+  <text x="150" y="930" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">each finding</text>
+  <path d="M240 1014 L1170 1014" fill="none" stroke="var(--accent,#12467e)" stroke-width="2.2" marker-end="url(#cvrun-call)"/>
+  <text x="340" y="994" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" font-weight="700" fill="var(--accent,#12467e)">13 · write the results</text>
+  <text x="340" y="1008" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" font-weight="700" fill="var(--accent,#12467e)">of the kept entries</text>
+  <path d="M240 1062 L1170 1062" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#cvrun-call)"/>
+  <text x="340" y="1042" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">14 · write: the run</text>
+  <text x="340" y="1056" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">FINISHED, with the report</text>
+  <path d="M240 1082 h30 v46 h-30" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#cvrun-call)"/>
+  <text x="280" y="1094" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">15 · the gate: the</text>
+  <text x="280" y="1108" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">write equals the</text>
+  <text x="280" y="1122" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">read (C10)</text>
+  <path d="M240 1176 L60 1176" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#cvrun-open)"/>
+  <text x="150" y="1156" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">16 · Telegram: report,</text>
+  <text x="150" y="1170" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">warnings</text>
+  <path d="M12 1226 H1278" stroke="var(--line-strong,#b3bdcc)" stroke-width="1" fill="none"/>
+  <path d="M20 1246 H52" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#cvrun-call)"/>
+  <text x="60" y="1250" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">call: the sender waits</text>
+  <path d="M220 1246 H252" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#cvrun-open)"/>
+  <text x="260" y="1250" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">message: the sender does not wait</text>
+  <path d="M489 1246 H521" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#cvrun-open)"/>
+  <text x="529" y="1250" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">answer</text>
+  <rect x="600" y="1238" width="9" height="16" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <text x="628" y="1250" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">a participant at work</text>
+  <g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="798" cy="1240" r="3.2"/><path d="M798 1243.2 V1249 M793 1245.5 H803 M798 1249 L794 1254 M798 1249 L802 1254"/></g>
+  <text x="822" y="1250" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">person</text>
+  <rect x="884" y="1239" width="28" height="14" rx="3" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.4"/>
+  <text x="922" y="1250" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">part of our system</text>
+  <g fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"><path d="M1062 1241 v9 a10 3 0 0 0 20 0 v-9"/><ellipse cx="1072" cy="1241" rx="10" ry="3"/></g>
+  <text x="1096" y="1250" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">data store</text>
+  <rect x="22" y="1263" width="28" height="14" rx="1" fill="var(--bg,#fff)" stroke="var(--muted,#414b59)" stroke-width="1.3" stroke-dasharray="5 3"/>
+  <text x="60" y="1274" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">system of a different party</text>
+  <rect x="253" y="1263" width="28" height="14" rx="4" fill="var(--accent-soft,#dbe7f5)" fill-opacity="0.6" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.2" stroke-dasharray="3 4"/>
+  <text x="291" y="1274" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">environment or platform</text>
+</svg>

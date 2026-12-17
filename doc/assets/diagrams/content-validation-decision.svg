@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- ADR-130: the decision in words (no code names). Redraw or delete it with each amendment that makes it wrong. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1060 680" role="img" aria-label="Decision diagram of ADR-130: the run reads the fencers and the places of each entry of the source before it decides. A field of the source and a name are hints, and a hint that disagrees gives a warning only. The content decides what the entry is. An entry where no fencer has a place gives no result, and DNF gives no result. An entry where each fencer has a final place in a smaller entry of the same weapon and gender is a pool round and is not stored. Each other entry holds results and the run keeps it. The cross-checks ask if each fencer with a place is in one kept entry and in one only, if the place pattern and the count of the source agree, and if the age marks of the fencers agree with the entry. A finding stops the run before a write, with a report in the run record and a Telegram message. With no finding, each kept entry becomes one tournament with its place, its N and the youngest category that its name gives. The promote reads the report. After EVF publishes the event, the daily EVF check compares PROD and EVF in two directions." style="width:100%;height:auto;color:var(--ink,#0f1319);background:var(--bg,#fff)">
+  <defs>
+    <marker id="d130-arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="var(--accent,#12467e)"/></marker>
+    <marker id="d130-arrow-r" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="var(--danger,#9e2418)"/></marker>
+    <marker id="d130-arrow-g" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="var(--good,#0f6b3a)"/></marker>
+  </defs>
+  <g font-family="ui-monospace,Menlo,Consolas,monospace" font-size="12" font-weight="700" fill="var(--accent,#12467e)" letter-spacing="1.5">
+    <text x="20" y="24">EACH ENTRY OF THE SOURCE</text>
+    <text x="20" y="124">WHAT THE ENTRY IS: THE CONTENT DECIDES</text>
+    <text x="20" y="296">THE CROSS-CHECKS</text>
+    <text x="20" y="432">THE OUTCOME</text>
+    <text x="20" y="574">LATER</text>
+  </g>
+  <rect x="20" y="40" width="480" height="62" rx="9" fill="var(--surface,#fff)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.5"/>
+  <rect x="560" y="40" width="480" height="62" rx="9" fill="var(--surface,#fff)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.5"/>
+  <rect x="20" y="166" width="320" height="86" rx="9" fill="var(--surface,#fff)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.5"/>
+  <rect x="370" y="166" width="320" height="86" rx="9" fill="var(--surface,#fff)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.5"/>
+  <rect x="720" y="166" width="320" height="86" rx="9" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="2"/>
+  <rect x="370" y="312" width="670" height="86" rx="9" fill="var(--surface,#fff)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.5"/>
+  <rect x="370" y="448" width="320" height="92" rx="9" fill="var(--surface,#fff)" stroke="var(--danger,#9e2418)" stroke-width="2"/>
+  <rect x="720" y="448" width="320" height="92" rx="9" fill="var(--surface,#fff)" stroke="var(--good,#0f6b3a)" stroke-width="2"/>
+  <rect x="720" y="590" width="320" height="70" rx="9" fill="var(--surface,#fff)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.5"/>
+  <rect x="20" y="590" width="640" height="70" rx="9" fill="var(--surface,#fff)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.5"/>
+  <path d="M440 102 L440 140 L180 140 L180 164" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#d130-arrow)"/>
+  <path d="M440 140 L530 140 L530 164" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#d130-arrow)"/>
+  <path d="M530 140 L880 140 L880 164" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#d130-arrow)"/>
+  <path d="M530 252 L530 310" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#d130-arrow)"/>
+  <path d="M880 252 L880 310" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#d130-arrow)"/>
+  <path d="M530 398 L530 446" fill="none" stroke="var(--danger,#9e2418)" stroke-width="1.6" marker-end="url(#d130-arrow-r)"/>
+  <path d="M880 398 L880 446" fill="none" stroke="var(--good,#0f6b3a)" stroke-width="1.6" marker-end="url(#d130-arrow-g)"/>
+  <path d="M880 540 L880 588" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#d130-arrow)"/>
+  <path d="M720 625 L662 625" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#d130-arrow)"/>
+  <g font-family="system-ui,-apple-system,Segoe UI,sans-serif" font-size="13" fill="var(--ink,#0f1319)">
+    <text x="260.0" y="66.5" text-anchor="middle" font-weight="700">The run reads each entry before it decides</text>
+    <text x="260.0" y="84.5" text-anchor="middle">its fencers and their places</text>
+    <text x="800.0" y="66.5" text-anchor="middle" font-weight="700">A field of the source and a name are hints</text>
+    <text x="800.0" y="84.5" text-anchor="middle">a hint that disagrees gives a warning only</text>
+    <text x="180.0" y="195.5" text-anchor="middle" font-weight="700">No fencer has a place</text>
+    <text x="180.0" y="213.5" text-anchor="middle">No result from this entry.</text>
+    <text x="180.0" y="231.5" text-anchor="middle">“DNF” gives no result.</text>
+    <text x="530.0" y="195.5" text-anchor="middle" font-weight="700">Each fencer has a final place</text>
+    <text x="530.0" y="213.5" text-anchor="middle">in a smaller entry of the same weapon</text>
+    <text x="530.0" y="231.5" text-anchor="middle">and gender: pool round, not stored</text>
+    <text x="880.0" y="204.5" text-anchor="middle" font-weight="700">Each other entry</text>
+    <text x="880.0" y="222.5" text-anchor="middle">holds results: the run keeps it</text>
+    <text x="705.0" y="341.5" text-anchor="middle" font-weight="700">Is each fencer with a place in one kept entry, and in one only?</text>
+    <text x="705.0" y="359.5" text-anchor="middle">Does the place pattern agree? Does the count of the source agree?</text>
+    <text x="705.0" y="377.5" text-anchor="middle">Do the age marks of the fencers agree with the entry?</text>
+    <text x="530.0" y="480.5" text-anchor="middle" font-weight="700">A finding</text>
+    <text x="530.0" y="498.5" text-anchor="middle">The run stops before a write.</text>
+    <text x="530.0" y="516.5" text-anchor="middle">Report in the run record, Telegram.</text>
+    <text x="880.0" y="471.5" text-anchor="middle" font-weight="700">No finding</text>
+    <text x="880.0" y="489.5" text-anchor="middle">One tournament for each kept entry:</text>
+    <text x="880.0" y="507.5" text-anchor="middle">its place, its N, the youngest category</text>
+    <text x="880.0" y="525.5" text-anchor="middle">that its name gives</text>
+    <text x="880.0" y="620.5" text-anchor="middle" font-weight="700">The promote reads the report</text>
+    <text x="880.0" y="638.5" text-anchor="middle">no run with an open finding goes to PROD</text>
+    <text x="340.0" y="620.5" text-anchor="middle" font-weight="700">After EVF publishes: the daily EVF check, in two directions</text>
+    <text x="340.0" y="638.5" text-anchor="middle">each PROD result against EVF, and each EVF competition against PROD</text>
+    <text x="546" y="428" font-size="12">no</text>
+    <text x="896" y="428" font-size="12">yes</text>
+  </g>
+</svg>

@@ -129,18 +129,20 @@ class TestFTLIRContract:
         assert "BETA" not in names
         assert names == ["ALPHA", "GAMMA"]
 
-    def test_parse_csv_single_dns_row_is_walkover(self):
-        """ftl_ir.9 (ADR-066): a single DNS/DNF row with no other competitors
-        is a walkover — place defaults to 1, not skipped.
+    def test_parse_csv_single_row_with_an_empty_place_is_a_walkover(self):
+        """ftl_ir.9 (ADR-066, amended by ADR-130 §7): one row with an empty
+        place and no other competitor is a walkover: place 1. One row with the
+        place text DNS or DNF did not finish: no result (the user, 16 Dec 2026).
         """
         from python.scrapers.ftl import parse_csv
 
-        csv_text = "Place,Name,Country\nDNS,SOLO,POL\n"
-        pt = parse_csv(csv_text)
-
+        pt = parse_csv("Place,Name,Country\n,SOLO,POL\n")
         assert len(pt.results) == 1
         assert pt.results[0].fencer_name == "SOLO"
         assert pt.results[0].place == 1
+
+        for text in ("DNS", "DNF"):
+            assert parse_csv(f"Place,Name,Country\n{text},SOLO,POL\n").results == []
 
     def test_parse_json_weapon_from_title(self):
         """ftl_ir.7: parser extracts weapon hint from page title when supplied."""

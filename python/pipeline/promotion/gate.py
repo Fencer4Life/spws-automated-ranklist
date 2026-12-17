@@ -8,8 +8,10 @@ The gate reads three things and writes one:
 
 It writes only its outcome, on the run row (fn_ingest_run_gate).
 
-Three kinds of issue block, each fixed at its source, after which CERT is
-re-ingested and the gate runs again: identity, scoring and joined bracket.
+Four kinds of issue block, each fixed at its source, after which CERT is
+re-ingested and the gate runs again: identity, scoring, joined bracket and
+content (ADR-130 §8: an open finding of the content validation, and a write
+that differs from the read).
 Preconditions are always required. Information never blocks. There is no
 acknowledge step. ADR-074 is unchanged: CERT commits automatically, and the
 gate blocks only the PROD write.
@@ -40,6 +42,7 @@ _EVENT_CODE = re.compile(r"^[A-Za-z0-9_-]+$")
 IDENTITY = "identity"
 SCORING = "scoring"
 JOINED = "joined_bracket"
+CONTENT = "content"
 PRECONDITION = "precondition"
 INFORMATION = "information"
 
@@ -195,6 +198,7 @@ def evaluate(
     _identity(out, rounds, master, checks, roster, env)
     _scoring(out, checks, env)
     _joined(out, rounds, checks, env)
+    _content(out, run, listings, rounds, checks, env)
     for j in checks.get("joining") or []:
         out.append(
             Finding(
@@ -224,6 +228,8 @@ def _preconditions(
                     ),
                 )
             )
+        elif refusal.get("kind") == CONTENT:
+            pass  # the check content.finding names each finding (_content)
         elif refusal.get("kind") == JOINED:
             out.append(
                 Finding(
@@ -634,6 +640,106 @@ def _joined(out, rounds, checks, env) -> None:
                 env.reingest(f"{x.get('tournament')}: {x.get('problem')}. Find the cause"),
             )
         )
+
+
+def _content(out, run, listings, rounds, checks, env) -> None:
+    """ADR-130 §8. The report of the content validation is on the run row.
+
+    An open finding blocks: the run stopped at it before a write, and the
+    administrator answers it in the event form of Admin. For a finished run,
+    check C10 compares the write with the read: each kept entry has its
+    tournament, N equals the placed fencers of the entry, and each row printed
+    POL has a result (ADR-129 gives each such row a fencer). A domestic listing
+    gives a tournament for each age category, so only the first part holds for
+    it. A run of before ADR-130 has no report, and no check."""
+    from python.pipeline.content_validation import ANSWER, KEPT, fold
+
+    report = listings.get("content_validation")
+    if not isinstance(report, Mapping):
+        return
+    findings = [f for f in report.get("findings") or [] if isinstance(f, Mapping)]
+    if findings:
+        said = " ".join(f"[{f.get('check')}] {f.get('text')}" for f in findings)
+        if ANSWER not in said:
+            said = f"{said} {ANSWER}"
+        out.append(
+            Finding(
+                "content.finding",
+                CONTENT,
+                f"The content validation of the {env.name} run has {len(findings)} open "
+                f"finding(s), and nothing was written. {said}",
+            )
+        )
+    if run.get("txt_status") != "FINISHED":
+        return
+    stored = checks.get("stored") or []
+    international = _international(checks)
+    committed = {
+        r.get("uuid")
+        for r in rounds
+        if r.get("status") == "committed" and (r.get("outcome") or {}).get("tournaments")
+    }
+    for e in report.get("entries") or []:
+        if not isinstance(e, Mapping) or e.get("state") != KEPT:
+            continue
+        name = e.get("name")
+        held = [t for t in stored if t.get("url") == e.get("url")]
+        expected = bool(e.get("pol")) if international else e.get("uuid") in committed
+        if not held:
+            if expected:
+                out.append(
+                    Finding(
+                        "content.entry_without_tournament",
+                        CONTENT,
+                        env.reingest(
+                            f"The run kept the entry {name}, and {env.name} holds no "
+                            "tournament for it. Find the cause"
+                        ),
+                    )
+                )
+            continue
+        if not international:
+            continue
+        if len(held) > 1:
+            out.append(
+                Finding(
+                    "content.entry_with_two_tournaments",
+                    CONTENT,
+                    env.reingest(
+                        f"{env.name} holds {len(held)} tournaments for the one entry {name} "
+                        f"({', '.join(str(t.get('tournament')) for t in held)}). Find the cause"
+                    ),
+                )
+            )
+            continue
+        tournament = held[0]
+        if tournament.get("n") != e.get("placed"):
+            out.append(
+                Finding(
+                    "content.n",
+                    CONTENT,
+                    env.reingest(
+                        f"{tournament.get('tournament')} stores N = {tournament.get('n')}, and "
+                        f"the entry {name} has {e.get('placed')} fencers with a place. "
+                        "Find the cause"
+                    ),
+                )
+            )
+        results = {fold(r.get("scraped_name")) for r in tournament.get("results") or []}
+        polish = [str(n) for n in e.get("pol") or []]
+        missing = [n for n in polish if fold(n) not in results]
+        if missing:
+            out.append(
+                Finding(
+                    "content.pol_row_without_result",
+                    CONTENT,
+                    env.reingest(
+                        f"{len(missing)} of {len(polish)} rows printed POL of the entry {name} "
+                        f"have no result in {tournament.get('tournament')}: "
+                        f"{', '.join(missing)}. Find the cause"
+                    ),
+                )
+            )
 
 
 # --------------------------------------------------------------------- I/O

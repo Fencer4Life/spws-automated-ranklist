@@ -57,6 +57,7 @@ from dataclasses import dataclass, replace
 from datetime import date
 from typing import Any, Protocol
 
+from python.pipeline.content_validation import PAGE_POOL_ROUND
 from python.pipeline.core.contract import REFUSAL_MEANING, SourceRefused
 from python.pipeline.ir import ParsedResult, ParsedTournament, SourceKind
 from python.pipeline.promotion import lifecycle
@@ -69,7 +70,9 @@ UNPARSEABLE = "unparseable name"
 OTHER_WEAPON = "a weapon of a second event with the same result link"
 # The weapons of the other events with one of the same result links (Q14 A).
 OTHERS_KEY = "weapons_of_others"
-POOL_ROUND = "pool round (no direct elimination round on its results page)"
+# The reason of the page rule (ADR-076): the old reader, the interactive
+# review and a local file.
+POOL_ROUND = PAGE_POOL_ROUND
 SETTLE_MINUTES = 60
 
 
@@ -324,8 +327,13 @@ def read_brackets(
     fetcher: Any = None,
     evf_scrape: Callable[[int], list[dict]] | None = None,
     finality: Finality | None = None,
+    reports: list | None = None,
 ) -> tuple[list[dict], list[dict], list[dict]]:
     """Every final bracket of the event: (listings, schedule entries, skipped).
+
+    `reports` takes the report of the content validation of each FencingTimeLive
+    link (ADR-130). The read does not stop at a finding: the run stops before
+    its write (`content_validation.require_no_findings`).
 
     The schedule entries are what the run record hashes as the event's
     schedule; the skipped entries are listed in the staging report. A source
@@ -347,7 +355,7 @@ def read_brackets(
             r, s = _evf_brackets(int(url[len(EVF_SOURCE) :]), evf_scrape, finality, excluded)
             k = [{"uuid": x["uuid"], "name": x["name"], "finished": True} for x in r]
         elif _is_ftl_schedule(url):
-            r, k, s = _ftl_schedule(url, excluded)
+            r, k, s = _ftl_schedule(url, excluded, event=event, reports=reports)
         else:
             r, k, s = _other_source(url, fetcher, finality, excluded)
         recs += r
@@ -384,7 +392,9 @@ def read_schedule(
             # The rules of the ingest, through the reader of the run (I94): the
             # close hashes the Tournament Events List as the run hashed it.
             with ftl_source.open_reader() as reader:
-                _named, final, skips = _classify_ftl(reader, url, excluded, refuse=False)
+                _named, final, skips = _classify_ftl(
+                    reader, url, excluded, refuse=False, event=event
+                )
             kept += final
             skipped += skips
         else:
@@ -478,88 +488,125 @@ def _split_weapons(
     return ours, others
 
 
-def _de_only(reader: Any, final: list[dict]) -> tuple[list[dict], list[dict]]:
-    """G65 R2 (the user's rule of 4 Nov 2026): a pool-only round is known by the
-    content of its results page, never by its name. The reader of the run says it
-    for each final listing (`has_direct_elimination`): the old reader reads the
-    listing's page, and the FTL_API reader reads the field gender of its entry
-    (the user's rule of 28 Nov 2026). A listing with no direct-elimination round
-    holds no result: it is skipped with that reason, its data is never fetched,
-    and the skip never holds the event open. The daily close reads with the same
-    rule."""
-    kept: list[dict] = []
-    pools: list[dict] = []
-    for b in final:
-        if reader.has_direct_elimination(b["uuid"]):
-            kept.append(b)
-        else:
-            pools.append(
-                {
-                    "uuid": b["uuid"],
-                    "name": b["name"],
-                    "url": f"{FTL_RESULTS}{b['uuid']}",
-                    "reason": POOL_ROUND,
-                }
-            )
-    return kept, pools
+# The skip rules of a name that say "pool round" or "a second list of one
+# direct elimination". The name is a hint (ADR-130 §1): the run reads such an
+# entry too, and no fencer of it can be lost (check C4).
+NAME_HINT_REASONS = (
+    "mixed-gender pool (not a per-gender tournament)",
+    "qualification / eliminations pool (pools-only — no DE)",
+    "DE sub-event (the parent bracket is the result)",
+)
+
+
+def _event_over(event: Mapping[str, Any] | None) -> bool:
+    """False while a listing that is not final holds the event open (through
+    the day after its end date, lifecycle.holds_open). An event row with no end
+    date is over."""
+    end = _day((event or {}).get("dt_end"))
+    return end is None or not lifecycle.holds_open(end, lifecycle.warsaw_today())
+
+
+def hinted_by_name(skipped: Iterable[Mapping[str, Any]]) -> list[dict]:
+    """The final entries that a skip rule of the name calls a pool round or a
+    second list of one direct elimination: the run reads them too."""
+    return [
+        dict(s)
+        for s in skipped
+        if s.get("reason") in NAME_HINT_REASONS and s.get("finished") is True
+    ]
+
+
+def _validated(
+    reader: Any,
+    final: list[dict],
+    hinted: list[dict],
+    event: Any,
+    *,
+    international: bool = True,
+) -> Any:
+    """C1 and C2 to C8 (ADR-130): the content of each final entry, read through
+    the reader of the run, then the report of the content validation."""
+    from python.pipeline import content_validation
+
+    entries = [content_validation.describe(b, reader.content(b["uuid"])) for b in final]
+    entries += [
+        content_validation.describe(s, reader.content(s["uuid"]), skip_reason=s["reason"])
+        for s in hinted
+    ]
+    return content_validation.validate(
+        entries,
+        event_over=_event_over(event),
+        overrides=(event or {}).get("json_source_overrides"),
+        international=international,
+    )
 
 
 def _classify_ftl(
-    reader: Any, url: str, excluded: frozenset[str] | None, *, refuse: bool = True
+    reader: Any,
+    url: str,
+    excluded: frozenset[str] | None,
+    *,
+    refuse: bool = True,
+    event: Mapping[str, Any] | None = None,
+    reports: list | None = None,
 ) -> tuple[list[tuple[dict, str, str, str | None]], list[dict], list[dict]]:
     """The rules of the international route for one Tournament Events List:
     (the final listings to read with their weapon, gender and category, the
     final listings, the skipped entries). The ingest and the daily close use
     this one function, so the close hashes the list as the run hashed it (I94).
-    The close gives `refuse=False`: a listing with no single category then
-    stays, and the hash shows the change; the ingest refuses it."""
+
+    ADR-130: the content decides what an entry is. The run reads the fencers
+    and the places of each final entry, and the content validation gives the
+    kind: a pool round and an entry with no place are skipped, an entry with
+    results is kept under the youngest age category that its name gives. A
+    field of the source decides nothing. `reports` takes the report.
+
+    The close gives `refuse=False`: a kept listing with no age category in its
+    name then stays, and the hash shows the change; the ingest refuses it."""
+    from python.pipeline import content_validation as cv
     from python.tools.scrape_ftl_event_urls import parse_tournament_name
 
     listed, skipped = reader.tournament_events_list(url)
     listed, others = _split_weapons(listed, excluded)
     skipped = [*skipped, *others]
     final, not_final = lifecycle.split_final(listed)
-    final, pools = _de_only(reader, final)
-    skipped = [*skipped, *pools]
+    report = _validated(reader, final, hinted_by_name(skipped), event)
+    if reports is not None:
+        reports.append(report)
+
     named: list[tuple[dict, str, str, str | None]] = []
-    joint_pools: list[dict] = []
+    kept: list[dict] = []
     for b in final:
-        pn = parse_tournament_name(b["name"])
-        if pn is None:
+        v = report.verdict(b["uuid"])
+        link = f"{FTL_RESULTS}{b['uuid']}"
+        if v.state == cv.KEPT:
+            pn = parse_tournament_name(b["name"])
+            first = pn[0] if isinstance(pn, list) else pn
+            if first is None:  # the validation keeps only a name that the route reads
+                raise ValueError(f"{b['name']!r} was kept, and its name is not understood")
+            weapon, gender, _ = first
+            if refuse:
+                _refuse_uncategorised(b["name"], link, v.category)
+            named.append((b, weapon, gender, v.category))
+            kept.append(b)
+        elif v.state == cv.NOT_KEPT and v.entry.skip_reason == UNPARSEABLE:
+            # As before: the entry stays a final listing, and the run records
+            # that its name was not understood.
             skipped.append({"uuid": b["uuid"], "name": b["name"], "reason": UNPARSEABLE})
-            continue
-        if isinstance(pn, list):
-            # The way of an international organizer (the user, 28 Nov 2026:
-            # one way for EVF, one for SPWS): the pools of two or more age
-            # categories are joined, and each age category has its own
-            # direct elimination. A listing for two or more age categories
-            # is that joint pool round, skipped as a pool round, unless its
-            # content holds a direct elimination: then it is refused below
-            # (one older fencer in the younger direct elimination, C3 of
-            # doc/plans/international-combined-brackets-2026-11-02.html).
-            if not reader.joined_listing_has_direct_elimination(b["uuid"]):
-                joint_pools.append(
-                    {
-                        "uuid": b["uuid"],
-                        "name": b["name"],
-                        "url": f"{FTL_RESULTS}{b['uuid']}",
-                        "reason": POOL_ROUND,
-                    }
-                )
-                continue
-            (weapon, gender, _), category = pn[0], None
+            kept.append(b)
+        elif v.state == cv.WAITS:
+            skipped.append({**b, "reason": v.reason})
         else:
-            weapon, gender, category = pn
-        if refuse:
-            _refuse_uncategorised(b["name"], f"{FTL_RESULTS}{b['uuid']}", category)
-        named.append((b, weapon, gender, category))
-    dropped = {p["uuid"] for p in joint_pools}
-    final = [b for b in final if b["uuid"] not in dropped]
-    return named, final, [*skipped, *joint_pools, *not_final]
+            skipped.append({"uuid": b["uuid"], "name": b["name"], "url": link, "reason": v.reason})
+    return named, kept, [*skipped, *not_final]
 
 
 def _ftl_schedule(
-    url: str, excluded: frozenset[str] | None = None
+    url: str,
+    excluded: frozenset[str] | None = None,
+    *,
+    event: Mapping[str, Any] | None = None,
+    reports: list | None = None,
 ) -> tuple[list[dict], list[dict], list[dict]]:
     from python.scrapers import ftl_source
 
@@ -567,7 +614,7 @@ def _ftl_schedule(
     # The reader of the run (python/scrapers/ftl_source.py): the FTL_API reader,
     # or the old reader when one run on LOCAL names it.
     with ftl_source.open_reader() as reader:
-        named, final, skipped = _classify_ftl(reader, url, excluded)
+        named, final, skipped = _classify_ftl(reader, url, excluded, event=event, reports=reports)
         for b, weapon, gender, category in named:
             base = reader.results(b["uuid"])
             parsed = replace(

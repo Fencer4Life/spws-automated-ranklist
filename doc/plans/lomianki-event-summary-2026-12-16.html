@@ -1,0 +1,250 @@
+<meta charset="utf-8">
+<title>Łomianki (PEW5efs-2026-2027): full summary of the source</title>
+<style>
+  :root{
+    --bg:#e8ecf3; --surface:#ffffff; --surface-2:#dce2ec;
+    --ink:#0f1319; --muted:#414b59; --faint:#6b7482;
+    --line:#c9d1dc; --line-strong:#b3bdcc;
+    --accent:#12467e; --accent-ink:#0d3763; --accent-soft:#dbe7f5;
+    --danger:#9e2418; --danger-soft:#f7ddd9;
+    --good:#0f5f37; --good-soft:#d8eede;
+    --warn:#7a4d02; --warn-soft:#f4e6c8;
+    --serif:"Iowan Old Style","Charter","Palatino Linotype",Palatino,Georgia,serif;
+    --sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,"Cascadia Code",Consolas,monospace;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --bg:#12151b; --surface:#1b2029; --surface-2:#232935;
+      --ink:#f1f4f8; --muted:#aeb8c6; --faint:#7c8797;
+      --line:#2c333f; --line-strong:#3c4552;
+      --accent:#8cbdec; --accent-ink:#a9d0f5; --accent-soft:#1a2a3c;
+      --danger:#f59a90; --danger-soft:#331d1a;
+      --good:#6cdc98; --good-soft:#15271b;
+      --warn:#e6bd6f; --warn-soft:#282011;
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#12151b; --surface:#1b2029; --surface-2:#232935;
+    --ink:#f1f4f8; --muted:#aeb8c6; --faint:#7c8797;
+    --line:#2c333f; --line-strong:#3c4552;
+    --accent:#8cbdec; --accent-ink:#a9d0f5; --accent-soft:#1a2a3c;
+    --danger:#f59a90; --danger-soft:#331d1a;
+    --good:#6cdc98; --good-soft:#15271b;
+    --warn:#e6bd6f; --warn-soft:#282011;
+  }
+  :root[data-theme="light"]{
+    --bg:#e8ecf3; --surface:#ffffff; --surface-2:#dce2ec;
+    --ink:#0f1319; --muted:#414b59; --faint:#6b7482;
+    --line:#c9d1dc; --line-strong:#b3bdcc;
+    --accent:#12467e; --accent-ink:#0d3763; --accent-soft:#dbe7f5;
+    --danger:#9e2418; --danger-soft:#f7ddd9;
+    --good:#0f5f37; --good-soft:#d8eede;
+    --warn:#7a4d02; --warn-soft:#f4e6c8;
+  }
+
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:20px;line-height:1.62;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:56rem;margin:0 auto;padding:60px 30px 110px}
+  code,.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+  code{background:var(--surface-2);color:var(--ink);padding:.1em .4em;border-radius:5px;font-size:.82em;font-weight:600;border:1px solid var(--line)}
+  a{color:var(--accent)}
+  a:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:2px}
+
+  .eyebrow{font-family:var(--mono);font-size:14px;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);margin:0 0 16px;font-weight:700}
+  h1{font-family:var(--serif);font-weight:700;font-size:clamp(38px,6vw,56px);line-height:1.06;letter-spacing:-.015em;margin:0 0 20px;text-wrap:balance;max-width:19ch;color:var(--ink)}
+  .dek{font-size:23px;line-height:1.5;color:var(--muted);margin:0 0 28px;max-width:56ch}
+  .dek b{color:var(--ink);font-weight:700}
+  .meta{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 8px}
+  .pill{display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);font-size:14px;letter-spacing:.02em;font-weight:600;padding:7px 13px;border-radius:7px;border:1px solid var(--line-strong);background:var(--surface);color:var(--muted)}
+  .pill .dot{width:8px;height:8px;border-radius:50%;background:var(--accent)}
+  .pill.warn .dot{background:var(--warn)}
+  .pill.danger .dot{background:var(--danger)}
+
+  .rule{height:2px;background:var(--line);border:0;margin:48px 0}
+  section{margin-top:52px}
+  .kicker{font-family:var(--mono);font-size:14px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:700;margin:0 0 10px}
+  h2{font-family:var(--serif);font-weight:700;font-size:33px;line-height:1.14;letter-spacing:-.012em;margin:0 0 18px;text-wrap:balance;color:var(--ink)}
+  h3{font-size:20px;font-weight:800;margin:26px 0 10px;letter-spacing:.005em;color:var(--ink)}
+  p{margin:0 0 16px;max-width:64ch}
+  ul,ol{margin:0 0 16px;padding-left:1.4em;max-width:64ch}
+  li{margin:9px 0}
+  li::marker{color:var(--accent)}
+  strong{font-weight:700;color:var(--ink)}
+  em{font-style:italic;color:var(--ink)}
+
+  .note{border:1px solid var(--line);border-left-width:5px;border-radius:10px;background:var(--surface);padding:18px 22px;margin:20px 0;max-width:none}
+  .note>:last-child{margin-bottom:0}
+  .note .lede{font-weight:800;font-size:19px;margin:0 0 8px;display:flex;align-items:center;gap:11px}
+  .note p{max-width:62ch}
+  .note.danger{border-left-color:var(--danger);background:var(--danger-soft)}
+  .note.danger .lede{color:var(--danger)}
+  .note.good{border-left-color:var(--good);background:var(--good-soft)}
+  .note.good .lede{color:var(--good)}
+  .note.warn{border-left-color:var(--warn);background:var(--warn-soft)}
+  .note.warn .lede{color:var(--warn)}
+  .note.accent{border-left-color:var(--accent);background:var(--accent-soft)}
+  .note.accent .lede{color:var(--accent-ink)}
+  .tick{font-family:var(--mono);font-weight:800;font-size:17px}
+
+  .op{margin:22px 0}
+  .op-tag{display:inline-block;font-family:var(--mono);font-size:14px;font-weight:800;letter-spacing:.09em;padding:5px 12px;border-radius:6px;margin-bottom:2px;background:var(--surface-2);border:1px solid var(--line);color:var(--muted)}
+  .op-tag.c{color:var(--good);background:var(--good-soft);border-color:transparent}
+  .op-tag.u{color:var(--accent);background:var(--accent-soft);border-color:transparent}
+  .op-tag.d{color:var(--danger);background:var(--danger-soft);border-color:transparent}
+  .op .set{font-family:var(--mono);font-size:16px;color:var(--faint);margin-left:10px}
+
+  .tablewrap{overflow-x:auto;margin:18px 0;border:1px solid var(--line);border-radius:10px}
+  table{border-collapse:collapse;width:100%;font-size:17px;min-width:560px}
+  th,td{text-align:left;vertical-align:top;padding:13px 16px;border-bottom:1px solid var(--line)}
+  tr:last-child td{border-bottom:0}
+  thead th{background:var(--surface-2);font-family:var(--mono);font-size:13px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:700}
+  tbody tr:hover{background:var(--surface-2)}
+  td code{background:transparent;border:0;padding:0;font-size:.9em;color:var(--muted)}
+  .chip{font-family:var(--mono);font-size:13px;font-weight:800;letter-spacing:.03em;padding:3px 9px;border-radius:6px;white-space:nowrap}
+  .chip.over{color:var(--danger);background:var(--danger-soft)}
+  .chip.fill{color:var(--accent);background:var(--accent-soft)}
+  .chip.never{color:var(--good);background:var(--good-soft)}
+  .chip.warn{color:var(--warn);background:var(--warn-soft)}
+  .chip.plain{color:var(--muted);background:var(--surface-2);border:1px solid var(--line)}
+  .strike{text-decoration:line-through;color:var(--faint)}
+
+  pre.trace{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-left:5px solid var(--warn);border-radius:10px;padding:16px 20px;margin:18px 0;font-family:var(--mono);font-size:15px;line-height:1.7;color:var(--ink)}
+  pre.trace b{color:var(--danger)}
+
+  ol.steps{counter-reset:step;list-style:none;padding-left:0;max-width:64ch}
+  ol.steps>li{position:relative;padding-left:48px;margin:15px 0;min-height:32px}
+  ol.steps>li::before{counter-increment:step;content:counter(step);position:absolute;left:0;top:-2px;width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:16px;font-weight:800;background:var(--accent);color:#fff;border:0}
+  .foot{margin-top:60px;padding-top:24px;border-top:2px solid var(--line);font-size:15px;color:var(--faint);font-family:var(--mono)}
+</style>
+<style>
+  .wrap{max-width:76rem}
+  .sched table{font-size:15px}
+  .sched th,.sched td{padding:9px 12px}
+  .sched td:nth-child(1){white-space:nowrap}
+  .sched td:nth-child(2){min-width:11rem}
+  .sched td:nth-child(3){white-space:nowrap}
+  .chip{display:inline-block;margin:2px 2px 2px 0;line-height:1.3}
+  td ul{margin:4px 0 0 0;padding-left:18px}
+  td li{margin:0}
+</style>
+<body>
+<div class="wrap">
+  <p class="eyebrow">PEW5efs-2026-2027 · EVF Circuit, Łomianki · report · 16 Dec 2026</p>
+  <h1>Łomianki: each entry of the source, and what the ingest did with it</h1>
+  <p class="dek">The FencingTimeLive schedule of the event has <b>35 entries</b>. From the content of their results, <b>23 entries hold a final placing</b>, 8 are pool rounds and 4 hold one fencer with no place. The ingest of today kept <b>6 of the 23</b>. 17 entries with results are not on CERT and not on PROD.</p>
+  <div class="meta">
+    <span class="pill"><span class="dot"></span>Read through the FTL API reader on 16 Dec 2026, 17:31 to 17:47 UTC</span>
+    <span class="pill">No page read, no sign-in</span>
+    <span class="pill danger"><span class="dot"></span>17 entries with results are missing.</span>
+    <span class="pill"><span class="dot"></span>EVF published the event. 226 of 226 results equal the FTL API.</span>
+  </div>
+  <hr class="rule">
+
+  <section>
+    <p class="kicker">How I read it</p>
+    <h2>The source of each number on this page</h2>
+    <ul>
+      <li>The reader is <code>FtlApiReader</code> (<code>python/scrapers/ftl_api.py</code>). It reads Fencing Time’s Final Results API with the API key. It sends no e-mail and no password.</li>
+      <li>The request “Get Tournament Events” gave the 35 entries: name, date, start time, competitor count, and the fields gender, weapon and age.</li>
+      <li>The requests “Get Event Fencers” and “Get Event Results” gave the fencers and the places of each entry.</li>
+      <li>EVF’s results come from EVF’s results API, read on 16 Dec 2026 with the reader <code>EvfApiClient</code>. The read needs no sign-in and no key.</li>
+      <li>The API has no finish time. The text “Finished at …” in the column Status comes from your screenshot of the schedule page.</li>
+    </ul>
+    <div class="note good"><p class="lede">The API equals your screenshot</p><p>I compared each row with your screenshot. 35 of 35 entries have the same name, day, start time and competitor count. The sequence of the rows below is the sequence of your screenshot.</p></div>
+  </section>
+
+  <section>
+    <p class="kicker">The schedule</p>
+    <h2>Saturday December 12, 2026</h2>
+    <div class="tablewrap sched"><table><thead><tr><th>Start</th><th>Event</th><th>Status</th><th>Content of the results, and the FTL fields of the entry</th><th>What the entry is, from its content, and the ingest of today</th></tr></thead><tbody><tr><td>9:00 AM</td><td><strong>V2 Men’s épée</strong></td><td>✓ Finished at 12:02 PM (38 competitors)</td><td>38 placed · two fencers at place 3 · V2: 37, no mark: 1<br><span class="chip plain">gender Mens</span> <span class="chip plain">weapon Epee</span> <span class="chip plain">age Vet-50</span></td><td><span class="chip fill">Results</span> a final placing of this entry only<br><span class="chip never">On PROD</span> <code>PEW5efs-V2-M-EPEE-2026-2027</code>, N 38, 11 results</td></tr><tr><td>9:00 AM</td><td><strong>V3 Men’s épée direct</strong></td><td>✓ Finished at 5:18 PM (23 competitors)</td><td>23 placed · two fencers at place 3 · V3: 23<br><span class="chip warn">gender Mixed</span> <span class="chip warn">weapon Foil</span> <span class="chip plain">age empty</span></td><td><span class="chip fill">Results</span> a final placing of this entry only<br><span class="chip over">Skipped, wrong</span> not on CERT, not on PROD</td></tr><tr><td>9:00 AM</td><td><strong>V4 Men’s épée direct</strong></td><td>✓ Finished at 4:59 PM (7 competitors)</td><td>7 placed · two fencers at place 3 · V4: 7<br><span class="chip warn">gender Mixed</span> <span class="chip warn">weapon Foil</span> <span class="chip plain">age empty</span></td><td><span class="chip fill">Results</span> a final placing of this entry only<br><span class="chip over">Skipped, wrong</span> not on CERT, not on PROD</td></tr><tr><td>9:00 AM</td><td><strong>V0 Women’s épée direct</strong></td><td>✓ Finished at 5:00 PM (1 competitors)</td><td>1 fencer, place “DNF” · V0: 1<br><span class="chip warn">gender Mixed</span> <span class="chip warn">weapon Foil</span> <span class="chip plain">age empty</span></td><td><span class="chip warn">One fencer, no place</span> the fencer has place 7 in V1 Women’s épée direct<br><span class="chip warn">Skipped</span> decision D4 of the plan</td></tr><tr><td>9:00 AM</td><td><strong>V1 Women’s épée direct</strong></td><td>✓ Finished at 4:45 PM (9 competitors)</td><td>9 placed · two fencers at place 3 · V0: 1, V1: 8<br><span class="chip warn">gender Mixed</span> <span class="chip warn">weapon Foil</span> <span class="chip plain">age empty</span></td><td><span class="chip fill">Results</span> a final placing of this entry only<br><span class="chip over">Skipped, wrong</span> not on CERT, not on PROD</td></tr><tr><td>9:00 AM</td><td><strong>V2 Women’s épée direct</strong></td><td>✓ Finished at 5:05 PM (14 competitors)</td><td>14 placed · two fencers at place 3 · V2: 13, no mark: 1<br><span class="chip warn">gender Mixed</span> <span class="chip warn">weapon Foil</span> <span class="chip plain">age empty</span></td><td><span class="chip fill">Results</span> a final placing of this entry only<br><span class="chip over">Skipped, wrong</span> not on CERT, not on PROD</td></tr><tr><td>9:00 AM</td><td><strong>V3 Women’s épée direct</strong></td><td>✓ Finished at 5:13 PM (6 competitors)</td><td>6 placed · two fencers at place 3 · V3: 5, V4: 1<br><span class="chip warn">gender Mixed</span> <span class="chip warn">weapon Foil</span> <span class="chip plain">age empty</span></td><td><span class="chip fill">Results</span> a final placing of this entry only<br><span class="chip over">Skipped, wrong</span> not on CERT, not on PROD</td></tr><tr><td>9:00 AM</td><td><strong>V4 Women’s épée direct</strong></td><td>✓ Finished at 5:00 PM (1 competitors)</td><td>1 fencer, place “DNF” · V4: 1<br><span class="chip warn">gender Mixed</span> <span class="chip warn">weapon Foil</span> <span class="chip plain">age empty</span></td><td><span class="chip warn">One fencer, no place</span> the fencer has place 3 in V3 Women’s épée direct<br><span class="chip warn">Skipped</span> decision D4 of the plan</td></tr><tr><td>9:00 AM</td><td><strong>V1 Men’s épée</strong></td><td>✓ Finished at 12:00 PM (36 competitors)</td><td>35 placed · one fencer at place 3 · V0: 8, V1: 27<br><span class="chip warn">gender Mixed</span> <span class="chip plain">weapon Epee</span> <span class="chip plain">age Vet-40</span></td><td><span class="chip plain">Pool round</span> each of its 35 fencers has a final place in:<ul><li>V0 Men&#x27;s épée direct</li><li>V1 Men&#x27;s épée direct</li></ul><br><span class="chip plain">Skipped, correct</span> a pool round</td></tr><tr><td>11:00 AM</td><td><strong>V0 Men&#x27;s épée direct</strong></td><td>✓ Finished at 3:00 PM (8 competitors)</td><td>8 placed · two fencers at place 3 · V0: 8<br><span class="chip warn">gender Mixed</span> <span class="chip warn">weapon Foil</span> <span class="chip plain">age empty</span></td><td><span class="chip fill">Results</span> a final placing of this entry only<br><span class="chip over">Skipped, wrong</span> not on CERT, not on PROD</td></tr><tr><td>11:00 AM</td><td><strong>V1 Men&#x27;s épée direct</strong></td><td>✓ Finished at 4:57 PM (27 competitors)</td><td>27 placed · two fencers at place 3 · V1: 27<br><span class="chip warn">gender Mixed</span> <span class="chip warn">weapon Foil</span> <span class="chip plain">age empty</span></td><td><span class="chip fill">Results</span> a final placing of this entry only<br><span class="chip over">Skipped, wrong</span> not on CERT, not on PROD</td></tr><tr><td>11:30 AM</td><td><strong>V3-4 Men’s épée</strong></td><td>✓ Finished at 2:22 PM (31 competitors)</td><td>30 placed · one fencer at place 3 · V3: 23, V4: 7<br><span class="chip warn">gender Mixed</span> <span class="chip plain">weapon Epee</span> <span class="chip plain">age Vet-70</span></td><td><span class="chip plain">Pool round</span> each of its 30 fencers has a final place in:<ul><li>V3 Men’s épée direct</li><li>V4 Men’s épée direct</li></ul><br><span class="chip plain">Skipped, correct</span> a pool round</td></tr><tr><td>11:30 AM</td><td><strong>V0-4 Women’s épée</strong></td><td>✓ Finished at 2:20 PM (29 competitors)</td><td>29 placed · one fencer at place 3 · V0: 1, V1: 8, V2: 14, V3: 5, V4: 1<br><span class="chip warn">gender Mixed</span> <span class="chip plain">weapon Epee</span> <span class="chip plain">age Vet-70</span></td><td><span class="chip plain">Pool round</span> each of its 29 fencers has a final place in:<ul><li>V1 Women’s épée direct</li><li>V2 Women’s épée direct</li><li>V3 Women’s épée direct</li></ul><br><span class="chip plain">Skipped, correct</span> a pool round</td></tr></tbody></table></div>
+    <h2>Sunday December 13, 2026</h2>
+    <div class="tablewrap sched"><table><thead><tr><th>Start</th><th>Event</th><th>Status</th><th>Content of the results, and the FTL fields of the entry</th><th>What the entry is, from its content, and the ingest of today</th></tr></thead><tbody><tr><td>9:00 AM</td><td><strong>V0 V1 Men’s foil</strong></td><td>✓ Finished at 10:28 AM (15 competitors)</td><td>15 placed · one fencer at place 3 · V0: 2, V1: 13<br><span class="chip warn">gender Mixed</span> <span class="chip plain">weapon Foil</span> <span class="chip plain">age Vet-40</span></td><td><span class="chip plain">Pool round</span> each of its 15 fencers has a final place in:<ul><li>V0 Men&#x27;s foil direct eloimination</li><li>V1 Men&#x27;s foil direct eloimination</li></ul><br><span class="chip plain">Skipped, correct</span> a pool round</td></tr><tr><td>9:00 AM</td><td><strong>V2 Men’s foil</strong></td><td>✓ Finished at 12:54 PM (15 competitors)</td><td>15 placed · two fencers at place 3 · V2: 15<br><span class="chip plain">gender Mens</span> <span class="chip plain">weapon Foil</span> <span class="chip plain">age Vet-50</span></td><td><span class="chip fill">Results</span> a final placing of this entry only<br><span class="chip never">On PROD</span> <code>PEW5efs-V2-M-FOIL-2026-2027</code>, N 15, 5 results</td></tr><tr><td>10:00 AM</td><td><strong>V0 Men&#x27;s foil direct eloimination</strong></td><td>✓ Finished at 12:25 PM (2 competitors)</td><td>2 placed · no fencer at place 3 · V0: 2<br><span class="chip warn">gender Mixed</span> <span class="chip plain">weapon Foil</span> <span class="chip plain">age empty</span></td><td><span class="chip fill">Results</span> a final placing of this entry only<br><span class="chip over">Skipped, wrong</span> not on CERT, not on PROD</td></tr><tr><td>10:00 AM</td><td><strong>V1 Men&#x27;s foil direct eloimination</strong></td><td>✓ Finished at 1:06 PM (13 competitors)</td><td>13 placed · two fencers at place 3 · V1: 13<br><span class="chip warn">gender Mixed</span> <span class="chip plain">weapon Foil</span> <span class="chip plain">age empty</span></td><td><span class="chip fill">Results</span> a final placing of this entry only<br><span class="chip over">Skipped, wrong</span> not on CERT, not on PROD</td></tr><tr><td>11:30 AM</td><td><strong>V3-4 Men’s foil</strong></td><td>✓ Finished at 1:27 PM (13 competitors)</td><td>13 placed · one fencer at place 3 · V3: 10, V4: 3<br><span class="chip warn">gender Mixed</span> <span class="chip plain">weapon Foil</span> <span class="chip plain">age Vet-70</span></td><td><span class="chip plain">Pool round</span> each of its 13 fencers has a final place in:<ul><li>V3 Men’s foil direct</li><li>V4 Men’s foil direct</li></ul><br><span class="chip plain">Skipped, correct</span> a pool round</td></tr><tr><td>11:30 AM</td><td><strong>V1-4 Women’s foil</strong></td><td>✓ Finished at 1:43 PM (9 competitors)</td><td>9 placed · one fencer at place 3 · V1: 1, V2: 5, V3: 2, V4: 1<br><span class="chip warn">gender Mixed</span> <span class="chip plain">weapon Foil</span> <span class="chip plain">age Vet-70</span></td><td><span class="chip plain">Pool round</span> each of its 9 fencers has a final place in:<ul><li>V1-2 Women’s foil direct</li><li>V3-4 Women’s foil direct</li></ul><br><span class="chip plain">Skipped, correct</span> a pool round</td></tr><tr><td>12:30 PM</td><td><strong>V4 Men’s foil direct</strong></td><td>✓ Finished at 3:07 PM (3 competitors)</td><td>3 placed · one fencer at place 3 · V4: 3<br><span class="chip warn">gender Mixed</span> <span class="chip plain">weapon Foil</span> <span class="chip plain">age empty</span></td><td><span class="chip fill">Results</span> a final placing of this entry only<br><span class="chip over">Skipped, wrong</span> not on CERT, not on PROD</td></tr><tr><td>1:30 PM</td><td><strong>V4 Women’s foil direct</strong></td><td>✓ Finished at 3:21 PM (1 competitors)</td><td>1 fencer, place “DNF” · V4: 1<br><span class="chip warn">gender Mixed</span> <span class="chip plain">weapon Foil</span> <span class="chip plain">age empty</span></td><td><span class="chip warn">One fencer, no place</span> the fencer has place 3 in V3-4 Women’s foil direct<br><span class="chip warn">Skipped</span> decision D4 of the plan</td></tr><tr><td>1:30 PM</td><td><strong>V3-4 Women’s foil direct</strong></td><td>✓ Finished at 3:10 PM (3 competitors)</td><td>3 placed · one fencer at place 3 · V3: 2, V4: 1<br><span class="chip warn">gender Mixed</span> <span class="chip plain">weapon Foil</span> <span class="chip plain">age empty</span></td><td><span class="chip fill">Results</span> a final placing of this entry only<br><span class="chip over">Skipped, wrong</span> not on CERT, not on PROD</td></tr><tr><td>1:30 PM</td><td><strong>V1-2 Women’s foil direct</strong></td><td>✓ Finished at 3:01 PM (6 competitors)</td><td>6 placed · two fencers at place 3 · V1: 1, V2: 5<br><span class="chip warn">gender Mixed</span> <span class="chip plain">weapon Foil</span> <span class="chip plain">age empty</span></td><td><span class="chip fill">Results</span> a final placing of this entry only<br><span class="chip over">Skipped, wrong</span> not on CERT, not on PROD</td></tr><tr><td>1:30 PM</td><td><strong>V1 Women’s foil direct</strong></td><td>✓ Finished at 3:21 PM (1 competitors)</td><td>1 fencer, place “DNF” · V1: 1<br><span class="chip warn">gender Mixed</span> <span class="chip plain">weapon Foil</span> <span class="chip plain">age empty</span></td><td><span class="chip warn">One fencer, no place</span> the fencer has place 2 in V1-2 Women’s foil direct<br><span class="chip warn">Skipped</span> decision D4 of the plan</td></tr><tr><td>1:35 PM</td><td><strong>V3 Men’s foil direct</strong></td><td>✓ Finished at 3:09 PM (10 competitors)</td><td>10 placed · two fencers at place 3 · V3: 10<br><span class="chip plain">gender Mens</span> <span class="chip plain">weapon Foil</span> <span class="chip plain">age empty</span></td><td><span class="chip fill">Results</span> a final placing of this entry only<br><span class="chip never">On PROD</span> <code>PEW5efs-V3-M-FOIL-2026-2027</code>, N 10, 4 results</td></tr><tr><td>2:00 PM</td><td><strong>V0-1 Men&#x27;s Sabre</strong></td><td>✓ Finished at 2:55 PM (9 competitors)</td><td>9 placed · one fencer at place 3 · V0: 3, V1: 6<br><span class="chip warn">gender Mixed</span> <span class="chip plain">weapon Saber</span> <span class="chip plain">age Vet-40</span></td><td><span class="chip plain">Pool round</span> each of its 9 fencers has a final place in:<ul><li>V0 Men&#x27;s sabre</li><li>V1 Men&#x27;s sabre</li></ul><br><span class="chip plain">Skipped, correct</span> a pool round</td></tr><tr><td>2:00 PM</td><td><strong>V2 Men&#x27;s Sabre</strong></td><td>✓ Finished at 6:03 PM (15 competitors)</td><td>15 placed · two fencers at place 3 · V2: 15<br><span class="chip plain">gender Mens</span> <span class="chip plain">weapon Saber</span> <span class="chip plain">age Vet-50</span></td><td><span class="chip fill">Results</span> a final placing of this entry only<br><span class="chip never">On PROD</span> <code>PEW5efs-V2-M-SABRE-2026-2027</code>, N 15, 10 results</td></tr><tr><td>2:30 PM</td><td><strong>V2-4 Women&#x27;s Sabre</strong></td><td>✓ Finished at 3:38 PM (10 competitors)</td><td>10 placed · one fencer at place 3 · V2: 8, V3: 1, V4: 1<br><span class="chip warn">gender Mixed</span> <span class="chip plain">weapon Saber</span> <span class="chip plain">age Vet-70</span></td><td><span class="chip plain">Pool round</span> each of its 10 fencers has a final place in:<ul><li>V2 Women&#x27;s Sabre</li><li>V3-4 Women&#x27;s Sabre</li></ul><br><span class="chip plain">Skipped, correct</span> a pool round</td></tr><tr><td>2:30 PM</td><td><strong>V1 Women&#x27;s Sabre</strong></td><td>✓ Finished at 4:28 PM (6 competitors)</td><td>6 placed · two fencers at place 3 · V1: 6<br><span class="chip warn">gender Mixed</span> <span class="chip warn">weapon Foil</span> <span class="chip plain">age empty</span></td><td><span class="chip fill">Results</span> a final placing of this entry only<br><span class="chip over">Skipped, wrong</span> not on CERT, not on PROD</td></tr><tr><td>3:00 PM</td><td><strong>V0 Men&#x27;s sabre</strong></td><td>✓ Finished at 5:06 PM (3 competitors)</td><td>3 placed · one fencer at place 3 · V0: 3<br><span class="chip warn">gender Mixed</span> <span class="chip warn">weapon Foil</span> <span class="chip plain">age empty</span></td><td><span class="chip fill">Results</span> a final placing of this entry only<br><span class="chip over">Skipped, wrong</span> not on CERT, not on PROD</td></tr><tr><td>3:00 PM</td><td><strong>V1 Men&#x27;s sabre</strong></td><td>✓ Finished at 6:02 PM (6 competitors)</td><td>6 placed · two fencers at place 3 · V1: 6<br><span class="chip warn">gender Mixed</span> <span class="chip warn">weapon Foil</span> <span class="chip plain">age empty</span></td><td><span class="chip fill">Results</span> a final placing of this entry only<br><span class="chip over">Skipped, wrong</span> not on CERT, not on PROD</td></tr><tr><td>3:20 PM</td><td><strong>V4 Men&#x27;s Sabre</strong></td><td>✓ Finished at 6:12 PM (9 competitors)</td><td>9 placed · two fencers at place 3 · V4: 9<br><span class="chip plain">gender Mens</span> <span class="chip plain">weapon Saber</span> <span class="chip plain">age Vet-70</span></td><td><span class="chip fill">Results</span> a final placing of this entry only<br><span class="chip never">On PROD</span> <code>PEW5efs-V4-M-SABRE-2026-2027</code>, N 9, 5 results</td></tr><tr><td>3:20 PM</td><td><strong>V3 Men&#x27;s Sabre</strong></td><td>✓ Finished at 6:06 PM (6 competitors)</td><td>6 placed · two fencers at place 3 · V3: 6<br><span class="chip plain">gender Mens</span> <span class="chip plain">weapon Saber</span> <span class="chip plain">age Vet-60</span></td><td><span class="chip fill">Results</span> a final placing of this entry only<br><span class="chip never">On PROD</span> <code>PEW5efs-V3-M-SABRE-2026-2027</code>, N 6, 2 results</td></tr><tr><td>4:00 PM</td><td><strong>V2 Women&#x27;s Sabre</strong></td><td>✓ Finished at 5:33 PM (8 competitors)</td><td>8 placed · two fencers at place 3 · V2: 8<br><span class="chip warn">gender Mixed</span> <span class="chip warn">weapon Foil</span> <span class="chip plain">age empty</span></td><td><span class="chip fill">Results</span> a final placing of this entry only<br><span class="chip over">Skipped, wrong</span> not on CERT, not on PROD</td></tr><tr><td>4:00 PM</td><td><strong>V3-4 Women&#x27;s Sabre</strong></td><td>✓ Finished at 4:55 PM (2 competitors)</td><td>2 placed · no fencer at place 3 · V3: 1, V4: 1<br><span class="chip warn">gender Mixed</span> <span class="chip warn">weapon Foil</span> <span class="chip plain">age empty</span></td><td><span class="chip fill">Results</span> a final placing of this entry only<br><span class="chip over">Skipped, wrong</span> not on CERT, not on PROD</td></tr></tbody></table></div>
+    <p>The last column uses one rule to say what an entry is. The rule uses only fencers and places. <strong>An entry is a pool round when each of its fencers has a final place in a smaller entry of the same weapon and gender.</strong> Each other entry with a place holds results.</p>
+    <p>A second sign agrees for each entry with 4 or more placed fencers (26 entries). An entry with results has two fencers at place 3. A pool round has one. 9 entries have fewer than 4 placed fencers, so the second sign says nothing for them.</p>
+  </section>
+
+  <section>
+    <p class="kicker">The structure</p>
+    <h2>Pool rounds and results, by weapon and gender</h2>
+    <div class="tablewrap"><table><thead><tr><th>Weapon and gender</th><th>Pool rounds (fencers)</th><th>Entries with results</th><th>One fencer, no place</th><th>Entries with results on PROD</th></tr></thead><tbody><tr><td><strong>Men’s épée</strong></td><td><ul><li>V1 Men’s épée (35)</li><li>V3-4 Men’s épée (30)</li></ul></td><td><ul><li>V2 Men’s épée: 38 placed (V2: 37, no mark: 1)</li><li>V3 Men’s épée direct: 23 placed (V3: 23)</li><li>V4 Men’s épée direct: 7 placed (V4: 7)</li><li>V0 Men&#x27;s épée direct: 8 placed (V0: 8)</li><li>V1 Men&#x27;s épée direct: 27 placed (V1: 27)</li></ul></td><td>none</td><td>1 of 5</td></tr><tr><td><strong>Women’s épée</strong></td><td><ul><li>V0-4 Women’s épée (29)</li></ul></td><td><ul><li>V1 Women’s épée direct: 9 placed (V0: 1, V1: 8)</li><li>V2 Women’s épée direct: 14 placed (V2: 13, no mark: 1)</li><li>V3 Women’s épée direct: 6 placed (V3: 5, V4: 1)</li></ul></td><td><ul><li>V0 Women’s épée direct</li><li>V4 Women’s épée direct</li></ul></td><td>0 of 3</td></tr><tr><td><strong>Men’s foil</strong></td><td><ul><li>V0 V1 Men’s foil (15)</li><li>V3-4 Men’s foil (13)</li></ul></td><td><ul><li>V2 Men’s foil: 15 placed (V2: 15)</li><li>V0 Men&#x27;s foil direct eloimination: 2 placed (V0: 2)</li><li>V1 Men&#x27;s foil direct eloimination: 13 placed (V1: 13)</li><li>V4 Men’s foil direct: 3 placed (V4: 3)</li><li>V3 Men’s foil direct: 10 placed (V3: 10)</li></ul></td><td>none</td><td>2 of 5</td></tr><tr><td><strong>Women’s foil</strong></td><td><ul><li>V1-4 Women’s foil (9)</li></ul></td><td><ul><li>V3-4 Women’s foil direct: 3 placed (V3: 2, V4: 1)</li><li>V1-2 Women’s foil direct: 6 placed (V1: 1, V2: 5)</li></ul></td><td><ul><li>V4 Women’s foil direct</li><li>V1 Women’s foil direct</li></ul></td><td>0 of 2</td></tr><tr><td><strong>Men’s sabre</strong></td><td><ul><li>V0-1 Men&#x27;s Sabre (9)</li></ul></td><td><ul><li>V2 Men&#x27;s Sabre: 15 placed (V2: 15)</li><li>V0 Men&#x27;s sabre: 3 placed (V0: 3)</li><li>V1 Men&#x27;s sabre: 6 placed (V1: 6)</li><li>V4 Men&#x27;s Sabre: 9 placed (V4: 9)</li><li>V3 Men&#x27;s Sabre: 6 placed (V3: 6)</li></ul></td><td>none</td><td>3 of 5</td></tr><tr><td><strong>Women’s sabre</strong></td><td><ul><li>V2-4 Women&#x27;s Sabre (10)</li></ul></td><td><ul><li>V1 Women&#x27;s Sabre: 6 placed (V1: 6)</li><li>V2 Women&#x27;s Sabre: 8 placed (V2: 8)</li><li>V3-4 Women&#x27;s Sabre: 2 placed (V3: 1, V4: 1)</li></ul></td><td>none</td><td>0 of 3</td></tr></tbody></table></div>
+    <p>The mark in brackets after a last name in the source, for example “(3)”, is the age category that the organizer gave to the fencer. The counts “V0: 8, V1: 27” come from these marks.</p>
+  </section>
+
+
+  <section>
+    <p class="kicker">The second source</p>
+    <h2>EVF published the event, and it agrees with the FTL API in each result</h2>
+    <p>You told me on 16 Dec 2026 that EVF published the results. I read them from EVF’s results API with the reader of the project (<code>EvfApiClient</code>, <code>python/scrapers/evf_results.py</code>, ADR-028). The event is number 96 there, with the name “EVF Circuit - Lomianki 2026”. It has <b>20 competitions</b> and <b>226 results</b>.</p>
+    <div class="note good"><p class="lede">20 competitions of EVF are 20 entries with results of the FTL API</p>
+    <ul>
+      <li>Each EVF competition has the same fencers as one FTL entry with results, and the same count.</li>
+      <li>226 of 226 results have the same place in the two sources.</li>
+      <li>None of the 8 pool rounds is an EVF competition.</li>
+      <li>None of the 4 entries of one fencer with “DNF” is an EVF competition.</li>
+      <li>EVF has no category V0. Thus the 3 FTL entries of V0 (men’s épée 8, men’s foil 2, men’s sabre 3 results) have only the FTL API as a source.</li>
+    </ul></div>
+    <div class="tablewrap"><table class="sched"><thead><tr><th>EVF competition</th><th>Results at EVF</th><th>FTL entry</th><th>Results in the FTL API</th><th>Age marks in the FTL entry</th><th>Same fencer, same place</th><th>Rows with POL</th><th>State</th></tr></thead><tbody>
+    <tr><td><strong>Mens Foil Cat 1</strong></td><td>13</td><td>V1 Men's foil direct eloimination</td><td>13</td><td>V1: 13</td><td>13 of 13</td><td>8</td><td><span class="chip over">Not on PROD</span></td></tr><tr><td><strong>Mens Foil Cat 2</strong></td><td>15</td><td>V2 Men’s foil</td><td>15</td><td>V2: 15</td><td>15 of 15</td><td>4</td><td><span class="chip never">On PROD</span></td></tr><tr><td><strong>Mens Foil Cat 3</strong></td><td>10</td><td>V3 Men’s foil direct</td><td>10</td><td>V3: 10</td><td>10 of 10</td><td>4</td><td><span class="chip never">On PROD</span></td></tr><tr><td><strong>Mens Foil Cat 4</strong></td><td>3</td><td>V4 Men’s foil direct</td><td>3</td><td>V4: 3</td><td>3 of 3</td><td>1</td><td><span class="chip over">Not on PROD</span></td></tr><tr><td><strong>Mens Epee Cat 1</strong></td><td>27</td><td>V1 Men's épée direct</td><td>27</td><td>V1: 27</td><td>27 of 27</td><td>12</td><td><span class="chip over">Not on PROD</span></td></tr><tr><td><strong>Mens Epee Cat 2</strong></td><td>38</td><td>V2 Men’s épée</td><td>38</td><td>V2: 37, no mark: 1</td><td>38 of 38</td><td>9</td><td><span class="chip never">On PROD</span></td></tr><tr><td><strong>Mens Epee Cat 3</strong></td><td>23</td><td>V3 Men’s épée direct</td><td>23</td><td>V3: 23</td><td>23 of 23</td><td>7</td><td><span class="chip over">Not on PROD</span></td></tr><tr><td><strong>Mens Epee Cat 4</strong></td><td>7</td><td>V4 Men’s épée direct</td><td>7</td><td>V4: 7</td><td>7 of 7</td><td>3</td><td><span class="chip over">Not on PROD</span></td></tr><tr><td><strong>Mens Sabre Cat 1</strong></td><td>6</td><td>V1 Men's sabre</td><td>6</td><td>V1: 6</td><td>6 of 6</td><td>5</td><td><span class="chip over">Not on PROD</span></td></tr><tr><td><strong>Mens Sabre Cat 2</strong></td><td>15</td><td>V2 Men's Sabre</td><td>15</td><td>V2: 15</td><td>15 of 15</td><td>9</td><td><span class="chip never">On PROD</span></td></tr><tr><td><strong>Mens Sabre Cat 3</strong></td><td>6</td><td>V3 Men's Sabre</td><td>6</td><td>V3: 6</td><td>6 of 6</td><td>2</td><td><span class="chip never">On PROD</span></td></tr><tr><td><strong>Mens Sabre Cat 4</strong></td><td>9</td><td>V4 Men's Sabre</td><td>9</td><td>V4: 9</td><td>9 of 9</td><td>5</td><td><span class="chip never">On PROD</span></td></tr><tr><td><strong>Womens Foil Cat 1</strong></td><td>6</td><td>V1-2 Women’s foil direct</td><td>6</td><td>V1: 1, V2: 5</td><td>6 of 6</td><td>3</td><td><span class="chip over">Not on PROD</span></td></tr><tr><td><strong>Womens Foil Cat 3</strong></td><td>3</td><td>V3-4 Women’s foil direct</td><td>3</td><td>V3: 2, V4: 1</td><td>3 of 3</td><td>1</td><td><span class="chip over">Not on PROD</span></td></tr><tr><td><strong>Womens Epee Cat 1</strong></td><td>9</td><td>V1 Women’s épée direct</td><td>9</td><td>V0: 1, V1: 8</td><td>9 of 9</td><td>4</td><td><span class="chip over">Not on PROD</span></td></tr><tr><td><strong>Womens Epee Cat 2</strong></td><td>14</td><td>V2 Women’s épée direct</td><td>14</td><td>V2: 13, no mark: 1</td><td>14 of 14</td><td>5</td><td><span class="chip over">Not on PROD</span></td></tr><tr><td><strong>Womens Epee Cat 3</strong></td><td>6</td><td>V3 Women’s épée direct</td><td>6</td><td>V3: 5, V4: 1</td><td>6 of 6</td><td>0</td><td><span class="chip over">Not on PROD</span></td></tr><tr><td><strong>Womens Sabre Cat 1</strong></td><td>6</td><td>V1 Women's Sabre</td><td>6</td><td>V1: 6</td><td>6 of 6</td><td>2</td><td><span class="chip over">Not on PROD</span></td></tr><tr><td><strong>Womens Sabre Cat 2</strong></td><td>8</td><td>V2 Women's Sabre</td><td>8</td><td>V2: 8</td><td>8 of 8</td><td>1</td><td><span class="chip over">Not on PROD</span></td></tr><tr><td><strong>Womens Sabre Cat 3</strong></td><td>2</td><td>V3-4 Women's Sabre</td><td>2</td><td>V3: 1, V4: 1</td><td>2 of 2</td><td>2</td><td><span class="chip over">Not on PROD</span></td></tr>
+    <tr><td><strong>Total</strong></td><td>226</td><td>20 entries</td><td>226</td><td></td><td>226 of 226</td><td>87</td><td>6 of 20 on PROD</td></tr>
+    </tbody></table></div>
+    <h3>What the 6 tournaments on PROD say against EVF</h3>
+    <ul>
+      <li>Each of the 6 tournaments on PROD has the N of its EVF competition.</li>
+      <li>Each of the 37 results on PROD has the place that EVF gives.</li>
+      <li>14 EVF competitions have no tournament on PROD. They hold 54 rows with country POL.</li>
+      <li>With the 13 rows of the 3 entries of V0, the count is 67 rows with country POL in 17 entries. That is the count of the section “What is missing” below.</li>
+    </ul>
+    <h3>Small differences between the two sources</h3>
+    <ul>
+      <li><strong>First names.</strong> 5 fencers have a different spelling in the two sources, for example “Fredrik” and “Fred”, or “Giovanni” and “Giovanni Antonio”. The last name and the place are the same.</li>
+      <li><strong>Birth years.</strong> EVF gives a birth date for each fencer. 21 of the 226 dates are 31 December, and 15 are “1986-12-31”. One of these 15 fencers is in the competition of category 4. Thus EVF’s birth date is not a fact for each fencer.</li>
+      <li><strong>Birth years on PROD.</strong> For 4 of the 37 results on PROD, the birth year of our fencer table differs from EVF’s. No difference changes an age category. I did not check which source is correct.<ul><li>Pluciński Paweł: 1969 on PROD, 1976 at EVF.</li><li>Wrona Piotr: 1970 on PROD, 1976 at EVF.</li><li>Puza Krzysztof: 1962 on PROD, 1966 at EVF.</li><li>Pyzik Zdzisław: 1960 on PROD, 1958 at EVF.</li></ul></li>
+    </ul>
+  </section>
+
+  <section>
+    <p class="kicker">The cause</p>
+    <h2>Why the ingest skipped 17 entries with results</h2>
+    <div class="note danger"><p class="lede">The reader trusted one field of the source, and the field is wrong at this event</p>
+    <p>The FTL API reader calls an entry “pool round only” when its FTL field <code>gender</code> says “Mixed” (<code>ftl_api.py</code>, <code>has_direct_elimination</code>). The route then skips the entry and does not read its results (<code>international_sources.py</code>, <code>_de_only</code>).</p>
+    <p>At Łomianki 29 of the 35 entries have a field gender that disagrees with the name of the entry. 14 have a field weapon that disagrees with the name. For example, “V3 Men’s épée direct” has gender “Mixed” and weapon “Foil”. 22 entries have an empty field age. These look like entries that the organizer made by hand for the direct elimination, with the fields not filled. I did not ask the organizer.</p>
+    <p>Your rule of 28 Nov 2026 said that the gender rule is “SPWS specific” and that “EVF turnaments do not have it”. The build of 28 Nov applied the rule on the international route too. That is my defect. At Budapest it skipped nothing wrong, because no entry with results had “Mixed”. At Łomianki it did.</p></div>
+  </section>
+
+  <section>
+    <p class="kicker">What is missing</p>
+    <h2>Rows with country POL in the entries that are not on PROD</h2>
+    <p>67 rows with country POL are in the 17 missing entries with results. 3 more are in the entries of one fencer with no place. The ingest also takes a fencer of a different country when our fencer table has that fencer. Thus a correct ingest can give more results than this count.</p>
+    <div class="tablewrap"><table><thead><tr><th>Entry</th><th>Fencers</th><th>Rows with POL</th><th>Place and fencer</th></tr></thead><tbody><tr><td>V3 Men’s épée direct</td><td>23</td><td>7</td><td><ul><li>1 Drapella Maciej</li><li>2 Krzemiński Mariusz</li><li>15 Ćwioro Krzysztof</li><li>16 Heronimek Leszek</li><li>18 Tracz Jerzy</li><li>19 Grodner Michał</li><li>22 Chudycki Artur</li></ul></td></tr><tr><td>V4 Men’s épée direct</td><td>7</td><td>3</td><td><ul><li>2 Sobieraj Wojciech</li><li>6 Kiersznicki Ryszard</li><li>7 Adamczewski Wojciech</li></ul></td></tr><tr><td>V0 Women’s épée direct</td><td>1</td><td>1</td><td><ul><li>DNF Irzyk Sabina</li></ul></td></tr><tr><td>V1 Women’s épée direct</td><td>9</td><td>4</td><td><ul><li>2 Pęczek Sandra</li><li>5 Kamińska Gabriela</li><li>7 Irzyk Sabina</li><li>8 Chmielewska Emilia</li></ul></td></tr><tr><td>V2 Women’s épée direct</td><td>14</td><td>5</td><td><ul><li>2 Ganszczyk Anna</li><li>5 Stańczyk Agnieszka</li><li>11 Wasilczuk Beata</li><li>12 Laskus Krystyna</li><li>14 Walecka Wanda</li></ul></td></tr><tr><td>V0 Men&#x27;s épée direct</td><td>8</td><td>8</td><td><ul><li>1 Spława-Neyman Maciej</li><li>2 Spodaryk Mikołaj</li><li>3T Kowalski Bartosz</li><li>3T Porowski Jan</li><li>5 Augustyn Kajetan</li><li>6 Mróz Rafał</li><li>7 Sotwin Hubert</li><li>8 Makarski Czesław</li></ul></td></tr><tr><td>V1 Men&#x27;s épée direct</td><td>27</td><td>12</td><td><ul><li>3T Jasielczuk Igor</li><li>5 Bobusia Dariusz</li><li>8 Bobusia Jarosław</li><li>9 Korona Radosław</li><li>14 Stocki Piotr</li><li>15 Kornaś Jarosław</li><li>16 Betleja Artur</li><li>18 Kowalczyk Piotr</li><li>21 Michalski Tomasz</li><li>23 Wieczorek Janusz</li><li>24 Stańczyk Marcin</li><li>25 Białasiewicz Paweł</li></ul></td></tr><tr><td>V0 Men&#x27;s foil direct eloimination</td><td>2</td><td>2</td><td><ul><li>1 Kopczyński Artur</li><li>2 Tyczyński Michał</li></ul></td></tr><tr><td>V1 Men&#x27;s foil direct eloimination</td><td>13</td><td>8</td><td><ul><li>1 Szumielewicz Paweł</li><li>5 Serafin Błażej</li><li>8 Malinowski Piotr</li><li>9 Koziejowski Sebastian</li><li>10 Przystajko Daniel</li><li>11 Kaniecki Rafał</li><li>12 Pakuła Łukasz</li><li>13 Ejchsztet Mariusz</li></ul></td></tr><tr><td>V4 Men’s foil direct</td><td>3</td><td>1</td><td><ul><li>3 Kiersznicki Ryszard</li></ul></td></tr><tr><td>V4 Women’s foil direct</td><td>1</td><td>1</td><td><ul><li>DNF Owczarek Elżbieta</li></ul></td></tr><tr><td>V3-4 Women’s foil direct</td><td>3</td><td>1</td><td><ul><li>3 Owczarek Elżbieta</li></ul></td></tr><tr><td>V1-2 Women’s foil direct</td><td>6</td><td>3</td><td><ul><li>2 Lipkowska Dominika</li><li>3T Wasilczuk Beata</li><li>6 Jabłońska Ewa</li></ul></td></tr><tr><td>V1 Women’s foil direct</td><td>1</td><td>1</td><td><ul><li>DNF Lipkowska Dominika</li></ul></td></tr><tr><td>V1 Women&#x27;s Sabre</td><td>6</td><td>2</td><td><ul><li>2 Owczarek Ewelina</li><li>3T Kamińska Gabriela</li></ul></td></tr><tr><td>V0 Men&#x27;s sabre</td><td>3</td><td>3</td><td><ul><li>1 Gęzikiewicz Marcin</li><li>2 Żuchowski Bartosz</li><li>3 Porowski Jan</li></ul></td></tr><tr><td>V1 Men&#x27;s sabre</td><td>6</td><td>5</td><td><ul><li>1 Kucięba Piotr</li><li>2 Graczyk Bogdan</li><li>3T Stanisławski Albert</li><li>3T Kosiński Łukasz</li><li>6 Kaniecki Rafał</li></ul></td></tr><tr><td>V2 Women&#x27;s Sabre</td><td>8</td><td>1</td><td><ul><li>8 Milczarek Renata</li></ul></td></tr><tr><td>V3-4 Women&#x27;s Sabre</td><td>2</td><td>2</td><td><ul><li>1 Fuhrmann Ulrike</li><li>2 Owczarek Elżbieta</li></ul></td></tr></tbody></table></div>
+  </section>
+
+  <section>
+    <p class="kicker">Open points of the source</p>
+    <h2>Entries that were open, and what EVF published for them</h2>
+    <p>In S1 to S5, EVF published each entry as one competition. Its category is the youngest category that the name of the entry gives. Each fencer has the place and the count of the entry. Decision D3 of the plan now recommends the same.</p>
+    <div class="tablewrap"><table><thead><tr><th>#</th><th>Entry</th><th>Content</th><th>The answer</th></tr></thead><tbody>
+    <tr><td>S1</td><td>V1-2 Women’s foil direct</td><td>6 placed, two at place 3. Marks: V1: 1, V2: 5.</td><td><strong>EVF:</strong> one competition, “Womens Foil Cat 1”, 6 results. EVF has no competition of category 2 for women’s foil.</td></tr>
+    <tr><td>S2</td><td>V3-4 Women’s foil direct</td><td>3 placed. Marks: V3: 2, V4: 1.</td><td><strong>EVF:</strong> one competition, “Womens Foil Cat 3”, 3 results. EVF has no competition of category 4.</td></tr>
+    <tr><td>S3</td><td>V3-4 Women's Sabre</td><td>2 placed. Marks: V3: 1, V4: 1.</td><td><strong>EVF:</strong> one competition, “Womens Sabre Cat 3”, 2 results. EVF has no competition of category 4.</td></tr>
+    <tr><td>S4</td><td>V1 Women’s épée direct</td><td>9 placed. Marks: V1: 8, V0: 1.</td><td><strong>EVF:</strong> one competition, “Womens Epee Cat 1”, 9 results. The fencer with the mark V0 has place 7 in it.</td></tr>
+    <tr><td>S5</td><td>V3 Women’s épée direct</td><td>6 placed. Marks: V3: 5, V4: 1.</td><td><strong>EVF:</strong> one competition, “Womens Epee Cat 3”, 6 results. The fencer with the mark V4 has place 3 in it. EVF has no competition of category 4.</td></tr>
+    <tr><td>S6</td><td>V0 Women’s épée direct, V4 Women’s épée direct, V1 Women’s foil direct, V4 Women’s foil direct</td><td>One fencer each, place “DNF”. Each of the four fencers has a place in a different entry of the same weapon and gender.</td><td><strong>Your word of 16 Dec 2026:</strong> “DNF - did not finished. no result”. <strong>EVF:</strong> no competition for these four entries. Each of the four fencers has at EVF only the place of the other entry (7, 3, 2 and 3). Decision D4 of the plan is closed.</td></tr>
+    <tr><td>S7</td><td>V2 Men’s épée, V2 Women’s épée direct</td><td>One fencer in each has no age mark.</td><td>No question. The validation of the plan reports it.</td></tr>
+    </tbody></table></div>
+  </section>
+
+  <section>
+    <p class="kicker">Limits</p>
+    <h2>What I did not verify</h2>
+    <ul>
+      <li>The event row on PROD has no EVF event number. EVF’s number of the event is 96. I changed nothing.</li>
+      <li>EVF has no category V0. I could not compare the 3 entries of V0 with a second source.</li>
+      <li>I did not read a FencingTimeLive page. The column Status repeats your screenshot.</li>
+      <li>I did not ask the organizer why the fields gender, weapon and age are wrong.</li>
+    </ul>
+  </section>
+  <p class="foot">Report of 16 Dec 2026. Changed on 16 Dec 2026: the results of EVF are added. Data: Fencing Time’s Final Results API, EVF’s results API, CERT and PROD read only. The fix: <code>doc/plans/ingest-content-validation-plan-2026-12-16.html</code>.</p>
+</div>
+</body></html>

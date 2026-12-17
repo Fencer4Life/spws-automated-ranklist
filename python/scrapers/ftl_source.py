@@ -3,8 +3,7 @@
 A caller asks `open_reader()` for a reader and uses its operations:
 
     tournament_events_list(url) -> (kept, skipped)
-    has_direct_elimination(uuid) -> bool
-    joined_listing_has_direct_elimination(uuid) -> bool
+    content(uuid) -> dict
     results(uuid) -> ParsedTournament
     event_identity(url) -> SourceIdentity
     listings(url) -> the entries before the skip rules, in source order
@@ -67,9 +66,7 @@ class Reader(Protocol):
 
     def tournament_events_list(self, url: str) -> tuple[list[dict], list[dict]]: ...
 
-    def has_direct_elimination(self, uuid: str) -> bool: ...
-
-    def joined_listing_has_direct_elimination(self, uuid: str) -> bool: ...
+    def content(self, uuid: str) -> dict[str, Any]: ...
 
     def results(self, uuid: str) -> Any: ...
 
@@ -117,6 +114,8 @@ class FtlPageReader:
         self._client: Any = client
         self._opened: Any = None
         self._timeout = timeout
+        # The rows of each listing that this run read (one request for each).
+        self._data: dict[str, list[dict]] = {}
 
     @classmethod
     def over(cls, client: Any) -> FtlPageReader:
@@ -158,18 +157,45 @@ class FtlPageReader:
         page.raise_for_status()
         return ftl.has_direct_elimination(page.text)
 
-    def joined_listing_has_direct_elimination(self, uuid: str) -> bool:
-        """A listing for two or more age categories that the route still holds
-        has a direct elimination: the page check above already removed a joint
-        pool round. No request."""
-        return True
+    def _rows(self, uuid: str) -> list[dict]:
+        if uuid not in self._data:
+            resp = self._client.get(f"{FTL_DATA}{uuid}")
+            resp.raise_for_status()
+            self._data[uuid] = list(resp.json())
+        return self._data[uuid]
+
+    def content(self, uuid: str) -> dict[str, Any]:
+        """The content of one listing for the content validation (ADR-130 §2).
+        The page lists the rounds of a listing, so a page with no direct
+        elimination round is a pool round by the content of the page (the rule
+        of 4 Nov 2026, ADR-076): its rows are not read, as before. For each
+        other listing: each fencer that is not excluded, with or without a
+        place. A page gives no field of the source, so it gives no hint."""
+        from python.scrapers import ftl
+
+        if not self.has_direct_elimination(uuid):
+            return {"rows": [], "competitors": None, "hints": {}, "no_direct_elimination": True}
+        rows = []
+        for r in self._rows(uuid):
+            if r.get("excluded"):
+                continue
+            name, mark = ftl._split_name_and_marker(str(r.get("name") or ""))
+            text = str(r.get("place") or "").strip()
+            rows.append(
+                {
+                    "name": name,
+                    "place": ftl._parse_place(text),
+                    "place_text": text,
+                    "country": r.get("country") or None,
+                    "age_mark": mark,
+                }
+            )
+        return {"rows": rows, "competitors": None, "hints": {}}
 
     def results(self, uuid: str) -> Any:
         from python.scrapers import ftl
 
-        resp = self._client.get(f"{FTL_DATA}{uuid}")
-        resp.raise_for_status()
-        return ftl.parse_json(resp.json(), source_url=f"{FTL_RESULTS}{uuid}")
+        return ftl.parse_json(self._rows(uuid), source_url=f"{FTL_RESULTS}{uuid}")
 
     def event_identity(self, url: str) -> Any:
         """The page of the event, with no part after "#", read as the page of

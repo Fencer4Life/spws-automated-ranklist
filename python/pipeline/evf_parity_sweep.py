@@ -18,7 +18,15 @@ For every EVF event at ENGINE_COMPUTED whose end date is within --max-age-days
      is in EVF's N but not in ours, which counts placed fencers only; where that
      alone moves the points, it is named as EVF's count, not as a difference of
      ours.
-  3. Send one Telegram message per event with a difference, naming every
+  3. The second direction (ADR-130 §9): what EVF published and PROD does not
+     hold. Each EVF competition with a row printed POL has a tournament on
+     PROD, and each EVF row with the country POL and a place has a result on
+     PROD. ADR-129 gives each such row a fencer, so such a row is a lost
+     result. An EVF competition with no row printed POL is not stored by rule
+     (a source bracket with no fencer of ours), so it is no difference. An
+     event that is over, has no result on PROD and is published by EVF is
+     compared too.
+  4. Send one Telegram message per event with a difference, naming every
      difference, and one summary per run.
 
 It promotes nothing and annotates nothing: results reach PROD only through
@@ -28,7 +36,7 @@ CLI::
 
     python -m python.pipeline.evf_parity_sweep [--max-age-days 60] [--evf-empty-stop-days 30]
 
-Tests: python/tests/test_evf_parity_sweep.py (EVFCHK.01–10).
+Tests: python/tests/test_evf_parity_sweep.py (EVFCHK.01–18).
 """
 
 from __future__ import annotations
@@ -155,6 +163,45 @@ def _compare(
     return out, counted
 
 
+def _is_pol(row: dict) -> bool:
+    return str(row.get("country") or "").strip().upper() in ("POL", "PL")
+
+
+def lost_on_prod(ours: list[dict], evf_rows: list[dict]) -> list[str]:
+    """The second direction (ADR-130 §9): one line for each EVF competition
+    with a row printed POL and no tournament on PROD, and one for each EVF row
+    with the country POL and a place that has no result on PROD. Pure. Rows of
+    EVF with no country give nothing."""
+    from python.tools.compare_evf_points import _key
+
+    held_brackets = {_bracket(r) for r in ours}
+    held_rows = {_key(r) for r in ours}
+    by_bracket: dict[tuple[str, str, str], list[dict]] = {}
+    for row in evf_rows:
+        if not _no_place(row):
+            by_bracket.setdefault(_bracket(row), []).append(row)
+    lines: list[str] = []
+    for (w, g, v), rows in sorted(by_bracket.items()):
+        polish = [r for r in rows if _is_pol(r)]
+        if not polish:
+            continue
+        if (w, g, v) not in held_brackets:
+            names = ", ".join(f"{r['surname']} place {r['p']}" for r in polish)
+            lines.append(
+                f"  EVF competition with no tournament on PROD: {v} {g} {w} "
+                f"({len(rows)} fencers with a place, {len(polish)} rows with the country POL: "
+                f"{names})"
+            )
+            continue
+        lines.extend(
+            f"  EVF row with the country POL and no result on PROD: "
+            f"{r['surname']} {v} {g} {w} place {r['p']}"
+            for r in polish
+            if _key(r) not in held_rows
+        )
+    return lines
+
+
 def _evf_count_lines(counted: dict[tuple[str, str, str], list[str]]) -> list[str]:
     return [
         f"  EVF counts an unplaced fencer: {', '.join(names)} in {v} {g} {w} is in EVF's N "
@@ -163,8 +210,13 @@ def _evf_count_lines(counted: dict[tuple[str, str, str], list[str]]) -> list[str
     ]
 
 
-def _differences(code: str, ours: list[dict], out: dict, counted: dict) -> str:
-    lines = [f"{code}: {out['matched']} of {len(ours)} PROD results carry EVF's N and points"]
+def _differences(
+    code: str, ours: list[dict], out: dict, counted: dict, lost: list[str] | None = None
+) -> str:
+    if ours:
+        lines = [f"{code}: {out['matched']} of {len(ours)} PROD results carry EVF's N and points"]
+    else:
+        lines = [f"PROD holds no result of {code}, and EVF published the event"]
     for m in out["mismatched"]:
         lines.append(
             f"  differs: {m['surname']} {m['v']} {m['g']} {m['w']} {m['p']}/{m['n']} "
@@ -175,6 +227,7 @@ def _differences(code: str, ours: list[dict], out: dict, counted: dict) -> str:
             f"  not in EVF's results: {m['surname']} {m['v']} {m['g']} {m['w']} {m['p']}/{m['n']}"
         )
     lines.extend(_evf_count_lines(counted))
+    lines.extend(lost or [])
     return "\n".join(lines)
 
 
@@ -225,6 +278,11 @@ def run_check(
             held.append((event, ours))
         else:
             c.no_results += 1
+            # ADR-130 §9: an event that is over and has no result on PROD is
+            # compared too, because EVF can hold what the ingest lost.
+            ended = _to_date(event.get("dt_end")) or _to_date(event.get("dt_start"))
+            if ended is not None and ended < today:
+                held.append((event, []))
 
     evf_events: list[dict] = []
     if held:
@@ -248,7 +306,9 @@ def run_check(
             start = _to_date(event.get("dt_start"))
             end = _to_date(event.get("dt_end")) or start
             evf_id, ambiguous = (
-                pair_evf_event(start, evf_events, our_end=end, weapons={r["w"] for r in ours})
+                pair_evf_event(
+                    start, evf_events, our_end=end, weapons={r["w"] for r in ours} or None
+                )
                 if start
                 else (None, None)
             )
@@ -262,15 +322,19 @@ def run_check(
                 continue
             evf_rows = read_evf(evf_id) if evf_id is not None else []
             if not evf_rows:
-                c.empty += 1
-                if end is not None and (today - end).days >= evf_empty_stop_days:
-                    c.still_empty.append(code)
+                if ours:  # an event with no result on PROD is counted as such
+                    c.empty += 1
+                    if end is not None and (today - end).days >= evf_empty_stop_days:
+                        c.still_empty.append(code)
                 continue
             out, counted = _compare(ours, evf_rows)
-            if out["mismatched"] or out["missing"]:
+            lost = lost_on_prod(ours, evf_rows)
+            if not ours and not lost:
+                continue  # no result on PROD, and EVF has no row printed POL
+            if out["mismatched"] or out["missing"] or lost:
                 c.differ += 1
                 if notifier is not None:
-                    notifier.warning(_differences(code, ours, out, counted))
+                    notifier.warning(_differences(code, ours, out, counted, lost))
             elif counted:
                 c.evf_unplaced += 1
                 c.unplaced_lines.extend(f"{code}:{line[1:]}" for line in _evf_count_lines(counted))

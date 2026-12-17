@@ -104,9 +104,10 @@ def test_FTL_STORE_05_without_the_token_there_is_no_ledger():
         cert_stores()
 
 
-def test_FTL_WF_01_every_step_that_holds_the_ftl_login_holds_the_ledgers_token():
-    """A step with FTL_USERNAME and no SUPABASE_ACCESS_TOKEN cannot reach CERT's
-    ledger, so it cannot read FTL at all (ADR-120 §1)."""
+def test_FTL_WF_01_every_step_that_reads_fencingtimelive_holds_the_ledgers_token():
+    """A step with the key of the FTL_API reader and no SUPABASE_ACCESS_TOKEN
+    cannot reach CERT's ledger, so it cannot read FTL at all (ADR-120 §1). No
+    step holds the login of the old reader: the sign-in ended (ADR-130 §10)."""
     import yaml
 
     missing = []
@@ -116,16 +117,17 @@ def test_FTL_WF_01_every_step_that_holds_the_ftl_login_holds_the_ledgers_token()
             outer = {**(doc.get("env") or {}), **(job.get("env") or {})}
             for step in job.get("steps") or []:
                 env = {**outer, **(step.get("env") or {})}
-                if "FTL_USERNAME" in env and "SUPABASE_ACCESS_TOKEN" not in env:
+                assert "FTL_USERNAME" not in env and "FTL_PASSWORD" not in env, path.name
+                if "FTL_API_KEY" in env and "SUPABASE_ACCESS_TOKEN" not in env:
                     missing.append(f"{path.name} :: {job_name} :: {step.get('name')}")
     assert missing == []
 
 
 def test_FTL_WF_02_every_step_that_reads_fencingtimelive_holds_the_api_secrets():
     """The FTL_API reader is the reader in use (plan ftl-results-api-reader rev 8,
-    step 16): each step that holds the login of the old reader also holds the
-    two secrets of the API, from the repository secrets, and the token of the
-    ledger. GitHub Actions refuses FTL_SOURCE, so such a step reads the API."""
+    step 16): each step that reads FencingTimeLive holds the two secrets of the
+    API, from the repository secrets, and the token of the ledger. GitHub
+    Actions refuses FTL_SOURCE, so such a step reads the API."""
     import yaml
 
     want = {
@@ -139,7 +141,7 @@ def test_FTL_WF_02_every_step_that_reads_fencingtimelive_holds_the_api_secrets()
             outer = {**(doc.get("env") or {}), **(job.get("env") or {})}
             for step in job.get("steps") or []:
                 env = {**outer, **(step.get("env") or {})}
-                if "FTL_USERNAME" not in env and "FTL_API_KEY" not in env:
+                if "FTL_API_KEY" not in env:
                     continue
                 steps += 1
                 where = f"{path.name} :: {job_name} :: {step.get('name')}"
@@ -159,9 +161,10 @@ def test_FTL_SEED_01_the_ledger_and_the_session_never_enter_the_prod_seed():
     assert "ftl_session" not in source
 
 
-def test_FTL_WF_02_every_step_that_holds_the_ftl_login_honours_the_switch():
+def test_FTL_WF_02_every_step_that_named_the_switch_names_it_still():
     """K2 (closing plan rev 5): FTL_READS comes from the repository variable in
-    every step that can read FTL, so one variable keeps the account idle."""
+    each step that names it. The sign-in ended (ADR-130 §10), so the switch
+    has nothing to stop; its lines stay until the code of the sign-in goes."""
     import yaml
 
     missing = []
@@ -171,7 +174,7 @@ def test_FTL_WF_02_every_step_that_holds_the_ftl_login_honours_the_switch():
             outer = {**(doc.get("env") or {}), **(job.get("env") or {})}
             for step in job.get("steps") or []:
                 env = {**outer, **(step.get("env") or {})}
-                if "FTL_USERNAME" in env and env.get("FTL_READS") != "${{ vars.FTL_READS }}":
+                if "FTL_READS" in env and env.get("FTL_READS") != "${{ vars.FTL_READS }}":
                     missing.append(f"{path.name} :: {job_name} :: {step.get('name')}")
     assert missing == []
 

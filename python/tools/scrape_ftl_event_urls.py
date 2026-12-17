@@ -14,6 +14,7 @@ from __future__ import annotations
 import re
 import sys
 from collections.abc import Iterable, Mapping
+from dataclasses import dataclass
 from datetime import datetime
 from typing import Any, Literal, overload
 
@@ -148,6 +149,9 @@ VET_BARE_RE = re.compile(r"\bVet\b", re.IGNORECASE)
 # Treat as a multi-V-cat pool — Stage 4 / s7_split_by_vcat assigns each
 # fencer's V-cat from birth year.
 VET_ALPHA_RE = re.compile(r"\bVet[-\s]?([A-Za-z]{2,})\b", re.IGNORECASE)
+# "V3-4", "V0-4", "V2 – V4": two category marks with a dash between them. The
+# second digit ends the word, so "V2-2026" is not a range.
+V_RANGE_RE = re.compile(r"\bV\s*([0-4])\s*[-–]\s*V?\s*([0-4])\b", re.IGNORECASE)
 
 
 def _vet_age_to_vcat(age_str: str) -> str | None:
@@ -369,6 +373,14 @@ def parse_tournament_name(
         if 0 <= lo <= 4 and 0 <= hi <= 4:
             return [(weapon, gender, f"V{i}") for i in range(lo, hi + 1)]
 
+    # A range of two category marks: "V3-4", "V0-4", "V2 – V4" (ADR-130 §6).
+    # Read as its first mark, "V1-2 Women's foil direct" was V1 by accident.
+    v_range = V_RANGE_RE.search(name)
+    if v_range:
+        lo, hi = sorted(int(g) for g in v_range.groups())
+        if lo != hi:
+            return [(weapon, gender, f"V{i}") for i in range(lo, hi + 1)]
+
     # Check for "v0v1v2" style combined categories (e.g., "FLORET MĘŻCZYZN v0v1v2")
     v_combined = re.findall(r"v([0-4])", name, re.IGNORECASE)
     if len(v_combined) >= 2:
@@ -428,6 +440,53 @@ def parse_tournament_name(
         return [(weapon, gender, f"V{i}") for i in range(5)]
 
     return (weapon, gender, category)
+
+
+@dataclass(frozen=True)
+class NameFacts:
+    """What the name of an entry says, for the content validation (ADR-130).
+    `gender_word` is None for a name with no gender word: `parse_tournament_name`
+    then gives "M" (ADR-067), and the validation must not take that for a fact.
+    `names_a_category` is False when the name gives no age category, and the
+    reader then gives each of the five. `parsed` is False for a name that
+    `parse_tournament_name` does not read."""
+
+    weapon: str | None
+    gender_word: str | None
+    categories: tuple[str, ...]
+    names_a_category: bool
+    parsed: bool
+
+
+def name_facts(name: str) -> NameFacts:
+    upper = name.upper()
+    weapon = next(
+        (
+            db_enum
+            for keyword, db_enum in sorted(WEAPON_MAP.items(), key=lambda x: -len(x[0]))
+            if keyword in upper
+        ),
+        None,
+    )
+    if MIKST_PATTERN.search(name):
+        gender_word = None
+    elif GENDER_FEMALE.search(name):
+        gender_word = "F"
+    elif GENDER_MALE.search(name):
+        gender_word = "M"
+    else:
+        gender_word = None
+    parsed = parse_tournament_name(name)
+    if parsed is None:
+        return NameFacts(weapon, gender_word, (), False, False)
+    categories = tuple(t[2] for t in parsed) if isinstance(parsed, list) else (parsed[2],)
+    explicit = len(categories) < 5 or bool(
+        V_RANGE_RE.search(name)
+        or re.search(r"\b(?:Category|Cat|kat)\.?\s*\d\s*-\s*\d", name, re.IGNORECASE)
+        or len(re.findall(r"v([0-4])", name, re.IGNORECASE)) >= 5
+        or VET_AGE_RANGE_RE.search(name)
+    )
+    return NameFacts(weapon, gender_word, categories, explicit, True)
 
 
 def build_tournament_code(

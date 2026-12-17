@@ -60,6 +60,14 @@ def _parse_place(place_str: str) -> int | None:
     return int(digits)
 
 
+def _is_walkover(rows: list[dict], key: str = "place") -> bool:
+    """ADR-066, amended by ADR-130 §7: a walkover is one fencer whose place is
+    empty. A lone fencer with a place text ("DNF", "DNS", "DNQ") did not finish
+    and gets no result (the user, 16 Dec 2026: "DNF - did not finished. no
+    result")."""
+    return len(rows) == 1 and not str(rows[0].get(key) or "").strip()
+
+
 def parse_ftl_json(data: list[dict]) -> list[dict]:
     """Parse FTL JSON API response into standardized result list.
 
@@ -74,10 +82,11 @@ def parse_ftl_json(data: list[dict]) -> list[dict]:
     ranking computed). When the bracket has exactly one non-`excluded`
     entry, treat the missing place as place=1 (the lone competitor wins
     by default). Threshold gating then happens upstream via
-    `int_min_participants_ppw` / `_evf`.
+    `int_min_participants_ppw` / `_evf`. ADR-130 §7: only an empty place is
+    a walkover; a place text such as "DNF" is no result (`_is_walkover`).
     """
     non_excluded = [e for e in data if not e.get("excluded")]
-    is_walkover = len(non_excluded) == 1
+    is_walkover = _is_walkover(non_excluded)
     results = []
     for entry in non_excluded:
         place = _parse_place(str(entry.get("place") or ""))
@@ -116,7 +125,7 @@ def parse_ftl_with_marker(data: list[dict]) -> list[dict]:
     """
     # ADR-066: walkover semantics — see parse_ftl_json above.
     non_excluded = [e for e in data if not e.get("excluded")]
-    is_walkover = len(non_excluded) == 1
+    is_walkover = _is_walkover(non_excluded)
     results = []
     for entry in non_excluded:
         raw = entry["name"].strip()
@@ -314,7 +323,7 @@ def parse_json(
     from python.pipeline.ir import ParsedResult, ParsedTournament, SourceKind
 
     non_excluded = [e for e in data if not e.get("excluded")]
-    is_walkover = len(non_excluded) == 1
+    is_walkover = _is_walkover(non_excluded)
     results: list[ParsedResult] = []
     for entry in non_excluded:
         # FTL emits empty/"DNS"/"DNF" `place` for fencers who didn't finish —
@@ -370,7 +379,7 @@ def parse_csv(
     )
 
     rows = list(csv.DictReader(io.StringIO(csv_text)))
-    is_walkover = len(rows) == 1
+    is_walkover = _is_walkover(rows, "Place")
     results: list[ParsedResult] = []
     for i, row in enumerate(rows, start=1):
         # FTL emits empty/"DNS"/"DNF" `place` for fencers who didn't finish —

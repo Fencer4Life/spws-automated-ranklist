@@ -5,9 +5,9 @@ gives from a page of FencingTimeLive, and no caller sees a name of the API:
 
     tournament_events_list(url)   the entries of one event, kept and skipped,
                                   as parse_event_schedule(html, with_skips=True)
-    has_direct_elimination(uuid)  False for a pool-only entry
-    joined_listing_has_direct_elimination(uuid)
-                                  the EVF way, by the content of the results
+    content(uuid)                 the content of one entry: each fencer with or
+                                  without a place, the competitor count, and
+                                  the fields gender, weapon and age as hints
     results(uuid)                 one ParsedTournament, as ftl.parse_json
     event_identity(url)           one SourceIdentity, as read_source_identity
 
@@ -17,11 +17,13 @@ requests, the join of the fencers and the results by competitor_id, and the HTTP
 statuses. An error of the reader names the request and its status. It never
 holds the base URL, the key or a name of a fencer, because it reaches a log.
 
-Direct elimination. The API gives no rounds, so no response shows a tableau.
-The user's rule of 28 Nov 2026: "the gender field value is the signal when
-gender=mixed this is the pool only and we skip but it is SPWS specific. EVF
-turnaments do not have it". The reader takes the verdict from the field gender
-of the Tournament Events List it holds, with no request.
+What an entry is. The reader gives no verdict. ADR-130 (17 Dec 2026): the
+content of an entry decides what it is, and a field of the source is a hint.
+The rule of 28 Nov 2026 ("gender = Mixed is the pool round") ended: an EVF
+circuit event had that field wrong on 29 of 35 entries, and the rule skipped 17
+entries with results. The content validation (python/pipeline/content_validation.py)
+decides from `content(uuid)`. The fencers and the results of an entry are read
+one time: `content` and `results` use the same two answers.
 
 The case of a name. The API gives the surname in title case and the page gives
 capital letters. The reader gives the name as the API gives it (the user, 28 Nov
@@ -63,14 +65,13 @@ DRAW = 10
 # Tournament Events List of one event (Q17 A).
 KEPT_SECONDS = 15 * 60
 # The fields of an entry that the reader reads: master data, no fencer.
-KEPT_FIELDS = ("event_id", "name", "gender", "finished", "date", "weapon")
+KEPT_FIELDS = ("event_id", "name", "gender", "finished", "date", "weapon", "age", "size")
+# The fields that are hints for the content validation (ADR-130 §5).
+HINT_FIELDS = ("gender", "weapon", "age")
 PACE_SECONDS = 1.0
 TIMEOUT_SECONDS = 30.0
 USER_AGENT = "SPWS-ranklist/1.0 (Polish Veterans Fencing Association ranking)"
 RESULTS_URL = "https://www.fencingtimelive.com/events/results/"
-POOL_ONLY_GENDER = "mixed"
-# A direct elimination of four or more fencers has two fencers at place 3.
-MIN_RESULTS_FOR_A_VERDICT = 4
 # The identity of an event gives each day from the start to the end only when
 # the range is that of one event; a wrong range gives its two days only.
 MAX_EVENT_DAYS = 21
@@ -329,6 +330,8 @@ class FtlApiReader:
         self._client = client
         self._entries: dict[str, dict[str, Any]] = {}
         self._tid: str | None = None
+        # The fencers and the results of each entry that this run read.
+        self._raw: dict[str, list[dict[str, Any]]] = {}
 
     def __enter__(self) -> FtlApiReader:
         return self
@@ -417,45 +420,11 @@ class FtlApiReader:
             "reader reads no page; nothing was sent"
         )
 
-    def has_direct_elimination(self, uuid: str) -> bool:
-        """False for a pool-only entry: its field gender says Mixed (the user's
-        rule of 28 Nov 2026). No request."""
-        entry = self._entries.get(uuid)
-        if entry is None:
-            raise FtlApiError(f"the entry {uuid} is not in the Tournament Events List of this run")
-        return str(entry.get("gender") or "").strip().lower() != POOL_ONLY_GENDER
-
-    def joined_listing_has_direct_elimination(self, uuid: str) -> bool:
-        """The EVF way, for a listing that names two or more age categories: is
-        it a direct elimination, by the content of its results?
-
-        At an EVF event the pools of two or more age categories are joined and
-        each age category has its own direct elimination
-        (doc/plans/international-combined-brackets-2026-11-02.html, rev 2). The
-        old reader tells the joint pool round by its results page. The API has no
-        page, so the reader reads the results: in a direct elimination of an EVF
-        event both semi-final losers are third (EVF Circuit Handbook v6.3), so
-        two fencers have place 3. Four or more results without them are a pool
-        round. Fewer than four results cannot say, and the listing is not called
-        a pool round: the route then refuses it, as it refuses a joined direct
-        elimination. One request."""
-        from python.scrapers import ftl
-
-        results = self._get("Get Event Results", f"/events/{uuid}/results")
-        places = [
-            ftl._parse_place(str(r.get("place") or "")) for r in results if not r.get("excluded")
-        ]
-        placed = [p for p in places if p is not None]
-        if placed.count(3) == 2:
-            return True
-        return len(placed) < MIN_RESULTS_FOR_A_VERDICT
-
-    def results(self, uuid: str):
-        """The results of one entry as a ParsedTournament. The existing parser
-        owns the rules: a place with a "T", a row with no place, an excluded
-        fencer, the age marker."""
-        from python.scrapers import ftl
-
+    def _rows(self, uuid: str) -> list[dict[str, Any]]:
+        """The rows of one entry, read one time: each result with the name and
+        the country of its fencer, in the sequence of the results."""
+        if uuid in self._raw:
+            return self._raw[uuid]
         fencers = self._get("Get Event Fencers", f"/events/{uuid}/fencers")
         results = self._get("Get Event Results", f"/events/{uuid}/results")
         by_id = {f.get("competitor_id"): f for f in fencers}
@@ -484,7 +453,48 @@ class FtlApiReader:
                     "excluded": r.get("excluded"),
                 }
             )
-        return ftl.parse_json(rows, source_url=f"{RESULTS_URL}{uuid}")
+        self._raw[uuid] = rows
+        return rows
+
+    def content(self, uuid: str) -> dict[str, Any]:
+        """The content of one entry for the content validation (ADR-130 §2):
+        each fencer that is not excluded, with or without a place, the
+        competitor count of the entry (the field size) and the fields gender,
+        weapon and age as hints. Two requests, the same two that `results`
+        uses."""
+        from python.scrapers import ftl
+
+        entry = self._entries.get(uuid) or {}
+        rows = []
+        for r in self._rows(uuid):
+            if r.get("excluded"):
+                continue
+            name, mark = ftl._split_name_and_marker(str(r.get("name") or ""))
+            text = str(r.get("place") or "").strip()
+            rows.append(
+                {
+                    "name": name,
+                    "place": ftl._parse_place(text),
+                    "place_text": text,
+                    "country": r.get("country") or None,
+                    "age_mark": mark,
+                }
+            )
+        size = entry.get("size")
+        return {
+            "rows": rows,
+            "competitors": size if isinstance(size, int) and not isinstance(size, bool) else None,
+            # The API leaves an empty field out: an absent field is an empty hint.
+            "hints": {k: entry.get(k) for k in HINT_FIELDS},
+        }
+
+    def results(self, uuid: str):
+        """The results of one entry as a ParsedTournament. The existing parser
+        owns the rules: a place with a "T", a row with no place, an excluded
+        fencer, the age marker."""
+        from python.scrapers import ftl
+
+        return ftl.parse_json(self._rows(uuid), source_url=f"{RESULTS_URL}{uuid}")
 
     def event_identity(self, url: str):
         """What the API says about one event, as the SourceIdentity that the
