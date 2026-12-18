@@ -50,11 +50,13 @@ INSERT INTO tbl_fencer (id_fencer, txt_surname, txt_first_name, int_birth_year, 
 VALUES (98411, 'ZAMKNIETY', 'Adam', 2040, 'M', FALSE);
 INSERT INTO tbl_tournament (id_event, txt_code, txt_name, enum_type, enum_weapon, enum_gender, enum_age_category,
                             dt_tournament, int_participant_count, enum_import_status)
-SELECT e.id_event, 'PPS6s-V2-M-SABRE-2091-2092', 'r', 'PPS', 'SABRE', 'M', 'V2', DATE '2091-11-22', 1, 'IMPORTED'
+SELECT e.id_event, 'PPS6s-SENIOR-M-SABRE-2091-2092', 'r', 'PPS', 'SABRE', 'M', 'SENIOR', DATE '2091-11-22', 1, 'IMPORTED'
   FROM tbl_event e WHERE e.txt_code = 'PPS6s-2091-2092';
-INSERT INTO tbl_result (id_fencer, id_tournament, int_place, txt_scraped_name)
-SELECT 98411, t.id_tournament, 1, 'ZAMKNIETY Adam'
-  FROM tbl_tournament t WHERE t.txt_code = 'PPS6s-V2-M-SABRE-2091-2092';
+-- A PZSz senior tournament is SENIOR only, and the row has the age category
+-- of the fencer, as the ingest writes it (ADR-100, amendment of 2026-12-18).
+INSERT INTO tbl_result (id_fencer, id_tournament, int_place, txt_scraped_name, enum_source_age_category)
+SELECT 98411, t.id_tournament, 1, 'ZAMKNIETY Adam', 'V2'
+  FROM tbl_tournament t WHERE t.txt_code = 'PPS6s-SENIOR-M-SABRE-2091-2092';
 
 -- pgt-ignore syntax: psql \gset meta-command; pg_prove runs this file through psql
 SELECT (fn_event_input_fingerprint('PPS9s-2091-2092')->'parts')::TEXT AS inputs9 \gset

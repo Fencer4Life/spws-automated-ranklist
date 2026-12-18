@@ -125,11 +125,11 @@
 </head>
 <body>
 <div class="wrap">
-  <p class="eyebrow">Incident report and fix · rev 3 · ADR-072 amendment signed · 18 Dec 2026 · data set back · fix in the release</p>
-  <h1>A recompute split the senior event PPS2e. The data is set back, and the fix is built.</h1>
+  <p class="eyebrow">Incident report and fix · rev 4 · ADR-072 amendment signed · 18 Dec 2026 · data set back · fix released to CERT and PROD</p>
+  <h1>A recompute split the senior event PPS2e. The data is set back, and the fix is released.</h1>
   <blockquote>PPS are only SENIOR events. no V0 V1 should exist there.</blockquote>
   <p class="dek">You are right. The recompute after the birth-year saves of today filed the 9 results of <code>PPS2e-2026-2027</code> as results of a PPW event. No ingest ran on the event.</p>
-  <p class="dek"><b>CERT and PROD are correct again since 21:38 UTC.</b> The fix is built with tests first. You signed the amendment and ordered the release on 18 Dec 2026.</p>
+  <p class="dek"><b>CERT and PROD are correct again since 21:38 UTC.</b> The fix is built with tests first. You signed the amendment on 18 Dec 2026. <b>The fix is on CERT and PROD since 18 Dec 2026</b> (main <code>70584f1a</code>, CI run 50234514022, Release run 50234871860).</p>
   <div class="meta">
     <span class="pill"><span class="dot"></span>Data: set back on CERT and PROD, verified by query.</span>
     <span class="pill"><span class="dot"></span>Tests: 8 new cases (RSEN.01 to RSEN.06), RED first.</span>
@@ -158,13 +158,15 @@
     <tr><td>B</td><td>The drain does nothing for a PZSz senior event.</td><td>Simpler. But after a birth-year correction the row keeps the old age category of the fencer until a new ingest of the event.</td></tr>
     </tbody></table></div>
 
-    <h2>D2: a guard of the database</h2>
+    <h2>D2: a guard of the database (you chose A on 18 Dec 2026)</h2>
+    <blockquote>write the record. D2 option A. proceed</blockquote>
+    <p>The plan of the guard is the page <code>doc/plans/pzsz-tournament-senior-only-guard-plan-2026-12-18.html</code>.</p>
     <p>The code fix closes the path of today. A guard in the database closes each other path too. It refuses a tournament of the type PPS or MPS that has an age category.</p>
     <div class="tablewrap"><table><thead><tr><th>Option</th><th>What occurs</th><th>Effect</th></tr></thead><tbody>
     <tr><td><strong>A (recommended)</strong></td><td>A second step after this release: a trigger on the tournament table, with a test that compares its list of types with the organizer registry. The step corrects the fixtures of 3 pgTAP files first (I20).</td><td>No code path, old or new, can make such a tournament again. It needs a migration and a careful change of old tests, so I did not put it in the fix of today.</td></tr>
     <tr><td>B</td><td>No guard.</td><td>The protection is the code and its tests only.</td></tr>
     </tbody></table></div>
-    <div class="note"><p class="lede">Until the release</p><p>The old code is on CERT and PROD until the release. 11 fencers have a PPS result: 58, 118, 139, 212, 220, 238, 276, 283, 295, 353, 367. A save of the birth year or the nationality of one of them, or a merge, splits that event again. Do not save one of them before the release. The rehearsal of the Łomianki ingest changed no fencer that exists, so the ingest does not start this defect.</p></div>
+    <div class="note"><p class="lede">After the release</p><p>The fixed code is on CERT and PROD. 11 fencers have a PPS result: 58, 118, 139, 212, 220, 238, 276, 283, 295, 353, 367. You can save their master data again. A save puts the PPS event on the queue, and the recompute keeps each result in its SENIOR tournament.</p></div>
   </section>
 
   <section>
@@ -411,9 +413,9 @@
     <p class="kicker">05 · Issues</p>
     <h2>Each issue has a number and a state</h2>
     <div class="tablewrap"><table><thead><tr><th>#</th><th>Issue</th><th>State</th></tr></thead><tbody>
-    <tr><td>I17</td><td>A recompute files the results of a PZSz senior event by age category.</td><td>Fixed in the code, with tests. Not released.</td></tr>
-    <tr><td>I18</td><td>Until the release, a save of one of the 11 fencers with a PPS result starts the defect again.</td><td>Open until the release. See the note of section 00.</td></tr>
-    <tr><td>I19</td><td>No guard of the database refuses an age category in a PPS or MPS tournament.</td><td>D2. Recommended: a second step.</td></tr>
+    <tr><td>I17</td><td>A recompute files the results of a PZSz senior event by age category.</td><td>Fixed and released to CERT and PROD on 18 Dec 2026 (main 70584f1a).</td></tr>
+    <tr><td>I18</td><td>Before the release, a save of one of the 11 fencers with a PPS result started the defect again.</td><td>Closed by the release of 18 Dec 2026.</td></tr>
+    <tr><td>I19</td><td>No guard of the database refuses an age category in a PPS or MPS tournament.</td><td>D2 = A, chosen on 18 Dec 2026. You signed the plan of the guard on the same day. The guard is built and not released yet.</td></tr>
     <tr><td>I20</td><td>Three pgTAP files have fixtures of PPS tournaments with an age category: <code>80_season_scoring_contract.sql</code>, <code>104_carry_stop_results.sql</code>, <code>147_planned_to_completed.sql</code>.</td><td>Open, with D2. The fixtures get the category SENIOR.</td></tr>
     <tr><td>I21</td><td>The 9 results have new row numbers. The recompute made new rows, and the revert kept them and their 9 match records.</td><td>No effect on the ranking. Each value of each row is as before.</td></tr>
     <tr><td>I22</td><td>My first rehearsal used a birth year that moves the fencer to a different age category. The drain stopped in a 2026/27 event with joined brackets (“Recompute would merge two joined brackets”).</td><td>An older rule, not the defect of today. Open: I check if the admin gets a clear message for that case, and I tell you.</td></tr>
@@ -429,13 +431,15 @@
       <li>Done: you ran the branch command of section 00.</li>
       <li>Done: preflight ended with exit 0, with LOCAL as a copy of PROD (893 tournaments, 3,171 results on each).</li>
       <li>Done: you signed the amendment of ADR-072 and ordered the release (“Sign, release now”, 18 Dec 2026).</li>
-      <li>I commit, merge to main and watch the CI run and the Release run.</li>
-      <li>After the release I read the PZSz events on CERT and PROD again.</li>
+      <li>Done: commit <code>228c2503</code>, main <code>70584f1a</code>. The CI run 50234514022 and the Release run 50234871860 are green.</li>
+      <li>Done: after the release, CERT and PROD each have 6 SENIOR tournaments of PZSz with 17 results.</li>
+      <li>Done: you signed the plan of the database guard (D2 = A). The guard is built.</li>
+      <li>Open: the release of the guard.</li>
       <li>You start the Łomianki ingest on CERT.</li>
     </ol>
   </section>
 
-  <p class="foot">Incident report and fix · rev 3 · 18 Dec 2026 · data set back on 17 Dec · amendment signed · D2 is open</p>
+  <p class="foot">Incident report and fix · rev 4 · 18 Dec 2026 · data set back on 17 Dec · fix released on 18 Dec · D2 = A, guard built</p>
 </div>
 </body>
 </html>

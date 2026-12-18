@@ -614,14 +614,18 @@ BEGIN
 
   INSERT INTO tbl_tournament (id_event, txt_code, txt_name, enum_type, enum_weapon,
     enum_gender, enum_age_category, dt_tournament, int_participant_count, enum_import_status)
-  VALUES (v_event, 'SS26-TYPE-PPS-N24', 'SS26 PPS N=24', 'PPS', 'EPEE', 'M', 'V2',
+  -- A PZSz senior tournament is SENIOR only (ADR-100, amendment of 2026-12-18).
+  VALUES (v_event, 'SS26-TYPE-PPS-N24', 'SS26 PPS N=24', 'PPS', 'EPEE', 'M', 'SENIOR',
           '2023-10-01', 24, 'IMPORTED')
   RETURNING id_tournament INTO v_t;
 
   INSERT INTO tbl_fencer (txt_surname, txt_first_name, int_birth_year)
   VALUES ('SS26-TYPE-PPS', 'Test', 1970) RETURNING id_fencer INTO v_f;
 
-  INSERT INTO tbl_result (id_fencer, id_tournament, int_place) VALUES (v_f, v_t, 1);
+  -- The row has the age category of the fencer, as the ingest writes it
+  -- (2024 - 1970 = 54 -> V2).
+  INSERT INTO tbl_result (id_fencer, id_tournament, int_place, enum_source_age_category)
+  VALUES (v_f, v_t, 1, 'V2');
 
   PERFORM fn_calc_tournament_scores(v_t);
 
@@ -664,7 +668,7 @@ BEGIN
 
   INSERT INTO tbl_tournament (id_event, txt_code, txt_name, enum_type, enum_weapon,
     enum_gender, enum_age_category, dt_tournament, int_participant_count, enum_import_status)
-  VALUES (v_event, 'SS26-TYPE-CACHE-PPS', 'SS26 cache PPS', 'PPS', 'EPEE', 'M', 'V2',
+  VALUES (v_event, 'SS26-TYPE-CACHE-PPS', 'SS26 cache PPS', 'PPS', 'EPEE', 'M', 'SENIOR',
           '2023-10-01', 30, 'IMPORTED')
   RETURNING num_multiplier INTO v_pps;
 
@@ -1570,6 +1574,10 @@ LANGUAGE plpgsql AS $rar$
 DECLARE
   v_event INT;
   v_tourn INT;
+  -- A PZSz senior tournament (PPS, MPS) is SENIOR only, and its result row
+  -- has the age category of the fencer, as the ingest writes it (ADR-100,
+  -- amendment of 2026-12-18). p_cat is that age category for such a type.
+  v_senior BOOLEAN := p_type IN ('PPS', 'MPS');
 BEGIN
   INSERT INTO tbl_event (txt_code, txt_name, id_season, id_organizer, enum_status)
   VALUES (p_code, p_code || ' event', p_season, p_org, 'COMPLETED')
@@ -1578,12 +1586,14 @@ BEGIN
   INSERT INTO tbl_tournament (id_event, txt_code, txt_name, enum_type, enum_weapon,
     enum_gender, enum_age_category, dt_tournament, int_participant_count, enum_import_status)
   VALUES (v_event, p_code || '-T', p_code || ' tournament', p_type::enum_tournament_type,
-    p_weapon::enum_weapon_type, p_gender::enum_gender_type, p_cat::enum_age_category,
+    p_weapon::enum_weapon_type, p_gender::enum_gender_type,
+    (CASE WHEN v_senior THEN 'SENIOR' ELSE p_cat END)::enum_age_category,
     CURRENT_DATE, 8, 'IMPORTED')
   RETURNING id_tournament INTO v_tourn;
 
-  INSERT INTO tbl_result (id_fencer, id_tournament, int_place, num_final_score)
-  VALUES (p_fencer, v_tourn, 1, p_score);
+  INSERT INTO tbl_result (id_fencer, id_tournament, int_place, num_final_score, enum_source_age_category)
+  VALUES (p_fencer, v_tourn, 1, p_score,
+    (CASE WHEN v_senior THEN p_cat END)::enum_age_category);
 
   RETURN v_event;
 END $rar$;

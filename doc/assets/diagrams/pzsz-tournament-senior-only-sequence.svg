@@ -1,0 +1,97 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 868" role="img" aria-label="Sequence diagram: the recompute drain asks the database function fn_find_or_create_tournament for a tournament; the function writes a row to the table tbl_tournament; the table gives the row to the guard before the write; if the row has the type PPS and the age category V1, the guard refuses it, the table writes no row, the function gives the error to the recompute drain, and the workflow sends a message to Telegram; if the row has the type PPS and the category SENIOR, the guard allows it, the table writes the row and the function gives the tournament id to the recompute drain" style="width:100%;height:auto;color:var(--ink,#0f1319)">
+  <defs>
+    <marker id="guardseq-call" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="10" refX="10" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--accent,#12467e)"/></marker>
+    <marker id="guardseq-open" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M1,1 L10,6 L1,11" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6"/></marker>
+    <marker id="guardseq-call-r" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="10" refX="10" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--danger,#9e2418)"/></marker>
+    <marker id="guardseq-open-r" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M1,1 L10,6 L1,11" fill="none" stroke="var(--danger,#9e2418)" stroke-width="1.6"/></marker>
+  </defs>
+  <rect x="4" y="4" width="1112" height="860" rx="6" fill="none" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4"/>
+  <path d="M4 4 h565 v15 l-8 8 H4 z" fill="var(--accent-soft,#dbe7f5)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4"/>
+  <text x="14" y="21" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="11.5" font-weight="700" fill="var(--accent,#12467e)">sd One write of a tournament row, with the guard of the tournament table</text>
+  <rect x="476" y="36" width="618" height="760" rx="10" fill="var(--accent-soft,#dbe7f5)" fill-opacity="0.45" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.2" stroke-dasharray="3 4"/>
+  <text x="785" y="52" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="10.5" font-weight="700" letter-spacing="1" fill="var(--accent,#12467e)">DATABASE OF CERT OR PROD</text>
+  <path d="M90 118 L90 790" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <path d="M320 118 L320 790" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <path d="M560 118 L560 790" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <path d="M790 138 L790 790" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <path d="M1010 118 L1010 790" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <rect x="14" y="68" width="152" height="50" rx="2" fill="var(--bg,#fff)" stroke="var(--muted,#414b59)" stroke-width="1.5" stroke-dasharray="6 3"/>
+  <text x="90" y="81" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10" font-style="italic" fill="var(--muted,#414b59)">«external system»</text>
+  <text x="90" y="96" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">Telegram</text>
+  <text x="90" y="111" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11" fill="var(--muted,#414b59)">the admin reads it</text>
+  <rect x="244" y="68" width="152" height="50" rx="8" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.6"/>
+  <text x="320" y="89" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">Recompute drain</text>
+  <text x="320" y="106" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">GitHub Actions workflow</text>
+  <rect x="484" y="68" width="152" height="50" rx="8" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.6"/>
+  <text x="560" y="89" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">Database function</text>
+  <text x="560" y="106" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">find or create</text>
+  <g fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.6"><path d="M764 71 v24 a26 7 0 0 0 52 0 v-24"/><ellipse cx="790" cy="71" rx="26" ry="7"/></g>
+  <text x="790" y="119" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">tbl_tournament</text>
+  <text x="790" y="134" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">the tournament table</text>
+  <rect x="934" y="68" width="152" height="50" rx="8" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.6"/>
+  <text x="1010" y="89" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">Guard</text>
+  <text x="1010" y="106" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">trigger of the table (new)</text>
+  <rect x="555" y="226" width="10" height="184" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <rect x="785" y="260" width="10" height="116" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <rect x="1005" y="294" width="10" height="48" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <rect x="555" y="536" width="10" height="214" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <rect x="785" y="570" width="10" height="146" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <rect x="1005" y="604" width="10" height="34" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <rect x="10" y="160" width="1088" height="606" rx="3" fill="none" stroke="var(--muted,#414b59)" stroke-width="1.2"/>
+  <path d="M10 160 h44 v12 l-7 7 H10 z" fill="var(--accent-soft,#dbe7f5)" stroke="var(--muted,#414b59)" stroke-width="1.2"/>
+  <text x="18" y="174" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="11" font-weight="700" fill="var(--accent,#12467e)">alt</text>
+  <rect x="57" y="161" width="401" height="18" rx="3" fill="var(--surface,#fff)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1"/>
+  <text x="62" y="174" font-family="system-ui,sans-serif" font-size="11.5" font-style="italic" fill="currentColor">[the row breaks the rule: type PPS, category V1 (17 Dec 2026)]</text>
+  <path d="M10 474 H1098" stroke="var(--muted,#414b59)" stroke-width="1.2" stroke-dasharray="7 4" fill="none"/>
+  <rect x="15" y="477" width="332" height="18" rx="3" fill="var(--surface,#fff)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1"/>
+  <text x="20" y="490" font-family="system-ui,sans-serif" font-size="11.5" font-style="italic" fill="currentColor">[the row keeps the rule: type PPS, category SENIOR]</text>
+  <path d="M320 226 L555 226" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#guardseq-call)"/>
+  <text x="440" y="206" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">1 · write: a tournament</text>
+  <text x="440" y="220" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">PPS, category V1</text>
+  <path d="M565 260 L785 260" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#guardseq-call)"/>
+  <text x="675" y="254" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">2 · write: insert the row</text>
+  <path d="M795 294 L1005 294" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#guardseq-call)"/>
+  <text x="900" y="288" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">3 · check: PPS, V1</text>
+  <path d="M1005 342 L795 342" fill="none" stroke="var(--danger,#9e2418)" stroke-width="2.2" stroke-dasharray="6 4" marker-end="url(#guardseq-open-r)"/>
+  <text x="900" y="322" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" font-weight="700" fill="var(--danger,#9e2418)">refused: PPS is</text>
+  <text x="900" y="336" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" font-weight="700" fill="var(--danger,#9e2418)">SENIOR only</text>
+  <path d="M785 376 L565 376" fill="none" stroke="var(--danger,#9e2418)" stroke-width="2.2" stroke-dasharray="6 4" marker-end="url(#guardseq-open-r)"/>
+  <text x="675" y="370" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" font-weight="700" fill="var(--danger,#9e2418)">error, no row written</text>
+  <path d="M555 410 L320 410" fill="none" stroke="var(--danger,#9e2418)" stroke-width="2.2" stroke-dasharray="6 4" marker-end="url(#guardseq-open-r)"/>
+  <text x="440" y="404" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" font-weight="700" fill="var(--danger,#9e2418)">error with the sentence</text>
+  <path d="M320 458 L90 458" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#guardseq-open)"/>
+  <text x="205" y="438" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">4 · message: the run</text>
+  <text x="205" y="452" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">FAILED, with its link</text>
+  <path d="M320 536 L555 536" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#guardseq-call)"/>
+  <text x="440" y="516" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">1 · write: a tournament</text>
+  <text x="440" y="530" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">PPS, category SENIOR</text>
+  <path d="M565 570 L785 570" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#guardseq-call)"/>
+  <text x="675" y="564" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">2 · write: insert the row</text>
+  <path d="M795 604 L1005 604" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#guardseq-call)"/>
+  <text x="900" y="598" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">3 · check: PPS, SENIOR</text>
+  <path d="M1005 638 L795 638" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#guardseq-open)"/>
+  <text x="900" y="632" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">allowed</text>
+  <path d="M795 658 h30 v24 h-30" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#guardseq-call)"/>
+  <text x="835" y="673" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">4 · write: the row</text>
+  <path d="M785 716 L565 716" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#guardseq-open)"/>
+  <text x="675" y="710" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">the tournament id</text>
+  <path d="M555 750 L320 750" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#guardseq-open)"/>
+  <text x="440" y="744" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">the tournament id</text>
+  <path d="M12 800 H1108" stroke="var(--line-strong,#b3bdcc)" stroke-width="1" fill="none"/>
+  <path d="M20 820 H52" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#guardseq-call)"/>
+  <text x="60" y="824" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">call: the sender waits</text>
+  <path d="M220 820 H252" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#guardseq-open)"/>
+  <text x="260" y="824" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">message: the sender does not wait</text>
+  <path d="M489 820 H521" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#guardseq-open)"/>
+  <text x="529" y="824" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">answer</text>
+  <rect x="600" y="812" width="9" height="16" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <text x="628" y="824" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">a participant at work</text>
+  <rect x="784" y="813" width="28" height="14" rx="3" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.4"/>
+  <text x="822" y="824" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">part of our system</text>
+  <g fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"><path d="M963 815 v9 a10 3 0 0 0 20 0 v-9"/><ellipse cx="973" cy="815" rx="10" ry="3"/></g>
+  <text x="997" y="824" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">data store</text>
+  <rect x="22" y="837" width="28" height="14" rx="1" fill="var(--bg,#fff)" stroke="var(--muted,#414b59)" stroke-width="1.3" stroke-dasharray="5 3"/>
+  <text x="60" y="848" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">system of a different party</text>
+  <rect x="253" y="837" width="28" height="14" rx="4" fill="var(--accent-soft,#dbe7f5)" fill-opacity="0.6" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.2" stroke-dasharray="3 4"/>
+  <text x="291" y="848" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">environment or platform</text>
+</svg>

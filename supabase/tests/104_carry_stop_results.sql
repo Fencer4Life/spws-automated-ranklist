@@ -58,21 +58,26 @@ VALUES (98401, 'CARRYRS', 'Test', 'POL', 1984, 'M');
 
 INSERT INTO tbl_tournament (id_event, txt_code, enum_type, enum_weapon, enum_gender, enum_age_category,
                             dt_tournament, int_participant_count)
-SELECT e.id_event, tc, ty::enum_tournament_type, w::enum_weapon_type, 'M', 'V1', e.dt_start, 10
+SELECT e.id_event, tc, ty::enum_tournament_type, w::enum_weapon_type, 'M',
+       -- A PZSz senior tournament is SENIOR only (ADR-100, amendment of 2026-12-18).
+       (CASE WHEN ty = 'PPS' THEN 'SENIOR' ELSE 'V1' END)::enum_age_category, e.dt_start, 10
   FROM (VALUES ('PPW97-2025-2026', 'PPW97-V1-M-EPEE-2025-2026', 'PPW', 'EPEE'),
                ('PPW97-2025-2026', 'PPW97-V1-M-FOIL-2025-2026', 'PPW', 'FOIL'),
                ('PPW97-2026-2027', 'PPW97-V1-M-EPEE-2026-2027', 'PPW', 'EPEE'),
                ('PEW95efs-2025-2026', 'PEW95efs-V1-M-EPEE-2025-2026', 'PEW', 'EPEE'),
                ('PEW95efs-2026-2027', 'PEW95efs-V1-M-EPEE-2026-2027', 'PEW', 'EPEE'),
-               ('PPS97-2026-2027', 'PPS97-V1-M-EPEE-2026-2027', 'PPS', 'EPEE')) v(ec, tc, ty, w)
+               ('PPS97-2026-2027', 'PPS97-SENIOR-M-EPEE-2026-2027', 'PPS', 'EPEE')) v(ec, tc, ty, w)
   JOIN tbl_event e ON e.txt_code = v.ec;
 
-INSERT INTO tbl_result (id_tournament, id_fencer, int_place, num_final_score)
-SELECT t.id_tournament, 98401, 1, s
+-- The row of the senior tournament has the age category of the fencer (V1),
+-- as the ingest writes it.
+INSERT INTO tbl_result (id_tournament, id_fencer, int_place, num_final_score, enum_source_age_category)
+SELECT t.id_tournament, 98401, 1, s,
+       (CASE WHEN t.enum_age_category = 'SENIOR' THEN 'V1' END)::enum_age_category
   FROM (VALUES ('PPW97-V1-M-EPEE-2025-2026', 50.00), ('PPW97-V1-M-FOIL-2025-2026', 40.00),
                ('PPW97-V1-M-EPEE-2026-2027', 60.00),
                ('PEW95efs-V1-M-EPEE-2025-2026', 70.00), ('PEW95efs-V1-M-EPEE-2026-2027', 80.00),
-               ('PPS97-V1-M-EPEE-2026-2027', 10.00)) v(tc, s)
+               ('PPS97-SENIOR-M-EPEE-2026-2027', 10.00)) v(tc, s)
   JOIN tbl_tournament t ON t.txt_code = v.tc;
 
 -- ---------------------------------------------------------------- the drilldown
