@@ -1,16 +1,18 @@
 {
   "version": "0.1.0",
-  "sha": "70584f1ad9c51ed38d295d99c1956074ffd55dfe",
-  "created": "2026-12-18T05:49:39Z",
-  "schema_fingerprint": "0d87f6b15ab01b8bcb1c2bbd36ca59ad",
+  "sha": "97a3599bef205bd28d3cff2adb07c2d3b9ad5b80",
+  "created": "2026-12-18T07:03:41Z",
+  "schema_fingerprint": "37c82751f236508885af51df38a77125",
   "migrations": {
-    "total": 272,
-    "new_since_last": []
+    "total": 273,
+    "new_since_last": [
+      "20261220000001_pzsz_tournament_is_senior_only.sql"
+    ]
   },
   "tests": {
     "pgtap": {
-      "files": 162,
-      "assertions": 2249
+      "files": 163,
+      "assertions": 2258
     },
     "pytest": {
       "files": 217
@@ -21,9 +23,9 @@
   },
   "deployed": {
     "cert": {
-      "at": "2026-12-18T05:49:41Z",
-      "sha": "70584f1ad9c51ed38d295d99c1956074ffd55dfe",
-      "schema_fingerprint": "0d87f6b15ab01b8bcb1c2bbd36ca59ad"
+      "at": "2026-12-18T07:03:43Z",
+      "sha": "97a3599bef205bd28d3cff2adb07c2d3b9ad5b80",
+      "schema_fingerprint": "37c82751f236508885af51df38a77125"
     },
     "prod": {
       "at": "2026-12-18T05:58:54Z",
