@@ -2,10 +2,52 @@
 
 **Status:** Accepted (drafted in [doc/plans/pzsz-senior-result-ingestion-2026-09-19.html](../plans/pzsz-senior-result-ingestion-2026-09-19.html) §03, signed off 2026-09-20). Implemented and verified on LOCAL: `enum_age_category.SENIOR`, `tbl_result`'s CHECK constraint, `tbl_pzsz_match_review` + its three RPCs (`supabase/migrations/20260920000001_add_senior_enum.sql`, `20260920000002_pzsz_senior_result_ingestion.sql`); `Flow.INGEST_PZSZ_SENIOR`, `ResolveFencers`'s `PZSZ_SENIOR` intake, `CommitPzszSenior`, `derive_tourn_type_from_event_code`'s PPS/MPS branches, `_organizer_for_event`'s PZSz recognition (`python/pipeline/engine/flows.py`, `rulebook.py`, `plugins/resolve_fencers.py`, `plugins/pzsz_commit.py`, `stages.py`, `db_connector.py`, `ingest_cli.py`). 1123 pgTAP assertions and 1284 pytest cases pass; a live LOCAL run against a real PZSz event (`PPS1e-2026-2027`) and a real veteran fencer confirms the whole chain end-to-end, including the approve/reject RPCs.
 **Date:** 2026-09-20
+**Amendment of 2026-12-18:** the database refuses an age category other than SENIOR in a tournament of the type PPS or MPS. It also refuses SENIOR in a tournament of each other type. The user signed the plan in chat on 2026-12-18 ("Sign, G1 G2 G3 = A"). Built on 2026-12-18; not released yet.
 **Amended by:** [ADR-111](111-pzsz-results-admitted-by-surname-name-birth-year.md) (2026-10-06 — a PZSz row is kept only on surname, first name and the birth year from the PZSz start list; the review queue is no longer written; promote replays PZSz runs). [ADR-103](103-spws-place-medal-engine-per-type.md) (a senior result also records K, m and b; PPS and MPS stay on EVF classic). [ADR-104](104-spws-evf-joined-engine-replaces-place-medal.md) (2026-09-30 — a senior result no longer records K, m and b; the review queue returns to five parameters).
 **Extends:** [ADR-056](056-vcat-from-birthyear.md)'s revision (`enum_source_age_category` "trust the splitter" rule — reused unchanged, for a second, unrelated reason for divergence)
 **Relates to:** [ADR-098](098-ranking-schema-v2-and-generalized-ranking-rpc.md) (PZSz results feed the `evf_fie`/`pzsz`-aggregating `evf_plus_total` once a season's Season Scoring Rules name a PZSz bucket — not yet true for the real active season), [ADR-099](099-ranking-publication-boundary.md) (no interaction: this ADR never touches ranking read paths), [ADR-036](036-prod-export-local-mirror.md) (not triggered here — this step's schema changes are pure `ALTER TYPE`/new-table, no seeded-row backfill)
 **Source:** `supabase/migrations/20260920000001_add_senior_enum.sql`, `supabase/migrations/20260920000002_pzsz_senior_result_ingestion.sql`, `python/pipeline/engine/flows.py`, `python/pipeline/engine/rulebook.py`, `python/pipeline/plugins/resolve_fencers.py`, `python/pipeline/plugins/pzsz_commit.py`, `python/pipeline/stages.py`, `python/pipeline/db_connector.py`, `python/pipeline/ingest_cli.py`
+
+## Amendment (2026-12-18) — the database refuses an age category in a PZSz senior tournament
+
+**Source:** plan `doc/plans/pzsz-tournament-senior-only-guard-plan-2026-12-18.html` (rev 1, signed by the user in chat on 2026-12-18: "Sign, G1 G2 G3 = A"). The user chose the guard on the same day (D2 = A of the report `doc/plans/recompute-keeps-pzsz-senior-results-fix-report-2026-12-17.html`). Built test-first on 2026-12-18 on LOCAL. It is not released yet.
+
+**Why.** On 2026-12-17 a recompute asked the database for five tournaments of the type PPS with the age categories V0, V1 and V2. The database wrote them, on CERT and on PROD ([ADR-072](072-cdc-recompute-debounce.md), amendment of 2026-12-17). The code is corrected. This amendment closes each other write path in the database. The words of the user:
+
+> PPS are only SENIOR events. no V0 V1 should exist there.
+
+**The rules.**
+
+1. A tournament of a PZSz senior type (PPS, MPS) has the age category SENIOR and no other.
+2. A tournament of each other type does not have the age category SENIOR.
+3. The database refuses a write that breaks rule 1 or rule 2, on each write path. The error names the tournament, its type and its age category.
+4. The list of the PZSz senior types of the database is equal to the roster route of the organizer registry. A test compares the two.
+
+**The decision in one picture.** The picture shows the two questions and the four outcomes. It uses no code names. An amendment that makes it wrong redraws it or deletes it.
+
+![Decision diagram of ADR-100, amendment of 2026-12-18: the database checks each write of a tournament row. First question: is the type a PZSz senior type, PPS or MPS? If yes, the second question is: is the age category SENIOR? Yes: the row is written. No: the row is refused, because a PZSz senior tournament is SENIOR only. If the type is a different type, the second question is the same: is the age category SENIOR? No: the row is written. Yes: the row is refused, because only a PZSz senior tournament is SENIOR. A refused write names the tournament, its type and its age category, and nothing is written.](../assets/diagrams/pzsz-tournament-senior-only-decision.svg)
+
+How it is built: the handbook page [Ingestion](../handbook/subsystems/ingestion.html#pzsz-tournament-senior-only) shows a flow diagram and a sequence diagram of the code. They change with the code.
+
+**The parts.** Migration `20261220000001_pzsz_tournament_is_senior_only.sql`.
+
+- `fn_roster_tournament_types()` gives PPS and MPS. It is the one place of the list in the database.
+- `fn_guard_tournament_senior_only()` and the trigger `trg_tournament_senior_only` refuse the row before each insert and before each change of the type or the age category. The form is the form of `trg_tournament_type_matches_code`.
+- The migration checks the rows that exist first. It stops with the codes of the wrong rows, and it changes nothing, when one row breaks a rule.
+
+The guard reads the tournament row only. It does not read a result, and it does not change `enum_source_age_category`.
+
+**The sentence of rule 1:** `tournament PPS2e-V1-M-EPEE-2026-2027 has the type PPS and the age category V1: a PZSz senior tournament is SENIOR only (ADR-100)`.
+
+**Tests.** RSEN.07 (pytest, CI) compares the type list of the newest migration with `organizers.roster_types()`. RSEN.08 (pytest, LOCAL database) reads the list and the trigger from the database. RSEN.09 to RSEN.15 are pgTAP (`supabase/tests/162_pzsz_tournament_senior_only.sql`, 9 assertions). RSEN.12 is the call of 2026-12-17 to `fn_find_or_create_tournament`.
+
+**Fixtures.** Six fixture tournaments of three pgTAP files had the type PPS with an age category (`80_season_scoring_contract.sql`, `104_carry_stop_results.sql`, `147_planned_to_completed.sql`). Each is a SENIOR tournament now, and its result has the age category of the fencer on the row, as the ingest writes it. The 88 assertions of the three files did not change.
+
+**Alternatives.** A CHECK constraint (G1 = B) has less code, but its error does not name the tournament or the rule in words. A guard of rule 1 only (G2 = B) leaves a SENIOR tournament of the type PPW possible. A result in such a tournament counts in no ranking with no error.
+
+**Proof on LOCAL** (a copy of PROD, 2026-12-18). The call of 2026-12-17 for `PPS2e-2026-2027` was refused, and the table had 893 tournaments before and after. A birth-year save of a fencer with a PPS result put 22 events on the queue. The drain recomputed them, and the 6 senior tournaments with their 17 results were the same before and after. On CERT and on PROD a query of 2026-12-18 found 0 rows that break rule 1 or rule 2.
+
+**Open.** One event that the drain cannot recompute stops the whole drain, and the stop repeats each 15 minutes (I24 of the plan). It gets its own plan (G3 = A).
 
 ## Amendment (2026-10-06 — ADR-111: surname, first name and birth year; nothing else)
 

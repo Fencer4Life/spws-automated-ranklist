@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plan: a PZSz senior tournament is SENIOR only, guard of the database</title>
+<style>
+  :root{
+    --bg:#e8ecf3; --surface:#ffffff; --surface-2:#dce2ec;
+    --ink:#0f1319; --muted:#414b59; --faint:#6b7482;
+    --line:#c9d1dc; --line-strong:#b3bdcc;
+    --accent:#12467e; --accent-ink:#0d3763; --accent-soft:#dbe7f5;
+    --danger:#9e2418; --danger-soft:#f7ddd9;
+    --good:#0f5f37; --good-soft:#d8eede;
+    --warn:#7a4d02; --warn-soft:#f4e6c8;
+    --serif:"Iowan Old Style","Charter","Palatino Linotype",Palatino,Georgia,serif;
+    --sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,"Cascadia Code",Consolas,monospace;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --bg:#12151b; --surface:#1b2029; --surface-2:#232935;
+      --ink:#f1f4f8; --muted:#aeb8c6; --faint:#7c8797;
+      --line:#2c333f; --line-strong:#3c4552;
+      --accent:#8cbdec; --accent-ink:#a9d0f5; --accent-soft:#1a2a3c;
+      --danger:#f59a90; --danger-soft:#331d1a;
+      --good:#6cdc98; --good-soft:#15271b;
+      --warn:#e6bd6f; --warn-soft:#282011;
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#12151b; --surface:#1b2029; --surface-2:#232935;
+    --ink:#f1f4f8; --muted:#aeb8c6; --faint:#7c8797;
+    --line:#2c333f; --line-strong:#3c4552;
+    --accent:#8cbdec; --accent-ink:#a9d0f5; --accent-soft:#1a2a3c;
+    --danger:#f59a90; --danger-soft:#331d1a;
+    --good:#6cdc98; --good-soft:#15271b;
+    --warn:#e6bd6f; --warn-soft:#282011;
+  }
+  :root[data-theme="light"]{
+    --bg:#e8ecf3; --surface:#ffffff; --surface-2:#dce2ec;
+    --ink:#0f1319; --muted:#414b59; --faint:#6b7482;
+    --line:#c9d1dc; --line-strong:#b3bdcc;
+    --accent:#12467e; --accent-ink:#0d3763; --accent-soft:#dbe7f5;
+    --danger:#9e2418; --danger-soft:#f7ddd9;
+    --good:#0f5f37; --good-soft:#d8eede;
+    --warn:#7a4d02; --warn-soft:#f4e6c8;
+  }
+
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:20px;line-height:1.62;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:56rem;margin:0 auto;padding:60px 30px 110px}
+  code,.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+  code{background:var(--surface-2);color:var(--ink);padding:.1em .4em;border-radius:5px;font-size:.82em;font-weight:600;border:1px solid var(--line)}
+  a{color:var(--accent)}
+  a:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:2px}
+
+  .eyebrow{font-family:var(--mono);font-size:14px;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);margin:0 0 16px;font-weight:700}
+  h1{font-family:var(--serif);font-weight:700;font-size:clamp(38px,6vw,56px);line-height:1.06;letter-spacing:-.015em;margin:0 0 20px;text-wrap:balance;max-width:19ch;color:var(--ink)}
+  .dek{font-size:23px;line-height:1.5;color:var(--muted);margin:0 0 28px;max-width:56ch}
+  .dek b{color:var(--ink);font-weight:700}
+  .meta{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 8px}
+  .pill{display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);font-size:14px;letter-spacing:.02em;font-weight:600;padding:7px 13px;border-radius:7px;border:1px solid var(--line-strong);background:var(--surface);color:var(--muted)}
+  .pill .dot{width:8px;height:8px;border-radius:50%;background:var(--accent)}
+  .pill.warn .dot{background:var(--warn)}
+  .pill.danger .dot{background:var(--danger)}
+
+  .rule{height:2px;background:var(--line);border:0;margin:48px 0}
+  section{margin-top:52px}
+  .kicker{font-family:var(--mono);font-size:14px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:700;margin:0 0 10px}
+  h2{font-family:var(--serif);font-weight:700;font-size:33px;line-height:1.14;letter-spacing:-.012em;margin:0 0 18px;text-wrap:balance;color:var(--ink)}
+  h3{font-size:20px;font-weight:800;margin:26px 0 10px;letter-spacing:.005em;color:var(--ink)}
+  p{margin:0 0 16px;max-width:64ch}
+  ul,ol{margin:0 0 16px;padding-left:1.4em;max-width:64ch}
+  li{margin:9px 0}
+  li::marker{color:var(--accent)}
+  strong{font-weight:700;color:var(--ink)}
+  em{font-style:italic;color:var(--ink)}
+
+  .note{border:1px solid var(--line);border-left-width:5px;border-radius:10px;background:var(--surface);padding:18px 22px;margin:20px 0;max-width:none}
+  .note>:last-child{margin-bottom:0}
+  .note .lede{font-weight:800;font-size:19px;margin:0 0 8px;display:flex;align-items:center;gap:11px}
+  .note p{max-width:62ch}
+  .note.danger{border-left-color:var(--danger);background:var(--danger-soft)}
+  .note.danger .lede{color:var(--danger)}
+  .note.good{border-left-color:var(--good);background:var(--good-soft)}
+  .note.good .lede{color:var(--good)}
+  .note.warn{border-left-color:var(--warn);background:var(--warn-soft)}
+  .note.warn .lede{color:var(--warn)}
+  .note.accent{border-left-color:var(--accent);background:var(--accent-soft)}
+  .note.accent .lede{color:var(--accent-ink)}
+  .tick{font-family:var(--mono);font-weight:800;font-size:17px}
+
+  .op{margin:22px 0}
+  .op-tag{display:inline-block;font-family:var(--mono);font-size:14px;font-weight:800;letter-spacing:.09em;padding:5px 12px;border-radius:6px;margin-bottom:2px;background:var(--surface-2);border:1px solid var(--line);color:var(--muted)}
+  .op-tag.c{color:var(--good);background:var(--good-soft);border-color:transparent}
+  .op-tag.u{color:var(--accent);background:var(--accent-soft);border-color:transparent}
+  .op-tag.d{color:var(--danger);background:var(--danger-soft);border-color:transparent}
+  .op .set{font-family:var(--mono);font-size:16px;color:var(--faint);margin-left:10px}
+
+  .tablewrap{overflow-x:auto;margin:18px 0;border:1px solid var(--line);border-radius:10px}
+  table{border-collapse:collapse;width:100%;font-size:17px;min-width:560px}
+  th,td{text-align:left;vertical-align:top;padding:13px 16px;border-bottom:1px solid var(--line)}
+  tr:last-child td{border-bottom:0}
+  thead th{background:var(--surface-2);font-family:var(--mono);font-size:13px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:700}
+  tbody tr:hover{background:var(--surface-2)}
+  td code{background:transparent;border:0;padding:0;font-size:.9em;color:var(--muted)}
+  .chip{font-family:var(--mono);font-size:13px;font-weight:800;letter-spacing:.03em;padding:3px 9px;border-radius:6px;white-space:nowrap}
+  .chip.over{color:var(--danger);background:var(--danger-soft)}
+  .chip.fill{color:var(--accent);background:var(--accent-soft)}
+  .chip.never{color:var(--good);background:var(--good-soft)}
+  .chip.warn{color:var(--warn);background:var(--warn-soft)}
+  .chip.plain{color:var(--muted);background:var(--surface-2);border:1px solid var(--line)}
+  .strike{text-decoration:line-through;color:var(--faint)}
+
+  pre.trace{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-left:5px solid var(--warn);border-radius:10px;padding:16px 20px;margin:18px 0;font-family:var(--mono);font-size:15px;line-height:1.7;color:var(--ink)}
+  pre.trace b{color:var(--danger)}
+
+  ol.steps{counter-reset:step;list-style:none;padding-left:0;max-width:64ch}
+  ol.steps>li{position:relative;padding-left:48px;margin:15px 0;min-height:32px}
+  ol.steps>li::before{counter-increment:step;content:counter(step);position:absolute;left:0;top:-2px;width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:16px;font-weight:800;background:var(--accent);color:#fff;border:0}
+  .foot{margin-top:60px;padding-top:24px;border-top:2px solid var(--line);font-size:15px;color:var(--faint);font-family:var(--mono)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <p class="eyebrow">Plan and build report · rev 3 · 18 Dec 2026 · signed: G1 = A, G2 = A, G3 = A · built test-first · preflight exit 0 · not committed</p>
+  <h1>A guard of the database: a PZSz senior tournament is SENIOR only</h1>
+  <blockquote>PPS are only SENIOR events. no V0 V1 should exist there.</blockquote>
+  <p class="dek">You chose D2 = A on 18 Dec 2026. This page is the plan of that guard. The released fix closes the path of 17 Dec 2026 in the code. The guard closes each other path in the database.</p>
+  <p class="dek"><b>You signed the plan on 18 Dec 2026. The guard is built with tests first and proven on LOCAL.</b> Nothing is committed, and nothing of the guard is on CERT or PROD.</p>
+  <div class="meta">
+    <span class="pill"><span class="dot"></span>CERT and PROD today: 0 rows break the rule (query of 18 Dec 2026).</span>
+    <span class="pill"><span class="dot"></span>The release has 1 migration.</span>
+    <span class="pill"><span class="dot"></span>Tests: pgTAP 2,258, pytest 3,809, LOCAL database 8 of 8.</span>
+    <span class="pill"><span class="dot"></span>Preflight: exit 0, all 26 gates passed.</span>
+    <span class="pill"><span class="dot"></span>No change of a screen.</span>
+  </div>
+  <hr class="rule">
+
+  <section>
+    <p class="kicker">00 · Your steps and your decisions</p>
+    <h2>Step 1: the command for the branch (done)</h2>
+    <p>You ran this command on 18 Dec 2026. Then preflight ended with exit 0.</p>
+    <pre style="white-space:pre-wrap;word-break:break-word"><code>git -C /Users/aleks/coding/SPWSranklist-claude-session-20261215-0225-6ed2e8 config branch.claude/pzsz-tournament-is-senior-only-guard.description $&#x27;The database refuses an age category in a PZSz senior tournament\n\nOn 17 Dec 2026 a recompute asked the database for five tournaments of the type PPS with the age categories V0, V1 and V2, and the database wrote them on CERT and PROD. The code was corrected on 18 Dec 2026 (main 70584f1a). Now a trigger on the tournament table refuses a PPS or MPS tournament with an age category other than SENIOR, and SENIOR in a tournament of each other type, on each write path. Its list of types is equal to the roster route of the organizer registry, and the tests RSEN.07 to RSEN.15 prove the rules. Six fixture tournaments of three pgTAP files became SENIOR tournaments. The merge also records the recompute fix as released in ADR-072, the specification and the RTM. The Release deploys to CERT and PROD: one migration, no change of the pipeline code or of a screen.\n\nCo-Authored-By: Claude Fable 5.2 &lt;noreply@anthropic.com&gt;&#x27;</code></pre>
+    <h2>Step 2: your word for the release (open)</h2>
+    <p>I commit and release only on your word. The Release applies one migration to CERT. Then you approve the PROD deploy. The merge also has the release record of the recompute fix.</p>
+
+    <h2>What you signed</h2>
+    <blockquote>Sign, G1 G2 G3 = A</blockquote>
+    <p>You signed this plan and the text of the amendment of ADR-100 on 18 Dec 2026. The amendment text:</p>
+    <blockquote>1. A tournament of a PZSz senior type (PPS, MPS) has the age category SENIOR and no other. 2. A tournament of each other type does not have the age category SENIOR. 3. The database refuses a write that breaks rule 1 or rule 2, on each write path. The error names the tournament, its type and its age category. 4. The list of the PZSz senior types of the database is equal to the roster route of the organizer registry. A test compares the two.</blockquote>
+    <p>Rule 2 is in the text, because you chose G2 = A.</p>
+
+    <h2>G1: the form of the guard (you chose A)</h2>
+    <p>The case: on 17 Dec 2026 the recompute asked the database for the tournament <code>PPS2e-V1-M-EPEE-2026-2027</code> for the result of Stocki Piotr (fencer 283).</p>
+    <div class="tablewrap"><table><thead><tr><th>Option</th><th>What occurs</th><th>Effect</th></tr></thead><tbody>
+    <tr><td><strong>A (recommended)</strong></td><td>A trigger on the tournament table refuses the row. The error is this sentence: “tournament PPS2e-V1-M-EPEE-2026-2027 has the type PPS and the age category V1: a PZSz senior tournament is SENIOR only (ADR-100)”.</td><td>The admin reads the cause in the error. The tournament table has one guard of this form already: <code>trg_tournament_type_matches_code</code> (the type agrees with the code). The migration checks the rows that exist and stops when one breaks a rule.</td></tr>
+    <tr><td>B</td><td>A CHECK constraint on the tournament table refuses the row. The error is the text of PostgreSQL with the name of the constraint.</td><td>Less code. But the error does not name the tournament or the rule in words.</td></tr>
+    </tbody></table></div>
+
+    <h2>G2: the second direction (you chose A)</h2>
+    <p>The case: PROD has 6 tournaments with the category SENIOR, and each has the type PPS. One of them is <code>PPS2e-SENIOR-M-EPEE-2026-2027</code>. No tournament of a different type has SENIOR.</p>
+    <div class="tablewrap"><table><thead><tr><th>Option</th><th>What occurs</th><th>Effect</th></tr></thead><tbody>
+    <tr><td><strong>A (recommended)</strong></td><td>The guard also refuses the category SENIOR in a tournament of each other type (PPW, MPW, PEW, MEW, MSW, PSW).</td><td>SENIOR is not a veteran category, and the ranking has no SENIOR list. A result in such a tournament counts in no ranking with no error. The guard makes that state impossible too.</td></tr>
+    <tr><td>B</td><td>The guard checks only rule 1.</td><td>A defect that writes SENIOR in a PPW tournament stays possible.</td></tr>
+    </tbody></table></div>
+
+    <h2>G3: an event that the drain cannot recompute (I24, you chose A)</h2>
+    <p>The case: on LOCAL I saved the birth year 1976 for Stocki Piotr (fencer 283). The year moves him from V1 to V2. The drain stopped with the error “Recompute would merge two joined brackets into EPEE/M/V2”. That rule is older than this plan (I22). Section 05 has the facts of what a stop does.</p>
+    <div class="tablewrap"><table><thead><tr><th>Option</th><th>What occurs</th><th>Effect</th></tr></thead><tbody>
+    <tr><td><strong>A (recommended)</strong></td><td>I write a plan page for I24, I25 and I22 as the next step. The guard does not wait for it.</td><td>The guard stays a small step with one migration. The drain gets its own design: which state a refused event gets, and what the admin reads.</td></tr>
+    <tr><td>B</td><td>The change of the drain goes into the release of the guard.</td><td>One release. But the design of the drain is not made yet, so the guard waits.</td></tr>
+    </tbody></table></div>
+
+    <div class="note"><p class="lede">The next step after this release</p><p>G3 = A: I write the plan page for I24, I25 and I22. It is the design of the drain for an event that it cannot recompute.</p></div>
+  </section>
+
+  <section>
+    <p class="kicker">01 · The solution</p>
+    <h2>Each writer gives its row to one guard</h2>
+    <p>The diagram shows the structure: 6 writers, the one guard, and the two results of a write. It also shows where the type list of the guard comes from.</p>
+    <figure style="margin:0;overflow-x:auto"><svg viewBox="0 0 1100 470" role="img" aria-label="Flow diagram: six writers give a tournament row to the database. The ingest of a PZSz senior event, the recompute drain, the ingest of an SPWS, EVF or FIE event with the EVF calendar sync, and the promote of an event give the row to the database function fn_find_or_create_tournament. The Admin form gives its row to fn_create_tournament. The draft commit writes a row with fn_commit_event_draft. Each row goes to the new guard of the tournament table. The guard reads the list of the PZSz senior types, PPS and MPS. A row that keeps the rule goes to the table tbl_tournament. A row that breaks the rule is refused with a sentence, nothing is written, and the failed run sends a message to Telegram. A test compares the type list of the guard with the organizer registry of the pipeline." xmlns="http://www.w3.org/2000/svg" style="max-width:100%;height:auto;font-family:Inter,system-ui,sans-serif">
+  <defs>
+    <marker id="guardflow-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--accent,#12467e)"/></marker>
+    <marker id="guardflow-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--good,#1d6b3f)"/></marker>
+    <marker id="guardflow-b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--bad,#a12a2a)"/></marker>
+  </defs>
+  <rect x="0" y="0" width="1100" height="470" fill="var(--surface,#ffffff)" stroke="var(--line,#c9d1dc)" rx="8"/>
+  <g font-size="13" fill="var(--ink,#16202c)">
+    <rect x="24" y="30" width="250" height="54" rx="8" fill="var(--bg,#eef1f6)" stroke="var(--accent,#12467e)" stroke-width="1.2"/>
+    <text x="149.0" y="52" text-anchor="middle" font-weight="600">Ingest of a PZSz senior event</text>
+    <text x="149.0" y="70" text-anchor="middle" font-size="12">CommitPzszSenior</text>
+    <rect x="24" y="100" width="250" height="54" rx="8" fill="var(--bg,#eef1f6)" stroke="var(--accent,#12467e)" stroke-width="1.2"/>
+    <text x="149.0" y="122" text-anchor="middle" font-weight="600">Recompute drain</text>
+    <text x="149.0" y="140" text-anchor="middle" font-size="12">Commit._commit_recompute</text>
+    <rect x="24" y="170" width="250" height="54" rx="8" fill="var(--bg,#eef1f6)" stroke="var(--accent,#12467e)" stroke-width="1.2"/>
+    <text x="149.0" y="192" text-anchor="middle" font-weight="600">Ingest: SPWS, EVF or FIE event</text>
+    <text x="149.0" y="210" text-anchor="middle" font-size="12">Commit, and the EVF calendar sync</text>
+    <rect x="24" y="240" width="250" height="54" rx="8" fill="var(--bg,#eef1f6)" stroke="var(--accent,#12467e)" stroke-width="1.2"/>
+    <text x="149.0" y="262" text-anchor="middle" font-weight="600">Promote of an event</text>
+    <text x="149.0" y="280" text-anchor="middle" font-size="12">fn_promote_event_apply</text>
+    <rect x="24" y="310" width="250" height="54" rx="8" fill="var(--bg,#eef1f6)" stroke="var(--accent,#12467e)" stroke-width="1.2"/>
+    <text x="149.0" y="332" text-anchor="middle" font-weight="600">Admin form: add a tournament</text>
+    <text x="149.0" y="350" text-anchor="middle" font-size="12">fn_create_tournament</text>
+    <rect x="24" y="380" width="250" height="54" rx="8" fill="var(--bg,#eef1f6)" stroke="var(--accent,#12467e)" stroke-width="1.2"/>
+    <text x="149.0" y="402" text-anchor="middle" font-weight="600">Draft commit</text>
+    <text x="149.0" y="420" text-anchor="middle" font-size="12">fn_commit_event_draft</text>
+    <rect x="350" y="118" width="220" height="104" rx="8" fill="var(--bg,#eef1f6)" stroke="var(--accent,#12467e)" stroke-width="1.2"/>
+    <text x="460.0" y="156" text-anchor="middle" font-weight="600">Database function</text>
+    <text x="460.0" y="174" text-anchor="middle" font-size="12">fn_find_or_create_</text>
+    <text x="460.0" y="191" text-anchor="middle" font-size="12">tournament</text>
+    <line x1="274" y1="57" x2="346" y2="136" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#guardflow-a)"/>
+    <line x1="274" y1="127" x2="346" y2="158" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#guardflow-a)"/>
+    <line x1="274" y1="197" x2="346" y2="182" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#guardflow-a)"/>
+    <line x1="274" y1="267" x2="346" y2="204" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#guardflow-a)"/>
+    <text x="312" y="78" text-anchor="middle" font-size="11" fill="var(--ink,#16202c)">row</text>
+    <rect x="650" y="176" width="200" height="118" rx="8" fill="var(--bg,#eef1f6)" stroke="var(--good,#1d6b3f)" stroke-width="2"/>
+    <text x="750.0" y="221" text-anchor="middle" font-weight="600">Guard of the</text>
+    <text x="750.0" y="239" text-anchor="middle" font-size="12">tournament table (new)</text>
+    <text x="750.0" y="256" text-anchor="middle" font-size="12">PPS or MPS = SENIOR</text>
+    <line x1="570" y1="170" x2="646" y2="212" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#guardflow-a)"/>
+    <text x="606" y="180" text-anchor="middle" font-size="11" fill="var(--ink,#16202c)">row</text>
+    <line x1="274" y1="337" x2="646" y2="252" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#guardflow-a)"/>
+    <line x1="274" y1="407" x2="646" y2="274" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#guardflow-a)"/>
+    <text x="440" y="322" text-anchor="middle" font-size="11" fill="var(--ink,#16202c)">row</text>
+    <text x="440" y="386" text-anchor="middle" font-size="11" fill="var(--ink,#16202c)">row</text>
+    <rect x="350" y="24" width="220" height="56" rx="8" fill="var(--bg,#eef1f6)" stroke="var(--accent,#12467e)" stroke-width="1.2"/>
+    <text x="460.0" y="47" text-anchor="middle" font-weight="600">Organizer registry</text>
+    <text x="460.0" y="65" text-anchor="middle" font-size="12">organizers.py: route ROSTER</text>
+    <rect x="650" y="24" width="200" height="56" rx="8" fill="var(--bg,#eef1f6)" stroke="var(--good,#1d6b3f)" stroke-width="2"/>
+    <text x="750.0" y="47" text-anchor="middle" font-weight="600">Type list of the guard</text>
+    <text x="750.0" y="65" text-anchor="middle" font-size="12">PPS, MPS</text>
+    <line x1="750" y1="80" x2="750" y2="172" stroke="var(--good,#1d6b3f)" stroke-width="1.6" marker-end="url(#guardflow-g)"/>
+    <text x="758" y="130" text-anchor="start" font-size="11" fill="var(--good,#1d6b3f)">types</text>
+    <line x1="570" y1="52" x2="650" y2="52" stroke="var(--good,#1d6b3f)" stroke-width="1.6" stroke-dasharray="6 4"/>
+    <text x="610" y="44" text-anchor="middle" font-size="11" fill="var(--good,#1d6b3f)">test: equal</text>
+    <rect x="906" y="118" width="170" height="64" rx="8" fill="var(--bg,#eef1f6)" stroke="var(--good,#1d6b3f)" stroke-width="2"/>
+    <text x="991.0" y="145" text-anchor="middle" font-weight="600">tbl_tournament</text>
+    <text x="991.0" y="163" text-anchor="middle" font-size="12">the row is written</text>
+    <line x1="850" y1="214" x2="902" y2="160" stroke="var(--good,#1d6b3f)" stroke-width="1.6" marker-end="url(#guardflow-g)"/>
+    <text x="872" y="146" text-anchor="middle" font-size="11" fill="var(--good,#1d6b3f)">rule kept</text>
+    <rect x="906" y="262" width="170" height="74" rx="8" fill="var(--bg,#eef1f6)" stroke="var(--bad,#a12a2a)" stroke-width="2"/>
+    <text x="991.0" y="285" text-anchor="middle" font-weight="600">Refused</text>
+    <text x="991.0" y="303" text-anchor="middle" font-size="12">error with a sentence,</text>
+    <text x="991.0" y="320" text-anchor="middle" font-size="12">no row written</text>
+    <line x1="850" y1="256" x2="902" y2="292" stroke="var(--bad,#a12a2a)" stroke-width="1.6" marker-end="url(#guardflow-b)"/>
+    <text x="872" y="324" text-anchor="middle" font-size="11" fill="var(--bad,#a12a2a)">rule broken</text>
+    <rect x="906" y="392" width="170" height="56" rx="8" fill="var(--bg,#eef1f6)" stroke="var(--accent,#12467e)" stroke-width="1.2"/>
+    <text x="991.0" y="415" text-anchor="middle" font-weight="600">Telegram</text>
+    <text x="991.0" y="433" text-anchor="middle" font-size="12">the run FAILED, with a link</text>
+    <line x1="991" y1="336" x2="991" y2="388" stroke="var(--bad,#a12a2a)" stroke-width="1.6" marker-end="url(#guardflow-b)"/>
+    <text x="999" y="366" text-anchor="start" font-size="11" fill="var(--bad,#a12a2a)">error</text>
+  </g>
+</svg>
+</figure>
+    <h2>One write, in the sequence of time</h2>
+    <p>The diagram shows the behaviour of one write. The upper part is the call of 17 Dec 2026 with the guard. The lower part is a correct call.</p>
+    <figure style="margin:0;overflow-x:auto"><svg viewBox="0 0 1120 868" role="img" aria-label="Sequence diagram: the recompute drain asks the database function fn_find_or_create_tournament for a tournament; the function writes a row to the table tbl_tournament; the table gives the row to the guard before the write; if the row has the type PPS and the age category V1, the guard refuses it, the table writes no row, the function gives the error to the recompute drain, and the workflow sends a message to Telegram; if the row has the type PPS and the category SENIOR, the guard allows it, the table writes the row and the function gives the tournament id to the recompute drain" style="width:100%;height:auto;color:var(--ink,#0f1319)">
+  <defs>
+    <marker id="guardseq-call" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="10" refX="10" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--accent,#12467e)"/></marker>
+    <marker id="guardseq-open" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M1,1 L10,6 L1,11" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6"/></marker>
+    <marker id="guardseq-call-r" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="10" refX="10" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--danger,#9e2418)"/></marker>
+    <marker id="guardseq-open-r" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M1,1 L10,6 L1,11" fill="none" stroke="var(--danger,#9e2418)" stroke-width="1.6"/></marker>
+  </defs>
+  <rect x="4" y="4" width="1112" height="860" rx="6" fill="none" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4"/>
+  <path d="M4 4 h565 v15 l-8 8 H4 z" fill="var(--accent-soft,#dbe7f5)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4"/>
+  <text x="14" y="21" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="11.5" font-weight="700" fill="var(--accent,#12467e)">sd One write of a tournament row, with the guard of the tournament table</text>
+  <rect x="476" y="36" width="618" height="760" rx="10" fill="var(--accent-soft,#dbe7f5)" fill-opacity="0.45" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.2" stroke-dasharray="3 4"/>
+  <text x="785" y="52" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="10.5" font-weight="700" letter-spacing="1" fill="var(--accent,#12467e)">DATABASE OF CERT OR PROD</text>
+  <path d="M90 118 L90 790" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <path d="M320 118 L320 790" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <path d="M560 118 L560 790" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <path d="M790 138 L790 790" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <path d="M1010 118 L1010 790" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <rect x="14" y="68" width="152" height="50" rx="2" fill="var(--bg,#fff)" stroke="var(--muted,#414b59)" stroke-width="1.5" stroke-dasharray="6 3"/>
+  <text x="90" y="81" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10" font-style="italic" fill="var(--muted,#414b59)">«external system»</text>
+  <text x="90" y="96" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">Telegram</text>
+  <text x="90" y="111" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11" fill="var(--muted,#414b59)">the admin reads it</text>
+  <rect x="244" y="68" width="152" height="50" rx="8" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.6"/>
+  <text x="320" y="89" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">Recompute drain</text>
+  <text x="320" y="106" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">GitHub Actions workflow</text>
+  <rect x="484" y="68" width="152" height="50" rx="8" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.6"/>
+  <text x="560" y="89" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">Database function</text>
+  <text x="560" y="106" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">find or create</text>
+  <g fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.6"><path d="M764 71 v24 a26 7 0 0 0 52 0 v-24"/><ellipse cx="790" cy="71" rx="26" ry="7"/></g>
+  <text x="790" y="119" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">tbl_tournament</text>
+  <text x="790" y="134" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">the tournament table</text>
+  <rect x="934" y="68" width="152" height="50" rx="8" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.6"/>
+  <text x="1010" y="89" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">Guard</text>
+  <text x="1010" y="106" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">trigger of the table (new)</text>
+  <rect x="555" y="226" width="10" height="184" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <rect x="785" y="260" width="10" height="116" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <rect x="1005" y="294" width="10" height="48" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <rect x="555" y="536" width="10" height="214" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <rect x="785" y="570" width="10" height="146" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <rect x="1005" y="604" width="10" height="34" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <rect x="10" y="160" width="1088" height="606" rx="3" fill="none" stroke="var(--muted,#414b59)" stroke-width="1.2"/>
+  <path d="M10 160 h44 v12 l-7 7 H10 z" fill="var(--accent-soft,#dbe7f5)" stroke="var(--muted,#414b59)" stroke-width="1.2"/>
+  <text x="18" y="174" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="11" font-weight="700" fill="var(--accent,#12467e)">alt</text>
+  <rect x="57" y="161" width="401" height="18" rx="3" fill="var(--surface,#fff)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1"/>
+  <text x="62" y="174" font-family="system-ui,sans-serif" font-size="11.5" font-style="italic" fill="currentColor">[the row breaks the rule: type PPS, category V1 (17 Dec 2026)]</text>
+  <path d="M10 474 H1098" stroke="var(--muted,#414b59)" stroke-width="1.2" stroke-dasharray="7 4" fill="none"/>
+  <rect x="15" y="477" width="332" height="18" rx="3" fill="var(--surface,#fff)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1"/>
+  <text x="20" y="490" font-family="system-ui,sans-serif" font-size="11.5" font-style="italic" fill="currentColor">[the row keeps the rule: type PPS, category SENIOR]</text>
+  <path d="M320 226 L555 226" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#guardseq-call)"/>
+  <text x="440" y="206" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">1 · write: a tournament</text>
+  <text x="440" y="220" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">PPS, category V1</text>
+  <path d="M565 260 L785 260" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#guardseq-call)"/>
+  <text x="675" y="254" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">2 · write: insert the row</text>
+  <path d="M795 294 L1005 294" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#guardseq-call)"/>
+  <text x="900" y="288" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">3 · check: PPS, V1</text>
+  <path d="M1005 342 L795 342" fill="none" stroke="var(--danger,#9e2418)" stroke-width="2.2" stroke-dasharray="6 4" marker-end="url(#guardseq-open-r)"/>
+  <text x="900" y="322" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" font-weight="700" fill="var(--danger,#9e2418)">refused: PPS is</text>
+  <text x="900" y="336" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" font-weight="700" fill="var(--danger,#9e2418)">SENIOR only</text>
+  <path d="M785 376 L565 376" fill="none" stroke="var(--danger,#9e2418)" stroke-width="2.2" stroke-dasharray="6 4" marker-end="url(#guardseq-open-r)"/>
+  <text x="675" y="370" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" font-weight="700" fill="var(--danger,#9e2418)">error, no row written</text>
+  <path d="M555 410 L320 410" fill="none" stroke="var(--danger,#9e2418)" stroke-width="2.2" stroke-dasharray="6 4" marker-end="url(#guardseq-open-r)"/>
+  <text x="440" y="404" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" font-weight="700" fill="var(--danger,#9e2418)">error with the sentence</text>
+  <path d="M320 458 L90 458" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#guardseq-open)"/>
+  <text x="205" y="438" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">4 · message: the run</text>
+  <text x="205" y="452" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">FAILED, with its link</text>
+  <path d="M320 536 L555 536" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#guardseq-call)"/>
+  <text x="440" y="516" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">1 · write: a tournament</text>
+  <text x="440" y="530" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">PPS, category SENIOR</text>
+  <path d="M565 570 L785 570" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#guardseq-call)"/>
+  <text x="675" y="564" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">2 · write: insert the row</text>
+  <path d="M795 604 L1005 604" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#guardseq-call)"/>
+  <text x="900" y="598" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">3 · check: PPS, SENIOR</text>
+  <path d="M1005 638 L795 638" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#guardseq-open)"/>
+  <text x="900" y="632" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">allowed</text>
+  <path d="M795 658 h30 v24 h-30" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#guardseq-call)"/>
+  <text x="835" y="673" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">4 · write: the row</text>
+  <path d="M785 716 L565 716" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#guardseq-open)"/>
+  <text x="675" y="710" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">the tournament id</text>
+  <path d="M555 750 L320 750" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#guardseq-open)"/>
+  <text x="440" y="744" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">the tournament id</text>
+  <path d="M12 800 H1108" stroke="var(--line-strong,#b3bdcc)" stroke-width="1" fill="none"/>
+  <path d="M20 820 H52" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#guardseq-call)"/>
+  <text x="60" y="824" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">call: the sender waits</text>
+  <path d="M220 820 H252" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#guardseq-open)"/>
+  <text x="260" y="824" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">message: the sender does not wait</text>
+  <path d="M489 820 H521" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#guardseq-open)"/>
+  <text x="529" y="824" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">answer</text>
+  <rect x="600" y="812" width="9" height="16" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <text x="628" y="824" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">a participant at work</text>
+  <rect x="784" y="813" width="28" height="14" rx="3" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.4"/>
+  <text x="822" y="824" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">part of our system</text>
+  <g fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"><path d="M963 815 v9 a10 3 0 0 0 20 0 v-9"/><ellipse cx="973" cy="815" rx="10" ry="3"/></g>
+  <text x="997" y="824" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">data store</text>
+  <rect x="22" y="837" width="28" height="14" rx="1" fill="var(--bg,#fff)" stroke="var(--muted,#414b59)" stroke-width="1.3" stroke-dasharray="5 3"/>
+  <text x="60" y="848" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">system of a different party</text>
+  <rect x="253" y="837" width="28" height="14" rx="4" fill="var(--accent-soft,#dbe7f5)" fill-opacity="0.6" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.2" stroke-dasharray="3 4"/>
+  <text x="291" y="848" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">environment or platform</text>
+</svg>
+</figure>
+    <h2>The parts of the database</h2>
+    <ul>
+      <li><b>The type list:</b> the function <code>fn_roster_tournament_types()</code> gives PPS and MPS. It is the only place of the list in the database.</li>
+      <li><b>The guard:</b> the function <code>fn_guard_tournament_senior_only()</code> and the trigger <code>trg_tournament_senior_only</code>. The trigger runs before each insert and before each change of the type or the age category.</li>
+      <li><b>The check of the rows that exist:</b> the migration counts the rows that break a rule. It stops with an error and changes nothing when the count is not 0.</li>
+    </ul>
+    <p>The guard reads the tournament row only. It does not read a result, and it does not change the age category on a result row.</p>
+  </section>
+
+  <section>
+    <p class="kicker">02 · The effect on each writer</p>
+    <h2>No writer of today changes its behaviour</h2>
+    <div class="tablewrap"><table><thead><tr><th>Writer</th><th>Code</th><th>What it writes today</th><th>With the guard</th></tr></thead><tbody>
+    <tr><td>Ingest of a PZSz senior event</td><td><code>CommitPzszSenior</code></td><td>It asks for SENIOR each time.</td><td>No change.</td></tr>
+    <tr><td>Recompute drain</td><td><code>Commit._commit_recompute</code></td><td>The released code keeps the SENIOR tournament (ADR-072, amendment of 2026-12-17).</td><td>No change. A new defect is refused before a result moves.</td></tr>
+    <tr><td>Ingest of an SPWS, EVF or FIE event, and the EVF calendar sync</td><td><code>Commit</code>, <code>fn_ingest_evf_calendar</code></td><td>They write the types PPW, MPW, PEW, MEW, MSW and PSW with V0 to V4.</td><td>No change.</td></tr>
+    <tr><td>Promote of an event</td><td><code>fn_promote_event_apply</code></td><td>It writes the tournaments of CERT to PROD. CERT has the same guard.</td><td>No change. See I14 for the minutes between the two deploys.</td></tr>
+    <tr><td>Admin form “add a tournament”</td><td><code>fn_create_tournament</code></td><td>The form gives the types PPW, MPW, PEW, MEW, MSW, PSW and the categories V0 to V4.</td><td>No change. The form cannot break a rule, so it needs no new text.</td></tr>
+    <tr><td>Draft commit</td><td><code>fn_commit_event_draft</code></td><td>It writes the tournaments of a draft of a closed season.</td><td>No change for a correct draft.</td></tr>
+    </tbody></table></div>
+    <p>If the guard refuses a row in the drain, the workflow run fails and sends a message to Telegram. The function <code>fn_find_or_create_tournament</code> raises the error before a result is moved, so the results of the event stay as they are.</p>
+  </section>
+
+  <section>
+    <p class="kicker">03 · The build, tests first</p>
+    <h2>The steps</h2>
+    <ol>
+      <li>I write the new tests RSEN.07 to RSEN.15. They fail, because the guard does not exist.</li>
+      <li>I correct the 6 fixture tournaments of the 3 pgTAP files (I20). I run the 3 files with no guard: each assertion must stay green.</li>
+      <li>I write the migration <code>20261220000001_pzsz_tournament_is_senior_only.sql</code>: the type list, the guard and the check of the rows that exist.</li>
+      <li>I run the new tests, the full pgTAP suite, pytest and postgrestools to green.</li>
+      <li>I make LOCAL a copy of PROD and apply the migration. I call <code>fn_find_or_create_tournament</code> with PPS and V1 for <code>PPS2e-2026-2027</code>. The database must refuse the call.</li>
+      <li>On the same LOCAL I save a birth year of fencer 283 and run the drain. The 6 PZSz tournaments and their 17 results must stay equal.</li>
+      <li>I write the documents: the amendment of ADR-100, the note of ADR-072, the handbook, the specification and the RTM.</li>
+      <li>I run preflight to exit 0. Then you run the branch command, and you give your word for the release.</li>
+    </ol>
+    <h2>The fixtures to correct (I20)</h2>
+    <div class="tablewrap"><table><thead><tr><th>File</th><th>Tournaments</th><th>Today</th></tr></thead><tbody>
+    <tr><td><code>80_season_scoring_contract.sql</code></td><td>4</td><td><code>SS26-TYPE-PPS-N24</code>, <code>SS26-TYPE-CACHE-PPS</code>, <code>RG-PPS-T</code>, <code>CARRYPOS-PREV-T</code>: type PPS with V2.</td></tr>
+    <tr><td><code>104_carry_stop_results.sql</code></td><td>1</td><td><code>PPS97-V1-M-EPEE-2026-2027</code>: type PPS with V1.</td></tr>
+    <tr><td><code>147_planned_to_completed.sql</code></td><td>1</td><td><code>PPS6s-V2-M-SABRE-2091-2092</code>: type PPS with V2.</td></tr>
+    </tbody></table></div>
+    <p>Each of the 6 becomes a SENIOR tournament. Its result gets the age category of the fencer on the row. The ranking reads the birth year of the fencer first, so each assertion of the ranking keeps its value.</p>
+    <h2>The new tests</h2>
+    <div class="tablewrap"><table><thead><tr><th>Test</th><th>Kind</th><th>What it proves</th></tr></thead><tbody>
+    <tr><td>RSEN.07</td><td>pytest, CI</td><td>The type list of the guard in the newest migration is equal to the roster route of the organizer registry (<code>organizers.roster_types()</code>).</td></tr>
+    <tr><td>RSEN.08</td><td>pytest, LOCAL database</td><td>The type list of the guard in the database is equal to the roster route of the organizer registry.</td></tr>
+    <tr><td>RSEN.09</td><td>pgTAP</td><td>A new tournament of the type PPS with the category V1 is refused, and the error has the sentence.</td></tr>
+    <tr><td>RSEN.10</td><td>pgTAP</td><td>A new tournament of the type MPS with the category V0 is refused.</td></tr>
+    <tr><td>RSEN.11</td><td>pgTAP</td><td>A change of a SENIOR tournament of the type PPS to the category V2 is refused.</td></tr>
+    <tr><td>RSEN.12</td><td>pgTAP</td><td><code>fn_find_or_create_tournament</code> with PPS and V1 is refused and writes no row. This is the call of 17 Dec 2026.</td></tr>
+    <tr><td>RSEN.13</td><td>pgTAP</td><td>A new tournament of the type PPS with the category SENIOR is written.</td></tr>
+    <tr><td>RSEN.14</td><td>pgTAP</td><td>A new tournament of the type PPW with the category SENIOR is refused (G2 = A).</td></tr>
+    <tr><td>RSEN.15</td><td>pgTAP</td><td>No row of the tournament table breaks a rule.</td></tr>
+    </tbody></table></div>
+  </section>
+
+  <section>
+    <p class="kicker">04 · The release</p>
+    <h2>One migration, to CERT and then to PROD</h2>
+    <ol>
+      <li>The merge to main starts the CI run and the Release run.</li>
+      <li>The Release applies the migration to CERT. The migration stops if a row of CERT breaks a rule.</li>
+      <li>You approve the PROD deploy. The migration stops if a row of PROD breaks a rule.</li>
+      <li>I read the trigger and the count of wrong rows on CERT and on PROD, with a query.</li>
+    </ol>
+    <p>The query of 18 Dec 2026 found 0 rows that break rule 1 or rule 2 on CERT and on PROD. I do not write a test row to CERT or to PROD.</p>
+  </section>
+
+  <section>
+    <p class="kicker">05 · Issues</p>
+    <h2>The facts of I24</h2>
+    <ul>
+      <li>The drain recomputes the queued events in one loop. An error of one event ends the loop.</li>
+      <li>The drain marks the events as done only after the loop. After an error, no event of the batch is marked, also not the events that were recomputed with no error.</li>
+      <li>The next drain, 15 minutes later, claims the same events and stops at the same event.</li>
+      <li>Each failed run sends the message “Recompute self-heal drain FAILED” with the link of the run.</li>
+      <li>So one refused event holds each other queued event, and the message repeats each 15 minutes, until an admin removes the cause.</li>
+    </ul>
+    <p>Code: <code>drain_recompute_queue</code> in <code>python/pipeline/recompute/worker.py</code>, <code>claim_recompute_batch</code> in <code>python/pipeline/db_connector.py</code>, the step “Notify failure” of <code>recompute-drain-prod.yml</code>.</p>
+    <h2>The list</h2>
+    <div class="tablewrap"><table><thead><tr><th>No.</th><th>Issue</th><th>State</th></tr></thead><tbody>
+    <tr><td>I19</td><td>No guard of the database refuses an age category in a PPS or MPS tournament.</td><td>This plan.</td></tr>
+    <tr><td>I20</td><td>3 pgTAP files have 6 fixture tournaments of the type PPS with an age category.</td><td>Step 2 of the build. Each becomes a SENIOR tournament, and its result gets the age category of the fencer on the row, as the ingest writes it.</td></tr>
+    <tr><td>I23</td><td>No check of the system looks for a PZSz tournament with an age category.</td><td>Closed by this plan: the guard makes the state impossible, and the migration stops when a row breaks a rule.</td></tr>
+    <tr><td>I14</td><td>Between the deploy to CERT and the deploy to PROD, the promote gate stops a promote with <code>input.schema</code>.</td><td>Expected. It ends when you approve the PROD deploy.</td></tr>
+    <tr><td>I24</td><td>New. One event that the drain cannot recompute stops the whole drain, and the stop repeats each 15 minutes.</td><td>G3. Facts in section 05.</td></tr>
+    <tr><td>I25</td><td>New. The Telegram message of a failed drain has the link of the run only. It does not have the sentence of the error.</td><td>With I24, in the same plan.</td></tr>
+    <tr><td>I22</td><td>The drain refuses a birth-year change that moves a fencer to a different age category in an event with a joined bracket.</td><td>It is the known cause of I24. With I24, in the same plan.</td></tr>
+    </tbody></table></div>
+  </section>
+
+  <section>
+    <p class="kicker">06 · The build result</p>
+    <h2>Each check and its result</h2>
+    <div class="tablewrap"><table><thead><tr><th>Step</th><th>Result</th></tr></thead><tbody>
+    <tr><td>Tests first</td><td>RSEN.07 and RSEN.08 failed (no type list). In the new pgTAP file 6 assertions failed and 2 did not run.</td></tr>
+    <tr><td>Fixtures (I20)</td><td>The 6 fixture tournaments are SENIOR tournaments. With no guard, the 88 assertions of the 3 files stayed green.</td></tr>
+    <tr><td>Migration</td><td><code>20261220000001_pzsz_tournament_is_senior_only.sql</code>: the type list, the check of the rows that exist, the guard.</td></tr>
+    <tr><td>After the migration</td><td>The new pgTAP file: 9 of 9. RSEN.07 and RSEN.08: passed.</td></tr>
+    <tr><td>Full suites</td><td>pgTAP 2,258 assertions in 163 files, each file ran its plan. pytest 3,809 passed. The LOCAL database tests: 8 of 8.</td></tr>
+    <tr><td>Static gates</td><td>ruff, ruff format, basedpyright and postgrestools: 0 findings.</td></tr>
+    <tr><td>Rehearsal, part 1</td><td>LOCAL as a copy of PROD. The call of 17 Dec 2026 for <code>PPS2e-2026-2027</code> was refused with the sentence. The table had 893 tournaments before and after.</td></tr>
+    <tr><td>Rehearsal, part 2</td><td>A birth-year save of fencer 283 put 22 events on the queue. The drain recomputed them. The 6 PZSz tournaments and their 17 results: 0 rows changed.</td></tr>
+    <tr><td>PROD data and the guard</td><td>A fresh copy of PROD was loaded on LOCAL with the guard: 893 tournaments, 3,171 results, 0 rows refused.</td></tr>
+    <tr><td>Preflight</td><td>Exit 0: all 26 gates passed, with LOCAL as a copy of PROD (893 tournaments, 3,171 results, 326 registrations).</td></tr>
+    </tbody></table></div>
+    <h2>The files of the change</h2>
+    <div class="tablewrap"><table><thead><tr><th>Part</th><th>Files</th></tr></thead><tbody>
+    <tr><td>Migration</td><td><code>supabase/migrations/20261220000001_pzsz_tournament_is_senior_only.sql</code></td></tr>
+    <tr><td>Tests</td><td><code>supabase/tests/162_pzsz_tournament_senior_only.sql</code> (new), RSEN.07 in <code>python/tests/test_recompute_keeps_senior_results.py</code>, RSEN.08 in <code>python/tests/test_pipeline_integration.py</code></td></tr>
+    <tr><td>Fixtures</td><td><code>supabase/tests/80_season_scoring_contract.sql</code>, <code>104_carry_stop_results.sql</code>, <code>147_planned_to_completed.sql</code></td></tr>
+    <tr><td>ADR</td><td>ADR-100: the amendment of 2026-12-18 with its decision diagram. ADR-072: the release record and the note about the guard.</td></tr>
+    <tr><td>Handbook</td><td>The page Ingestion has a new section with a flow diagram and a sequence diagram of the code. The page Identity and Recompute now says that a PZSz senior result is never moved.</td></tr>
+    <tr><td>Governance</td><td>The specification (ADR-100 row, ADR-072 row, pgTAP total 2,258) and the RTM (RSEN.07 to RSEN.15 built, RSEN.01 to RSEN.06 released).</td></tr>
+    <tr><td>Diagrams</td><td>3 files in <code>doc/assets/diagrams/</code>: <code>pzsz-tournament-senior-only-decision.svg</code>, <code>-flow.svg</code>, <code>-sequence.svg</code>.</td></tr>
+    </tbody></table></div>
+    <p>The handbook also had a gap from the recompute fix: the page Identity and Recompute named only the international result as “never moved”. It now names the PZSz senior result too.</p>
+  </section>
+
+  <p class="foot">Plan and build report · rev 3 · 18 Dec 2026 · signed · built, preflight exit 0, not committed · waits for your word</p>
+</div>
+</body>
+</html>

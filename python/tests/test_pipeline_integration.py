@@ -18,6 +18,8 @@ Plan IDs P3.INT.1 - P3.INT.5 (P3.INT.5: the module leaves LOCAL as it found
 it, ADR-119 G20) and DRYRUN.02 (the XML dry run on LOCAL, ADR-119 G23).
 FTLAPI.KEPT.09: the real database function keeps the list that the reader makes
 (fix plan kept-events-list-accepts-age-and-size, F2b, 17 Dec 2026).
+RSEN.08: the type list of the database guard of the tournament table is the
+roster route of the organizer registry (ADR-100, amendment of 2026-12-18).
 """
 
 from __future__ import annotations
@@ -450,3 +452,22 @@ def test_FTLAPI_KEPT_09_the_database_keeps_the_list_that_the_reader_makes():
     finally:
         _psql(f"DELETE FROM tbl_ftl_events_list WHERE txt_tournament_id = '{tid}'")
     assert _psql("SELECT count(*) FROM tbl_ftl_events_list") == before
+
+
+def test_RSEN_08_the_guard_of_the_database_has_the_roster_types():
+    """RSEN.08 (ADR-100, amendment of 2026-12-18; plan
+    pzsz-tournament-senior-only-guard-plan-2026-12-18). The database refuses an
+    age category other than SENIOR in a tournament of a PZSz senior type. The
+    list of those types in the LOCAL database is equal to the roster route of
+    the organizer registry, and the trigger that reads it is on the tournament
+    table. RSEN.07 compares the migration text; this test reads the database.
+    Read only."""
+    from python.pipeline import organizers
+
+    listed = _psql("SELECT array_to_string(fn_roster_tournament_types(), ',')")
+    assert sorted(listed.split(",")) == sorted(organizers.roster_types())
+    trigger = _psql(
+        "SELECT count(*) FROM pg_trigger WHERE tgrelid = 'public.tbl_tournament'::regclass "
+        "AND tgname = 'trg_tournament_senior_only' AND tgenabled = 'O'"
+    )
+    assert trigger == "1"

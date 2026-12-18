@@ -125,7 +125,7 @@
 </head>
 <body>
 <div class="wrap">
-  <p class="eyebrow">Build report · rev 4 · ADR-121 §4 amendment, ADR-130 correction K3 · 17 Dec 2026 · released to CERT and PROD</p>
+  <p class="eyebrow">Build report · rev 5 · ADR-121 §4 amendment, ADR-130 correction K3 · 18 Dec 2026 · released to CERT and PROD · record on main</p>
   <h1>The fix is released: the function on CERT accepts the list that the reader keeps.</h1>
   <p class="dek">I built release 1 of the plan that you signed (“Sign, D1 = A, D2 = A”), tests first. The four new tests failed before the fix, and one of them gave the same error on LOCAL as your ingest got on CERT. They pass now.</p>
   <p class="dek"><b>The fix is on CERT and on PROD since 17 Dec 2026 (main <code>bc7e2af5</code>, CI run 50158163947, Release run 50158712142).</b> I read the function on each: it accepts the fields age and size. You can start the Łomianki ingest on CERT.</p>
@@ -154,9 +154,8 @@
     <tr><td>Newest kept list of Łomianki</td><td>16 Dec 2026, 17:47 UTC</td><td></td></tr>
     </tbody></table></div>
 
-    <h2>Step 3: the release record of this fix (I16)</h2>
-    <p>The record is ready on the branch <code>claude/kept-events-list-fix-recorded-as-released</code>, not committed. ADR-121, ADR-130, the specification and 4 rows of the RTM say “released to CERT and PROD on 2026-12-17 (main bc7e2af5, CI run 50158163947, Release run 50158712142)”. This page is a part of that commit. Run this one command. Then I run preflight, and I commit and push on your word. The change is documents only, so the Release run does not deploy.</p>
-    <pre style="white-space:pre-wrap;word-break:break-word"><code>git -C /Users/aleks/coding/SPWSranklist-claude-session-20261215-0225-6ed2e8 config branch.claude/kept-events-list-fix-recorded-as-released.description $&#x27;Kept Tournament Events List fix recorded as released on CERT and PROD\n\nADR-121, ADR-130, the specification and four rows of the RTM said that the fix was built and not released. The fix is on CERT and PROD since 17 Dec 2026 (main bc7e2af5), and the documents now say so with the CI run and the Release run. The build report has the release result. Documents only: the Release run does not deploy.\n\nCo-Authored-By: Claude Fable 5.2 &lt;noreply@anthropic.com&gt;&#x27;</code></pre>
+    <h2>Step 3: the release record of this fix (I16, done)</h2>
+    <p>The record is on main since 18 Dec 2026 (main <code>70584f1a</code>). It went with the fix of the recompute of a PZSz senior event. ADR-121, ADR-130, the specification and 4 rows of the RTM say “released to CERT and PROD on 2026-12-17 (main bc7e2af5, CI run 50158163947, Release run 50158712142)”. The branch <code>claude/kept-events-list-fix-recorded-as-released</code> is not necessary, and you run no command for it.</p>
 
     <h2>R1: the release record of the fix of the age of a fencer (your item 1)</h2>
     <p>ADR-129, ADR-130, the specification and the RTM said “not released” for the fix that is on CERT and PROD since today (main <code>fe8e7cfe</code>). This branch changes ADR-130, the specification and the RTM in each case.</p>

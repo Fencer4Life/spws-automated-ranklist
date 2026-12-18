@@ -8,7 +8,7 @@ ADR-070 (identity) / ADR-071 (dedup) — the change *sources*; ADR-041 (edge-fun
 ADR-074 (no-halt recompute). This ADR builds the **self-healing** half of the pipeline.
 **Amended by:** [ADR-105](105-international-results-keep-source-bracket.md) (2026-10-01 — an international result stays in its stored tournament with its N and place); the 2026-10-01 provenance amendment below (a recompute writes the stored name, confidence and method back verbatim); [ADR-123](123-results-keep-source-place.md) §2 and §3 (2026-12-02 — a recompute names each result that it files under another V-cat, and checks the places).
 
-**Amendment of 2026-12-17:** a recompute keeps each result of a PZSz senior event in its tournament. The user ordered the fix in chat on 2026-12-17 ("create a fix for this. NOW", "TDD!"). The user signed the text of the amendment in chat on 2026-12-18 ("Sign, release now"). The build is of 2026-12-17.
+**Amendment of 2026-12-17:** a recompute keeps each result of a PZSz senior event in its tournament. The user ordered the fix in chat on 2026-12-17 ("create a fix for this. NOW", "TDD!"). The user signed the text of the amendment in chat on 2026-12-18 ("Sign, release now"). It is released to CERT and PROD on 2026-12-18 (main 70584f1a, CI run 50234514022, Release run 50234871860).
 
 ## Context
 
@@ -257,8 +257,10 @@ The write step filed each result under the age category of the fencer, as for a 
 3. The recompute writes the age category of the fencer on the row (`enum_source_age_category`). It reads the birth year, as the ingest of a PZSz senior event does ([ADR-100](100-pzsz-senior-result-ingestion.md)). So a new birth year changes that category and the score, and nothing else.
 4. The joined module never files a roster type.
 
-**Code.** `roster_types()` in `python/pipeline/organizers.py`; `ROSTER_TYPES`, `SOURCE_FIELD_TYPES` and `module_for` in `python/pipeline/joined_brackets/__init__.py`; `Commit._commit_recompute` in `python/pipeline/plugins/ingest.py`. Tests: RSEN.01 to RSEN.06 (`python/tests/test_recompute_keeps_senior_results.py`). RSEN.03 reads the organizer registry, so a new organizer cannot get the category module with no decision.
+**Code.** `roster_types()` is in `python/pipeline/organizers.py`. `ROSTER_TYPES`, `SOURCE_FIELD_TYPES` and `module_for` are in `python/pipeline/joined_brackets/__init__.py`. `Commit._commit_recompute` is in `python/pipeline/plugins/ingest.py`. Tests: RSEN.01 to RSEN.06 (`python/tests/test_recompute_keeps_senior_results.py`). RSEN.03 reads the organizer registry, so a new organizer cannot get the category module with no decision.
 
 **Proof on LOCAL.** A birth-year save of a fencer with a result at `PPS2e-2026-2027` put 22 events on the queue. The drain recomputed the 22 events. The 6 senior tournaments and their 17 results were the same before and after.
 
-**Open.** A guard of the database that refuses an age category in a tournament of the type PPS or MPS. Three pgTAP files have fixtures of such tournaments, and the guard needs them corrected first. It is a separate step.
+**Release.** The fix is released to CERT and PROD on 2026-12-18 (main 70584f1a, CI run 50234514022, Release run 50234871860). After the release a query on CERT and on PROD showed 6 PZSz tournaments, each SENIOR, with 17 results, and an empty queue.
+
+**Open.** A guard of the database that refuses an age category in a tournament of the type PPS or MPS. The user chose it on 2026-12-18 (D2 = A of the report) and signed its plan `doc/plans/pzsz-tournament-senior-only-guard-plan-2026-12-18.html` on the same day. The guard is the amendment of 2026-12-18 of [ADR-100](100-pzsz-senior-result-ingestion.md). It is built and not released yet.

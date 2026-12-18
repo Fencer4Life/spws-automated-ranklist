@@ -17,12 +17,19 @@ PZSz field is never split (ADR-100, ADR-111).
            category, never SENIOR;
 - RSEN.06  a birth year that gives a different age category changes the
            source category of the row only: no move, no new tournament.
+- RSEN.07  the type list of the database guard (a PZSz senior tournament is
+           SENIOR only) is equal to the roster route of the organizer
+           registry. RSEN.08 reads the same list from the LOCAL database
+           (test_pipeline_integration.py); RSEN.09 to RSEN.15 are pgTAP
+           (supabase/tests/162_pzsz_tournament_senior_only.sql).
 
 All names and numbers are invented.
 """
 
 from __future__ import annotations
 
+import re
+from pathlib import Path
 from unittest.mock import MagicMock
 
 import pytest
@@ -179,3 +186,25 @@ class TestRecomputeOfASeniorEvent:
         moved = next(r for r in rows_m if r["id_fencer"] == 903)
         assert (moved["int_place"], n_m, moved["enum_source_age_category"]) == (70, 142, "V1")
         assert ctx.get("committed")["moved"] == []
+
+
+def test_RSEN_07_the_type_list_of_the_guard_is_the_roster_route():
+    """RSEN.07 (ADR-100, amendment of 2026-12-18; plan
+    pzsz-tournament-senior-only-guard-plan-2026-12-18, G1 = A). The database
+    refuses an age category other than SENIOR in a tournament of a PZSz senior
+    type. Its list of those types is one function, and the list of the pipeline
+    is the roster route of the organizer registry. A new roster type in one of
+    the two and not in the other fails here.
+
+    The list of the database comes from the newest migration that defines it."""
+    migrations = Path(__file__).resolve().parents[2] / "supabase" / "migrations"
+    head = "FUNCTION fn_roster_tournament_types("
+    with_list = [m for m in migrations.glob("*.sql") if head in m.read_text(encoding="utf-8")]
+    assert with_list, "no migration defines fn_roster_tournament_types"
+    newest = max(with_list, key=lambda m: m.name)
+    text = newest.read_text(encoding="utf-8")
+    body = text[text.index(head) :]
+    body = body[: body.index("$$;")]
+    listed = re.search(r"ARRAY\[([^\]]*)\]", body)
+    assert listed, f"{newest.name}: the function has no list of types"
+    assert sorted(re.findall(r"'([A-Z]+)'", listed.group(1))) == sorted(organizers.roster_types())
