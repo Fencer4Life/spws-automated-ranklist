@@ -51,6 +51,16 @@ MODULE_BY_ENGINE: dict[str, str] = {
 # (ADR-119 §2): PEW, MEW, MSW, PSW.
 INTERNATIONAL_TYPES = _organizers.international_types()
 
+# The roster route's tournament types: PPS, MPS. A PZSz senior event has one
+# tournament for the whole senior field (ADR-100).
+ROSTER_TYPES = _organizers.roster_types()
+
+# The types whose result stays in the tournament of its source, with the place
+# and N of the source: only a domestic type is filed by age category. On
+# 17 Dec 2026 a recompute filed the nine results of a PPS event by age
+# category, because only the international types were named here.
+SOURCE_FIELD_TYPES = INTERNATIONAL_TYPES | ROSTER_TYPES
+
 
 class UnknownScoringEngine(ValueError):
     """The engine assigned to a tournament type has no joined-bracket module."""
@@ -300,11 +310,12 @@ _MODULES: dict[str, JoinedBracketModule] = {
 
 def module_for(engine_code: str | None, tourn_type: str | None) -> JoinedBracketModule:
     """The module paired with the engine assigned to a tournament type; for an
-    international type, the source-field module (ADR-105).
+    international type and for a roster type (a PZSz senior event), the
+    source-field module (ADR-105; ADR-072, amendment of 2026-12-17).
 
     Raises ``UnknownScoringEngine`` for a code the pipeline does not know, and
-    ``JoinedBracketNotAllowed`` for an international type assigned the joined
-    module.
+    ``JoinedBracketNotAllowed`` for an international or roster type assigned
+    the joined module.
     """
     name = MODULE_BY_ENGINE.get(engine_code) if isinstance(engine_code, str) else None
     if name is None:
@@ -317,7 +328,12 @@ def module_for(engine_code: str | None, tourn_type: str | None) -> JoinedBracket
             f"{tourn_type} is international and is published per category; it cannot "
             f"be filed by {JOINED_BRACKET_CATEGORY_PLACE} (engine {engine_code})."
         )
-    if tourn_type in INTERNATIONAL_TYPES:
+    if name == JOINED_BRACKET_CATEGORY_PLACE and tourn_type in ROSTER_TYPES:
+        raise JoinedBracketNotAllowed(
+            f"{tourn_type} is a senior event with one tournament for its field; it "
+            f"cannot be filed by {JOINED_BRACKET_CATEGORY_PLACE} (engine {engine_code})."
+        )
+    if tourn_type in SOURCE_FIELD_TYPES:
         return _MODULES[SOURCE_FIELD_PLACE]
     return _MODULES[name]
 
@@ -327,7 +343,9 @@ __all__ = [
     "JOINED_BRACKET_CATEGORY_PLACE",
     "MODULE_BY_ENGINE",
     "PER_CATEGORY_RENUMBER",
+    "ROSTER_TYPES",
     "SOURCE_FIELD_PLACE",
+    "SOURCE_FIELD_TYPES",
     "BracketField",
     "CategoryPlan",
     "JoinedBracketModule",

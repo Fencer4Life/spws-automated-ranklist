@@ -17,6 +17,7 @@ from python.pipeline.core.contract import Context, ListingRefused, PluginKind, S
 from python.pipeline.ir import SourceKind
 from python.pipeline.joined_brackets import (
     PER_CATEGORY_RENUMBER,
+    ROSTER_TYPES,
     SOURCE_FIELD_PLACE,
     BracketField,
     CategoryPlan,
@@ -600,7 +601,17 @@ class Commit(BasePlugin):
                     module, rows_m, groups, (weapon, gender, vcat)
                 )
             rows = [self._recompute_row(m, r) for m, r in zip(rows_m, plan.rows, strict=True)]
-            if module.name == SOURCE_FIELD_PLACE:
+            if module.name == SOURCE_FIELD_PLACE and ttype in ROSTER_TYPES:
+                # A PZSz senior event (ADR-100): the tournament is SENIOR and
+                # holds the whole field. The row carries the age category of
+                # the fencer, as the ingest wrote it (CommitPzszSenior), so a
+                # new birth year changes that category and nothing else.
+                for m, row in zip(rows_m, rows, strict=True):
+                    by = getattr(m, "governed_birth_year", None)
+                    row["enum_source_age_category"] = (
+                        vcat_for_age(season_end - by) if (by is not None and season_end) else None
+                    )
+            elif module.name == SOURCE_FIELD_PLACE:
                 # ADR-105 with the ADR-056 revision: the stored tournament is the
                 # source bracket the fencer fenced, so it is written as the row's
                 # source category and the V-cat guard trusts it over the BY.

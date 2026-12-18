@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Report: a recompute split a PZSz senior event. The revert and the fix</title>
+<style>
+  :root{
+    --bg:#e8ecf3; --surface:#ffffff; --surface-2:#dce2ec;
+    --ink:#0f1319; --muted:#414b59; --faint:#6b7482;
+    --line:#c9d1dc; --line-strong:#b3bdcc;
+    --accent:#12467e; --accent-ink:#0d3763; --accent-soft:#dbe7f5;
+    --danger:#9e2418; --danger-soft:#f7ddd9;
+    --good:#0f5f37; --good-soft:#d8eede;
+    --warn:#7a4d02; --warn-soft:#f4e6c8;
+    --serif:"Iowan Old Style","Charter","Palatino Linotype",Palatino,Georgia,serif;
+    --sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,"Cascadia Code",Consolas,monospace;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --bg:#12151b; --surface:#1b2029; --surface-2:#232935;
+      --ink:#f1f4f8; --muted:#aeb8c6; --faint:#7c8797;
+      --line:#2c333f; --line-strong:#3c4552;
+      --accent:#8cbdec; --accent-ink:#a9d0f5; --accent-soft:#1a2a3c;
+      --danger:#f59a90; --danger-soft:#331d1a;
+      --good:#6cdc98; --good-soft:#15271b;
+      --warn:#e6bd6f; --warn-soft:#282011;
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#12151b; --surface:#1b2029; --surface-2:#232935;
+    --ink:#f1f4f8; --muted:#aeb8c6; --faint:#7c8797;
+    --line:#2c333f; --line-strong:#3c4552;
+    --accent:#8cbdec; --accent-ink:#a9d0f5; --accent-soft:#1a2a3c;
+    --danger:#f59a90; --danger-soft:#331d1a;
+    --good:#6cdc98; --good-soft:#15271b;
+    --warn:#e6bd6f; --warn-soft:#282011;
+  }
+  :root[data-theme="light"]{
+    --bg:#e8ecf3; --surface:#ffffff; --surface-2:#dce2ec;
+    --ink:#0f1319; --muted:#414b59; --faint:#6b7482;
+    --line:#c9d1dc; --line-strong:#b3bdcc;
+    --accent:#12467e; --accent-ink:#0d3763; --accent-soft:#dbe7f5;
+    --danger:#9e2418; --danger-soft:#f7ddd9;
+    --good:#0f5f37; --good-soft:#d8eede;
+    --warn:#7a4d02; --warn-soft:#f4e6c8;
+  }
+
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:20px;line-height:1.62;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:56rem;margin:0 auto;padding:60px 30px 110px}
+  code,.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+  code{background:var(--surface-2);color:var(--ink);padding:.1em .4em;border-radius:5px;font-size:.82em;font-weight:600;border:1px solid var(--line)}
+  a{color:var(--accent)}
+  a:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:2px}
+
+  .eyebrow{font-family:var(--mono);font-size:14px;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);margin:0 0 16px;font-weight:700}
+  h1{font-family:var(--serif);font-weight:700;font-size:clamp(38px,6vw,56px);line-height:1.06;letter-spacing:-.015em;margin:0 0 20px;text-wrap:balance;max-width:19ch;color:var(--ink)}
+  .dek{font-size:23px;line-height:1.5;color:var(--muted);margin:0 0 28px;max-width:56ch}
+  .dek b{color:var(--ink);font-weight:700}
+  .meta{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 8px}
+  .pill{display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);font-size:14px;letter-spacing:.02em;font-weight:600;padding:7px 13px;border-radius:7px;border:1px solid var(--line-strong);background:var(--surface);color:var(--muted)}
+  .pill .dot{width:8px;height:8px;border-radius:50%;background:var(--accent)}
+  .pill.warn .dot{background:var(--warn)}
+  .pill.danger .dot{background:var(--danger)}
+
+  .rule{height:2px;background:var(--line);border:0;margin:48px 0}
+  section{margin-top:52px}
+  .kicker{font-family:var(--mono);font-size:14px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:700;margin:0 0 10px}
+  h2{font-family:var(--serif);font-weight:700;font-size:33px;line-height:1.14;letter-spacing:-.012em;margin:0 0 18px;text-wrap:balance;color:var(--ink)}
+  h3{font-size:20px;font-weight:800;margin:26px 0 10px;letter-spacing:.005em;color:var(--ink)}
+  p{margin:0 0 16px;max-width:64ch}
+  ul,ol{margin:0 0 16px;padding-left:1.4em;max-width:64ch}
+  li{margin:9px 0}
+  li::marker{color:var(--accent)}
+  strong{font-weight:700;color:var(--ink)}
+  em{font-style:italic;color:var(--ink)}
+
+  .note{border:1px solid var(--line);border-left-width:5px;border-radius:10px;background:var(--surface);padding:18px 22px;margin:20px 0;max-width:none}
+  .note>:last-child{margin-bottom:0}
+  .note .lede{font-weight:800;font-size:19px;margin:0 0 8px;display:flex;align-items:center;gap:11px}
+  .note p{max-width:62ch}
+  .note.danger{border-left-color:var(--danger);background:var(--danger-soft)}
+  .note.danger .lede{color:var(--danger)}
+  .note.good{border-left-color:var(--good);background:var(--good-soft)}
+  .note.good .lede{color:var(--good)}
+  .note.warn{border-left-color:var(--warn);background:var(--warn-soft)}
+  .note.warn .lede{color:var(--warn)}
+  .note.accent{border-left-color:var(--accent);background:var(--accent-soft)}
+  .note.accent .lede{color:var(--accent-ink)}
+  .tick{font-family:var(--mono);font-weight:800;font-size:17px}
+
+  .op{margin:22px 0}
+  .op-tag{display:inline-block;font-family:var(--mono);font-size:14px;font-weight:800;letter-spacing:.09em;padding:5px 12px;border-radius:6px;margin-bottom:2px;background:var(--surface-2);border:1px solid var(--line);color:var(--muted)}
+  .op-tag.c{color:var(--good);background:var(--good-soft);border-color:transparent}
+  .op-tag.u{color:var(--accent);background:var(--accent-soft);border-color:transparent}
+  .op-tag.d{color:var(--danger);background:var(--danger-soft);border-color:transparent}
+  .op .set{font-family:var(--mono);font-size:16px;color:var(--faint);margin-left:10px}
+
+  .tablewrap{overflow-x:auto;margin:18px 0;border:1px solid var(--line);border-radius:10px}
+  table{border-collapse:collapse;width:100%;font-size:17px;min-width:560px}
+  th,td{text-align:left;vertical-align:top;padding:13px 16px;border-bottom:1px solid var(--line)}
+  tr:last-child td{border-bottom:0}
+  thead th{background:var(--surface-2);font-family:var(--mono);font-size:13px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:700}
+  tbody tr:hover{background:var(--surface-2)}
+  td code{background:transparent;border:0;padding:0;font-size:.9em;color:var(--muted)}
+  .chip{font-family:var(--mono);font-size:13px;font-weight:800;letter-spacing:.03em;padding:3px 9px;border-radius:6px;white-space:nowrap}
+  .chip.over{color:var(--danger);background:var(--danger-soft)}
+  .chip.fill{color:var(--accent);background:var(--accent-soft)}
+  .chip.never{color:var(--good);background:var(--good-soft)}
+  .chip.warn{color:var(--warn);background:var(--warn-soft)}
+  .chip.plain{color:var(--muted);background:var(--surface-2);border:1px solid var(--line)}
+  .strike{text-decoration:line-through;color:var(--faint)}
+
+  pre.trace{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-left:5px solid var(--warn);border-radius:10px;padding:16px 20px;margin:18px 0;font-family:var(--mono);font-size:15px;line-height:1.7;color:var(--ink)}
+  pre.trace b{color:var(--danger)}
+
+  ol.steps{counter-reset:step;list-style:none;padding-left:0;max-width:64ch}
+  ol.steps>li{position:relative;padding-left:48px;margin:15px 0;min-height:32px}
+  ol.steps>li::before{counter-increment:step;content:counter(step);position:absolute;left:0;top:-2px;width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:16px;font-weight:800;background:var(--accent);color:#fff;border:0}
+  .foot{margin-top:60px;padding-top:24px;border-top:2px solid var(--line);font-size:15px;color:var(--faint);font-family:var(--mono)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <p class="eyebrow">Incident report and fix · rev 3 · ADR-072 amendment signed · 18 Dec 2026 · data set back · fix in the release</p>
+  <h1>A recompute split the senior event PPS2e. The data is set back, and the fix is built.</h1>
+  <blockquote>PPS are only SENIOR events. no V0 V1 should exist there.</blockquote>
+  <p class="dek">You are right. The recompute after the birth-year saves of today filed the 9 results of <code>PPS2e-2026-2027</code> as results of a PPW event. No ingest ran on the event.</p>
+  <p class="dek"><b>CERT and PROD are correct again since 21:38 UTC.</b> The fix is built with tests first. You signed the amendment and ordered the release on 18 Dec 2026.</p>
+  <div class="meta">
+    <span class="pill"><span class="dot"></span>Data: set back on CERT and PROD, verified by query.</span>
+    <span class="pill"><span class="dot"></span>Tests: 8 new cases (RSEN.01 to RSEN.06), RED first.</span>
+    <span class="pill"><span class="dot"></span>pytest: 3,807 passed with LOCAL as a copy of PROD.</span>
+    <span class="pill"><span class="dot"></span>Preflight: exit 0 on 18 Dec 2026. All 26 gates passed. Counts: pytest 3,807, Vitest 1,935, Playwright 154, pgTAP 2,249.</span>
+  </div>
+  <hr class="rule">
+
+  <section>
+    <p class="kicker">00 · Your steps and your decisions</p>
+    <h2>Step 1: the command for the branch (done)</h2>
+    <p>You ran this command on 18 Dec 2026. The branch has its description, and preflight ended with exit 0.</p>
+    <pre style="white-space:pre-wrap;word-break:break-word"><code>git -C /Users/aleks/coding/SPWSranklist-claude-session-20261215-0225-6ed2e8 config branch.claude/recompute-keeps-pzsz-senior-results.description $&#x27;A recompute keeps PZSz senior results in their SENIOR tournament\n\nOn 17 Dec 2026 a recompute after five birth-year saves split the nine results of the senior event PPS2e-2026-2027 into five age-category tournaments on CERT and PROD, with new places and points. The choice of the module knew only the international types, so PPS and MPS were filed by age category as PPW. Now a result of a roster type stays in its SENIOR tournament with the stored place and N, and the row gets the age category of the fencer. The data of CERT and PROD was set back from the audit log before this merge. The merge also records the fix of the kept Tournament Events List as released. The Release deploys to CERT and PROD: Python code, no migration.\n\nCo-Authored-By: Claude Fable 5.2 &lt;noreply@anthropic.com&gt;&#x27;</code></pre>
+
+    <h2>Step 2: the amendment of ADR-072 and your word for the release (done)</h2>
+    <p>You answered on 18 Dec 2026:</p>
+    <blockquote>Sign, release now</blockquote>
+    <p>You ordered the fix with the words “create a fix for this. NOW” and “TDD!”. I built it at once. The rule that the code now has is this text. It is in ADR-072 as an amendment that you signed:</p>
+    <blockquote>Only a domestic type (PPW, MPW) is filed by age category in a recompute. A result of a roster type (PPS, MPS) stays in its SENIOR tournament. Its place and N stay as stored. The recompute writes the age category of the fencer on the row. It reads the birth year, as the ingest of a PZSz senior event does. So a new birth year changes that category and the score, and nothing else. The joined module never files a roster type.</blockquote>
+    <p>The Release deploys Python code to CERT and PROD. It has no migration.</p>
+
+    <h2>D1: what a recompute does with a result of a PZSz senior event</h2>
+    <p>The case: Stocki Piotr (fencer 283) has place 88 of 142 at <code>PPS2e-2026-2027</code>. His birth year was saved today. The recompute made him place 1 of 1 in a new tournament <code>PPS2e-V1-M-EPEE</code>.</p>
+    <div class="tablewrap"><table><thead><tr><th>Option</th><th>What occurs</th><th>Effect</th></tr></thead><tbody>
+    <tr><td><strong>A (built, recommended)</strong></td><td>The result stays in its SENIOR tournament with place 88 and N 142. The recompute computes the score again and writes the age category of the fencer on the row.</td><td>A correct birth year gets to the row: if the new year gives a different age category, the result counts in that category. Same rule as for an international result.</td></tr>
+    <tr><td>B</td><td>The drain does nothing for a PZSz senior event.</td><td>Simpler. But after a birth-year correction the row keeps the old age category of the fencer until a new ingest of the event.</td></tr>
+    </tbody></table></div>
+
+    <h2>D2: a guard of the database</h2>
+    <p>The code fix closes the path of today. A guard in the database closes each other path too. It refuses a tournament of the type PPS or MPS that has an age category.</p>
+    <div class="tablewrap"><table><thead><tr><th>Option</th><th>What occurs</th><th>Effect</th></tr></thead><tbody>
+    <tr><td><strong>A (recommended)</strong></td><td>A second step after this release: a trigger on the tournament table, with a test that compares its list of types with the organizer registry. The step corrects the fixtures of 3 pgTAP files first (I20).</td><td>No code path, old or new, can make such a tournament again. It needs a migration and a careful change of old tests, so I did not put it in the fix of today.</td></tr>
+    <tr><td>B</td><td>No guard.</td><td>The protection is the code and its tests only.</td></tr>
+    </tbody></table></div>
+    <div class="note"><p class="lede">Until the release</p><p>The old code is on CERT and PROD until the release. 11 fencers have a PPS result: 58, 118, 139, 212, 220, 238, 276, 283, 295, 353, 367. A save of the birth year or the nationality of one of them, or a merge, splits that event again. Do not save one of them before the release. The rehearsal of the Łomianki ingest changed no fencer that exists, so the ingest does not start this defect.</p></div>
+  </section>
+
+  <section>
+    <p class="kicker">01 · What occurred</p>
+    <h2>The sequence of 17 Dec 2026 (UTC)</h2>
+    <div class="tablewrap"><table><thead><tr><th>Time</th><th>What occurred</th><th>Record</th></tr></thead><tbody>
+    <tr><td>17:18 to 17:20</td><td>I saved the 5 birth years that you ordered (Pyzik, Tatchyn, Stocki, Betleja, Stańczyk), on CERT and on PROD.</td><td>Queue rows of CERT (762 to 811) and of PROD (353 to 450)</td></tr>
+    <tr><td>17:18 to 17:20</td><td>The trigger <code>trg_fencer_change_enqueue</code> put each event of the five fencers on the recompute queue. Stocki has a result at <code>PPS2e-2026-2027</code>.</td><td>CERT queue row 792, PROD queue row 450</td></tr>
+    <tr><td>17:27 to 17:31</td><td>CERT: the drain took the queue and split the event.</td><td>5 tournaments made at 17:31:54</td></tr>
+    <tr><td>19:25 to 19:29</td><td>PROD: the scheduled workflow “Recompute Self-Heal Drain (PROD)” took the queue and split the event.</td><td>Run 50137775248. 5 tournaments made at 19:29</td></tr>
+    <tr><td>19:29 to 21:38</td><td>The public ranking of PROD had wrong places and points for 9 fencers, for 2 hours and 9 minutes.</td><td>Table of section 03</td></tr>
+    <tr><td>21:28</td><td>My preflight failed in the test that compares LOCAL with PROD: PROD had 5 tournaments more. I read both databases and told you.</td><td>Preflight log</td></tr>
+    <tr><td>21:38</td><td>I set CERT and then PROD back from the audit log, on your order “find the cause and revert the updates”.</td><td>Audit log of each database</td></tr>
+    </tbody></table></div>
+    <p>My first short status line said “9 results each”. That was wrong: the 5 tournaments had 9 results in total.</p>
+  </section>
+
+  <section>
+    <p class="kicker">02 · The cause</p>
+    <h2>The recompute knew two kinds of events. PZSz is a third kind.</h2>
+    <p>The drain runs one flow, <code>RECOMPUTE_DOMESTIC</code>, for each queued event of each organizer (<code>python/pipeline/recompute/worker.py</code>, line 39). The write step asks <code>module_for</code> how to file the results (<code>python/pipeline/joined_brackets/__init__.py</code>). That function gave the source-field module to an international type and the category module to each other type. The organizer registry has three routes: domestic (SPWS), roster (PZSz) and international (EVF, FIE). The roster types PPS and MPS were “each other type”. So the write step filed each result under the age category of the fencer and gave the places 1 to N (<code>python/pipeline/plugins/ingest.py</code>, <code>Commit._commit_recompute</code>).</p>
+    <p>The ingest of a PZSz event has its own write step and is correct (<code>CommitPzszSenior</code>). Its text says “the PZSz flow has no RECOMPUTE variant”. No test ran a recompute on a PZSz event.</p>
+    <h3>Where the parts are</h3>
+    <figure style="margin:0;overflow-x:auto"><svg viewBox="0 0 1100 470" role="img" aria-label="Flow diagram: a save of a fencer gives the changed fencer to the trigger trg_fencer_change_enqueue. The trigger gives each event of the fencer to the recompute queue. The queue gives the events to the recompute drain. The drain gives each event to the flow RECOMPUTE_DOMESTIC. The flow gives the tournament type to the module choice. The module choice gives an international type to the source-field module, which keeps the tournament, the place and N. Today it gives each other type, also the roster types PPS and MPS, to the category module, which makes one tournament for each age category. With the fix it gives a roster type to the source-field module. A new guard of the database refuses an age category in a tournament of the type PPS or MPS." xmlns="http://www.w3.org/2000/svg" style="max-width:100%;height:auto;font-family:Inter,system-ui,sans-serif">
+  <defs>
+    <marker id="ppsflow-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--accent,#12467e)"/></marker>
+    <marker id="ppsflow-arrow-bad" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--bad,#a12a2a)"/></marker>
+    <marker id="ppsflow-arrow-new" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--good,#1d6b3f)"/></marker>
+  </defs>
+  <rect x="0" y="0" width="1100" height="470" fill="var(--surface,#ffffff)" stroke="var(--line,#c9d1dc)" rx="8"/>
+  <g font-size="13" fill="var(--ink,#16202c)">
+    <!-- row 1 -->
+    <rect x="24" y="30" width="190" height="64" rx="8" fill="var(--bg,#eef1f6)" stroke="var(--accent,#12467e)"/>
+    <text x="119" y="58" text-anchor="middle" font-weight="600">Save of a fencer</text>
+    <text x="119" y="78" text-anchor="middle" font-size="12">birth year, nationality, merge</text>
+
+    <rect x="290" y="30" width="210" height="64" rx="8" fill="var(--bg,#eef1f6)" stroke="var(--accent,#12467e)"/>
+    <text x="395" y="58" text-anchor="middle" font-weight="600">Trigger</text>
+    <text x="395" y="78" text-anchor="middle" font-size="12">trg_fencer_change_enqueue</text>
+
+    <rect x="576" y="30" width="200" height="64" rx="8" fill="var(--bg,#eef1f6)" stroke="var(--accent,#12467e)"/>
+    <text x="676" y="58" text-anchor="middle" font-weight="600">Recompute queue</text>
+    <text x="676" y="78" text-anchor="middle" font-size="12">tbl_recompute_queue</text>
+
+    <rect x="852" y="30" width="224" height="64" rx="8" fill="var(--bg,#eef1f6)" stroke="var(--accent,#12467e)"/>
+    <text x="964" y="58" text-anchor="middle" font-weight="600">Recompute drain</text>
+    <text x="964" y="78" text-anchor="middle" font-size="12">each 15 minutes, and each ingest</text>
+
+    <line x1="214" y1="62" x2="286" y2="62" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#ppsflow-arrow)"/>
+    <text x="250" y="52" text-anchor="middle" font-size="11">fencer</text>
+    <line x1="500" y1="62" x2="572" y2="62" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#ppsflow-arrow)"/>
+    <text x="536" y="52" text-anchor="middle" font-size="11">events</text>
+    <line x1="776" y1="62" x2="848" y2="62" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#ppsflow-arrow)"/>
+    <text x="812" y="52" text-anchor="middle" font-size="11">events</text>
+
+    <!-- row 2 -->
+    <rect x="852" y="170" width="224" height="64" rx="8" fill="var(--bg,#eef1f6)" stroke="var(--accent,#12467e)"/>
+    <text x="964" y="198" text-anchor="middle" font-weight="600">Flow RECOMPUTE_DOMESTIC</text>
+    <text x="964" y="218" text-anchor="middle" font-size="12">for each event, each organizer</text>
+    <line x1="964" y1="94" x2="964" y2="166" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#ppsflow-arrow)"/>
+    <text x="974" y="134" font-size="11">one event</text>
+
+    <rect x="500" y="170" width="250" height="64" rx="8" fill="var(--bg,#eef1f6)" stroke="var(--accent,#12467e)"/>
+    <text x="625" y="198" text-anchor="middle" font-weight="600">Module choice</text>
+    <text x="625" y="218" text-anchor="middle" font-size="12">module_for(engine, tournament type)</text>
+    <line x1="852" y1="202" x2="754" y2="202" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#ppsflow-arrow)"/>
+    <text x="803" y="192" text-anchor="middle" font-size="11">type</text>
+
+    <!-- row 3: the two modules -->
+    <rect x="60" y="330" width="380" height="84" rx="8" fill="var(--bg,#eef1f6)" stroke="var(--good,#1d6b3f)" stroke-width="1.6"/>
+    <text x="250" y="358" text-anchor="middle" font-weight="600">Source-field module</text>
+    <text x="250" y="378" text-anchor="middle" font-size="12">The result stays in its tournament.</text>
+    <text x="250" y="396" text-anchor="middle" font-size="12">Place and N stay. Only the score is new.</text>
+
+    <rect x="660" y="330" width="380" height="84" rx="8" fill="var(--bg,#eef1f6)" stroke="var(--accent,#12467e)"/>
+    <text x="850" y="358" text-anchor="middle" font-weight="600">Category module</text>
+    <text x="850" y="378" text-anchor="middle" font-size="12">One tournament for each age category.</text>
+    <text x="850" y="396" text-anchor="middle" font-size="12">Places 1 to N in each. Correct for PPW and MPW.</text>
+
+    <!-- international -> source-field -->
+    <path d="M 540 234 L 300 326" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#ppsflow-arrow)"/>
+    <rect x="250" y="252" width="150" height="20" fill="var(--surface,#ffffff)"/>
+    <text x="325" y="267" text-anchor="middle" font-size="11">PEW, MEW, MSW, PSW</text>
+
+    <!-- domestic -> category -->
+    <path d="M 730 234 L 900 326" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#ppsflow-arrow)"/>
+    <rect x="846" y="252" width="90" height="20" fill="var(--surface,#ffffff)"/>
+    <text x="891" y="267" text-anchor="middle" font-size="11">PPW, MPW</text>
+
+    <!-- today: PPS -> category (bad) -->
+    <path d="M 660 234 L 760 326" fill="none" stroke="var(--bad,#a12a2a)" stroke-width="1.8" stroke-dasharray="6 4" marker-end="url(#ppsflow-arrow-bad)"/>
+    <rect x="640" y="284" width="118" height="20" fill="var(--surface,#ffffff)"/>
+    <text x="699" y="299" text-anchor="middle" font-size="11" fill="var(--bad,#a12a2a)">today: PPS, MPS</text>
+
+    <!-- fix: PPS -> source-field (new) -->
+    <path d="M 590 234 L 410 326" fill="none" stroke="var(--good,#1d6b3f)" stroke-width="2" marker-end="url(#ppsflow-arrow-new)"/>
+    <rect x="466" y="284" width="138" height="20" fill="var(--surface,#ffffff)"/>
+    <text x="535" y="299" text-anchor="middle" font-size="11" fill="var(--good,#1d6b3f)">with the fix: PPS, MPS</text>
+
+    <!-- guard -->
+    <rect x="24" y="170" width="330" height="64" rx="8" fill="var(--bg,#eef1f6)" stroke="var(--good,#1d6b3f)" stroke-width="1.6" stroke-dasharray="5 3"/>
+    <text x="189" y="198" text-anchor="middle" font-weight="600" fill="var(--good,#1d6b3f)">New guard of the database</text>
+    <text x="189" y="218" text-anchor="middle" font-size="12">A PPS or MPS tournament is SENIOR only.</text>
+
+    <text x="550" y="448" text-anchor="middle" font-size="12">Each module gives its tournaments and results to the database write of the flow.</text>
+  </g>
+</svg>
+</figure>
+    <h3>Who does what, today and with the fix</h3>
+    <figure style="margin:0;overflow-x:auto"><svg viewBox="0 0 1000 910" role="img" aria-label="Sequence diagram: the admin saves the birth year of a fencer in the database; the database trigger puts each event of the fencer on the recompute queue, also the PZSz senior event; the recompute drain claims the queue and reads the stored results of the event; today the drain groups the results by the age category of each fencer, writes one new tournament for each age category, moves the results and gives new places; with the fix the drain keeps each result in its SENIOR tournament with its place and N and writes only the score; the drain reports to the admin" style="width:100%;height:auto;color:var(--ink,#0f1319)">
+  <defs>
+    <marker id="ppsseq-call" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="10" refX="10" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--accent,#12467e)"/></marker>
+    <marker id="ppsseq-open" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M1,1 L10,6 L1,11" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6"/></marker>
+    <marker id="ppsseq-call-r" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="10" refX="10" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--danger,#9e2418)"/></marker>
+    <marker id="ppsseq-open-r" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M1,1 L10,6 L1,11" fill="none" stroke="var(--danger,#9e2418)" stroke-width="1.6"/></marker>
+  </defs>
+  <rect x="4" y="4" width="992" height="902" rx="6" fill="none" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4"/>
+  <path d="M4 4 h662 v15 l-8 8 H4 z" fill="var(--accent-soft,#dbe7f5)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4"/>
+  <text x="14" y="21" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="11.5" font-weight="700" fill="var(--accent,#12467e)">sd A birth-year save and the recompute of a PZSz senior event: today and with the fix</text>
+  <rect x="346" y="36" width="168" height="802" rx="10" fill="var(--accent-soft,#dbe7f5)" fill-opacity="0.45" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.2" stroke-dasharray="3 4"/>
+  <text x="430" y="52" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="10.5" font-weight="700" letter-spacing="1" fill="var(--accent,#12467e)">CERT AND PROD</text>
+  <path d="M90 138 L90 832" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <path d="M430 138 L430 832" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <path d="M800 118 L800 832" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="90" cy="70" r="6.5" fill="var(--surface,#fff)"/><path d="M90 76.5 V90 M79 81 H101 M90 90 L81 102 M90 90 L99 102"/></g>
+  <text x="90" y="119" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">Admin</text>
+  <text x="90" y="134" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">saves a birth year</text>
+  <g fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.6"><path d="M404 71 v24 a26 7 0 0 0 52 0 v-24"/><ellipse cx="430" cy="71" rx="26" ry="7"/></g>
+  <text x="430" y="119" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">Database</text>
+  <text x="430" y="134" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">fencers, queue, results</text>
+  <rect x="724" y="68" width="152" height="50" rx="8" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.6"/>
+  <text x="800" y="89" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">Recompute drain</text>
+  <text x="800" y="106" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">GitHub Actions workflow</text>
+  <rect x="425" y="194" width="10" height="86" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <rect x="425" y="328" width="10" height="34" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <rect x="425" y="410" width="10" height="34" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <rect x="10" y="458" width="878" height="302" rx="3" fill="none" stroke="var(--muted,#414b59)" stroke-width="1.2"/>
+  <path d="M10 458 h44 v12 l-7 7 H10 z" fill="var(--accent-soft,#dbe7f5)" stroke="var(--muted,#414b59)" stroke-width="1.2"/>
+  <text x="18" y="472" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="11" font-weight="700" fill="var(--accent,#12467e)">alt</text>
+  <rect x="57" y="459" width="275" height="18" rx="3" fill="var(--surface,#fff)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1"/>
+  <text x="62" y="472" font-family="system-ui,sans-serif" font-size="11.5" font-style="italic" fill="currentColor">[today: the type PPS is not international]</text>
+  <path d="M10 592 H888" stroke="var(--muted,#414b59)" stroke-width="1.2" stroke-dasharray="7 4" fill="none"/>
+  <rect x="15" y="595" width="300" height="18" rx="3" fill="var(--surface,#fff)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1"/>
+  <text x="20" y="608" font-family="system-ui,sans-serif" font-size="11.5" font-style="italic" fill="currentColor">[with the fix: a roster type keeps the source]</text>
+  <path d="M90 194 L425 194" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#ppsseq-call)"/>
+  <text x="260" y="174" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">1 · write: the birth year</text>
+  <text x="260" y="188" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">of one fencer</text>
+  <path d="M435 214 h30 v32 h-30" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#ppsseq-call)"/>
+  <text x="475" y="226" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">2 · trigger: queue each</text>
+  <text x="475" y="240" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">event of the fencer</text>
+  <path d="M425 280 L90 280" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#ppsseq-open)"/>
+  <text x="260" y="274" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">saved</text>
+  <path d="M800 328 L435 328" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#ppsseq-call)"/>
+  <text x="615" y="308" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">3 · write: claim the queue</text>
+  <text x="615" y="322" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">(also PPS2e)</text>
+  <path d="M435 362 L800 362" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#ppsseq-open)"/>
+  <text x="615" y="356" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">the events</text>
+  <path d="M800 410 L435 410" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#ppsseq-call)"/>
+  <text x="615" y="390" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">4 · read: the 9 results</text>
+  <text x="615" y="404" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">of the senior event</text>
+  <path d="M435 444 L800 444" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#ppsseq-open)"/>
+  <text x="615" y="438" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">place, N, tournament</text>
+  <path d="M800 496 h30 v32 h-30" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#ppsseq-call)"/>
+  <text x="840" y="508" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">5 · group by the age</text>
+  <text x="840" y="522" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">category of a fencer</text>
+  <path d="M800 576 L430 576" fill="none" stroke="var(--danger,#9e2418)" stroke-width="2.2" marker-end="url(#ppsseq-call-r)"/>
+  <text x="615" y="556" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" font-weight="700" fill="var(--danger,#9e2418)">6 · write: 5 tournaments,</text>
+  <text x="615" y="570" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" font-weight="700" fill="var(--danger,#9e2418)">new places 1 to N</text>
+  <path d="M800 626 h30 v32 h-30" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#ppsseq-call)"/>
+  <text x="840" y="638" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">5 · keep tournament,</text>
+  <text x="840" y="652" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">place and N</text>
+  <path d="M800 692 L430 692" fill="none" stroke="var(--accent,#12467e)" stroke-width="2.2" marker-end="url(#ppsseq-call)"/>
+  <text x="615" y="686" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" font-weight="700" fill="var(--accent,#12467e)">6 · write: the score only</text>
+  <path d="M430 712 h30 v32 h-30" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#ppsseq-call)"/>
+  <text x="470" y="724" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">7 · guard: a PPS tournament</text>
+  <text x="470" y="738" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">is SENIOR only</text>
+  <path d="M800 812 L90 812" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#ppsseq-open)"/>
+  <text x="615" y="792" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">8 · report: the events</text>
+  <text x="615" y="806" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">of the drain</text>
+  <path d="M12 842 H988" stroke="var(--line-strong,#b3bdcc)" stroke-width="1" fill="none"/>
+  <path d="M20 862 H52" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#ppsseq-call)"/>
+  <text x="60" y="866" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">call: the sender waits</text>
+  <path d="M220 862 H252" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#ppsseq-open)"/>
+  <text x="260" y="866" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">message: the sender does not wait</text>
+  <path d="M489 862 H521" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#ppsseq-open)"/>
+  <text x="529" y="866" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">answer</text>
+  <rect x="600" y="854" width="9" height="16" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <text x="628" y="866" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">a participant at work</text>
+  <g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="798" cy="856" r="3.2"/><path d="M798 859.2 V865 M793 861.5 H803 M798 865 L794 870 M798 865 L802 870"/></g>
+  <text x="822" y="866" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">person</text>
+  <rect x="22" y="879" width="28" height="14" rx="3" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.4"/>
+  <text x="60" y="890" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">part of our system</text>
+  <g fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"><path d="M201 881 v9 a10 3 0 0 0 20 0 v-9"/><ellipse cx="211" cy="881" rx="10" ry="3"/></g>
+  <text x="235" y="890" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">data store</text>
+  <rect x="321" y="879" width="28" height="14" rx="4" fill="var(--accent-soft,#dbe7f5)" fill-opacity="0.6" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.2" stroke-dasharray="3 4"/>
+  <text x="359" y="890" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">environment or platform</text>
+</svg>
+</figure>
+  </section>
+
+  <section>
+    <p class="kicker">03 · The damage and the revert</p>
+    <h2>The 9 results: before, in the wrong state, and now</h2>
+    <div class="tablewrap"><table><thead><tr><th>Fencer</th><th>Name</th><th></th><th>Before: place</th><th>Before: points</th><th>Wrong state: place</th><th>Wrong state: points</th><th>Now</th></tr></thead><tbody>
+    <tr><td>295</td><td>Szmajdzińska-Bołdys Katarzyna</td><td>F</td><td>61 of 91</td><td>16.88</td><td>1 of 1</td><td>64.90</td><td>as before</td></tr>
+    <tr><td>118</td><td>Kamińska Gabriela</td><td>F</td><td>74 of 91</td><td>3.57</td><td>1 of 1</td><td>64.90</td><td>as before</td></tr>
+    <tr><td>276</td><td>Spława-Neyman Maciej</td><td>M</td><td>70 of 142</td><td>19.79</td><td>1 of 3</td><td>91.28</td><td>as before</td></tr>
+    <tr><td>353</td><td>Koler Jarosław</td><td>M</td><td>76 of 142</td><td>18.90</td><td>2 of 3</td><td>41.51</td><td>as before</td></tr>
+    <tr><td>283</td><td>Stocki Piotr</td><td>M</td><td>88 of 142</td><td>17.30</td><td>1 of 1</td><td>64.90</td><td>as before</td></tr>
+    <tr><td>139</td><td>Korona Przemysław</td><td>M</td><td>90 of 142</td><td>17.06</td><td>1 of 3</td><td>91.28</td><td>as before</td></tr>
+    <tr><td>212</td><td>Olszewski Mikołaj</td><td>M</td><td>101 of 142</td><td>15.81</td><td>2 of 3</td><td>41.51</td><td>as before</td></tr>
+    <tr><td>220</td><td>Pardus Borys</td><td>M</td><td>128 of 142</td><td>13.23</td><td>3 of 3</td><td>5.86</td><td>as before</td></tr>
+    <tr><td>58</td><td>Dziubiński Mateusz</td><td>M</td><td>139 of 142</td><td>1.33</td><td>3 of 3</td><td>5.86</td><td>as before</td></tr>
+    </tbody></table></div>
+    <ul>
+      <li><b>The revert:</b> one statement for each database. It reads the 9 rows as they were from the audit log. It moves each result back to its SENIOR tournament with each old value. It deletes the 5 tournaments and gives the two SENIOR tournaments their sizes back (91 and 142). It stops with no change when a count is not as expected.</li>
+      <li><b>After the revert, by query:</b> CERT and PROD each have 893 tournaments and 3,171 results. No PZSz tournament has an age category, and the recompute queue is empty. The places and points are equal to the audit record.</li>
+      <li><b>The other PZSz events:</b> <code>PPS1e-2026-2027</code>, <code>PPS1f-2026-2027</code> and <code>PPS2f-2026-2027</code> were not on the queue. Each has only SENIOR tournaments with the senior sizes (80, 103, 92, 82) and the senior places, on CERT and on PROD.</li>
+    </ul>
+  </section>
+
+  <section>
+    <p class="kicker">04 · The fix</p>
+    <h2>What is built, tests first</h2>
+    <div class="tablewrap"><table><thead><tr><th>Part</th><th>What it does now</th><th>Where</th></tr></thead><tbody>
+    <tr><td>Registry</td><td>A new function gives the types of the roster route: PPS and MPS.</td><td><code>roster_types()</code>, <code>python/pipeline/organizers.py</code></td></tr>
+    <tr><td>Module choice</td><td>An international type and a roster type get the source-field module. Only a domestic type gets the category module. The joined module refuses a roster type.</td><td><code>module_for</code>, <code>python/pipeline/joined_brackets/__init__.py</code></td></tr>
+    <tr><td>Write step of the recompute</td><td>For a roster type the row gets the age category of the fencer from the birth year, as the ingest writes it. The tournament, the place and N stay.</td><td><code>Commit._commit_recompute</code>, <code>python/pipeline/plugins/ingest.py</code></td></tr>
+    </tbody></table></div>
+    <div class="tablewrap"><table><thead><tr><th>Check</th><th>Before the fix</th><th>Now</th></tr></thead><tbody>
+    <tr><td>RSEN.01, RSEN.02 (PPS and MPS)</td><td>RED: the module was the category module, and the joined module was not refused</td><td>Pass</td></tr>
+    <tr><td>RSEN.03 (reads the organizer registry)</td><td>RED: MPS and PPS were not source-field types</td><td>Pass. A new organizer cannot get the category module with no decision</td></tr>
+    <tr><td>RSEN.04</td><td>RED: the recompute made V0, V1 and V2 tournaments. This is the defect of today</td><td>Pass: 2 SENIOR tournaments, places 61, 74, 70, 139, N 91 and 142, no move</td></tr>
+    <tr><td>RSEN.05, RSEN.06</td><td>RED</td><td>Pass: the row has the age category of the fencer, and a new birth year changes that only</td></tr>
+    <tr><td>Full pytest</td><td></td><td>3,807 passed, 8 skipped, 2 deselected</td></tr>
+    <tr><td>ruff, basedpyright</td><td></td><td>0 findings each</td></tr>
+    <tr><td>Rehearsal on LOCAL (a copy of PROD)</td><td></td><td>A birth-year save of fencer 283 put 22 events on the queue, <code>PPS2e-2026-2027</code> among them. The real drain recomputed the 22 events. The 6 senior tournaments and their 17 results were equal before and after</td></tr>
+    <tr><td>Preflight</td><td></td><td>exit 0 on 18 Dec 2026. All 26 gates passed. Counts: pytest 3,807, Vitest 1,935, Playwright 154, pgTAP 2,249.</td></tr>
+    </tbody></table></div>
+    <p><b>Documents:</b> ADR-072 (amendment of 2026-12-17, signed on 2026-12-18), the handbook page of the workflows (the text of the drain), 2 rows of the RTM, the row of ADR-072 in the specification. The merge also has the release record of the fix of the kept Tournament Events List (ADR-121, ADR-130, RTM, specification).</p>
+  </section>
+
+  <section>
+    <p class="kicker">05 · Issues</p>
+    <h2>Each issue has a number and a state</h2>
+    <div class="tablewrap"><table><thead><tr><th>#</th><th>Issue</th><th>State</th></tr></thead><tbody>
+    <tr><td>I17</td><td>A recompute files the results of a PZSz senior event by age category.</td><td>Fixed in the code, with tests. Not released.</td></tr>
+    <tr><td>I18</td><td>Until the release, a save of one of the 11 fencers with a PPS result starts the defect again.</td><td>Open until the release. See the note of section 00.</td></tr>
+    <tr><td>I19</td><td>No guard of the database refuses an age category in a PPS or MPS tournament.</td><td>D2. Recommended: a second step.</td></tr>
+    <tr><td>I20</td><td>Three pgTAP files have fixtures of PPS tournaments with an age category: <code>80_season_scoring_contract.sql</code>, <code>104_carry_stop_results.sql</code>, <code>147_planned_to_completed.sql</code>.</td><td>Open, with D2. The fixtures get the category SENIOR.</td></tr>
+    <tr><td>I21</td><td>The 9 results have new row numbers. The recompute made new rows, and the revert kept them and their 9 match records.</td><td>No effect on the ranking. Each value of each row is as before.</td></tr>
+    <tr><td>I22</td><td>My first rehearsal used a birth year that moves the fencer to a different age category. The drain stopped in a 2026/27 event with joined brackets (“Recompute would merge two joined brackets”).</td><td>An older rule, not the defect of today. Open: I check if the admin gets a clear message for that case, and I tell you.</td></tr>
+    <tr><td>I23</td><td>Only the preflight test that compares LOCAL with PROD showed the wrong state. No check of the system looks for a PZSz tournament with an age category.</td><td>Open, with D2: the guard makes the state impossible.</td></tr>
+    <tr><td>I16</td><td>The release record of the fix of the kept Tournament Events List.</td><td>It is a part of this merge. Its own branch is not needed.</td></tr>
+    </tbody></table></div>
+  </section>
+
+  <section>
+    <p class="kicker">06 · What comes next</p>
+    <h2>The sequence</h2>
+    <ol>
+      <li>Done: you ran the branch command of section 00.</li>
+      <li>Done: preflight ended with exit 0, with LOCAL as a copy of PROD (893 tournaments, 3,171 results on each).</li>
+      <li>Done: you signed the amendment of ADR-072 and ordered the release (“Sign, release now”, 18 Dec 2026).</li>
+      <li>I commit, merge to main and watch the CI run and the Release run.</li>
+      <li>After the release I read the PZSz events on CERT and PROD again.</li>
+      <li>You start the Łomianki ingest on CERT.</li>
+    </ol>
+  </section>
+
+  <p class="foot">Incident report and fix · rev 3 · 18 Dec 2026 · data set back on 17 Dec · amendment signed · D2 is open</p>
+</div>
+</body>
+</html>

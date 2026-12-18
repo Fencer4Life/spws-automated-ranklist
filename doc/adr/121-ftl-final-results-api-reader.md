@@ -2,7 +2,7 @@
 
 **Status:** Accepted (the user signed plan rev 8 on 2026-11-28 and rev 9 on 2026-11-29, and decided Q21 B, I105, I106 and Q22 A on 2026-11-29). The words of each sign-off are in section 06 of the plan. Implemented test-first on branch `claude/ftl-results-api-reader`. Released on 2026-11-29 (main `4e612d7e`; CERT and PROD at that commit). Amended on 2026-11-29 (§7: a renamed event passes the gate and the apply; I129, I132), implemented test-first and released on 2026-11-29 (main `c1964271`; CERT and PROD at that commit). **Amended 2026-12-04 (FR-186):** the hours of an FTL event in the results sync (finding N1). Built test-first and released to CERT and PROD on 2026-12-04 (main `20bc90f2`, CI run 47290142620, Release run 47290495885). **Amended 2026-12-06 by [ADR-124](124-results-delay-of-fencingtimelive.md) (released to CERT and PROD on 2026-12-06, main `0a2e6ab3`):** the delay of FencingTimeLive (see the amendment of that date).
 
-**Amendment of 2026-12-17 (§4):** the kept list has eight fields of each entry. The reader and the database function have the same list of fields. The user signed it with the fix plan in chat on 2026-12-17 ("Sign, D1 = A, D2 = A"). The build is of 2026-12-17 and is not released yet.
+**Amendment of 2026-12-17 (§4):** the kept list has eight fields of each entry. The reader and the database function have the same list of fields. The user signed it with the fix plan in chat on 2026-12-17 ("Sign, D1 = A, D2 = A"). It is released to CERT and PROD on 2026-12-17 (main bc7e2af5, CI run 50158163947, Release run 50158712142).
 
 **Date:** 2026-11-29
 
@@ -212,6 +212,8 @@ Release 1 of [ADR-130](130-ingest-content-validation.md) gave the reader two mor
 - **One list in two places.** The list of fields is in the reader and in the function. FTLAPI.KEPT.08 reads the newest migration of the function and compares its list with `KEPT_FIELDS` (CI). FTLAPI.KEPT.09 gives the list that the reader makes to the function of the LOCAL database and reads it back. The pgTAP assertions 142.11, 142.11b and 142.11c hold the eight fields, a ninth field and the text of the refusal.
 - **The message of a refused list.** `CertKeptLists` gives the sentence of the function (`FTL_EVENTS_LIST: …`) with the kind of the error. The sentence names fields only. For each other error the message has the kind only, as before (FTL.STORE.10, FTL.STORE.12).
 - **Unchanged.** The 15 minutes, the table on CERT only, no fencer in the kept list, and §1 to §3 and §5 to §8.
+
+**Released** to CERT and PROD on 2026-12-17 (main bc7e2af5, CI run 50158163947, Release run 50158712142). After the release, the function on CERT and the function on PROD accept the eight fields (read on 2026-12-17).
 
 **Open, release 2 (signed D1 A and D2 A, own plan page):**
 

@@ -125,10 +125,10 @@
 </head>
 <body>
 <div class="wrap">
-  <p class="eyebrow">Build report · rev 2 · ADR-121 §4 amendment, ADR-130 correction K3 · 17 Dec 2026 · preflight exit 0 · not committed</p>
-  <h1>The fix is built: the function on CERT accepts the list that the reader keeps.</h1>
+  <p class="eyebrow">Build report · rev 4 · ADR-121 §4 amendment, ADR-130 correction K3 · 17 Dec 2026 · released to CERT and PROD</p>
+  <h1>The fix is released: the function on CERT accepts the list that the reader keeps.</h1>
   <p class="dek">I built release 1 of the plan that you signed (“Sign, D1 = A, D2 = A”), tests first. The four new tests failed before the fix, and one of them gave the same error on LOCAL as your ingest got on CERT. They pass now.</p>
-  <p class="dek"><b>Nothing is committed, and nothing is on CERT or PROD.</b> Do not start the Łomianki ingest before the Release run is green. Each start before that sends one more request for the list and stops.</p>
+  <p class="dek"><b>The fix is on CERT and on PROD since 17 Dec 2026 (main <code>bc7e2af5</code>, CI run 50158163947, Release run 50158712142).</b> I read the function on each: it accepts the fields age and size. You can start the Łomianki ingest on CERT.</p>
   <div class="meta">
     <span class="pill"><span class="dot"></span>Tests: 5 new, RED first.</span>
     <span class="pill"><span class="dot"></span>pytest: 3,799 passed, 8 skipped, 2 deselected.</span>
@@ -145,7 +145,18 @@
     <p>The CI run and the Release run on GitHub get the title of this command, its first line.</p>
 
     <h2>Step 2: your word for the commit and the release</h2>
-    <p>Preflight has exit 0. I commit and release only on your word. The Release deploys to CERT and to PROD: one migration and Python code.</p>
+    <div class="note good"><p class="lede">Done</p><p>You wrote “Release now” on 17 Dec 2026. Commit <code>bfb56346</code>, merge <code>bc7e2af5</code> on main. The CI run 50158163947 is green (7 jobs). The Release run 50158712142 is green on each job, with the deploy to CERT and the deploy to PROD.</p></div>
+    <div class="tablewrap"><table><thead><tr><th>Read after the release</th><th>CERT</th><th>PROD</th></tr></thead><tbody>
+    <tr><td>The function accepts the fields age and size</td><td>Yes</td><td>Yes</td></tr>
+    <tr><td>Fencers</td><td>375</td><td>375</td></tr>
+    <tr><td>Łomianki: tournaments and results</td><td>6 and 37</td><td>6 and 37</td></tr>
+    <tr><td>Fencer sends in progress</td><td>0 (6 written)</td><td></td></tr>
+    <tr><td>Newest kept list of Łomianki</td><td>16 Dec 2026, 17:47 UTC</td><td></td></tr>
+    </tbody></table></div>
+
+    <h2>Step 3: the release record of this fix (I16)</h2>
+    <p>The record is ready on the branch <code>claude/kept-events-list-fix-recorded-as-released</code>, not committed. ADR-121, ADR-130, the specification and 4 rows of the RTM say “released to CERT and PROD on 2026-12-17 (main bc7e2af5, CI run 50158163947, Release run 50158712142)”. This page is a part of that commit. Run this one command. Then I run preflight, and I commit and push on your word. The change is documents only, so the Release run does not deploy.</p>
+    <pre style="white-space:pre-wrap;word-break:break-word"><code>git -C /Users/aleks/coding/SPWSranklist-claude-session-20261215-0225-6ed2e8 config branch.claude/kept-events-list-fix-recorded-as-released.description $&#x27;Kept Tournament Events List fix recorded as released on CERT and PROD\n\nADR-121, ADR-130, the specification and four rows of the RTM said that the fix was built and not released. The fix is on CERT and PROD since 17 Dec 2026 (main bc7e2af5), and the documents now say so with the CI run and the Release run. The build report has the release result. Documents only: the Release run does not deploy.\n\nCo-Authored-By: Claude Fable 5.2 &lt;noreply@anthropic.com&gt;&#x27;</code></pre>
 
     <h2>R1: the release record of the fix of the age of a fencer (your item 1)</h2>
     <p>ADR-129, ADR-130, the specification and the RTM said “not released” for the fix that is on CERT and PROD since today (main <code>fe8e7cfe</code>). This branch changes ADR-130, the specification and the RTM in each case.</p>
@@ -153,7 +164,7 @@
     <tr><td><strong>A (done on this branch, recommended)</strong></td><td>The record is a part of this merge. ADR-129 (3 places), ADR-130 (2 places), the specification (2 places) and 9 rows of the RTM say “released to CERT and PROD on 2026-12-17 (main fe8e7cfe, CI run 50105540090, Release run 50106084711)”.</td><td>You run one branch command, not two. The documents are correct with this release.</td></tr>
     <tr><td>B</td><td>I take the record out of this branch. It goes on its own branch after this release.</td><td>One more branch command and one more push to main. The documents stay wrong until then.</td></tr>
     </tbody></table></div>
-    <div class="note"><p class="lede">Your word</p><p>With no word from you, the commit has option A. Write “R1 = B” before the commit if you want the record on its own branch.</p></div>
+    <div class="note good"><p class="lede">Done as option A</p><p>You released with no word on R1, so the record is a part of the merge.</p></div>
 
     <h2>R2: the two code paths that still use the category of the bracket (your item 2, I6)</h2>
     <p>The daily EVF sync (<code>python/scrapers/evf_sync.py</code>, <code>_match_against_spws</code>) and the old path in <code>python/matcher/pipeline.py</code> give the admission the category of the bracket. Neither writes a fencer. The EVF sync can report Wasilczuk, Jabłońska or Irzyk as “no match”. Issue I1 (the view <code>vw_vcat_violation</code> lists the 3 rows of a bracket of two age categories) is of the same kind.</p>
@@ -226,7 +237,8 @@
     <p class="kicker">05 · Issues</p>
     <h2>Each issue has a number and a state</h2>
     <div class="tablewrap"><table><thead><tr><th>#</th><th>Issue</th><th>State</th></tr></thead><tbody>
-    <tr><td>I7</td><td>The CERT function refuses the kept list of the reader.</td><td>Fixed on LOCAL (F1). On CERT and PROD after the release.</td></tr>
+    <tr><td>I7</td><td>The CERT function refuses the kept list of the reader.</td><td>Closed: F1 is on CERT and PROD.</td></tr>
+    <tr><td>I16 (new)</td><td>ADR-121, ADR-130, the specification and 4 rows of the RTM say “built, not released” for this fix.</td><td>Ready on its own branch, not committed. It waits for your branch command (step 3 of section 00) and your word.</td></tr>
     <tr><td>I8</td><td>No test gives the output of the reader to the real function.</td><td>Closed: F2a, F2b, F2c.</td></tr>
     <tr><td>I9</td><td>The message of a refused keep does not say the cause.</td><td>Closed: F3.</td></tr>
     <tr><td>I10</td><td>The 15-minute rule has no protection when the keep fails.</td><td>Open: release 2 (D1 A), own plan page after Łomianki.</td></tr>
@@ -243,10 +255,8 @@
     <p class="kicker">06 · What comes next</p>
     <h2>The sequence</h2>
     <ol>
-      <li>Done: you ran the branch command, and preflight has exit 0.</li>
-      <li>On your word I commit and merge to main.</li>
-      <li>I watch the CI run and the Release run to CERT and PROD.</li>
-      <li>I read the function on CERT and on PROD and tell you that each accepts the eight fields.</li>
+      <li>Done: the branch command, preflight exit 0, the commit, the merge, the CI run and the Release run.</li>
+      <li>Done: the function on CERT and on PROD accepts the eight fields.</li>
       <li>You start the Łomianki ingest on CERT. I do not start it.</li>
       <li>I read CERT and report the kept list, the run, the 7 new fencers and fencers 318, 105 and 103.</li>
       <li>You save the 7 new fencers under “Nowo zaczytani”, and the promote follows.</li>
@@ -254,7 +264,7 @@
     </ol>
   </section>
 
-  <p class="foot">Build report · rev 1 · the kept Tournament Events List · rev 2 · 17 Dec 2026 · preflight exit 0 · waits for your word</p>
+  <p class="foot">Build report · rev 1 · the kept Tournament Events List · rev 4 · 17 Dec 2026 · released to CERT and PROD · the ingest is yours</p>
 </div>
 </body>
 </html>
