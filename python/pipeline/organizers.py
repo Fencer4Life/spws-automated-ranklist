@@ -151,6 +151,13 @@ def international_types() -> frozenset[str]:
     return types_of_route(INTERNATIONAL)
 
 
+def roster_types() -> frozenset[str]:
+    """The tournament types of the roster route's families: the senior events
+    of PZSz. One tournament holds the whole senior field, and it is never split
+    by age category (ADR-100, ADR-111)."""
+    return types_of_route(ROSTER)
+
+
 def domestic_types() -> frozenset[str]:
     """The tournament types of the domestic route's families: the matcher's
     domestic branch (ADR-064, ADR-020)."""

@@ -8,6 +8,8 @@ ADR-070 (identity) / ADR-071 (dedup) — the change *sources*; ADR-041 (edge-fun
 ADR-074 (no-halt recompute). This ADR builds the **self-healing** half of the pipeline.
 **Amended by:** [ADR-105](105-international-results-keep-source-bracket.md) (2026-10-01 — an international result stays in its stored tournament with its N and place); the 2026-10-01 provenance amendment below (a recompute writes the stored name, confidence and method back verbatim); [ADR-123](123-results-keep-source-place.md) §2 and §3 (2026-12-02 — a recompute names each result that it files under another V-cat, and checks the places).
 
+**Amendment of 2026-12-17:** a recompute keeps each result of a PZSz senior event in its tournament. The user ordered the fix in chat on 2026-12-17 ("create a fix for this. NOW", "TDD!"). The user signed the text of the amendment in chat on 2026-12-18 ("Sign, release now"). The build is of 2026-12-17.
+
 ## Context
 
 Birth years will be wrong on first ingest and corrected repeatedly during cleanup; merges (ADR-071) move
@@ -237,3 +239,26 @@ Plan `doc/plans/recompute-keeps-fenced-order-on-vcat-move-2026-12-02.html` (rev 
 3. Neither report raises, blocks a write or changes a place (the rule of 2026-11-29). Tests: RORD.03, RORD.07, RORD.08 (`python/tests/test_recompute_moves_and_places.py`).
 
 **What stays.** The queue, the debounce and the drain are unchanged. The recompute still renumbers from the stored places until release 2 of ADR-123 stores the source place.
+
+## Amendment (2026-12-17) — a recompute keeps each result of a PZSz senior event in its tournament
+
+**Source:** the incident of 2026-12-17 and its report `doc/plans/recompute-keeps-pzsz-senior-results-fix-report-2026-12-17.html`. The user ordered the fix in chat on 2026-12-17 ("create a fix for this. NOW", "TDD!") and signed this amendment in chat on 2026-12-18 ("Sign, release now").
+
+**What occurred.** On 2026-12-17 five birth years were saved on CERT and on PROD. The trigger put each event of the five fencers on the queue. One of them has a result at the senior event `PPS2e-2026-2027`. The drain ran `RECOMPUTE_DOMESTIC` for that event too.
+
+The write step filed each result under the age category of the fencer, as for a PPW event. It made five tournaments (V0, V1, V2), moved the nine results out of the two SENIOR tournaments and gave them the places 1 to N. CERT had that state from 17:31 UTC and PROD from 19:29 UTC. Both were set back from the audit log at 21:38 UTC.
+
+**The cause.** The choice of the module knew two kinds of tournament types: international, and each other type. The types PPS and MPS of the roster route (PZSz) were in the second kind, with PPW and MPW.
+
+**The rule now.**
+
+1. Only a domestic type (PPW, MPW) is filed by age category in a recompute.
+2. A result of a roster type (PPS, MPS) stays in its SENIOR tournament. Its place and N stay as stored. This is the rule of an international result ([ADR-105](105-international-results-keep-source-bracket.md)).
+3. The recompute writes the age category of the fencer on the row (`enum_source_age_category`). It reads the birth year, as the ingest of a PZSz senior event does ([ADR-100](100-pzsz-senior-result-ingestion.md)). So a new birth year changes that category and the score, and nothing else.
+4. The joined module never files a roster type.
+
+**Code.** `roster_types()` in `python/pipeline/organizers.py`; `ROSTER_TYPES`, `SOURCE_FIELD_TYPES` and `module_for` in `python/pipeline/joined_brackets/__init__.py`; `Commit._commit_recompute` in `python/pipeline/plugins/ingest.py`. Tests: RSEN.01 to RSEN.06 (`python/tests/test_recompute_keeps_senior_results.py`). RSEN.03 reads the organizer registry, so a new organizer cannot get the category module with no decision.
+
+**Proof on LOCAL.** A birth-year save of a fencer with a result at `PPS2e-2026-2027` put 22 events on the queue. The drain recomputed the 22 events. The 6 senior tournaments and their 17 results were the same before and after.
+
+**Open.** A guard of the database that refuses an age category in a tournament of the type PPS or MPS. Three pgTAP files have fixtures of such tournaments, and the guard needs them corrected first. It is a separate step.
