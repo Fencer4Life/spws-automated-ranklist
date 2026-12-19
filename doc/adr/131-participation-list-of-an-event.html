@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="adr-source" content="131-participation-list-of-an-event.md">
-<meta name="adr-source-sha256" content="f3631ad40053397d297297c28151d781408eabc1b3522db1bb1ef4eda5cbffb5">
+<meta name="adr-source-sha256" content="2caf6eccbc1c62e7a23ea7fdc4be5b85af0703ea57050a35927e77f998c01108">
 <title>ADR-131 · The Participation List of an Event Is a Stored Input of the Revenue Report</title>
 <link rel="stylesheet" href="assets/adr.css">
 </head>
 <body><div class="page">
 <header class="mast">
   <div><p class="eyebrow">Architecture Decision Record · 131</p><h1>The Participation List of an Event Is a Stored Input of the Revenue Report</h1><p class="dek">Official architecture decision record for the SPWS Automated Ranklist System.</p></div>
-  <aside class="facts" aria-label="Decision metadata"><dl><div><dt>Status</dt><dd class="accepted">Accepted. The user signed the draft with plan <code>doc/plans/participation-list-and-actual-revenue-report-plan-2026-12-19.html</code> rev 2 in chat on 2026-12-19 (&quot;Sign&quot;). The user signed D1 = A and D2 = A of the facts page <code>doc/plans/participation-list-source-facts-2026-12-19.html</code> on 2026-12-19 (&quot;D1 = A, store them as DNS&quot;, &quot;D2 = A&quot;). Built test-first on 2026-12-19 (release 2, FR-196). Not released.</dd></div><div><dt>Date</dt><dd class="">2026-12-19</dd></div><div><dt>Source</dt><dd class=""><code>131-participation-list-of-an-event.md</code></dd></div><div><dt>Length</dt><dd class="">73 lines</dd></div></dl></aside>
+  <aside class="facts" aria-label="Decision metadata"><dl><div><dt>Status</dt><dd class="accepted">Accepted. The user signed the draft with plan <code>doc/plans/participation-list-and-actual-revenue-report-plan-2026-12-19.html</code> rev 2 in chat on 2026-12-19 (&quot;Sign&quot;). The user signed D1 = A and D2 = A of the facts page <code>doc/plans/participation-list-source-facts-2026-12-19.html</code> on 2026-12-19 (&quot;D1 = A, store them as DNS&quot;, &quot;D2 = A&quot;). Built test-first on 2026-12-19 (release 2, FR-196). Not released.</dd></div><div><dt>Date</dt><dd class="">2026-12-19</dd></div><div><dt>Source</dt><dd class=""><code>131-participation-list-of-an-event.md</code></dd></div><div><dt>Length</dt><dd class="">75 lines</dd></div></dl></aside>
   <div class="source-note"><p><strong>Status:</strong> Accepted. The user signed the draft with plan <code>doc/plans/participation-list-and-actual-revenue-report-plan-2026-12-19.html</code> rev 2 in chat on 2026-12-19 (&quot;Sign&quot;). The user signed D1 = A and D2 = A of the facts page <code>doc/plans/participation-list-source-facts-2026-12-19.html</code> on 2026-12-19 (&quot;D1 = A, store them as DNS&quot;, &quot;D2 = A&quot;). Built test-first on 2026-12-19 (release 2, FR-196). Not released.
 <strong>Date:</strong> 2026-12-19
 <strong>Amends:</strong> <a href="108-promote-replays-verified-cert-ingestion.html">ADR-108</a> (one more record operation of the apply, and the refresh reads the registration switch of PROD), <a href="130-ingest-content-validation.html">ADR-130</a> (the content keeps the excluded rows and the fencers with no result row apart), <a href="078-gdpr-data-handling.html">ADR-078</a> (one more row of the inventory)
@@ -65,8 +65,10 @@
 <li>A different spelling in the API and in the entry puts one person in two lists. The totals stay correct.</li>
 <li>An event that uses a different results engine has no list and no actual report.</li>
 <li>The LOCAL rehearsal of 19 Dec 2026 used a copy of PROD. PEW5efs-2026-2027 gets 254 pairs: 239 counted and 15 DNS. The 110 results and the result fingerprint stay the same. The second rehearsal, after rev 4, gives 20 pairs with the status Scratched. 7 of them are counted, because the fencer fenced in a different category of the weapon. 13 have the mark DNS. 2 pairs have the status CheckedIn.</li>
-<li>Tests: PLIST.01–40. The pgTAP file is <code>165_event_participant.sql</code>. The pytest files are <code>test_participation_list.py</code>, <code>test_ingest_participation.py</code>, <code>test_promotion_refresh.py</code>, <code>test_content_reader.py</code> and <code>test_content_validation.py</code>.</li>
+<li>Tests: PLIST.01–42. The pgTAP file is <code>165_event_participant.sql</code>. The pytest files are <code>test_participation_list.py</code>, <code>test_ingest_participation.py</code>, <code>test_promotion_refresh.py</code>, <code>test_content_reader.py</code> and <code>test_content_validation.py</code>.</li>
 <li>The handbook pages Ingestion and Security posture describe the built code.</li>
+<li>I10: the first CERT ingest after the release (run 50515447415, 19 Dec 2026) found it. The read of the switch of PROD named its column <code>on_prod</code>. The Management transport takes the column <code>j</code>, so the refresh step stopped with <code>KeyError: 'j'</code> and no ingest ran. Two reads of the LOCAL mirror had the same error. The fix names each column <code>j</code>, and PLIST.41 tests each read and write through the transport.</li>
+<li>I11, found by the fix of I10: the LOCAL mirror did not read the Fencing Time status of a pair. The fix reads it, and PLIST.42 tests that the mirror reads each field of the write.</li>
 </ul>
 </section>
 <section class="section-card adr-section detail"><p class="kicker">Decision record</p><h2 id="open-items">Open items</h2>
@@ -76,5 +78,5 @@
 </section></main>
 </div>
 <nav class="pager" aria-label="ADR navigation"><a class="previous" href="130-ingest-content-validation.html">← ADR-130: The Content of a Source Decides What an Entry Is — the Content Validation of the Ingest</a><a class="registry" href="index.html">ADR registry</a><span class="next"></span></nav>
-<footer class="foot">Generated from <code>131-participation-list-of-an-event.md</code> · source SHA-256 <code>f3631ad40053397d297297c28151d781408eabc1b3522db1bb1ef4eda5cbffb5</code></footer>
+<footer class="foot">Generated from <code>131-participation-list-of-an-event.md</code> · source SHA-256 <code>2caf6eccbc1c62e7a23ea7fdc4be5b85af0703ea57050a35927e77f998c01108</code></footer>
 </div></body></html>

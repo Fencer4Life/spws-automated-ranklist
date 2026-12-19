@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Fix plan · the refresh reads the switch of PROD from column j</title>
+<style>
+  :root{
+    --bg:#e8ecf3; --surface:#ffffff; --surface-2:#dce2ec;
+    --ink:#0f1319; --muted:#414b59; --faint:#6b7482;
+    --line:#c9d1dc; --line-strong:#b3bdcc;
+    --accent:#12467e; --accent-ink:#0d3763; --accent-soft:#dbe7f5;
+    --danger:#9e2418; --danger-soft:#f7ddd9;
+    --good:#0f5f37; --good-soft:#d8eede;
+    --warn:#7a4d02; --warn-soft:#f4e6c8;
+    --serif:"Iowan Old Style","Charter","Palatino Linotype",Palatino,Georgia,serif;
+    --sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,"Cascadia Code",Consolas,monospace;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --bg:#12151b; --surface:#1b2029; --surface-2:#232935;
+      --ink:#f1f4f8; --muted:#aeb8c6; --faint:#7c8797;
+      --line:#2c333f; --line-strong:#3c4552;
+      --accent:#8cbdec; --accent-ink:#a9d0f5; --accent-soft:#1a2a3c;
+      --danger:#f59a90; --danger-soft:#331d1a;
+      --good:#6cdc98; --good-soft:#15271b;
+      --warn:#e6bd6f; --warn-soft:#282011;
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#12151b; --surface:#1b2029; --surface-2:#232935;
+    --ink:#f1f4f8; --muted:#aeb8c6; --faint:#7c8797;
+    --line:#2c333f; --line-strong:#3c4552;
+    --accent:#8cbdec; --accent-ink:#a9d0f5; --accent-soft:#1a2a3c;
+    --danger:#f59a90; --danger-soft:#331d1a;
+    --good:#6cdc98; --good-soft:#15271b;
+    --warn:#e6bd6f; --warn-soft:#282011;
+  }
+  :root[data-theme="light"]{
+    --bg:#e8ecf3; --surface:#ffffff; --surface-2:#dce2ec;
+    --ink:#0f1319; --muted:#414b59; --faint:#6b7482;
+    --line:#c9d1dc; --line-strong:#b3bdcc;
+    --accent:#12467e; --accent-ink:#0d3763; --accent-soft:#dbe7f5;
+    --danger:#9e2418; --danger-soft:#f7ddd9;
+    --good:#0f5f37; --good-soft:#d8eede;
+    --warn:#7a4d02; --warn-soft:#f4e6c8;
+  }
+
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:20px;line-height:1.62;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:56rem;margin:0 auto;padding:60px 30px 110px}
+  code,.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+  code{background:var(--surface-2);color:var(--ink);padding:.1em .4em;border-radius:5px;font-size:.82em;font-weight:600;border:1px solid var(--line)}
+  a{color:var(--accent)}
+  a:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:2px}
+
+  .eyebrow{font-family:var(--mono);font-size:14px;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);margin:0 0 16px;font-weight:700}
+  h1{font-family:var(--serif);font-weight:700;font-size:clamp(38px,6vw,56px);line-height:1.06;letter-spacing:-.015em;margin:0 0 20px;text-wrap:balance;max-width:19ch;color:var(--ink)}
+  .dek{font-size:23px;line-height:1.5;color:var(--muted);margin:0 0 28px;max-width:56ch}
+  .dek b{color:var(--ink);font-weight:700}
+  .meta{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 8px}
+  .pill{display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);font-size:14px;letter-spacing:.02em;font-weight:600;padding:7px 13px;border-radius:7px;border:1px solid var(--line-strong);background:var(--surface);color:var(--muted)}
+  .pill .dot{width:8px;height:8px;border-radius:50%;background:var(--accent)}
+  .pill.warn .dot{background:var(--warn)}
+  .pill.danger .dot{background:var(--danger)}
+
+  .rule{height:2px;background:var(--line);border:0;margin:48px 0}
+  section{margin-top:52px}
+  .kicker{font-family:var(--mono);font-size:14px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:700;margin:0 0 10px}
+  h2{font-family:var(--serif);font-weight:700;font-size:33px;line-height:1.14;letter-spacing:-.012em;margin:0 0 18px;text-wrap:balance;color:var(--ink)}
+  h3{font-size:20px;font-weight:800;margin:26px 0 10px;letter-spacing:.005em;color:var(--ink)}
+  p{margin:0 0 16px;max-width:64ch}
+  ul,ol{margin:0 0 16px;padding-left:1.4em;max-width:64ch}
+  li{margin:9px 0}
+  li::marker{color:var(--accent)}
+  strong{font-weight:700;color:var(--ink)}
+  em{font-style:italic;color:var(--ink)}
+
+  .note{border:1px solid var(--line);border-left-width:5px;border-radius:10px;background:var(--surface);padding:18px 22px;margin:20px 0;max-width:none}
+  .note>:last-child{margin-bottom:0}
+  .note .lede{font-weight:800;font-size:19px;margin:0 0 8px;display:flex;align-items:center;gap:11px}
+  .note p{max-width:62ch}
+  .note.danger{border-left-color:var(--danger);background:var(--danger-soft)}
+  .note.danger .lede{color:var(--danger)}
+  .note.good{border-left-color:var(--good);background:var(--good-soft)}
+  .note.good .lede{color:var(--good)}
+  .note.warn{border-left-color:var(--warn);background:var(--warn-soft)}
+  .note.warn .lede{color:var(--warn)}
+  .note.accent{border-left-color:var(--accent);background:var(--accent-soft)}
+  .note.accent .lede{color:var(--accent-ink)}
+  .tick{font-family:var(--mono);font-weight:800;font-size:17px}
+
+  .op{margin:22px 0}
+  .op-tag{display:inline-block;font-family:var(--mono);font-size:14px;font-weight:800;letter-spacing:.09em;padding:5px 12px;border-radius:6px;margin-bottom:2px;background:var(--surface-2);border:1px solid var(--line);color:var(--muted)}
+  .op-tag.c{color:var(--good);background:var(--good-soft);border-color:transparent}
+  .op-tag.u{color:var(--accent);background:var(--accent-soft);border-color:transparent}
+  .op-tag.d{color:var(--danger);background:var(--danger-soft);border-color:transparent}
+  .op .set{font-family:var(--mono);font-size:16px;color:var(--faint);margin-left:10px}
+
+  .tablewrap{overflow-x:auto;margin:18px 0;border:1px solid var(--line);border-radius:10px}
+  table{border-collapse:collapse;width:100%;font-size:17px;min-width:560px}
+  th,td{text-align:left;vertical-align:top;padding:13px 16px;border-bottom:1px solid var(--line)}
+  tr:last-child td{border-bottom:0}
+  thead th{background:var(--surface-2);font-family:var(--mono);font-size:13px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:700}
+  tbody tr:hover{background:var(--surface-2)}
+  td code{background:transparent;border:0;padding:0;font-size:.9em;color:var(--muted)}
+  .chip{font-family:var(--mono);font-size:13px;font-weight:800;letter-spacing:.03em;padding:3px 9px;border-radius:6px;white-space:nowrap}
+  .chip.over{color:var(--danger);background:var(--danger-soft)}
+  .chip.fill{color:var(--accent);background:var(--accent-soft)}
+  .chip.never{color:var(--good);background:var(--good-soft)}
+  .chip.warn{color:var(--warn);background:var(--warn-soft)}
+  .chip.plain{color:var(--muted);background:var(--surface-2);border:1px solid var(--line)}
+  .strike{text-decoration:line-through;color:var(--faint)}
+
+  pre.trace{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-left:5px solid var(--warn);border-radius:10px;padding:16px 20px;margin:18px 0;font-family:var(--mono);font-size:15px;line-height:1.7;color:var(--ink)}
+  pre.trace b{color:var(--danger)}
+
+  ol.steps{counter-reset:step;list-style:none;padding-left:0;max-width:64ch}
+  ol.steps>li{position:relative;padding-left:48px;margin:15px 0;min-height:32px}
+  ol.steps>li::before{counter-increment:step;content:counter(step);position:absolute;left:0;top:-2px;width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:16px;font-weight:800;background:var(--accent);color:#fff;border:0}
+  .foot{margin-top:60px;padding-top:24px;border-top:2px solid var(--line);font-size:15px;color:var(--faint);font-family:var(--mono)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <p class="eyebrow">Release 2 · FR-196 · fix plan for your signature</p>
+  <h1>The refresh reads the switch of PROD from column j</h1>
+  <p class="dek">Your CERT ingest of PEW5efs-2026-2027 (run 50515447415) stopped in the step "Refresh CERT master data from PROD". The ingest step did not run. No result changed. This page gives the cause, the fix of I10 and I11, and the build result.</p>
+  <div class="meta">
+    <span class="pill"><span class="dot"></span>Rev 3 · D1 = A and D2 = A signed 19 Dec 2026 · built</span>
+    <span class="pill">19 Dec 2026</span>
+    <span class="pill">Issue I10</span>
+  </div>
+  <hr class="rule">
+
+  <section>
+    <p class="kicker">01 · What occurred</p>
+    <h2>A KeyError in the read of the switch of PROD</h2>
+    <p>The refresh calls <code>ProdReader.registration_on_prod</code>. The Management transport sends the SQL to PROD and takes the value from the column <code>j</code> of the first row (<code>refresh.py</code> line 429). Its docstring says: one JSON value back, from column <code>j</code>. My SQL names the column <code>on_prod</code>. Thus the transport finds no column <code>j</code> and stops with <code>KeyError: 'j'</code>.</p>
+    <p>Two more reads of release 2 have the same error: <code>PARTICIPANT_EVENTS_SQL</code> (<code>AS codes</code>) and <code>participants_sql</code> (<code>AS rows</code>). Only the LOCAL mirror uses them.</p>
+    <svg viewBox="0 0 960 330" role="img" aria-label="Flow diagram: three reads of PROD name their column on_prod, codes and rows. The Management transport takes column j. The refresh of the CERT ingest and the LOCAL mirror get no value." xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto;font-family:var(--sans,system-ui)">
+<defs><marker id="fl-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--accent,#12467e)"/></marker></defs>
+<g font-size="13">
+<rect x="10" y="20" width="250" height="62" rx="8" fill="var(--danger-soft,#f7ddd9)" stroke="var(--danger,#9e2418)" stroke-width="2"/>
+<text x="135" y="45" text-anchor="middle" font-weight="700" fill="var(--ink,#0f1319)">registration_on_prod_sql</text>
+<text x="135" y="66" text-anchor="middle" fill="var(--ink,#0f1319)">AS on_prod → fix: AS j</text>
+<rect x="10" y="132" width="250" height="62" rx="8" fill="var(--danger-soft,#f7ddd9)" stroke="var(--danger,#9e2418)" stroke-width="2"/>
+<text x="135" y="157" text-anchor="middle" font-weight="700" fill="var(--ink,#0f1319)">PARTICIPANT_EVENTS_SQL</text>
+<text x="135" y="178" text-anchor="middle" fill="var(--ink,#0f1319)">AS codes → fix: AS j</text>
+<rect x="10" y="244" width="250" height="62" rx="8" fill="var(--danger-soft,#f7ddd9)" stroke="var(--danger,#9e2418)" stroke-width="2"/>
+<text x="135" y="269" text-anchor="middle" font-weight="700" fill="var(--ink,#0f1319)">participants_sql</text>
+<text x="135" y="290" text-anchor="middle" fill="var(--ink,#0f1319)">AS rows → fix: AS j</text>
+<rect x="355" y="120" width="250" height="86" rx="8" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="2"/>
+<text x="480" y="148" text-anchor="middle" font-weight="700" fill="var(--ink,#0f1319)">ManagementTransport</text>
+<text x="480" y="169" text-anchor="middle" fill="var(--ink,#0f1319)">fetch_json: rows[0]["j"]</text>
+<text x="480" y="190" text-anchor="middle" fill="var(--muted,#414b59)">reads PROD</text>
+<rect x="700" y="40" width="250" height="70" rx="8" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="2"/>
+<text x="825" y="68" text-anchor="middle" font-weight="700" fill="var(--ink,#0f1319)">run_refresh</text>
+<text x="825" y="90" text-anchor="middle" fill="var(--ink,#0f1319)">each CERT ingest of an event</text>
+<rect x="700" y="216" width="250" height="70" rx="8" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="2"/>
+<text x="825" y="244" text-anchor="middle" font-weight="700" fill="var(--ink,#0f1319)">run_copy_participants</text>
+<text x="825" y="266" text-anchor="middle" fill="var(--ink,#0f1319)">the LOCAL mirror</text>
+<path d="M260,51 L353,140" stroke="var(--accent,#12467e)" stroke-width="2" fill="none" marker-end="url(#fl-a)"/>
+<path d="M260,163 L353,163" stroke="var(--accent,#12467e)" stroke-width="2" fill="none" marker-end="url(#fl-a)"/>
+<path d="M260,275 L353,186" stroke="var(--accent,#12467e)" stroke-width="2" fill="none" marker-end="url(#fl-a)"/>
+<path d="M605,140 L698,80" stroke="var(--accent,#12467e)" stroke-width="2" fill="none" marker-end="url(#fl-a)"/>
+<path d="M605,186 L698,246" stroke="var(--accent,#12467e)" stroke-width="2" fill="none" marker-end="url(#fl-a)"/>
+</g></svg>
+  </section>
+
+  <section>
+    <p class="kicker">02 · The effect</p>
+    <h2>Each CERT ingest stops, and nothing is lost</h2>
+    <ul>
+      <li>Each CERT ingest of any event stops in the refresh step, because the refresh reads the switch for each event. The ingest again after a save of a new fencer also stops.</li>
+      <li>Before the error, the refresh wrote its usual copies of PROD on CERT: the fencers, the entries, the result links and the prior events. These are the same writes as before each ingest. No result and no tournament changed.</li>
+      <li>The promote does not use this read. PROD is not touched.</li>
+      <li>The next event on PROD is PEW6efs-2026-2027 on 9 Jan 2027. No event day falls before it.</li>
+      <li>The LOCAL mirror of the registrations (with no <code>--event</code>) also stops, on the two other reads.</li>
+    </ul>
+  </section>
+
+  <section>
+    <p class="kicker">03 · Why the tests did not find it</p>
+    <h2>The fake transport and the LOCAL transport ignore the column name</h2>
+    <ul>
+      <li>The test fake <code>_FakeTransport</code> finds a key in the SQL text and gives its value. It does not model <code>rows[0]["j"]</code>.</li>
+      <li>The LOCAL transport reads the output of <code>psql -At</code>, which has no column names. Thus a run on LOCAL works with any column name.</li>
+      <li>My LOCAL rehearsal ran <code>ingest_cli</code> directly, with no refresh step.</li>
+    </ul>
+    <p>Only the Management transport on CERT and PROD reads the column name. A test must use that transport to find this error.</p>
+  </section>
+
+  <section>
+    <p class="kicker">04 · The fix</p>
+    <h2>Three aliases, one contract test for each read</h2>
+    <ol>
+      <li>Test first (RED): PLIST.41 runs each method of <code>ProdReader</code> and <code>TargetDb</code> through the real <code>ManagementTransport</code>. Its fake <code>post</code> names the column of the answer as PostgreSQL does: from the alias of the outer SELECT. A method that names its column other than <code>j</code> fails with the KeyError of CI. The test covers each method, not only the three of release 2.</li>
+      <li>Code (GREEN): the three SQL texts name their column <code>j</code>.</li>
+      <li>Records: RTM PLIST.41, FR-196 row, the build report, issue I10 in ADR-131 Consequences.</li>
+      <li>Preflight, then your branch description, then commit and release. The Release deploys, because the fix changes pipeline code. It has no migration.</li>
+      <li>You start the CERT ingest of PEW5efs-2026-2027 again. I check the list on CERT.</li>
+    </ol>
+    <svg viewBox="0 0 980 654" role="img" aria-label="Sequence diagram: the refresh step reads the switch of PROD through the Management transport, which takes the column j of the first row; then CERT keeps the fact and the ingest runs" style="width:100%;height:auto;color:var(--ink,#0f1319)">
+  <defs>
+    <marker id="rj-call" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="10" refX="10" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--accent,#12467e)"/></marker>
+    <marker id="rj-open" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M1,1 L10,6 L1,11" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6"/></marker>
+    <marker id="rj-call-r" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="10" refX="10" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--danger,#9e2418)"/></marker>
+    <marker id="rj-open-r" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M1,1 L10,6 L1,11" fill="none" stroke="var(--danger,#9e2418)" stroke-width="1.6"/></marker>
+  </defs>
+  <rect x="4" y="4" width="972" height="646" rx="6" fill="none" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4"/>
+  <path d="M4 4 h414 v15 l-8 8 H4 z" fill="var(--accent-soft,#dbe7f5)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4"/>
+  <text x="14" y="21" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="11.5" font-weight="700" fill="var(--accent,#12467e)">sd The refresh step of the CERT ingest, with the fix</text>
+  <rect x="156" y="36" width="398" height="546" rx="10" fill="var(--accent-soft,#dbe7f5)" fill-opacity="0.45" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.2" stroke-dasharray="3 4"/>
+  <text x="355" y="52" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="10.5" font-weight="700" letter-spacing="1" fill="var(--accent,#12467e)">GITHUB ACTIONS</text>
+  <rect x="606" y="36" width="168" height="546" rx="10" fill="var(--accent-soft,#dbe7f5)" fill-opacity="0.45" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.2" stroke-dasharray="3 4"/>
+  <text x="690" y="52" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="10.5" font-weight="700" letter-spacing="1" fill="var(--accent,#12467e)">PROD</text>
+  <rect x="796" y="36" width="168" height="546" rx="10" fill="var(--accent-soft,#dbe7f5)" fill-opacity="0.45" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.2" stroke-dasharray="3 4"/>
+  <text x="880" y="52" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="10.5" font-weight="700" letter-spacing="1" fill="var(--accent,#12467e)">CERT</text>
+  <path d="M62 138 L62 576" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <path d="M240 118 L240 576" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <path d="M470 118 L470 576" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <path d="M690 138 L690 576" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <path d="M880 138 L880 576" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="62" cy="70" r="6.5" fill="var(--surface,#fff)"/><path d="M62 76.5 V90 M51 81 H73 M62 90 L53 102 M62 90 L71 102"/></g>
+  <text x="62" y="119" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">Admin</text>
+  <text x="62" y="134" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">starts the ingest</text>
+  <rect x="164" y="68" width="152" height="50" rx="8" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.6"/>
+  <text x="240" y="89" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">Refresh</text>
+  <text x="240" y="106" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">refresh.py run_refresh</text>
+  <rect x="394" y="68" width="152" height="50" rx="8" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.6"/>
+  <text x="470" y="89" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">Management transport</text>
+  <text x="470" y="106" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">fetch_json: rows[0]["j"]</text>
+  <g fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.6"><path d="M664 71 v24 a26 7 0 0 0 52 0 v-24"/><ellipse cx="690" cy="71" rx="26" ry="7"/></g>
+  <text x="690" y="119" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">Database</text>
+  <text x="690" y="134" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">tbl_event</text>
+  <g fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.6"><path d="M854 71 v24 a26 7 0 0 0 52 0 v-24"/><ellipse cx="880" cy="71" rx="26" ry="7"/></g>
+  <text x="880" y="119" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">Database</text>
+  <text x="880" y="134" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">registration fact</text>
+  <rect x="235" y="194" width="10" height="372" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <rect x="465" y="290" width="10" height="116" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <path d="M62 194 L235 194" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#rj-open)"/>
+  <text x="151" y="174" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">1 · start the ingest</text>
+  <text x="151" y="188" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">of the event</text>
+  <path d="M245 242 L880 242" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#rj-call)"/>
+  <text x="355" y="222" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">2 · write: fencers, entries,</text>
+  <text x="355" y="236" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">links, prior events</text>
+  <path d="M245 290 L465 290" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#rj-call)"/>
+  <text x="355" y="270" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">3 · registration_on_prod</text>
+  <text x="355" y="284" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">(event code)</text>
+  <path d="M475 338 L690 338" fill="none" stroke="var(--accent,#12467e)" stroke-width="2.2" marker-end="url(#rj-call)"/>
+  <text x="580" y="318" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" font-weight="700" fill="var(--accent,#12467e)">4 · SELECT ... AS j</text>
+  <text x="580" y="332" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" font-weight="700" fill="var(--accent,#12467e)">(was: AS on_prod)</text>
+  <path d="M690 372 L475 372" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#rj-open)"/>
+  <text x="580" y="366" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">one row: column j</text>
+  <path d="M465 406 L245 406" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#rj-open)"/>
+  <text x="355" y="400" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">the switch: on or off</text>
+  <path d="M486 422 h195 l10 10 v30 h-205 z" fill="var(--warn-soft,#f4e6c8)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.1"/>
+  <text x="496" y="438" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">before the fix: no column j,</text>
+  <text x="496" y="452" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">KeyError, step stops</text>
+  <path d="M245 504 L880 504" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#rj-call)"/>
+  <text x="355" y="484" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">5 · write: the fact of</text>
+  <text x="355" y="498" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">the switch of PROD</text>
+  <path d="M245 524 h30 v32 h-30" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#rj-call)"/>
+  <text x="285" y="536" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">6 · then the ingest</text>
+  <text x="285" y="550" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">step runs</text>
+  <path d="M12 586 H968" stroke="var(--line-strong,#b3bdcc)" stroke-width="1" fill="none"/>
+  <path d="M20 606 H52" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#rj-call)"/>
+  <text x="60" y="610" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">call: the sender waits</text>
+  <path d="M220 606 H252" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#rj-open)"/>
+  <text x="260" y="610" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">message: the sender does not wait</text>
+  <path d="M489 606 H521" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#rj-open)"/>
+  <text x="529" y="610" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">answer</text>
+  <rect x="600" y="598" width="9" height="16" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <text x="628" y="610" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">a participant at work</text>
+  <g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="798" cy="600" r="3.2"/><path d="M798 603.2 V609 M793 605.5 H803 M798 609 L794 614 M798 609 L802 614"/></g>
+  <text x="822" y="610" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">person</text>
+  <rect x="22" y="623" width="28" height="14" rx="3" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.4"/>
+  <text x="60" y="634" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">part of our system</text>
+  <g fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"><path d="M201 625 v9 a10 3 0 0 0 20 0 v-9"/><ellipse cx="211" cy="625" rx="10" ry="3"/></g>
+  <text x="235" y="634" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">data store</text>
+  <rect x="321" y="623" width="28" height="14" rx="4" fill="var(--accent-soft,#dbe7f5)" fill-opacity="0.6" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.2" stroke-dasharray="3 4"/>
+  <text x="359" y="634" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">environment or platform</text>
+</svg>
+
+  </section>
+
+  <section>
+    <p class="kicker">05 · Signed</p>
+    <h2>D1 · Where the fix goes: A</h2>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Option</th><th>What it does</th><th>Risk</th></tr></thead>
+      <tbody>
+        <tr><td><b>A (recommended)</b></td><td>The three SQL texts name their column <code>j</code>. The transport keeps its contract. PLIST.41 tests each read and write method through the transport.</td><td>Smallest change. The test stops the same error in each future read.</td></tr>
+        <tr><td>B</td><td>A, and the transport also takes the only column of a row with one column, whatever its name. Then LOCAL and CERT behave the same.</td><td>It changes the transport of the promote and of each refresh on the day of the fix. A wrong alias then gives no error at all.</td></tr>
+      </tbody>
+    </table></div>
+    <p>Recommendation: A. The documented contract stays, and the test makes it a checked rule.</p>
+  </section>
+
+  <section>
+    <p class="kicker">06 · Built</p>
+    <h2>RED, then GREEN</h2>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Check</th><th>Result</th></tr></thead>
+      <tbody>
+        <tr><td>PLIST.41 before the fix</td><td>RED: <code>KeyError: 'j'</code> in the PROD reads, the error of run 50515447415. Each write of <code>TargetDb</code> already names <code>j</code>.</td></tr>
+        <tr><td>PLIST.41 after the fix</td><td>GREEN: <code>test_promotion_refresh.py</code> 62 of 62, with PLIST.42 63 of 63</td></tr>
+        <tr><td>Other SQL of release 2 for a transport</td><td>None: only the three texts in <code>refresh.py</code></td></tr>
+      </tbody>
+    </table></div>
+    <p>Branch <code>claude/refresh-reads-registration-switch-from-column-j</code>, from main 72616bcc. The RTM also records release 2 as released (main 72616bcc), as release 4 rode with release 2.</p>
+  </section>
+
+  <section>
+    <p class="kicker">07 · Signed and built</p>
+    <h2>D2 · I11 · The LOCAL mirror does not copy the Fencing Time status: A</h2>
+    <p>The fix test found one more defect in the same function. <code>participants_sql</code> reads the list of PROD for the LOCAL mirror, but it does not read <code>txt_ftl_status</code>, the column of rev 4. Thus a LOCAL copy of PROD has each pair with an empty status. CERT and PROD are not affected: the ingest and the apply write the status. You signed A on 19 Dec 2026 („Sign, D2 = A”).</p>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Option</th><th>What it does</th></tr></thead>
+      <tbody>
+        <tr><td><b>A (recommended)</b></td><td>This fix also reads the status: <code>'status', p.txt_ftl_status</code>. Test first: PLIST.42, the mirror copies the status of a pair.</td></tr>
+        <tr><td>B</td><td>A later release. The LOCAL copy has no status until then, and a rehearsal of release 3 on LOCAL shows no Scratched list.</td></tr>
+      </tbody>
+    </table></div>
+    <p>Built test-first: PLIST.42 was RED (the read named each field but <code>status</code>), then GREEN. The real reader on LOCAL now gives 254 pairs: 20 Scratched and 2 CheckedIn.</p>
+  </section>
+</div>
+</body>
+</html>
