@@ -1,0 +1,663 @@
+<meta charset="utf-8">
+<title>Participation list, Actual Revenue report and the entry list of a past event · brainstorm rev 3</title>
+<style>
+  :root{
+    --bg:#e8ecf3; --surface:#ffffff; --surface-2:#dce2ec;
+    --ink:#0f1319; --muted:#414b59; --faint:#6b7482;
+    --line:#c9d1dc; --line-strong:#b3bdcc;
+    --accent:#12467e; --accent-ink:#0d3763; --accent-soft:#dbe7f5;
+    --danger:#9e2418; --danger-soft:#f7ddd9;
+    --good:#0f5f37; --good-soft:#d8eede;
+    --warn:#7a4d02; --warn-soft:#f4e6c8;
+    --serif:"Iowan Old Style","Charter","Palatino Linotype",Palatino,Georgia,serif;
+    --sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,"Cascadia Code",Consolas,monospace;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --bg:#12151b; --surface:#1b2029; --surface-2:#232935;
+      --ink:#f1f4f8; --muted:#aeb8c6; --faint:#7c8797;
+      --line:#2c333f; --line-strong:#3c4552;
+      --accent:#8cbdec; --accent-ink:#a9d0f5; --accent-soft:#1a2a3c;
+      --danger:#f59a90; --danger-soft:#331d1a;
+      --good:#6cdc98; --good-soft:#15271b;
+      --warn:#e6bd6f; --warn-soft:#282011;
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#12151b; --surface:#1b2029; --surface-2:#232935;
+    --ink:#f1f4f8; --muted:#aeb8c6; --faint:#7c8797;
+    --line:#2c333f; --line-strong:#3c4552;
+    --accent:#8cbdec; --accent-ink:#a9d0f5; --accent-soft:#1a2a3c;
+    --danger:#f59a90; --danger-soft:#331d1a;
+    --good:#6cdc98; --good-soft:#15271b;
+    --warn:#e6bd6f; --warn-soft:#282011;
+  }
+  :root[data-theme="light"]{
+    --bg:#e8ecf3; --surface:#ffffff; --surface-2:#dce2ec;
+    --ink:#0f1319; --muted:#414b59; --faint:#6b7482;
+    --line:#c9d1dc; --line-strong:#b3bdcc;
+    --accent:#12467e; --accent-ink:#0d3763; --accent-soft:#dbe7f5;
+    --danger:#9e2418; --danger-soft:#f7ddd9;
+    --good:#0f5f37; --good-soft:#d8eede;
+    --warn:#7a4d02; --warn-soft:#f4e6c8;
+  }
+
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:20px;line-height:1.62;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:56rem;margin:0 auto;padding:60px 30px 110px}
+  code,.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+  code{background:var(--surface-2);color:var(--ink);padding:.1em .4em;border-radius:5px;font-size:.82em;font-weight:600;border:1px solid var(--line)}
+  a{color:var(--accent)}
+  a:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:2px}
+
+  .eyebrow{font-family:var(--mono);font-size:14px;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);margin:0 0 16px;font-weight:700}
+  h1{font-family:var(--serif);font-weight:700;font-size:clamp(38px,6vw,56px);line-height:1.06;letter-spacing:-.015em;margin:0 0 20px;text-wrap:balance;max-width:19ch;color:var(--ink)}
+  .dek{font-size:23px;line-height:1.5;color:var(--muted);margin:0 0 28px;max-width:56ch}
+  .dek b{color:var(--ink);font-weight:700}
+  .meta{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 8px}
+  .pill{display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);font-size:14px;letter-spacing:.02em;font-weight:600;padding:7px 13px;border-radius:7px;border:1px solid var(--line-strong);background:var(--surface);color:var(--muted)}
+  .pill .dot{width:8px;height:8px;border-radius:50%;background:var(--accent)}
+  .pill.warn .dot{background:var(--warn)}
+  .pill.danger .dot{background:var(--danger)}
+
+  .rule{height:2px;background:var(--line);border:0;margin:48px 0}
+  section{margin-top:52px}
+  .kicker{font-family:var(--mono);font-size:14px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:700;margin:0 0 10px}
+  h2{font-family:var(--serif);font-weight:700;font-size:33px;line-height:1.14;letter-spacing:-.012em;margin:0 0 18px;text-wrap:balance;color:var(--ink)}
+  h3{font-size:20px;font-weight:800;margin:26px 0 10px;letter-spacing:.005em;color:var(--ink)}
+  p{margin:0 0 16px;max-width:64ch}
+  ul,ol{margin:0 0 16px;padding-left:1.4em;max-width:64ch}
+  li{margin:9px 0}
+  li::marker{color:var(--accent)}
+  strong{font-weight:700;color:var(--ink)}
+  em{font-style:italic;color:var(--ink)}
+
+  .note{border:1px solid var(--line);border-left-width:5px;border-radius:10px;background:var(--surface);padding:18px 22px;margin:20px 0;max-width:none}
+  .note>:last-child{margin-bottom:0}
+  .note .lede{font-weight:800;font-size:19px;margin:0 0 8px;display:flex;align-items:center;gap:11px}
+  .note p{max-width:62ch}
+  .note.danger{border-left-color:var(--danger);background:var(--danger-soft)}
+  .note.danger .lede{color:var(--danger)}
+  .note.good{border-left-color:var(--good);background:var(--good-soft)}
+  .note.good .lede{color:var(--good)}
+  .note.warn{border-left-color:var(--warn);background:var(--warn-soft)}
+  .note.warn .lede{color:var(--warn)}
+  .note.accent{border-left-color:var(--accent);background:var(--accent-soft)}
+  .note.accent .lede{color:var(--accent-ink)}
+  .tick{font-family:var(--mono);font-weight:800;font-size:17px}
+
+  .op{margin:22px 0}
+  .op-tag{display:inline-block;font-family:var(--mono);font-size:14px;font-weight:800;letter-spacing:.09em;padding:5px 12px;border-radius:6px;margin-bottom:2px;background:var(--surface-2);border:1px solid var(--line);color:var(--muted)}
+  .op-tag.c{color:var(--good);background:var(--good-soft);border-color:transparent}
+  .op-tag.u{color:var(--accent);background:var(--accent-soft);border-color:transparent}
+  .op-tag.d{color:var(--danger);background:var(--danger-soft);border-color:transparent}
+  .op .set{font-family:var(--mono);font-size:16px;color:var(--faint);margin-left:10px}
+
+  .tablewrap{overflow-x:auto;margin:18px 0;border:1px solid var(--line);border-radius:10px}
+  table{border-collapse:collapse;width:100%;font-size:17px;min-width:560px}
+  th,td{text-align:left;vertical-align:top;padding:13px 16px;border-bottom:1px solid var(--line)}
+  tr:last-child td{border-bottom:0}
+  thead th{background:var(--surface-2);font-family:var(--mono);font-size:13px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:700}
+  tbody tr:hover{background:var(--surface-2)}
+  td code{background:transparent;border:0;padding:0;font-size:.9em;color:var(--muted)}
+  .chip{font-family:var(--mono);font-size:13px;font-weight:800;letter-spacing:.03em;padding:3px 9px;border-radius:6px;white-space:nowrap}
+  .chip.over{color:var(--danger);background:var(--danger-soft)}
+  .chip.fill{color:var(--accent);background:var(--accent-soft)}
+  .chip.never{color:var(--good);background:var(--good-soft)}
+  .chip.warn{color:var(--warn);background:var(--warn-soft)}
+  .chip.plain{color:var(--muted);background:var(--surface-2);border:1px solid var(--line)}
+  .strike{text-decoration:line-through;color:var(--faint)}
+
+  pre.trace{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-left:5px solid var(--warn);border-radius:10px;padding:16px 20px;margin:18px 0;font-family:var(--mono);font-size:15px;line-height:1.7;color:var(--ink)}
+  pre.trace b{color:var(--danger)}
+
+  ol.steps{counter-reset:step;list-style:none;padding-left:0;max-width:64ch}
+  ol.steps>li{position:relative;padding-left:48px;margin:15px 0;min-height:32px}
+  ol.steps>li::before{counter-increment:step;content:counter(step);position:absolute;left:0;top:-2px;width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:16px;font-weight:800;background:var(--accent);color:#fff;border:0}
+  .foot{margin-top:60px;padding-top:24px;border-top:2px solid var(--line);font-size:15px;color:var(--faint);font-family:var(--mono)}
+</style>
+<div class="wrap">
+
+  <p class="eyebrow">Calendar · Entry list · Ingest · Revenue · Brainstorm</p>
+  <h1>The participation list of an event, the Actual Revenue report, and the entry list of a past event</h1>
+  <p class="dek">The ingest keeps each fencer who took part in an event. A twin of the revenue forecast uses that list. The admin opens and corrects the entry list of a past event. This is revision 5, with each of your answers of 19 Dec 2026.</p>
+  <div class="meta">
+    <span class="pill warn"><span class="dot"></span>Brainstorm rev 5 · not signed</span>
+    <span class="pill">19 Dec 2026</span>
+    <span class="pill">1 question open</span>
+    <span class="pill">no code before your signature</span>
+  </div>
+
+  <hr class="rule">
+
+  <section>
+    <p class="kicker">01 · Your decisions</p>
+    <h2>What you decided on 19 Dec 2026</h2>
+    <div class="tablewrap"><table>
+      <thead><tr><th>No.</th><th>Your decision</th><th>What it changes</th></tr></thead>
+      <tbody>
+        <tr><td>D1</td><td><q>Each SPWS, EVF event that has an entry list link, at each date. The admin has the list on the event day too.</q></td><td>The admin has the entry list pill at each date.</td></tr>
+        <tr><td>D2, I2</td><td>A. <q>this should be available to loged in Admin only</q></td><td>From the start day, the database gives the entry list only to a signed-in admin.</td></tr>
+        <tr><td>D3</td><td>A. The holder of the key of the event reads the report: the admin and the organizer.</td><td>One page, one key, one file.</td></tr>
+        <tr><td>D4</td><td><q>let's plan to note each fencer who participated, during ingestion, regardless of whether his result would be written to our Ranklist DB</q></td><td>A new stored list: the participation list. It is only for the revenue report.</td></tr>
+        <tr><td>D5</td><td><q>a twin report [...] the same content but based on the confirmed starting list</q></td><td>The Actual Revenue report has the tables of the forecast. Its rows come from the participation list.</td></tr>
+        <tr><td>D6</td><td><q>it is the probable amount calculation but based on the actual participation list of fencers instead of the entry list</q></td><td>The same fee rule, on the weapons of each participant.</td></tr>
+        <tr><td>D7, I1</td><td><q>we keep the lists in the tables indefinitely</q>. <q>amend the ADR we are retracting the purge idea</q></td><td>No purge job. An amendment of ADR-078.</td></tr>
+        <tr><td>D8</td><td>As recommended.</td><td>„Prognoza przychodu” is the forecast. The new report is „Przychód rzeczywisty”.</td></tr>
+        <tr><td>View only</td><td><q>I think I can resign from the VIEW ONLY requirement</q></td><td>The edit button stays for a past event.</td></tr>
+        <tr><td>O1 to O4</td><td><q>Yes keep all O1-O4 ideas</q></td><td>All four are in the releases of section 08. O3 has no work now, because no entry is deleted.</td></tr>
+        <tr><td>I3</td><td><q>we should enhance the ingest and re ingest Łomianki to create this report</q></td><td>Release 2, and an ingest again of Łomianki.</td></tr>
+        <tr><td>L1</td><td><q>DNF and DNQ should have paid a starting fee, therefore are in scope of the revenue report</q></td><td>A fencer with no place is a participant.</td></tr>
+        <tr><td>L2</td><td><q>if the person has no mention in the ingest data, she or he should be eligible for entry fee refund</q></td><td>The report has a list „eligible for a refund” with the fee of each entry.</td></tr>
+        <tr><td>L3</td><td><q>removing entry list item, should not impact the actual revenue report</q></td><td>The amounts of the report use only the participation list.</td></tr>
+        <tr><td>Rev 4 · the count</td><td><q>we take each name the API gives and count (fencer, weapon) pairs eliminating duplicates. no linking, no BY, no cathegories, we are here to count the money</q></td><td>One row of the list is one pair of fencer and weapon. The count uses no fencer link and no birth year.</td></tr>
+        <tr><td>Rev 5 · gender and category</td><td><q>The list has age category and gender</q>. <q>we want the report summary to be dissectible by gender</q></td><td>Each row holds the gender and the age category from the source. The summary keeps the table by weapon and gender.</td></tr>
+        <tr><td>Rev 4 · pools</td><td><q>I am OK to scan through POOL rounds but lets make sure we are aware of redundant data collection, and keep the revenue estimation true</q></td><td>A fencer in a pool round and in a bracket of one weapon is one pair. A test proves it.</td></tr>
+        <tr><td>Rev 4 · DNS</td><td><q>DNS is eligible for refund</q></td><td>A fencer with DNS is not a participant.</td></tr>
+        <tr><td>Rev 4 · excluded</td><td><q>if it happens mention it in the report but do not count such positions neither for Revenue nor for Refund</q></td><td>The report names such a fencer in its own line, with no amount.</td></tr>
+        <tr><td>Rev 4 · Q1, Q2, Q4, Q8, Q9</td><td>Yes, A, A, yes, <q>for now FTL is in scope only</q></td><td>Cancelled events show the list. No „Usuń” from the start day. Only events with our registration. PPW1 gets an ingest again. Fencing Time only.</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section>
+    <p class="kicker">02 · Terms</p>
+    <h2>The names on this page</h2>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Name</th><th>Definition</th><th>Source</th></tr></thead>
+      <tbody>
+        <tr><td>SPWS event</td><td>One entry of the Event database table (<code>tbl_event</code>).</td><td>You, 28 Nov 2026</td></tr>
+        <tr><td>Entry</td><td>One row of <code>tbl_registration</code>: one person and the weapons of that person in one SPWS event.</td><td>Handbook, Registration lifecycle</td></tr>
+        <tr><td>Entry list</td><td>The list that <code>EntryList.svelte</code> shows from <code>vw_registration_entry_list</code>.</td><td>Handbook, Product surfaces</td></tr>
+        <tr><td>Source entry</td><td>One entry of the Tournament Events List that Fencing Time gives for one SPWS event: a pool round or a bracket.</td><td>ADR-130, <code>content_validation.py</code></td></tr>
+        <tr><td>Participant</td><td>A fencer that a source entry of the event names, with a place or with no place.</td><td>Your words: <q>each fencer who participated</q></td></tr>
+        <tr><td>Participation list</td><td>The stored list of the participants of one SPWS event, one row for each participant and weapon.</td><td>Your words: <q>actual participation list of fencers</q></td></tr>
+        <tr><td>Revenue forecast</td><td>The report of FR-176, in the UI „Prognoza przychodu”.</td><td>ADR-079 amendment, 22 Nov 2026</td></tr>
+        <tr><td>Actual Revenue report</td><td>The twin of the revenue forecast, from the participation list. In the UI „Przychód rzeczywisty”.</td><td>Your decisions D5, D8</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section>
+    <p class="kicker">03 · Facts</p>
+    <h2>What the code and the databases have today</h2>
+    <p>I read the code through the graph. I sent read-only queries to PROD and to CERT today, 19 Dec 2026.</p>
+
+    <div class="note good">
+      <p class="lede"><span class="tick">F1</span> The ingest reads each fencer of each source entry already</p>
+      <p>For the content validation of ADR-130, <code>FtlApiReader.content</code> returns each fencer of a source entry. A row has the name, the country, the place text and the age mark. The same two requests give the results. Thus the participation list needs no new request to Fencing Time.</p>
+    </div>
+    <div class="note good">
+      <p class="lede"><span class="tick">F2</span> The content validation has a key for one person in one event</p>
+      <p><code>Row.key</code> in <code>content_validation.py</code> is the folded name and the country, as the API gives them. The validation uses it to find one fencer in a pool round and in a bracket. The participation list uses the same key to remove duplicates.</p>
+    </div>
+    <div class="note accent">
+      <p class="lede"><span class="tick">F3</span> Run 32 of Łomianki on CERT kept counts, not names</p>
+      <p>The run record of <code>PEW5efs-2026-2027</code> has 35 source entries. They are 23 brackets with 239 fencers, 8 pool rounds with 150 fencers, and 4 entries with one fencer and no place. It holds no name of a fencer of a different federation. Thus the list needs an ingest again.</p>
+    </div>
+    <div class="note accent">
+      <p class="lede"><span class="tick">F4</span> The promote replays the write steps of the ingest</p>
+      <p><code>RecordingConnector</code> in <code>python/pipeline/promotion/plan.py</code> records each write step of the run: the fencers, the tournaments, the results. One new write step for the participation list goes to PROD on the same route.</p>
+    </div>
+    <div class="note warn">
+      <p class="lede"><span class="tick">F5</span> A result row cannot hold a fencer with no place</p>
+      <p><code>ParsedResult.place</code> is a number in each row. A fencer with the place text DNF, DNS or DNQ gets no result (<code>NO_RESULT_TEXTS</code>). Thus the participation list is its own table, and the ranklist does not change.</p>
+    </div>
+    <div class="note warn">
+      <p class="lede"><span class="tick">F6</span> The reader has a rule for a row that Fencing Time marks „excluded”</p>
+      <p><code>FtlApiReader.content</code> does not return such a row. I do not know what the mark means at Fencing Time. Your rule of rev 4: the report names the row and counts it nowhere.</p>
+    </div>
+    <div class="note accent">
+      <p class="lede"><span class="tick">F7</span> Four events have our registration</p>
+      <p>On PROD: <code>PPW1-2026-2027</code> (SPWS, completed, 90 entries), <code>PEW5efs-2026-2027</code> (EVF, completed, 235 entries), <code>PPW2-2026-2027</code> and <code>PPW3-2026-2027</code> (SPWS, in the future). The run of <code>PPW1-2026-2027</code> is older than the content validation, so it kept no counts.</p>
+    </div>
+    <div class="note accent">
+      <p class="lede"><span class="tick">F8</span> The edit of an entry and the birth year</p>
+      <p>The edit of an entry with a fencer link writes the year to the fencer at once. The ingest gives the declared year of an entry to a new fencer. After the ingest, the entry of that new fencer still has no fencer link (issue I3, question Q3).</p>
+    </div>
+  </section>
+
+  <section>
+    <p class="kicker">04 · Part 1</p>
+    <h2>The participation list</h2>
+    <h3>The count: one pair of fencer and weapon</h3>
+    <ul>
+      <li>The ingest takes each name that the API gives in each final source entry of the event: each pool round and each bracket.</li>
+      <li>One row of the list is one pair: a fencer and a weapon.</li>
+      <li>The pool rounds and the brackets are separate source entries. Thus the same fencer comes two or more times for one weapon.</li>
+      <li>The list keeps one row for each pair. The key of the pair is the folded name, the country and the weapon.</li>
+      <li>A fencer in two weapons has two rows. A fencer in three weapons has three rows.</li>
+      <li>DNF and DNQ count. DNS does not count. A row with the mark „excluded” does not count, and the report names it.</li>
+    </ul>
+    <div class="note good">
+      <p class="lede"><span class="tick">✓</span> The proof that the count is true</p>
+      <p>A test gives the builder one fencer in a pool round, in a bracket and in a second bracket of the same weapon. The test fails if the list has more than one row for that pair.</p>
+      <p>The run record states two numbers for each weapon: the names that the API gave, and the pairs after the removal of duplicates. You see the redundant data as a number.</p>
+    </div>
+
+    <h3>One row of the list</h3>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Field</th><th>From</th><th>Note</th></tr></thead>
+      <tbody>
+        <tr><td>SPWS event, weapon</td><td>The source entry</td><td>The weapon is a part of the pair.</td></tr>
+        <tr><td>Name</td><td>The API</td><td>As the API gives it. No change of the text.</td></tr>
+        <tr><td>Country</td><td>The API</td><td>Can be empty.</td></tr>
+        <tr><td>Gender</td><td>The source entry of the fencer</td><td>For a fencer in a mixed pool round, from the bracket of that fencer.</td></tr>
+        <tr><td>Age category</td><td>The bracket of the fencer, or the age mark of the row</td><td>Empty if the source gives none. Never an invented value.</td></tr>
+        <tr><td>Mark</td><td>The API</td><td>Empty, or DNF, DNQ, DNS, „excluded”. The mark decides if the pair counts.</td></tr>
+      </tbody>
+    </table></div>
+    <p>The gender and the age category are data of the row. They are not a part of the key, so they add no row and remove no row. The list holds no fencer link, no birth year, no place and no club.</p>
+    <p>If one fencer has a place in one source entry and DNS in a different entry of the same weapon, the pair counts.</p>
+
+    <h3>The write</h3>
+    <ul>
+      <li>The ingest makes the list after the content validation, from the same data.</li>
+      <li>One new write step replaces the full list of the event in one transaction. An ingest again gives the same list, not a second copy.</li>
+      <li>The promote replays that step on PROD.</li>
+      <li>Only the service role writes the table. A visitor and a signed-in admin read nothing from it directly. The report function is the only reader.</li>
+      <li>The list changes no result, no fencer and no ranklist.</li>
+    </ul>
+
+    <div class="note warn">
+      <p class="lede"><span class="tick">!</span> A new store of personal data</p>
+      <p>The list holds the name and the country of each participant, also of a fencer of a different federation. ADR-078 gets one new row in its inventory. The purpose is the revenue report of the organizer. The data stays with no limit of time (your D7). I mark this for the review by counsel, as ADR-125 did for the audit log.</p>
+    </div>
+  </section>
+
+  <section>
+    <p class="kicker">05 · Part 2</p>
+    <h2>The Actual Revenue report, „Przychód rzeczywisty”</h2>
+    <h3>The twin</h3>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Part of the report</th><th>Revenue forecast (today)</th><th>Actual Revenue report (new)</th></tr></thead>
+      <tbody>
+        <tr><td>Rows</td><td>The entries</td><td>The fencers of the participation list</td></tr>
+        <tr><td>Weapons of one row</td><td>The weapons that the entry declares</td><td>The count of the pairs of the fencer</td></tr>
+        <tr><td>Fee of one row</td><td><code>fn_registration_fee</code></td><td>The same function</td></tr>
+        <tr><td>Tiles: persons, starts, total</td><td>Yes</td><td>The same tiles</td></tr>
+        <tr><td>Table by number of weapons</td><td>Yes</td><td>The same table</td></tr>
+        <tr><td>Table by weapon and gender</td><td>Yes</td><td>The same table, from the gender of each pair</td></tr>
+        <tr><td>List of the rows</td><td>The entries</td><td>The fencers with gender, age category, weapons and fee, and the mark DNF or DNQ</td></tr>
+        <tr><td><code>.ods</code> file</td><td>Two tabs</td><td>The same file with one more tab</td></tr>
+      </tbody>
+    </table></div>
+    <p>The page of the forecast gets a switch: „Prognoza przychodu” and „Przychód rzeczywisty”. If the event has no participation list, the page shows only the forecast, as today.</p>
+
+    <h3>Three lists below the twin</h3>
+    <div class="tablewrap"><table>
+      <thead><tr><th>List</th><th>Rule</th><th>Amount</th></tr></thead>
+      <tbody>
+        <tr><td><b>Eligible for a refund</b> (your L2)</td><td>A pair of an entry (the name and one weapon) with no counted pair of the same name and weapon in the participation list. A fencer with DNS is here.</td><td>The fee that the entry declared, minus the fee for the weapons that count.</td></tr>
+        <tr><td><b>Took part, no entry</b></td><td>A counted pair with no entry of the same name and weapon.</td><td>The fee is in the actual total already. The list shows who paid at the event.</td></tr>
+        <tr><td><b>Excluded by the source</b></td><td>A pair with the mark „excluded”.</td><td>No amount. It is not in the revenue and not in the refund list.</td></tr>
+      </tbody>
+    </table></div>
+    <p>The amounts of the twin use only the participation list (your L3). The lists compare the folded surname and first name of the API with the folded surname and first name of the entry, for each weapon. Nothing else is a part of the comparison. Idea O1 is one note below the lists. A name in the first list and a similar name in the second list are possibly one person with two spellings.</p>
+
+    <h3>A first count for Łomianki</h3>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Number</th><th>Value</th><th>Source</th></tr></thead>
+      <tbody>
+        <tr><td>Entries</td><td>235</td><td>PROD, <code>tbl_registration</code></td></tr>
+        <tr><td>Registered starts</td><td>262</td><td>PROD, the weapons of the entries</td></tr>
+        <tr><td>Fencers in the 23 brackets</td><td>239</td><td>CERT, the record of run 32</td></tr>
+        <tr><td>Fencers in the 4 entries with no place</td><td>4</td><td>CERT, the record of run 32</td></tr>
+        <tr><td>Results in our ranklist</td><td>110</td><td>PROD, <code>tbl_result</code></td></tr>
+      </tbody>
+    </table></div>
+    <p>These counts are not the report. A fencer who took part in the pool round and not in a bracket is not in the 239. The exact numbers come from the ingest again.</p>
+
+    <h3>The parts of the build</h3>
+    <ul>
+      <li><b>One new database function</b> answers only the live key of the event, as <code>fn_event_revenue_report</code> does. It returns the fencers with their weapons, the three lists and the fees.</li>
+      <li><b>The function compares the names in the database</b>, so the page gets only the rows that it shows.</li>
+      <li><b>The module <code>revenueReport.ts</code></b> makes the tables of the twin from the new answer. The tables have one code for the two reports.</li>
+      <li><b>The page and the <code>.ods</code> file</b> get the switch, the two lists and one new tab.</li>
+      <li>The function of the forecast does not change. Its test REVFC.08 stays in force.</li>
+    </ul>
+  </section>
+
+  <section>
+    <p class="kicker">06 · Part 3</p>
+    <h2>The entry list of a past event, for the admin</h2>
+    <ul>
+      <li>The event card shows the entry list pill to a signed-in admin at each date (your D1). The rule covers each SPWS event and each EVF event with an entry list link.</li>
+      <li>A visitor sees no change: the pill stays hidden from the start day.</li>
+      <li>From the start day, the view gives the rows only to a signed-in admin (your D2). The organizer downloads and the two reports use their own functions.</li>
+      <li>The edit button stays.</li>
+      <li>Idea O4: after the promote, each row of the list has a mark for each weapon: took part, or no mention in the source.</li>
+      <li>From the start day, the list has no „Usuń” button (your Q2).</li>
+      <li>The pill shows for a cancelled event too (your Q1).</li>
+    </ul>
+  </section>
+
+  <section>
+    <p class="kicker">07 · Diagrams</p>
+    <h2>The solution in three views</h2>
+    <h3>Diagram 1 · Flow: from the source to the report</h3>
+    <p>The diagram shows the route of the participation list through CERT to PROD, and which parts are new.</p>
+    <div class="tablewrap"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1050 520" role="img" aria-label="Diagram 1: how the participation list goes from the source to the Actual Revenue report" style="width:100%;height:auto;color:var(--ink,#0f1319)">
+  <defs><marker id="f3-arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="var(--accent,#12467e)"/></marker></defs>
+  <g font-family="ui-monospace,Menlo,Consolas,monospace" font-size="12" font-weight="700" fill="var(--accent,#12467e)" letter-spacing="1.5">
+    <text x="20" y="20">THE INGEST ON CERT, THEN THE PROMOTE TO PROD</text><text x="20" y="250">THE READ ON PROD</text>
+  </g>
+  <g fill="var(--surface,#fff)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.5">
+    <rect x="20" y="34" width="200" height="50" rx="9" stroke-dasharray="3 3"/><rect x="270" y="34" width="220" height="50" rx="9"/>
+    <rect x="540" y="134" width="230" height="50" rx="9"/>
+    <rect x="20" y="270" width="230" height="50" rx="9"/><rect x="20" y="330" width="230" height="50" rx="9"/><rect x="20" y="390" width="230" height="50" rx="9"/>
+    <rect x="320" y="450" width="220" height="50" rx="9"/><rect x="600" y="450" width="190" height="50" rx="9"/><rect x="840" y="450" width="190" height="50" rx="9"/>
+    <rect x="840" y="270" width="190" height="50" rx="9"/><rect x="840" y="350" width="190" height="50" rx="9"/>
+  </g>
+  <g fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="2" stroke-dasharray="6 4">
+    <rect x="540" y="34" width="230" height="50" rx="9"/><rect x="820" y="34" width="210" height="50" rx="9"/>
+    <rect x="820" y="134" width="210" height="50" rx="9"/><rect x="270" y="134" width="220" height="50" rx="9"/>
+    <rect x="320" y="290" width="220" height="70" rx="9"/><rect x="600" y="300" width="190" height="50" rx="9"/>
+  </g>
+  <g font-family="system-ui,-apple-system,Segoe UI,sans-serif" font-size="13" font-weight="700" fill="currentColor">
+    <text x="32" y="55">FencingTime API</text><text x="282" y="55">FTL_API reader</text><text x="552" y="55">Participation list builder</text><text x="832" y="55">Ingest plan</text>
+    <text x="832" y="155">Participation list, CERT</text><text x="552" y="155">Promote</text><text x="282" y="155">Participation list, PROD</text>
+    <text x="32" y="291">Fees of the event</text><text x="32" y="351">Key of the event</text><text x="32" y="411">Entries</text>
+    <text x="332" y="313">Report function</text><text x="612" y="321">Report module</text>
+    <text x="852" y="291">Actual Revenue report</text><text x="852" y="371">The .ods file</text>
+    <text x="332" y="471">Entry list view</text><text x="612" y="471">Entry list</text><text x="852" y="471">Entry list of a past event</text>
+  </g>
+  <g font-family="ui-monospace,Menlo,Consolas,monospace" font-size="11" fill="var(--muted,#5b6677)">
+    <text x="32" y="73">external system</text><text x="282" y="73">content(): each fencer</text><text x="552" y="73">one row: fencer and weapon</text><text x="832" y="73">one new write step</text>
+    <text x="832" y="173">new table</text><text x="552" y="173">replays the plan of the run</text><text x="282" y="173">new table</text>
+    <text x="32" y="309">fn_registration_fee</text><text x="32" y="369">tbl_event_report_token</text><text x="32" y="429">tbl_registration</text>
+    <text x="332" y="331">answers only the live key,</text><text x="332" y="347">never a birth year</text><text x="612" y="339">pure TypeScript</text>
+    <text x="852" y="309">RevenueReport.svelte</text><text x="852" y="389">a new tab in the file</text>
+    <text x="332" y="489">signed-in admin after start</text><text x="612" y="489">EntryList.svelte</text><text x="852" y="489">pill on the event card</text>
+  </g>
+  <g stroke="var(--accent,#12467e)" stroke-width="1.6" fill="none" marker-end="url(#f3-arrow)">
+    <path d="M220,59 L268,59"/><path d="M490,59 L538,59"/><path d="M770,59 L818,59"/>
+    <path d="M925,84 L925,132"/><path d="M820,159 L772,159"/><path d="M540,159 L492,159"/>
+    <path d="M400,184 L400,288"/>
+    <path d="M250,295 L318,308"/><path d="M250,355 L318,330"/><path d="M250,405 L318,350"/>
+    <path d="M540,325 L598,325"/><path d="M790,315 L838,297"/><path d="M790,335 L838,372"/>
+    <path d="M250,428 L318,470"/><path d="M540,475 L598,475"/><path d="M790,475 L838,475"/>
+  </g>
+  <g font-family="system-ui,-apple-system,Segoe UI,sans-serif" font-size="11" fill="var(--muted,#5b6677)">
+    <line x1="20" y1="212" x2="60" y2="212" stroke="var(--accent,#12467e)" stroke-width="2" stroke-dasharray="6 4"/><text x="68" y="216">a new part</text>
+    <line x1="160" y1="212" x2="200" y2="212" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.5"/><text x="208" y="216">a part that exists today</text>
+  </g>
+</svg>
+</div>
+    <h3>Diagram 2 · Sequence: the ingest and the promote write the list</h3>
+    <p>The diagram shows that steps 7 and 12 are the only new writes, and that no new request goes to Fencing Time.</p>
+    <div class="tablewrap"><svg viewBox="0 0 1200 784" role="img" aria-label="Diagram 2: sequence of the ingest and the promote of one event, with the new write of the participation list" style="width:100%;height:auto;color:var(--ink,#0f1319)">
+  <defs>
+    <marker id="pl-call" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="10" refX="10" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--accent,#12467e)"/></marker>
+    <marker id="pl-open" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M1,1 L10,6 L1,11" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6"/></marker>
+    <marker id="pl-call-r" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="10" refX="10" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--danger,#9e2418)"/></marker>
+    <marker id="pl-open-r" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M1,1 L10,6 L1,11" fill="none" stroke="var(--danger,#9e2418)" stroke-width="1.6"/></marker>
+  </defs>
+  <rect x="4" y="4" width="1192" height="776" rx="6" fill="none" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4"/>
+  <path d="M4 4 h595 v15 l-8 8 H4 z" fill="var(--accent-soft,#dbe7f5)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4"/>
+  <text x="14" y="21" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="11.5" font-weight="700" fill="var(--accent,#12467e)">sd The ingest and the promote write the participation list of one SPWS event</text>
+  <rect x="686" y="36" width="168" height="676" rx="10" fill="var(--accent-soft,#dbe7f5)" fill-opacity="0.45" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.2" stroke-dasharray="3 4"/>
+  <text x="770" y="52" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="10.5" font-weight="700" letter-spacing="1" fill="var(--accent,#12467e)">CERT</text>
+  <rect x="1016" y="36" width="168" height="676" rx="10" fill="var(--accent-soft,#dbe7f5)" fill-opacity="0.45" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.2" stroke-dasharray="3 4"/>
+  <text x="1100" y="52" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="10.5" font-weight="700" letter-spacing="1" fill="var(--accent,#12467e)">PROD</text>
+  <path d="M60 138 L60 706" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <path d="M215 118 L215 706" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <path d="M420 118 L420 706" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <path d="M600 118 L600 706" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <path d="M770 138 L770 706" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <path d="M930 118 L930 706" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <path d="M1100 138 L1100 706" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="60" cy="70" r="6.5" fill="var(--surface,#fff)"/><path d="M60 76.5 V90 M49 81 H71 M60 90 L51 102 M60 90 L69 102"/></g>
+  <text x="60" y="119" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">Admin</text>
+  <text x="60" y="134" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">starts the runs</text>
+  <rect x="139" y="68" width="152" height="50" rx="8" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.6"/>
+  <text x="215" y="89" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">Ingest run</text>
+  <text x="215" y="106" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">ingest_cli.py</text>
+  <rect x="344" y="68" width="152" height="50" rx="8" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.6"/>
+  <text x="420" y="89" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">FTL_API reader</text>
+  <text x="420" y="106" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">ftl_api.py</text>
+  <rect x="524" y="68" width="152" height="50" rx="2" fill="var(--bg,#fff)" stroke="var(--muted,#414b59)" stroke-width="1.5" stroke-dasharray="6 3"/>
+  <text x="600" y="81" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10" font-style="italic" fill="var(--muted,#414b59)">«external system»</text>
+  <text x="600" y="96" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">FencingTime API</text>
+  <text x="600" y="111" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11" fill="var(--muted,#414b59)">Final Results API</text>
+  <g fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.6"><path d="M744 71 v24 a26 7 0 0 0 52 0 v-24"/><ellipse cx="770" cy="71" rx="26" ry="7"/></g>
+  <text x="770" y="119" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">Database</text>
+  <text x="770" y="134" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">of the ingest</text>
+  <rect x="854" y="68" width="152" height="50" rx="8" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.6"/>
+  <text x="930" y="89" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">Promote run</text>
+  <text x="930" y="106" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">replays the run</text>
+  <g fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.6"><path d="M1074 71 v24 a26 7 0 0 0 52 0 v-24"/><ellipse cx="1100" cy="71" rx="26" ry="7"/></g>
+  <text x="1100" y="119" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">Database</text>
+  <text x="1100" y="134" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">of the report</text>
+  <rect x="210" y="180" width="10" height="364" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <rect x="415" y="214" width="10" height="102" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <rect x="925" y="570" width="10" height="124" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <path d="M60 180 L210 180" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#pl-open)"/>
+  <text x="138" y="174" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">1 · ingest &lt;code&gt;</text>
+  <path d="M220 214 L415 214" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#pl-call)"/>
+  <text x="318" y="208" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">2 · read each entry</text>
+  <path d="M425 248 L600 248" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#pl-call)"/>
+  <text x="510" y="242" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">3 · fencers, results</text>
+  <path d="M600 282 L425 282" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#pl-open)"/>
+  <text x="510" y="276" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">each fencer</text>
+  <path d="M415 316 L220 316" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#pl-open)"/>
+  <text x="318" y="310" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">content of each entry</text>
+  <path d="M220 336 h30 v32 h-30" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#pl-call)"/>
+  <text x="260" y="348" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">4 · content validation</text>
+  <text x="260" y="362" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">(ADR-130)</text>
+  <path d="M220 388 h30 v32 h-30" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#pl-call)"/>
+  <text x="260" y="400" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">5 · make the</text>
+  <text x="260" y="414" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">participation list</text>
+  <path d="M220 454 L770 454" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#pl-call)"/>
+  <text x="318" y="448" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">6 · write the results</text>
+  <path d="M220 502 L770 502" fill="none" stroke="var(--accent,#12467e)" stroke-width="2.2" marker-end="url(#pl-call)"/>
+  <text x="318" y="482" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" font-weight="700" fill="var(--accent,#12467e)">7 · write the</text>
+  <text x="318" y="496" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" font-weight="700" fill="var(--accent,#12467e)">participation list</text>
+  <path d="M210 536 L60 536" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#pl-open)"/>
+  <text x="138" y="530" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">8 · staging report</text>
+  <path d="M60 570 L925 570" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#pl-open)"/>
+  <text x="138" y="564" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">9 · promote &lt;code&gt;</text>
+  <path d="M925 604 L770 604" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#pl-call)"/>
+  <text x="850" y="598" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">10 · read the run</text>
+  <path d="M935 638 L1100 638" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#pl-call)"/>
+  <text x="1015" y="632" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">11 · write the results</text>
+  <path d="M935 686 L1100 686" fill="none" stroke="var(--accent,#12467e)" stroke-width="2.2" marker-end="url(#pl-call)"/>
+  <text x="1015" y="666" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" font-weight="700" fill="var(--accent,#12467e)">12 · write the</text>
+  <text x="1015" y="680" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" font-weight="700" fill="var(--accent,#12467e)">participation list</text>
+  <path d="M12 716 H1188" stroke="var(--line-strong,#b3bdcc)" stroke-width="1" fill="none"/>
+  <path d="M20 736 H52" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#pl-call)"/>
+  <text x="60" y="740" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">call: the sender waits</text>
+  <path d="M220 736 H252" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#pl-open)"/>
+  <text x="260" y="740" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">message: the sender does not wait</text>
+  <path d="M489 736 H521" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#pl-open)"/>
+  <text x="529" y="740" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">answer</text>
+  <rect x="600" y="728" width="9" height="16" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <text x="628" y="740" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">a participant at work</text>
+  <g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="798" cy="730" r="3.2"/><path d="M798 733.2 V739 M793 735.5 H803 M798 739 L794 744 M798 739 L802 744"/></g>
+  <text x="822" y="740" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">person</text>
+  <rect x="884" y="729" width="28" height="14" rx="3" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.4"/>
+  <text x="922" y="740" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">part of our system</text>
+  <g fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"><path d="M1062 731 v9 a10 3 0 0 0 20 0 v-9"/><ellipse cx="1072" cy="731" rx="10" ry="3"/></g>
+  <text x="1096" y="740" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">data store</text>
+  <rect x="22" y="753" width="28" height="14" rx="1" fill="var(--bg,#fff)" stroke="var(--muted,#414b59)" stroke-width="1.3" stroke-dasharray="5 3"/>
+  <text x="60" y="764" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">system of a different party</text>
+  <rect x="253" y="753" width="28" height="14" rx="4" fill="var(--accent-soft,#dbe7f5)" fill-opacity="0.6" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.2" stroke-dasharray="3 4"/>
+  <text x="291" y="764" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">environment or platform</text>
+</svg>
+</div>
+    <p>The promote reads the source again, as today (ADR-108). The diagram does not show those calls.</p>
+    <h3>Diagram 3 · Sequence: the admin opens the report</h3>
+    <p>The diagram shows that the page reads the database two times at most, and that the module does no read.</p>
+    <div class="tablewrap"><svg viewBox="0 0 1160 834" role="img" aria-label="Diagram 3: sequence of the calls when the admin opens the Actual Revenue report from the event card" style="width:100%;height:auto;color:var(--ink,#0f1319)">
+  <defs>
+    <marker id="ar-call" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="10" refX="10" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--accent,#12467e)"/></marker>
+    <marker id="ar-open" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M1,1 L10,6 L1,11" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6"/></marker>
+    <marker id="ar-call-r" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="10" refX="10" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--danger,#9e2418)"/></marker>
+    <marker id="ar-open-r" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M1,1 L10,6 L1,11" fill="none" stroke="var(--danger,#9e2418)" stroke-width="1.6"/></marker>
+  </defs>
+  <rect x="4" y="4" width="1152" height="826" rx="6" fill="none" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4"/>
+  <path d="M4 4 h489 v15 l-8 8 H4 z" fill="var(--accent-soft,#dbe7f5)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4"/>
+  <text x="14" y="21" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="11.5" font-weight="700" fill="var(--accent,#12467e)">sd The admin opens the Actual Revenue report of one SPWS event</text>
+  <path d="M70 120 L70 756" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <path d="M260 100 L260 756" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <path d="M490 100 L490 756" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <path d="M710 100 L710 756" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <path d="M940 120 L940 756" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="70" cy="52" r="6.5" fill="var(--surface,#fff)"/><path d="M70 58.5 V72 M59 63 H81 M70 72 L61 84 M70 72 L79 84"/></g>
+  <text x="70" y="101" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">Admin</text>
+  <text x="70" y="116" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">signed in</text>
+  <rect x="184" y="50" width="152" height="50" rx="8" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.6"/>
+  <text x="260" y="71" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">Calendar</text>
+  <text x="260" y="88" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">CalendarView.svelte</text>
+  <rect x="414" y="50" width="152" height="50" rx="8" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.6"/>
+  <text x="490" y="71" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">Report page</text>
+  <text x="490" y="88" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">RevenueReport.svelte</text>
+  <rect x="634" y="50" width="152" height="50" rx="8" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.6"/>
+  <text x="710" y="71" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">Report module</text>
+  <text x="710" y="88" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">new, pure TypeScript</text>
+  <g fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.6"><path d="M914 53 v24 a26 7 0 0 0 52 0 v-24"/><ellipse cx="940" cy="53" rx="26" ry="7"/></g>
+  <text x="940" y="101" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">Database</text>
+  <text x="940" y="116" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">of the page</text>
+  <rect x="255" y="162" width="10" height="110" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <rect x="485" y="264" width="10" height="480" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <rect x="935" y="298" width="10" height="130" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <rect x="705" y="462" width="10" height="86" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <rect x="10" y="596" width="1018" height="136" rx="3" fill="none" stroke="var(--muted,#414b59)" stroke-width="1.2"/>
+  <path d="M10 596 h44 v12 l-7 7 H10 z" fill="var(--accent-soft,#dbe7f5)" stroke="var(--muted,#414b59)" stroke-width="1.2"/>
+  <text x="18" y="610" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="11" font-weight="700" fill="var(--accent,#12467e)">opt</text>
+  <rect x="57" y="597" width="219" height="18" rx="3" fill="var(--surface,#fff)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1"/>
+  <text x="62" y="610" font-family="system-ui,sans-serif" font-size="11.5" font-style="italic" fill="currentColor">[the admin clicks „Pobierz .ods”]</text>
+  <path d="M70 162 L255 162" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#ar-open)"/>
+  <text x="165" y="156" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">1 · click the pill</text>
+  <path d="M265 196 L940 196" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#ar-call)"/>
+  <text x="375" y="190" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">2 · read the key of the event</text>
+  <path d="M940 230 L265 230" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#ar-open)"/>
+  <text x="825" y="224" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">the live key</text>
+  <path d="M265 264 L485 264" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#ar-open)"/>
+  <text x="375" y="258" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">3 · open the page with the key</text>
+  <path d="M495 298 L935 298" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#ar-call)"/>
+  <text x="600" y="292" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">4 · read the report</text>
+  <path d="M945 318 h30 v24 h-30" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#ar-call)"/>
+  <text x="985" y="333" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">5 · check the key</text>
+  <path d="M945 362 h30 v32 h-30" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#ar-call)"/>
+  <text x="985" y="374" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">6 · read participants,</text>
+  <text x="985" y="388" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">entries and fees</text>
+  <path d="M935 428 L495 428" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#ar-open)"/>
+  <text x="825" y="422" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">participants, entries, fees</text>
+  <path d="M495 462 L705 462" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#ar-call)"/>
+  <text x="600" y="456" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">7 · make the report</text>
+  <path d="M715 482 h30 v32 h-30" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#ar-call)"/>
+  <text x="755" y="494" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">8 · fee tables and</text>
+  <text x="755" y="508" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">the two lists</text>
+  <path d="M705 548 L495 548" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#ar-open)"/>
+  <text x="600" y="542" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">the report model</text>
+  <path d="M485 582 L70 582" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#ar-open)"/>
+  <text x="375" y="576" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">9 · show the report</text>
+  <path d="M495 648 L940 648" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#ar-call)"/>
+  <text x="600" y="642" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">10 · read the report again</text>
+  <path d="M940 682 L495 682" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#ar-open)"/>
+  <text x="825" y="676" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">participants, entries, fees</text>
+  <path d="M485 716 L70 716" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#ar-open)"/>
+  <text x="375" y="710" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">11 · the .ods file</text>
+  <path d="M12 766 H1148" stroke="var(--line-strong,#b3bdcc)" stroke-width="1" fill="none"/>
+  <path d="M20 786 H52" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#ar-call)"/>
+  <text x="60" y="790" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">call: the sender waits</text>
+  <path d="M220 786 H252" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#ar-open)"/>
+  <text x="260" y="790" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">message: the sender does not wait</text>
+  <path d="M489 786 H521" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#ar-open)"/>
+  <text x="529" y="790" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">answer</text>
+  <rect x="600" y="778" width="9" height="16" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <text x="628" y="790" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">a participant at work</text>
+  <g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="798" cy="780" r="3.2"/><path d="M798 783.2 V789 M793 785.5 H803 M798 789 L794 794 M798 789 L802 794"/></g>
+  <text x="822" y="790" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">person</text>
+  <rect x="884" y="779" width="28" height="14" rx="3" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.4"/>
+  <text x="922" y="790" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">part of our system</text>
+  <g fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"><path d="M26 805 v9 a10 3 0 0 0 20 0 v-9"/><ellipse cx="36" cy="805" rx="10" ry="3"/></g>
+  <text x="60" y="814" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">data store</text>
+</svg>
+</div>
+    <p>This plan has no timeline diagram, because no new service runs on a schedule.</p>
+  </section>
+
+  <section>
+    <p class="kicker">08 · Releases</p>
+    <h2>Four releases</h2>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Release</th><th>Content</th><th>You see</th></tr></thead>
+      <tbody>
+        <tr><td><b>1</b></td><td>Part 3: the pill for the admin, the view rule of D2, the amendment of ADR-078 (no purge).</td><td>The entry list of Łomianki and of PPW1, with the edit button.</td></tr>
+        <tr><td><b>2</b></td><td>Part 1: the table, the builder, the write step in the ingest and in the promote, the new ADR. Then the ingest again.</td><td>The participation list of Łomianki on CERT, then on PROD. A count report for your check.</td></tr>
+        <tr><td><b>3</b></td><td>Part 2: the function, the module, the page, the file, the two lists, ideas O1 and O4.</td><td>„Przychód rzeczywisty” for Łomianki.</td></tr>
+        <tr><td><b>4</b></td><td>Idea O2: one table of the season for the admin, with forecast and actual for each event.</td><td>The season on one page.</td></tr>
+      </tbody>
+    </table></div>
+    <p>Each release has its own plan page with the tests first, its before/after sheet for a UI change, and your signature.</p>
+  </section>
+
+  <section>
+    <p class="kicker">09 · Decide this first</p>
+    <h2>One question</h2>
+    <div class="note accent">
+      <p class="lede"><span class="tick">Q3</span> The birth year that the admin corrects in a past entry</p>
+      <p>This question is not about the revenue report. It is about your words: <q>I like the idea of being able to correct the declared BY</q>.</p>
+      <p><b>The scenario.</b> A person who is not in our fencer table registers for an event with the birth year 1970. The entry has no fencer link, because no fencer exists yet. The ingest makes the fencer with the year 1970. After the event, the admin opens the past entry list and corrects the year of the entry to 1968.</p>
+      <p><b>Today.</b> The entry gets 1968. The fencer keeps 1970, because the entry does not point to the fencer. The ranklist does not change.</p>
+      <p><b>A.</b> When the ingest makes the fencer from an entry, it writes the fencer into that entry. Then the correction of the entry changes the fencer too, and the ranklist follows.</p>
+      <p><b>B.</b> No change. The admin corrects the year a second time in the view Fencers.</p>
+      <p>I recommend A, as its own small plan after release 1. It does not touch the participation list or the report.</p>
+    </div>
+
+  </section>
+
+  <section>
+    <p class="kicker">10 · Limits and issues</p>
+    <h2>What stays open, and what I found</h2>
+    <div class="tablewrap"><table>
+      <thead><tr><th>No.</th><th>Item</th><th>Where it goes</th></tr></thead>
+      <tbody>
+        <tr><td>I1</td><td>ADR-078 says that entries are purged after the results. No code does this.</td><td>Closed by your D7: amendment of ADR-078 in release 1.</td></tr>
+        <tr><td>I2</td><td>The view gives the entry list of a past event to each visitor.</td><td>Closed by your D2: release 1.</td></tr>
+        <tr><td>I3</td><td>An entry stays without a fencer link after the ingest makes the fencer.</td><td>Q3, its own plan.</td></tr>
+        <tr><td>I4</td><td>The API has a field <code>excluded</code> for each result, and the reader has a rule for it. I do not know what Fencing Time means by it, and I saw no such row.</td><td>The list keeps the mark, the report names the row with no amount. The ingest again shows if one exists.</td></tr>
+        <tr><td>I5</td><td>I did not prove that an ingest again of a completed event passes the promote gate with no change of a result.</td><td>The LOCAL rehearsal in release 2, before a run on CERT.</td></tr>
+        <tr><td>I6</td><td>The pool rounds of run 32 have 152 competitors and 150 fencers. I do not know the cause of the difference of 2.</td><td>Step 1 of the plan of release 2 reads those rows.</td></tr>
+        <tr><td>L1</td><td>The system records no payment. „Eligible for a refund” means: an entry with no counted pair in the source. It does not mean that the person paid.</td><td>One line in the report.</td></tr>
+        <tr><td>L2</td><td>Two persons with the same name and country in one weapon of one event are one pair.</td><td>Rare. The report cannot see it.</td></tr>
+        <tr><td>L3</td><td>If the API spells a name differently from the entry, the person is in the refund list and in the list „took part, no entry”.</td><td>Idea O1: the note below the lists. The totals of the twin stay correct.</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section>
+    <p class="kicker">11 · Records</p>
+    <h2>The decision records that need your signature</h2>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Record</th><th>Content</th><th>Release</th></tr></thead>
+      <tbody>
+        <tr><td>ADR-078 amendment</td><td>You retract the purge of entries. Entries stay with no limit of time. New inventory row: the participation list.</td><td>1 and 2</td></tr>
+        <tr><td>ADR-083 note</td><td>The entry list view refuses a visitor from the start day.</td><td>1</td></tr>
+        <tr><td>New ADR</td><td>The participation list: the pair of fencer and weapon, the removal of duplicates, the marks, the write step, the one reader.</td><td>2</td></tr>
+        <tr><td>ADR-108 and ADR-130 amendments</td><td>One new write step in the plan of a run. The content read gives the list.</td><td>2</td></tr>
+        <tr><td>ADR-079 and ADR-095 amendments</td><td>The twin report, its lists, and the same key. With Q3 A, in its own plan: the ingest writes the fencer of an entry.</td><td>2 and 3</td></tr>
+        <tr><td>ADR-126 names</td><td>A <code>data-tm</code> name for each new control of the page.</td><td>1 and 3</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section>
+    <p class="kicker">12 · After your answers</p>
+    <h2>The next steps</h2>
+    <ol>
+      <li>You answer Q3 in chat.</li>
+      <li>I write the plan page of release 1 with the tests first.</li>
+      <li>You sign that plan.</li>
+      <li>I build release 1 on LOCAL and make the before/after sheet.</li>
+      <li>I write the plan page of release 2 and the draft of the new ADR.</li>
+    </ol>
+  </section>
+
+</div>
+</body>
+</html>

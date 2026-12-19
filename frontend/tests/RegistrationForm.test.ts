@@ -351,7 +351,8 @@ describe('RegistrationForm — RODO gate + payment (P2.5/P2.6)', () => {
 
   // v1.2 since FR-169 (D3): the consent screen names the country as a public detail.
   // v1.3 since ADR-126 (D8): the consent screen has one sentence about the anonymous counts.
-  it('ticking the checkbox clears the invalid flag, then accept writes with consentVersion v1.3', async () => {
+  // v1.4 since FR-195 (R1 = A): the entry stays as the record of the event.
+  it('ticking the checkbox clears the invalid flag, then accept writes with consentVersion v1.4', async () => {
     const { container, findByText } = render(RegistrationForm, { props: { eventCode: 'PPW4-2025-2026' } })
     await toRodo(container, findByText)
     const acceptBtn = container.querySelector('button.reg-rodo-accept') as HTMLButtonElement
@@ -369,7 +370,7 @@ describe('RegistrationForm — RODO gate + payment (P2.5/P2.6)', () => {
         firstName: 'Jan',
         birthYear: 1970,
         fencerId: 42,
-        consentVersion: 'v1.3',
+        consentVersion: 'v1.4',
         club: null,
       }),
     )
@@ -1489,7 +1490,7 @@ describe('RegistrationForm — FR-169 country (RFCTRY.04, RFCTRY.27)', () => {
     expect(text).toContain('Kraj jest widoczny na publicznej liście zgłoszonych.')
     await fireEvent.click(container.querySelector('input.reg-rodo-checkbox') as HTMLInputElement)
     await fireEvent.click(container.querySelector('button.reg-rodo-accept') as HTMLButtonElement)
-    await waitFor(() => expect(mockCreate).toHaveBeenCalledWith(expect.objectContaining({ consentVersion: 'v1.3' })))
+    await waitFor(() => expect(mockCreate).toHaveBeenCalledWith(expect.objectContaining({ consentVersion: 'v1.4' })))
   })
 
   // ADR-126, decision D8: one Polish sentence and one English sentence tell the
@@ -1515,6 +1516,28 @@ describe('RegistrationForm — FR-169 country (RFCTRY.04, RFCTRY.27)', () => {
     } finally {
       setLocale('pl')
     }
+  })
+
+  // PASTEL.15 — FR-195, decision R1 = A (the user, 19 Dec 2026): the entry
+  // stays as the record of the event, so the privacy text says so, and the
+  // text change moves the consent version to v1.4 (ADR-078 amendment).
+  it('PASTEL.15 the privacy text says that the entry stays, and records consent v1.4', async () => {
+    const { container, findByText } = await toRodo()
+    await fillIdentity(container)
+    await fireEvent.click(container.querySelector('button.reg-continue') as HTMLButtonElement)
+    await passNameCheck(container)
+    await findByText(/RODO/)
+    const text = container.textContent ?? ''
+    expect(text).toContain(
+      'Zgłoszenie przechowujemy jako zapis zawodów: kto się zgłosił i kto wystartował. Wynik w rankingu pozostaje jako zapis sportowy. Na żądanie usunięcia dane osobowe anonimizujemy (miejsce zostaje, tożsamość znika).',
+    )
+    expect(text).not.toContain('usuwamy po przetworzeniu wyników')
+    expect(en.reg_rodo_retention_note).toBe(
+      'We keep the entry as the record of the event: who entered and who took part. Your ranking result stays as a sporting record. On an erasure request we anonymise the personal data (the place remains, the identity is removed).',
+    )
+    await fireEvent.click(container.querySelector('input.reg-rodo-checkbox') as HTMLInputElement)
+    await fireEvent.click(container.querySelector('button.reg-rodo-accept') as HTMLButtonElement)
+    await waitFor(() => expect(mockCreate).toHaveBeenCalledWith(expect.objectContaining({ consentVersion: 'v1.4' })))
   })
 
   it('RFCTRY.27 in English too', async () => {

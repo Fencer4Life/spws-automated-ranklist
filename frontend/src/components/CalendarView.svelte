@@ -80,6 +80,7 @@
   canRemove={isAdmin}
   eventName={regModalEventName}
   registrationOpen={regModalRegistrationOpen}
+  eventStarted={regModalEventStarted}
   onclose={() => { regModalOpen = false }}
 />
 
@@ -195,6 +196,8 @@
   // still register again, from the same rule as the card's registration link.
   let regModalEventName = $state('')
   let regModalRegistrationOpen = $state(true)
+  // FR-195: from the start day the list is closed to removal.
+  let regModalEventStarted = $state(false)
 
   // FR-176 — the administrator's pill opens the event's revenue forecast. The
   // tab is opened at once, inside the click: a browser blocks a tab opened
@@ -222,7 +225,9 @@
     regModalEventCode = ev.txt_code
     regModalEventId = ev.id_event
     regModalEventName = ev.txt_name
-    regModalRegistrationOpen = registrationState(ev).registrationOpen
+    const state = registrationState(ev)
+    regModalRegistrationOpen = state.registrationOpen
+    regModalEventStarted = state.eventStarted
     regModalView = 'list'
     regModalOpen = true
   }

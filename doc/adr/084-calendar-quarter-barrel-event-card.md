@@ -1140,3 +1140,9 @@ With focus inside the drum, ↑ and ↓ step like the buttons and do not scroll 
 | vitest | 1,225 passing, 68 files |
 | Playwright | 62 passing |
 | svelte-check | 0 errors |
+
+## Amendment (2026-12-19, FR-195) — §9 is the rule of a visitor
+
+§9 shows the entry list only while `dt_start > today`, and never on a cancelled event. That rule now applies to a visitor. A signed-in administrator's card shows the entry-list link at each date, also on a cancelled event ([ADR-079](079-event-self-registration-identity.md) amendment of the same date). CQ.31–34 and EC.22–23 stay, for the visitor. PASTEL.08 and PASTEL.10 pin the administrator.
+
+The user signed this amendment on 19 Dec 2026 ("R1 = A, sign all four amendments, sheet approved"). Plan `doc/plans/participation-list-and-actual-revenue-report-plan-2026-12-19.html` (rev 2), release 1; records page `doc/plans/entry-list-after-start-records-2026-12-19.html`.

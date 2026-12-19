@@ -12,6 +12,16 @@
 > go-live SPWS should obtain a one-time review by Polish counsel or a Data
 > Protection Officer, execute the Supabase Data Processing Agreement, and publish
 > the privacy notice (*informacja RODO*) and Record of Processing Activities.
+## Amendment (2026-12-19, FR-195 — an entry stays, and the user retracts the purge)
+
+§1 said of each column of `tbl_registration`: "Purged after results ingested + reconciled". No code ever purged an entry. On 19 Dec 2026 PROD holds 325 entries of two completed events. The user retracts the purge on 19 Dec 2026: "we keep the lists in the tables indefinitely. scratch the plan for deleting the lists after an event is complete", and "amend the ADR we are retracting the purge idea".
+
+The retention of each row of `tbl_registration` in §1 is now: kept with no limit of time, as the record of who entered an event. The reason: the association organizes about 10 events in a season, and the Actual Revenue report (plan release 3) compares the entries with the fencers who took part. An erasure request anonymises the entry, as §4 says for a result.
+
+Decision R1 = A: the privacy text of the consent step (`reg_rodo_retention_note`) now says that the entry stays as the record of the event, in Polish and in English, and the consent version moves from `v1.3` to `v1.4` (test PASTEL.15). A stored entry keeps the version that the fencer accepted. On PROD, 326 entries have the versions v1.0 to v1.3 (19 Dec 2026). Their text said that we delete the entry. They are a point for the review by counsel, as the audit log of ADR-125 is.
+
+The user signed this amendment on 19 Dec 2026 ("R1 = A, sign all four amendments, sheet approved"). Plan `doc/plans/participation-list-and-actual-revenue-report-plan-2026-12-19.html` (rev 2), release 1; records page `doc/plans/entry-list-after-start-records-2026-12-19.html`.
+
 ## Amendment (2026-12-08, by [ADR-126](126-telemetry-anonymous-counts-form-registry-health-dashboard.md) — a count of the use of a form is not personal data)
 
 §1 gains one row. The user signed ADR-126 on 8 Dec 2026.

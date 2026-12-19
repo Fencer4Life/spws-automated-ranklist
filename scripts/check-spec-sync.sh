@@ -177,7 +177,9 @@ if [ -f "$RTM" ]; then
   # 191 since 2026-12-17: +FR-193 (the content of a source decides what an
   #   entry is) and +FR-194 (the daily EVF check compares in two directions);
   #   ADR-130 release 1, plan ingest-content-validation, rev 2.
-  EXPECTED=191
+  # 192 since 2026-12-19: +FR-195 (the entry list of a started event is for
+  # the administrator only; plan participation-list-and-actual-revenue-report).
+  EXPECTED=192
   if [ "$RTM_FR_COUNT" -eq "$EXPECTED" ]; then
     echo "  PASS: $RTM_FR_COUNT FR rows in RTM (matches expected $EXPECTED)"
   else

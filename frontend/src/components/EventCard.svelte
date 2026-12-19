@@ -230,7 +230,7 @@
   const display = $derived(
     getEventDisplayStatus(event.enum_status, event.dt_end, event.dt_start, today),
   )
-  const reg = $derived(registrationState(event, today))
+  const reg = $derived(registrationState(event, today, { admin: isAdmin }))
   // The event table decides, not the code. The trailing [efs] exists to
   // differentiate EVF events; 28 of 97 events carry no suffix at all — every
   // PPW, MPW, GP, IMEW, IMSW, MSW, DMEW and VFC — and their pills never

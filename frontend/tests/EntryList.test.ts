@@ -1082,6 +1082,60 @@ function phoneRule(selector: RegExp): CSSStyleDeclaration | null {
   return null
 }
 
+// FR-195 — the entry list of a started event (PASTEL.11–14).
+describe('EntryList — a started event (FR-195)', () => {
+  afterEach(() => setLocale('pl'))
+
+  // PASTEL.11
+  it('gives the administrator „Edytuj” and no „Usuń” from the start day', async () => {
+    const v = await renderEdit({ eventStarted: true })
+    const rows = v.c.querySelectorAll('tbody tr')
+    expect(rows).toHaveLength(8)
+    await waitFor(() => expect(v.editOf('ŻAK Adam').disabled).toBe(false))
+    rows.forEach((tr) => {
+      const acts = Array.from(tr.querySelectorAll('td.el-act button')).map((b) => b.classList[0])
+      expect(acts).toEqual(['el-edit'])
+    })
+  })
+
+  // PASTEL.12
+  it('keeps the two buttons before the start day', async () => {
+    const v = await renderEdit({ eventStarted: false })
+    v.c.querySelectorAll('tbody tr').forEach((tr) => {
+      const acts = Array.from(tr.querySelectorAll('td.el-act button')).map((b) => b.classList[0])
+      expect(acts).toEqual(['el-edit', 'el-remove'])
+    })
+    expect(v.c.querySelector('.el-started-note')).toBeNull()
+  })
+
+  // PASTEL.13
+  it('tells the administrator that the event started', async () => {
+    const v = await renderRem({ eventStarted: true })
+    expect(v.text(v.c.querySelector('.el-started-note'))).toBe(
+      'Zawody się rozpoczęły. Zgłoszenia można poprawiać, nie można ich usuwać.',
+    )
+    setLocale('en')
+    await waitFor(() =>
+      expect(v.text(v.c.querySelector('.el-started-note'))).toBe(
+        'The event started. You can correct an entry. You cannot remove an entry.',
+      ),
+    )
+  })
+
+  // PASTEL.14
+  it('shows a visitor that the list of a started event is closed', async () => {
+    mockFetchEntryList.mockResolvedValue(ROWS)
+    const { container } = render(EntryList, { props: { eventId: 3, eventStarted: true } })
+    await waitFor(() => expect(container.querySelector('.el-closed')).not.toBeNull())
+    expect((container.querySelector('.el-closed')?.textContent ?? '').trim()).toBe(
+      'Lista zgłoszeń jest zamknięta od dnia zawodów.',
+    )
+    expect(container.querySelector('table')).toBeNull()
+    expect(container.querySelector('.el-metrics')).toBeNull()
+    expect(mockFetchEntryList).not.toHaveBeenCalled()
+  })
+})
+
 describe('EntryList — I25 a phone row with a long name', () => {
   it('the name cell is a block on a phone, so the browser draws „…”', async () => {
     await renderRem({ canRemove: false })

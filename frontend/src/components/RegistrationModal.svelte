@@ -2,7 +2,7 @@
   <div class="modal-overlay" role="presentation" onclick={onclose}>
     <div role="dialog" {@attach holdMove} aria-modal="true" tabindex="-1" onclick={(e) => e.stopPropagation()} onkeydown={(e) => e.stopPropagation()}>
       {#if view === 'list' && eventId != null}
-        <EntryList eventId={eventId} {onclose} {canRemove} {eventName} {registrationOpen} tmPlace="calendar" />
+        <EntryList eventId={eventId} {onclose} {canRemove} {eventName} {registrationOpen} {eventStarted} tmPlace="calendar" />
       {:else}
         <RegistrationForm {eventCode} {payee} {iban} {onclose} tmPlace="calendar" />
       {/if}
@@ -36,6 +36,8 @@
     canRemove = false,
     eventName = '',
     registrationOpen = true,
+    // FR-195: the event started; the list has no „Usuń” from then.
+    eventStarted = false,
   }: {
     open?: boolean
     eventCode?: string
@@ -47,6 +49,7 @@
     canRemove?: boolean
     eventName?: string
     registrationOpen?: boolean
+    eventStarted?: boolean
   } = $props()
 </script>
 

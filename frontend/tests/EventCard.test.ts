@@ -266,6 +266,16 @@ describe('EventCard — registration block', () => {
     expect(c.querySelector('.cancelled-note')).not.toBeNull()
   })
 
+  // PASTEL.10 — FR-195: the administrator's card keeps the entry list pill
+  // after the start day and on a cancelled event; a visitor's card does not.
+  it('PASTEL.10: shows the entry list pill to an administrator for a completed event', () => {
+    const done = { txt_code: 'A', dt_start: '2026-08-01', enum_status: 'COMPLETED' as EventStatus, url_entry_list: 'https://list.test' }
+    expect(card(done, { isAdmin: true }).querySelector('.entry-list-link')).not.toBeNull()
+    expect(card(done).querySelector('.entry-list-link')).toBeNull()
+    const cancelled = { txt_code: 'B', dt_start: '2026-09-19', enum_status: 'CANCELLED' as EventStatus, url_entry_list: 'https://list.test' }
+    expect(card(cancelled, { isAdmin: true }).querySelector('.entry-list-link')).not.toBeNull()
+  })
+
   // EC.24 — ADR-079 §7: an SPWS-registration event opens the modal instead of
   // navigating; an external URL navigates normally.
   it('EC.24: opens the modal for SPWS registration instead of navigating', async () => {

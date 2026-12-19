@@ -327,34 +327,34 @@ export const TELEMETRY_NAMES: Record<string, Record<string, string[]>> = {
       "components/EntryList.svelte:13"
     ],
     "column-title": [
-      "components/EntryList.svelte:95"
+      "components/EntryList.svelte:103"
     ],
     "entry-row": [
-      "components/EntryList.svelte:107"
+      "components/EntryList.svelte:115"
     ],
     "filter-category": [
-      "components/EntryList.svelte:50"
+      "components/EntryList.svelte:58"
     ],
     "filter-clear-all": [
-      "components/EntryList.svelte:82"
+      "components/EntryList.svelte:90"
     ],
     "filter-country": [
-      "components/EntryList.svelte:72"
+      "components/EntryList.svelte:80"
     ],
     "filter-gender": [
-      "components/EntryList.svelte:61"
+      "components/EntryList.svelte:69"
     ],
     "filter-weapon": [
-      "components/EntryList.svelte:41"
+      "components/EntryList.svelte:49"
     ],
     "lang-toggle": [
       "components/LangToggle.svelte:3"
     ],
     "search": [
-      "components/EntryList.svelte:31"
+      "components/EntryList.svelte:39"
     ],
     "search-clear": [
-      "components/EntryList.svelte:35"
+      "components/EntryList.svelte:43"
     ]
   },
   "ftl": {

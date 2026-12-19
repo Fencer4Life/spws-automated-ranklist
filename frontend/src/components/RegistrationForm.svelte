@@ -316,7 +316,9 @@
   // v1.2 (FR-169, D3): the consent screen names the country as a public detail.
   // v1.3 (ADR-126, D8): the consent screen has one sentence about the anonymous
   // counts of the Telemetry module. A count is not personal data (ADR-078).
-  const CONSENT_VERSION = 'v1.3'
+  // v1.4 (FR-195, R1 = A, 19 Dec 2026): the entry stays as the record of the
+  // event; the text no longer says that we delete it (ADR-078 amendment).
+  const CONSENT_VERSION = 'v1.4'
 
   let {
     eventCode = '',

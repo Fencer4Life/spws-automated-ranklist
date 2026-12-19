@@ -6,6 +6,16 @@
 **Relates to:** [ADR-004](004-single-admin-account.md), [ADR-041](041-edge-function-dispatch.md) (edge-function dispatch), [ADR-071](071-mdm-dedup-sweep.md) / [ADR-072](072-cdc-recompute-debounce.md) (the recompute queue), [ADR-078](078-gdpr-data-handling.md) (GDPR), [ADR-079](079-event-self-registration-identity.md) (public self-registration)
 **Source:** `supabase/migrations/20260723000001_adr083_deny_by_default_grants.sql`, `supabase/tests/52_security_posture.sql`, `scripts/check-security-posture.sh`, `supabase/functions/dispatch-workflow/{index,authorize}.ts`, `.github/workflows/release.yml`
 
+## Amendment (2026-12-19, FR-195 — a view refuses the visitor after the start day)
+
+§1 keeps a grant for each surface that a visitor reads. `vw_registration_entry_list` keeps its grant to `anon`. The view itself now holds a rule for that role. From the start day of an event, it gives `anon` no row of that event. The start day is the start date of the event, compared with the Warsaw date of today. An event with no start date counts as started.
+
+Before this amendment, only the page hid the link, and each visitor with the public key read each past entry list through the REST API. The user, 19 Dec 2026: "this should be available to loged in Admin only". The organiser downloads (`fn_ftl_export_entries`) and the revenue forecast (`fn_event_revenue_report`) read the entries through their own key-gated functions, so the start day does not change them.
+
+Migration `20261221000001_entry_list_after_start.sql`. Tests: pgTAP PASTEL.01–07 in `supabase/tests/163_entry_list_after_start.sql`. The visitor allowlist of 52.7 does not change.
+
+The user signed this amendment on 19 Dec 2026 ("R1 = A, sign all four amendments, sheet approved"). Plan `doc/plans/participation-list-and-actual-revenue-report-plan-2026-12-19.html` (rev 2), release 1; records page `doc/plans/entry-list-after-start-records-2026-12-19.html`.
+
 ## Amendment (2026-12-08, by [ADR-126](126-telemetry-anonymous-counts-form-registry-health-dashboard.md) — one more function in the visitor allowlist)
 
 §4 gains one function: `fn_telemetry_record`. The role `anon` can call it, and it writes only counts. The function adds to a row that exists, or makes a new row, and it stops at the 10 MB limit of the telemetry tables. pgTAP 52.7 and `scripts/check-security-posture.sh` change in the same change. The user signed ADR-126 on 8 Dec 2026. The function is planned for release 1.

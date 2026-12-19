@@ -1,0 +1,197 @@
+<meta charset="utf-8">
+<title>Release 1 records · ADR amendments and the privacy notice</title>
+<style>
+  :root{
+    --bg:#e8ecf3; --surface:#ffffff; --surface-2:#dce2ec;
+    --ink:#0f1319; --muted:#414b59; --faint:#6b7482;
+    --line:#c9d1dc; --line-strong:#b3bdcc;
+    --accent:#12467e; --accent-ink:#0d3763; --accent-soft:#dbe7f5;
+    --danger:#9e2418; --danger-soft:#f7ddd9;
+    --good:#0f5f37; --good-soft:#d8eede;
+    --warn:#7a4d02; --warn-soft:#f4e6c8;
+    --serif:"Iowan Old Style","Charter","Palatino Linotype",Palatino,Georgia,serif;
+    --sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,"Cascadia Code",Consolas,monospace;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --bg:#12151b; --surface:#1b2029; --surface-2:#232935;
+      --ink:#f1f4f8; --muted:#aeb8c6; --faint:#7c8797;
+      --line:#2c333f; --line-strong:#3c4552;
+      --accent:#8cbdec; --accent-ink:#a9d0f5; --accent-soft:#1a2a3c;
+      --danger:#f59a90; --danger-soft:#331d1a;
+      --good:#6cdc98; --good-soft:#15271b;
+      --warn:#e6bd6f; --warn-soft:#282011;
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#12151b; --surface:#1b2029; --surface-2:#232935;
+    --ink:#f1f4f8; --muted:#aeb8c6; --faint:#7c8797;
+    --line:#2c333f; --line-strong:#3c4552;
+    --accent:#8cbdec; --accent-ink:#a9d0f5; --accent-soft:#1a2a3c;
+    --danger:#f59a90; --danger-soft:#331d1a;
+    --good:#6cdc98; --good-soft:#15271b;
+    --warn:#e6bd6f; --warn-soft:#282011;
+  }
+  :root[data-theme="light"]{
+    --bg:#e8ecf3; --surface:#ffffff; --surface-2:#dce2ec;
+    --ink:#0f1319; --muted:#414b59; --faint:#6b7482;
+    --line:#c9d1dc; --line-strong:#b3bdcc;
+    --accent:#12467e; --accent-ink:#0d3763; --accent-soft:#dbe7f5;
+    --danger:#9e2418; --danger-soft:#f7ddd9;
+    --good:#0f5f37; --good-soft:#d8eede;
+    --warn:#7a4d02; --warn-soft:#f4e6c8;
+  }
+
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:20px;line-height:1.62;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:56rem;margin:0 auto;padding:60px 30px 110px}
+  code,.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+  code{background:var(--surface-2);color:var(--ink);padding:.1em .4em;border-radius:5px;font-size:.82em;font-weight:600;border:1px solid var(--line)}
+  a{color:var(--accent)}
+  a:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:2px}
+
+  .eyebrow{font-family:var(--mono);font-size:14px;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);margin:0 0 16px;font-weight:700}
+  h1{font-family:var(--serif);font-weight:700;font-size:clamp(38px,6vw,56px);line-height:1.06;letter-spacing:-.015em;margin:0 0 20px;text-wrap:balance;max-width:19ch;color:var(--ink)}
+  .dek{font-size:23px;line-height:1.5;color:var(--muted);margin:0 0 28px;max-width:56ch}
+  .dek b{color:var(--ink);font-weight:700}
+  .meta{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 8px}
+  .pill{display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);font-size:14px;letter-spacing:.02em;font-weight:600;padding:7px 13px;border-radius:7px;border:1px solid var(--line-strong);background:var(--surface);color:var(--muted)}
+  .pill .dot{width:8px;height:8px;border-radius:50%;background:var(--accent)}
+  .pill.warn .dot{background:var(--warn)}
+  .pill.danger .dot{background:var(--danger)}
+
+  .rule{height:2px;background:var(--line);border:0;margin:48px 0}
+  section{margin-top:52px}
+  .kicker{font-family:var(--mono);font-size:14px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:700;margin:0 0 10px}
+  h2{font-family:var(--serif);font-weight:700;font-size:33px;line-height:1.14;letter-spacing:-.012em;margin:0 0 18px;text-wrap:balance;color:var(--ink)}
+  h3{font-size:20px;font-weight:800;margin:26px 0 10px;letter-spacing:.005em;color:var(--ink)}
+  p{margin:0 0 16px;max-width:64ch}
+  ul,ol{margin:0 0 16px;padding-left:1.4em;max-width:64ch}
+  li{margin:9px 0}
+  li::marker{color:var(--accent)}
+  strong{font-weight:700;color:var(--ink)}
+  em{font-style:italic;color:var(--ink)}
+
+  .note{border:1px solid var(--line);border-left-width:5px;border-radius:10px;background:var(--surface);padding:18px 22px;margin:20px 0;max-width:none}
+  .note>:last-child{margin-bottom:0}
+  .note .lede{font-weight:800;font-size:19px;margin:0 0 8px;display:flex;align-items:center;gap:11px}
+  .note p{max-width:62ch}
+  .note.danger{border-left-color:var(--danger);background:var(--danger-soft)}
+  .note.danger .lede{color:var(--danger)}
+  .note.good{border-left-color:var(--good);background:var(--good-soft)}
+  .note.good .lede{color:var(--good)}
+  .note.warn{border-left-color:var(--warn);background:var(--warn-soft)}
+  .note.warn .lede{color:var(--warn)}
+  .note.accent{border-left-color:var(--accent);background:var(--accent-soft)}
+  .note.accent .lede{color:var(--accent-ink)}
+  .tick{font-family:var(--mono);font-weight:800;font-size:17px}
+
+  .op{margin:22px 0}
+  .op-tag{display:inline-block;font-family:var(--mono);font-size:14px;font-weight:800;letter-spacing:.09em;padding:5px 12px;border-radius:6px;margin-bottom:2px;background:var(--surface-2);border:1px solid var(--line);color:var(--muted)}
+  .op-tag.c{color:var(--good);background:var(--good-soft);border-color:transparent}
+  .op-tag.u{color:var(--accent);background:var(--accent-soft);border-color:transparent}
+  .op-tag.d{color:var(--danger);background:var(--danger-soft);border-color:transparent}
+  .op .set{font-family:var(--mono);font-size:16px;color:var(--faint);margin-left:10px}
+
+  .tablewrap{overflow-x:auto;margin:18px 0;border:1px solid var(--line);border-radius:10px}
+  table{border-collapse:collapse;width:100%;font-size:17px;min-width:560px}
+  th,td{text-align:left;vertical-align:top;padding:13px 16px;border-bottom:1px solid var(--line)}
+  tr:last-child td{border-bottom:0}
+  thead th{background:var(--surface-2);font-family:var(--mono);font-size:13px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:700}
+  tbody tr:hover{background:var(--surface-2)}
+  td code{background:transparent;border:0;padding:0;font-size:.9em;color:var(--muted)}
+  .chip{font-family:var(--mono);font-size:13px;font-weight:800;letter-spacing:.03em;padding:3px 9px;border-radius:6px;white-space:nowrap}
+  .chip.over{color:var(--danger);background:var(--danger-soft)}
+  .chip.fill{color:var(--accent);background:var(--accent-soft)}
+  .chip.never{color:var(--good);background:var(--good-soft)}
+  .chip.warn{color:var(--warn);background:var(--warn-soft)}
+  .chip.plain{color:var(--muted);background:var(--surface-2);border:1px solid var(--line)}
+  .strike{text-decoration:line-through;color:var(--faint)}
+
+  pre.trace{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-left:5px solid var(--warn);border-radius:10px;padding:16px 20px;margin:18px 0;font-family:var(--mono);font-size:15px;line-height:1.7;color:var(--ink)}
+  pre.trace b{color:var(--danger)}
+
+  ol.steps{counter-reset:step;list-style:none;padding-left:0;max-width:64ch}
+  ol.steps>li{position:relative;padding-left:48px;margin:15px 0;min-height:32px}
+  ol.steps>li::before{counter-increment:step;content:counter(step);position:absolute;left:0;top:-2px;width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:16px;font-weight:800;background:var(--accent);color:#fff;border:0}
+  .foot{margin-top:60px;padding-top:24px;border-top:2px solid var(--line);font-size:15px;color:var(--faint);font-family:var(--mono)}
+</style>
+<div class="wrap">
+  <p class="eyebrow">Release 1 · FR-195 · records for your signature</p>
+  <h1>Four ADR amendments, and one decision about the privacy notice</h1>
+  <p class="dek">Release 1 changes four decision records. I write them into <code>doc/adr/</code> only after your signature. One decision is new: the consent step of the form promises to delete each entry, and your D7 keeps it.</p>
+  <div class="meta">
+    <span class="pill"><span class="dot"></span>Rev 1 · signed 19 Dec 2026 („R1 = A, sign all four amendments”)</span>
+    <span class="pill">19 Dec 2026</span>
+  </div>
+  <hr class="rule">
+
+  <section>
+    <p class="kicker">01 · Decide this first</p>
+    <h2>R1 · The consent step says that we delete the entry</h2>
+    <p>The registration form shows each fencer this text before the consent (<code>reg_rodo_retention_note</code>, consent version <code>v1.3</code>):</p>
+    <blockquote class="verbatim" style="margin:0 0 16px;padding:12px 16px;border-left:4px solid var(--accent);background:var(--surface)">„Zgłoszenie usuwamy po przetworzeniu wyników.”</blockquote>
+    <p>Your D7: <q>we keep the lists in the tables indefinitely</q>. Thus the text that each fencer accepted and the new rule disagree. The amendment of ADR-078 can say what the system does. It cannot change what the fencers read.</p>
+    <div class="note accent">
+      <p class="lede"><span class="tick">A</span> New text in release 1, version v1.4 (my recommendation)</p>
+      <p>Polish: „Zgłoszenie przechowujemy jako zapis zawodów: kto się zgłosił i kto wystartował. Wynik w rankingu pozostaje jako zapis sportowy. Na żądanie usunięcia dane osobowe anonimizujemy (miejsce zostaje, tożsamość znika).”</p>
+      <p>English: “We keep the entry as the record of the event: who entered and who took part. Your ranking result stays as a sporting record. On an erasure request we anonymise the personal data (the place remains, the identity is removed).”</p>
+      <p>A stored entry keeps the version that the fencer accepted. On PROD, 326 entries have the versions v1.0 to v1.3 (19 Dec 2026). They go to the review by counsel, as ADR-125 did with the audit log.</p>
+    </div>
+    <div class="note accent">
+      <p class="lede"><span class="tick">B</span> Keep the entries for a fixed time</p>
+      <p>For example, until the season of the event is not active. Then the text needs only one change of words, and the old entries obey a limit. A job deletes them, and the Actual Revenue report of an old season then has no refund list.</p>
+    </div>
+    <div class="note accent">
+      <p class="lede"><span class="tick">C</span> No change of the text now</p>
+      <p>The notice then says a thing that the system does not do. I do not recommend C.</p>
+    </div>
+    <p>I am not a lawyer. This page gives the facts. The decision is yours, and A marks it for the review by counsel.</p>
+  </section>
+
+  <section>
+    <p class="kicker">02 · ADR-078</p>
+    <h2>Amendment (2026-12-19, FR-195 — an entry stays, and the user retracts the purge)</h2>
+    <p>§1 said of each column of <code>tbl_registration</code>: „Purged after results ingested + reconciled”. No code ever purged an entry. On 19 Dec 2026 PROD holds 325 entries of two completed events. The user retracts the purge on 19 Dec 2026: <q>we keep the lists in the tables indefinitely. scratch the plan for deleting the lists after an event is complete</q>, and <q>amend the ADR we are retracting the purge idea</q>.</p>
+    <p>The retention of each row of <code>tbl_registration</code> in §1 is now: kept with no limit of time, as the record of who entered an event. The reason: the association organizes about 10 events in a season, and the Actual Revenue report compares the entries with the fencers who took part. An erasure request anonymises the entry, as §4 says for a result.</p>
+    <p>With R1 = A: the consent text moves to v1.4 and says that the entry stays. The entries of v1.3 and before are a point for the review by counsel.</p>
+  </section>
+
+  <section>
+    <p class="kicker">03 · ADR-079</p>
+    <h2>Amendment (2026-12-19, FR-195 — the administrator has the entry list at each date)</h2>
+    <p>The amendment of 2026-08-09 gave the entry list to each visitor until the event starts. That stays for a visitor. A signed-in administrator now has the entry list at each date: before the start day, from the start day, and on a cancelled event. The user, 19 Dec 2026: <q>Each SPWS, EVF event that has an entry list link, at each date. The admin has the list on the event day too.</q></p>
+    <p>From the start day the list has „Edytuj” and no „Usuń”, and a line says that the event started. The edit of the amendment of 2026-11-21 (release 4) works as before: a linked entry&rsquo;s birth year reaches the fencer. The user retracted the view-only rule on 19 Dec 2026: <q>I like the idea of being able to correct the declared BY</q>.</p>
+    <p>„Usuń” goes away because the entry is the record that the Actual Revenue report compares.</p>
+    <p>Tests: PASTEL.08–14 (Vitest). The rule is <code>registrationState(event, today, {admin})</code> and <code>eventHasStarted</code> in <code>frontend/src/lib/calendarMonths.ts</code>.</p>
+  </section>
+
+  <section>
+    <p class="kicker">04 · ADR-083</p>
+    <h2>Amendment (2026-12-19, FR-195 — a view refuses the visitor after the start day)</h2>
+    <p>§1 keeps a grant for each surface that a visitor reads. <code>vw_registration_entry_list</code> keeps its grant to <code>anon</code>. The view itself now holds a rule for that role. From the start day of an event, it gives <code>anon</code> no row of that event. The start day is the start date of the event, compared with the Warsaw date of today. An event with no start date counts as started.</p>
+    <p>Before this amendment, only the page hid the link, and each visitor with the public key read each past entry list through the REST API. The user, 19 Dec 2026: <q>this should be available to loged in Admin only</q>.</p>
+    <p>Migration <code>20261221000001_entry_list_after_start.sql</code>. Tests: pgTAP PASTEL.01–07. The visitor allowlist of 52.7 does not change.</p>
+  </section>
+
+  <section>
+    <p class="kicker">05 · ADR-084</p>
+    <h2>Amendment (2026-12-19, FR-195 — §9 is the rule of a visitor)</h2>
+    <p>§9 shows the entry list only while <code>dt_start &gt; today</code>, and never on a cancelled event. That rule now applies to a visitor. A signed-in administrator&rsquo;s card shows the entry-list link at each date, also on a cancelled event (ADR-079 amendment of the same date). CQ.31–34 and EC.22–23 stay, for the visitor. PASTEL.08 and PASTEL.10 pin the administrator.</p>
+  </section>
+
+  <section>
+    <p class="kicker">06 · What you sign</p>
+    <h2>Your answer</h2>
+    <ul>
+      <li>R1: A, B or C.</li>
+      <li>The four amendments as written, or your changes.</li>
+      <li>The before/after sheet of release 1.</li>
+    </ul>
+    <p>After your answer, I write the records into <code>doc/adr/</code>, generate the twins, update Appendix C, and run the preflight.</p>
+  </section>
+</div>
+</body>
+</html>
