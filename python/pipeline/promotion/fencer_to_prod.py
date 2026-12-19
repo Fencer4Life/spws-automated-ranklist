@@ -12,7 +12,15 @@ names both sides.
 
     python -m python.pipeline.promotion.fencer_to_prod --fencer 381
 
-Tests: python/tests/test_fencer_to_prod.py (FTP.01-12).
+One ingest again, after the last new fencer (plan
+doc/plans/promote-waits-for-fencer-sends-plan-2026-12-18.html, D1 A, D2 A): a
+send of a fencer that a CERT run made (a save that creates him on PROD, a
+merge or a delete of him) starts the CERT ingest of that run again only when
+no other new fencer of the event still waits. Each earlier send names the
+fencers that still wait. When the ingest again passes its gate, it starts the
+promote itself (ingest-event.yml, input promote_after_gate).
+
+Tests: python/tests/test_fencer_to_prod.py (FTP.01-19).
 """
 
 from __future__ import annotations
@@ -46,6 +54,8 @@ class Cert(Protocol):
 
     def runs_to_ingest_again(self, id_fencer: int) -> list[dict]: ...
 
+    def waiting_fencers(self, event_code: str) -> list[dict]: ...
+
 
 class Prod(Protocol):
     def call(self, action: str, payload: dict, dry_run: bool, admin: str | None) -> dict: ...
@@ -58,6 +68,8 @@ class Outcome:
     reason: str | None = None
     #: (event code, season end year) of each CERT run to ingest again.
     ingest_again: list[tuple[str, int]] = field(default_factory=list)
+    #: Event code -> the names of its new fencers that still wait (D1 A).
+    waiting: dict[str, list[str]] = field(default_factory=dict)
 
 
 def save_payload(fencer: dict) -> dict:
@@ -140,22 +152,70 @@ def send(id_fencer: int, *, cert: Cert, prod: Prod, notify: Callable[[str], None
     did = answer.get("did")
     cert.finish(id_fencer, WRITTEN, did)
     out = Outcome(WRITTEN, did=did)
+    subject = _subject(action, did, id_fencer, payload)
+    if subject is not None:
+        _ingest_again_or_wait(cert, subject, out)
+    lines = _run_lines(out)
     if action == SAVE and did == "created":
-        out.ingest_again = [
-            (str(r["txt_event_code"]), int(r["int_season_end_year"]))
-            for r in cert.runs_to_ingest_again(id_fencer)
-        ]
-        again = (
-            " The CERT ingest starts again for: "
-            + ", ".join(code for code, _ in out.ingest_again)
-            + ". Then send promote."
-            if out.ingest_again
-            else ""
+        notify(f"✅ Fencer to PROD: {_who(action, payload)} is now a fencer of PROD.{lines}")
+    elif did in ("merged", "deleted", "allowed") or lines:
+        notify(
+            f"✅ Fencer to PROD ({action.lower()}): {_who(action, payload)}. PROD: {did}.{lines}"
         )
-        notify(f"✅ Fencer to PROD: {_who(action, payload)} is now a fencer of PROD.{again}")
-    elif did in ("merged", "deleted", "allowed"):
-        notify(f"✅ Fencer to PROD ({action.lower()}): {_who(action, payload)}. PROD: {did}.")
     return out
+
+
+def _subject(action: str, did: str | None, id_fencer: int, payload: dict) -> int | None:
+    """The fencer whose CERT runs this send can make ready for the promote:
+    the fencer that a save created on PROD, the fencer that a delete removed,
+    and the duplicate of a merge (a run made him). A merge or a delete of a
+    fencer that PROD never had gives did = nothing, and it still counts (I31)."""
+    if action == SAVE:
+        return id_fencer if did == "created" else None
+    if action == DELETE:
+        return int(payload.get("id_fencer") or id_fencer)
+    if action == MERGE:
+        duplicate = payload.get("duplicate") or {}
+        return int(duplicate["id_fencer"]) if duplicate.get("id_fencer") is not None else None
+    return None
+
+
+def _ingest_again_or_wait(cert: Cert, subject: int, out: Outcome) -> None:
+    """D1 A: a run is ingested again only after its last new fencer. The state
+    of this send is WRITTEN already, so it no longer waits."""
+    for r in cert.runs_to_ingest_again(subject):
+        code, year = str(r["txt_event_code"]), int(r["int_season_end_year"])
+        still = [str(w["name"]) for w in cert.waiting_fencers(code)]
+        if still:
+            out.waiting[code] = still
+        else:
+            out.ingest_again.append((code, year))
+
+
+def _plural(n: int) -> str:
+    """ "1 new fencer still waits", "2 new fencers still wait"."""
+    return f"{n} new fencer" + ("" if n == 1 else "s")
+
+
+def _waits(n: int) -> str:
+    return "waits" if n == 1 else "wait"
+
+
+def _run_lines(out: Outcome) -> str:
+    """The lines of the runs for Telegram. No line tells the administrator to
+    send promote: the promote follows the passed gate of the ingest (D2 A, I30)."""
+    lines = [
+        f"\n{_plural(len(names))} of {code} still {_waits(len(names))} in Nowo zaczytani: "
+        f"{', '.join(names)}. "
+        "The CERT ingest starts again after the last one."
+        for code, names in sorted(out.waiting.items())
+    ]
+    lines += [
+        f"\nNo new fencer of {code} waits: the CERT ingest starts again, and the promote "
+        "follows when its gate passes."
+        for code, _ in out.ingest_again
+    ]
+    return "".join(lines)
 
 
 # ---------------------------------------------------------------------------
@@ -196,6 +256,22 @@ class SqlCert:
             "SELECT jsonb_build_object('recorded', TRUE) AS j FROM "
             f"(SELECT fn_fencer_send_finish({int(id_fencer)}, ({literal(state)}) #>> '{{}}', "
             f"({literal(reason)}) #>> '{{}}')) x"
+        )
+
+    def waiting_fencers(self, event_code: str) -> list[dict]:
+        """The new fencers of the event's CERT runs that still wait for a send
+        to PROD (fn_fencers_made_by_ingest, bool_waits), as "SURNAME First"."""
+        from python.pipeline.promotion.refresh import _literal as literal
+
+        return (
+            self._read.fetch_json(
+                "SELECT coalesce(jsonb_agg(jsonb_build_object('id_fencer', f.id_fencer, "
+                "'name', f.txt_surname || ' ' || f.txt_first_name) ORDER BY f.txt_surname, "
+                "f.txt_first_name, f.id_fencer), '[]'::jsonb) AS j "
+                "FROM fn_fencers_made_by_ingest() m JOIN tbl_fencer f ON f.id_fencer = m.id_fencer "
+                f"WHERE m.bool_waits AND m.txt_event_code = ({literal(event_code)}) #>> '{{}}'"
+            )
+            or []
         )
 
     def runs_to_ingest_again(self, id_fencer: int) -> list[dict]:
@@ -276,10 +352,12 @@ def main(argv: Iterable[str] | None = None) -> int:
     except SendError as e:
         print(f"::error::{e}", file=sys.stderr)
         return 1
-    # The job log is public: the state and the event codes only, no name.
+    # The job log is public: the state, the event codes and counts only, no name.
     print(
         f"fencer to PROD: fencer {args.fencer}: {out.state}" + (f" ({out.did})" if out.did else "")
     )
+    for code, names in sorted(out.waiting.items()):
+        print(f"fencer to PROD: {code}: {len(names)} new fencer(s) still wait; no ingest again yet")
     # The matrix of the job "ingest again" of fencer-to-prod.yml.
     _output(
         state=out.state,

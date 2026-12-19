@@ -11,9 +11,13 @@ run-name: Fencer to PROD · fencer ${{ inputs.id_fencer }}
 # `send` reads CERT, asks PROD for a dry run, applies through fn_fencer_to_prod
 # (one transaction, service role) and writes the state on CERT. A refusal writes
 # nothing on PROD; Telegram names both sides, the job log names no fencer.
-# When the save created the fencer on PROD, `ingest-again` re-runs the CERT ingest
-# of each event whose CERT run made him and is not promoted. Then the operator
-# sends `promote`.
+# A send of a fencer that a CERT run made (a save that created him on PROD, a
+# merge or a delete of him) re-runs, in `ingest-again`, the CERT ingest of each
+# event whose CERT run made him and is not promoted, but only when no other new
+# fencer of that event still waits (plan promote-waits-for-fencer-sends, D1 A).
+# Each earlier send names in Telegram the fencers that still wait. The ingest
+# again starts promote.yml itself when its gate passes (D2 A,
+# promote_after_gate): the operator sends no `promote`.
 
 on:
   workflow_dispatch:
@@ -96,4 +100,5 @@ jobs:
     with:
       event_code: ${{ matrix.run.event_code }}
       season_end_year: ${{ matrix.run.season_end_year }}
+      promote_after_gate: true
     secrets: inherit

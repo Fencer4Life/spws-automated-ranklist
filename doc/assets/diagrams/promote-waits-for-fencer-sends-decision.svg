@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- ADR-129, amendment of 2026-12-18 (R23 to R25): the decision in words (no code names). Redraw or delete it with each amendment that makes it wrong. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 820" role="img" aria-label="Decision diagram of ADR-129, amendment of 2026-12-18. A send of a fencer is written on PROD. First question: did a CERT run that is not promoted make this fencer? No: no ingest again. Yes: does another new fencer of that run still wait? Yes: Telegram names the fencers that still wait, and no ingest starts. No: the CERT ingest of the event runs again, once. Does its gate pass? No: Telegram names the findings, and no promote starts. Yes: the promote starts by itself. An administrator can also send the promote. The promote first asks: are the fencer sends of the run done? That is, no new fencer of the event waits, no send of a fencer of the run is in progress, and no fencer of the run went to PROD after the run started. No: the promote is refused at once, with one sentence that names the fencers, and nothing is written. Yes: the gate runs, then the replay on PROD. Each Telegram line is plain text, and the record of a refused promote keeps the lines of the refusal." style="max-width:100%;height:auto;font-family:Inter,system-ui,sans-serif">
+  <defs>
+    <marker id="fsdec-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--accent,#12467e)"/></marker>
+    <marker id="fsdec-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--good,#1d6b3f)"/></marker>
+    <marker id="fsdec-b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--bad,#a12a2a)"/></marker>
+  </defs>
+  <rect x="0" y="0" width="1000" height="820" fill="var(--surface,#ffffff)" stroke="var(--line,#c9d1dc)" rx="8"/>
+  <g font-size="14" fill="var(--ink,#16202c)">
+    <rect x="60" y="20" width="440" height="46" rx="8" fill="var(--bg,#eef1f6)" stroke="var(--accent,#12467e)" stroke-width="1.2"/>
+    <text x="280.0" y="48" text-anchor="middle" font-weight="600">A send of a fencer is written on PROD</text>
+    <line x1="280.0" y1="66" x2="280.0" y2="94" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#fsdec-a)"/>
+    <rect x="60" y="98" width="440" height="56" rx="8" fill="var(--bg,#eef1f6)" stroke="var(--accent,#12467e)" stroke-width="1.2"/>
+    <text x="280.0" y="122" text-anchor="middle" font-weight="600">Did a CERT run that is not promoted</text>
+    <text x="280.0" y="140" text-anchor="middle" font-size="13">make this fencer?</text>
+    <line x1="500" y1="126" x2="600" y2="126" stroke="var(--good,#1d6b3f)" stroke-width="1.6" marker-end="url(#fsdec-g)"/>
+    <text x="550" y="118" text-anchor="middle" font-size="12" font-weight="600" fill="var(--ink,#16202c)">no</text>
+    <rect x="600" y="103" width="360" height="46" rx="8" fill="var(--bg,#eef1f6)" stroke="var(--good,#1d6b3f)" stroke-width="2"/>
+    <text x="780.0" y="131" text-anchor="middle" font-weight="600">No ingest again</text>
+    <line x1="280.0" y1="154" x2="280.0" y2="184" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#fsdec-a)"/>
+    <text x="290.0" y="174" text-anchor="start" font-size="12" font-weight="600" fill="var(--ink,#16202c)">yes</text>
+    <rect x="60" y="188" width="440" height="56" rx="8" fill="var(--bg,#eef1f6)" stroke="var(--accent,#12467e)" stroke-width="1.2"/>
+    <text x="280.0" y="212" text-anchor="middle" font-weight="600">Does another new fencer of that run</text>
+    <text x="280.0" y="230" text-anchor="middle" font-size="13">still wait?</text>
+    <line x1="500" y1="216" x2="600" y2="216" stroke="var(--good,#1d6b3f)" stroke-width="1.6" marker-end="url(#fsdec-g)"/>
+    <text x="550" y="208" text-anchor="middle" font-size="12" font-weight="600" fill="var(--ink,#16202c)">yes</text>
+    <rect x="600" y="188" width="360" height="56" rx="8" fill="var(--bg,#eef1f6)" stroke="var(--good,#1d6b3f)" stroke-width="2"/>
+    <text x="780.0" y="212" text-anchor="middle" font-weight="600">Telegram names the fencers</text>
+    <text x="780.0" y="230" text-anchor="middle" font-size="13">that still wait. No ingest.</text>
+    <line x1="280.0" y1="244" x2="280.0" y2="274" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#fsdec-a)"/>
+    <text x="290.0" y="264" text-anchor="start" font-size="12" font-weight="600" fill="var(--ink,#16202c)">no</text>
+    <rect x="60" y="278" width="440" height="46" rx="8" fill="var(--bg,#eef1f6)" stroke="var(--accent,#12467e)" stroke-width="1.2"/>
+    <text x="280.0" y="306" text-anchor="middle" font-weight="600">The CERT ingest of the event runs again, once</text>
+    <line x1="280.0" y1="324" x2="280.0" y2="354" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#fsdec-a)"/>
+    <rect x="60" y="358" width="440" height="46" rx="8" fill="var(--bg,#eef1f6)" stroke="var(--accent,#12467e)" stroke-width="1.2"/>
+    <text x="280.0" y="386" text-anchor="middle" font-weight="600">Does its gate pass?</text>
+    <line x1="500" y1="381" x2="600" y2="381" stroke="var(--bad,#a12a2a)" stroke-width="1.6" marker-end="url(#fsdec-b)"/>
+    <text x="550" y="373" text-anchor="middle" font-size="12" font-weight="600" fill="var(--bad,#a12a2a)">no</text>
+    <rect x="600" y="358" width="360" height="46" rx="8" fill="var(--bg,#eef1f6)" stroke="var(--bad,#a12a2a)" stroke-width="2"/>
+    <text x="780.0" y="386" text-anchor="middle" font-weight="600">Telegram names the findings. No promote.</text>
+    <line x1="280.0" y1="404" x2="280.0" y2="434" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#fsdec-a)"/>
+    <text x="290.0" y="424" text-anchor="start" font-size="12" font-weight="600" fill="var(--ink,#16202c)">yes</text>
+    <rect x="60" y="438" width="440" height="46" rx="8" fill="var(--bg,#eef1f6)" stroke="var(--accent,#12467e)" stroke-width="1.2"/>
+    <text x="280.0" y="466" text-anchor="middle" font-weight="600">The promote starts by itself</text>
+    <rect x="600" y="438" width="360" height="46" rx="8" fill="var(--bg,#eef1f6)" stroke="var(--accent,#12467e)" stroke-width="1.2"/>
+    <text x="780.0" y="466" text-anchor="middle">Or an administrator sends the promote</text>
+    <line x1="780.0" y1="484" x2="780.0" y2="540" stroke="var(--accent,#12467e)" stroke-width="1.6"/>
+    <line x1="780.0" y1="540" x2="502" y2="540" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#fsdec-a)"/>
+    <line x1="280.0" y1="484" x2="280.0" y2="520" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#fsdec-a)"/>
+    <rect x="60" y="524" width="440" height="94" rx="8" fill="var(--bg,#eef1f6)" stroke="var(--accent,#12467e)" stroke-width="1.2"/>
+    <text x="280.0" y="548" text-anchor="middle" font-weight="600">Are the fencer sends of the run done?</text>
+    <text x="280.0" y="566" text-anchor="middle" font-size="13">no new fencer of the event waits;</text>
+    <text x="280.0" y="586" text-anchor="middle" font-size="13">no send of a fencer of the run is in progress;</text>
+    <text x="280.0" y="604" text-anchor="middle" font-size="13">no fencer went to PROD after the run started</text>
+    <line x1="500" y1="590" x2="600" y2="590" stroke="var(--bad,#a12a2a)" stroke-width="1.6" marker-end="url(#fsdec-b)"/>
+    <text x="550" y="582" text-anchor="middle" font-size="12" font-weight="600" fill="var(--bad,#a12a2a)">no</text>
+    <rect x="600" y="556" width="360" height="70" rx="8" fill="var(--bg,#eef1f6)" stroke="var(--bad,#a12a2a)" stroke-width="2"/>
+    <text x="780.0" y="577" text-anchor="middle" font-weight="600">Refused at once</text>
+    <text x="780.0" y="596" text-anchor="middle" font-size="13">one sentence names the fencers;</text>
+    <text x="780.0" y="615" text-anchor="middle" font-size="13">nothing is written</text>
+    <line x1="280.0" y1="618" x2="280.0" y2="650" stroke="var(--good,#1d6b3f)" stroke-width="1.6" marker-end="url(#fsdec-g)"/>
+    <text x="290.0" y="640" text-anchor="start" font-size="12" font-weight="600" fill="var(--good,#1d6b3f)">yes</text>
+    <rect x="60" y="654" width="440" height="46" rx="8" fill="var(--bg,#eef1f6)" stroke="var(--good,#1d6b3f)" stroke-width="2"/>
+    <text x="280.0" y="682" text-anchor="middle" font-weight="600">The gate, then the replay on PROD</text>
+    <text x="500.0" y="748" text-anchor="middle" font-size="13">Each Telegram line is plain text. No line tells the administrator to send the promote.</text>
+    <text x="500.0" y="772" text-anchor="middle" font-size="13">The record of a refused promote keeps the lines of the refusal: the findings of the gate too.</text>
+  </g>
+</svg>

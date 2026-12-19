@@ -99,6 +99,7 @@ class FakeSide:
         self.fps = over.pop("fps", {})
         self.stored = over.pop("stored", [])
         self.olds = over.pop("olds", None)
+        self.sends = over.pop("sends", {})
         self.calls: list[str] = []
 
     def codes(self, text: str) -> tuple[bool, list[str]]:
@@ -110,6 +111,11 @@ class FakeSide:
 
     def earlier_fingerprints(self, code: str, before: int) -> list[str]:
         return list(self.earlier)
+
+    def open_fencer_sends(self, code: str, run_id: int) -> dict[str, list[str]]:
+        """The fencer sends of the run that are not done (PRWAIT, ADR-129 R23)."""
+        self.calls.append("open_fencer_sends")
+        return {k: list(self.sends.get(k, [])) for k in ("waiting", "sending", "after")}
 
     def old_codes(self, code: str) -> list[str]:
         """The old codes of the event (Q22 A): `olds`, else the one that the
@@ -1110,3 +1116,47 @@ class TestTheKindOfARefusal:
         assert entry["kind"] == "gate"
         # A refusal raised with no kind has the kind "refused".
         assert replay.PromoteRefused("x").kind == "refused"
+
+
+# --------------------------------------------------------------------------
+# PRWAIT.01-05 — promote waits for the fencer sends of the run (ADR-129,
+# plan doc/plans/promote-waits-for-fencer-sends-plan-2026-12-18.html, D3 A, D5 A)
+# --------------------------------------------------------------------------
+
+
+class TestPromoteWaitsForFencerSends:
+    """A promote that replays a run made before the fencer sends of that run
+    is refused before the gate, with one sentence that names the fencers."""
+
+    def test_PRWAIT_01_a_waiting_fencer_refuses_before_the_gate(self):
+        gate = _gate()
+        cert = FakeSide("cert", sends={"waiting": ["NOWAK Jan"]})
+        e, parts = _refused(cert=cert, gate_fn=gate)
+        assert e.kind == "fencer_sends"
+        assert "NOWAK Jan" in str(e) and "Nowo zaczytani" in str(e)
+        assert gate.seen == [] and parts["applier"].calls == []
+
+    def test_PRWAIT_02_a_send_in_progress_refuses(self):
+        cert = FakeSide("cert", sends={"sending": ["NOWAK Jan"]})
+        e, _ = _refused(cert=cert)
+        assert e.kind == "fencer_sends" and "NOWAK Jan" in str(e)
+
+    def test_PRWAIT_03_a_send_written_after_the_run_started_refuses(self):
+        """The case of 18 Dec 2026: the run was made before the sends."""
+        cert = FakeSide("cert", sends={"after": ["NOWAK Jan"]})
+        e, _ = _refused(cert=cert)
+        assert e.kind == "fencer_sends"
+        assert "NOWAK Jan" in str(e) and "ingest" in str(e).lower()
+
+    def test_PRWAIT_04_no_open_send_lets_the_gate_run(self):
+        gate = _gate()
+        cert = FakeSide("cert")
+        _replay(cert=cert, gate_fn=gate)
+        assert "open_fencer_sends" in cert.calls and len(gate.seen) == 1
+
+    def test_PRWAIT_05_the_row_of_a_refusal_keeps_the_gate_lines(self):
+        ledger = FakeLedger()
+        e, _ = _refused(gate_fn=_gate(False), ledger=ledger)
+        ((_, entry),) = ledger.entries
+        assert entry["lines"] == list(e.lines)
+        assert any("identity.pending" in line for line in entry["lines"])
