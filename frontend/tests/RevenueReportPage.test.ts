@@ -8,21 +8,23 @@ import { render, fireEvent, waitFor, screen } from '@testing-library/svelte'
 vi.mock('../src/lib/api', () => ({
   fetchEventForRegistration: vi.fn(),
   fetchRevenueReport: vi.fn(),
+  fetchActualRevenueReport: vi.fn(),
 }))
 vi.mock('../src/lib/revenueReportOds', async (importOriginal) => {
   const real = await importOriginal<typeof import('../src/lib/revenueReportOds')>()
   return { ...real, buildRevenueOds: vi.fn(real.buildRevenueOds) }
 })
 
-import { fetchEventForRegistration, fetchRevenueReport } from '../src/lib/api'
+import { fetchActualRevenueReport, fetchEventForRegistration, fetchRevenueReport } from '../src/lib/api'
 import { buildRevenueOds } from '../src/lib/revenueReportOds'
 import { setLocale } from '../src/lib/locale.svelte'
 import RevenueReport from '../src/components/RevenueReport.svelte'
-import type { RevenueReportRaw } from '../src/lib/types'
+import type { ActualRevenueReportRaw, RevenueReportRaw } from '../src/lib/types'
 
 const KEY = '11111111-2222-4333-8444-555555555555'
 const mockEvent = vi.mocked(fetchEventForRegistration)
 const mockReport = vi.mocked(fetchRevenueReport)
+const mockActual = vi.mocked(fetchActualRevenueReport)
 const mockOds = vi.mocked(buildRevenueOds)
 
 function raw(over: Partial<RevenueReportRaw> = {}): RevenueReportRaw {
@@ -57,6 +59,7 @@ beforeEach(() => {
   setLocale('pl')
   mockEvent.mockResolvedValue(EVENT as never)
   mockReport.mockResolvedValue(raw())
+  mockActual.mockResolvedValue(null)
 })
 
 describe('REVFC.17 — the report', () => {
@@ -270,5 +273,124 @@ describe('REVFC.32 — the page prints like the file', () => {
     render(RevenueReport, { eventCode: 'PEW5', token: KEY })
     await screen.findByText('Ten link nie jest aktywny. Poproś administratora o nowy.')
     expect(printStyle()).toBeNull()
+  })
+})
+
+// FR-197 — the actual revenue report on the same page (ACTREV.19–21, 28).
+function actual(over: Partial<ActualRevenueReportRaw> = {}): ActualRevenueReportRaw {
+  return {
+    ts_generated: '2026-12-19T18:00:00Z',
+    currency: 'EUR',
+    fees: { '1': 70, '2': 110, '3': 150, fallback_2: false, fallback_3: false },
+    has_list: true,
+    ts_list: '2026-12-19T17:42:00Z',
+    event_status: 'COMPLETED',
+    fencers: [
+      { name: 'Nowak Anna', country: 'POL', gender: 'F', category: 'V1', weapons: ['EPEE'], marks: { EPEE: null }, num_fee: 70 },
+      { name: 'Obcy Hans', country: 'GER', gender: null, category: null, weapons: ['FOIL', 'SABRE'], marks: { FOIL: null, SABRE: 'DNF' }, num_fee: 110 },
+    ],
+    refunds: [{ name: 'KOWALSKI Jan', weapons: ['FOIL'], num_declared: 110, num_counted: 70, num_refund: 40 }],
+    no_entry: [{ name: 'Obcy Hans', country: 'GER', weapons: ['FOIL', 'SABRE'] }],
+    excluded: [],
+    scratched: [
+      { name: 'Kowalski Jan', country: 'POL', weapon: 'FOIL', took_part: false },
+      { name: 'Nowak Anna', country: 'POL', weapon: 'SABRE', took_part: true },
+    ],
+    ...over,
+  }
+}
+
+describe('ACTREV.19 — the switch', () => {
+  it('a page with a list opens on the actual report and has the switch', async () => {
+    mockActual.mockResolvedValue(actual())
+    render(RevenueReport, { eventCode: 'PEW5', token: KEY })
+    expect(await screen.findByRole('heading', { level: 1, name: 'Przychód rzeczywisty' })).toBeTruthy()
+    expect(mockActual).toHaveBeenCalledWith(3, KEY)
+    const sw = testid('rev-switch')
+    const forecast = sw.querySelector('[data-tm="view-forecast"]') as HTMLButtonElement
+    const act = sw.querySelector('[data-tm="view-actual"]') as HTMLButtonElement
+    expect(forecast.textContent).toBe('Prognoza przychodu')
+    expect(act.getAttribute('aria-pressed')).toBe('true')
+    expect(testid('rev-fig-entries').textContent).toBe('2')
+    expect(testid('rev-fig-starts').textContent).toBe('3')
+    expect(testid('rev-fig-revenue').textContent).toBe('180 EUR')
+    await fireEvent.click(forecast)
+    expect(screen.getByRole('heading', { level: 1, name: 'Prognoza przychodu' })).toBeTruthy()
+    expect(testid('rev-entries').querySelectorAll('tbody.rr-rows tr')).toHaveLength(4)
+  })
+
+  it('a page with no list has no switch and shows the forecast', async () => {
+    mockActual.mockResolvedValue(actual({ has_list: false, fencers: [] }))
+    render(RevenueReport, { eventCode: 'PEW5', token: KEY })
+    expect(await screen.findByRole('heading', { level: 1, name: 'Prognoza przychodu' })).toBeTruthy()
+    expect(screen.queryByTestId('rev-switch')).toBeNull()
+  })
+
+  it('a database with no actual report: the forecast as before, no switch', async () => {
+    render(RevenueReport, { eventCode: 'PEW5', token: KEY })
+    expect(await screen.findByText('Prognoza przychodu')).toBeTruthy()
+    expect(screen.queryByTestId('rev-switch')).toBeNull()
+  })
+
+  it('the column "no gender in the source" shows only when such a fencer exists', async () => {
+    mockActual.mockResolvedValue(actual())
+    render(RevenueReport, { eventCode: 'PEW5', token: KEY })
+    await screen.findByTestId('rev-switch')
+    const head = cellsOf(testid('rev-weapons').querySelector('thead tr')!)
+    expect(head).toContain('Bez płci w źródle · starty')
+    expect(cellsOf(testid('rev-weapons').querySelector('tfoot tr')!).at(-1)).toBe('180 EUR')
+  })
+})
+
+describe('ACTREV.20 — the four lists', () => {
+  it('shows the fencers and the four lists; an empty list shows one line and no table', async () => {
+    mockActual.mockResolvedValue(actual())
+    render(RevenueReport, { eventCode: 'PEW5', token: KEY })
+    await screen.findByTestId('rev-switch')
+    expect(cellsOf(testid('rev-fencers').querySelector('tbody.rr-rows tr')!)).toEqual(
+      ['1', 'Nowak Anna', 'POL', 'K', 'V1', '✓', '', '', '1', '70 EUR'])
+    expect(cellsOf(testid('rev-refunds').querySelector('tbody tr')!)).toEqual(
+      ['KOWALSKI Jan', 'Floret', '110 EUR', '70 EUR', '40 EUR'])
+    expect(cellsOf(testid('rev-no-entry').querySelector('tbody tr')!)).toEqual(['Obcy Hans', 'GER', 'Floret, Szabla'])
+    expect(testid('rev-excluded').querySelector('table')).toBeNull()
+    expect(testid('rev-excluded').textContent).toContain('Brak.')
+    expect(screen.getByText('Do zwrotu wpisowego')).toBeTruthy()
+    expect(screen.getByText('Startowali bez zgłoszenia')).toBeTruthy()
+    expect(screen.getByText('Wykluczeni w źródle wyników')).toBeTruthy()
+    expect(screen.getByText('Kwoty wynikają z cennika zawodów. System nie zapisuje wpłat.')).toBeTruthy()
+  })
+})
+
+describe('ACTREV.21 — results not final', () => {
+  it('an event that is not completed shows „Wyniki nieostateczne”', async () => {
+    mockActual.mockResolvedValue(actual({ event_status: 'IN_PROGRESS' }))
+    render(RevenueReport, { eventCode: 'PEW5', token: KEY })
+    expect(await screen.findByTestId('rev-not-final')).toBeTruthy()
+    expect(testid('rev-not-final').textContent).toBe('Wyniki nieostateczne')
+  })
+  it('a completed event does not', async () => {
+    mockActual.mockResolvedValue(actual())
+    render(RevenueReport, { eventCode: 'PEW5', token: KEY })
+    await screen.findByTestId('rev-switch')
+    expect(screen.queryByTestId('rev-not-final')).toBeNull()
+  })
+})
+
+describe('ACTREV.28 — the list of the pairs scratched in Fencing Time', () => {
+  it('shows each pair with „took part in the weapon”', async () => {
+    mockActual.mockResolvedValue(actual())
+    render(RevenueReport, { eventCode: 'PEW5', token: KEY })
+    await screen.findByTestId('rev-switch')
+    expect(screen.getByText('Wycofani w Fencing Time (Scratched)')).toBeTruthy()
+    const rows = testid('rev-scratched').querySelectorAll('tbody tr')
+    expect(cellsOf(rows[0])).toEqual(['Kowalski Jan', 'POL', 'Floret', 'nie'])
+    expect(cellsOf(rows[1])).toEqual(['Nowak Anna', 'POL', 'Szabla', 'tak'])
+  })
+  it('an empty list shows one line', async () => {
+    mockActual.mockResolvedValue(actual({ scratched: [] }))
+    render(RevenueReport, { eventCode: 'PEW5', token: KEY })
+    await screen.findByTestId('rev-switch')
+    expect(testid('rev-scratched').querySelector('table')).toBeNull()
+    expect(testid('rev-scratched').textContent).toContain('Brak.')
   })
 })

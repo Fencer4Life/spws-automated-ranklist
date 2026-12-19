@@ -8,6 +8,12 @@
   <article data-tm="report-card" data-tm-kind="area" class="rr-card">
     <div class="rr-bar">
       <LangToggle />
+      {#if phase === 'ready' && actual?.hasList}
+        <div class="rr-switch" role="group" data-testid="rev-switch">
+          <button data-tm="view-forecast" type="button" aria-pressed={view === 'forecast'} onclick={() => (view = 'forecast')}>{t('revA_switch_forecast')}</button>
+          <button data-tm="view-actual" type="button" aria-pressed={view === 'actual'} onclick={() => (view = 'actual')}>{t('revA_switch_actual')}</button>
+        </div>
+      {/if}
       {#if phase === 'ready'}
         <button data-tm="download" type="button" class="rr-download" onclick={download} disabled={downloading}>{t('rev_download')}</button>
       {/if}
@@ -19,120 +25,57 @@
       <p class="rr-message">{t('reg_event_not_found')}</p>
     {:else if phase === 'inactive'}
       <p class="rr-message" data-testid="rev-inactive">{t('rev_inactive')}</p>
-    {:else if model && event}
+    {:else if model && event && shown}
       <header class="rr-head">
-        <h1>{t('rev_title')}</h1>
+        <h1>{showActual ? t('revA_title') : t('rev_title')}</h1>
         <h2>{event.txt_name}</h2>
         <p class="rr-sub">{[dates, event.txt_location ?? ''].filter(Boolean).join(' · ')}</p>
-        <p class="rr-asof" data-testid="rev-as-of">{t('rev_as_of', { when: asOf })}</p>
+        <p class="rr-asof" data-testid="rev-as-of">{showActual ? t('revA_as_of', { when: asOf }) : t('rev_as_of', { when: asOf })}</p>
+        {#if showActual && actual && !actual.resultsFinal}
+          <p class="rr-not-final" data-testid="rev-not-final">{t('revA_not_final')}</p>
+        {/if}
       </header>
 
       <section class="rr-figures">
         <div class="rr-figure">
-          <span class="rr-label">{t('rev_fig_entries')}</span>
-          <span class="rr-value" data-testid="rev-fig-entries">{model.totals.entries}</span>
+          <span class="rr-label">{showActual ? t('revA_fig_people') : t('rev_fig_entries')}</span>
+          <span class="rr-value" data-testid="rev-fig-entries">{shown.totals.entries}</span>
         </div>
         <div class="rr-figure">
           <span class="rr-label">{t('rev_fig_starts')}</span>
-          <span class="rr-value" data-testid="rev-fig-starts">{model.totals.starts}</span>
+          <span class="rr-value" data-testid="rev-fig-starts">{shown.totals.starts}</span>
         </div>
         <div class="rr-figure">
-          <span class="rr-label">{t('rev_fig_revenue', { cur: model.currency })}</span>
+          <span class="rr-label">{t('rev_fig_revenue', { cur: shown.currency })}</span>
           <span class="rr-value" data-testid="rev-fig-revenue">{money(tierRevenue)}</span>
         </div>
       </section>
 
-      <section>
-        <h3>{t('rev_by_tiers')}</h3>
-        <div class="rr-scroll">
-          <table class="rr-table rr-narrow" data-testid="rev-tiers">
-            <colgroup><col style="--mm: 44" /><col style="--mm: 24" /><col style="--mm: 32" /><col style="--mm: 24" /></colgroup>
-            <thead>
-              <tr>
-                <th>{t('rev_th_entry')}</th>
-                <th class="num">{t('rev_th_people')}</th>
-                <th class="num">{t('rev_th_fee')}</th>
-                <th class="num">{t('rev_total')}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {#each model.tiers as tier (tier.weapons)}
-                <tr>
-                  <td>{t(`rev_tier_${tier.weapons}`)}</td>
-                  <td class="num">{tier.entries}</td>
-                  <td class="num fit" style={fit(tier.fee == null ? '' : money(tier.fee), 32)}>{tier.fee == null ? '' : money(tier.fee)}</td>
-                  <td class="num fit" style={fit(money(tier.total), 24)}>{money(tier.total)}</td>
-                </tr>
-              {/each}
-            </tbody>
-            <tfoot>
-              <tr>
-                <td>{t('rev_total')}</td>
-                <td class="num">{model.totals.entries}</td>
-                <td></td>
-                <td class="num fit" style={fit(money(tierRevenue), 24)}>{money(tierRevenue)}</td>
-              </tr>
-            </tfoot>
-          </table>
-        </div>
-      </section>
-
-      <section>
-        <h3>{t('rev_by_weapon')}</h3>
-        <div class="rr-scroll">
-          <table class="rr-table" data-testid="rev-weapons">
-            <colgroup><col style="--mm: 44" /><col style="--mm: 24" /><col style="--mm: 32" /><col style="--mm: 24" /><col style="--mm: 32" /><col style="--mm: 24" /></colgroup>
-            <thead>
-              <tr>
-                <th>{t('rev_th_weapon')}</th>
-                <th class="num">{t('rev_th_f_starts')}</th>
-                <th class="num">{t('rev_th_f_revenue')}</th>
-                <th class="num">{t('rev_th_m_starts')}</th>
-                <th class="num">{t('rev_th_m_revenue')}</th>
-                <th class="num">{t('rev_total')}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {#each model.byWeapon as w (w.weapon)}
-                <tr>
-                  <td>{t(`rev_w_${w.weapon}`)}</td>
-                  <td class="num">{w.F.starts}</td>
-                  <td class="num fit" style={fit(money(w.F.revenue), 32)}>{money(w.F.revenue)}</td>
-                  <td class="num">{w.M.starts}</td>
-                  <td class="num fit" style={fit(money(w.M.revenue), 32)}>{money(w.M.revenue)}</td>
-                  <td class="num fit" style={fit(money(w.total), 24)}>{money(w.total)}</td>
-                </tr>
-              {/each}
-            </tbody>
-            <tfoot>
-              <tr>
-                <td>{t('rev_total')}</td>
-                <td class="num">{model.totals.F.starts}</td>
-                <td class="num fit" style={fit(money(model.totals.F.revenue), 32)}>{money(model.totals.F.revenue)}</td>
-                <td class="num">{model.totals.M.starts}</td>
-                <td class="num fit" style={fit(money(model.totals.M.revenue), 32)}>{money(model.totals.M.revenue)}</td>
-                <td class="num fit" style={fit(money(model.totals.F.revenue + model.totals.M.revenue), 24)}>{money(model.totals.F.revenue + model.totals.M.revenue)}</td>
-              </tr>
-            </tfoot>
-          </table>
-        </div>
-      </section>
+      {@render tiersTable(shown)}
+      {@render weaponsTable(shown, showActual && !!actual?.hasUnknownGender)}
 
       <section class="rr-notes">
         <p>{t('rev_note_share')}</p>
-        {#if !model.hasFees}
+        {#if showActual}
+          <p>{t('revA_note_amounts')}</p>
+          <p>{t('revA_note_o1')}</p>
+        {/if}
+        {#if !shown.hasFees}
           <p>{t('rev_note_no_fee')}</p>
         {:else}
-          {#if model.fallbackEntries.two > 0}
-            <p>{t('rev_note_missing', { n: 2, count: model.fallbackEntries.two })}</p>
+          {#if shown.fallbackEntries.two > 0}
+            <p>{t('rev_note_missing', { n: 2, count: shown.fallbackEntries.two })}</p>
           {/if}
-          {#if model.fallbackEntries.three > 0}
-            <p>{t('rev_note_missing', { n: 3, count: model.fallbackEntries.three })}</p>
+          {#if shown.fallbackEntries.three > 0}
+            <p>{t('rev_note_missing', { n: 3, count: shown.fallbackEntries.three })}</p>
           {/if}
         {/if}
       </section>
 
       <!-- In print the entries start a new page, as the file's second tab does. -->
+      {#if showActual && actual}
+        {@render actualLists(actual)}
+      {:else}
       <section class="rr-new-page">
         <h3>{t('rev_entries_title')}</h3>
         {#if model.entries.length === 0}
@@ -180,6 +123,7 @@
           </div>
         {/if}
       </section>
+      {/if}
       {#if downloadError}
         <p class="rr-error" role="alert">{downloadError}</p>
       {/if}
@@ -188,26 +132,271 @@
 </div>
 </svelte:boundary>
 
+{#snippet tiersTable(m: RevenueModel)}
+  <section>
+    <h3>{t('rev_by_tiers')}</h3>
+    <div class="rr-scroll">
+      <table class="rr-table rr-narrow" data-testid="rev-tiers">
+        <colgroup><col style="--mm: 44" /><col style="--mm: 24" /><col style="--mm: 32" /><col style="--mm: 24" /></colgroup>
+        <thead>
+          <tr>
+            <th>{showActual ? t('revA_th_tier') : t('rev_th_entry')}</th>
+            <th class="num">{t('rev_th_people')}</th>
+            <th class="num">{t('rev_th_fee')}</th>
+            <th class="num">{t('rev_total')}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {#each m.tiers as tier (tier.weapons)}
+            <tr>
+              <td>{t(`rev_tier_${tier.weapons}`)}</td>
+              <td class="num">{tier.entries}</td>
+              <td class="num fit" style={fit(tier.fee == null ? '' : money(tier.fee), 32)}>{tier.fee == null ? '' : money(tier.fee)}</td>
+              <td class="num fit" style={fit(money(tier.total), 24)}>{money(tier.total)}</td>
+            </tr>
+          {/each}
+        </tbody>
+        <tfoot>
+          <tr>
+            <td>{t('rev_total')}</td>
+            <td class="num">{m.totals.entries}</td>
+            <td></td>
+            <td class="num fit" style={fit(money(tierRevenue), 24)}>{money(tierRevenue)}</td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+  </section>
+{/snippet}
+
+{#snippet weaponsTable(m: RevenueModel, withX: boolean)}
+  <section>
+    <h3>{t('rev_by_weapon')}</h3>
+    <div class="rr-scroll">
+      <table class="rr-table" data-testid="rev-weapons">
+        <colgroup><col style="--mm: 44" /><col style="--mm: 24" /><col style="--mm: 32" /><col style="--mm: 24" /><col style="--mm: 32" />{#if withX}<col style="--mm: 24" /><col style="--mm: 32" />{/if}<col style="--mm: 24" /></colgroup>
+        <thead>
+          <tr>
+            <th>{t('rev_th_weapon')}</th>
+            <th class="num">{t('rev_th_f_starts')}</th>
+            <th class="num">{t('rev_th_f_revenue')}</th>
+            <th class="num">{t('rev_th_m_starts')}</th>
+            <th class="num">{t('rev_th_m_revenue')}</th>
+            {#if withX}
+              <th class="num">{t('revA_th_x_starts')}</th>
+              <th class="num">{t('revA_th_x_revenue')}</th>
+            {/if}
+            <th class="num">{t('rev_total')}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {#each m.byWeapon as w (w.weapon)}
+            <tr>
+              <td>{t(`rev_w_${w.weapon}`)}</td>
+              <td class="num">{w.F.starts}</td>
+              <td class="num fit" style={fit(money(w.F.revenue), 32)}>{money(w.F.revenue)}</td>
+              <td class="num">{w.M.starts}</td>
+              <td class="num fit" style={fit(money(w.M.revenue), 32)}>{money(w.M.revenue)}</td>
+              {#if withX}
+                <td class="num">{w.X.starts}</td>
+                <td class="num fit" style={fit(money(w.X.revenue), 32)}>{money(w.X.revenue)}</td>
+              {/if}
+              <td class="num fit" style={fit(money(w.total), 24)}>{money(w.total)}</td>
+            </tr>
+          {/each}
+        </tbody>
+        <tfoot>
+          <tr>
+            <td>{t('rev_total')}</td>
+            <td class="num">{m.totals.F.starts}</td>
+            <td class="num fit" style={fit(money(m.totals.F.revenue), 32)}>{money(m.totals.F.revenue)}</td>
+            <td class="num">{m.totals.M.starts}</td>
+            <td class="num fit" style={fit(money(m.totals.M.revenue), 32)}>{money(m.totals.M.revenue)}</td>
+            {#if withX}
+              <td class="num">{m.totals.X.starts}</td>
+              <td class="num fit" style={fit(money(m.totals.X.revenue), 32)}>{money(m.totals.X.revenue)}</td>
+            {/if}
+            <td class="num fit" style={fit(money(m.totals.F.revenue + m.totals.M.revenue + m.totals.X.revenue), 24)}>{money(m.totals.F.revenue + m.totals.M.revenue + m.totals.X.revenue)}</td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+  </section>
+{/snippet}
+
+{#snippet weaponNames(ws: WeaponType[])}{ws.map((w) => t(`rev_w_${w}`)).join(', ')}{/snippet}
+
+{#snippet actualLists(a: ActualRevenueModel)}
+  <section class="rr-new-page">
+    <h3>{t('revA_fencers_title')}</h3>
+    {#if a.entries.length === 0}
+      <p class="rr-empty">{t('revA_list_empty')}</p>
+    {:else}
+      <div class="rr-scroll">
+        <table class="rr-table rr-entries" data-testid="rev-fencers">
+          <colgroup><col style="--mm: 10" /><col style="--mm: 52" /><col style="--mm: 12" /><col style="--mm: 10" /><col style="--mm: 12" /><col style="--mm: 14" /><col style="--mm: 14" /><col style="--mm: 14" /><col style="--mm: 12" /><col style="--mm: 22" /></colgroup>
+          <thead>
+            <tr>
+              <th class="num">{t('rev_th_no')}</th>
+              <th>{t('rev_th_name')}</th>
+              <th class="mid">{t('revA_th_country')}</th>
+              <th class="mid">{t('rev_th_gender')}</th>
+              <th class="mid">{t('rev_th_cat')}</th>
+              {#each WEAPONS as w (w)}<th class="mid">{t(`rev_w_${w}`)}</th>{/each}
+              <th class="mid">{t('rev_th_weapons')}</th>
+              <th class="num">{t('rev_th_fee')}</th>
+            </tr>
+          </thead>
+          <tbody class="rr-rows">
+            {#each a.entries as e, i (e.id)}
+              <tr>
+                <td class="num">{i + 1}</td>
+                <td class="name">{e.name}</td>
+                <td class="mid">{a.countries[e.id - 1] ?? ''}</td>
+                <td class="mid">{e.gender ? t(`rev_g_${e.gender}`) : ''}</td>
+                <td class="mid">{e.category ?? ''}</td>
+                {#each WEAPONS as w (w)}<td class="mid">{e.weapons.includes(w) ? '✓' : ''}</td>{/each}
+                <td class="mid">{e.weapons.length}</td>
+                <td class="num fit" style={fit(money(e.fee ?? 0), 22)}>{money(e.fee ?? 0)}</td>
+              </tr>
+            {/each}
+          </tbody>
+          <tbody class="rr-total">
+            <tr>
+              <td></td>
+              <td>{t('rev_total')}</td>
+              <td></td><td></td><td></td><td></td><td></td><td></td>
+              <td class="mid">{a.totals.starts}</td>
+              <td class="num fit" style={fit(money(a.totals.revenue), 22)}>{money(a.totals.revenue)}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    {/if}
+  </section>
+
+  <section data-testid="rev-refunds">
+    <h3>{t('revA_list_refunds')}</h3>
+    {#if a.refunds.length === 0}
+      <p class="rr-empty">{t('revA_list_empty')}</p>
+    {:else}
+      <div class="rr-scroll">
+        <table class="rr-table">
+          <thead>
+            <tr>
+              <th>{t('rev_th_name')}</th>
+              <th>{t('revA_th_weapons_no_start')}</th>
+              <th class="num">{t('revA_th_declared')}</th>
+              <th class="num">{t('revA_th_counted')}</th>
+              <th class="num">{t('revA_th_refund')}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {#each a.refunds as r, i (i)}
+              <tr>
+                <td class="name">{r.name}</td>
+                <td>{@render weaponNames(r.weapons)}</td>
+                <td class="num">{money(r.declared ?? 0)}</td>
+                <td class="num">{money(r.counted)}</td>
+                <td class="num">{money(r.refund ?? 0)}</td>
+              </tr>
+            {/each}
+          </tbody>
+          <tfoot>
+            <tr><td>{t('rev_total')}</td><td></td><td></td><td></td><td class="num">{money(a.refundTotal)}</td></tr>
+          </tfoot>
+        </table>
+      </div>
+    {/if}
+  </section>
+
+  <section data-testid="rev-no-entry">
+    <h3>{t('revA_list_no_entry')}</h3>
+    {#if a.noEntry.length === 0}
+      <p class="rr-empty">{t('revA_list_empty')}</p>
+    {:else}
+      <div class="rr-scroll">
+        <table class="rr-table">
+          <thead><tr><th>{t('rev_th_name')}</th><th class="mid">{t('revA_th_country')}</th><th>{t('rev_th_weapon')}</th></tr></thead>
+          <tbody>
+            {#each a.noEntry as r, i (i)}
+              <tr><td class="name">{r.name}</td><td class="mid">{r.country ?? ''}</td><td>{@render weaponNames(r.weapons)}</td></tr>
+            {/each}
+          </tbody>
+        </table>
+      </div>
+    {/if}
+  </section>
+
+  <section data-testid="rev-excluded">
+    <h3>{t('revA_list_excluded')}</h3>
+    {#if a.excluded.length === 0}
+      <p class="rr-empty">{t('revA_list_empty')}</p>
+    {:else}
+      <div class="rr-scroll">
+        <table class="rr-table">
+          <thead><tr><th>{t('rev_th_name')}</th><th class="mid">{t('revA_th_country')}</th><th>{t('rev_th_weapon')}</th></tr></thead>
+          <tbody>
+            {#each a.excluded as r, i (i)}
+              <tr><td class="name">{r.name}</td><td class="mid">{r.country ?? ''}</td><td>{t(`rev_w_${r.weapon}`)}</td></tr>
+            {/each}
+          </tbody>
+        </table>
+      </div>
+    {/if}
+  </section>
+
+  <section data-testid="rev-scratched">
+    <h3>{t('revA_list_scratched')}</h3>
+    {#if a.scratched.length === 0}
+      <p class="rr-empty">{t('revA_list_empty')}</p>
+    {:else}
+      <div class="rr-scroll">
+        <table class="rr-table">
+          <thead><tr><th>{t('rev_th_name')}</th><th class="mid">{t('revA_th_country')}</th><th>{t('rev_th_weapon')}</th><th class="mid">{t('revA_th_took_part')}</th></tr></thead>
+          <tbody>
+            {#each a.scratched as r, i (i)}
+              <tr><td class="name">{r.name}</td><td class="mid">{r.country ?? ''}</td><td>{t(`rev_w_${r.weapon}`)}</td><td class="mid">{r.tookPart ? t('revA_yes') : t('revA_no')}</td></tr>
+            {/each}
+          </tbody>
+        </table>
+      </div>
+    {/if}
+  </section>
+{/snippet}
+
 <script lang="ts">
   import { telemetry, renderError } from '../lib/telemetry/attach'
   import LangToggle from './LangToggle.svelte'
-  import { fetchEventForRegistration, fetchRevenueReport } from '../lib/api'
-  import { buildRevenueModel, formatMoney, WEAPONS, type RevenueModel } from '../lib/revenueReport'
+  import { fetchActualRevenueReport, fetchEventForRegistration, fetchRevenueReport } from '../lib/api'
+  import {
+    buildActualRevenueModel,
+    buildRevenueModel,
+    formatMoney,
+    WEAPONS,
+    type ActualRevenueModel,
+    type RevenueModel,
+  } from '../lib/revenueReport'
   import { buildRevenueOds, odsFileName } from '../lib/revenueReportOds'
   import { getLocale, t } from '../lib/locale.svelte'
-  import type { RegistrationEventInfo } from '../lib/types'
+  import type { RegistrationEventInfo, WeaponType } from '../lib/types'
 
   let { eventCode, token }: { eventCode: string; token: string } = $props()
 
   let phase = $state<'loading' | 'notfound' | 'inactive' | 'ready'>('loading')
   let event = $state<RegistrationEventInfo | null>(null)
   let model = $state<RevenueModel | null>(null)
+  // FR-197: the actual report, when the event has a participation list.
+  let actual = $state<ActualRevenueModel | null>(null)
+  let view = $state<'forecast' | 'actual'>('forecast')
+  const showActual = $derived(view === 'actual' && !!actual?.hasList)
+  const shown = $derived<RevenueModel | null>(showActual ? actual : model)
   let downloading = $state(false)
   let downloadError = $state('')
 
   const lang = $derived<'pl' | 'en'>(getLocale() === 'en' ? 'en' : 'pl')
   const locale = $derived(lang === 'en' ? 'en-GB' : 'pl-PL')
-  const tierRevenue = $derived(model ? model.tiers.reduce((s, tier) => s + tier.total, 0) : 0)
+  const tierRevenue = $derived(shown ? shown.tiers.reduce((s, tier) => s + tier.total, 0) : 0)
 
   // Event dates are calendar dates: read and shown in UTC so no zone shifts them.
   const dates = $derived.by(() => {
@@ -220,8 +409,8 @@
 
   // The minute of the report, as Warsaw sees it.
   const asOf = $derived.by(() => {
-    if (!model) return ''
-    const at = new Date(model.generatedAt)
+    if (!shown) return ''
+    const at = new Date(shown.generatedAt)
     const day = new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Warsaw' }).format(at)
     const time = new Intl.DateTimeFormat(locale, { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'Europe/Warsaw' }).format(at)
     return `${day}, ${time}`
@@ -234,8 +423,8 @@
   }
 
   function money(value: number): string {
-    if (!model?.hasFees) return '—'
-    return `${formatMoney(value, lang)} ${model.currency}`
+    if (!shown?.hasFees) return '—'
+    return `${formatMoney(value, lang)} ${shown.currency}`
   }
 
   $effect(() => {
@@ -254,13 +443,19 @@
         phase = 'inactive'
         return
       }
-      const raw = await fetchRevenueReport(ev.id_event, key)
+      const [raw, rawActual] = await Promise.all([
+        fetchRevenueReport(ev.id_event, key),
+        fetchActualRevenueReport(ev.id_event, key),
+      ])
       if (cancelled) return
       if (!raw) {
         phase = 'inactive'
         return
       }
       model = buildRevenueModel(raw)
+      actual = rawActual ? buildActualRevenueModel(rawActual) : null
+      // A page with a list opens on the actual report (plan release 3).
+      view = actual?.hasList ? 'actual' : 'forecast'
       phase = 'ready'
     })
     return () => {
@@ -283,7 +478,7 @@
     style.textContent =
       `@page { size: A4 portrait; margin: 15mm;\n` +
       `  @bottom-left { content: ${cssText(event.txt_name)}; ${foot} }\n` +
-      `  @bottom-center { content: ${cssText(`${t('rev_title')} · ${t('rev_stan_na', { when: asOf })}`)}; ${foot} }\n` +
+      `  @bottom-center { content: ${cssText(`${showActual ? t('revA_title') : t('rev_title')} · ${t('rev_stan_na', { when: asOf })}`)}; ${foot} }\n` +
       `  @bottom-right { content: ${cssText(`${t('rev_page')} `)} counter(page) ${cssText(` ${t('rev_page_of')} `)} counter(pages); ${foot} }\n` +
       `}\n` +
       `@media print { html, body { background: #fff !important; margin: 0 !important; padding: 0 !important; } }\n`
@@ -298,16 +493,23 @@
     downloading = true
     downloadError = ''
     try {
-      const raw = await fetchRevenueReport(event.id_event, token)
+      const [raw, rawActual] = await Promise.all([
+        fetchRevenueReport(event.id_event, token),
+        fetchActualRevenueReport(event.id_event, token),
+      ])
       if (!raw) {
         phase = 'inactive'
         return
       }
       model = buildRevenueModel(raw)
+      actual = rawActual ? buildActualRevenueModel(rawActual) : null
+      if (!actual?.hasList) view = 'forecast'
+      // FR-197: the file has the actual tabs when the event has a list.
       const bytes = buildRevenueOds(
         model,
         { eventName: event.txt_name, eventCode: event.txt_code, dates, place: event.txt_location ?? '', asOf },
         lang,
+        actual,
       )
       const blob = new Blob([bytes as BlobPart], { type: 'application/vnd.oasis.opendocument.spreadsheet' })
       const url = URL.createObjectURL(blob)
@@ -375,6 +577,36 @@
   .rr-download:disabled {
     opacity: 0.6;
     cursor: progress;
+  }
+  .rr-switch {
+    display: inline-flex;
+    border: 1px solid var(--rr-accent);
+    border-radius: 4px;
+    overflow: hidden;
+    margin-right: auto;
+  }
+  .rr-switch button {
+    background: #fff;
+    color: var(--rr-accent);
+    border: 0;
+    padding: 7px 12px;
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .rr-switch button[aria-pressed='true'] {
+    background: var(--rr-accent);
+    color: #fff;
+  }
+  .rr-not-final {
+    display: inline-block;
+    margin: 8px 0 0;
+    padding: 3px 8px;
+    border-radius: 4px;
+    background: #f4e6c8;
+    color: #7a4d02;
+    font-weight: 700;
+    font-size: 13px;
   }
   .rr-message {
     text-align: center;
@@ -532,6 +764,10 @@
     }
     .rr-bar {
       display: none;
+    }
+    .rr-not-final {
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
     }
     .rr-head h1 {
       font-size: 20pt;

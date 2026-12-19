@@ -123,7 +123,16 @@
             </td>
             <td>
               {#each row.arr_weapons as w}
-                <span class="el-wpn el-w-{weaponCode(w)}">{weaponCode(w)}</span>
+                {#if marks}
+                  <!-- FR-197 (idea O4): the participation list of the event, for an administrator. -->
+                  {@const took = marks.get(row.id_registration)?.[w] === true}
+                  <span class="el-wpn-mark">
+                    <span class="el-wpn el-w-{weaponCode(w)}">{weaponCode(w)}</span>
+                    <span class="el-mark" class:el-mark-no={!took}>{took ? t('revA_mark_took_part') : t('revA_mark_no_mention')}</span>
+                  </span>
+                {:else}
+                  <span class="el-wpn el-w-{weaponCode(w)}">{weaponCode(w)}</span>
+                {/if}
               {/each}
             </td>
             {#if hasCountry}
@@ -231,6 +240,7 @@
     deleteRegistration,
     fetchAdminEntryDetails,
     fetchEventSeasonEndYear,
+    fetchParticipationMarks,
   } from '../lib/api'
   import { foldName } from '../lib/foldName'
   import { surnameWithoutTitle } from '../lib/registrationName'
@@ -283,6 +293,10 @@
   let rows = $state<RegistrationEntry[]>([])
   // FR-175 — each start's place in the organiser's ranking (fn_event_seed_ranks).
   let ranks = $state<EntryRank[]>([])
+  // FR-197 (idea O4): for each entry and weapon, "took part" in the
+  // participation list. Read only for an administrator of a started event;
+  // null for a visitor and for an event with no list.
+  let marks = $state<Map<number, Partial<Record<WeaponType, boolean>>> | null>(null)
   let search = $state('')
   let weaponFilter = $state<WeaponType | ''>('')
   let categoryFilter = $state<AgeCategory | ''>('')
@@ -334,6 +348,23 @@
   $effect(() => {
     if (closedToVisitor) return
     void loadRows()
+  })
+
+  $effect(() => {
+    const id = eventId
+    if (!(canRemove && eventStarted)) {
+      marks = null
+      return
+    }
+    let cancelled = false
+    fetchParticipationMarks(id)
+      .catch(() => null)
+      .then((m) => {
+        if (!cancelled) marks = m
+      })
+    return () => {
+      cancelled = true
+    }
   })
 
   // Both sides folded (foldName): a visitor without Polish keys types "zak"
@@ -787,6 +818,20 @@
     border-radius: 999px;
     background: rgba(0, 212, 255, 0.12);
     color: #7fd8ff;
+  }
+  .el-wpn-mark {
+    display: block;
+    white-space: nowrap;
+  }
+  .el-wpn-mark + .el-wpn-mark {
+    margin-top: 3px;
+  }
+  .el-mark {
+    font-size: 0.72em;
+    color: #7fe0a0;
+  }
+  .el-mark.el-mark-no {
+    color: #ffb27f;
   }
   .el-wpn {
     display: inline-block;

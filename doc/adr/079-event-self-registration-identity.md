@@ -6,6 +6,27 @@
 **Amended by:** [ADR-084](084-calendar-quarter-barrel-event-card.md) §7 (decouples the entry-list gate from the registration cutoff); [ADR-123](123-results-keep-source-place.md) §1 (2026-12-02 — the registration rule of the birth year also guards the fencers table).
 **Current behavior:** [Registration lifecycle](../handbook/reference/registration-lifecycle.html) — the handbook walkthrough of this decision as built, following one registration from the administrator enabling it to the row being purged after ingestion, with the failure at each stage and the screens as they appear. Read that for *what the system does*; read this ADR for *why it does it*.
 
+## Amendment (2026-12-19, FR-197 — the actual revenue report, „Przychód rzeczywisty”)
+
+**Status:** Accepted. The user signed this amendment on 19 Dec 2026 ("Approve, S1–S3 = A, sign"). Plan `doc/plans/participation-list-and-actual-revenue-report-plan-2026-12-19.html`, release 3 (rev 2, signed 2026-12-19) and rev 4 (signed 2026-12-19). Picture sheet `doc/plans/actual-revenue-report-sheet-2026-12-19.html`, approved with S1–S3 = A.
+
+**Context.** The revenue forecast of 2026-11-22 counts the fees that the entries declare. After the event, the organiser asks what the fees are for the people who actually fenced. The participation list of an event (ADR-131, FR-196) gives one pair for each fencer and weapon, with a mark.
+
+**Decision.**
+
+- *The twin of the forecast.* `fn_event_actual_revenue_report(event, key)` checks the live key of the event as `fn_event_revenue_report` does: NULL for any other key. It counts the fees from the participation list, not from the entries. A fencer is one key of the list (the folded name and the country). A counted pair has a place, DNF or DNQ. A fencer pays `fn_registration_fee` for the number of counted pairs. An event with no list answers `has_list = false`.
+- *Four lists.* „Do zwrotu wpisowego” has each entry with a weapon that has no counted pair and no EXCLUDED pair. It gives the declared fee, the fee of the kept weapons and the difference.
+  The list „Startowali bez zgłoszenia” has each fencer with a counted pair whose folded name no entry has. The list „Wykluczeni w źródle wyników” has each EXCLUDED pair, with no amount.
+  The list „Wycofani w Fencing Time (Scratched)” has each pair with that status of Fencing Time. It says if the pair took part in the weapon, and it has no amount.
+  An entry and a pair are one person when `fn_fold_name` gives the same text.
+- *What a key holder reads.* The fees, and the name, country, gender, age category and weapons of each person of the list. The public results of the event already show these. Never a birth year, club, e-mail hash, edit token or fencer id (ACTREV.12).
+- *The page.* A page with a list opens on the actual report and has the switch „Prognoza przychodu” · „Przychód rzeczywisty”. A page with no list stays as before. The page says „Wyniki nieostateczne” when the event is not COMPLETED, and „Kwoty wynikają z cennika zawodów. System nie zapisuje wpłat.”. The tables use one row type for both reports (`frontend/src/lib/revenueReport.ts`). A fencer with no gender in the source has the columns „Bez płci w źródle”. The `.ods` file gets three more tabs: the actual tables with live formulas, the fencers who took part and the four lists.
+- *The marks of the entry list (idea O4).* For a signed-in administrator, each weapon of an entry of a started event has the mark „startował(a)” or „brak w wynikach” (`fn_entry_participation_marks`). A pair that is not DNS gives „startował(a)”. An EXCLUDED pair also gives „startował(a)”, because the person fenced (S2 A). A visitor reads no mark.
+
+**Alternatives considered.** *Count the entries again with the marks*: rejected, because a person who fenced with no entry would not pay. *Refund an excluded weapon*: rejected by the user, „do not count such positions neither for Revenue nor for Refund”.
+
+**Consequences.** A visitor can call one more function, which checks the key inside (52.7 allowlist, 42 names). The release 2 test PLIST.30 names it as its one exception. pgTAP `166_event_actual_revenue_report.sql` has ACTREV.01–14 and 27. Vitest has ACTREV.15–26 and 28. Migration `20261224000001_event_actual_revenue_report.sql`.
+
 ## Amendment (2026-12-19, FR-198 — the ingest writes the fencer into the entry)
 
 An entry that the form writes for an unknown person has no fencer (`id_fencer` NULL, amendment of 2026-08-17). Before this amendment, only an administrator linked such an entry. The ingest never wrote `tbl_registration`.

@@ -10,6 +10,8 @@ Moved here from Appendix D on 2026-10-31 (ADR-118 plan, F6 C), unchanged: the sp
 
 The total was 1558 assertions on 2026-10-31. Each entry names the change and the assertions it added; "The N before it" opens the previous entry.
 
+FR-197, 2026-12-19 (plan `doc/plans/participation-list-and-actual-revenue-report-plan-2026-12-19.html`, release 3, with rev 4): +37 in `supabase/tests/166_event_actual_revenue_report.sql` — ACTREV.01–14 and ACTREV.27, the actual revenue report of an event and the marks of the entry list. The 2327 before it.
+
 FR-196, 2026-12-19 (plan `doc/plans/participation-list-and-actual-revenue-report-plan-2026-12-19.html`, release 2, with D1 A and D2 A of `doc/plans/participation-list-source-facts-2026-12-19.html`): +28 in `supabase/tests/165_event_participant.sql` — PLIST.20–30, PLIST.35 and PLIST.39, the participation list of an event, the fact of the registration switch of PROD and the Fencing Time status of a pair (rev 4). The 2299 before it.
 
 FR-198, 2026-12-19 (plan `doc/plans/participation-list-and-actual-revenue-report-plan-2026-12-19.html`, release 4, rev 3): +28 in `supabase/tests/164_link_event_registrations.sql` — ENTLINK.01–06 and ENTLINK.09–11, the ingest and promote write the fencer into an open entry of the event that one starter fits by name, gender and birth year, and the apply, the run record and the promote ledger keep the count. EVENT.WEAPONS.13 in `143_event_weapons_from_results.sql` expects the key `linked` in the answer of a skip. The 2271 before it.

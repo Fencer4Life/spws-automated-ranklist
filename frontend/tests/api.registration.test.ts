@@ -31,6 +31,8 @@ import {
   fetchEventShowSeed,
   updateEventShowSeed,
   fetchRevenueReport,
+  fetchActualRevenueReport,
+  fetchParticipationMarks,
   fetchEventReportToken,
   issueEventReportToken,
 } from '../src/lib/api'
@@ -459,6 +461,41 @@ describe('fetchRevenueReport (FR-176, REVFC.11)', () => {
     expect(await fetchRevenueReport(9, REPORT_KEY)).toBeNull()
     mockRpc.mockResolvedValue({ data: null, error: null })
     expect(await fetchRevenueReport(9, REPORT_KEY)).toBeNull()
+  })
+})
+
+describe('fetchActualRevenueReport (FR-197, ACTREV.15)', () => {
+  it('sends the event and the key and returns the answer', async () => {
+    const answer = { has_list: true, fencers: [], refunds: [], no_entry: [], excluded: [], scratched: [] }
+    mockRpc.mockResolvedValue({ data: answer, error: null })
+    expect(await fetchActualRevenueReport(9, REPORT_KEY)).toEqual(answer)
+    expect(mockRpc).toHaveBeenCalledWith('fn_event_actual_revenue_report', { p_id_event: 9, p_token: REPORT_KEY })
+  })
+
+  it('reads an error or NULL as no report (a database without the function yet included)', async () => {
+    mockRpc.mockResolvedValue({ data: null, error: { message: 'function fn_event_actual_revenue_report does not exist' } })
+    expect(await fetchActualRevenueReport(9, REPORT_KEY)).toBeNull()
+    mockRpc.mockResolvedValue({ data: null, error: null })
+    expect(await fetchActualRevenueReport(9, REPORT_KEY)).toBeNull()
+  })
+})
+
+describe('fetchParticipationMarks (FR-197, ACTREV.24)', () => {
+  it('maps each entry and weapon to "took part"', async () => {
+    mockRpc.mockResolvedValue({ data: [
+      { id_registration: 4, weapon: 'EPEE', took_part: true },
+      { id_registration: 4, weapon: 'FOIL', took_part: false },
+    ], error: null })
+    const marks = await fetchParticipationMarks(9)
+    expect(mockRpc).toHaveBeenCalledWith('fn_entry_participation_marks', { p_id_event: 9 })
+    expect(marks?.get(4)).toEqual({ EPEE: true, FOIL: false })
+  })
+
+  it('an event with no list, an error or a visitor gets null', async () => {
+    mockRpc.mockResolvedValue({ data: null, error: null })
+    expect(await fetchParticipationMarks(9)).toBeNull()
+    mockRpc.mockResolvedValue({ data: null, error: { message: 'permission denied' } })
+    expect(await fetchParticipationMarks(9)).toBeNull()
   })
 })
 

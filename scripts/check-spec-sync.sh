@@ -183,7 +183,7 @@ if [ -f "$RTM" ]; then
   # the same plan, release 4).
   # 194 since 2026-12-19: +FR-196 (the participation list of an event; the same
   # plan, release 2).
-  EXPECTED=194
+  EXPECTED=195
   if [ "$RTM_FR_COUNT" -eq "$EXPECTED" ]; then
     echo "  PASS: $RTM_FR_COUNT FR rows in RTM (matches expected $EXPECTED)"
   else

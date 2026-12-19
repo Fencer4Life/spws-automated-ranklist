@@ -383,13 +383,19 @@ export const TELEMETRY_NAMES: Record<string, Record<string, string[]>> = {
   },
   "revenue": {
     "download": [
-      "components/RevenueReport.svelte:12"
+      "components/RevenueReport.svelte:18"
     ],
     "lang-toggle": [
       "components/LangToggle.svelte:3"
     ],
     "report-card": [
       "components/RevenueReport.svelte:8"
+    ],
+    "view-actual": [
+      "components/RevenueReport.svelte:14"
+    ],
+    "view-forecast": [
+      "components/RevenueReport.svelte:13"
     ]
   },
   "calculator": {

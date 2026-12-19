@@ -13,6 +13,7 @@ vi.mock('../src/lib/api', () => ({
   fetchAdminEntryDetails: vi.fn(),
   fetchEventSeasonEndYear: vi.fn(),
   updateRegistrationAsAdmin: vi.fn(),
+  fetchParticipationMarks: vi.fn(),
 }))
 import {
   fetchEntryList,
@@ -21,6 +22,7 @@ import {
   fetchAdminEntryDetails,
   fetchEventSeasonEndYear,
   updateRegistrationAsAdmin,
+  fetchParticipationMarks,
 } from '../src/lib/api'
 import EntryList from '../src/components/EntryList.svelte'
 import type { EntryRank, RegistrationEntry } from '../src/lib/types'
@@ -42,6 +44,8 @@ beforeEach(() => {
   // FR-175: by default the event's box is not ticked, so there are no ranks
   // and every list renders exactly as before.
   vi.mocked(fetchEntryRanks).mockResolvedValue([])
+  // FR-197: by default the event has no participation list, so no marks.
+  vi.mocked(fetchParticipationMarks).mockResolvedValue(null)
 })
 
 describe('EntryList', () => {
@@ -1375,5 +1379,53 @@ describe('EntryList — the ranking place (FR-175)', () => {
     }
     expect(desktop?.textAlign).toBe('center')
     expect(phoneRule(/^\.el-rank\.svelte-[\w-]+$/)?.justifyContent).toBe('center')
+  })
+})
+
+// FR-197 (idea O4) — the marks of the participation list (ACTREV.24–25).
+describe('EntryList — the marks of a started event for an administrator', () => {
+  afterEach(() => setLocale('pl'))
+  const mockMarks = vi.mocked(fetchParticipationMarks)
+
+  // ACTREV.24
+  it('shows „startował(a)” or „brak w wynikach” for each weapon of a row', async () => {
+    mockFetchEntryList.mockResolvedValue(ROWS)
+    mockMarks.mockResolvedValue(new Map([[1, { EPEE: true, SABRE: false }], [2, { EPEE: true }]]))
+    const { container } = render(EntryList, { props: { eventId: 3, canRemove: true, eventStarted: true } })
+    await waitFor(() => expect(container.querySelectorAll('.el-mark').length).toBe(4))
+    expect(mockMarks).toHaveBeenCalledWith(3)
+    const kowalski = Array.from(container.querySelectorAll('tbody tr')).find((tr) => tr.textContent?.includes('KOWALSKI'))!
+    const marks = Array.from(kowalski.querySelectorAll('.el-mark')).map((m) => m.textContent?.trim())
+    expect(marks).toEqual(['startował(a)', 'brak w wynikach'])
+    const wisniewska = Array.from(container.querySelectorAll('tbody tr')).find((tr) => tr.textContent?.includes('WISNIEWSKA'))!
+    expect(wisniewska.querySelector('.el-mark')?.textContent?.trim()).toBe('brak w wynikach')
+    setLocale('en')
+    await waitFor(() => expect(kowalski.querySelector('.el-mark')?.textContent?.trim()).toBe('took part'))
+  })
+
+  // ACTREV.25
+  it('a visitor gets no mark and no read of the marks', async () => {
+    mockFetchEntryList.mockResolvedValue(ROWS)
+    const { container } = render(EntryList, { props: { eventId: 3 } })
+    await waitFor(() => expect(container.querySelectorAll('tbody tr').length).toBe(3))
+    expect(mockMarks).not.toHaveBeenCalled()
+    expect(container.querySelector('.el-mark')).toBeNull()
+  })
+
+  // ACTREV.25
+  it('an administrator before the start day gets no read of the marks', async () => {
+    mockFetchEntryList.mockResolvedValue(ROWS)
+    const { container } = render(EntryList, { props: { eventId: 3, canRemove: true, eventStarted: false } })
+    await waitFor(() => expect(container.querySelectorAll('tbody tr').length).toBe(3))
+    expect(mockMarks).not.toHaveBeenCalled()
+  })
+
+  // ACTREV.25
+  it('an event with no list shows no mark', async () => {
+    mockFetchEntryList.mockResolvedValue(ROWS)
+    const { container } = render(EntryList, { props: { eventId: 3, canRemove: true, eventStarted: true } })
+    await waitFor(() => expect(mockMarks).toHaveBeenCalled())
+    await waitFor(() => expect(container.querySelectorAll('tbody tr').length).toBe(3))
+    expect(container.querySelector('.el-mark')).toBeNull()
   })
 })
