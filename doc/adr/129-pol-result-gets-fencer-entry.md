@@ -6,6 +6,8 @@
 
 **Amendment of 2026-12-17 (R16 to R21):** the age of a fencer does not come from a bracket of two age categories. The birth year has an order of sources. The user signed its plan in chat on 2026-12-17 ("Sign, D2 = A"). The user signed the text of the amendment in chat on 2026-12-17 ("Sign both"). R22 records the build, and the user signed its reading F1 in chat on 2026-12-17 ("Sign F1 = A"). It is released to CERT and PROD on 2026-12-17 (main fe8e7cfe, CI run 50105540090, Release run 50106084711).
 
+**Amendment of 2026-12-18 (R23 to R27):** the promote waits for the fencer sends. The last send of a run starts one ingest again, and the promote follows its passed gate. The user signed its plan in chat on 2026-12-18 ("Sign, D1-D5 = A"). The user signed the text in chat on 2026-12-19 ("Sign, release now"). Built test-first.
+
 **Date:** 2026-12-15
 
 **Amends:** [ADR-106](106-international-intake-by-identity-nationality-per-season.md) §1 (a row printed POL is matched in four steps, and makes a fencer when nothing matches. It needs no SPWS start.), §2 (no row is PENDING and nothing stops a listing for identity), and Alternatives item 2 (reversed, with the answer below). [ADR-110](110-ranking-entry-by-roster.md) §1 (a third way into the fencer table).
@@ -306,6 +308,53 @@ The build is test-first: FAGE.01 to FAGE.20, with invented fencers. Two facts of
 - **F2 · More code than R21 lists.** `python/pipeline/promotion/cert_apply.py` sends the error (`_send_birth_year_errors`). `python/pipeline/promotion/results_sync.py` puts the error in the line of a sync cycle, because the ingest of the sync is quiet. `python/pipeline/promotion/gate.py` has the finding of F1. The run record keeps the source of the year of each new fencer (`birth_year_source`) and the age categories of its bracket.
 
 The proof of R21 is done: the second dry run of Łomianki on LOCAL of 2026-12-17 gives 22 tournaments and 110 results. It makes 7 new fencers, each with the year declared in the entry list. The gate passes. Each of the 87 rows that EVF published with the country POL has the same competition and place on LOCAL. The report is `doc/plans/lomianki-second-dry-run-2026-12-17.html`.
+
+## Amendment of 2026-12-18 — the promote waits for the fencer sends
+
+**Status of R23 to R27:** Accepted. The user signed the plan in chat on 2026-12-18 ("Sign, D1-D5 = A", `doc/plans/promote-waits-for-fencer-sends-plan-2026-12-18.html`). The user signed the text of this amendment in chat on 2026-12-19 ("Sign, release now"). Built test-first on 2026-12-18.
+
+### R23 · One ingest again after the last new fencer, and the promote after its gate (D1 A, D2 A)
+
+**What occurred on 2026-12-18.** The CERT run 30 of Łomianki (`PEW5efs-2026-2027`) made 7 new fencers. The administrator saved the 7 fencers between 07:10 and 07:13 UTC. The first send wrote PROD. Its Telegram line said "Then send promote", and six fencers still waited (I30).
+
+Five jobs "Ingest again on CERT" stopped in the refresh, because other new fencers still waited. Each job turned red and sent a message (I26).
+
+At 07:14 the administrator sent the promote. It replayed run 30, which was older than the sends. The gate refused it: the roster of PROD was different, and PROD used the ids 376 to 382. Then two jobs ingested the event again (runs 31 and 32), and one was sufficient (I27). The second promote at 07:31 applied run 32.
+
+**The decision.** R5 and R11 change:
+
+- A CERT run made a new fencer, and the send of that fencer writes PROD. The CERT ingest of the run starts again only when no other new fencer of the event still waits. A save that creates the fencer on PROD, a merge of him and a delete of him count the same. A merge or a delete of a fencer that PROD never had counts too (I31).
+- Each earlier send sends one Telegram line that names the fencers that still wait. No line tells the administrator to send the promote (I30).
+- When the gate of that ingest passes, the ingest starts the promote itself. The results sync does the same since ADR-119 §4. This replaces the last sentence of R11 ("the administrator sends the promote") and the Telegram line of step 13 of the plan of 2026-12-15, which nobody built (I32). The promote sends its own line when the event is on PROD.
+
+The check of the administrator stays the save of each new fencer in "Nowo zaczytani". No part of the system sends a new fencer to PROD without a person (D5 A of release 3 does not change).
+
+### R24 · The promote checks the fencer sends first (D3 A)
+
+Before the gate, the promote reads three facts on CERT for the newest run of the event:
+
+1. A new fencer of the event waits in "Nowo zaczytani".
+2. A send of a fencer of the run has the state SENDING.
+3. A fencer of the run went to PROD after the run started.
+
+When one fact is true, the promote refuses at once and writes nothing. One sentence names the fencers and says what comes next. The promote of 07:14 on 2026-12-18 meets fact 3. An administrator can still send the promote by hand. The check applies to that promote too.
+
+### R25 · The Telegram text and the record of a refused promote (D4 A, D5 A)
+
+The alert of the pipeline goes to Telegram as plain text. A name with an underscore, such as the check name `fencer.id_taken`, broke the Markdown, and Telegram refused the first request (I29). The record of a refused promote on the CERT run keeps the lines of the refusal, the findings of the gate too (I28).
+
+### R26 · The pictures
+
+![Decision diagram: a send of a fencer is written on PROD. Did a CERT run that is not promoted make this fencer? No: no ingest again. Yes: does another new fencer of that run still wait? Yes: Telegram names the fencers that still wait, and no ingest starts. No: the CERT ingest of the event runs again, once. Does its gate pass? No: Telegram names the findings, and no promote starts. Yes: the promote starts by itself. An administrator can also send the promote. The promote first asks: are the fencer sends of the run done? No: refused at once, one sentence names the fencers, nothing is written. Yes: the gate, then the replay on PROD.](../assets/diagrams/promote-waits-for-fencer-sends-decision.svg)
+
+The decision diagram of this record (`pol-result-gets-fencer-decision.svg`) stays correct: it ends with the decision of the administrator in the view Fencers. The handbook page Identity and recompute has the sequence diagram "Fencer to PROD", redrawn from the built code.
+
+### R27 · Consequences
+
+- **Code.** `python/pipeline/promotion/fencer_to_prod.py`: the subject of a send, the fencers that still wait (`waiting_fencers`) and the line of each send. `python/pipeline/promotion/replay.py`: the early check (`open_fencer_sends`, `_fencer_sends_done`, the kind `fencer_sends`) and the lines on the record. `python/scrapers/base.py`: plain text. No migration.
+- **Workflows.** `fencer-to-prod.yml` gives `promote_after_gate` to `ingest-event.yml`. `ingest-event.yml` has this input and starts `promote.yml` after a passed gate. That promote is not quiet.
+- **Tests, RED first, with invented fencers.** FTP.14 to FTP.19, PRWAIT.01 to PRWAIT.05, WFLANE.03 and TGFMT.01. SYNC.CYCLE.07 now reads the quiet input as an expression.
+- **The proof on LOCAL.** A copy of PROD, an invented run with two invented fencers. The save of the first fencer named the second fencer, and started no ingest. The delete of the second fencer started one ingest. The check refused a promote of the old run with fact 3. A promote of the new run went to the gate.
 
 ## Open items
 

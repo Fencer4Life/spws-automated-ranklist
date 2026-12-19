@@ -17,6 +17,10 @@ run-name: Ingest · ${{ inputs.event_code }}
 #     only when something changed; the ingest is quiet; promote.yml follows a
 #     finished run whose gate passed (or PROD behind, `promote_only`); the outcome
 #     job records the cycle, pauses the event on any failure and sends one line.
+#   * fencer-to-prod.yml, as a called workflow with `promote_after_gate` (ADR-129,
+#     plan promote-waits-for-fencer-sends, D2 A): after the last new fencer of the
+#     run went to PROD, the ingest runs again and promote.yml follows a finished
+#     run whose gate passed. That promote is not quiet: it sends its own line.
 #
 # ADR-113: this path ingests every organizer's event (SPWS, PZSz, EVF, FIE);
 # an international event reads each result URL slot, or its EVF results
@@ -68,6 +72,10 @@ on:
         default: ''
       dry_run:
         description: 'sync mode: compare only; no result written, nothing sent'
+        type: boolean
+        default: false
+      promote_after_gate:
+        description: 'fencer-to-prod.yml: promote.yml follows a finished run whose gate passed'
         type: boolean
         default: false
 
@@ -274,15 +282,18 @@ jobs:
     name: Promote to PROD
     needs: ingest-event
     if: >-
-      inputs.mode == 'sync' && !inputs.dry_run &&
-      ((needs.ingest-event.outputs.finished == 'true' && needs.ingest-event.outputs.gate == 'passed')
-      || needs.ingest-event.outputs.promote_only == 'true')
+      !inputs.dry_run &&
+      ((inputs.mode == 'sync' &&
+        ((needs.ingest-event.outputs.finished == 'true' && needs.ingest-event.outputs.gate == 'passed')
+        || needs.ingest-event.outputs.promote_only == 'true'))
+      || (inputs.promote_after_gate &&
+        needs.ingest-event.outputs.finished == 'true' && needs.ingest-event.outputs.gate == 'passed'))
     permissions:
       contents: write
     uses: ./.github/workflows/promote.yml
     with:
       event_code: ${{ needs.ingest-event.outputs.event_code || inputs.event_code }}
-      quiet: true
+      quiet: ${{ inputs.mode == 'sync' }}
     secrets: inherit
 
   # ADR-119 §4 (R3.2 A): the one voice of a cycle. It records the cycle on the

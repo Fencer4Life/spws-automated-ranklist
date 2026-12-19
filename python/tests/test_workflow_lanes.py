@@ -182,7 +182,10 @@ def test_SYNC_CYCLE_07_promote_follows_a_finished_run_whose_gate_passed():
     promote = jobs["promote"]
     assert promote["uses"] == "./.github/workflows/promote.yml"
     assert promote["permissions"] == {"contents": "write"}
-    assert promote["secrets"] == "inherit" and promote["with"]["quiet"] is True
+    assert promote["secrets"] == "inherit"
+    # The sync's promote is quiet (its outcome job sends the one line); the
+    # promote after a fencer send speaks (WFLANE.03).
+    assert promote["with"]["quiet"] == "${{ inputs.mode == 'sync' }}"
     for part in (
         "inputs.mode == 'sync'",
         "!inputs.dry_run",
@@ -220,3 +223,30 @@ def test_EVENT_HEADER_19_the_later_jobs_use_the_code_that_the_ingest_gives():
     assert jobs["ingest-event"]["outputs"]["event_code"] == "${{ steps.ingest.outputs.event_code }}"
     assert jobs["promote"]["with"]["event_code"] == given
     assert jobs["outcome"]["env"]["EVENT_CODE"] == given
+
+
+# --------------------------------------------------------------------------
+# WFLANE.03 — the last fencer send starts one ingest again, and the promote
+# follows its passed gate (ADR-129, plan
+# doc/plans/promote-waits-for-fencer-sends-plan-2026-12-18.html, D2 A)
+# --------------------------------------------------------------------------
+
+
+def test_WFLANE_03_the_ingest_after_a_fencer_send_starts_the_promote():
+    again = _spec("fencer-to-prod.yml")["jobs"]["ingest-again"]
+    assert again["uses"] == "./.github/workflows/ingest-event.yml"
+    assert again["with"]["promote_after_gate"] is True
+    ingest = _spec("ingest-event.yml")
+    call = _on(ingest)["workflow_call"]["inputs"]["promote_after_gate"]
+    assert call["type"] == "boolean" and call["default"] is False
+    cond = ingest["jobs"]["promote"]["if"]
+    for part in (
+        "!inputs.dry_run",
+        "inputs.promote_after_gate",
+        "needs.ingest-event.outputs.finished == 'true'",
+        "needs.ingest-event.outputs.gate == 'passed'",
+    ):
+        assert part in cond, part
+    # A promote_only cycle stays a sync thing: the send never promotes a run
+    # that it did not make.
+    assert cond.count("promote_only") == 1

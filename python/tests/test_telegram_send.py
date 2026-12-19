@@ -179,3 +179,33 @@ def test_TGLOG_03_scrape_tournament_notify_without_a_secret_prints_no_part_of_th
     out = capsys.readouterr()
     assert out.out + out.err == UNSENT_LINE + "\n"
     assert "ZZPRZYKŁAD" not in out.out + out.err
+
+
+# --------------------------------------------------------------------------
+# TGFMT.01 (I29; plan doc/plans/promote-waits-for-fencer-sends-plan-2026-12-18.html,
+# D4 A) — the pipeline's alert goes as plain text in one request. On 18 Dec
+# 2026 the refusal of a promote named the finding `fencer.id_taken`; legacy
+# Markdown read its `_` as the start of an entity, Telegram refused the first
+# request and the line came only on the second request.
+# --------------------------------------------------------------------------
+
+
+def test_TGFMT_01_an_alert_with_an_underscore_goes_as_plain_text_once(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    import python.telegram as telegram
+    from python.scrapers.base import send_telegram_alert
+
+    calls: list[dict[str, Any]] = []
+
+    def fake_send(token: str, chat: str, text: str, **kwargs: Any) -> bool:
+        calls.append({"text": text, **kwargs})
+        return True
+
+    monkeypatch.setattr(telegram, "send_message", fake_send)
+    line = "[precondition] fencer.id_taken: PROD has fencer 901 (NOWY901 Jan)"
+    send_telegram_alert("t", "c", "Promote refused: PEW9efs-2099-2100", error=line)
+    (call,) = calls
+    assert call.get("parse_mode", "absent") is None
+    assert "fencer.id_taken" in call["text"] and "NOWY901 Jan" in call["text"]
+    assert "*" not in call["text"] and "```" not in call["text"]

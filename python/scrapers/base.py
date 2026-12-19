@@ -135,11 +135,16 @@ async def fetch_with_retry(
 def send_telegram_alert(
     bot_token: str, chat_id: str, message: str, error: str | None = None
 ) -> None:
-    """Send an alert to a Telegram chat via Bot API."""
-    text = f"*SPWS Scraper Alert*\n{message}"
+    """Send an alert to a Telegram chat via Bot API, as plain text (TGFMT.01).
+
+    The texts name findings such as `fencer.id_taken` and fencers. Legacy
+    Markdown reads a `_` as the start of an entity; Telegram then refuses the
+    first request, and the line comes only on the second request, as plain
+    text (18 Dec 2026). No sender uses Markdown on purpose."""
+    text = f"SPWS Scraper Alert\n{message}"
     if error:
-        text += f"\n```\n{error}\n```"
+        text += f"\n\n{error}"
 
-    from python.telegram import send_message
+    from python import telegram
 
-    _ = send_message(bot_token, chat_id, text, parse_mode="Markdown")
+    _ = telegram.send_message(bot_token, chat_id, text, parse_mode=None)

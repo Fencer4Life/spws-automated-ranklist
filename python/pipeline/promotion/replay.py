@@ -2,8 +2,13 @@
 
 Promote copies nothing from CERT. For one exact event code it:
 
-1. takes the latest CERT run of the event (tbl_ingest_run), whose commit must be
-   the one checked out: `promote.yml` checks out the commit the run recorded;
+1. takes the latest CERT run of the event (tbl_ingest_run). The fencer sends of
+   that run must be done (ADR-129, plan promote-waits-for-fencer-sends, D3 A):
+   no new fencer of the event waits in "Nowo zaczytani", no send of a fencer of
+   the run is SENDING, and no fencer of the run went to PROD after the run
+   started. Else the promote refuses at once, with one sentence (kind
+   `fencer_sends`). The commit of the run must be the one checked out:
+   `promote.yml` checks out the commit the run recorded;
 2. runs the gate again, reading CERT and PROD only;
 3. checks what PROD holds for the event: nothing, an earlier FINISHED CERT run's
    result (day 2 of a multi-day event, or a correction), what CERT held when
@@ -127,6 +132,8 @@ class Side(Protocol):
     def old_codes(self, code: str) -> list[str]: ...
 
     def event_state(self, code: str) -> dict | None: ...
+
+    def open_fencer_sends(self, code: str, run_id: int) -> dict[str, list[str]]: ...
 
     def codes_of(self, ids: list[int]) -> list[str]: ...
 
@@ -378,7 +385,14 @@ def replay(
         )
     except PromoteRefused as e:
         if write:
-            entry = {"outcome": "refused", "fingerprint": None, "reason": str(e), "kind": e.kind}
+            # D5 A: the row keeps the lines of the refusal (the gate's findings).
+            entry = {
+                "outcome": "refused",
+                "fingerprint": None,
+                "reason": str(e),
+                "kind": e.kind,
+                "lines": list(e.lines),
+            }
             _record(ledger, run_id, entry, log)
         raise
     if write and outcome.applied:
@@ -394,6 +408,48 @@ def replay(
         }
         _record(ledger, run_id, entry, log)
     return outcome
+
+
+FENCER_SENDS = "fencer_sends"
+
+
+def _fencers(n: int) -> str:
+    return f"{n} new fencer" + ("" if n == 1 else "s")
+
+
+def _fencer_sends_done(code: str, run_id: int, sends: Mapping[str, Sequence[str]]) -> None:
+    """D3 A (ADR-129 R24): the promote of a run waits for the fencer sends of the
+    run. On 18 Dec 2026 a promote replayed a run made before its seven new
+    fencers went to PROD; the gate then found the roster changed and the ids
+    taken. This check says the cause in one sentence, before the gate."""
+    waiting = list(sends.get("waiting") or [])
+    sending = list(sends.get("sending") or [])
+    after = list(sends.get("after") or [])
+    if waiting:
+        raise PromoteRefused(
+            f"{_fencers(len(waiting))} of {code} still {'waits' if len(waiting) == 1 else 'wait'} "
+            "in Nowo zaczytani: "
+            f"{', '.join(waiting)}. Save, merge or delete each one. The last send starts "
+            "the CERT ingest again, and the promote follows when its gate passes.",
+            waiting,
+            kind=FENCER_SENDS,
+        )
+    if sending:
+        raise PromoteRefused(
+            f"The send to PROD of {_fencers(len(sending))} of {code} is not finished: "
+            f"{', '.join(sending)}. The last send starts the CERT ingest again, and the "
+            "promote follows when its gate passes.",
+            sending,
+            kind=FENCER_SENDS,
+        )
+    if after:
+        raise PromoteRefused(
+            f"CERT run {run_id} of {code} started before {_fencers(len(after))} of the run "
+            f"went to PROD: {', '.join(after)}. The CERT ingest must run again after the "
+            "sends; the promote follows when its gate passes.",
+            after,
+            kind=FENCER_SENDS,
+        )
 
 
 def _record(ledger: Ledger | None, run_id: int, entry: dict, log: Callable[[str], None]) -> None:
@@ -460,6 +516,7 @@ def _replay_run(
     # Q22 A: PROD's code of the event, the old one until the replay renames it.
     on_prod = prod_code or code
     other = {"prod_code": on_prod} if on_prod != code else {}
+    _fencer_sends_done(code, run_id, cert.open_fencer_sends(code, run_id))
     if run.get("txt_git_commit") != commit:
         raise PromoteRefused(
             f"The CERT run {run_id} used commit {run.get('txt_git_commit')}, but {commit} is checked "
@@ -680,6 +737,40 @@ class SqlSide:
             f"AND l.enum_gender = '{gender}' AND l.txt_sha256 = '{sha256}' "
             "ORDER BY l.id_pzsz_start_list DESC LIMIT 1"
         )
+
+    def open_fencer_sends(self, code: str, run_id: int) -> dict[str, list[str]]:
+        """D3 A: the fencer sends of run `run_id` that are not done. `waiting`:
+        the new fencers of the event that wait in Nowo zaczytani
+        (fn_fencers_made_by_ingest); `sending`: a send of a fencer that the run
+        made has the state SENDING; `after`: a fencer that the run made went to
+        PROD after the run started. A send names its fencer in the row (a
+        save), in the payload (a delete) or as the duplicate (a merge)."""
+        c = self._code(code)
+        made = (
+            "SELECT (e ->> 'id_fencer')::INT AS id, "
+            "concat_ws(' ', e ->> 'surname', e ->> 'first_name') AS name "
+            "FROM tbl_ingest_run r, jsonb_array_elements(coalesce(r.jsonb_master_data -> 'created', "
+            f"'[]'::jsonb)) e WHERE r.id_ingest_run = {int(run_id)}"
+        )
+        sends = (
+            "SELECT DISTINCT m.name, s.txt_state, s.ts_updated FROM made m JOIN tbl_fencer_send s "
+            "ON m.id IN (s.id_fencer, (s.jsonb_payload ->> 'id_fencer')::INT, "
+            "(s.jsonb_payload -> 'duplicate' ->> 'id_fencer')::INT)"
+        )
+        answer = self.transport.fetch_json(
+            f"WITH made AS ({made}), sends AS ({sends}) SELECT jsonb_build_object("
+            "'waiting', (SELECT coalesce(jsonb_agg(concat_ws(' ', f.txt_surname, f.txt_first_name) "
+            "ORDER BY f.txt_surname, f.txt_first_name), '[]'::jsonb) "
+            "FROM fn_fencers_made_by_ingest() w JOIN tbl_fencer f ON f.id_fencer = w.id_fencer "
+            f"WHERE w.bool_waits AND w.txt_event_code = '{c}'), "
+            "'sending', (SELECT coalesce(jsonb_agg(DISTINCT x.name), '[]'::jsonb) FROM sends x "
+            "WHERE x.txt_state = 'SENDING'), "
+            "'after', (SELECT coalesce(jsonb_agg(DISTINCT x.name), '[]'::jsonb) FROM sends x "
+            "WHERE x.txt_state = 'WRITTEN' AND x.ts_updated > (SELECT r.ts_started "
+            f"FROM tbl_ingest_run r WHERE r.id_ingest_run = {int(run_id)}))) AS j"
+        )
+        answer = answer or {}
+        return {k: [str(n) for n in answer.get(k) or []] for k in ("waiting", "sending", "after")}
 
     def earlier_fingerprints(self, code: str, before: int) -> list[str]:
         return list(
