@@ -6,6 +6,16 @@
 **Relates to:** [ADR-090](090-prod-surface-as-wordpress-menu-item.md) (the capability-link pattern this token follows, unchanged by this decision), [ADR-083](083-server-enforced-authorization.md) (the `auth.role() = 'authenticated'` grant convention this reuses), [ADR-093](093-registration-as-birth-year-source.md) (`IdentityProposals.svelte`, the UI precedent cited in §7)
 **Source:** `supabase/migrations/20260912000004_ftl_export_entries.sql`, `frontend/src/ce/FtlExportElement.svelte`, `scripts/cloud-sql.sh`, `scripts/wp_publish_page.py`, `.claude/skills/ftl-token-rotate/SKILL.md`, `.claude/skills/cloud-db-ops/SKILL.md`
 
+## Amendment (2026-12-19, FR-197 — the key of the event opens the actual revenue report too)
+
+**Status:** Accepted. The user signed this amendment on 19 Dec 2026 ("Approve, S1–S3 = A, sign"). Plan `doc/plans/participation-list-and-actual-revenue-report-plan-2026-12-19.html`, release 3 (rev 2, signed 2026-12-19).
+
+**Decision.** The live key of an event in `tbl_event_report_token` opens two reports. These are the revenue forecast and the actual revenue report (`fn_event_actual_revenue_report`). Each function checks the key inside, in the same way. The link of the organiser does not change. The same address opens the page, and the page shows the switch when the event has a participation list.
+
+A new key replaces the old key for both reports. The table and its rules do not change.
+
+**Alternatives considered.** *A second key for the actual report*: rejected. The organiser of the event reads both reports, and two links for one event give two links to replace.
+
 ## Amendment (2026-11-22, FR-176 — a second kind of key: the event's revenue forecast)
 
 **Status:** Accepted (signed off by the user 2026-11-22, „Approve, release”, with the picture sheet `doc/plans/event-revenue-forecast-sheet-2026-11-22.html`). Plan `doc/plans/event-revenue-forecast-2026-11-22.html` (rev 3, signed 2026-11-22); ADR-079's amendment of the same date says what the key opens.

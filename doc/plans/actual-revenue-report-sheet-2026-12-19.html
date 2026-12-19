@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Release 3 sheet · the actual revenue report „Przychód rzeczywisty”</title>
+<style>
+  :root{
+    --bg:#e8ecf3; --surface:#ffffff; --surface-2:#dce2ec;
+    --ink:#0f1319; --muted:#414b59; --faint:#6b7482;
+    --line:#c9d1dc; --line-strong:#b3bdcc;
+    --accent:#12467e; --accent-ink:#0d3763; --accent-soft:#dbe7f5;
+    --danger:#9e2418; --danger-soft:#f7ddd9;
+    --good:#0f5f37; --good-soft:#d8eede;
+    --warn:#7a4d02; --warn-soft:#f4e6c8;
+    --serif:"Iowan Old Style","Charter","Palatino Linotype",Palatino,Georgia,serif;
+    --sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,"Cascadia Code",Consolas,monospace;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --bg:#12151b; --surface:#1b2029; --surface-2:#232935;
+      --ink:#f1f4f8; --muted:#aeb8c6; --faint:#7c8797;
+      --line:#2c333f; --line-strong:#3c4552;
+      --accent:#8cbdec; --accent-ink:#a9d0f5; --accent-soft:#1a2a3c;
+      --danger:#f59a90; --danger-soft:#331d1a;
+      --good:#6cdc98; --good-soft:#15271b;
+      --warn:#e6bd6f; --warn-soft:#282011;
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#12151b; --surface:#1b2029; --surface-2:#232935;
+    --ink:#f1f4f8; --muted:#aeb8c6; --faint:#7c8797;
+    --line:#2c333f; --line-strong:#3c4552;
+    --accent:#8cbdec; --accent-ink:#a9d0f5; --accent-soft:#1a2a3c;
+    --danger:#f59a90; --danger-soft:#331d1a;
+    --good:#6cdc98; --good-soft:#15271b;
+    --warn:#e6bd6f; --warn-soft:#282011;
+  }
+  :root[data-theme="light"]{
+    --bg:#e8ecf3; --surface:#ffffff; --surface-2:#dce2ec;
+    --ink:#0f1319; --muted:#414b59; --faint:#6b7482;
+    --line:#c9d1dc; --line-strong:#b3bdcc;
+    --accent:#12467e; --accent-ink:#0d3763; --accent-soft:#dbe7f5;
+    --danger:#9e2418; --danger-soft:#f7ddd9;
+    --good:#0f5f37; --good-soft:#d8eede;
+    --warn:#7a4d02; --warn-soft:#f4e6c8;
+  }
+
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:20px;line-height:1.62;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:56rem;margin:0 auto;padding:60px 30px 110px}
+  code,.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+  code{background:var(--surface-2);color:var(--ink);padding:.1em .4em;border-radius:5px;font-size:.82em;font-weight:600;border:1px solid var(--line)}
+  a{color:var(--accent)}
+  a:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:2px}
+
+  .eyebrow{font-family:var(--mono);font-size:14px;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);margin:0 0 16px;font-weight:700}
+  h1{font-family:var(--serif);font-weight:700;font-size:clamp(38px,6vw,56px);line-height:1.06;letter-spacing:-.015em;margin:0 0 20px;text-wrap:balance;max-width:19ch;color:var(--ink)}
+  .dek{font-size:23px;line-height:1.5;color:var(--muted);margin:0 0 28px;max-width:56ch}
+  .dek b{color:var(--ink);font-weight:700}
+  .meta{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 8px}
+  .pill{display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);font-size:14px;letter-spacing:.02em;font-weight:600;padding:7px 13px;border-radius:7px;border:1px solid var(--line-strong);background:var(--surface);color:var(--muted)}
+  .pill .dot{width:8px;height:8px;border-radius:50%;background:var(--accent)}
+  .pill.warn .dot{background:var(--warn)}
+  .pill.danger .dot{background:var(--danger)}
+
+  .rule{height:2px;background:var(--line);border:0;margin:48px 0}
+  section{margin-top:52px}
+  .kicker{font-family:var(--mono);font-size:14px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:700;margin:0 0 10px}
+  h2{font-family:var(--serif);font-weight:700;font-size:33px;line-height:1.14;letter-spacing:-.012em;margin:0 0 18px;text-wrap:balance;color:var(--ink)}
+  h3{font-size:20px;font-weight:800;margin:26px 0 10px;letter-spacing:.005em;color:var(--ink)}
+  p{margin:0 0 16px;max-width:64ch}
+  ul,ol{margin:0 0 16px;padding-left:1.4em;max-width:64ch}
+  li{margin:9px 0}
+  li::marker{color:var(--accent)}
+  strong{font-weight:700;color:var(--ink)}
+  em{font-style:italic;color:var(--ink)}
+
+  .note{border:1px solid var(--line);border-left-width:5px;border-radius:10px;background:var(--surface);padding:18px 22px;margin:20px 0;max-width:none}
+  .note>:last-child{margin-bottom:0}
+  .note .lede{font-weight:800;font-size:19px;margin:0 0 8px;display:flex;align-items:center;gap:11px}
+  .note p{max-width:62ch}
+  .note.danger{border-left-color:var(--danger);background:var(--danger-soft)}
+  .note.danger .lede{color:var(--danger)}
+  .note.good{border-left-color:var(--good);background:var(--good-soft)}
+  .note.good .lede{color:var(--good)}
+  .note.warn{border-left-color:var(--warn);background:var(--warn-soft)}
+  .note.warn .lede{color:var(--warn)}
+  .note.accent{border-left-color:var(--accent);background:var(--accent-soft)}
+  .note.accent .lede{color:var(--accent-ink)}
+  .tick{font-family:var(--mono);font-weight:800;font-size:17px}
+
+  .op{margin:22px 0}
+  .op-tag{display:inline-block;font-family:var(--mono);font-size:14px;font-weight:800;letter-spacing:.09em;padding:5px 12px;border-radius:6px;margin-bottom:2px;background:var(--surface-2);border:1px solid var(--line);color:var(--muted)}
+  .op-tag.c{color:var(--good);background:var(--good-soft);border-color:transparent}
+  .op-tag.u{color:var(--accent);background:var(--accent-soft);border-color:transparent}
+  .op-tag.d{color:var(--danger);background:var(--danger-soft);border-color:transparent}
+  .op .set{font-family:var(--mono);font-size:16px;color:var(--faint);margin-left:10px}
+
+  .tablewrap{overflow-x:auto;margin:18px 0;border:1px solid var(--line);border-radius:10px}
+  table{border-collapse:collapse;width:100%;font-size:17px;min-width:560px}
+  th,td{text-align:left;vertical-align:top;padding:13px 16px;border-bottom:1px solid var(--line)}
+  tr:last-child td{border-bottom:0}
+  thead th{background:var(--surface-2);font-family:var(--mono);font-size:13px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:700}
+  tbody tr:hover{background:var(--surface-2)}
+  td code{background:transparent;border:0;padding:0;font-size:.9em;color:var(--muted)}
+  .chip{font-family:var(--mono);font-size:13px;font-weight:800;letter-spacing:.03em;padding:3px 9px;border-radius:6px;white-space:nowrap}
+  .chip.over{color:var(--danger);background:var(--danger-soft)}
+  .chip.fill{color:var(--accent);background:var(--accent-soft)}
+  .chip.never{color:var(--good);background:var(--good-soft)}
+  .chip.warn{color:var(--warn);background:var(--warn-soft)}
+  .chip.plain{color:var(--muted);background:var(--surface-2);border:1px solid var(--line)}
+  .strike{text-decoration:line-through;color:var(--faint)}
+
+  pre.trace{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-left:5px solid var(--warn);border-radius:10px;padding:16px 20px;margin:18px 0;font-family:var(--mono);font-size:15px;line-height:1.7;color:var(--ink)}
+  pre.trace b{color:var(--danger)}
+
+  ol.steps{counter-reset:step;list-style:none;padding-left:0;max-width:64ch}
+  ol.steps>li{position:relative;padding-left:48px;margin:15px 0;min-height:32px}
+  ol.steps>li::before{counter-increment:step;content:counter(step);position:absolute;left:0;top:-2px;width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:16px;font-weight:800;background:var(--accent);color:#fff;border:0}
+  .foot{margin-top:60px;padding-top:24px;border-top:2px solid var(--line);font-size:15px;color:var(--faint);font-family:var(--mono)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <p class="eyebrow">Release 3 · FR-197 · before and after, for your approval</p>
+  <h1>The actual revenue report „Przychód rzeczywisty”</h1>
+  <p class="dek">Release 3 is built test-first on LOCAL and is not committed. This sheet shows each changed screen before and after. It also gives the new texts, the telemetry names, two ADR amendment drafts and three small decisions. You approved it on 19 Dec 2026 with S1–S3 = A and signed both amendments.</p>
+  <div class="meta">
+    <span class="pill"><span class="dot"></span>Rev 2 · approved 19 Dec 2026 („Approve, S1–S3 = A, sign”)</span>
+    <span class="pill">19 Dec 2026</span>
+    <span class="pill">Branch <code>claude/actual-revenue-report-from-participation</code></span>
+  </div>
+  <hr class="rule">
+
+  <section>
+    <p class="kicker">01 · Method</p>
+    <h2>How I made the pictures</h2>
+    <ul>
+      <li>I built the app two times: from <code>origin/main</code> (before) and from the branch (after).</li>
+      <li>Playwright served each build to Chromium and read only the LOCAL database. The tool is <code>tools/local-walkthrough.cjs</code> in the folder of this sheet.</li>
+      <li>The event is invented: DEMO1-2026-2027, „Turniej pokazowy Demowo”, with 6 invented entries and an invented participation list (<code>tools/demo-event.sql</code>). Each name on the pictures is invented.</li>
+      <li>After the pictures, <code>tools/demo-event-drop.sql</code> removed the demo event from LOCAL, so LOCAL equals PROD again. <code>tools/demo-event.sql</code> makes it again for new pictures.</li>
+    </ul>
+  </section>
+
+  <section>
+    <p class="kicker">02 · The report page</p>
+    <h2>Before: the forecast only · After: the actual report first, with the switch</h2>
+    <div class="tablewrap"><table>
+      <thead><tr><th style="width:50%">Before</th><th>After</th></tr></thead>
+      <tbody><tr>
+        <td style="vertical-align:top"><img src="actual-revenue-report-sheet/local/before-1-revenue-page.png" alt="Before: the forecast page of the demo event" style="width:100%;border:1px solid var(--line);border-radius:6px"></td>
+        <td style="vertical-align:top"><img src="actual-revenue-report-sheet/local/after-1-revenue-page.png" alt="After: the actual report of the demo event, with the switch, the tables and the four lists" style="width:100%;border:1px solid var(--line);border-radius:6px"></td>
+      </tr></tbody>
+    </table></div>
+    <ul>
+      <li>A page with a participation list opens on „Przychód rzeczywisty”. The switch is at the top left. A page with no list stays as before, with no switch.</li>
+      <li>The figures: 6 fencers, 9 starts, 840 PLN. Each fencer pays the fee of the number of weapons with a place, DNF or DNQ.</li>
+      <li>The weapon table has the two columns „Bez płci w źródle” only when such a fencer exists (Gastfechter Hans, GER).</li>
+      <li>Below the tables: the fencers who took part, then the four lists. An empty list shows „Brak.”.</li>
+    </ul>
+  </section>
+
+  <section>
+    <p class="kicker">03 · The switch back</p>
+    <h2>After: „Prognoza przychodu” on the same page</h2>
+    <img src="actual-revenue-report-sheet/local/after-2-forecast-view.png" alt="After: the forecast view of the same page, with the switch" style="width:100%;border:1px solid var(--line);border-radius:6px">
+    <p>The forecast view is the page of today, with the switch above it.</p>
+  </section>
+
+  <section>
+    <p class="kicker">04 · The entry list of the administrator</p>
+    <h2>Before: no mark · After: „startował(a)” or „brak w wynikach” at each weapon</h2>
+    <div class="tablewrap"><table>
+      <thead><tr><th style="width:50%">Before</th><th>After</th></tr></thead>
+      <tbody><tr>
+        <td style="vertical-align:top"><img src="actual-revenue-report-sheet/local/before-3-admin-entry-list.png" alt="Before: the entry list of the demo event for an administrator" style="width:100%;border:1px solid var(--line);border-radius:6px"></td>
+        <td style="vertical-align:top"><img src="actual-revenue-report-sheet/local/after-3-admin-entry-list.png" alt="After: the entry list with a mark at each weapon" style="width:100%;border:1px solid var(--line);border-radius:6px"></td>
+      </tr></tbody>
+    </table></div>
+    <p>Only a signed-in administrator, and only for a started event with a list, gets the marks. A visitor sees the list as before.</p>
+  </section>
+
+  <section>
+    <p class="kicker">05 · Texts</p>
+    <h2>The texts on the screens</h2>
+    <p>Rows marked „signed” are in the signed plan. Rows marked „new” are not in the plan: I ask you to approve them.</p>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Where</th><th>Polish</th><th>English</th><th>State</th></tr></thead>
+      <tbody>
+        <tr><td>Switch</td><td>„Prognoza przychodu” · „Przychód rzeczywisty”</td><td>“Revenue forecast” · “Actual revenue”</td><td>signed</td></tr>
+        <tr><td>Lists</td><td>„Do zwrotu wpisowego”, „Startowali bez zgłoszenia”, „Wykluczeni w źródle wyników”, „Wycofani w Fencing Time (Scratched)”</td><td>“Eligible for a refund”, “Took part, no entry”, “Excluded by the results source”, “Scratched in Fencing Time”</td><td>signed</td></tr>
+        <tr><td>Line</td><td>„Kwoty wynikają z cennika zawodów. System nie zapisuje wpłat.”</td><td>“The amounts follow the fees of the event. The system records no payment.”</td><td>signed</td></tr>
+        <tr><td>Mark</td><td>„Wyniki nieostateczne”</td><td>“Results not final”</td><td>signed</td></tr>
+        <tr><td>Column of list 4</td><td>„Startował(a) w tej broni” · „tak” · „nie”</td><td>“Took part in the weapon” · “yes” · “no”</td><td>signed</td></tr>
+        <tr><td>Marks of the entry list</td><td>„startował(a)” · „brak w wynikach”</td><td>“took part” · “no mention in the results”</td><td>signed</td></tr>
+        <tr><td>Line under the title</td><td>„Stan na … · na podstawie wyników zawodów”</td><td>“As of … · from the results of the event”</td><td>new</td></tr>
+        <tr><td>First figure</td><td>„Zawodników”</td><td>“Fencers”</td><td>new</td></tr>
+        <tr><td>Tier table, first column</td><td>„Starty w”</td><td>“Starts in”</td><td>new</td></tr>
+        <tr><td>Weapon table, two columns</td><td>„Bez płci w źródle · starty”, „Bez płci w źródle · przychód”</td><td>“No gender in the source · starts”, “… · revenue”</td><td>new</td></tr>
+        <tr><td>Note of idea O1</td><td class="verbatim">„Nazwisko zapisane inaczej w zgłoszeniu i w wynikach daje tę samą osobę na liście „Do zwrotu wpisowego” i na liście „Startowali bez zgłoszenia”. Porównaj te dwie listy.”</td><td class="verbatim">“A name spelled differently in the entry and in the results puts one person in the list “Eligible for a refund” and in the list “Took part, no entry”. Compare the two lists.”</td><td>new</td></tr>
+        <tr><td>Fencers table</td><td>„Lista startujących”, column „Kraj”</td><td>“Fencers who took part”, “Country”</td><td>new</td></tr>
+        <tr><td>Refund columns</td><td>„Bronie bez startu”, „Opłata zgłoszenia”, „Opłata za starty”, „Do zwrotu”</td><td>“Weapons with no start”, “Fee of the entry”, “Fee for the starts”, “To refund”</td><td>new</td></tr>
+        <tr><td>Empty list</td><td>„Brak.”</td><td>“None.”</td><td>new</td></tr>
+        <tr><td>Tabs of the .ods</td><td>„Przychód rzeczywisty”, „Startujący”, „Listy”</td><td>“Actual revenue”, “Fencers”, “Lists”</td><td>new</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section>
+    <p class="kicker">06 · Telemetry names (ADR-126)</p>
+    <h2>Two new names on the form <code>revenue</code></h2>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Control</th><th>Name</th><th>State</th></tr></thead>
+      <tbody>
+        <tr><td>Switch to the forecast</td><td><code>view-forecast</code></td><td>signed with the plan</td></tr>
+        <tr><td>Switch to the actual report</td><td><code>view-actual</code></td><td>signed with the plan</td></tr>
+      </tbody>
+    </table></div>
+    <p>The generator gives 10 forms and 169 names. The gate TMGATE passes.</p>
+  </section>
+
+  <section>
+    <p class="kicker">07 · Records, signed 19 Dec 2026</p>
+    <h2>Two ADR amendment drafts</h2>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Record</th><th>Content</th></tr></thead>
+      <tbody>
+        <tr><td>ADR-079 amendment (FR-197)</td><td>The actual report: the same key, the fees from the counted pairs, the four lists, the page and the file. Also the marks of the entry list for an administrator.</td></tr>
+        <tr><td>ADR-095 amendment (FR-197)</td><td>The live key of an event opens the forecast and the actual report. One link, one key.</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section>
+    <p class="kicker">08 · Decided: S1–S3 = A</p>
+    <h2>Three small decisions</h2>
+    <div class="tablewrap"><table>
+      <thead><tr><th>No.</th><th>Question</th><th>A (recommended)</th><th>B</th></tr></thead>
+      <tbody>
+        <tr><td>S1</td><td>The texts marked „new” in section 05.</td><td>Approve them as written.</td><td>You give other words.</td></tr>
+        <tr><td>S2</td><td>A pair with the mark EXCLUDED: which mark in the entry list? On the picture, MODELOWY Karol, épée.</td><td>„startował(a)”: he fenced, and the source then excluded his result. The refund list agrees: an excluded weapon is not refunded.</td><td>„brak w wynikach”.</td></tr>
+        <tr><td>S3</td><td>The name of the .ods file when it has the actual tabs.</td><td>Keep <code>prognoza-przychodu-&lt;code&gt;-&lt;date&gt;.ods</code>: one name for the file of the link.</td><td><code>przychod-&lt;code&gt;-&lt;date&gt;.ods</code> when the file has the actual tabs.</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section>
+    <p class="kicker">09 · Checks on LOCAL</p>
+    <h2>Tests first, then the code</h2>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Check</th><th>Result</th></tr></thead>
+      <tbody>
+        <tr><td>Each new test before the code</td><td>RED for its reason: no function, no module, no tab, no mark</td></tr>
+        <tr><td>pgTAP, all files</td><td>167 files pass, 2,364 assertions (166: 37)</td></tr>
+        <tr><td>Vitest, all files</td><td>109 files, 1,972 tests pass</td></tr>
+        <tr><td>svelte-check, postgrestools</td><td>0 findings</td></tr>
+        <tr><td>Mutation: the refund rule forgets the excluded weapon</td><td>Killed: ACTREV.09 fails</td></tr>
+        <tr><td>PLIST.30 (release 2)</td><td>It now names the key-checked actual report as its one exception.</td></tr>
+      </tbody>
+    </table></div>
+    <p>The RTM also records the fix of I10 and I11 as released (main 3defdaad).</p>
+  </section>
+</div>
+</body>
+</html>

@@ -7,6 +7,7 @@ vi.mock('../src/lib/api', () => ({
   initClient: vi.fn(),
   fetchEventForRegistration: vi.fn(),
   fetchRevenueReport: vi.fn(),
+  fetchActualRevenueReport: vi.fn().mockResolvedValue(null),
 }))
 import { fetchEventForRegistration, fetchRevenueReport, initClient } from '../src/lib/api'
 import RevenueReportElement from '../src/ce/RevenueReportElement.svelte'

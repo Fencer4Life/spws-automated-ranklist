@@ -182,11 +182,14 @@ SELECT is((SELECT count(*)::INT FROM tbl_event_registration_on_prod WHERE id_eve
   'PLIST.29 and its fact of PROD');
 
 -- ---------------------------------------------------------------- 30
+-- The one exception is the actual revenue report of release 3 (FR-197): it
+-- answers only the holder of the live report key of the event (ACTREV.01).
 SELECT is((SELECT count(*)::INT FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace
             WHERE n.nspname = 'public'
               AND has_function_privilege('anon', p.oid, 'EXECUTE')
+              AND p.proname <> 'fn_event_actual_revenue_report'
               AND (p.prosrc ILIKE '%tbl_event_participant%' OR p.prosrc ILIKE '%tbl_event_registration_on_prod%')),
-  0, 'PLIST.30 no function that a visitor can call reads the list or the fact');
+  0, 'PLIST.30 no function that a visitor can call reads the list or the fact, except the key-gated actual report');
 
 SELECT * FROM finish();
 ROLLBACK;

@@ -392,3 +392,84 @@ describe('REVFC.25 — escaping, a missing tier, nothing at all', () => {
     expect(textOf(cellAt(e, 'B3'))).toBe('Razem')
   })
 })
+
+// FR-197 — the actual revenue report in the same file (ACTREV.22). With a
+// participation list the file has three more tabs: the actual tables with live
+// formulas, the fencers who took part (the columns of the entries tab, the
+// country last), and the four lists. Every person is invented.
+import { buildActualRevenueModel } from '../src/lib/revenueReport'
+import type { ActualRevenueReportRaw } from '../src/lib/types'
+
+function actualRaw(): ActualRevenueReportRaw {
+  return {
+    ts_generated: '2026-12-19T18:00:00Z',
+    currency: 'EUR',
+    fees: { '1': 70, '2': 110, '3': 150, fallback_2: false, fallback_3: false },
+    has_list: true,
+    ts_list: '2026-12-19T17:42:00Z',
+    event_status: 'COMPLETED',
+    fencers: [
+      { name: 'Nowak Anna', country: 'POL', gender: 'F', category: 'V1', weapons: ['EPEE'], marks: { EPEE: null }, num_fee: 70 },
+      { name: 'Obcy Hans', country: 'GER', gender: null, category: null, weapons: ['FOIL', 'SABRE'], marks: { FOIL: null, SABRE: 'DNF' }, num_fee: 110 },
+    ],
+    refunds: [
+      { name: 'KOWALSKI Jan', weapons: ['FOIL'], num_declared: 110, num_counted: 70, num_refund: 40 },
+      { name: 'BRAKOWY Piotr', weapons: ['EPEE'], num_declared: 70, num_counted: 0, num_refund: 70 },
+    ],
+    no_entry: [{ name: 'Obcy Hans', country: 'GER', weapons: ['FOIL', 'SABRE'] }],
+    excluded: [],
+    scratched: [{ name: 'Kowalski Jan', country: 'POL', weapon: 'FOIL', took_part: false }],
+  }
+}
+
+describe('ACTREV.22 — the actual tabs', () => {
+  const file = () => xml(parts(buildRevenueOds(buildRevenueModel(raw()), HEAD, 'pl', buildActualRevenueModel(actualRaw())))['content.xml'])
+
+  it('with a list the file has the three new tabs after the two of the forecast', () => {
+    expect(sheets(file()).map((s) => attr(s, 'table:name'))).toEqual(
+      ['Prognoza', 'Zgłoszenia', 'Przychód rzeczywisty', 'Startujący', 'Listy'])
+  })
+
+  it('with no list, or none given, the file keeps its two tabs', () => {
+    const noList = buildActualRevenueModel({ ...actualRaw(), has_list: false, fencers: [] })
+    const doc = xml(parts(buildRevenueOds(buildRevenueModel(raw()), HEAD, 'pl', noList))['content.xml'])
+    expect(sheets(doc).map((s) => attr(s, 'table:name'))).toEqual(['Prognoza', 'Zgłoszenia'])
+  })
+
+  it('each total of the actual tab is a formula with its stored value', () => {
+    const tab = sheets(file())[2]
+    expect(textOf(cellAt(tab, 'A1'))).toBe('Przychód rzeczywisty')
+    const revenue = cellAt(tab, 'D14')
+    expect(attr(revenue, 'table:formula')).toBe('of:=SUM([.D11:.D13])')
+    expect(num(revenue)).toBe(180)
+    expect(attr(cellAt(tab, 'B11'), 'table:formula')).toContain("$'Startujący'")
+    // the weapon table has the two columns of "no gender in the source", and its total adds them
+    const head = cellsOf(rowsOf(tab)[16]).map(textOf)
+    expect(head).toContain('Bez płci w źródle · starty')
+    const total = cellAt(tab, 'H21')
+    expect(attr(total, 'table:formula')).toBe('of:=SUM([.H18:.H20])')
+    expect(num(total)).toBe(180)
+    expect(num(cellAt(tab, 'F21'))).toBe(2)
+  })
+
+  it('the fencers tab has the columns of the entries tab and the country last', () => {
+    const tab = sheets(file())[3]
+    expect(textOf(cellAt(tab, 'B2'))).toBe('Nowak Anna')
+    expect(textOf(cellAt(tab, 'J2'))).toBe('POL')
+    expect(textOf(cellAt(tab, 'C3'))).toBe('')
+    expect(attr(cellAt(tab, 'I3'), 'table:formula')).toContain("$'Przychód rzeczywisty'")
+  })
+
+  it('the lists tab has the four lists, and the refund total is a formula', () => {
+    const tab = sheets(file())[4]
+    const texts = rowsOf(tab).map((r) => textOf(cellsOf(r)[0] ?? r))
+    for (const h of ['Do zwrotu wpisowego', 'Startowali bez zgłoszenia', 'Wykluczeni w źródle wyników', 'Wycofani w Fencing Time (Scratched)']) {
+      expect(texts).toContain(h)
+    }
+    const totalRow = rowsOf(tab).find((r) => textOf(cellsOf(r)[0]) === 'Razem')!
+    const refund = cellsOf(totalRow)[4]
+    expect(attr(refund, 'table:formula')).toMatch(/^of:=SUM\(\[\.E\d+:\.E\d+\]\)$/)
+    expect(num(refund)).toBe(110)
+    expect(texts).toContain('Brak.')
+  })
+})

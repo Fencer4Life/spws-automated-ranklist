@@ -815,6 +815,30 @@ export interface Filters {
 
 // FR-176 — fn_event_revenue_report's JSON: the fees an event's entries declared,
 // never a birth year, club, e-mail hash, edit token, country or fencer id.
+// FR-197 — what fn_event_actual_revenue_report answers: the fees counted from
+// the participation list of the event (FR-196), and four lists.
+export interface ActualRevenueReportRaw {
+  ts_generated: string
+  currency: string
+  fees: RevenueReportRaw['fees']
+  has_list: boolean
+  ts_list: string | null
+  event_status: string
+  fencers: {
+    name: string
+    country: string | null
+    gender: GenderType | null
+    category: AgeCategory | null
+    weapons: WeaponType[]
+    marks: Partial<Record<WeaponType, string | null>>
+    num_fee: number | null
+  }[]
+  refunds: { name: string; weapons: WeaponType[]; num_declared: number | null; num_counted: number; num_refund: number | null }[]
+  no_entry: { name: string; country: string | null; weapons: WeaponType[] }[]
+  excluded: { name: string; country: string | null; weapon: WeaponType }[]
+  scratched: { name: string; country: string | null; weapon: WeaponType; took_part: boolean }[]
+}
+
 export interface RevenueReportRaw {
   ts_generated: string
   currency: string

@@ -45,6 +45,7 @@ import type {
   FtlExportEvent,
   EntryRank,
   RevenueReportRaw,
+  ActualRevenueReportRaw,
 } from './types'
 import type { ExportEntryRow, RosterRow } from './ftlSeedExport'
 
@@ -788,6 +789,30 @@ export async function fetchRevenueReport(eventId: number, token: string): Promis
   const { data, error } = await getClient().rpc('fn_event_revenue_report', { p_id_event: eventId, p_token: token })
   if (error || !data) return null
   return data as RevenueReportRaw
+}
+
+// FR-197 — the actual revenue report: the same key, checked inside
+// fn_event_actual_revenue_report. NULL, an error or a database without the
+// function yet: null, and the page shows the forecast only.
+export async function fetchActualRevenueReport(eventId: number, token: string): Promise<ActualRevenueReportRaw | null> {
+  const { data, error } = await getClient().rpc('fn_event_actual_revenue_report', { p_id_event: eventId, p_token: token })
+  if (error || !data) return null
+  return data as ActualRevenueReportRaw
+}
+
+// FR-197 (idea O4) — for a signed-in administrator: for each entry, the weapons
+// of the participation list, "took part" or not. A visitor, an event with no
+// list or an error: null, and the entry list shows no mark.
+export async function fetchParticipationMarks(eventId: number): Promise<Map<number, Partial<Record<WeaponType, boolean>>> | null> {
+  const { data, error } = await getClient().rpc('fn_entry_participation_marks', { p_id_event: eventId })
+  if (error || !data) return null
+  const marks = new Map<number, Partial<Record<WeaponType, boolean>>>()
+  for (const m of data as { id_registration: number; weapon: WeaponType; took_part: boolean }[]) {
+    const row = marks.get(m.id_registration) ?? {}
+    row[m.weapon] = m.took_part
+    marks.set(m.id_registration, row)
+  }
+  return marks
 }
 
 // The event's live report key, read by a signed-in administrator (the table's

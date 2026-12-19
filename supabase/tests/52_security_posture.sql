@@ -222,6 +222,15 @@ SELECT set_eq(
     -- nothing. fn_issue_event_report_token and fn_registration_fee are not on
     -- this list: a visitor cannot call them (REVFC.10).
     'fn_event_revenue_report',
+    -- FR-197 (2026-12-19). fn_event_actual_revenue_report is the twin of
+    -- fn_event_revenue_report: SECURITY DEFINER, the same check of the live key
+    -- inside (NULL for any other key). With the key it returns the fees counted
+    -- from the participation list of the event, and the name, country, gender,
+    -- age category and weapons of each person of the list, which the public
+    -- results of the event already show. Never a birth year, club, e-mail hash,
+    -- edit token or fencer id (ACTREV.12); STABLE, writes nothing.
+    -- fn_entry_participation_marks is not on this list (ACTREV.13).
+    'fn_event_actual_revenue_report',
     -- fn_confirm_registration_identity is the one genuinely new capability on
     -- this surface: it is SECURITY DEFINER and it can write tbl_fencer, which
     -- deliberately reverses ADR-079's read-only-birth-year invariant. It is
