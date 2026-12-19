@@ -1,13 +1,11 @@
 {
   "version": "0.1.0",
-  "sha": "97a3599bef205bd28d3cff2adb07c2d3b9ad5b80",
-  "created": "2026-12-18T07:03:41Z",
+  "sha": "9a16e69a4743ea93062e478ab1454d39fae9a594",
+  "created": "2026-12-19T11:37:51Z",
   "schema_fingerprint": "37c82751f236508885af51df38a77125",
   "migrations": {
     "total": 273,
-    "new_since_last": [
-      "20261220000001_pzsz_tournament_is_senior_only.sql"
-    ]
+    "new_since_last": []
   },
   "tests": {
     "pgtap": {
@@ -23,8 +21,8 @@
   },
   "deployed": {
     "cert": {
-      "at": "2026-12-18T07:03:43Z",
-      "sha": "97a3599bef205bd28d3cff2adb07c2d3b9ad5b80",
+      "at": "2026-12-19T11:37:53Z",
+      "sha": "9a16e69a4743ea93062e478ab1454d39fae9a594",
       "schema_fingerprint": "37c82751f236508885af51df38a77125"
     },
     "prod": {
