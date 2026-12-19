@@ -285,8 +285,8 @@
     "schema_fingerprint": "06c6399ceee28fcaadd4929c5f5cc7a6"
   },
   "prod": {
-    "last_updated": "2026-12-19T18:39:00Z",
-    "last_sha": "b4c713ffd198a43d3b10f90a878400cf3ec96e0c",
+    "last_updated": "2026-12-19T19:26:14Z",
+    "last_sha": "ac5f32ed9c227a37d1a9ec4049bcb77152c6018c",
     "applied": [
       "20250301000001_enums_tables_indexes.sql",
       "20250301000002_rls_policies.sql",
@@ -564,8 +564,9 @@
       "20261221000001_entry_list_after_start.sql",
       "20261222000001_ingest_links_entry_to_fencer.sql",
       "20261223000001_event_participant.sql",
-      "20261224000001_event_actual_revenue_report.sql"
+      "20261224000001_event_actual_revenue_report.sql",
+      "20261225000001_same_person_by_name_words_and_age.sql"
     ],
-    "schema_fingerprint": "ce8b333b4af838f8e8b2b3a77a263e54"
+    "schema_fingerprint": "06c6399ceee28fcaadd4929c5f5cc7a6"
   }
 }
