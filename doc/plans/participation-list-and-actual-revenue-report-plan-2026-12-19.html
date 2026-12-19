@@ -125,6 +125,9 @@
   <p class="dek">Five releases. The admin gets the entry list of a past event. The ingest keeps each pair of fencer and weapon that took part. A twin of the revenue forecast counts the fees from those pairs.</p>
   <div class="meta">
     <span class="pill"><span class="dot"></span>Plan rev 2 · signed 19 Dec 2026 („Sign”)</span>
+    <span class="pill"><span class="dot"></span>Rev 3 · release 4 signed 19 Dec 2026 („Sign rev 3”)</span>
+    <span class="pill"><span class="dot"></span>Release 1 released 19 Dec 2026 (main 9722634d)</span>
+    <span class="pill"><span class="dot"></span>Release 4 built 19 Dec 2026, not committed (build report <code>ingest-links-entry-to-fencer-build-report-2026-12-19.html</code>)</span>
     <span class="pill">19 Dec 2026</span>
     <span class="pill">FR-195 to FR-199</span>
     <span class="pill">new ADR-131</span>
@@ -143,7 +146,7 @@
         <tr><td><b>1</b></td><td>FR-195</td><td>The entry list of a started event for the signed-in admin. The database refuses it to a visitor.</td><td>PASTEL.01–14</td></tr>
         <tr><td><b>2</b></td><td>FR-196</td><td>The participation list: the ingest writes it on CERT, the promote writes it on PROD. Then the ingest again of Łomianki and of PPW1.</td><td>PLIST.01–33</td></tr>
         <tr><td><b>3</b></td><td>FR-197</td><td>The Actual Revenue report, „Przychód rzeczywisty”, with three lists. The marks in the past entry list.</td><td>ACTREV.01–26</td></tr>
-        <tr><td><b>4</b></td><td>FR-198</td><td>The ingest writes the fencer into the entry (your Q3 = A).</td><td>ENTLINK.01–08</td></tr>
+        <tr><td><b>4</b></td><td>FR-198</td><td>The ingest writes the fencer into the entry (your Q3 = A).</td><td>ENTLINK.01–09</td></tr>
         <tr><td><b>5</b></td><td>FR-199</td><td>The season table for the admin (idea O2).</td><td>SEASREV.01–06</td></tr>
       </tbody>
     </table></div>
@@ -693,23 +696,47 @@
   </section>
 
   <section>
-    <p class="kicker">08 · Release 4 · FR-198</p>
+    <p class="kicker">08 · Release 4 · FR-198 · rev 3, signed 19 Dec 2026</p>
     <h2>The ingest writes the fencer into the entry (your Q3 = A)</h2>
-    <p>When the ingest makes a fencer from an entry, or finds the fencer of an entry with no fencer link, the plan gets one operation. The operation writes the fencer into that entry. The apply runs it on CERT and on PROD. After that, the edit of the entry changes the fencer at once (<code>fn_update_registration_as_admin</code>).</p>
+    <div class="note warn">
+      <p class="lede"><span class="tick">!</span> Why rev 2 does not work as written</p>
+      <p>Rev 2 said: the operation names the entry and the fencer. The refresh copies the entries of an event from PROD to CERT with <code>fn_replace_event_registrations</code>. That function deletes the entries of the event on CERT and inserts them again. Thus an entry has one id on CERT and a different id on PROD. An operation of the CERT run cannot name the PROD entry. Fencer ids are the same on CERT and PROD (ADR-108).</p>
+    </div>
+
+    <h3>The rule of rev 3</h3>
+    <ol>
+      <li>Each run of an event with entries gets one operation in its plan: <code>link_event_registrations</code>.</li>
+      <li>The operation names the event, and no entry.</li>
+      <li>The apply calls the new function <code>fn_link_event_registrations(event)</code> on its own database, on CERT and on PROD.</li>
+      <li>The function takes each entry of the event with no fencer link.</li>
+      <li>It finds the fencers with a result in that event and the same folded surname and first name.</li>
+      <li>Of those, it keeps the fencers with the same gender and birth year.</li>
+      <li>If exactly one fencer fits, and no other open entry fits that fencer, the function writes the link.</li>
+      <li>In each other case, the entry stays as it is.</li>
+      <li>The function returns the count of linked entries. The run record and the staging report show the count.</li>
+    </ol>
+    <p>The rule needs no entry id. It gives the same answer on CERT and on PROD, because the fencers and the results are the same there. It covers the two cases of Q3: a fencer that the ingest made from the entry, and a fencer that it found. It uses the exact tuple of <code>fn_match_registration_fencer</code>, with the Polish letters folded, and it never guesses.</p>
+    <p>The operation is a record operation (fact C11), so it runs on a skip too. Thus the ingest again of Łomianki and PPW1 links their entries with no change of a result.</p>
+
+    <h3>One consequence for the promote</h3>
+    <p>The fencer link of an entry is a part of the input fingerprint of an event (ADR-108 §4). After the promote of a run writes a link on PROD, a second promote of that same run finds other inputs and refuses. The normal route is not touched: each ingest starts with the refresh from PROD, and the promote replays a run one time. I record this in the ADR-108 amendment.</p>
+
+    <h3>Tests first</h3>
     <div class="tablewrap"><table>
       <thead><tr><th>ID</th><th>Requirement</th><th>Kind</th></tr></thead>
       <tbody>
-        <tr><td>ENTLINK.01</td><td>The ingest that makes a fencer from an entry records one operation with the entry and the fencer.</td><td>pytest</td></tr>
-        <tr><td>ENTLINK.02</td><td>The ingest records no operation for an entry that has a fencer link.</td><td>pytest</td></tr>
-        <tr><td>ENTLINK.03</td><td>A name with two entries in the event gets no operation.</td><td>pytest</td></tr>
-        <tr><td>ENTLINK.04</td><td>The apply writes the fencer into the entry, and only if the entry has no fencer.</td><td>pgTAP</td></tr>
-        <tr><td>ENTLINK.05</td><td>The apply on a skip writes the operation.</td><td>pgTAP</td></tr>
-        <tr><td>ENTLINK.06</td><td>An entry that is not on the target is no error: the apply writes nothing for it.</td><td>pgTAP</td></tr>
-        <tr><td>ENTLINK.07</td><td>After the operation, the edit of the birth year of the entry changes the fencer and queues the recompute.</td><td>pgTAP</td></tr>
-        <tr><td>ENTLINK.08</td><td>The copy of the entries from PROD to CERT keeps the fencer link.</td><td>pytest</td></tr>
+        <tr><td>ENTLINK.01</td><td>The function links an open entry to the one fencer of the event with the same folded name, gender and birth year.</td><td>pgTAP</td></tr>
+        <tr><td>ENTLINK.02</td><td>The function does not change an entry that has a link.</td><td>pgTAP</td></tr>
+        <tr><td>ENTLINK.03</td><td>The function links nothing for two fencers that fit one entry, and nothing for two entries that fit one fencer.</td><td>pgTAP</td></tr>
+        <tr><td>ENTLINK.04</td><td>The function links nothing to a fencer with no result in the event, or with a different birth year or gender.</td><td>pgTAP</td></tr>
+        <tr><td>ENTLINK.05</td><td>The apply runs the operation on a first run and on a skip. On a skip, the results and the result fingerprint stay the same.</td><td>pgTAP</td></tr>
+        <tr><td>ENTLINK.06</td><td>After the link, the edit of the birth year of the entry changes the fencer and queues the recompute.</td><td>pgTAP</td></tr>
+        <tr><td>ENTLINK.07</td><td>The ingest of an event with entries records one operation. An event with no entry records none. Two runs give the same operation.</td><td>pytest</td></tr>
+        <tr><td>ENTLINK.08</td><td>The refresh copies the fencer link of each entry from PROD to the target.</td><td>pytest</td></tr>
+        <tr><td>ENTLINK.09</td><td>A visitor and a signed-in admin cannot call the function. The allowlist of 52.7 does not change.</td><td>pgTAP</td></tr>
       </tbody>
     </table></div>
-    <p>The entries of the two completed events get their fencer with the ingest again of release 2, if release 4 is on PROD before it. Thus I recommend this sequence: release 1, release 4, release 2, release 3, release 5.</p>
+    <p>The release 1 record (FR-195 released) goes out with release 4, on the branch <code>claude/ingest-links-entry-to-its-fencer</code>. Your words, 19 Dec 2026: <q>lets run the release record with the next release</q>. I recommend this sequence: release 1, release 4, release 2, release 3, release 5.</p>
   </section>
 
   <section>

@@ -884,6 +884,7 @@ class TestLedger:
                     "reason": None,
                     "status": "IN_PROGRESS",
                     "writes": 58,
+                    "linked": 0,
                 },
             )
         ]
@@ -907,6 +908,7 @@ class TestLedger:
                     "reason": None,
                     "status": "IN_PROGRESS",
                     "writes": 0,
+                    "linked": 0,
                 },
             )
         ]
@@ -1040,6 +1042,7 @@ class TestPromoteCli:
             event_code="PPW4-2026-2027",
             run_id=41,
             writes=41,
+            linked=0,
             skipped=False,
             status="IN_PROGRESS",
             drained=[],

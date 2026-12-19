@@ -490,6 +490,7 @@ def _fire_staging_report(
     notifier=None,
     source_decisions=None,
     md_target="local",
+    linked_entries=None,
 ):
     """Event-scoped POST_COMMIT fire (ADR-075) — render the per-event review files.
 
@@ -541,6 +542,8 @@ def _fire_staging_report(
         ctx.data["_schedule_skips"] = schedule_skips
     if source_decisions:
         ctx.data["_source_decisions"] = source_decisions
+    if linked_entries is not None:  # FR-198 (D1 A): the apply's count
+        ctx.data["_linked_entries"] = linked_entries
     svc = Services(
         db=db,
         config={"event_code": event.get("txt_code"), "md_target": md_target},
@@ -1179,6 +1182,9 @@ def _ingest_event_rounds(
         except Exception as e:  # never fail an ingest on the display-data write
             print(f"  (ingest-sources persist skipped: {e})")
 
+    # FR-198: the entries of the event get the fencer of their result.
+    _link_event_registrations(db, event, event_code)
+
     if not post_run:
         return contexts
     post = _fire_staging_report(
@@ -1194,6 +1200,19 @@ def _ingest_event_rounds(
         _send_staging_via_telegram(notifier, event_code, post, n_tournaments=len(contexts))
     _after_event_run(event, db, notifier)
     return contexts
+
+
+def _link_event_registrations(db, event: dict, event_code: str) -> None:
+    """FR-198 (plan participation-list rev 3, release 4): one operation for an
+    event with entries, after the results. The database function decides each
+    link on its own target. An event with no entry gets no operation, so its
+    plan stays as before. After a rename (Q18 B) the recorder reads the entries
+    under the code that the target still holds."""
+    if not hasattr(db, "link_event_registrations"):
+        return
+    if not db.fetch_registration_birth_years(event_code):
+        return
+    db.link_event_registrations(event["id_event"])
 
 
 def _stop_at_a_finding(read) -> None:

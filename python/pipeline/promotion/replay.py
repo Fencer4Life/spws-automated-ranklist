@@ -156,6 +156,11 @@ class Ledger(Protocol):
     def record(self, run_id: int, entry: dict) -> None: ...
 
 
+def linked_text(n: int) -> str:
+    """FR-198: the count of entries that the apply linked, for the job log and Telegram."""
+    return "1 entry linked to its fencer" if n == 1 else f"{n} entries linked to their fencer"
+
+
 @dataclass
 class Outcome:
     event_code: str
@@ -165,6 +170,7 @@ class Outcome:
     applied: bool = False
     skipped: bool = False
     writes: int = 0
+    linked: int = 0
     drained: list[str] = field(default_factory=list)
     differences: list[str] = field(default_factory=list)
 
@@ -405,6 +411,7 @@ def replay(
             "reason": "; ".join(outcome.differences) or None,
             "status": outcome.status,
             "writes": outcome.writes,
+            "linked": outcome.linked,
         }
         _record(ledger, run_id, entry, log)
     return outcome
@@ -657,8 +664,10 @@ def _replay_run(
     outcome.applied = True
     outcome.skipped = bool(result.get("skipped"))
     outcome.writes = int(result.get("writes") or 0)
+    outcome.linked = int(result.get("linked") or 0)
     log(
-        f"applied: {outcome.writes} write(s){' (PROD already held the run)' if outcome.skipped else ''}"
+        f"applied: {outcome.writes} write(s){' (PROD already held the run)' if outcome.skipped else ''}, "
+        f"{linked_text(outcome.linked)}"
     )
 
     if after is not None:
@@ -1022,6 +1031,7 @@ def main(argv: Iterable[str] | None = None) -> int:
     summary = (
         f"Promoted {outcome.event_code} to {label}: CERT run {outcome.run_id}, "
         f"{outcome.writes} write(s){', PROD already held it' if outcome.skipped else ''}, "
+        f"{linked_text(outcome.linked)}, "
         f"status {outcome.status}; drained {len(outcome.drained)} event(s)."
     )
     print(summary)

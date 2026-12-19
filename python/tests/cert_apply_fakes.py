@@ -86,6 +86,12 @@ class CertMemoryDb(MemoryDb):
         self.order.append(status.lower())
         return {"created": [{"id_fencer": i} for i in created]}
 
+    def set_ingest_run_linked(self, run_id, linked):
+        # FR-198 (D1 A): fn_ingest_run_set_linked writes a RUNNING run only.
+        assert self.runs[run_id]["status"] == "RUNNING"
+        self.runs[run_id]["linked"] = linked
+        self.order.append("linked")
+
     def finish_ingest_run(self, run_id, listings):
         return self._close(run_id, "FINISHED", listings)
 

@@ -274,6 +274,13 @@ class DbConnector:
             .execute()
         )
 
+    def link_event_registrations(self, id_event: int) -> int:
+        """FR-198: write the fencer into each open entry of the event that has
+        one starter with the same name, gender and birth year. Returns the
+        count of linked entries (fn_link_event_registrations)."""
+        resp = self._sb.rpc("fn_link_event_registrations", {"p_id_event": id_event}).execute()
+        return int(resp.data or 0)
+
     def set_event_status(self, id_event: int, status: str) -> None:
         """The lifecycle rule's status (ADR-108 §7). The transition validator
         on tbl_event checks the pair; `lifecycle.steps` never asks for one it refuses."""
@@ -288,6 +295,10 @@ class DbConnector:
         """Open a tbl_ingest_run row before the run writes (ADR-108 §4). The
         database records the input fingerprint and the roster; returns the id."""
         return int(self._sb.rpc("fn_ingest_run_open", params).execute().data)
+
+    def set_ingest_run_linked(self, run_id: int, linked: int) -> None:
+        """FR-198 (D1 A): the count of entries that the apply of the run linked."""
+        self._sb.rpc("fn_ingest_run_set_linked", {"p_id": run_id, "p_linked": linked}).execute()
 
     def finish_ingest_run(self, run_id: int, listings: dict) -> dict:
         """Close the run FINISHED with its listings; returns the master-data

@@ -198,7 +198,7 @@ SELECT is(fn_promote_event_apply('PEW3efs-2087-2088',
             (SELECT j->>'fingerprint' FROM r), :'inputs'::JSONB, NULL, 'IN_PROGRESS', FALSE)
           - 'writes' - 'tournaments' - 'deleted',
   jsonb_build_object('event', 'PEW3efs-2087-2088', 'skipped', TRUE, 'fingerprint', (SELECT j->>'fingerprint' FROM r),
-                     'status', 'IN_PROGRESS'),
+                     'status', 'IN_PROGRESS', 'linked', 0),
   'EVENT.WEAPONS.13 a skip applies the operation again, and it changes nothing');
 -- pgt-ignore-end typecheck
 

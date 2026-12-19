@@ -431,3 +431,20 @@ Five readers use the audit log: `fn_calendar_apply_fields`, `fn_event_details_se
 The alignment still gives each audit row of the table the new fencer ID. It does not change the archive files. A file can thus hold an old fencer ID of CERT. The one ALIGN_TO_PROD audit row keeps the map of old and new IDs, and it is a protected row.
 
 Before 8 Dec 2026 the alignment wrote old audit rows 190,917 times on CERT. That left 132 MB of free space. After ADR-125 the table holds few old rows, so a later alignment leaves little free space.
+
+## Amendment (2026-12-19, FR-198) — the plan links the entries of the event
+
+**Source:** `doc/plans/participation-list-and-actual-revenue-report-plan-2026-12-19.html` rev 3, release 4, section 08 (signed by the user in chat on 19 Dec 2026, "Sign rev 3"). The ADR-079 amendment of the same date gives the rule of the link. The user signed this amendment on 19 Dec 2026 ("Sign, D1 = A"). Build report `doc/plans/ingest-links-entry-to-fencer-build-report-2026-12-19.html`.
+
+- **§6, one more operation.** For an event with entries, the run records `link_event_registrations {op, id_event}` after the results. The operation names no entry, because `fn_replace_event_registrations` gives the CERT entries new ids, and the entry ids of CERT and PROD differ. The apply checks the event and calls `fn_link_event_registrations` on its own database. Its answer gives the count of linked entries (key `linked`), and the job log of the ingest and of promote names it. An event with no entry gets no operation, so its plan stays as before.
+- **§6, the skip.** The operation runs on a skip too, with the record operations of the event. Thus PROD gets the links when it already holds the results of the run.
+- **§4, a second promote of one run.** The part `registrations` of the input fingerprint holds the fencer of each entry. The first promote compares PROD's open entries with the open entries that the CERT run read, and it passes. After the first promote, PROD's entries hold their fencers. A second promote of the same run then stops with `PROMOTE_INPUT_CHANGED: registrations`. The way out is the way of each changed input: ingest again, then promote the new run. The ingest again copies PROD's linked entries to CERT first.
+- **§4, the run record keeps the count (D1 A).** Before a CERT run closes, `fn_ingest_run_set_linked` writes the count of the apply. The column is `tbl_ingest_run.int_linked_entries`. The promote ledger `jsonb_promote` keeps the key `linked`, and a refusal keeps none. The staging report has the line "Entries linked to their fencer (FR-198)".
+- **Unchanged.** The gate compares the input that the run recorded with PROD. It does not compare the current entries of CERT. The result fingerprint holds no entry.
+
+Tests:
+
+- pgTAP ENTLINK.05 (`164_link_event_registrations.sql`): the first run links the entries through the plan, a skip links them, and a plan for a different event stops.
+- pgTAP and pytest ENTLINK.10: the count in the answer and the job log.
+- pgTAP ENTLINK.11 and pytest ENTLINK.12: the run record, the ledger and the staging report.
+- Pytest ENTLINK.07 (`python/tests/test_link_event_registrations.py`) and EVENT_HEADER_04 (`python/tests/test_event_header_weapons.py`): the recorder writes the operation, and `apply_plan` applies it.

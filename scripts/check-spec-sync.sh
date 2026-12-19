@@ -179,7 +179,9 @@ if [ -f "$RTM" ]; then
   #   ADR-130 release 1, plan ingest-content-validation, rev 2.
   # 192 since 2026-12-19: +FR-195 (the entry list of a started event is for
   # the administrator only; plan participation-list-and-actual-revenue-report).
-  EXPECTED=192
+  # 193 since 2026-12-19: +FR-198 (the ingest writes the fencer into the entry;
+  # the same plan, release 4).
+  EXPECTED=193
   if [ "$RTM_FR_COUNT" -eq "$EXPECTED" ]; then
     echo "  PASS: $RTM_FR_COUNT FR rows in RTM (matches expected $EXPECTED)"
   else

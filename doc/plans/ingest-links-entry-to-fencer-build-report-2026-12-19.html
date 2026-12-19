@@ -1,0 +1,233 @@
+<meta charset="utf-8">
+<title>Release 4 build report · the ingest writes the fencer into the entry</title>
+<style>
+  :root{
+    --bg:#e8ecf3; --surface:#ffffff; --surface-2:#dce2ec;
+    --ink:#0f1319; --muted:#414b59; --faint:#6b7482;
+    --line:#c9d1dc; --line-strong:#b3bdcc;
+    --accent:#12467e; --accent-ink:#0d3763; --accent-soft:#dbe7f5;
+    --danger:#9e2418; --danger-soft:#f7ddd9;
+    --good:#0f5f37; --good-soft:#d8eede;
+    --warn:#7a4d02; --warn-soft:#f4e6c8;
+    --serif:"Iowan Old Style","Charter","Palatino Linotype",Palatino,Georgia,serif;
+    --sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,"Cascadia Code",Consolas,monospace;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --bg:#12151b; --surface:#1b2029; --surface-2:#232935;
+      --ink:#f1f4f8; --muted:#aeb8c6; --faint:#7c8797;
+      --line:#2c333f; --line-strong:#3c4552;
+      --accent:#8cbdec; --accent-ink:#a9d0f5; --accent-soft:#1a2a3c;
+      --danger:#f59a90; --danger-soft:#331d1a;
+      --good:#6cdc98; --good-soft:#15271b;
+      --warn:#e6bd6f; --warn-soft:#282011;
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#12151b; --surface:#1b2029; --surface-2:#232935;
+    --ink:#f1f4f8; --muted:#aeb8c6; --faint:#7c8797;
+    --line:#2c333f; --line-strong:#3c4552;
+    --accent:#8cbdec; --accent-ink:#a9d0f5; --accent-soft:#1a2a3c;
+    --danger:#f59a90; --danger-soft:#331d1a;
+    --good:#6cdc98; --good-soft:#15271b;
+    --warn:#e6bd6f; --warn-soft:#282011;
+  }
+  :root[data-theme="light"]{
+    --bg:#e8ecf3; --surface:#ffffff; --surface-2:#dce2ec;
+    --ink:#0f1319; --muted:#414b59; --faint:#6b7482;
+    --line:#c9d1dc; --line-strong:#b3bdcc;
+    --accent:#12467e; --accent-ink:#0d3763; --accent-soft:#dbe7f5;
+    --danger:#9e2418; --danger-soft:#f7ddd9;
+    --good:#0f5f37; --good-soft:#d8eede;
+    --warn:#7a4d02; --warn-soft:#f4e6c8;
+  }
+
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:20px;line-height:1.62;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:56rem;margin:0 auto;padding:60px 30px 110px}
+  code,.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+  code{background:var(--surface-2);color:var(--ink);padding:.1em .4em;border-radius:5px;font-size:.82em;font-weight:600;border:1px solid var(--line)}
+  a{color:var(--accent)}
+  a:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:2px}
+
+  .eyebrow{font-family:var(--mono);font-size:14px;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);margin:0 0 16px;font-weight:700}
+  h1{font-family:var(--serif);font-weight:700;font-size:clamp(38px,6vw,56px);line-height:1.06;letter-spacing:-.015em;margin:0 0 20px;text-wrap:balance;max-width:19ch;color:var(--ink)}
+  .dek{font-size:23px;line-height:1.5;color:var(--muted);margin:0 0 28px;max-width:56ch}
+  .dek b{color:var(--ink);font-weight:700}
+  .meta{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 8px}
+  .pill{display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);font-size:14px;letter-spacing:.02em;font-weight:600;padding:7px 13px;border-radius:7px;border:1px solid var(--line-strong);background:var(--surface);color:var(--muted)}
+  .pill .dot{width:8px;height:8px;border-radius:50%;background:var(--accent)}
+  .pill.warn .dot{background:var(--warn)}
+  .pill.danger .dot{background:var(--danger)}
+
+  .rule{height:2px;background:var(--line);border:0;margin:48px 0}
+  section{margin-top:52px}
+  .kicker{font-family:var(--mono);font-size:14px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:700;margin:0 0 10px}
+  h2{font-family:var(--serif);font-weight:700;font-size:33px;line-height:1.14;letter-spacing:-.012em;margin:0 0 18px;text-wrap:balance;color:var(--ink)}
+  h3{font-size:20px;font-weight:800;margin:26px 0 10px;letter-spacing:.005em;color:var(--ink)}
+  p{margin:0 0 16px;max-width:64ch}
+  ul,ol{margin:0 0 16px;padding-left:1.4em;max-width:64ch}
+  li{margin:9px 0}
+  li::marker{color:var(--accent)}
+  strong{font-weight:700;color:var(--ink)}
+  em{font-style:italic;color:var(--ink)}
+
+  .note{border:1px solid var(--line);border-left-width:5px;border-radius:10px;background:var(--surface);padding:18px 22px;margin:20px 0;max-width:none}
+  .note>:last-child{margin-bottom:0}
+  .note .lede{font-weight:800;font-size:19px;margin:0 0 8px;display:flex;align-items:center;gap:11px}
+  .note p{max-width:62ch}
+  .note.danger{border-left-color:var(--danger);background:var(--danger-soft)}
+  .note.danger .lede{color:var(--danger)}
+  .note.good{border-left-color:var(--good);background:var(--good-soft)}
+  .note.good .lede{color:var(--good)}
+  .note.warn{border-left-color:var(--warn);background:var(--warn-soft)}
+  .note.warn .lede{color:var(--warn)}
+  .note.accent{border-left-color:var(--accent);background:var(--accent-soft)}
+  .note.accent .lede{color:var(--accent-ink)}
+  .tick{font-family:var(--mono);font-weight:800;font-size:17px}
+
+  .op{margin:22px 0}
+  .op-tag{display:inline-block;font-family:var(--mono);font-size:14px;font-weight:800;letter-spacing:.09em;padding:5px 12px;border-radius:6px;margin-bottom:2px;background:var(--surface-2);border:1px solid var(--line);color:var(--muted)}
+  .op-tag.c{color:var(--good);background:var(--good-soft);border-color:transparent}
+  .op-tag.u{color:var(--accent);background:var(--accent-soft);border-color:transparent}
+  .op-tag.d{color:var(--danger);background:var(--danger-soft);border-color:transparent}
+  .op .set{font-family:var(--mono);font-size:16px;color:var(--faint);margin-left:10px}
+
+  .tablewrap{overflow-x:auto;margin:18px 0;border:1px solid var(--line);border-radius:10px}
+  table{border-collapse:collapse;width:100%;font-size:17px;min-width:560px}
+  th,td{text-align:left;vertical-align:top;padding:13px 16px;border-bottom:1px solid var(--line)}
+  tr:last-child td{border-bottom:0}
+  thead th{background:var(--surface-2);font-family:var(--mono);font-size:13px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:700}
+  tbody tr:hover{background:var(--surface-2)}
+  td code{background:transparent;border:0;padding:0;font-size:.9em;color:var(--muted)}
+  .chip{font-family:var(--mono);font-size:13px;font-weight:800;letter-spacing:.03em;padding:3px 9px;border-radius:6px;white-space:nowrap}
+  .chip.over{color:var(--danger);background:var(--danger-soft)}
+  .chip.fill{color:var(--accent);background:var(--accent-soft)}
+  .chip.never{color:var(--good);background:var(--good-soft)}
+  .chip.warn{color:var(--warn);background:var(--warn-soft)}
+  .chip.plain{color:var(--muted);background:var(--surface-2);border:1px solid var(--line)}
+  .strike{text-decoration:line-through;color:var(--faint)}
+
+  pre.trace{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-left:5px solid var(--warn);border-radius:10px;padding:16px 20px;margin:18px 0;font-family:var(--mono);font-size:15px;line-height:1.7;color:var(--ink)}
+  pre.trace b{color:var(--danger)}
+
+  ol.steps{counter-reset:step;list-style:none;padding-left:0;max-width:64ch}
+  ol.steps>li{position:relative;padding-left:48px;margin:15px 0;min-height:32px}
+  ol.steps>li::before{counter-increment:step;content:counter(step);position:absolute;left:0;top:-2px;width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:16px;font-weight:800;background:var(--accent);color:#fff;border:0}
+  .foot{margin-top:60px;padding-top:24px;border-top:2px solid var(--line);font-size:15px;color:var(--faint);font-family:var(--mono)}
+</style>
+<div class="wrap">
+  <p class="eyebrow">Release 4 · FR-198 · build report and records for your signature</p>
+  <h1>The ingest writes the fencer into the entry</h1>
+  <p class="dek">Release 4 is built test-first on LOCAL and is not committed. You signed D1 = A and the two ADR amendments on 19 Dec 2026. This page gives the decision, the amendments, the tests and the LOCAL rehearsal. The release 1 record goes out on the same branch.</p>
+  <div class="meta">
+    <span class="pill"><span class="dot"></span>Rev 2 · signed 19 Dec 2026 („Sign, D1 = A”)</span>
+    <span class="pill">19 Dec 2026</span>
+    <span class="pill">Plan rev 3, section 08 („Sign rev 3”)</span>
+  </div>
+  <hr class="rule">
+
+  <section>
+    <p class="kicker">01 · Decided: D1 = A</p>
+    <h2>D1 · Where the count of linked entries goes</h2>
+    <p>Rule 9 of the plan says: <q>The run record and the staging report show the count.</q> The build has the count in three places:</p>
+    <ul>
+      <li>the answer of the apply (<code>fn_promote_event_apply</code>, key <code>linked</code>), on CERT and on PROD.</li>
+      <li>the line &bdquo;applied: &hellip;&rdquo; in the job log of the ingest and of promote.</li>
+      <li>the promote summary, which goes to Telegram.</li>
+    </ul>
+    <p>Rev 1 said: the run record and the staging report do not have it. The promote ledger function <code>fn_ingest_run_promote</code> writes a fixed set of keys, and the CERT run record has no field for an answer of the apply. Thus the count needs one more change of two run-record functions on CERT.</p>
+    <div class="note accent">
+      <p class="lede"><span class="tick">A</span> Build it in release 4 (your choice, built)</p>
+      <p>The CERT run record and the promote ledger get the key <code>linked</code>, and the staging report gets one line: &bdquo;N entries linked to their fencer&rdquo;. Tests first. This keeps the signed rule 9 whole, and the daily close can quote the count.</p>
+    </div>
+    <div class="note accent">
+      <p class="lede"><span class="tick">B</span> Release 4 as it is, the rest in its own small plan</p>
+      <p>The count is in the job log and in Telegram now. The run-record key and the line of the staging report come later.</p>
+    </div>
+  </section>
+
+  <section>
+    <p class="kicker">02 · ADR-079 · draft in <code>doc/adr/079-event-self-registration-identity.md</code></p>
+    <h2>Amendment (2026-12-19, FR-198 — the ingest writes the fencer into the entry)</h2>
+    <p>An entry that the form writes for an unknown person has no fencer (<code>id_fencer</code> NULL, amendment of 2026-08-17). Before this amendment, only an administrator linked such an entry. The ingest never wrote <code>tbl_registration</code>.</p>
+    <p>After the results of the event are in, the ingest links an open entry to its fencer. The function <code>fn_link_event_registrations(id_event)</code> links an entry when exactly one starter of the event agrees on four fields. The fields are the surname without a title, the first name, the gender and the birth year, and the names are folded.</p>
+    <p>A starter is a fencer with a result in the event and with no entry of the event. A pair that is not unique in both directions stays open. A linked entry never changes. The trigger <code>trg_registration_roster_name</code> then gives the entry the name of the roster, as for a link that an administrator makes.</p>
+    <p>The read-only invariant on <code>tbl_fencer</code> stands: the link writes <code>tbl_registration</code> only. A birth year that an administrator corrects in the entry list reaches the fencer through <code>fn_update_registration_as_admin</code>, as before (ENTLINK.06).</p>
+  </section>
+
+  <section>
+    <p class="kicker">03 · ADR-108 · draft in <code>doc/adr/108-promote-replays-verified-cert-ingestion.md</code></p>
+    <h2>Amendment (2026-12-19, FR-198) — the plan links the entries of the event</h2>
+    <ul>
+      <li><b>&sect;6, one more operation.</b> For an event with entries, the run records <code>link_event_registrations {op, id_event}</code> after the results. The operation names no entry, because the entry ids of CERT and PROD differ. The apply checks the event, calls <code>fn_link_event_registrations</code> on its own database and gives the count (key <code>linked</code>). An event with no entry gets no operation.</li>
+      <li><b>&sect;6, the skip.</b> The operation runs on a skip too. Thus PROD gets the links when it already holds the results of the run.</li>
+      <li><b>&sect;4, a second promote of one run.</b> The part <code>registrations</code> of the input fingerprint holds the fencer of each entry. The first promote passes. After it, a second promote of the same run stops with <code>PROMOTE_INPUT_CHANGED: registrations</code>. Then ingest again and promote the new run.</li>
+      <li><b>Unchanged.</b> The gate compares the input that the run recorded with PROD, not the current entries of CERT. The result fingerprint holds no entry.</li>
+    </ul>
+  </section>
+
+  <section>
+    <p class="kicker">04 · What is built</p>
+    <h2>Files and tests</h2>
+    <table>
+      <thead><tr><th>Part</th><th>File</th></tr></thead>
+      <tbody>
+        <tr><td>Migration: the function, and the apply with the new operation</td><td><code>supabase/migrations/20261222000001_ingest_links_entry_to_fencer.sql</code></td></tr>
+        <tr><td>The recorder, the reference apply</td><td><code>python/pipeline/promotion/plan.py</code></td></tr>
+        <tr><td>The call after the results</td><td><code>python/pipeline/ingest_cli.py</code> (<code>_link_event_registrations</code>)</td></tr>
+        <tr><td>The database call</td><td><code>python/pipeline/db_connector.py</code></td></tr>
+        <tr><td>The count in the job log and the promote summary</td><td><code>python/pipeline/promotion/replay.py</code>, <code>cert_apply.py</code></td></tr>
+        <tr><td>pgTAP, 28 assertions</td><td><code>supabase/tests/164_link_event_registrations.sql</code> (ENTLINK.01&ndash;06, 09&ndash;11)</td></tr>
+        <tr><td>D1 A: the run record, the ledger, the staging report</td><td>the migration (sections 3&ndash;5: <code>fn_ingest_run_set_linked</code>, <code>int_linked_entries</code>, key <code>linked</code> of <code>fn_ingest_run_promote</code>), <code>run_record.py</code>, <code>staging_formatter.py</code></td></tr>
+        <tr><td>pytest, 16 tests</td><td><code>python/tests/test_link_event_registrations.py</code> (ENTLINK.07, 08, 10, 12) and one in <code>test_cert_apply.py</code> (ENTLINK.12)</td></tr>
+      </tbody>
+    </table>
+    <h3>The checks</h3>
+    <table>
+      <thead><tr><th>Check on LOCAL</th><th>Result</th></tr></thead>
+      <tbody>
+        <tr><td>pgTAP 164 before the migration</td><td>RED: the function does not exist</td></tr>
+        <tr><td>pgTAP, all files</td><td>165 files pass, 2,299 assertions</td></tr>
+        <tr><td>pytest</td><td>3,838 pass, 8 skipped</td></tr>
+        <tr><td>ruff, basedpyright, postgrestools</td><td>0 findings</td></tr>
+        <tr><td>Mutation: the function with no &bdquo;unique in both directions&rdquo; rule</td><td>Killed: the unique index refuses the second link, and the file stops</td></tr>
+      </tbody>
+    </table>
+    <p>Some older tests change with the release. EVENT.WEAPONS.13 (pgTAP 143) now expects <code>linked: 0</code> in the answer of a skip. The two ledger tests of LEDGER.02 expect the key <code>linked</code>. <code>EVENT_HEADER_04</code> now expects the operation, because its event holds an entry. The test database <code>MemoryDb</code> of <code>test_promotion_plan.py</code> gets the write, and its read-only wrapper fails a plan that writes it to PROD directly.</p>
+  </section>
+
+  <section>
+    <p class="kicker">05 · LOCAL rehearsal</p>
+    <h2>The function on the copy of PROD, in a transaction that rolls back</h2>
+    <table>
+      <thead><tr><th>Event</th><th>Entries</th><th>With a fencer before</th><th>Starters</th><th>Linked now</th><th>Still open</th></tr></thead>
+      <tbody>
+        <tr><td>PPW1-2026-2027</td><td>90</td><td>82</td><td>84</td><td>6</td><td>2</td></tr>
+        <tr><td>PEW5efs-2026-2027</td><td>235</td><td>94</td><td>95</td><td>9</td><td>132</td></tr>
+      </tbody>
+    </table>
+    <p>Each entry that stays open has no starter with that name: the person did not start, or is not in our fencer table (PEW5efs is an EVF event). No birth year and no gender stops a link. LOCAL does not change. On CERT and PROD, the links come with the next ingest of each event, then promote (your Q8: the ingest again of PPW1 too).</p>
+  </section>
+
+  <section>
+    <p class="kicker">06 · The release 1 record</p>
+    <h2>It goes out with release 4</h2>
+    <p>Your words, 19 Dec 2026: <q>lets run the release record with the next release</q>. The branch <code>claude/ingest-links-entry-to-its-fencer</code> also holds the RTM rows FR-195 and PASTEL.01&ndash;15 marked released (main 9722634d, CERT and PROD) and the mark on the plan page.</p>
+  </section>
+
+  <section>
+    <p class="kicker">07 · What you sign</p>
+    <h2>Your answer</h2>
+    <ul>
+      <li>D1 = A, signed and built.</li>
+      <li>The ADR-079 and ADR-108 amendments, signed. Appendix C has them.</li>
+      <li>The branch description, set.</li>
+    </ul>
+    <p>Next: the graph and the RAG refresh, then the preflight. The commit and the release wait for your word.</p>
+  </section>
+</div>
+</body>
+</html>

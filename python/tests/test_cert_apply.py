@@ -930,3 +930,40 @@ def test_DELAY_17_the_text_of_nothing_final_names_the_delay_and_the_local_file_o
         "PEW4fs-2026-2027", 43, {"rounds": [], "sources": ophardt}, first_day=first
     )
     assert other == "nothing is final yet in PEW4fs-2026-2027: nothing was written (run 43)."
+
+
+class TestLinkedEntries:
+    def test_ENTLINK_12_the_run_keeps_the_count_and_the_report_names_it(self):
+        """ENTLINK.12 — D1 A: the count of the apply reaches the run record
+        before the run closes, and the staging report gets it."""
+
+        class _Linking(MemoryApplier):
+            def apply(self, params: dict) -> dict:
+                return {**super().apply(params), "linked": 2}
+
+        db = _cert()
+        reports: list[dict] = []
+        with (
+            recorded(applier=_Linking(db), order=db.order),
+            patch("python.scrapers.ftl_auth.get_authed_ftl_client", return_value=FTL),
+            patch("python.scrapers.ftl_auth.normalize_ftl_url", side_effect=lambda u: u),
+            patch(
+                "python.tools.scrape_ftl_event_urls.parse_event_schedule",
+                return_value=(
+                    [
+                        {"uuid": u, "name": n, "finished": True, "day": None}
+                        for u, (n, _) in FTL.listings.items()
+                    ],
+                    [],
+                ),
+            ),
+            patch(
+                "python.pipeline.ingest_cli._fire_staging_report",
+                side_effect=lambda *a, **k: reports.append(k),
+            ),
+            patch("python.pipeline.ingest_cli._after_event_run"),
+        ):
+            ingest_cli.ingest_event_from_url(CODE, 2027, db=db, record_run="cert")
+        assert _run(db)["linked"] == 2
+        assert db.order.index("linked") < db.order.index("finished")
+        assert reports[0]["linked_entries"] == 2

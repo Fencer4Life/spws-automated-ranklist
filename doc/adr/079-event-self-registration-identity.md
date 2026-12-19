@@ -6,6 +6,20 @@
 **Amended by:** [ADR-084](084-calendar-quarter-barrel-event-card.md) §7 (decouples the entry-list gate from the registration cutoff); [ADR-123](123-results-keep-source-place.md) §1 (2026-12-02 — the registration rule of the birth year also guards the fencers table).
 **Current behavior:** [Registration lifecycle](../handbook/reference/registration-lifecycle.html) — the handbook walkthrough of this decision as built, following one registration from the administrator enabling it to the row being purged after ingestion, with the failure at each stage and the screens as they appear. Read that for *what the system does*; read this ADR for *why it does it*.
 
+## Amendment (2026-12-19, FR-198 — the ingest writes the fencer into the entry)
+
+An entry that the form writes for an unknown person has no fencer (`id_fencer` NULL, amendment of 2026-08-17). Before this amendment, only an administrator linked such an entry. The ingest never wrote `tbl_registration`.
+
+After the results of the event are in, the ingest links an open entry to its fencer. The function `fn_link_event_registrations(id_event)` links an entry when exactly one starter of the event agrees on four fields. The fields are the surname without a title, the first name, the gender and the birth year, and the names are folded.
+
+A starter is a fencer with a result in the event and with no entry of the event. A pair that is not unique in both directions stays open. A linked entry never changes. The trigger `trg_registration_roster_name` then gives the entry the name of the roster, as for a link that an administrator makes.
+
+The read-only invariant on `tbl_fencer` stands: the link writes `tbl_registration` only. A birth year that an administrator corrects in the entry list reaches the fencer through `fn_update_registration_as_admin`, as before (ENTLINK.06).
+
+The ingest writes the link through the plan operation `link_event_registrations`. The ADR-108 amendment of the same date gives the replay on PROD. Tests: pgTAP ENTLINK.01–06 and ENTLINK.09 (`supabase/tests/164_link_event_registrations.sql`), pytest ENTLINK.07–08, ENTLINK.10 and ENTLINK.12 (`python/tests/test_link_event_registrations.py`). Migration `20261222000001_ingest_links_entry_to_fencer.sql`.
+
+Plan `doc/plans/participation-list-and-actual-revenue-report-plan-2026-12-19.html` rev 3, release 4, decision Q3 A (signed by the user in chat on 19 Dec 2026, "Sign rev 3"). The user signed this amendment on 19 Dec 2026 ("Sign, D1 = A"). Build report `doc/plans/ingest-links-entry-to-fencer-build-report-2026-12-19.html`.
+
 ## Amendment (2026-12-19, FR-195 — the administrator has the entry list at each date)
 
 The amendment of 2026-08-09 gave the entry list to each visitor until the event starts. That stays for a visitor. A signed-in administrator now has the entry list at each date: before the start day, from the start day, and on a cancelled event. The user, 19 Dec 2026: "Each SPWS, EVF event that has an entry list link, at each date. The admin has the list on the event day too."
