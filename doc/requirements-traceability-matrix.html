@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="doc-source" content="requirements-traceability-matrix.md">
-<meta name="doc-source-sha256" content="6d7e1b2614c84f419d9f42530f4debf479b0810c9217a7f62bc720b32309a095">
+<meta name="doc-source-sha256" content="6144beecfed689983a81c37ad3f8d9a48b0980b709dba16c0300d353140dd251">
 <title>Requirements Traceability Matrix (RTM) · SPWS</title>
 <link rel="stylesheet" href="adr/assets/adr.css">
 </head>
@@ -2593,28 +2593,28 @@
 <td>One ingest again after the last new fencer of the run (D1 A): a save while another new fencer of the run waits starts no ingest and the line names that fencer; the last save starts one; a delete and a merge of the last new fencer start one, also when PROD never had him; no line says &quot;send promote&quot;; seven saves of one run give six lines and one ingest.</td>
 <td>pytest</td>
 <td><code>python/tests/test_fencer_to_prod.py</code></td>
-<td>Built (2026-12-18, not released, ADR-129 R23–R25)</td>
+<td><strong>Released</strong> (2026-12-19, main 9a16e69a, CERT + PROD, ADR-129 R23–R25)</td>
 </tr>
 <tr>
 <td>PRWAIT.01–05</td>
 <td>The promote checks the fencer sends of the run before the gate (D3 A): a new fencer that waits, a send in the state SENDING, and a fencer of the run written to PROD after the run started each refuse with one sentence and the kind <code>fencer_sends</code>; no open send lets the gate run; the record of a refused promote keeps the lines of the refusal (D5 A).</td>
 <td>pytest</td>
 <td><code>python/tests/test_promotion_replay.py</code></td>
-<td>Built (2026-12-18, not released, ADR-129 R23–R25)</td>
+<td><strong>Released</strong> (2026-12-19, main 9a16e69a, CERT + PROD, ADR-129 R23–R25)</td>
 </tr>
 <tr>
 <td>WFLANE.03</td>
 <td><code>fencer-to-prod.yml</code> gives <code>promote_after_gate</code> to <code>ingest-event.yml</code>, and its promote job starts <code>promote.yml</code> after a finished run whose gate passed; <code>promote_only</code> stays a sync input (D2 A).</td>
 <td>pytest</td>
 <td><code>python/tests/test_workflow_lanes.py</code></td>
-<td>Built (2026-12-18, not released, ADR-129 R23–R25)</td>
+<td><strong>Released</strong> (2026-12-19, main 9a16e69a, CERT + PROD, ADR-129 R23–R25)</td>
 </tr>
 <tr>
 <td>TGFMT.01</td>
 <td>The alert of the pipeline goes to Telegram as plain text in one request, also with an underscore in a check name such as <code>fencer.id_taken</code> (D4 A).</td>
 <td>pytest</td>
 <td><code>python/tests/test_telegram_send.py</code></td>
-<td>Built (2026-12-18, not released, ADR-129 R23–R25)</td>
+<td><strong>Released</strong> (2026-12-19, main 9a16e69a, CERT + PROD, ADR-129 R23–R25)</td>
 </tr>
 <tr>
 <td>FADMUI.01–08</td>
@@ -10634,5 +10634,5 @@
 </section></main>
 </div>
 <nav class="pager" aria-label="Documentation navigation"><a class="registry" href="handbook/index.html">← Current handbook</a><a class="next" href="adr/index.html">ADR registry →</a></nav>
-<footer class="foot">Generated from <code>requirements-traceability-matrix.md</code> · source SHA-256 <code>6d7e1b2614c84f419d9f42530f4debf479b0810c9217a7f62bc720b32309a095</code></footer>
+<footer class="foot">Generated from <code>requirements-traceability-matrix.md</code> · source SHA-256 <code>6144beecfed689983a81c37ad3f8d9a48b0980b709dba16c0300d353140dd251</code></footer>
 </div></body></html>

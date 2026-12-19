@@ -6,7 +6,7 @@
 
 **Amendment of 2026-12-17 (R16 to R21):** the age of a fencer does not come from a bracket of two age categories. The birth year has an order of sources. The user signed its plan in chat on 2026-12-17 ("Sign, D2 = A"). The user signed the text of the amendment in chat on 2026-12-17 ("Sign both"). R22 records the build, and the user signed its reading F1 in chat on 2026-12-17 ("Sign F1 = A"). It is released to CERT and PROD on 2026-12-17 (main fe8e7cfe, CI run 50105540090, Release run 50106084711).
 
-**Amendment of 2026-12-18 (R23 to R27):** the promote waits for the fencer sends. The last send of a run starts one ingest again, and the promote follows its passed gate. The user signed its plan in chat on 2026-12-18 ("Sign, D1-D5 = A"). The user signed the text in chat on 2026-12-19 ("Sign, release now"). Built test-first.
+**Amendment of 2026-12-18 (R23 to R27):** the promote waits for the fencer sends. The last send of a run starts one ingest again, and the promote follows its passed gate. The user signed its plan in chat on 2026-12-18 ("Sign, D1-D5 = A"). The user signed the text in chat on 2026-12-19 ("Sign, release now"). Built test-first, and released to CERT and PROD on 2026-12-19 (main 9a16e69a, CI run 50482231789, Release run 50482462500).
 
 **Date:** 2026-12-15
 
@@ -311,7 +311,7 @@ The proof of R21 is done: the second dry run of Łomianki on LOCAL of 2026-12-17
 
 ## Amendment of 2026-12-18 — the promote waits for the fencer sends
 
-**Status of R23 to R27:** Accepted. The user signed the plan in chat on 2026-12-18 ("Sign, D1-D5 = A", `doc/plans/promote-waits-for-fencer-sends-plan-2026-12-18.html`). The user signed the text of this amendment in chat on 2026-12-19 ("Sign, release now"). Built test-first on 2026-12-18.
+**Status of R23 to R27:** Accepted. The user signed the plan in chat on 2026-12-18 ("Sign, D1-D5 = A", `doc/plans/promote-waits-for-fencer-sends-plan-2026-12-18.html`). The user signed the text of this amendment in chat on 2026-12-19 ("Sign, release now"). Built test-first on 2026-12-18. Released to CERT and PROD on 2026-12-19 (main 9a16e69a, CI run 50482231789, Release run 50482462500). After the release, a query of CERT and PROD gave the same facts: no new fencer waits, no send is in progress, 382 fencers, and Łomianki has 22 tournaments and 110 results.
 
 ### R23 · One ingest again after the last new fencer, and the promote after its gate (D1 A, D2 A)
 
