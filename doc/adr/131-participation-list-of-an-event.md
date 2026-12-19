@@ -31,7 +31,9 @@ The ingest stores one row for each pair of fencer and weapon of an event. The ke
 
 ### 3 · What a row holds
 
-A row holds the name as the API gives it, the country, the gender, the age category and the mark. It holds no fencer link and no birth year. The gender comes from an entry that names one. The age category comes from an entry of one category, else from the age mark of a row.
+A row holds the name as the API gives it, the country, the gender, the age category and the mark. It holds no fencer link and no birth year. The gender comes from an entry that names one.
+
+The age category comes from the own age mark of a row first. Fencing Time puts the mark in the name, for example „(V0)”, and the ingest removes it from the name. Else it comes from a bracket of one category, else from a pool round of one category (fix I13, 19 Dec 2026). A pool of V0 and V1 can have the name of one category, „V1 Men’s épée”.
 
 A row also holds the Fencing Time status of the pair (rev 4 of the plan, signed 19 Dec 2026). The status is Scratched if a row of the pair with no result has the status Scratched. This is true also when the pair is counted, because the fencer fenced in a different entry of the weapon. The status is CheckedIn if the pair has the mark DNS and a checked-in row. Else the status is empty. The user, 19 Dec 2026: "make sure the revenue report provides a list of all fencers with Scratched FTL result status".
 
@@ -65,9 +67,10 @@ The only reader is the revenue report of release 3, through its functions for th
 - A different spelling in the API and in the entry puts one person in two lists. The totals stay correct.
 - An event that uses a different results engine has no list and no actual report.
 - The LOCAL rehearsal of 19 Dec 2026 used a copy of PROD. PEW5efs-2026-2027 gets 254 pairs: 239 counted and 15 DNS. The 110 results and the result fingerprint stay the same. The second rehearsal, after rev 4, gives 20 pairs with the status Scratched. 7 of them are counted, because the fencer fenced in a different category of the weapon. 13 have the mark DNS. 2 pairs have the status CheckedIn.
-- Tests: PLIST.01–42. The pgTAP file is `165_event_participant.sql`. The pytest files are `test_participation_list.py`, `test_ingest_participation.py`, `test_promotion_refresh.py`, `test_content_reader.py` and `test_content_validation.py`.
+- Tests: PLIST.01–45. The pgTAP file is `165_event_participant.sql`. The pytest files are `test_participation_list.py`, `test_ingest_participation.py`, `test_promotion_refresh.py`, `test_content_reader.py` and `test_content_validation.py`.
 - The handbook pages Ingestion and Security posture describe the built code.
 - I10: the first CERT ingest after the release (run 50515447415, 19 Dec 2026) found it. The read of the switch of PROD named its column `on_prod`. The Management transport takes the column `j`, so the refresh step stopped with `KeyError: 'j'` and no ingest ran. Two reads of the LOCAL mirror had the same error. The fix names each column `j`, and PLIST.41 tests each read and write through the transport.
+- I13: the user found it on 19 Dec 2026. Rule 6 took the category of the pool „V1 Men’s épée” before the own age mark. Thus 8 V0 fencers of Łomianki had a pair with V1. The fix reads the own age mark first (PLIST.43–45, plan `doc/plans/actual-revenue-name-match-fix-plan-2026-12-19.html` rev 3, signed "Sign rev 3").
 - I11, found by the fix of I10: the LOCAL mirror did not read the Fencing Time status of a pair. The fix reads it, and PLIST.42 tests that the mirror reads each field of the write.
 
 ## Open items

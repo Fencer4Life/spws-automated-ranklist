@@ -22,8 +22,10 @@ The rules of the builder (section 06 of the plan):
    the source with no result row in any entry of the weapon (D1 A).
 5. The gender is the gender of an entry that names one; a mixed pool round
    names none.
-6. The age category is the one category of an entry of the pair, else the age
-   mark of a row, else empty.
+6. The age category is the own age mark of a row (I13: the mark that Fencing
+   Time puts in the name), else the one category of a bracket of the pair,
+   else the one category of a pool round, else empty. A pool of V0 and V1 can
+   have the name of one category ("V1 Men's épée").
 7. Rev 4: the pair keeps the status of Fencing Time: Scratched for a scratched
    row with no result in its entry, also when the pair is counted (a change of
    category); CheckedIn for a checked-in fencer with no result in the weapon.
@@ -32,7 +34,7 @@ The rules of the builder (section 06 of the plan):
 from __future__ import annotations
 
 from collections import defaultdict
-from collections.abc import Iterable
+from collections.abc import Collection, Iterable
 from dataclasses import dataclass
 
 from python.pipeline import content_validation as cv
@@ -112,8 +114,9 @@ def _one(values: Iterable[str | None]) -> str | None:
     return next((v for v in values if v), None)
 
 
-def build(entries: Iterable[cv.Entry]) -> Participation:
-    """The pairs and the counts of the entries of one run."""
+def build(entries: Iterable[cv.Entry], pools: Collection[str] = ()) -> Participation:
+    """The pairs and the counts of the entries of one run. `pools` are the
+    uuids of the entries that the content validation calls a pool round."""
     by_key: dict[tuple[str, str], list[tuple[cv.Entry, cv.Row, str]]] = defaultdict(list)
     names: dict[str, int] = defaultdict(int)
     for e, r, kind in _seen(entries):
@@ -128,15 +131,16 @@ def build(entries: Iterable[cv.Entry]) -> Participation:
         ordered = sorted(found, key=lambda x: x[2] != "result")
         first_entry, first_row, _ = ordered[0]
         single = [e for e, _, _ in found if len(e.categories) == 1]
+        # I13: a bracket before a pool round; Python's sort is stable.
+        single.sort(key=lambda e: e.uuid in pools)
+        own = _one(f"V{r.age_mark}" if r.age_mark else None for _, r, _ in found)
         pairs.append(
             Pair(
                 weapon=weapon,
                 name=first_row.name,
                 country=(first_row.country or "").strip().upper() or None,
                 gender=_one(e.gender for e, _, _ in found),
-                category=single[0].categories[0]
-                if single
-                else _one(f"V{r.age_mark}" if r.age_mark else None for _, r, _ in found),
+                category=own or (single[0].categories[0] if single else None),
                 mark=_mark(found),
                 key=key,
                 url=(single[0] if single else first_entry).url,

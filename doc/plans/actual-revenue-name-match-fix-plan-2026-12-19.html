@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Fix plan · one person in the entry and in the results, with a title or another word order</title>
+<style>
+  :root{
+    --bg:#e8ecf3; --surface:#ffffff; --surface-2:#dce2ec;
+    --ink:#0f1319; --muted:#414b59; --faint:#6b7482;
+    --line:#c9d1dc; --line-strong:#b3bdcc;
+    --accent:#12467e; --accent-ink:#0d3763; --accent-soft:#dbe7f5;
+    --danger:#9e2418; --danger-soft:#f7ddd9;
+    --good:#0f5f37; --good-soft:#d8eede;
+    --warn:#7a4d02; --warn-soft:#f4e6c8;
+    --serif:"Iowan Old Style","Charter","Palatino Linotype",Palatino,Georgia,serif;
+    --sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,"Cascadia Code",Consolas,monospace;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --bg:#12151b; --surface:#1b2029; --surface-2:#232935;
+      --ink:#f1f4f8; --muted:#aeb8c6; --faint:#7c8797;
+      --line:#2c333f; --line-strong:#3c4552;
+      --accent:#8cbdec; --accent-ink:#a9d0f5; --accent-soft:#1a2a3c;
+      --danger:#f59a90; --danger-soft:#331d1a;
+      --good:#6cdc98; --good-soft:#15271b;
+      --warn:#e6bd6f; --warn-soft:#282011;
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#12151b; --surface:#1b2029; --surface-2:#232935;
+    --ink:#f1f4f8; --muted:#aeb8c6; --faint:#7c8797;
+    --line:#2c333f; --line-strong:#3c4552;
+    --accent:#8cbdec; --accent-ink:#a9d0f5; --accent-soft:#1a2a3c;
+    --danger:#f59a90; --danger-soft:#331d1a;
+    --good:#6cdc98; --good-soft:#15271b;
+    --warn:#e6bd6f; --warn-soft:#282011;
+  }
+  :root[data-theme="light"]{
+    --bg:#e8ecf3; --surface:#ffffff; --surface-2:#dce2ec;
+    --ink:#0f1319; --muted:#414b59; --faint:#6b7482;
+    --line:#c9d1dc; --line-strong:#b3bdcc;
+    --accent:#12467e; --accent-ink:#0d3763; --accent-soft:#dbe7f5;
+    --danger:#9e2418; --danger-soft:#f7ddd9;
+    --good:#0f5f37; --good-soft:#d8eede;
+    --warn:#7a4d02; --warn-soft:#f4e6c8;
+  }
+
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:20px;line-height:1.62;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:56rem;margin:0 auto;padding:60px 30px 110px}
+  code,.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+  code{background:var(--surface-2);color:var(--ink);padding:.1em .4em;border-radius:5px;font-size:.82em;font-weight:600;border:1px solid var(--line)}
+  a{color:var(--accent)}
+  a:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:2px}
+
+  .eyebrow{font-family:var(--mono);font-size:14px;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);margin:0 0 16px;font-weight:700}
+  h1{font-family:var(--serif);font-weight:700;font-size:clamp(38px,6vw,56px);line-height:1.06;letter-spacing:-.015em;margin:0 0 20px;text-wrap:balance;max-width:19ch;color:var(--ink)}
+  .dek{font-size:23px;line-height:1.5;color:var(--muted);margin:0 0 28px;max-width:56ch}
+  .dek b{color:var(--ink);font-weight:700}
+  .meta{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 8px}
+  .pill{display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);font-size:14px;letter-spacing:.02em;font-weight:600;padding:7px 13px;border-radius:7px;border:1px solid var(--line-strong);background:var(--surface);color:var(--muted)}
+  .pill .dot{width:8px;height:8px;border-radius:50%;background:var(--accent)}
+  .pill.warn .dot{background:var(--warn)}
+  .pill.danger .dot{background:var(--danger)}
+
+  .rule{height:2px;background:var(--line);border:0;margin:48px 0}
+  section{margin-top:52px}
+  .kicker{font-family:var(--mono);font-size:14px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:700;margin:0 0 10px}
+  h2{font-family:var(--serif);font-weight:700;font-size:33px;line-height:1.14;letter-spacing:-.012em;margin:0 0 18px;text-wrap:balance;color:var(--ink)}
+  h3{font-size:20px;font-weight:800;margin:26px 0 10px;letter-spacing:.005em;color:var(--ink)}
+  p{margin:0 0 16px;max-width:64ch}
+  ul,ol{margin:0 0 16px;padding-left:1.4em;max-width:64ch}
+  li{margin:9px 0}
+  li::marker{color:var(--accent)}
+  strong{font-weight:700;color:var(--ink)}
+  em{font-style:italic;color:var(--ink)}
+
+  .note{border:1px solid var(--line);border-left-width:5px;border-radius:10px;background:var(--surface);padding:18px 22px;margin:20px 0;max-width:none}
+  .note>:last-child{margin-bottom:0}
+  .note .lede{font-weight:800;font-size:19px;margin:0 0 8px;display:flex;align-items:center;gap:11px}
+  .note p{max-width:62ch}
+  .note.danger{border-left-color:var(--danger);background:var(--danger-soft)}
+  .note.danger .lede{color:var(--danger)}
+  .note.good{border-left-color:var(--good);background:var(--good-soft)}
+  .note.good .lede{color:var(--good)}
+  .note.warn{border-left-color:var(--warn);background:var(--warn-soft)}
+  .note.warn .lede{color:var(--warn)}
+  .note.accent{border-left-color:var(--accent);background:var(--accent-soft)}
+  .note.accent .lede{color:var(--accent-ink)}
+  .tick{font-family:var(--mono);font-weight:800;font-size:17px}
+
+  .op{margin:22px 0}
+  .op-tag{display:inline-block;font-family:var(--mono);font-size:14px;font-weight:800;letter-spacing:.09em;padding:5px 12px;border-radius:6px;margin-bottom:2px;background:var(--surface-2);border:1px solid var(--line);color:var(--muted)}
+  .op-tag.c{color:var(--good);background:var(--good-soft);border-color:transparent}
+  .op-tag.u{color:var(--accent);background:var(--accent-soft);border-color:transparent}
+  .op-tag.d{color:var(--danger);background:var(--danger-soft);border-color:transparent}
+  .op .set{font-family:var(--mono);font-size:16px;color:var(--faint);margin-left:10px}
+
+  .tablewrap{overflow-x:auto;margin:18px 0;border:1px solid var(--line);border-radius:10px}
+  table{border-collapse:collapse;width:100%;font-size:17px;min-width:560px}
+  th,td{text-align:left;vertical-align:top;padding:13px 16px;border-bottom:1px solid var(--line)}
+  tr:last-child td{border-bottom:0}
+  thead th{background:var(--surface-2);font-family:var(--mono);font-size:13px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:700}
+  tbody tr:hover{background:var(--surface-2)}
+  td code{background:transparent;border:0;padding:0;font-size:.9em;color:var(--muted)}
+  .chip{font-family:var(--mono);font-size:13px;font-weight:800;letter-spacing:.03em;padding:3px 9px;border-radius:6px;white-space:nowrap}
+  .chip.over{color:var(--danger);background:var(--danger-soft)}
+  .chip.fill{color:var(--accent);background:var(--accent-soft)}
+  .chip.never{color:var(--good);background:var(--good-soft)}
+  .chip.warn{color:var(--warn);background:var(--warn-soft)}
+  .chip.plain{color:var(--muted);background:var(--surface-2);border:1px solid var(--line)}
+  .strike{text-decoration:line-through;color:var(--faint)}
+
+  pre.trace{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-left:5px solid var(--warn);border-radius:10px;padding:16px 20px;margin:18px 0;font-family:var(--mono);font-size:15px;line-height:1.7;color:var(--ink)}
+  pre.trace b{color:var(--danger)}
+
+  ol.steps{counter-reset:step;list-style:none;padding-left:0;max-width:64ch}
+  ol.steps>li{position:relative;padding-left:48px;margin:15px 0;min-height:32px}
+  ol.steps>li::before{counter-increment:step;content:counter(step);position:absolute;left:0;top:-2px;width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:16px;font-weight:800;background:var(--accent);color:#fff;border:0}
+  .foot{margin-top:60px;padding-top:24px;border-top:2px solid var(--line);font-size:15px;color:var(--faint);font-family:var(--mono)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <p class="eyebrow">Release 3 · FR-197 · fix plan for your signature</p>
+  <h1>One person in the entry and in the results, with a title or another word order</h1>
+  <p class="dek">You found a fencer in „Do zwrotu wpisowego” who fenced V2 men's épée in Łomianki. The cause is the name rule of release 3. This page gives the cause, the count on PROD, the fix and three decisions.</p>
+  <div class="meta">
+    <span class="pill"><span class="dot"></span>Rev 3 · signed 19 Dec 2026 („Sign rev 3”): D1–D3 = A · built</span>
+    <span class="pill">19 Dec 2026</span>
+    <span class="pill">Issue I12</span>
+  </div>
+  <hr class="rule">
+
+  <section>
+    <p class="kicker">01 · The cause</p>
+    <h2>The rule compares the whole name in one order, with the title</h2>
+    <p>Release 3 makes one person of an entry and a pair when <code>fn_fold_name(surname + ' ' + first name)</code> of the entry equals <code>fn_fold_name(name)</code> of the pair. The text must be equal, word for word, in the same order. Two cases fail:</p>
+    <ul>
+      <li><b>The words in another order.</b> Entry 203 has the surname and the first name the other way round. The entry folds to „ELIAHU BENITAH”. Fencing Time gives „Benitah Eliahu”, which folds to „BENITAH ELIAHU”. Entry 147 has the same problem.</li>
+      <li><b>A title.</b> Entry 141 has the surname „Dr. VITALYOS”. It folds to „DR. VITALYOS …”. Fencing Time has no title. Release 4 already removes a title with <code>fn_name_without_title</code>, but release 3 does not use it.</li>
+    </ul>
+    <p>Each of the three people is then in two lists: in „Do zwrotu wpisowego” with the full fee, and in „Startowali bez zgłoszenia”. The fee of the fencer is correct in the totals, because the totals come from the list. Only the two lists are wrong. My tests had no case of another word order or a title.</p>
+  </section>
+
+  <section>
+    <p class="kicker">02 · The count on PROD, Łomianki</p>
+    <h2>3 of 13 entries with no match are the same person</h2>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Group</th><th>Entries</th><th>What it is</th></tr></thead>
+      <tbody>
+        <tr><td>Another word order</td><td>2 (147, 203)</td><td>The same person. Wrong in both lists.</td></tr>
+        <tr><td>A title in the surname</td><td>1 (141)</td><td>The same person. Wrong in both lists.</td></tr>
+        <tr><td>No pair with the surname at all</td><td>10</td><td>The person is not in the Fencing Time list of the event. A refund is correct.</td></tr>
+        <tr><td>„Startowali bez zgłoszenia”, other</td><td>2 pairs</td><td>No entry has a surname or a first name of these pairs. They stay in the list.</td></tr>
+      </tbody>
+    </table></div>
+    <p>After the fix, „Do zwrotu wpisowego” has 25 rows, not 28. The refund total is 1,190, not 1,340 (3 × 50). „Startowali bez zgłoszenia” has 2 rows, not 5. The fees of the fencers do not change.</p>
+  </section>
+
+  <section>
+    <p class="kicker">02b · Your second case</p>
+    <h2>Entry 298: no source and no PROD result has a foil start</h2>
+    <p>Entry 298 declares épée and foil. The person is a V0 fencer (fencer 276). The name agrees with the list, so the name rule is not the cause. The facts of 19 Dec 2026:</p>
+    <ul>
+      <li>The participation list has one pair for this person: épée, with a place. It has no foil pair, not even DNS or Scratched.</li>
+      <li>In the events list of Fencing Time, the foil pool „V0 V1 Men’s foil” has 15 fencers. The brackets „V0 Men's foil direct eloimination” (2) and „V1 Men's foil direct eloimination” (13) hold these 15. This person is in none of them.</li>
+      <li>PROD has one result of this person in Łomianki: 1st place in PEW5efs-V0-M-EPEE. The tournament PEW5efs-V0-M-FOIL has 2 results, and this person is not one of them.</li>
+      <li>EVF has no V0 category, so EVF cannot show this start.</li>
+      <li>I read the Fencing Time API again at about 18:50 UTC on 19 Dec 2026, with 4 requests. The pool has 15 results and 1 fencer with no result. The V0 bracket has 2 results. This person is in neither, so Fencing Time did not change after the run.</li>
+    </ul>
+    <p>Thus the report gives a foil refund of 30 (the fee of two weapons, 80, less the fee of one weapon, 50), because no source has his foil start.</p>
+    <p>Q1 is closed. The user, 19 Dec 2026: <q>I stand corrected Spława-Neyman did not start in the FOIL</q>. The foil refund of entry 298 is correct, and this fix does not change it.</p>
+  </section>
+
+  <section>
+    <p class="kicker">02c · Each row of the refund list against PROD</p>
+    <h2>28 rows checked: none has a PROD result in the refunded weapon</h2>
+    <p>You proposed this check on 19 Dec 2026. For each row and each refunded weapon, I looked for a PROD result of the same person in that weapon at Łomianki. The person is the linked fencer of the entry, or a fencer with the same name words with no title.</p>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Rows</th><th>Result</th></tr></thead>
+      <tbody>
+        <tr><td>11 rows of Polish fencers (10 with a linked fencer, 1 with no link)</td><td>No PROD result in the refunded weapon. Two of them have a result in another weapon only (entries 298 and 358).</td></tr>
+        <tr><td>17 rows of fencers of other federations</td><td>PROD keeps no result of a foreign fencer at an EVF event. Thus PROD cannot prove these rows. The Fencing Time list decides, and section 02 gives its 3 wrong rows (147, 141, 203).</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section>
+    <p class="kicker">03 · The fix</p>
+    <h2>One name key for the entry and for the pair</h2>
+    <svg viewBox="0 0 960 300" role="img" aria-label="Flow diagram: the entry name and the pair name each become a name key: folded, title removed, words sorted. Equal keys, and an equal country, make one person. The key feeds the refund list, the no-entry list and the marks." xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto;font-family:var(--sans,system-ui)">
+<defs><marker id="nk-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--accent,#12467e)"/></marker></defs>
+<g font-size="13" fill="var(--ink,#0f1319)">
+<rect x="10" y="30" width="230" height="70" rx="8" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="2"/>
+<text x="125" y="58" text-anchor="middle" font-weight="700">Entry (tbl_registration)</text>
+<text x="125" y="80" text-anchor="middle">surname, first name, country</text>
+<rect x="10" y="190" width="230" height="70" rx="8" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="2"/>
+<text x="125" y="218" text-anchor="middle" font-weight="700">Pair (tbl_event_participant)</text>
+<text x="125" y="240" text-anchor="middle">name as the API gives it, country</text>
+<rect x="330" y="105" width="270" height="90" rx="8" fill="var(--accent-soft,#dbe7f5)" stroke="var(--accent,#12467e)" stroke-width="2"/>
+<text x="465" y="133" text-anchor="middle" font-weight="700">fn_participant_name_key (new)</text>
+<text x="465" y="155" text-anchor="middle">title removed, folded,</text>
+<text x="465" y="175" text-anchor="middle">words sorted</text>
+<rect x="690" y="20" width="260" height="60" rx="8" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="2"/>
+<text x="820" y="55" text-anchor="middle" font-weight="700">refunds</text>
+<rect x="690" y="120" width="260" height="60" rx="8" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="2"/>
+<text x="820" y="155" text-anchor="middle" font-weight="700">no_entry</text>
+<rect x="690" y="220" width="260" height="60" rx="8" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="2"/>
+<text x="820" y="255" text-anchor="middle" font-weight="700">marks of the entry list</text>
+<path d="M240,65 L328,130" stroke="var(--accent,#12467e)" stroke-width="2" fill="none" marker-end="url(#nk-a)"/>
+<path d="M240,225 L328,170" stroke="var(--accent,#12467e)" stroke-width="2" fill="none" marker-end="url(#nk-a)"/>
+<path d="M600,130 L688,55" stroke="var(--accent,#12467e)" stroke-width="2" fill="none" marker-end="url(#nk-a)"/>
+<path d="M600,150 L688,150" stroke="var(--accent,#12467e)" stroke-width="2" fill="none" marker-end="url(#nk-a)"/>
+<path d="M600,170 L688,245" stroke="var(--accent,#12467e)" stroke-width="2" fill="none" marker-end="url(#nk-a)"/>
+</g></svg>
+    <ol>
+      <li>Write the tests first, with invented names, and see them fail. ACTREV.29: another word order. ACTREV.30: a title. ACTREV.31: the same words and another country are one person, and another age category is two people. ACTREV.32: the marks use the same key.</li>
+      <li>A new migration with one function, <code>fn_participant_name_key(text)</code>. It removes a title as <code>fn_name_without_title</code> does, folds the text with <code>fn_fold_name</code>, and sorts the words.</li>
+      <li>The report and the marks function compare the name keys and the age categories (D1).</li>
+      <li>A rehearsal on LOCAL with a copy of the Łomianki list gives the numbers of section 02.</li>
+      <li>Records: RTM ACTREV.29–32, the ADR-079 amendment of FR-197, this page. The record of release 3 (Released) rides with this fix.</li>
+      <li>Preflight, your branch description, commit and release on your word. The Release deploys, because the fix has a migration. The report reads the list live, so no ingest is needed.</li>
+    </ol>
+  </section>
+
+  <section>
+    <p class="kicker">04 · Decide this first</p>
+    <h2>Rev 3: the category of a pair comes from the own age mark, then the rule uses it</h2>
+    <p>You rejected D2 of rev 1 and proposed: surname, first name and age category must match. You also named the source of the category. Fencing Time puts an age mark, for example „(V2)”, in the name, and the ingest removes it from the name.</p>
+    <h3>I13 · The pair takes the wrong category (a defect of release 2)</h3>
+    <p>Rule 6 of the builder takes the category of an entry of the pair that names one category (<code>participation_list.py</code>, lines 130–139). It reads the age mark only when no such entry exists. The épée pool of V0 and V1 has the name „V1 Men’s épée”, so the reader gives it one category, V1. I read that pool from the Fencing Time API on 19 Dec 2026, with 2 requests. It has 35 names: 27 with the mark V1 and 8 with the mark V0. Thus 8 V0 fencers have a pair with V1.</p>
+    <p>The fix: the own age mark of a row first. Else the one category of a bracket of the pair. Else the one category of a pool. Else empty. This is the order of your rule for the age of a fencer: the own age mark, never a bracket of two categories.</p>
+    <h3>The data of Łomianki for the rule</h3>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Field</th><th>Same person, other value today</th><th>After the fix of I13</th></tr></thead>
+      <tbody>
+        <tr><td>Country</td><td>6 entries (162, 207, 219, 296, 359, 365). For example, the entry POL and the source ITA.</td><td>No change. The country is not in the rule (your word).</td></tr>
+        <tr><td>Age category</td><td>10 entries: 9 V0 entries with a pair V1, 1 V4 entry with a pair V3.</td><td>The rehearsal on LOCAL counts them again. I expect 0 for the 9 V0 entries. The V4 entry depends on its age mark.</td></tr>
+      </tbody>
+    </table></div>
+    <div class="tablewrap"><table>
+      <thead><tr><th>No.</th><th>Question</th><th>A (recommended)</th><th>B</th></tr></thead>
+      <tbody>
+        <tr><td>D1</td><td>The rule for one person.</td><td>Your rule: the surname and the first name (the same set of words, with no title, in any order) and the age category. The category of the entry comes from its birth year. The category of the pair comes from the own age mark (I13). No country.</td><td>The surname and the first name only.</td></tr>
+        <tr><td>D2</td><td>A person whose categories still differ after the fix, in the rehearsal.</td><td>I show you each one before the release, with its entry number and the two categories.</td><td>No stop: the person stays in the two lists, and the O1 note tells the reader to compare them.</td></tr>
+        <tr><td>D3</td><td>The marks of the entry list. These are the small words „startował(a)” and „brak w wynikach” at each weapon of an entry (picture of the sheet of release 3). Only a signed-in administrator sees them, in the entry list of a started event. They use the same name rule as the refund list. Today entry 203 shows „brak w wynikach” at épée, and he fenced épée.</td><td>The marks use the rule of D1, so entry 203 shows „startował(a)”.</td><td>The marks keep the rule of today.</td></tr>
+      </tbody>
+    </table></div>
+    <h3>What the fix of I13 adds to the steps of section 03</h3>
+    <ul>
+      <li>Tests first: PLIST.43, the own age mark wins over the one category of a pool. PLIST.44, a row with no mark takes the category of a bracket before a pool.</li>
+      <li>The list of Łomianki on CERT and PROD has the wrong categories. After the release, you start the ingest again of PEW5efs-2026-2027 on CERT, and then the promote. The apply writes the list again, and no result changes.</li>
+    </ul>
+  </section>
+
+  <section>
+    <p class="kicker">05 · Built on LOCAL</p>
+    <h2>Tests first, then the rehearsal of Łomianki</h2>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Check</th><th>Result</th></tr></thead>
+      <tbody>
+        <tr><td>PLIST.43–45, ACTREV.29–32 before the code</td><td>RED: the pair took V1 from the pool, and the name rule did not join the three cases</td></tr>
+        <tr><td>After the code</td><td>GREEN. pgTAP 166: 43 of 43. The tests of the builder and of the ingest: 35 of 35.</td></tr>
+        <tr><td>Mutation: the refund rule forgets the age category</td><td>Killed: ACTREV.31 fails</td></tr>
+        <tr><td>LOCAL ingest again of PEW5efs-2026-2027 with the new builder</td><td>Results unchanged (fingerprint ffbdd849). The gate blocks only on <code>input.schema</code>: LOCAL has the new migration.</td></tr>
+        <tr><td>The report on LOCAL</td><td>215 fencers, 11,470. „Do zwrotu wpisowego”: 25 rows, 1,190. „Startowali bez zgłoszenia”: 2 rows. Scratched: 20.</td></tr>
+        <tr><td>D2: a person with two categories after the fix</td><td>None. The 9 V0 fencers have V0, and the V4 fencer has V4 from the own age mark.</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+</div>
+</body>
+</html>

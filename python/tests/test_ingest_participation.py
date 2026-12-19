@@ -178,3 +178,34 @@ class TestTheStagingReport:
         report = cv.validate([entry], event_over=True)
         _, log = _run(own=True, on_prod=True, report=report)
         assert log.listings()["participation"]["weapons"]["EPEE"]["scratched"] == 1
+
+
+class TestTheIngestNamesThePools:
+    def test_a_pool_round_gives_no_category_before_a_bracket(self) -> None:
+        """PLIST.45 (I13) — the ingest tells the builder which entries are pool
+        rounds (the verdict of the content validation), so a pool with the name
+        of one category does not give its category before a bracket."""
+        pool = cv.Entry(
+            uuid="p",
+            name="V1 Men's épée",
+            url="https://example.test/p",
+            weapon="EPEE",
+            gender=None,
+            categories=("V1",),
+            rows=(cv.Row(name="MLODY Jan", place=3, place_text="3", country="POL"),),
+        )
+        bracket = cv.Entry(
+            uuid="b",
+            name="V0 Men's épée direct",
+            url="https://example.test/b",
+            weapon="EPEE",
+            gender="M",
+            categories=("V0",),
+            rows=(cv.Row(name="MLODY Jan", place=1, place_text="1", country="POL"),),
+        )
+        report = cv.Report(
+            verdicts=[cv.Verdict(entry=pool, kind=cv.POOL_ROUND), cv.Verdict(entry=bracket)]
+        )
+        ops, _ = _run(own=True, on_prod=True, report=report)
+        rows = next(o for o in ops if o["op"] == "replace_event_participants")["rows"]
+        assert [r["category"] for r in rows] == ["V0"]

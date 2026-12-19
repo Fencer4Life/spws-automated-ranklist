@@ -368,3 +368,33 @@ class TestThePlan:
         rows = [{"weapon": "EPEE", "name": "WIERSZ Jan", "key": "wiersz jan|POL"}]
         plan.apply_plan([{"op": "replace_event_participants", "id_event": 7, "rows": rows}], db)
         assert db.calls == [(7, rows)]
+
+
+class TestTheCategoryComesFromTheOwnAgeMark:
+    """PLIST.43–44 (I13, plan doc/plans/actual-revenue-name-match-fix-plan-2026-12-19.html
+    rev 3, signed 2026-12-19): the age category of a pair is the own age mark of
+    a row first, then the one category of a bracket, then of a pool. A pool of
+    V0 and V1 can have the name of one category ("V1 Men's épée")."""
+
+    def test_the_own_age_mark_wins_over_the_category_of_a_pool(self) -> None:
+        """PLIST.43"""
+        out = pairs_of(
+            [
+                entry(POOL, "EPEE", None, ("V1",), [row("MLODY Jan", 3, mark="0")]),
+                entry("b", "EPEE", "M", ("V0",), [row("MLODY Jan", 1)]),
+            ]
+        )
+        assert out[("EPEE", "mlody jan|POL")].category == "V0"
+        only_pool = pairs_of([entry(POOL, "EPEE", None, ("V1",), [row("MLODY Jan", 3, mark="0")])])
+        assert only_pool[("EPEE", "mlody jan|POL")].category == "V0"
+
+    def test_with_no_mark_a_bracket_wins_over_a_pool(self) -> None:
+        """PLIST.44"""
+        entries = [
+            entry(POOL, "EPEE", None, ("V1",), [row("MLODY Jan", 3)]),
+            entry("b", "EPEE", "M", ("V0",), [row("MLODY Jan", 1)]),
+        ]
+        built = pl.build(entries, pools={POOL})
+        assert {p.key: p.category for p in built.pairs} == {"mlody jan|POL": "V0"}
+        alone = pl.build(entries[:1], pools={POOL})
+        assert alone.pairs[0].category == "V1"

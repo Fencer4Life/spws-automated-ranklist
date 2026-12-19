@@ -1238,7 +1238,10 @@ def _write_participants(db, event: dict, read, run) -> None:
         if run is not None:
             run.participation = {"registration_on_prod": False, "line": NO_LIST_LINE}
         return
-    built = participation_list.build(v.entry for v in report.verdicts if v.state != cv.ADMIN_SKIP)
+    verdicts = [v for v in report.verdicts if v.state != cv.ADMIN_SKIP]
+    # I13: the builder takes a category from a bracket before a pool round.
+    pools = {v.entry.uuid for v in verdicts if v.kind == cv.POOL_ROUND}
+    built = participation_list.build((v.entry for v in verdicts), pools=pools)
     db.replace_event_participants(event["id_event"], participation_list.rows(built.pairs))
     if run is not None:
         run.participation = {"registration_on_prod": True, "weapons": built.counts}
