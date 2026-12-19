@@ -283,8 +283,8 @@
     "schema_fingerprint": "3f38c97b534c815f6ce33c3f758bae88"
   },
   "prod": {
-    "last_updated": "2026-12-19T15:39:39Z",
-    "last_sha": "e7a51385c9af194c09c64e65e4c7b47ac48a01bf",
+    "last_updated": "2026-12-19T17:01:32Z",
+    "last_sha": "72616bcc23e397cc6e569f9f0db4d4a725bd6ba9",
     "applied": [
       "20250301000001_enums_tables_indexes.sql",
       "20250301000002_rls_policies.sql",
@@ -560,8 +560,9 @@
       "20261219000001_ftl_events_list_keeps_age_and_size.sql",
       "20261220000001_pzsz_tournament_is_senior_only.sql",
       "20261221000001_entry_list_after_start.sql",
-      "20261222000001_ingest_links_entry_to_fencer.sql"
+      "20261222000001_ingest_links_entry_to_fencer.sql",
+      "20261223000001_event_participant.sql"
     ],
-    "schema_fingerprint": "9076aafd7251eb6f261b5c4a8698b1b4"
+    "schema_fingerprint": "3f38c97b534c815f6ce33c3f758bae88"
   }
 }
