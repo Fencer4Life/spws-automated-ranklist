@@ -383,7 +383,7 @@ def _world(target_rows, prod_rows, *, refs=None, after=None, waiting=None):
                 }
             ],
             # PLIST.32 (FR-196, D2 A): the switch of the event on PROD.
-            "AS on_prod FROM tbl_event": True,
+            "bool_use_spws_registration, FALSE)) AS j FROM tbl_event": True,
         },
         read_only=True,
     )
@@ -1016,7 +1016,9 @@ class TestRegistrationOnProd:
         assert out.status == "applied"
         prod_t = prod.transport
         assert isinstance(prod_t, _FakeTransport)
-        read = [s for s in prod_t.sql if "AS on_prod FROM tbl_event" in s]
+        read = [
+            s for s in prod_t.sql if "bool_use_spws_registration, FALSE)) AS j FROM tbl_event" in s
+        ]
         assert len(read) == 1 and "'PEW5efs-2026-2027'" in read[0]
         calls = [s for s in t.sql if "fn_set_event_registration_on_prod" in s]
         assert calls == ["SELECT fn_set_event_registration_on_prod('PEW5efs-2026-2027', TRUE) AS j"]
@@ -1059,8 +1061,8 @@ class TestMirrorParticipants:
         """PLIST.37"""
         prod_t = _FakeTransport(
             {
-                "AS codes FROM tbl_event_participant": ["PEW5efs-2026-2027", "PPW1-2026-2027"],
-                "AS rows FROM tbl_event_participant": [_PARTICIPANT],
+                "jsonb_agg(DISTINCT e.txt_code": ["PEW5efs-2026-2027", "PPW1-2026-2027"],
+                "'mark', p.txt_mark": [_PARTICIPANT],
             },
             read_only=True,
         )
@@ -1084,3 +1086,143 @@ class TestMirrorParticipants:
         import inspect
 
         assert "run_copy_participants(" in inspect.getsource(rf.main)
+
+
+def _outer_alias(statement: str) -> str | None:
+    """The name PostgreSQL gives the last column of the outer SELECT: the last
+    `AS name` at depth 0 before the first FROM at depth 0 (quotes skipped)."""
+    import re
+
+    sql = statement.removeprefix("BEGIN TRANSACTION READ ONLY; ").removesuffix("; COMMIT;")
+    depth, i, alias = 0, 0, None
+    while i < len(sql):
+        ch = sql[i]
+        if ch == "'":
+            i += 1
+            while i < len(sql) and not (sql[i] == "'" and sql[i + 1 : i + 2] != "'"):
+                i += 2 if sql[i] == "'" else 1
+        elif ch == "(":
+            depth += 1
+        elif ch == ")":
+            depth -= 1
+        elif depth == 0 and sql[i - 1 : i].isspace():
+            if re.match(r"FROM\s", sql[i:], re.I):
+                break
+            m = re.match(r"AS\s+([a-z_][a-z0-9_]*)", sql[i:], re.I)
+            if m:
+                alias = m.group(1)
+        i += 1
+    return alias
+
+
+class _NamedColumnTransport(rf.ManagementTransport):
+    """The real Management transport with a fake API that names the column of
+    each answer as PostgreSQL does: by the alias of the outer SELECT."""
+
+    def __init__(self, answers: list[Any], *, read_only: bool):
+        self.answers = list(answers)
+        self.aliases: list[str | None] = []
+
+        class _Resp:
+            status_code = 200
+            text = ""
+
+            def __init__(self, body: Any):
+                self.body = body
+
+            def json(self) -> Any:
+                return self.body
+
+        def post(url, headers, json):  # noqa: A002
+            alias = _outer_alias(json["query"])
+            self.aliases.append(alias)
+            return _Resp([{alias or "?column?": self.answers.pop(0)}])
+
+        super().__init__("ref", "token", read_only=read_only, post=post)
+
+
+class TestEveryReadNamesItsColumnJ:
+    """PLIST.41 (I10) — each read and write of the refresh goes through the real
+    Management transport, which takes column j. A SQL text with any other
+    column name stops the CERT ingest with KeyError: 'j' (run 50515447415)."""
+
+    CODE = "PEW5efs-2095-2096"
+
+    def _prod(self, *answers: Any) -> tuple[rf.ProdReader, _NamedColumnTransport]:
+        t = _NamedColumnTransport(list(answers), read_only=True)
+        return rf.ProdReader(t), t
+
+    def _target(self, *answers: Any) -> tuple[rf.TargetDb, _NamedColumnTransport]:
+        t = _NamedColumnTransport(list(answers), read_only=False)
+        return rf.TargetDb("cert", t), t
+
+    def test_alias_reader_follows_postgresql(self):
+        assert _outer_alias("SELECT 1 AS j") == "j"
+        assert (
+            _outer_alias("SELECT to_jsonb(x) AS on_prod FROM tbl_event r WHERE r.c = 'a AS b'")
+            == "on_prod"
+        )
+        assert (
+            _outer_alias("SELECT coalesce(jsonb_agg(s.code), '[]') AS j FROM (SELECT 1 AS code) s")
+            == "j"
+        )
+
+    def test_each_prod_read(self):
+        c = self.CODE
+        reads = [
+            (lambda p: p.roster(), []),
+            (lambda p: p.sequence(), 7),
+            (lambda p: p.registrations(c), []),
+            (lambda p: p.registered_events(), []),
+            (lambda p: p.registrations_part(c), "abc"),
+            (lambda p: p.result_links(c), {}),
+            (lambda p: p.prior_events(c), []),
+            (lambda p: p.registration_on_prod(c), True),
+            (lambda p: p.participant_events(), []),
+            (lambda p: p.participants(c), []),
+        ]
+        for call, answer in reads:
+            prod, t = self._prod(answer)
+            call(prod)
+            assert t.aliases == ["j"], t.aliases
+
+    def test_each_target_read_and_write(self):
+        c = self.CODE
+        payload = {"p_pairs": [], "p_prod_roster": [], "p_deletes": [], "p_prod_sequence": 1}
+        calls = [
+            (lambda d: d.roster(), [[]]),
+            (lambda d: d.registrations_part(c), ["abc"]),
+            (lambda d: d.references(), [[], {}]),
+            (lambda d: d.align(payload, dry_run=False), [{}]),
+            (lambda d: d.replace_registrations(c, []), [{}]),
+            (lambda d: d.copy_result_links(c, {}), [{}]),
+            (lambda d: d.fill_prior_events(c, []), [{}]),
+            (lambda d: d.set_registration_on_prod(c, True), [{}]),
+            (lambda d: d.replace_participants(c, []), [0]),
+            (lambda d: d.waiting_fencers(), [[]]),
+        ]
+        for call, answers in calls:
+            target, t = self._target(*answers)
+            call(target)
+            assert t.aliases == ["j"] * len(answers), t.aliases
+
+
+class TestMirrorCopiesEveryFieldOfAPair:
+    """PLIST.42 (I11) — the LOCAL mirror reads each field that
+    fn_replace_event_participants writes, the Fencing Time status included."""
+
+    def test_the_read_of_prod_names_each_field_of_the_write(self):
+        import re
+
+        migration = (
+            Path(__file__).resolve().parents[2]
+            / "supabase/migrations/20261223000001_event_participant.sql"
+        ).read_text()
+        cols = re.search(r"AS x\(([^)]*)\)", migration)
+        assert cols is not None
+        fields = [c.split()[0] for c in cols.group(1).split(",")]
+        assert "status" in fields
+        sql = rf.participants_sql("PEW5efs-2095-2096")
+        missing = [f for f in fields if f"'{f}', p." not in sql]
+        assert missing == []
+        assert "'status', p.txt_ftl_status" in sql

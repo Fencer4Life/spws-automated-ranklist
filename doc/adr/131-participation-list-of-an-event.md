@@ -65,8 +65,10 @@ The only reader is the revenue report of release 3, through its functions for th
 - A different spelling in the API and in the entry puts one person in two lists. The totals stay correct.
 - An event that uses a different results engine has no list and no actual report.
 - The LOCAL rehearsal of 19 Dec 2026 used a copy of PROD. PEW5efs-2026-2027 gets 254 pairs: 239 counted and 15 DNS. The 110 results and the result fingerprint stay the same. The second rehearsal, after rev 4, gives 20 pairs with the status Scratched. 7 of them are counted, because the fencer fenced in a different category of the weapon. 13 have the mark DNS. 2 pairs have the status CheckedIn.
-- Tests: PLIST.01–40. The pgTAP file is `165_event_participant.sql`. The pytest files are `test_participation_list.py`, `test_ingest_participation.py`, `test_promotion_refresh.py`, `test_content_reader.py` and `test_content_validation.py`.
+- Tests: PLIST.01–42. The pgTAP file is `165_event_participant.sql`. The pytest files are `test_participation_list.py`, `test_ingest_participation.py`, `test_promotion_refresh.py`, `test_content_reader.py` and `test_content_validation.py`.
 - The handbook pages Ingestion and Security posture describe the built code.
+- I10: the first CERT ingest after the release (run 50515447415, 19 Dec 2026) found it. The read of the switch of PROD named its column `on_prod`. The Management transport takes the column `j`, so the refresh step stopped with `KeyError: 'j'` and no ingest ran. Two reads of the LOCAL mirror had the same error. The fix names each column `j`, and PLIST.41 tests each read and write through the transport.
+- I11, found by the fix of I10: the LOCAL mirror did not read the Fencing Time status of a pair. The fix reads it, and PLIST.42 tests that the mirror reads each field of the write.
 
 ## Open items
 

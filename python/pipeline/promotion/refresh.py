@@ -530,7 +530,7 @@ def registration_on_prod_sql(event_code: str) -> str:
     if not _EVENT_CODE.match(event_code or ""):
         raise RefreshError(f"not an exact event code: {event_code!r}")
     return (
-        "SELECT to_jsonb(coalesce(r.bool_use_spws_registration, FALSE)) AS on_prod FROM tbl_event r "
+        "SELECT to_jsonb(coalesce(r.bool_use_spws_registration, FALSE)) AS j FROM tbl_event r "
         f"WHERE r.txt_code = '{event_code}'"
     )
 
@@ -539,7 +539,7 @@ def registration_on_prod_sql(event_code: str) -> str:
 # in the fields of fn_replace_event_participants (the LOCAL mirror).
 PARTICIPANT_EVENTS_SQL = (
     "SELECT coalesce(jsonb_agg(DISTINCT e.txt_code ORDER BY e.txt_code), '[]'::jsonb) "
-    "AS codes FROM tbl_event_participant p JOIN tbl_event e ON e.id_event = p.id_event"
+    "AS j FROM tbl_event_participant p JOIN tbl_event e ON e.id_event = p.id_event"
 )
 
 
@@ -549,8 +549,8 @@ def participants_sql(event_code: str) -> str:
     return (
         "SELECT coalesce(jsonb_agg(jsonb_build_object('weapon', p.enum_weapon, 'name', p.txt_name, "
         "'country', p.txt_country, 'gender', p.enum_gender, 'category', p.enum_age_category, "
-        "'mark', p.txt_mark, 'key', p.txt_key, 'url', p.txt_source_url) "
-        "ORDER BY p.enum_weapon, p.txt_key), '[]'::jsonb) AS rows FROM tbl_event_participant p "
+        "'mark', p.txt_mark, 'status', p.txt_ftl_status, 'key', p.txt_key, 'url', p.txt_source_url) "
+        "ORDER BY p.enum_weapon, p.txt_key), '[]'::jsonb) AS j FROM tbl_event_participant p "
         f"JOIN tbl_event e ON e.id_event = p.id_event WHERE e.txt_code = '{event_code}'"
     )
 
