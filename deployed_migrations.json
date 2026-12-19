@@ -284,8 +284,8 @@
     "schema_fingerprint": "ce8b333b4af838f8e8b2b3a77a263e54"
   },
   "prod": {
-    "last_updated": "2026-12-19T17:38:21Z",
-    "last_sha": "3defdaadce4c1a96583fc2d308d5ff9884f411f8",
+    "last_updated": "2026-12-19T18:39:00Z",
+    "last_sha": "b4c713ffd198a43d3b10f90a878400cf3ec96e0c",
     "applied": [
       "20250301000001_enums_tables_indexes.sql",
       "20250301000002_rls_policies.sql",
@@ -562,8 +562,9 @@
       "20261220000001_pzsz_tournament_is_senior_only.sql",
       "20261221000001_entry_list_after_start.sql",
       "20261222000001_ingest_links_entry_to_fencer.sql",
-      "20261223000001_event_participant.sql"
+      "20261223000001_event_participant.sql",
+      "20261224000001_event_actual_revenue_report.sql"
     ],
-    "schema_fingerprint": "3f38c97b534c815f6ce33c3f758bae88"
+    "schema_fingerprint": "ce8b333b4af838f8e8b2b3a77a263e54"
   }
 }
