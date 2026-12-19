@@ -128,7 +128,7 @@
   <h1>One person in the entry and in the results, with a title or another word order</h1>
   <p class="dek">You found a fencer in „Do zwrotu wpisowego” who fenced V2 men's épée in Łomianki. The cause is the name rule of release 3. This page gives the cause, the count on PROD, the fix and three decisions.</p>
   <div class="meta">
-    <span class="pill"><span class="dot"></span>Rev 3 · signed 19 Dec 2026 („Sign rev 3”): D1–D3 = A · built</span>
+    <span class="pill"><span class="dot"></span>Rev 3 · signed 19 Dec 2026 („Sign rev 3”): D1–D3 = A · released 19 Dec 2026</span>
     <span class="pill">19 Dec 2026</span>
     <span class="pill">Issue I12</span>
   </div>
@@ -268,6 +268,22 @@
         <tr><td>LOCAL ingest again of PEW5efs-2026-2027 with the new builder</td><td>Results unchanged (fingerprint ffbdd849). The gate blocks only on <code>input.schema</code>: LOCAL has the new migration.</td></tr>
         <tr><td>The report on LOCAL</td><td>215 fencers, 11,470. „Do zwrotu wpisowego”: 25 rows, 1,190. „Startowali bez zgłoszenia”: 2 rows. Scratched: 20.</td></tr>
         <tr><td>D2: a person with two categories after the fix</td><td>None. The 9 V0 fencers have V0, and the V4 fencer has V4 from the own age mark.</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section>
+    <p class="kicker">06 · Released</p>
+    <h2>On CERT and PROD, and the list of Łomianki written again</h2>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Step</th><th>Result</th></tr></thead>
+      <tbody>
+        <tr><td>Commit and merge</td><td>Commit b728d92a, main ac5f32ed. CI 50529010227 green.</td></tr>
+        <tr><td>Release</td><td>Release 50529282074 green, deploy-prod included. The user approved deploy-prod.</td></tr>
+        <tr><td>CERT ingest again</td><td>Run 50532399326 green. The list has 254 pairs: 15 V0, 66 V1.</td></tr>
+        <tr><td>Promote</td><td>Run 50533046880 green. The row hash of the list on PROD is the same as on CERT. The event keeps 110 results.</td></tr>
+        <tr><td>The report on CERT and PROD</td><td>215 fencers. „Do zwrotu wpisowego”: 25 rows, 1,190. „Startowali bez zgłoszenia”: 2 rows. Scratched: 20. The same numbers as the rehearsal on LOCAL.</td></tr>
+        <tr><td>The marks of the entry list</td><td>The entry of the user’s first example shows „startował(a)” in épée on CERT and PROD.</td></tr>
       </tbody>
     </table></div>
   </section>

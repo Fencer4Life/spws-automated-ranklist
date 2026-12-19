@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="doc-source" content="requirements-traceability-matrix.md">
-<meta name="doc-source-sha256" content="27801e1a5cb2c873de301df5c880cfc9a6b1079d2c0c03c042d97dab1ac63851">
+<meta name="doc-source-sha256" content="907d05d2d217bfed435e3199528b9899b3c723a92388d5a9d17e63bca1d512b2">
 <title>Requirements Traceability Matrix (RTM) · SPWS</title>
 <link rel="stylesheet" href="adr/assets/adr.css">
 </head>
@@ -1319,16 +1319,16 @@
 </tr>
 <tr>
 <td>FR-196</td>
-<td><strong>Each event with our registration on on PROD keeps its participation list.</strong> The ingest stores one pair for each fencer and weapon that the Fencing Time API gives for the event: the folded name with the country and the weapon is the key, so the pool rounds and the brackets give one pair. A pair holds the name, the country, the gender, the age category and a mark: none for a place, DNF, DNQ, DNS (also a fencer of the source with no result row, D1 A) or EXCLUDED. A pair with a place, DNF or DNQ is counted. The age category of a pair is the own age mark of the source first, then a bracket, then a pool round (fix I13). A pair also keeps its Fencing Time status, Scratched or CheckedIn (rev 4, signed 2026-12-19). The run records the plan operation <code>replace_event_participants</code> only when the switch of the event is on on PROD: the refresh reads it and keeps the fact on CERT, and writes no switch (D2 A). The apply writes the list on CERT and on PROD, also on a skip. No fencer link, no birth year. Plan <code>doc/plans/participation-list-and-actual-revenue-report-plan-2026-12-19.html</code>, release 2 (rev 2, signed 2026-12-19); facts page <code>doc/plans/participation-list-source-facts-2026-12-19.html</code> (D1 A, D2 A).</td>
+<td><strong>Each event with our registration on on PROD keeps its participation list.</strong> The ingest stores one pair for each fencer and weapon that the Fencing Time API gives for the event: the folded name with the country and the weapon is the key, so the pool rounds and the brackets give one pair. A pair holds the name, the country, the gender, the age category and a mark: none for a place, DNF, DNQ, DNS (also a fencer of the source with no result row, D1 A) or EXCLUDED. A pair with a place, DNF or DNQ is counted. The age category of a pair is the own age mark of the source first, then a bracket, then a pool round (fix I13). A pair also keeps its Fencing Time status, Scratched or CheckedIn (rev 4, signed 2026-12-19). The run records the plan operation <code>replace_event_participants</code> only when the switch of the event is on on PROD: the refresh reads it and keeps the fact on CERT, and writes no switch (D2 A). The apply writes the list on CERT and on PROD, also on a skip. No fencer link, no birth year. Plan <code>doc/plans/participation-list-and-actual-revenue-report-plan-2026-12-19.html</code>, release 2 (rev 2, signed 2026-12-19). Facts page <code>doc/plans/participation-list-source-facts-2026-12-19.html</code> (D1 A, D2 A).</td>
 <td>PLIST.01–45</td>
-<td><strong>Released</strong> (2026-12-19, main 72616bcc, CERT + PROD); fixes I10 and I11 (PLIST.41–42) <strong>Released</strong> (2026-12-19, main 3defdaad, CERT + PROD)</td>
+<td><strong>Released</strong> (2026-12-19, main 72616bcc, CERT + PROD). Fixes I10 and I11 (PLIST.41–42) <strong>Released</strong> (2026-12-19, main 3defdaad, CERT + PROD). Fix I13 (PLIST.43–45) <strong>Released</strong> (2026-12-19, main ac5f32ed, CERT + PROD).</td>
 <td></td>
 </tr>
 <tr>
 <td>FR-197</td>
-<td><strong>The organiser reads the actual revenue of an event, „Przychód rzeczywisty”.</strong> <code>fn_event_actual_revenue_report(event, key)</code> checks the live report key of the event as the forecast does and counts the fees from the participation list of FR-196: a fencer pays the fee of the tier of the counted pairs (a place, DNF or DNQ). The answer has four lists: entries eligible for a refund (a weapon with no counted and no excluded pair), fencers who took part with no entry, pairs excluded by the source, and pairs scratched in Fencing Time with „took part in the weapon” (rev 4). The page opens on the actual report when the event has a list and has the switch „Prognoza przychodu” · „Przychód rzeczywisty”; the .ods has three more tabs. For a signed-in administrator, the entry list of a started event marks each weapon „startował(a)” or „brak w wynikach” (<code>fn_entry_participation_marks</code>). An entry and a pair are one person when their name keys (no title, folded, words in any order) are equal and the age categories agree; the country is not in the rule (fix I12, plan <code>doc/plans/actual-revenue-name-match-fix-plan-2026-12-19.html</code> rev 3). Never a birth year, club, e-mail hash, edit token or fencer id. Plan <code>doc/plans/participation-list-and-actual-revenue-report-plan-2026-12-19.html</code>, release 3 (rev 2 and rev 4, signed 2026-12-19); sheet <code>doc/plans/actual-revenue-report-sheet-2026-12-19.html</code>.</td>
+<td><strong>The organiser reads the actual revenue of an event, „Przychód rzeczywisty”.</strong> <code>fn_event_actual_revenue_report(event, key)</code> checks the live report key of the event as the forecast does and counts the fees from the participation list of FR-196: a fencer pays the fee of the tier of the counted pairs (a place, DNF or DNQ). The answer has four lists: entries eligible for a refund (a weapon with no counted and no excluded pair), fencers who took part with no entry, pairs excluded by the source, and pairs scratched in Fencing Time with „took part in the weapon” (rev 4). The page opens on the actual report when the event has a list and has the switch „Prognoza przychodu” · „Przychód rzeczywisty”. The .ods has three more tabs. For a signed-in administrator, the entry list of a started event marks each weapon „startował(a)” or „brak w wynikach” (<code>fn_entry_participation_marks</code>). An entry and a pair are one person when their name keys (no title, folded, words in any order) are equal and the age categories agree. The country is not in the rule (fix I12, plan <code>doc/plans/actual-revenue-name-match-fix-plan-2026-12-19.html</code> rev 3). Never a birth year, club, e-mail hash, edit token or fencer id. Plan <code>doc/plans/participation-list-and-actual-revenue-report-plan-2026-12-19.html</code>, release 3 (rev 2 and rev 4, signed 2026-12-19). Sheet <code>doc/plans/actual-revenue-report-sheet-2026-12-19.html</code>.</td>
 <td>ACTREV.01–32</td>
-<td><strong>Released</strong> ACTREV.01–28 (2026-12-19, main b4c713ff, CERT + PROD); fix I12/I13 (ACTREV.29–32) built, not released</td>
+<td><strong>Released</strong> ACTREV.01–28 (2026-12-19, main b4c713ff, CERT + PROD). Fix I12/I13 (ACTREV.29–32) <strong>Released</strong> (2026-12-19, main ac5f32ed, CERT + PROD).</td>
 <td></td>
 </tr>
 <tr>
@@ -10874,7 +10874,7 @@
 </table></div>
 </section>
 <section class="section-card detail"><h2 id="the-participation-list-of-an-event-plist-fr-196">The participation list of an event (PLIST.*, FR-196)</h2>
-<p>Acceptance IDs of release 2 of plan <code>doc/plans/participation-list-and-actual-revenue-report-plan-2026-12-19.html</code> (rev 2, signed 2026-12-19: &quot;Sign&quot;), with D1 = A and D2 = A of the facts page <code>doc/plans/participation-list-source-facts-2026-12-19.html</code> (signed 2026-12-19). Registered before any code. PLIST.31–33 have the wording of D2 A; PLIST.34 comes from D1 A; PLIST.35 is the table of the fact of PROD that D2 A needs; PLIST.36–37 test two rows of the plan that had no test ID (the staging report, the LOCAL mirror). PLIST.38–40 come from rev 4 of the plan (signed 2026-12-19: &quot;Sign rev 4 and the three amendments&quot;). PLIST.41 comes from the fix of I10, PLIST.42 from the fix of I11 (D2 A, signed 2026-12-19: &quot;Sign, D2 = A&quot;), PLIST.43–45 from the fix of I13. All names are invented. Release 2 is released (2026-12-19, commit fa83c5f9, main 72616bcc, CI 50513659380, Release 50513920861 with deploy-prod). A query on CERT and on PROD after the deploy showed both tables, the column <code>txt_ftl_status</code>, both functions, the operation in the apply, no SELECT for <code>anon</code> and <code>authenticated</code>, and the same counts (909 tournaments, 3,244 results, 382 fencers).</p>
+<p>Acceptance IDs of release 2 of plan <code>doc/plans/participation-list-and-actual-revenue-report-plan-2026-12-19.html</code> (rev 2, signed 2026-12-19: &quot;Sign&quot;), with D1 = A and D2 = A of the facts page <code>doc/plans/participation-list-source-facts-2026-12-19.html</code> (signed 2026-12-19). Registered before any code. PLIST.31–33 have the wording of D2 A. PLIST.34 comes from D1 A. PLIST.35 is the table of the fact of PROD that D2 A needs. PLIST.36–37 test two rows of the plan that had no test ID (the staging report, the LOCAL mirror). PLIST.38–40 come from rev 4 of the plan (signed 2026-12-19: &quot;Sign rev 4 and the three amendments&quot;). PLIST.41 comes from the fix of I10, PLIST.42 from the fix of I11 (D2 A, signed 2026-12-19: &quot;Sign, D2 = A&quot;), PLIST.43–45 from the fix of I13. All names are invented. Release 2 is released (2026-12-19, commit fa83c5f9, main 72616bcc, CI 50513659380, Release 50513920861 with deploy-prod). A query on CERT and on PROD after the deploy showed both tables, the column <code>txt_ftl_status</code>, both functions, the operation in the apply, no SELECT for <code>anon</code> and <code>authenticated</code>, and the same counts (909 tournaments, 3,244 results, 382 fencers). The fix of I13 is released (2026-12-19, commit b728d92a, main ac5f32ed, CI 50529010227, Release 50529282074 with deploy-prod). The CERT ingest again (run 50532399326) and the promote (run 50533046880) wrote the list of PEW5efs-2026-2027 again. A query showed the same list on CERT and PROD: 254 pairs, 15 of them V0, the same row hash, and 110 results.</p>
 <div class="tablewrap"><table>
 <thead>
 <tr>
@@ -11185,21 +11185,21 @@
 <td>Fix I13 (plan <code>doc/plans/actual-revenue-name-match-fix-plan-2026-12-19.html</code> rev 3, signed 2026-12-19: &quot;Sign rev 3&quot;): the own age mark of a row wins over the one category of an entry, a pool round included.</td>
 <td>pytest</td>
 <td><code>python/tests/test_participation_list.py</code></td>
-<td>Built</td>
+<td>Released</td>
 </tr>
 <tr>
 <td>PLIST.44</td>
 <td>Fix I13: with no age mark, the one category of a bracket wins over the one category of a pool round.</td>
 <td>pytest</td>
 <td><code>python/tests/test_participation_list.py</code></td>
-<td>Built</td>
+<td>Released</td>
 </tr>
 <tr>
 <td>PLIST.45</td>
 <td>Fix I13: the ingest names the pool rounds (the verdict of the content validation) to the builder.</td>
 <td>pytest</td>
 <td><code>python/tests/test_ingest_participation.py</code></td>
-<td>Built</td>
+<td>Released</td>
 </tr>
 </tbody>
 </table></div>
@@ -11418,28 +11418,28 @@
 <td>Fix I12 (plan <code>doc/plans/actual-revenue-name-match-fix-plan-2026-12-19.html</code> rev 3, D1 A): the surname and the first name the other way round are one person.</td>
 <td>pgTAP</td>
 <td><code>supabase/tests/166_event_actual_revenue_report.sql</code></td>
-<td>Built</td>
+<td>Released</td>
 </tr>
 <tr>
 <td>ACTREV.30</td>
 <td>Fix I12: a title in the surname of the entry is not a word of the name.</td>
 <td>pgTAP</td>
 <td><code>supabase/tests/166_event_actual_revenue_report.sql</code></td>
-<td>Built</td>
+<td>Released</td>
 </tr>
 <tr>
 <td>ACTREV.31</td>
-<td>Fix I12: another country is the same person; another age category is another person.</td>
+<td>Fix I12: another country is the same person. Another age category is another person.</td>
 <td>pgTAP</td>
 <td><code>supabase/tests/166_event_actual_revenue_report.sql</code></td>
-<td>Built</td>
+<td>Released</td>
 </tr>
 <tr>
 <td>ACTREV.32</td>
 <td>Fix I12 (D3 A): the marks of the entry list use the same rule.</td>
 <td>pgTAP</td>
 <td><code>supabase/tests/166_event_actual_revenue_report.sql</code></td>
-<td>Built</td>
+<td>Released</td>
 </tr>
 </tbody>
 </table></div>
@@ -11454,5 +11454,5 @@
 </section></main>
 </div>
 <nav class="pager" aria-label="Documentation navigation"><a class="registry" href="handbook/index.html">← Current handbook</a><a class="next" href="adr/index.html">ADR registry →</a></nav>
-<footer class="foot">Generated from <code>requirements-traceability-matrix.md</code> · source SHA-256 <code>27801e1a5cb2c873de301df5c880cfc9a6b1079d2c0c03c042d97dab1ac63851</code></footer>
+<footer class="foot">Generated from <code>requirements-traceability-matrix.md</code> · source SHA-256 <code>907d05d2d217bfed435e3199528b9899b3c723a92388d5a9d17e63bca1d512b2</code></footer>
 </div></body></html>
