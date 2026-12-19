@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="doc-source" content="requirements-traceability-matrix.md">
-<meta name="doc-source-sha256" content="cb5f42e314951422a32f2025d249c28de8cd2fd3ef0bf8cb595fe6d6eddb7982">
+<meta name="doc-source-sha256" content="27801e1a5cb2c873de301df5c880cfc9a6b1079d2c0c03c042d97dab1ac63851">
 <title>Requirements Traceability Matrix (RTM) · SPWS</title>
 <link rel="stylesheet" href="adr/assets/adr.css">
 </head>
 <body><div class="page">
 <header class="mast">
   <div><p class="eyebrow">SPWS · Project Documentation</p><h1>Requirements Traceability Matrix (RTM)</h1><p class="dek">Project documentation for the SPWS Automated Ranklist System — generated from the retained Markdown source.</p></div>
-  <aside class="facts" aria-label="Document metadata"><dl><div><dt>Source</dt><dd><code>requirements-traceability-matrix.md</code></dd></div><div><dt>Length</dt><dd>2026 lines</dd></div><div><dt>Kind</dt><dd>Project documentation</dd></div></dl></aside>
+  <aside class="facts" aria-label="Document metadata"><dl><div><dt>Source</dt><dd><code>requirements-traceability-matrix.md</code></dd></div><div><dt>Length</dt><dd>2033 lines</dd></div><div><dt>Kind</dt><dd>Project documentation</dd></div></dl></aside>
 </header>
 <div class="layout">
   <nav class="toc" aria-label="Contents"><p class="kicker">On this page</p><ol><li class="depth-2"><a href="#functional-requirements">Functional Requirements</a></li><li class="depth-2"><a href="#non-functional-requirements">Non-Functional Requirements</a></li><li class="depth-2"><a href="#coverage-summary">Coverage Summary</a></li><li class="depth-2"><a href="#rebuild-infrastructure-phase-2b-adr-050-adr-055">Rebuild Infrastructure (Phase 2b — ADR-050 / ADR-055)</a></li><li class="depth-2"><a href="#versioned-season-scoring-and-pzsz-ranking-ss26">Versioned season scoring and PZSz ranking (SS26.*)</a></li><li class="depth-3"><a href="#migration-preflight-over-existing-constants-and-data">Migration preflight over existing constants and data</a></li><li class="depth-2"><a href="#2026-2027-scoring-engine-se27">2026/2027 scoring engine (SE27.*)</a></li><li class="depth-2"><a href="#admin-ranking-buckets-and-the-season-edit-card-adm27">Admin ranking buckets and the season edit card (ADM27.*)</a></li><li class="depth-2"><a href="#international-field-size-and-recompute-provenance-intl-recomp-prov">International field size and recompute provenance (INTL.*, RECOMP.PROV.*)</a></li><li class="depth-2"><a href="#international-admission-and-nationality-per-season-adm-id-nat">International admission and nationality per season (ADM.ID.*, NAT.*)</a></li><li class="depth-2"><a href="#each-result-printed-pol-gets-a-fencer-adm-pol">Each result printed POL gets a fencer (ADM.POL.*)</a></li><li class="depth-2"><a href="#wordpress-site-navigation-and-the-environment-split-wp-ce-demo">WordPress site navigation and the environment split (WP.*, CE.DEMO.*)</a></li><li class="depth-2"><a href="#calendar-drum-step-buttons-and-translation-completeness-cm-cb-tr-title">Calendar drum, step buttons and translation completeness (CM.*, CB.*, TR.*, TITLE.*)</a></li><li class="depth-2"><a href="#active-season-computed-on-read-as">Active season computed on read (AS.*)</a></li><li class="depth-2"><a href="#pzsz-results-by-surname-first-name-and-birth-year-pzsz-adm-pzsz-sl-pzsz-route-pzsz-js-pzsz-cal-pzsz-date-pzsz-cap-pzsz-store-pzsz-let-pzsz-prov-pzsz-mirror">PZSz results by surname, first name and birth year (PZSZ.ADM.*, PZSZ.SL.*, PZSZ.ROUTE.*, PZSZ.JS.*, PZSZ.CAL.*, PZSZ.DATE.*, PZSZ.CAP.*, PZSZ.STORE.*, PZSZ.LET.*, PZSZ.PROV.*, PZSZ.MIRROR.*)</a></li><li class="depth-2"><a href="#ingest-and-promote-for-every-organizer-route">Ingest and promote for every organizer (ROUTE.*)</a></li><li class="depth-2"><a href="#ranklist-points-display-rt-round">Ranklist points display (RT.ROUND.*)</a></li><li class="depth-2"><a href="#equal-totals-share-a-place-rank-tie">Equal totals share a place (RANK.TIE.*)</a></li><li class="depth-2"><a href="#github-actions-workflows-and-the-repository-wf-repo-fetool">GitHub Actions workflows and the repository (WF*, REPO.*, FETOOL.*)</a></li><li class="depth-2"><a href="#results-links-set-in-admin-only-calurl">Results links set in Admin only (CALURL.*)</a></li><li class="depth-2"><a href="#first-names-in-capitals-and-local-s-start-lists-namecase-localsl">First names in capitals and LOCAL&#x27;s start lists (NAMECASE.*, LOCALSL.*)</a></li><li class="depth-2"><a href="#event-details-from-cert-to-prod-one-contract-for-every-calendar-scraper-calsync">Event details from CERT to PROD, one contract for every calendar scraper (CALSYNC.*)</a></li><li class="depth-2"><a href="#branch-merge-and-release-names-naming">Branch, merge and release names (NAMING.*)</a></li><li class="depth-2"><a href="#release-notes-on-every-release-run-relnotes">Release notes on every Release run (RELNOTES.*)</a></li><li class="depth-2"><a href="#ci-test-summaries-cisum">CI test summaries (CISUM.*)</a></li><li class="depth-2"><a href="#final-brackets-the-organizer-registry-and-run-names-final-engine-route-org-runname">Final brackets, the organizer registry and run names (FINAL.*, ENGINE.*, ROUTE.ORG.*, RUNNAME.*)</a></li><li class="depth-2"><a href="#one-apply-on-both-sides-and-the-promote-ledger-certapply-apply-replace-apply-reserve-ledger-run-prior">One apply on both sides and the promote ledger (CERTAPPLY.*, APPLY.REPLACE.*, APPLY.RESERVE.*, LEDGER.*, RUN.PRIOR.*)</a></li><li class="depth-2"><a href="#the-hourly-results-sync-sync">The hourly results sync (SYNC.*)</a></li><li class="depth-2"><a href="#stuck-competitions-and-repeated-name-cells-stuck-name-cells">Stuck competitions and repeated name cells (STUCK.*, NAME.CELLS.*)</a></li><li class="depth-2"><a href="#override-drift-linked-rows-and-an-event-s-weapons-ovr-drift-excluded-weapon-event">Override drift, linked rows and an event&#x27;s weapons (OVR.DRIFT.*, EXCLUDED.*, WEAPON.EVENT.*)</a></li><li class="depth-2"><a href="#source-consistency-and-the-source-re-read-src-cons-src-regr">Source consistency and the source re-read (SRC.CONS.*, SRC.REGR.*)</a></li><li class="depth-2"><a href="#each-fencer-once-and-refusals-that-say-what-they-mean-identity-once-refusal-say">Each fencer once, and refusals that say what they mean (IDENTITY.ONCE.*, REFUSAL.SAY.*)</a></li><li class="depth-2"><a href="#a-run-that-writes-nothing-says-so-plan-line">A run that writes nothing says so (PLAN.LINE.*)</a></li><li class="depth-2"><a href="#a-past-season-s-open-event-4fence-s-second-bronze-every-known-combined-bracket-a-refused-ftl-sign-in-promo-life-18-fourfence-bronze-03-07-src-regr-05-ftl-refused-01-04">A past season&#x27;s open event, 4fence&#x27;s second bronze, every known combined bracket, a refused FTL sign-in (PROMO.LIFE.18, FOURFENCE.BRONZE.03–07, SRC.REGR.05, FTL.REFUSED.01–04)</a></li><li class="depth-2"><a href="#fencingtimelive-read-under-a-daily-cap-with-one-reused-session-and-a-name-ftl-sync-ftl-01-sync-sel-06-09-sync-cycle-10-16-src-regr-10-13">FencingTimeLive read under a daily cap, with one reused session and a name (FTL.*, SYNC.FTL.01, SYNC.SEL.06–09, SYNC.CYCLE.10–16, SRC.REGR.10–13)</a></li><li class="depth-2"><a href="#the-closing-plan-of-4-november-2026-past-season-events-closed-pool-rounds-known-by-content-the-second-ftl-block-close-past-01-05-event-past-ftl-de-01-05-intl-sched-03-04-and-06-07-ftl-off-01-02-ftl-403-01-ftl-budget-10-ftl-wf-02-src-regr-14">The closing plan of 4 November 2026: past-season events closed, pool rounds known by content, the second FTL block (CLOSE.PAST.01–05, EVENT.PAST, FTL.DE.01–05, INTL.SCHED.03–04 and 06–07, FTL.OFF.01–02, FTL.403.01, FTL.BUDGET.10, FTL.WF.02, SRC.REGR.14)</a></li><li class="depth-2"><a href="#when-the-daily-close-looks-at-past-seasons-4-november-2026-close-win-01-02-close-seed-01-02-life-season-01-07">When the daily close looks at past seasons, 4 November 2026 (CLOSE.WIN.01–02, CLOSE.SEED.01–02, LIFE.SEASON.01–07)</a></li><li class="depth-2"><a href="#the-entry-list-s-tiles-show-the-selection-fold-elsel">The entry list&#x27;s tiles show the selection (FOLD.*, ELSEL.*)</a></li><li class="depth-2"><a href="#an-administrator-removes-an-entry-regdel-elrem">An administrator removes an entry (REGDEL.*, ELREM.*)</a></li><li class="depth-2"><a href="#registration-names-one-form-titles-apart-reversed-fields-caught-rfname">Registration names: one form, titles apart, reversed fields caught (RFNAME.*)</a></li><li class="depth-2"><a href="#registration-birth-year-a-decade-grid-inside-the-season-s-range-rfyear">Registration birth year: a decade grid inside the season&#x27;s range (RFYEAR.*)</a></li><li class="depth-2"><a href="#registration-country-a-pick-list-a-flag-and-a-filter-rfctry">Registration country: a pick-list, a flag and a filter (RFCTRY.*)</a></li><li class="depth-2"><a href="#the-evf-ranking-s-countries-fill-entries-without-one-evfctry">The EVF ranking&#x27;s countries fill entries without one (EVFCTRY.*)</a></li><li class="depth-2"><a href="#the-roster-s-nationality-one-spelling-kept-to-the-evf-ranking-rnat">The roster&#x27;s nationality: one spelling, kept to the EVF ranking (RNAT.*)</a></li><li class="depth-2"><a href="#an-administrator-edits-an-entry-rfadm">An administrator edits an entry (RFADM.*)</a></li><li class="depth-2"><a href="#the-name-list-under-surname-rfac-01-30-rfac-34-35">The name list under SURNAME (RFAC.01–30, RFAC.34–35)</a></li><li class="depth-2"><a href="#name-folding-repaired-every-accented-letter-folds-to-its-base-i27-rfac-31-33">Name folding repaired: every accented letter folds to its base (I27, RFAC.31–33)</a></li><li class="depth-2"><a href="#seeding-by-the-organiser-s-ranking-evfseed">Seeding by the organiser&#x27;s ranking (EVFSEED.*)</a></li><li class="depth-2"><a href="#the-entry-list-shows-the-ranking-place-elrank">The entry list shows the ranking place (ELRANK.*)</a></li><li class="depth-2"><a href="#event-revenue-forecast-revfc">Event revenue forecast (REVFC.*)</a></li><li class="depth-2"><a href="#preflight-s-whitespace-gate-sees-uncommitted-and-new-files-wsgate">Preflight&#x27;s whitespace gate sees uncommitted and new files (WSGATE.*)</a></li><li class="depth-2"><a href="#the-api-test-of-fencing-time-s-final-results-api-ftlchk">The API test of Fencing Time&#x27;s Final Results API (FTLCHK.*)</a></li><li class="depth-2"><a href="#fencingtimelive-read-through-the-final-results-api-and-a-weapon-in-the-results-joins-the-event-adr-121">FencingTimeLive read through the Final Results API, and a weapon in the results joins the event (ADR-121)</a></li><li class="depth-2"><a href="#a-listing-that-the-final-results-api-does-not-give-from-a-local-file-adr-122">A listing that the Final Results API does not give, from a local file (ADR-122)</a></li><li class="depth-2"><a href="#a-renamed-event-the-gate-the-apply-the-dry-run-of-the-mirror-and-its-report-adr-121-adr-108-adr-081-amendments-of-2026-11-29">A renamed event: the gate, the apply, the dry run of the mirror and its report (ADR-121, ADR-108, ADR-081 amendments of 2026-11-29)</a></li><li class="depth-2"><a href="#planned-completed-in-one-write-i139-adr-077-and-adr-108-amendments-of-2026-11-29">PLANNED → COMPLETED in one write (I139, ADR-077 and ADR-108 amendments of 2026-11-29)</a></li><li class="depth-2"><a href="#evf-seed-files-for-an-evf-event-evffile-evfpick-evffill-evfmirror">EVF seed files for an EVF event (EVFFILE.*, EVFPICK.*, EVFFILL.*, EVFMIRROR.*)</a></li><li class="depth-2"><a href="#pools-mixed-only-for-ppw-and-mpw-events-mixorg-ftlsum">POOLS-MIXED only for PPW and MPW events (MIXORG.*, FTLSUM.*)</a></li><li class="depth-2"><a href="#the-age-category-of-each-de-file-ftage">The age category of each DE file (FTAGE.*)</a></li><li class="depth-2"><a href="#a-fencer-s-birth-year-range-and-the-recompute-move-report-byrange-rord">A fencer&#x27;s birth year range and the recompute move report (BYRANGE.*, RORD.*)</a></li><li class="depth-2"><a href="#hourly-results-sync-cycles-only-on-a-day-with-an-event-sync-day-fr-186">Hourly results-sync cycles only on a day with an event (SYNC.DAY.*, FR-186)</a></li><li class="depth-2"><a href="#the-results-sync-reads-an-engine-with-a-delay-after-the-delay-delay-readers-01-fr-187">The results sync reads an engine with a delay after the delay (DELAY.*, READERS.01, FR-187)</a></li><li class="depth-2"><a href="#reports-the-ophardt-reader-and-the-tools-of-the-international-route-stg-popurl-oph-oph-row-oph-evt-05-07-final-wpn-13-14-gate-local-01-planchk">Reports, the Ophardt reader and the tools of the international route (STG.*, POPURL.OPH.*, OPH.ROW.*, OPH.EVT.05–07, FINAL.WPN.13–14, GATE.LOCAL.01, PLANCHK.*)</a></li><li class="depth-2"><a href="#the-audit-log-stays-small-and-a-check-measures-the-size-audsz-fr-188">The audit log stays small, and a check measures the size (AUDSZ.*, FR-188)</a></li><li class="depth-2"><a href="#health-snapshot-telemetry-counts-and-the-health-dashboard-health-telem-tm-tmgate-tmperf-tmarch-hdash-fr-189-fr-190-fr-191-fr-192">Health snapshot, telemetry counts and the Health dashboard (HEALTH.*, TELEM.*, TM.*, TMGATE.*, TMPERF.*, TMARCH.*, HDASH.*, FR-189, FR-190, FR-191, FR-192)</a></li><li class="depth-2"><a href="#the-graph-and-the-rag-before-a-commit-and-a-push-know-nfr-19">The graph and the RAG before a commit and a push (KNOW.*, NFR-19)</a></li><li class="depth-2"><a href="#each-page-runs-one-whole-release-verstamp-verguard-nfr-20">Each page runs one whole release (VERSTAMP.*, VERGUARD.*, NFR-20)</a></li><li class="depth-2"><a href="#browser-tests-in-ci-and-the-live-check-after-a-release-pwci-cisum-09-n1-n3-live-nfr-21">Browser tests in CI and the live check after a release (PWCI.*, CISUM.09, N1–N3, LIVE.*, NFR-21)</a></li><li class="depth-2"><a href="#the-content-of-a-source-decides-what-an-entry-is-cv-intl-cv-dom-cv-run-cv-gate-cv-promote-cv-evfchk-12-18-ftlauth-end-fr-193-fr-194-nfr-22">The content of a source decides what an entry is (CV.*, INTL.CV, DOM.CV, RUN.CV, GATE.CV, PROMOTE.CV, EVFCHK.12–18, FTLAUTH.END, FR-193, FR-194, NFR-22)</a></li><li class="depth-2"><a href="#the-entry-list-of-a-started-event-for-the-administrator-pastel-fr-195">The entry list of a started event, for the administrator (PASTEL.*, FR-195)</a></li><li class="depth-2"><a href="#the-ingest-writes-the-fencer-into-the-entry-entlink-fr-198">The ingest writes the fencer into the entry (ENTLINK.*, FR-198)</a></li><li class="depth-2"><a href="#the-participation-list-of-an-event-plist-fr-196">The participation list of an event (PLIST.*, FR-196)</a></li><li class="depth-2"><a href="#the-actual-revenue-report-actrev-fr-197">The actual revenue report (ACTREV.*, FR-197)</a></li><li class="depth-2"><a href="#cross-references">Cross-references</a></li></ol></nav>
@@ -1319,16 +1319,16 @@
 </tr>
 <tr>
 <td>FR-196</td>
-<td><strong>Each event with our registration on on PROD keeps its participation list.</strong> The ingest stores one pair for each fencer and weapon that the Fencing Time API gives for the event: the folded name with the country and the weapon is the key, so the pool rounds and the brackets give one pair. A pair holds the name, the country, the gender, the age category and a mark: none for a place, DNF, DNQ, DNS (also a fencer of the source with no result row, D1 A) or EXCLUDED. A pair with a place, DNF or DNQ is counted. A pair also keeps its Fencing Time status, Scratched or CheckedIn (rev 4, signed 2026-12-19). The run records the plan operation <code>replace_event_participants</code> only when the switch of the event is on on PROD: the refresh reads it and keeps the fact on CERT, and writes no switch (D2 A). The apply writes the list on CERT and on PROD, also on a skip. No fencer link, no birth year. Plan <code>doc/plans/participation-list-and-actual-revenue-report-plan-2026-12-19.html</code>, release 2 (rev 2, signed 2026-12-19); facts page <code>doc/plans/participation-list-source-facts-2026-12-19.html</code> (D1 A, D2 A).</td>
-<td>PLIST.01–42</td>
+<td><strong>Each event with our registration on on PROD keeps its participation list.</strong> The ingest stores one pair for each fencer and weapon that the Fencing Time API gives for the event: the folded name with the country and the weapon is the key, so the pool rounds and the brackets give one pair. A pair holds the name, the country, the gender, the age category and a mark: none for a place, DNF, DNQ, DNS (also a fencer of the source with no result row, D1 A) or EXCLUDED. A pair with a place, DNF or DNQ is counted. The age category of a pair is the own age mark of the source first, then a bracket, then a pool round (fix I13). A pair also keeps its Fencing Time status, Scratched or CheckedIn (rev 4, signed 2026-12-19). The run records the plan operation <code>replace_event_participants</code> only when the switch of the event is on on PROD: the refresh reads it and keeps the fact on CERT, and writes no switch (D2 A). The apply writes the list on CERT and on PROD, also on a skip. No fencer link, no birth year. Plan <code>doc/plans/participation-list-and-actual-revenue-report-plan-2026-12-19.html</code>, release 2 (rev 2, signed 2026-12-19); facts page <code>doc/plans/participation-list-source-facts-2026-12-19.html</code> (D1 A, D2 A).</td>
+<td>PLIST.01–45</td>
 <td><strong>Released</strong> (2026-12-19, main 72616bcc, CERT + PROD); fixes I10 and I11 (PLIST.41–42) <strong>Released</strong> (2026-12-19, main 3defdaad, CERT + PROD)</td>
 <td></td>
 </tr>
 <tr>
 <td>FR-197</td>
-<td><strong>The organiser reads the actual revenue of an event, „Przychód rzeczywisty”.</strong> <code>fn_event_actual_revenue_report(event, key)</code> checks the live report key of the event as the forecast does and counts the fees from the participation list of FR-196: a fencer pays the fee of the tier of the counted pairs (a place, DNF or DNQ). The answer has four lists: entries eligible for a refund (a weapon with no counted and no excluded pair), fencers who took part with no entry, pairs excluded by the source, and pairs scratched in Fencing Time with „took part in the weapon” (rev 4). The page opens on the actual report when the event has a list and has the switch „Prognoza przychodu” · „Przychód rzeczywisty”; the .ods has three more tabs. For a signed-in administrator, the entry list of a started event marks each weapon „startował(a)” or „brak w wynikach” (<code>fn_entry_participation_marks</code>). Never a birth year, club, e-mail hash, edit token or fencer id. Plan <code>doc/plans/participation-list-and-actual-revenue-report-plan-2026-12-19.html</code>, release 3 (rev 2 and rev 4, signed 2026-12-19); sheet <code>doc/plans/actual-revenue-report-sheet-2026-12-19.html</code>.</td>
-<td>ACTREV.01–28</td>
-<td>Built (2026-12-19, not released)</td>
+<td><strong>The organiser reads the actual revenue of an event, „Przychód rzeczywisty”.</strong> <code>fn_event_actual_revenue_report(event, key)</code> checks the live report key of the event as the forecast does and counts the fees from the participation list of FR-196: a fencer pays the fee of the tier of the counted pairs (a place, DNF or DNQ). The answer has four lists: entries eligible for a refund (a weapon with no counted and no excluded pair), fencers who took part with no entry, pairs excluded by the source, and pairs scratched in Fencing Time with „took part in the weapon” (rev 4). The page opens on the actual report when the event has a list and has the switch „Prognoza przychodu” · „Przychód rzeczywisty”; the .ods has three more tabs. For a signed-in administrator, the entry list of a started event marks each weapon „startował(a)” or „brak w wynikach” (<code>fn_entry_participation_marks</code>). An entry and a pair are one person when their name keys (no title, folded, words in any order) are equal and the age categories agree; the country is not in the rule (fix I12, plan <code>doc/plans/actual-revenue-name-match-fix-plan-2026-12-19.html</code> rev 3). Never a birth year, club, e-mail hash, edit token or fencer id. Plan <code>doc/plans/participation-list-and-actual-revenue-report-plan-2026-12-19.html</code>, release 3 (rev 2 and rev 4, signed 2026-12-19); sheet <code>doc/plans/actual-revenue-report-sheet-2026-12-19.html</code>.</td>
+<td>ACTREV.01–32</td>
+<td><strong>Released</strong> ACTREV.01–28 (2026-12-19, main b4c713ff, CERT + PROD); fix I12/I13 (ACTREV.29–32) built, not released</td>
 <td></td>
 </tr>
 <tr>
@@ -10874,7 +10874,7 @@
 </table></div>
 </section>
 <section class="section-card detail"><h2 id="the-participation-list-of-an-event-plist-fr-196">The participation list of an event (PLIST.*, FR-196)</h2>
-<p>Acceptance IDs of release 2 of plan <code>doc/plans/participation-list-and-actual-revenue-report-plan-2026-12-19.html</code> (rev 2, signed 2026-12-19: &quot;Sign&quot;), with D1 = A and D2 = A of the facts page <code>doc/plans/participation-list-source-facts-2026-12-19.html</code> (signed 2026-12-19). Registered before any code. PLIST.31–33 have the wording of D2 A; PLIST.34 comes from D1 A; PLIST.35 is the table of the fact of PROD that D2 A needs; PLIST.36–37 test two rows of the plan that had no test ID (the staging report, the LOCAL mirror). PLIST.38–40 come from rev 4 of the plan (signed 2026-12-19: &quot;Sign rev 4 and the three amendments&quot;). PLIST.41 comes from the fix of I10, PLIST.42 from the fix of I11 (D2 A, signed 2026-12-19: &quot;Sign, D2 = A&quot;). All names are invented. Release 2 is released (2026-12-19, commit fa83c5f9, main 72616bcc, CI 50513659380, Release 50513920861 with deploy-prod). A query on CERT and on PROD after the deploy showed both tables, the column <code>txt_ftl_status</code>, both functions, the operation in the apply, no SELECT for <code>anon</code> and <code>authenticated</code>, and the same counts (909 tournaments, 3,244 results, 382 fencers).</p>
+<p>Acceptance IDs of release 2 of plan <code>doc/plans/participation-list-and-actual-revenue-report-plan-2026-12-19.html</code> (rev 2, signed 2026-12-19: &quot;Sign&quot;), with D1 = A and D2 = A of the facts page <code>doc/plans/participation-list-source-facts-2026-12-19.html</code> (signed 2026-12-19). Registered before any code. PLIST.31–33 have the wording of D2 A; PLIST.34 comes from D1 A; PLIST.35 is the table of the fact of PROD that D2 A needs; PLIST.36–37 test two rows of the plan that had no test ID (the staging report, the LOCAL mirror). PLIST.38–40 come from rev 4 of the plan (signed 2026-12-19: &quot;Sign rev 4 and the three amendments&quot;). PLIST.41 comes from the fix of I10, PLIST.42 from the fix of I11 (D2 A, signed 2026-12-19: &quot;Sign, D2 = A&quot;), PLIST.43–45 from the fix of I13. All names are invented. Release 2 is released (2026-12-19, commit fa83c5f9, main 72616bcc, CI 50513659380, Release 50513920861 with deploy-prod). A query on CERT and on PROD after the deploy showed both tables, the column <code>txt_ftl_status</code>, both functions, the operation in the apply, no SELECT for <code>anon</code> and <code>authenticated</code>, and the same counts (909 tournaments, 3,244 results, 382 fencers).</p>
 <div class="tablewrap"><table>
 <thead>
 <tr>
@@ -11180,6 +11180,27 @@
 <td><code>python/tests/test_promotion_refresh.py</code></td>
 <td>Released</td>
 </tr>
+<tr>
+<td>PLIST.43</td>
+<td>Fix I13 (plan <code>doc/plans/actual-revenue-name-match-fix-plan-2026-12-19.html</code> rev 3, signed 2026-12-19: &quot;Sign rev 3&quot;): the own age mark of a row wins over the one category of an entry, a pool round included.</td>
+<td>pytest</td>
+<td><code>python/tests/test_participation_list.py</code></td>
+<td>Built</td>
+</tr>
+<tr>
+<td>PLIST.44</td>
+<td>Fix I13: with no age mark, the one category of a bracket wins over the one category of a pool round.</td>
+<td>pytest</td>
+<td><code>python/tests/test_participation_list.py</code></td>
+<td>Built</td>
+</tr>
+<tr>
+<td>PLIST.45</td>
+<td>Fix I13: the ingest names the pool rounds (the verdict of the content validation) to the builder.</td>
+<td>pytest</td>
+<td><code>python/tests/test_ingest_participation.py</code></td>
+<td>Built</td>
+</tr>
 </tbody>
 </table></div>
 </section>
@@ -11201,195 +11222,223 @@
 <td>A wrong key, a revoked key and the key of a different event get nothing.</td>
 <td>pgTAP</td>
 <td><code>supabase/tests/166_event_actual_revenue_report.sql</code></td>
-<td>Built</td>
+<td>Released</td>
 </tr>
 <tr>
 <td>ACTREV.02</td>
 <td>An event with no list gets the answer „no list” (has_list false), not an error.</td>
 <td>pgTAP</td>
 <td><code>supabase/tests/166_event_actual_revenue_report.sql</code></td>
-<td>Built</td>
+<td>Released</td>
 </tr>
 <tr>
 <td>ACTREV.03</td>
 <td>A fencer with one, two and three counted pairs gets the fee of that tier.</td>
 <td>pgTAP</td>
 <td><code>supabase/tests/166_event_actual_revenue_report.sql</code></td>
-<td>Built</td>
+<td>Released</td>
 </tr>
 <tr>
 <td>ACTREV.04</td>
 <td>A pair with DNF or DNQ is in the fee. A pair with DNS or EXCLUDED is not.</td>
 <td>pgTAP</td>
 <td><code>supabase/tests/166_event_actual_revenue_report.sql</code></td>
-<td>Built</td>
+<td>Released</td>
 </tr>
 <tr>
 <td>ACTREV.05</td>
 <td>An entry with no counted pair is in the refund list with its full declared fee.</td>
 <td>pgTAP</td>
 <td><code>supabase/tests/166_event_actual_revenue_report.sql</code></td>
-<td>Built</td>
+<td>Released</td>
 </tr>
 <tr>
 <td>ACTREV.06</td>
 <td>An entry of three weapons with two counted pairs is in the refund list with the difference of the two tiers.</td>
 <td>pgTAP</td>
 <td><code>supabase/tests/166_event_actual_revenue_report.sql</code></td>
-<td>Built</td>
+<td>Released</td>
 </tr>
 <tr>
 <td>ACTREV.07</td>
 <td>An entry whose only pair has DNS is in the refund list.</td>
 <td>pgTAP</td>
 <td><code>supabase/tests/166_event_actual_revenue_report.sql</code></td>
-<td>Built</td>
+<td>Released</td>
 </tr>
 <tr>
 <td>ACTREV.08</td>
 <td>A counted pair with no entry is in the list „took part, no entry”.</td>
 <td>pgTAP</td>
 <td><code>supabase/tests/166_event_actual_revenue_report.sql</code></td>
-<td>Built</td>
+<td>Released</td>
 </tr>
 <tr>
 <td>ACTREV.09</td>
 <td>A pair with EXCLUDED is only in the list of the source exclusions, and the entry of that fencer is not in the refund list.</td>
 <td>pgTAP</td>
 <td><code>supabase/tests/166_event_actual_revenue_report.sql</code></td>
-<td>Built</td>
+<td>Released</td>
 </tr>
 <tr>
 <td>ACTREV.10</td>
 <td>A name with Polish letters and different capitals is equal in the entry and in the pair.</td>
 <td>pgTAP</td>
 <td><code>supabase/tests/166_event_actual_revenue_report.sql</code></td>
-<td>Built</td>
+<td>Released</td>
 </tr>
 <tr>
 <td>ACTREV.11</td>
 <td>The removal of an entry does not change the fencers or the total.</td>
 <td>pgTAP</td>
 <td><code>supabase/tests/166_event_actual_revenue_report.sql</code></td>
-<td>Built</td>
+<td>Released</td>
 </tr>
 <tr>
 <td>ACTREV.12</td>
 <td>An object of the answer has exactly its keys: no birth year, club, fencer id or e-mail hash.</td>
 <td>pgTAP</td>
 <td><code>supabase/tests/166_event_actual_revenue_report.sql</code></td>
-<td>Built</td>
+<td>Released</td>
 </tr>
 <tr>
 <td>ACTREV.13</td>
 <td>A visitor calls the report function and not the marks function. The allowlist of 52.7 has one more name.</td>
 <td>pgTAP</td>
 <td><code>supabase/tests/166_event_actual_revenue_report.sql</code>, <code>supabase/tests/52_security_posture.sql</code></td>
-<td>Built</td>
+<td>Released</td>
 </tr>
 <tr>
 <td>ACTREV.14</td>
 <td>The marks function gives „took part” or „no mention” for each entry and weapon, to a signed-in administrator only; NULL for an event with no list.</td>
 <td>pgTAP</td>
 <td><code>supabase/tests/166_event_actual_revenue_report.sql</code></td>
-<td>Built</td>
+<td>Released</td>
 </tr>
 <tr>
 <td>ACTREV.15</td>
 <td>fetchActualRevenueReport sends the event and the key. An error or nothing returns null.</td>
 <td>Vitest</td>
 <td><code>frontend/tests/api.registration.test.ts</code></td>
-<td>Built</td>
+<td>Released</td>
 </tr>
 <tr>
 <td>ACTREV.16</td>
 <td>The actual tables: the tier table and the table by weapon and gender add up to the total.</td>
 <td>Vitest</td>
 <td><code>frontend/tests/actualRevenueReport.test.ts</code></td>
-<td>Built</td>
+<td>Released</td>
 </tr>
 <tr>
 <td>ACTREV.17</td>
 <td>Each test of the forecast module (REVFC.13–16) passes with no change.</td>
 <td>Vitest</td>
 <td><code>frontend/tests/revenueReport.test.ts</code></td>
-<td>Built</td>
+<td>Released</td>
 </tr>
 <tr>
 <td>ACTREV.18</td>
 <td>A fencer with no gender is in the cell „no gender in the source” of the table, and the total still adds up.</td>
 <td>Vitest</td>
 <td><code>frontend/tests/actualRevenueReport.test.ts</code></td>
-<td>Built</td>
+<td>Released</td>
 </tr>
 <tr>
 <td>ACTREV.19</td>
 <td>The page with a list opens on the actual report and has the switch. The page with no list has no switch.</td>
 <td>Vitest</td>
 <td><code>frontend/tests/RevenueReportPage.test.ts</code></td>
-<td>Built</td>
+<td>Released</td>
 </tr>
 <tr>
 <td>ACTREV.20</td>
 <td>The page shows the fencers and the four lists. An empty list shows one line and no table.</td>
 <td>Vitest</td>
 <td><code>frontend/tests/RevenueReportPage.test.ts</code></td>
-<td>Built</td>
+<td>Released</td>
 </tr>
 <tr>
 <td>ACTREV.21</td>
 <td>The page shows „Wyniki nieostateczne” for an event that is not completed.</td>
 <td>Vitest</td>
 <td><code>frontend/tests/RevenueReportPage.test.ts</code></td>
-<td>Built</td>
+<td>Released</td>
 </tr>
 <tr>
 <td>ACTREV.22</td>
 <td>The file has the three new tabs. Each total is a formula with its stored value.</td>
 <td>Vitest</td>
 <td><code>frontend/tests/revenueReportOds.test.ts</code></td>
-<td>Built</td>
+<td>Released</td>
 </tr>
 <tr>
 <td>ACTREV.23</td>
 <td>The two switch buttons have their data-tm names, and the Form registry has them.</td>
 <td>Vitest</td>
 <td><code>frontend/tests/telemetry.gate.test.ts</code></td>
-<td>Built</td>
+<td>Released</td>
 </tr>
 <tr>
 <td>ACTREV.24</td>
 <td>The entry list of a started event for an administrator shows the mark of each weapon.</td>
 <td>Vitest</td>
 <td><code>frontend/tests/EntryList.test.ts</code>, <code>frontend/tests/api.registration.test.ts</code></td>
-<td>Built</td>
+<td>Released</td>
 </tr>
 <tr>
 <td>ACTREV.25</td>
 <td>The entry list for a visitor, before the start day, and for an event with no list, shows no mark.</td>
 <td>Vitest</td>
 <td><code>frontend/tests/EntryList.test.ts</code></td>
-<td>Built</td>
+<td>Released</td>
 </tr>
 <tr>
 <td>ACTREV.26</td>
 <td>Each new text exists in Polish and in English.</td>
 <td>Vitest</td>
 <td><code>frontend/tests/locale-parity.test.ts</code></td>
-<td>Built</td>
+<td>Released</td>
 </tr>
 <tr>
 <td>ACTREV.27</td>
 <td>The report gives each scratched pair with name, country, weapon and „took part”, and no amount.</td>
 <td>pgTAP</td>
 <td><code>supabase/tests/166_event_actual_revenue_report.sql</code></td>
-<td>Built</td>
+<td>Released</td>
 </tr>
 <tr>
 <td>ACTREV.28</td>
 <td>The page shows the list of scratched pairs. An empty list shows one line.</td>
 <td>Vitest</td>
 <td><code>frontend/tests/RevenueReportPage.test.ts</code></td>
+<td>Released</td>
+</tr>
+<tr>
+<td>ACTREV.29</td>
+<td>Fix I12 (plan <code>doc/plans/actual-revenue-name-match-fix-plan-2026-12-19.html</code> rev 3, D1 A): the surname and the first name the other way round are one person.</td>
+<td>pgTAP</td>
+<td><code>supabase/tests/166_event_actual_revenue_report.sql</code></td>
+<td>Built</td>
+</tr>
+<tr>
+<td>ACTREV.30</td>
+<td>Fix I12: a title in the surname of the entry is not a word of the name.</td>
+<td>pgTAP</td>
+<td><code>supabase/tests/166_event_actual_revenue_report.sql</code></td>
+<td>Built</td>
+</tr>
+<tr>
+<td>ACTREV.31</td>
+<td>Fix I12: another country is the same person; another age category is another person.</td>
+<td>pgTAP</td>
+<td><code>supabase/tests/166_event_actual_revenue_report.sql</code></td>
+<td>Built</td>
+</tr>
+<tr>
+<td>ACTREV.32</td>
+<td>Fix I12 (D3 A): the marks of the entry list use the same rule.</td>
+<td>pgTAP</td>
+<td><code>supabase/tests/166_event_actual_revenue_report.sql</code></td>
 <td>Built</td>
 </tr>
 </tbody>
@@ -11405,5 +11454,5 @@
 </section></main>
 </div>
 <nav class="pager" aria-label="Documentation navigation"><a class="registry" href="handbook/index.html">← Current handbook</a><a class="next" href="adr/index.html">ADR registry →</a></nav>
-<footer class="foot">Generated from <code>requirements-traceability-matrix.md</code> · source SHA-256 <code>cb5f42e314951422a32f2025d249c28de8cd2fd3ef0bf8cb595fe6d6eddb7982</code></footer>
+<footer class="foot">Generated from <code>requirements-traceability-matrix.md</code> · source SHA-256 <code>27801e1a5cb2c873de301df5c880cfc9a6b1079d2c0c03c042d97dab1ac63851</code></footer>
 </div></body></html>

@@ -18,14 +18,15 @@
 - *Four lists.* „Do zwrotu wpisowego” has each entry with a weapon that has no counted pair and no EXCLUDED pair. It gives the declared fee, the fee of the kept weapons and the difference.
   The list „Startowali bez zgłoszenia” has each fencer with a counted pair whose folded name no entry has. The list „Wykluczeni w źródle wyników” has each EXCLUDED pair, with no amount.
   The list „Wycofani w Fencing Time (Scratched)” has each pair with that status of Fencing Time. It says if the pair took part in the weapon, and it has no amount.
-  An entry and a pair are one person when `fn_fold_name` gives the same text.
+
+- *One person (fix I12).* An entry and a pair are one person when `fn_participant_name_key` gives the same key and the age categories agree. The key removes a title, folds the text and sorts the words. The category of the entry comes from its birth year, and the category of the pair from the own age mark of the source. The country is not in the rule, because the entry and the source can name different countries for one person (fix I12, plan `doc/plans/actual-revenue-name-match-fix-plan-2026-12-19.html` rev 3, signed 19 Dec 2026, "Sign rev 3").
 - *What a key holder reads.* The fees, and the name, country, gender, age category and weapons of each person of the list. The public results of the event already show these. Never a birth year, club, e-mail hash, edit token or fencer id (ACTREV.12).
 - *The page.* A page with a list opens on the actual report and has the switch „Prognoza przychodu” · „Przychód rzeczywisty”. A page with no list stays as before. The page says „Wyniki nieostateczne” when the event is not COMPLETED, and „Kwoty wynikają z cennika zawodów. System nie zapisuje wpłat.”. The tables use one row type for both reports (`frontend/src/lib/revenueReport.ts`). A fencer with no gender in the source has the columns „Bez płci w źródle”. The `.ods` file gets three more tabs: the actual tables with live formulas, the fencers who took part and the four lists.
 - *The marks of the entry list (idea O4).* For a signed-in administrator, each weapon of an entry of a started event has the mark „startował(a)” or „brak w wynikach” (`fn_entry_participation_marks`). A pair that is not DNS gives „startował(a)”. An EXCLUDED pair also gives „startował(a)”, because the person fenced (S2 A). A visitor reads no mark.
 
 **Alternatives considered.** *Count the entries again with the marks*: rejected, because a person who fenced with no entry would not pay. *Refund an excluded weapon*: rejected by the user, „do not count such positions neither for Revenue nor for Refund”.
 
-**Consequences.** A visitor can call one more function, which checks the key inside (52.7 allowlist, 42 names). The release 2 test PLIST.30 names it as its one exception. pgTAP `166_event_actual_revenue_report.sql` has ACTREV.01–14 and 27. Vitest has ACTREV.15–26 and 28. Migration `20261224000001_event_actual_revenue_report.sql`.
+**Consequences.** A visitor can call one more function, which checks the key inside (52.7 allowlist, 42 names). The release 2 test PLIST.30 names it as its one exception. pgTAP `166_event_actual_revenue_report.sql` has ACTREV.01–14, 27 and 29–32. Vitest has ACTREV.15–26 and 28. Migration `20261224000001_event_actual_revenue_report.sql`.
 
 ## Amendment (2026-12-19, FR-198 — the ingest writes the fencer into the entry)
 

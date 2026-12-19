@@ -1,6 +1,6 @@
 -- pgt-ignore-all lint/safety: pgTAP runs this file in one rolled-back transaction on LOCAL/CI, never on CERT/PROD
 -- =============================================================================
--- ACTREV.01–14, 27 — the actual revenue report of an event (FR-197)
+-- ACTREV.01–14, 27, 29–32 — the actual revenue report of an event (FR-197)
 -- =============================================================================
 -- fn_event_actual_revenue_report(event, key) is the twin of the revenue
 -- forecast (FR-176): it checks the live key of the event, then counts the
@@ -18,7 +18,7 @@
 
 BEGIN;
 
-SELECT plan(37);
+SELECT plan(43);
 
 DO $setup$
 DECLARE
@@ -51,15 +51,41 @@ BEGIN
   PERFORM fn_replace_event_participants(v_ev, jsonb_build_array(
     jsonb_build_object('weapon', 'EPEE',  'name', 'Kowalski Jan',    'country', 'POL', 'gender', 'M', 'category', 'V2', 'mark', NULL,       'status', NULL,        'key', 'kowalski jan|POL'),
     jsonb_build_object('weapon', 'FOIL',  'name', 'Kowalski Jan',    'country', 'POL', 'gender', 'M', 'category', 'V2', 'mark', 'DNS',      'status', 'Scratched', 'key', 'kowalski jan|POL'),
-    jsonb_build_object('weapon', 'EPEE',  'name', 'Nowak Anna',      'country', 'POL', 'gender', 'F', 'category', 'V1', 'mark', NULL,       'status', NULL,        'key', 'nowak anna|POL'),
-    jsonb_build_object('weapon', 'FOIL',  'name', 'Nowak Anna',      'country', 'POL', 'gender', 'F', 'category', 'V1', 'mark', 'DNF',      'status', NULL,        'key', 'nowak anna|POL'),
-    jsonb_build_object('weapon', 'EPEE',  'name', 'Zolty Lukasz',    'country', 'POL', 'gender', 'M', 'category', 'V3', 'mark', 'DNQ',      'status', NULL,        'key', 'zolty lukasz|POL'),
-    jsonb_build_object('weapon', 'FOIL',  'name', 'Zolty Lukasz',    'country', 'POL', 'gender', 'M', 'category', 'V3', 'mark', NULL,       'status', NULL,        'key', 'zolty lukasz|POL'),
-    jsonb_build_object('weapon', 'SABRE', 'name', 'Zolty Lukasz',    'country', 'POL', 'gender', 'M', 'category', 'V3', 'mark', NULL,       'status', 'Scratched', 'key', 'zolty lukasz|POL'),
+    jsonb_build_object('weapon', 'EPEE',  'name', 'Nowak Anna',      'country', 'POL', 'gender', 'F', 'category', 'V2', 'mark', NULL,       'status', NULL,        'key', 'nowak anna|POL'),
+    jsonb_build_object('weapon', 'FOIL',  'name', 'Nowak Anna',      'country', 'POL', 'gender', 'F', 'category', 'V2', 'mark', 'DNF',      'status', NULL,        'key', 'nowak anna|POL'),
+    jsonb_build_object('weapon', 'EPEE',  'name', 'Zolty Lukasz',    'country', 'POL', 'gender', 'M', 'category', 'V2', 'mark', 'DNQ',      'status', NULL,        'key', 'zolty lukasz|POL'),
+    jsonb_build_object('weapon', 'FOIL',  'name', 'Zolty Lukasz',    'country', 'POL', 'gender', 'M', 'category', 'V2', 'mark', NULL,       'status', NULL,        'key', 'zolty lukasz|POL'),
+    jsonb_build_object('weapon', 'SABRE', 'name', 'Zolty Lukasz',    'country', 'POL', 'gender', 'M', 'category', 'V2', 'mark', NULL,       'status', 'Scratched', 'key', 'zolty lukasz|POL'),
     jsonb_build_object('weapon', 'SABRE', 'name', 'Nieobecny Adam',  'country', 'POL', 'gender', 'M', 'category', 'V2', 'mark', 'DNS',      'status', 'Scratched', 'key', 'nieobecny adam|POL'),
-    jsonb_build_object('weapon', 'EPEE',  'name', 'Wykluczony Ewa',  'country', 'POL', 'gender', 'F', 'category', 'V1', 'mark', 'EXCLUDED', 'status', NULL,        'key', 'wykluczony ewa|POL'),
+    jsonb_build_object('weapon', 'EPEE',  'name', 'Wykluczony Ewa',  'country', 'POL', 'gender', 'F', 'category', 'V2', 'mark', 'EXCLUDED', 'status', NULL,        'key', 'wykluczony ewa|POL'),
     jsonb_build_object('weapon', 'FOIL',  'name', 'Obcy Hans',       'country', 'GER', 'gender', 'M', 'category', 'V2', 'mark', NULL,       'status', NULL,        'key', 'obcy hans|GER')));
 END $setup$;
+
+
+-- ACTREV.29–32 (plan doc/plans/actual-revenue-name-match-fix-plan-2026-12-19.html
+-- rev 3): one person is the same set of name words, with no title, in any
+-- order, and the same age category. The country is not in the rule.
+DO $names$
+DECLARE
+  v_ev INT;
+BEGIN
+  v_ev := fn_create_event('REV166NAME', 'Actual 166 names', (SELECT id_season FROM tbl_season WHERE txt_code = 'REV166'),
+                          (SELECT id_organizer FROM tbl_organizer WHERE txt_code = 'REV166ORG'), NULL, '2098-05-15', '2098-05-16');
+  UPDATE tbl_event SET txt_payee = 'REV 166 PAYEE', txt_iban = 'PL 27 1140 2004 0000 3002 0135 5387',
+                       bool_use_spws_registration = TRUE, num_entry_fee = 100, enum_status = 'COMPLETED'
+   WHERE id_event = v_ev;
+  INSERT INTO tbl_registration (id_event, txt_surname, txt_first_name, enum_gender, int_birth_year, arr_weapons, txt_country)
+  VALUES (v_ev, 'ODWROTNY',     'Jan',   'M', 2045, ARRAY['EPEE']::enum_weapon_type[], 'POL'),
+         (v_ev, 'Dr. TYTULOWY', 'Adam',  'M', 2045, ARRAY['EPEE']::enum_weapon_type[], 'POL'),
+         (v_ev, 'KRAJOWY',      'Piotr', 'M', 2045, ARRAY['EPEE']::enum_weapon_type[], 'POL'),
+         (v_ev, 'INNY',         'Ewa',   'F', 2045, ARRAY['EPEE']::enum_weapon_type[], 'POL');
+  PERFORM fn_replace_event_participants(v_ev, jsonb_build_array(
+    jsonb_build_object('weapon', 'EPEE', 'name', 'Jan Odwrotny',   'country', 'POL', 'gender', 'M', 'category', 'V2', 'mark', NULL, 'status', NULL, 'key', 'jan odwrotny|POL'),
+    jsonb_build_object('weapon', 'EPEE', 'name', 'Tytulowy Adam',  'country', 'POL', 'gender', 'M', 'category', 'V2', 'mark', NULL, 'status', NULL, 'key', 'tytulowy adam|POL'),
+    jsonb_build_object('weapon', 'EPEE', 'name', 'Krajowy Piotr',  'country', 'ITA', 'gender', 'M', 'category', 'V2', 'mark', NULL, 'status', NULL, 'key', 'krajowy piotr|ITA'),
+    jsonb_build_object('weapon', 'EPEE', 'name', 'Inny Ewa',       'country', 'POL', 'gender', 'F', 'category', 'V0', 'mark', NULL, 'status', NULL, 'key', 'inny ewa|POL')));
+  INSERT INTO tbl_event_report_token (id_event) VALUES (v_ev);
+END $names$;
 
 INSERT INTO tbl_event_report_token (id_event) SELECT id_event FROM tbl_event WHERE txt_code IN ('REV166EV', 'REV166NONE', 'REV166OTHER');
 INSERT INTO tbl_event_report_token (id_event, ts_revoked) SELECT id_event, now() FROM tbl_event WHERE txt_code = 'REV166EV';
@@ -227,6 +253,32 @@ SELECT is((SELECT j->'scratched' FROM (SELECT :'rep'::JSONB AS j) t_rep),
     jsonb_build_object('name', 'Nieobecny Adam', 'country', 'POL', 'weapon', 'SABRE', 'took_part', FALSE),
     jsonb_build_object('name', 'Zolty Lukasz',   'country', 'POL', 'weapon', 'SABRE', 'took_part', TRUE)),
   'ACTREV.27 each scratched pair, with "took part in the weapon", and no amount');
+
+-- ---------------------------------------------------------------------------
+-- ACTREV.29–32 · one person: the name words with no title, in any order, and the age category
+-- ---------------------------------------------------------------------------
+-- pgt-ignore syntax: psql \gset meta-command; pg_prove runs this file through psql
+SELECT fn_event_actual_revenue_report(t.id_event, t.uuid_token)::TEXT AS rep2
+  FROM tbl_event_report_token t JOIN tbl_event e USING (id_event)
+ WHERE e.txt_code = 'REV166NAME' AND t.ts_revoked IS NULL \gset
+SELECT is((SELECT count(*)::INT FROM jsonb_array_elements(:'rep2'::JSONB->'refunds') x WHERE x->>'name' = 'ODWROTNY Jan'), 0,
+  'ACTREV.29 the surname and the first name the other way round are one person: no refund');
+SELECT is((SELECT count(*)::INT FROM jsonb_array_elements(:'rep2'::JSONB->'refunds') x WHERE x->>'name' = 'Dr. TYTULOWY Adam'), 0,
+  'ACTREV.30 a title in the surname of the entry is not a word of the name: no refund');
+SELECT is((SELECT count(*)::INT FROM jsonb_array_elements(:'rep2'::JSONB->'refunds') x WHERE x->>'name' = 'KRAJOWY Piotr'), 0,
+  'ACTREV.31 another country is the same person: no refund');
+SELECT is((SELECT count(*)::INT FROM jsonb_array_elements(:'rep2'::JSONB->'refunds') x WHERE x->>'name' = 'INNY Ewa'), 1,
+  'ACTREV.31 another age category is another person: the entry is in the refund list');
+SELECT is((SELECT array_agg(x->>'name' ORDER BY x->>'name') FROM jsonb_array_elements(:'rep2'::JSONB->'no_entry') x), ARRAY['Inny Ewa'],
+  'ACTREV.29–31 only the pair of another age category is in "took part, no entry"');
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claims', '{"role":"authenticated","sub":"00000000-0000-4000-8000-000000000166"}', TRUE);
+SELECT is((SELECT bool_and((m->>'took_part')::BOOLEAN) FROM jsonb_array_elements(fn_entry_participation_marks((SELECT id_event FROM tbl_event WHERE txt_code = 'REV166NAME'))) m
+            JOIN tbl_registration r ON r.id_registration = (m->>'id_registration')::INT
+           WHERE r.txt_surname IN ('ODWROTNY', 'Dr. TYTULOWY', 'KRAJOWY')), TRUE,
+  'ACTREV.32 the marks use the same rule: the three entries took part');
+RESET ROLE;
+DO $$ BEGIN PERFORM set_config('request.jwt.claims', '{}', TRUE); END $$;
 
 SELECT * FROM finish();
 ROLLBACK;
