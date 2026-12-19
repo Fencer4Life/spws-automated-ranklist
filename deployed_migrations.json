@@ -1,7 +1,7 @@
 {
   "cert": {
-    "last_updated": "2026-12-19T14:35:07Z",
-    "last_sha": "9722634dd4fd3134ca189a428810195bbdd2bbde",
+    "last_updated": "2026-12-19T15:37:50Z",
+    "last_sha": "e7a51385c9af194c09c64e65e4c7b47ac48a01bf",
     "applied": [
       "20250301000001_enums_tables_indexes.sql",
       "20250301000002_rls_policies.sql",
@@ -276,9 +276,10 @@
       "20261218000001_fencer_waits_ends_on_align.sql",
       "20261219000001_ftl_events_list_keeps_age_and_size.sql",
       "20261220000001_pzsz_tournament_is_senior_only.sql",
-      "20261221000001_entry_list_after_start.sql"
+      "20261221000001_entry_list_after_start.sql",
+      "20261222000001_ingest_links_entry_to_fencer.sql"
     ],
-    "schema_fingerprint": "37c82751f236508885af51df38a77125"
+    "schema_fingerprint": "9076aafd7251eb6f261b5c4a8698b1b4"
   },
   "prod": {
     "last_updated": "2026-12-19T14:36:24Z",
