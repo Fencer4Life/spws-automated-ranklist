@@ -125,7 +125,7 @@
 </head>
 <body>
 <div class="wrap">
-  <p class="eyebrow">Plan · rev 3 · 19 Dec 2026 · ADR-129 amendment R23 to R27 · signed: D1 to D5 = A, and the text · built test-first · released on your word</p>
+  <p class="eyebrow">Plan · rev 4 · 19 Dec 2026 · ADR-129 amendment R23 to R27 · signed · released to CERT and PROD</p>
   <h1>New fencers of an ingest: one ingest again after the last save, then the promote by itself</h1>
   <blockquote>explain why did the first promote fail so miserably? why didn't you tell me it is too early for promote? How long should I have waited between the fencer saves and the promote?</blockquote>
   <p class="dek">On 18 Dec 2026 you saved 7 new fencers of Łomianki. The system gave 5 red runs, told you “send promote” after the first save, and then refused your promote. The event is still not on PROD. With this plan, the last save starts one ingest, and a passed gate sends the event to PROD with no step of yours.</p>
@@ -571,9 +571,11 @@
     </tbody></table></div>
     <h2>The signature</h2>
     <p>You signed the text of the amendment R23 to R27 in chat on 19 Dec 2026: “Sign, release now”. The Release deploys Python and workflow files to CERT and PROD. It has no migration.</p>
+    <h2>The release</h2>
+    <p>Released to CERT and PROD on 19 Dec 2026 (main 9a16e69a, CI run 50482231789, Release run 50482462500). You approved the PROD deploy, and it ended green at 11:46 UTC. After it, I queried CERT and PROD. Both give the same facts: no new fencer waits, no send is in progress, 382 fencers, and Łomianki has 22 tournaments and 110 results. The first real proof of the new behaviour is the next event with new fencers.</p>
   </section>
 
-  <p class="foot">Plan · rev 3 · 19 Dec 2026 · the promote waits for the fencer sends · signed · built · release on your word</p>
+  <p class="foot">Plan · rev 4 · 19 Dec 2026 · the promote waits for the fencer sends · released to CERT and PROD</p>
 </div>
 </body>
 </html>
