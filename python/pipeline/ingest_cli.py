@@ -491,6 +491,7 @@ def _fire_staging_report(
     source_decisions=None,
     md_target="local",
     linked_entries=None,
+    participation=None,
 ):
     """Event-scoped POST_COMMIT fire (ADR-075) — render the per-event review files.
 
@@ -544,6 +545,8 @@ def _fire_staging_report(
         ctx.data["_source_decisions"] = source_decisions
     if linked_entries is not None:  # FR-198 (D1 A): the apply's count
         ctx.data["_linked_entries"] = linked_entries
+    if participation is not None:  # FR-196: the counts of the participation list
+        ctx.data["_participation"] = participation
     svc = Services(
         db=db,
         config={"event_code": event.get("txt_code"), "md_target": md_target},
@@ -1182,6 +1185,8 @@ def _ingest_event_rounds(
         except Exception as e:  # never fail an ingest on the display-data write
             print(f"  (ingest-sources persist skipped: {e})")
 
+    # FR-196: the participation list of an event with our registration on PROD.
+    _write_participants(db, event, read, run)
     # FR-198: the entries of the event get the fencer of their result.
     _link_event_registrations(db, event, event_code)
 
@@ -1195,11 +1200,48 @@ def _ingest_event_rounds(
         source_decisions=sources_rec,
         notifier=notifier,
         md_target=md_target,
+        participation=getattr(run, "participation", None),
     )  # ADR-075
     if send_telegram:
         _send_staging_via_telegram(notifier, event_code, post, n_tournaments=len(contexts))
     _after_event_run(event, db, notifier)
     return contexts
+
+
+NO_LIST_LINE = "no list: registration off on PROD"
+
+
+def _registration_on_prod(db, event: dict) -> bool:
+    """FR-196 (D2 A): the registration switch of PROD decides. On CERT the
+    refresh keeps it as a fact (the switch of CERT is off by design); with no
+    fact (PROD in promote, LOCAL as the mirror of PROD) the event's own switch."""
+    fact = None
+    if hasattr(db, "fetch_registration_on_prod"):
+        fact = db.fetch_registration_on_prod(event["id_event"])
+    if fact is not None:
+        return bool(fact)
+    return bool(event.get("bool_use_spws_registration"))
+
+
+def _write_participants(db, event: dict, read, run) -> None:
+    """FR-196: one operation replace_event_participants with the pairs of the
+    run, for an event with our registration on PROD. The run record gets the
+    counts of each weapon, or the line that the registration is off on PROD.
+    A route that reads no Fencing Time content has no list."""
+    report = getattr(read, "validation", None)
+    if report is None or not hasattr(db, "replace_event_participants"):
+        return
+    from python.pipeline import content_validation as cv
+    from python.pipeline import participation_list
+
+    if not _registration_on_prod(db, event):
+        if run is not None:
+            run.participation = {"registration_on_prod": False, "line": NO_LIST_LINE}
+        return
+    built = participation_list.build(v.entry for v in report.verdicts if v.state != cv.ADMIN_SKIP)
+    db.replace_event_participants(event["id_event"], participation_list.rows(built.pairs))
+    if run is not None:
+        run.participation = {"registration_on_prod": True, "weapons": built.counts}
 
 
 def _link_event_registrations(db, event: dict, event_code: str) -> None:

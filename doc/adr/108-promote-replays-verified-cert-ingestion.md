@@ -448,3 +448,14 @@ Tests:
 - pgTAP and pytest ENTLINK.10: the count in the answer and the job log.
 - pgTAP ENTLINK.11 and pytest ENTLINK.12: the run record, the ledger and the staging report.
 - Pytest ENTLINK.07 (`python/tests/test_link_event_registrations.py`) and EVENT_HEADER_04 (`python/tests/test_event_header_weapons.py`): the recorder writes the operation, and `apply_plan` applies it.
+
+## Amendment (2026-12-19, FR-196) — the participation list is a record operation, and the refresh reads the switch of PROD
+
+**Source:** `doc/plans/participation-list-and-actual-revenue-report-plan-2026-12-19.html` rev 2, release 2 (signed by the user in chat on 19 Dec 2026, "Sign"), and D1 = A and D2 = A of `doc/plans/participation-list-source-facts-2026-12-19.html` (signed 19 Dec 2026). [ADR-131](131-participation-list-of-an-event.md) gives the decision. The user signed this amendment on 19 Dec 2026 ("Sign rev 4 and the three amendments").
+
+- **§6, one more record operation.** For an event with our registration on PROD, the run records `replace_event_participants {op, id_event, rows}` after the results. The apply writes the participation list of the event with `fn_replace_event_participants`, on CERT and on PROD. The operation runs on a skip too. Thus the ingest again of a completed event writes the list and changes no result.
+- **§2, the refresh reads one more fact of PROD.** In its read-only transaction, the refresh reads the registration switch of the event on PROD. It writes that switch as a fact of the target (`fn_set_event_registration_on_prod`, table `tbl_event_registration_on_prod`). It writes no switch: the switch of CERT is off by design (migration `20260902000002`).
+- **§9, the LOCAL mirror.** The mirror copies the participation list of each PROD event, with the entries.
+- **Unchanged.** The input fingerprint and the result fingerprint hold no row of the list. The gate does not read it.
+
+Tests: pgTAP PLIST.25–28 (`165_event_participant.sql`), pytest PLIST.15–17, 31–33 and 37.

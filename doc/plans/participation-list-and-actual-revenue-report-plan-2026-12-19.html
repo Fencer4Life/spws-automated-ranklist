@@ -127,7 +127,9 @@
     <span class="pill"><span class="dot"></span>Plan rev 2 · signed 19 Dec 2026 („Sign”)</span>
     <span class="pill"><span class="dot"></span>Rev 3 · release 4 signed 19 Dec 2026 („Sign rev 3”)</span>
     <span class="pill"><span class="dot"></span>Release 1 released 19 Dec 2026 (main 9722634d)</span>
-    <span class="pill"><span class="dot"></span>Release 4 built 19 Dec 2026, not committed (build report <code>ingest-links-entry-to-fencer-build-report-2026-12-19.html</code>)</span>
+    <span class="pill"><span class="dot"></span>Release 4 released 19 Dec 2026 (main e7a51385)</span>
+    <span class="pill"><span class="dot"></span>Rev 4 (the list of scratched fencers) signed 19 Dec 2026 („Sign rev 4 and the three amendments”)</span>
+    <span class="pill"><span class="dot"></span>Release 2 built 19 Dec 2026, not committed (build report <code>participation-list-build-report-2026-12-19.html</code>)</span>
     <span class="pill">19 Dec 2026</span>
     <span class="pill">FR-195 to FR-199</span>
     <span class="pill">new ADR-131</span>
@@ -693,6 +695,52 @@
         <tr><td>ACTREV.26</td><td>Each new text exists in Polish and in English.</td><td>Vitest</td><td>the locale test of the project</td></tr>
       </tbody>
     </table></div>
+  </section>
+
+  <section>
+    <p class="kicker">07b · Rev 4 · the list of scratched fencers · signed 19 Dec 2026</p>
+    <h2>The report lists each fencer that Fencing Time marks „Scratched”</h2>
+    <p>Your rule of 19 Dec 2026: <q>make sure the revenue report provides a list of all fencers with Scratched FTL result status</q>. The read of 19 Dec 2026 showed what the status means in the data. A scratched fencer has no result row in the entry and is not in its competitor count. Most did not come. Some fenced in a different entry of the same weapon: 7 people of Łomianki changed category this way.</p>
+    <p>Release 2 as built keeps no status. A scratched person is a pair with the mark DNS, or a counted pair if the person fenced in a different entry. Thus rev 4 changes release 2 and release 3.</p>
+
+    <h3>Release 2: the list keeps the status</h3>
+    <ol>
+      <li>The table <code>tbl_event_participant</code> gets the column <code>txt_ftl_status</code>.</li>
+      <li>Its value is <code>Scratched</code>, <code>CheckedIn</code> or empty.</li>
+      <li>A pair gets <code>Scratched</code> if one of its rows has that status and no result.</li>
+      <li>This is so also for a counted pair: the person fenced in a different entry of the weapon.</li>
+      <li>A pair gets <code>CheckedIn</code> if a checked-in row has no result in the weapon. Its mark is DNS.</li>
+      <li>Else the status is empty. The status changes no mark and no count.</li>
+      <li>The counts of each weapon get one more number: scratched.</li>
+    </ol>
+
+    <h3>Release 3: a fourth list in the report</h3>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Part</th><th>Content</th><th>Rule</th></tr></thead>
+      <tbody>
+        <tr><td>Scratched in Fencing Time</td><td>One object for each pair with the status <code>Scratched</code>: name, country, weapon, and „took part in the weapon” yes or no</td><td>No amount. A person with an entry and no counted pair is also in the refund list.</td></tr>
+      </tbody>
+    </table></div>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Where</th><th>Polish</th><th>English</th></tr></thead>
+      <tbody>
+        <tr><td>List 4</td><td>„Wycofani w Fencing Time (Scratched)”</td><td>“Scratched in Fencing Time”</td></tr>
+        <tr><td>Column</td><td>„Startował(a) w tej broni” · „tak” · „nie”</td><td>“Took part in the weapon” · “yes” · “no”</td></tr>
+      </tbody>
+    </table></div>
+
+    <h3>Tests first</h3>
+    <div class="tablewrap"><table>
+      <thead><tr><th>ID</th><th>Requirement</th><th>Kind</th><th>File</th></tr></thead>
+      <tbody>
+        <tr><td>PLIST.38</td><td>The builder gives the status: <code>Scratched</code> for a scratched row with no result, also when the pair is counted. <code>CheckedIn</code> for a checked-in row with no result in the weapon. Empty otherwise.</td><td>pytest</td><td><code>python/tests/test_participation_list.py</code></td></tr>
+        <tr><td>PLIST.39</td><td>The write function stores the status. A status that is not <code>Scratched</code> or <code>CheckedIn</code> is refused.</td><td>pgTAP</td><td><code>supabase/tests/165_event_participant.sql</code></td></tr>
+        <tr><td>PLIST.40</td><td>The counts of each weapon and the staging line have the number of scratched pairs.</td><td>pytest</td><td><code>python/tests/test_ingest_participation.py</code></td></tr>
+        <tr><td>ACTREV.27</td><td>The report gives each scratched pair with name, country, weapon and „took part”, and no amount.</td><td>pgTAP</td><td>the pgTAP file of release 3</td></tr>
+        <tr><td>ACTREV.28</td><td>The page shows the fourth list. An empty list shows one line.</td><td>Vitest</td><td><code>frontend/tests/RevenueReportPage.test.ts</code></td></tr>
+      </tbody>
+    </table></div>
+    <p>ACTREV.20 reads &bdquo;the four lists&rdquo;. Release 3 takes the next free file numbers: release 2 now uses migration <code>20261223000001</code> and pgTAP file <code>165</code>.</p>
   </section>
 
   <section>

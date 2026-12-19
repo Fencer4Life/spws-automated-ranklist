@@ -318,6 +318,18 @@ def _day(value: Any) -> str | None:
     return text if _ISO_DAY.fullmatch(text) else None
 
 
+def _fencer_name(fencer: Mapping[str, Any]) -> str:
+    """The name of a fencer of the API: the surname, then the first name."""
+    return " ".join(
+        part
+        for part in (
+            str(fencer.get("last_name") or "").strip(),
+            str(fencer.get("first_name") or "").strip(),
+        )
+        if part
+    )
+
+
 class FtlApiReader:
     """The operations of the reader contract, from the Final Results API."""
 
@@ -332,6 +344,8 @@ class FtlApiReader:
         self._tid: str | None = None
         # The fencers and the results of each entry that this run read.
         self._raw: dict[str, list[dict[str, Any]]] = {}
+        # FR-196 (D1 A): the fencers of each entry with no result row.
+        self._no_result: dict[str, list[dict[str, Any]]] = {}
 
     def __enter__(self) -> FtlApiReader:
         return self
@@ -428,6 +442,13 @@ class FtlApiReader:
         fencers = self._get("Get Event Fencers", f"/events/{uuid}/fencers")
         results = self._get("Get Event Results", f"/events/{uuid}/results")
         by_id = {f.get("competitor_id"): f for f in fencers}
+        # FR-196 (D1 A): the fencers of the source with no result row.
+        with_result = {r.get("competitor_id") for r in results}
+        self._no_result[uuid] = [
+            {"name": _fencer_name(f), "country": f.get("country"), "status": f.get("status")}
+            for f in fencers
+            if f.get("competitor_id") not in with_result
+        ]
         rows = []
         for r in results:
             fencer = by_id.get(r.get("competitor_id"))
@@ -436,14 +457,7 @@ class FtlApiReader:
                     f"Get Event Results: a result of the entry {uuid} has no fencer "
                     "in Get Event Fencers; nothing was written"
                 )
-            name = " ".join(
-                part
-                for part in (
-                    str(fencer.get("last_name") or "").strip(),
-                    str(fencer.get("first_name") or "").strip(),
-                )
-                if part
-            )
+            name = _fencer_name(fencer)
             rows.append(
                 {
                     "id": r.get("competitor_id"),
@@ -466,23 +480,36 @@ class FtlApiReader:
 
         entry = self._entries.get(uuid) or {}
         rows = []
+        excluded = []
         for r in self._rows(uuid):
-            if r.get("excluded"):
-                continue
             name, mark = ftl._split_name_and_marker(str(r.get("name") or ""))
             text = str(r.get("place") or "").strip()
-            rows.append(
+            row = {
+                "name": name,
+                "place": ftl._parse_place(text),
+                "place_text": text,
+                "country": r.get("country") or None,
+                "age_mark": mark,
+            }
+            # FR-196: an excluded row is no content, but the participation list
+            # names it (rule 6, point P1).
+            (excluded if r.get("excluded") else rows).append(row)
+        no_result = []
+        for f in self._no_result.get(uuid, []):
+            name, mark = ftl._split_name_and_marker(str(f.get("name") or ""))
+            no_result.append(
                 {
                     "name": name,
-                    "place": ftl._parse_place(text),
-                    "place_text": text,
-                    "country": r.get("country") or None,
+                    "place_text": str(f.get("status") or ""),
+                    "country": f.get("country") or None,
                     "age_mark": mark,
                 }
             )
         size = entry.get("size")
         return {
             "rows": rows,
+            "excluded_rows": excluded,
+            "no_result_rows": no_result,
             "competitors": size if isinstance(size, int) and not isinstance(size, bool) else None,
             # The API leaves an empty field out: an absent field is an empty hint.
             "hints": {k: entry.get(k) for k in HINT_FIELDS},

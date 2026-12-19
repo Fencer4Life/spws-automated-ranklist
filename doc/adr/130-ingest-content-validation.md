@@ -221,3 +221,13 @@ The dry run of Łomianki with release 1 made 3 fencers a second time. §6 gives 
 
 1. **The EVF event number of an event row.** Decision C2 of 2026-11-03 said that the EVF calendar sync stores it. The row of Łomianki has none. Recommendation: its own small fix after release 1, because the daily EVF check does not need the number.
 2. **The page reader and the sign-in code (D6 B).** They stay in the code and can do nothing. Recommendation: delete them with their own plan, on the user's word.
+
+## Amendment (2026-12-19, FR-196) — the content keeps the excluded rows and the fencers with no result row apart
+
+**Source:** `doc/plans/participation-list-and-actual-revenue-report-plan-2026-12-19.html` rev 2, release 2 (signed by the user in chat on 19 Dec 2026, "Sign"), and D1 = A and D2 = A of `doc/plans/participation-list-source-facts-2026-12-19.html` (signed 19 Dec 2026). [ADR-131](131-participation-list-of-an-event.md) gives the decision. The user signed this amendment on 19 Dec 2026 ("Sign rev 4 and the three amendments").
+
+- **§2, the content of an entry.** The FTL_API reader gives two more lists of an entry. The first list has the rows that the source marks excluded. The second list has the fencers of the source with no result row, with their status (`CheckedIn` or `Scratched`). The reader asks no new request: the fencer list is one of its two requests already. The rows of the validation do not change, and an excluded row stays out of them.
+- **§3, the entry.** `Entry` has the fields `excluded_rows` and `no_result_rows`. No verdict reads them (PLIST.14).
+- **The reader of the two lists** is the participation list of ADR-131.
+
+Tests: PLIST.13 (`python/tests/test_content_reader.py`) and PLIST.14 (`python/tests/test_content_validation.py`).

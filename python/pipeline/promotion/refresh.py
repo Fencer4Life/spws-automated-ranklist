@@ -523,6 +523,38 @@ def result_links_sql(event_code: str) -> str:
     )
 
 
+def registration_on_prod_sql(event_code: str) -> str:
+    """FR-196 (D2 A): the registration switch of the event on PROD. The refresh
+    keeps it on the target as a fact and writes no switch: the switch of CERT
+    is off by design (migration 20260902000002)."""
+    if not _EVENT_CODE.match(event_code or ""):
+        raise RefreshError(f"not an exact event code: {event_code!r}")
+    return (
+        "SELECT to_jsonb(coalesce(r.bool_use_spws_registration, FALSE)) AS on_prod FROM tbl_event r "
+        f"WHERE r.txt_code = '{event_code}'"
+    )
+
+
+# FR-196: the PROD events with a participation list, and the list of one event,
+# in the fields of fn_replace_event_participants (the LOCAL mirror).
+PARTICIPANT_EVENTS_SQL = (
+    "SELECT coalesce(jsonb_agg(DISTINCT e.txt_code ORDER BY e.txt_code), '[]'::jsonb) "
+    "AS codes FROM tbl_event_participant p JOIN tbl_event e ON e.id_event = p.id_event"
+)
+
+
+def participants_sql(event_code: str) -> str:
+    if not _EVENT_CODE.match(event_code or ""):
+        raise RefreshError(f"not an exact event code: {event_code!r}")
+    return (
+        "SELECT coalesce(jsonb_agg(jsonb_build_object('weapon', p.enum_weapon, 'name', p.txt_name, "
+        "'country', p.txt_country, 'gender', p.enum_gender, 'category', p.enum_age_category, "
+        "'mark', p.txt_mark, 'key', p.txt_key, 'url', p.txt_source_url) "
+        "ORDER BY p.enum_weapon, p.txt_key), '[]'::jsonb) AS rows FROM tbl_event_participant p "
+        f"JOIN tbl_event e ON e.id_event = p.id_event WHERE e.txt_code = '{event_code}'"
+    )
+
+
 def prior_events_sql(event_code: str) -> str:
     """The events of the season of `event_code` that have a prior event on
     PROD, by code (ADR-129 release 3, R13): the refresh fills an empty prior
@@ -595,6 +627,15 @@ class ProdReader:
 
     def prior_events(self, event_code: str) -> list[dict[str, Any]]:
         return list(self.transport.fetch_json(prior_events_sql(event_code)) or [])
+
+    def registration_on_prod(self, event_code: str) -> bool:
+        return bool(self.transport.fetch_json(registration_on_prod_sql(event_code)))
+
+    def participant_events(self) -> list[str]:
+        return list(self.transport.fetch_json(PARTICIPANT_EVENTS_SQL) or [])
+
+    def participants(self, event_code: str) -> list[dict[str, Any]]:
+        return list(self.transport.fetch_json(participants_sql(event_code)) or [])
 
 
 class TargetDb:
@@ -693,6 +734,34 @@ class TargetDb:
         except SqlError as e:
             raise RefreshError(str(e)) from e
 
+    def set_registration_on_prod(self, event_code: str, on_prod: bool) -> dict[str, Any]:
+        """FR-196 (D2 A): the switch of PROD as a fact of the target; the
+        target's own switch does not change (fn_set_event_registration_on_prod)."""
+        if not _EVENT_CODE.match(event_code or ""):
+            raise RefreshError(f"not an exact event code: {event_code!r}")
+        sql = (
+            f"SELECT fn_set_event_registration_on_prod('{event_code}', "
+            f"{'TRUE' if on_prod else 'FALSE'}) AS j"
+        )
+        try:
+            return dict(self.transport.fetch_json(sql) or {})
+        except SqlError as e:
+            raise RefreshError(str(e)) from e
+
+    def replace_participants(self, event_code: str, rows: Sequence[Mapping[str, Any]]) -> int:
+        """FR-196: the participation list of one event (the LOCAL mirror)."""
+        if not _EVENT_CODE.match(event_code or ""):
+            raise RefreshError(f"not an exact event code: {event_code!r}")
+        sql = (
+            "SELECT to_jsonb(fn_replace_event_participants("
+            f"(SELECT id_event FROM tbl_event WHERE txt_code = '{event_code}'), "
+            f"{_literal(list(rows))})) AS j"
+        )
+        try:
+            return int(self.transport.fetch_json(sql) or 0)
+        except SqlError as e:
+            raise RefreshError(str(e)) from e
+
     def waiting_fencers(self) -> set[int]:
         """R10: the fencers that a finished run made and PROD does not have."""
         rows = self.transport.fetch_json(
@@ -727,6 +796,7 @@ class RefreshOutcome:
     registrations: dict[str, Any] | None = None
     result_links: dict[str, Any] | None = None
     prior_events: dict[str, Any] | None = None
+    registration_on_prod: dict[str, Any] | None = None
 
 
 def run_refresh(
@@ -793,6 +863,12 @@ def run_refresh(
     prior_events = (
         target.fill_prior_events(event_code, prod.prior_events(event_code)) if event_code else None
     )
+    # FR-196 (D2 A): the switch of PROD, kept as a fact; no switch is written.
+    registration_on_prod = (
+        target.set_registration_on_prod(event_code, prod.registration_on_prod(event_code))
+        if event_code
+        else None
+    )
     if drain is not None:
         for _ in range(MAX_DRAIN_ROUNDS):
             if not drain():
@@ -814,7 +890,19 @@ def run_refresh(
         registrations=registrations,
         result_links=result_links,
         prior_events=prior_events,
+        registration_on_prod=registration_on_prod,
     )
+
+
+def run_copy_participants(prod: ProdReader, target: TargetDb) -> dict[str, int]:
+    """FR-196: LOCAL's participation lists become PROD's, as the mirror copies
+    the entries. LOCAL only: CERT writes its list by its own ingest."""
+    if target.name != "local":
+        raise RefreshError("only LOCAL mirrors the participation lists of PROD")
+    return {
+        code: target.replace_participants(code, prod.participants(code))
+        for code in prod.participant_events()
+    }
 
 
 def roster_diff(target_rows: list[dict], prod_rows: list[dict]) -> idn.IdentityDiff:
@@ -990,6 +1078,13 @@ def main(argv: list[str] | None = None) -> int:
         for code, counts in copied.items():
             print(f"{code}: {json.dumps(counts)}")
         print(f"local registrations equal PROD's in {len(copied)} event(s)")
+        if args.event is None:
+            try:
+                lists = run_copy_participants(prod, target)
+            except RefreshError as e:
+                print(f"PARTICIPATION LISTS STOPPED: {e}", file=sys.stderr)
+                return 1
+            print(f"local participation lists equal PROD's in {len(lists)} event(s)")
         return 0
     drain = None
     if args.mode in ("apply", "restore"):
@@ -1053,6 +1148,12 @@ def main(argv: list[str] | None = None) -> int:
         f"registrations: {json.dumps(out.registrations) if out.registrations else '-'}",
         f"results links: {json.dumps(out.result_links) if out.result_links else '-'}",
         prior_events_line(out.prior_events),
+        "registration on PROD: "
+        + (
+            ("on" if out.registration_on_prod.get("on_prod") else "off")
+            if out.registration_on_prod
+            else "-"
+        ),
     ]
     if out.status == "stopped_unpaired":
         # R10: say where the administrator finds a new fencer that waits. The

@@ -1,0 +1,234 @@
+<meta charset="utf-8">
+<title>Release 2 · what Fencing Time gives for a fencer with no result</title>
+<style>
+  :root{
+    --bg:#e8ecf3; --surface:#ffffff; --surface-2:#dce2ec;
+    --ink:#0f1319; --muted:#414b59; --faint:#6b7482;
+    --line:#c9d1dc; --line-strong:#b3bdcc;
+    --accent:#12467e; --accent-ink:#0d3763; --accent-soft:#dbe7f5;
+    --danger:#9e2418; --danger-soft:#f7ddd9;
+    --good:#0f5f37; --good-soft:#d8eede;
+    --warn:#7a4d02; --warn-soft:#f4e6c8;
+    --serif:"Iowan Old Style","Charter","Palatino Linotype",Palatino,Georgia,serif;
+    --sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,"Cascadia Code",Consolas,monospace;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --bg:#12151b; --surface:#1b2029; --surface-2:#232935;
+      --ink:#f1f4f8; --muted:#aeb8c6; --faint:#7c8797;
+      --line:#2c333f; --line-strong:#3c4552;
+      --accent:#8cbdec; --accent-ink:#a9d0f5; --accent-soft:#1a2a3c;
+      --danger:#f59a90; --danger-soft:#331d1a;
+      --good:#6cdc98; --good-soft:#15271b;
+      --warn:#e6bd6f; --warn-soft:#282011;
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#12151b; --surface:#1b2029; --surface-2:#232935;
+    --ink:#f1f4f8; --muted:#aeb8c6; --faint:#7c8797;
+    --line:#2c333f; --line-strong:#3c4552;
+    --accent:#8cbdec; --accent-ink:#a9d0f5; --accent-soft:#1a2a3c;
+    --danger:#f59a90; --danger-soft:#331d1a;
+    --good:#6cdc98; --good-soft:#15271b;
+    --warn:#e6bd6f; --warn-soft:#282011;
+  }
+  :root[data-theme="light"]{
+    --bg:#e8ecf3; --surface:#ffffff; --surface-2:#dce2ec;
+    --ink:#0f1319; --muted:#414b59; --faint:#6b7482;
+    --line:#c9d1dc; --line-strong:#b3bdcc;
+    --accent:#12467e; --accent-ink:#0d3763; --accent-soft:#dbe7f5;
+    --danger:#9e2418; --danger-soft:#f7ddd9;
+    --good:#0f5f37; --good-soft:#d8eede;
+    --warn:#7a4d02; --warn-soft:#f4e6c8;
+  }
+
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:20px;line-height:1.62;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:56rem;margin:0 auto;padding:60px 30px 110px}
+  code,.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+  code{background:var(--surface-2);color:var(--ink);padding:.1em .4em;border-radius:5px;font-size:.82em;font-weight:600;border:1px solid var(--line)}
+  a{color:var(--accent)}
+  a:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:2px}
+
+  .eyebrow{font-family:var(--mono);font-size:14px;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);margin:0 0 16px;font-weight:700}
+  h1{font-family:var(--serif);font-weight:700;font-size:clamp(38px,6vw,56px);line-height:1.06;letter-spacing:-.015em;margin:0 0 20px;text-wrap:balance;max-width:19ch;color:var(--ink)}
+  .dek{font-size:23px;line-height:1.5;color:var(--muted);margin:0 0 28px;max-width:56ch}
+  .dek b{color:var(--ink);font-weight:700}
+  .meta{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 8px}
+  .pill{display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);font-size:14px;letter-spacing:.02em;font-weight:600;padding:7px 13px;border-radius:7px;border:1px solid var(--line-strong);background:var(--surface);color:var(--muted)}
+  .pill .dot{width:8px;height:8px;border-radius:50%;background:var(--accent)}
+  .pill.warn .dot{background:var(--warn)}
+  .pill.danger .dot{background:var(--danger)}
+
+  .rule{height:2px;background:var(--line);border:0;margin:48px 0}
+  section{margin-top:52px}
+  .kicker{font-family:var(--mono);font-size:14px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:700;margin:0 0 10px}
+  h2{font-family:var(--serif);font-weight:700;font-size:33px;line-height:1.14;letter-spacing:-.012em;margin:0 0 18px;text-wrap:balance;color:var(--ink)}
+  h3{font-size:20px;font-weight:800;margin:26px 0 10px;letter-spacing:.005em;color:var(--ink)}
+  p{margin:0 0 16px;max-width:64ch}
+  ul,ol{margin:0 0 16px;padding-left:1.4em;max-width:64ch}
+  li{margin:9px 0}
+  li::marker{color:var(--accent)}
+  strong{font-weight:700;color:var(--ink)}
+  em{font-style:italic;color:var(--ink)}
+
+  .note{border:1px solid var(--line);border-left-width:5px;border-radius:10px;background:var(--surface);padding:18px 22px;margin:20px 0;max-width:none}
+  .note>:last-child{margin-bottom:0}
+  .note .lede{font-weight:800;font-size:19px;margin:0 0 8px;display:flex;align-items:center;gap:11px}
+  .note p{max-width:62ch}
+  .note.danger{border-left-color:var(--danger);background:var(--danger-soft)}
+  .note.danger .lede{color:var(--danger)}
+  .note.good{border-left-color:var(--good);background:var(--good-soft)}
+  .note.good .lede{color:var(--good)}
+  .note.warn{border-left-color:var(--warn);background:var(--warn-soft)}
+  .note.warn .lede{color:var(--warn)}
+  .note.accent{border-left-color:var(--accent);background:var(--accent-soft)}
+  .note.accent .lede{color:var(--accent-ink)}
+  .tick{font-family:var(--mono);font-weight:800;font-size:17px}
+
+  .op{margin:22px 0}
+  .op-tag{display:inline-block;font-family:var(--mono);font-size:14px;font-weight:800;letter-spacing:.09em;padding:5px 12px;border-radius:6px;margin-bottom:2px;background:var(--surface-2);border:1px solid var(--line);color:var(--muted)}
+  .op-tag.c{color:var(--good);background:var(--good-soft);border-color:transparent}
+  .op-tag.u{color:var(--accent);background:var(--accent-soft);border-color:transparent}
+  .op-tag.d{color:var(--danger);background:var(--danger-soft);border-color:transparent}
+  .op .set{font-family:var(--mono);font-size:16px;color:var(--faint);margin-left:10px}
+
+  .tablewrap{overflow-x:auto;margin:18px 0;border:1px solid var(--line);border-radius:10px}
+  table{border-collapse:collapse;width:100%;font-size:17px;min-width:560px}
+  th,td{text-align:left;vertical-align:top;padding:13px 16px;border-bottom:1px solid var(--line)}
+  tr:last-child td{border-bottom:0}
+  thead th{background:var(--surface-2);font-family:var(--mono);font-size:13px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:700}
+  tbody tr:hover{background:var(--surface-2)}
+  td code{background:transparent;border:0;padding:0;font-size:.9em;color:var(--muted)}
+  .chip{font-family:var(--mono);font-size:13px;font-weight:800;letter-spacing:.03em;padding:3px 9px;border-radius:6px;white-space:nowrap}
+  .chip.over{color:var(--danger);background:var(--danger-soft)}
+  .chip.fill{color:var(--accent);background:var(--accent-soft)}
+  .chip.never{color:var(--good);background:var(--good-soft)}
+  .chip.warn{color:var(--warn);background:var(--warn-soft)}
+  .chip.plain{color:var(--muted);background:var(--surface-2);border:1px solid var(--line)}
+  .strike{text-decoration:line-through;color:var(--faint)}
+
+  pre.trace{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-left:5px solid var(--warn);border-radius:10px;padding:16px 20px;margin:18px 0;font-family:var(--mono);font-size:15px;line-height:1.7;color:var(--ink)}
+  pre.trace b{color:var(--danger)}
+
+  ol.steps{counter-reset:step;list-style:none;padding-left:0;max-width:64ch}
+  ol.steps>li{position:relative;padding-left:48px;margin:15px 0;min-height:32px}
+  ol.steps>li::before{counter-increment:step;content:counter(step);position:absolute;left:0;top:-2px;width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:16px;font-weight:800;background:var(--accent);color:#fff;border:0}
+  .foot{margin-top:60px;padding-top:24px;border-top:2px solid var(--line);font-size:15px;color:var(--faint);font-family:var(--mono)}
+</style>
+<div class="wrap">
+  <p class="eyebrow">Release 2 · FR-196 · build step 1 · facts before the code</p>
+  <h1>What Fencing Time gives for a fencer with no result</h1>
+  <p class="dek">Rule P1 of the plan says: before the code, I show you each <code>excluded</code> row of Łomianki. Issues I4 and I5 ask the same. I read Łomianki and PPW1 through the Final Results API on 19 Dec 2026. There is no <code>excluded</code> row, but the read found a field that the plan did not know: the status of each fencer. One decision, D1, follows from it.</p>
+  <div class="meta">
+    <span class="pill"><span class="dot"></span>Rev 3 · D1 = A signed 19 Dec 2026 („D1 = A, store them as DNS”) · D2 = A signed („D2 = A”) · rev 4: numbers of section 03 corrected</span>
+    <span class="pill">19 Dec 2026</span>
+    <span class="pill">Plan rev 2, section 06 (signed „Sign”)</span>
+  </div>
+  <hr class="rule">
+
+  <section>
+    <p class="kicker">01 · The read</p>
+    <h2>Two events, 52 source entries, about 145 requests</h2>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Event</th><th>Source entries</th><th>Fencer rows</th><th>Result rows</th><th><code>excluded</code> rows</th><th>Place texts that are not a number</th></tr></thead>
+      <tbody>
+        <tr><td>PEW5efs-2026-2027 (Łomianki)</td><td>35</td><td>415</td><td>393</td><td>0</td><td>DNF: 4</td></tr>
+        <tr><td>PPW1-2026-2027</td><td>17</td><td>218</td><td>204</td><td>0</td><td>none</td></tr>
+      </tbody>
+    </table></div>
+    <p>The reader asks two lists for each source entry: the fencers (<code>Get Event Fencers</code>) and the results (<code>Get Event Results</code>). The builder of the plan reads only the result rows. Each fencer row has a field <code>status</code>, with the values <code>CheckedIn</code> and <code>Scratched</code>. The requests came from the day&rsquo;s count on CERT, with a cap of 1,200.</p>
+  </section>
+
+  <section>
+    <p class="kicker">02 · Rule 6 and issue I4</p>
+    <h2>No <code>excluded</code> row in either event</h2>
+    <p>Each result row of the two events has <code>excluded: false</code>. Thus rule 6 (point P1) stays as you signed it, and it changes no count of these two events. I keep test PLIST.06, because a later event can have such a row.</p>
+  </section>
+
+  <section>
+    <p class="kicker">03 · Issue I5</p>
+    <h2>The fencers with no result row</h2>
+    <p>Issue I5 said: the pool rounds of run 32 have 152 competitors and 150 fencers. The two missing rows are two checked-in fencers in the pool rounds &bdquo;V1 Men&rsquo;s &eacute;p&eacute;e&rdquo; and &bdquo;V3-4 Men&rsquo;s &eacute;p&eacute;e&rdquo;.</p>
+    <p>The fencer lists of all 52 source entries give 36 fencer rows with no result row in their entry. Seven of them have a result in a different entry of the same weapon: the person changed category, and the builder counts that pair already. The other 29 have no result in the weapon. (Rev 1 said 35: my check script missed one sabre bracket, where the API writes the weapon as &bdquo;Sabre&rdquo;. The LOCAL rehearsal found it.)</p>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Event</th><th>Status</th><th>Fencer rows</th><th>Result in a different entry of the weapon</th><th>Countries</th></tr></thead>
+      <tbody>
+        <tr><td>PEW5efs-2026-2027</td><td><code>Scratched</code></td><td>13</td><td>none</td><td>POL, HUN, UKR, ESP</td></tr>
+        <tr><td>PEW5efs-2026-2027</td><td><code>CheckedIn</code></td><td>2</td><td>none</td><td>UKR, EGY</td></tr>
+        <tr><td>PPW1-2026-2027</td><td><code>Scratched</code></td><td>14 (in the three pool rounds)</td><td>none</td><td>POL</td></tr>
+      </tbody>
+    </table></div>
+    <p>The competitor count of a source entry (<code>size</code>) counts the result rows and the checked-in fencers. It does not count a scratched fencer. The name <code>Scratched</code> says: a withdrawal before the check-in. I have no document of Fencing Time that says so.</p>
+    <p>With the signed rules, none of the 29 is in the participation list. A person with an entry and no row then goes to the refund list by your rule L2. A checked-in person with no entry is in no list.</p>
+  </section>
+
+  <section>
+    <p class="kicker">04 · Decided: D1 = A</p>
+    <h2>D1 · A fencer row with no result row</h2>
+    <div class="note accent">
+      <p class="lede"><span class="tick">A</span> Store it as a pair with the mark DNS (your choice)</p>
+      <p>The builder also takes each fencer row with no result in any entry of the weapon. The pair gets the mark DNS, and it is not counted, so the totals do not change. The report names the person in the list of the event. A person with an entry is in the refund list, as before. The reader reads no more: the fencer list is one of its two requests already.</p>
+    </div>
+    <div class="note accent">
+      <p class="lede"><span class="tick">B</span> Count a checked-in fencer with no result</p>
+      <p>A checked-in person was at the venue, and possibly paid there. The pair is counted. A scratched fencer gets the mark DNS. This adds 2 counted pairs to Łomianki.</p>
+      <p>I do not recommend B. A check-in is no proof of a payment. Your rule on DNS gives a refund to a person who did not fence.</p>
+    </div>
+    <div class="note accent">
+      <p class="lede"><span class="tick">C</span> As signed: only the result rows</p>
+      <p>The 29 stay out of the list. The totals are the same as with A. The report does not show who checked in and did not fence.</p>
+    </div>
+    <p>With A or B, the plan gets one more test, PLIST.34. A fencer row with no result row in any entry of the weapon gives a pair with the mark DNS. With B, a <code>CheckedIn</code> row gives a counted pair.</p>
+  </section>
+
+  <section>
+    <p class="kicker">05 · Decided: D2 = A</p>
+    <h2>D2 · The refresh cannot copy the registration switch to CERT</h2>
+    <p>Section 06 of the plan says: the refresh writes the switch <code>bool_use_spws_registration</code> of PROD into the CERT event. The apply then writes the list only if the switch of its own event is on. Two facts stop that rule:</p>
+    <ol>
+      <li>Migration <code>20260902000002</code> records your earlier rule: <q>The switch is off on CERT and on in PROD by design.</q> It names the incident of 2026-09-01. A switch that is on opens the registration form of that environment.</li>
+      <li>The trigger <code>trg_registration_needs_account</code> refuses the switch with no payment account. The table below shows that CERT has no account for Łomianki.</li>
+    </ol>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Event</th><th>Switch on CERT</th><th>Account on CERT</th><th>Switch on PROD</th><th>Account on PROD</th></tr></thead>
+      <tbody>
+        <tr><td>PEW5efs-2026-2027</td><td>off</td><td>none</td><td>on</td><td>on the event</td></tr>
+        <tr><td>PPW1-2026-2027</td><td>on</td><td>of the organizer</td><td>on</td><td>of the organizer</td></tr>
+        <tr><td>PPW2-2026-2027</td><td>off</td><td>of the organizer</td><td>on</td><td>of the organizer</td></tr>
+      </tbody>
+    </table></div>
+    <p>Thus the write fails on CERT, and the refresh of Łomianki stops. Query of 19 Dec 2026. Your rule stays: <q>only an event with our registration turned on PROD, regardless what CERT has</q>. Only the way to apply it changes.</p>
+    <div class="note accent">
+      <p class="lede"><span class="tick">A</span> The run reads the switch of PROD and writes no switch (your choice)</p>
+      <p>The refresh reads the switch of PROD in its read-only transaction, as it reads the entries. It writes nothing to the switch of CERT. The run records the operation only if the switch of PROD is on, and the run record says so. The write function writes the list on each target and does not read the switch of its own event. The switch of CERT stays off, by design. A LOCAL ingest with no refresh reads the switch of LOCAL, which is the mirror of PROD.</p>
+      <p>Tests: PLIST.31 becomes &bdquo;the run of an event with the switch off on PROD records no operation, also if CERT has it on&rdquo;. PLIST.32 becomes &bdquo;the refresh reads the switch of PROD and writes no switch&rdquo;. PLIST.33 becomes &bdquo;PROD on and CERT off: the run records the operation&rdquo;. Issue I6 closes as &bdquo;by design&rdquo;.</p>
+    </div>
+    <div class="note accent">
+      <p class="lede"><span class="tick">B</span> Copy the switch and the account of PROD to CERT</p>
+      <p>The plan stays as written. But each CERT ingest then opens the registration form of that event on CERT, and the account of PROD reaches CERT. I do not recommend B: it goes against the rule of 2026-09-02.</p>
+    </div>
+  </section>
+
+  <section>
+    <p class="kicker">06 · Numbers that change</p>
+    <h2>The file names of the plan</h2>
+    <p>Release 4 now uses migration <code>20261222000001</code> and pgTAP file <code>164</code>. Release 2 takes the next free numbers: migration <code>20261223000001_event_participant.sql</code> and pgTAP file <code>165_event_participant.sql</code>. The content of the plan does not change.</p>
+    <p>The branch is <code>claude/participation-list-of-each-event</code>. It also carries the release 4 record (your words: <q>Ride with release 2</q>).</p>
+  </section>
+
+  <section>
+    <p class="kicker">07 · What you answer</p>
+    <h2>Your answer</h2>
+    <ul>
+      <li>D1: A (signed).</li>
+      <li>D2: A (signed).</li>
+      <li>The branch description (the command is in the chat).</li>
+    </ul>
+    <p>After your answer, I write the test IDs into the RTM, then the tests, and I record that each one fails for its reason.</p>
+  </section>
+</div>
+</body>
+</html>

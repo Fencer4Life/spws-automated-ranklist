@@ -4,17 +4,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="doc-source" content="requirements-traceability-matrix.md">
-<meta name="doc-source-sha256" content="2923dbb9a18465b9a7a780d3c1d4ab1966fd0d137e493273cdd7b6ae72be8641">
+<meta name="doc-source-sha256" content="d37eda43b68da2a6d2d2de1927111f689cd4ff83cec8d4c48b184d9ee3dcab35">
 <title>Requirements Traceability Matrix (RTM) · SPWS</title>
 <link rel="stylesheet" href="adr/assets/adr.css">
 </head>
 <body><div class="page">
 <header class="mast">
   <div><p class="eyebrow">SPWS · Project Documentation</p><h1>Requirements Traceability Matrix (RTM)</h1><p class="dek">Project documentation for the SPWS Automated Ranklist System — generated from the retained Markdown source.</p></div>
-  <aside class="facts" aria-label="Document metadata"><dl><div><dt>Source</dt><dd><code>requirements-traceability-matrix.md</code></dd></div><div><dt>Length</dt><dd>1940 lines</dd></div><div><dt>Kind</dt><dd>Project documentation</dd></div></dl></aside>
+  <aside class="facts" aria-label="Document metadata"><dl><div><dt>Source</dt><dd><code>requirements-traceability-matrix.md</code></dd></div><div><dt>Length</dt><dd>1988 lines</dd></div><div><dt>Kind</dt><dd>Project documentation</dd></div></dl></aside>
 </header>
 <div class="layout">
-  <nav class="toc" aria-label="Contents"><p class="kicker">On this page</p><ol><li class="depth-2"><a href="#functional-requirements">Functional Requirements</a></li><li class="depth-2"><a href="#non-functional-requirements">Non-Functional Requirements</a></li><li class="depth-2"><a href="#coverage-summary">Coverage Summary</a></li><li class="depth-2"><a href="#rebuild-infrastructure-phase-2b-adr-050-adr-055">Rebuild Infrastructure (Phase 2b — ADR-050 / ADR-055)</a></li><li class="depth-2"><a href="#versioned-season-scoring-and-pzsz-ranking-ss26">Versioned season scoring and PZSz ranking (SS26.*)</a></li><li class="depth-3"><a href="#migration-preflight-over-existing-constants-and-data">Migration preflight over existing constants and data</a></li><li class="depth-2"><a href="#2026-2027-scoring-engine-se27">2026/2027 scoring engine (SE27.*)</a></li><li class="depth-2"><a href="#admin-ranking-buckets-and-the-season-edit-card-adm27">Admin ranking buckets and the season edit card (ADM27.*)</a></li><li class="depth-2"><a href="#international-field-size-and-recompute-provenance-intl-recomp-prov">International field size and recompute provenance (INTL.*, RECOMP.PROV.*)</a></li><li class="depth-2"><a href="#international-admission-and-nationality-per-season-adm-id-nat">International admission and nationality per season (ADM.ID.*, NAT.*)</a></li><li class="depth-2"><a href="#each-result-printed-pol-gets-a-fencer-adm-pol">Each result printed POL gets a fencer (ADM.POL.*)</a></li><li class="depth-2"><a href="#wordpress-site-navigation-and-the-environment-split-wp-ce-demo">WordPress site navigation and the environment split (WP.*, CE.DEMO.*)</a></li><li class="depth-2"><a href="#calendar-drum-step-buttons-and-translation-completeness-cm-cb-tr-title">Calendar drum, step buttons and translation completeness (CM.*, CB.*, TR.*, TITLE.*)</a></li><li class="depth-2"><a href="#active-season-computed-on-read-as">Active season computed on read (AS.*)</a></li><li class="depth-2"><a href="#pzsz-results-by-surname-first-name-and-birth-year-pzsz-adm-pzsz-sl-pzsz-route-pzsz-js-pzsz-cal-pzsz-date-pzsz-cap-pzsz-store-pzsz-let-pzsz-prov-pzsz-mirror">PZSz results by surname, first name and birth year (PZSZ.ADM.*, PZSZ.SL.*, PZSZ.ROUTE.*, PZSZ.JS.*, PZSZ.CAL.*, PZSZ.DATE.*, PZSZ.CAP.*, PZSZ.STORE.*, PZSZ.LET.*, PZSZ.PROV.*, PZSZ.MIRROR.*)</a></li><li class="depth-2"><a href="#ingest-and-promote-for-every-organizer-route">Ingest and promote for every organizer (ROUTE.*)</a></li><li class="depth-2"><a href="#ranklist-points-display-rt-round">Ranklist points display (RT.ROUND.*)</a></li><li class="depth-2"><a href="#equal-totals-share-a-place-rank-tie">Equal totals share a place (RANK.TIE.*)</a></li><li class="depth-2"><a href="#github-actions-workflows-and-the-repository-wf-repo-fetool">GitHub Actions workflows and the repository (WF*, REPO.*, FETOOL.*)</a></li><li class="depth-2"><a href="#results-links-set-in-admin-only-calurl">Results links set in Admin only (CALURL.*)</a></li><li class="depth-2"><a href="#first-names-in-capitals-and-local-s-start-lists-namecase-localsl">First names in capitals and LOCAL&#x27;s start lists (NAMECASE.*, LOCALSL.*)</a></li><li class="depth-2"><a href="#event-details-from-cert-to-prod-one-contract-for-every-calendar-scraper-calsync">Event details from CERT to PROD, one contract for every calendar scraper (CALSYNC.*)</a></li><li class="depth-2"><a href="#branch-merge-and-release-names-naming">Branch, merge and release names (NAMING.*)</a></li><li class="depth-2"><a href="#release-notes-on-every-release-run-relnotes">Release notes on every Release run (RELNOTES.*)</a></li><li class="depth-2"><a href="#ci-test-summaries-cisum">CI test summaries (CISUM.*)</a></li><li class="depth-2"><a href="#final-brackets-the-organizer-registry-and-run-names-final-engine-route-org-runname">Final brackets, the organizer registry and run names (FINAL.*, ENGINE.*, ROUTE.ORG.*, RUNNAME.*)</a></li><li class="depth-2"><a href="#one-apply-on-both-sides-and-the-promote-ledger-certapply-apply-replace-apply-reserve-ledger-run-prior">One apply on both sides and the promote ledger (CERTAPPLY.*, APPLY.REPLACE.*, APPLY.RESERVE.*, LEDGER.*, RUN.PRIOR.*)</a></li><li class="depth-2"><a href="#the-hourly-results-sync-sync">The hourly results sync (SYNC.*)</a></li><li class="depth-2"><a href="#stuck-competitions-and-repeated-name-cells-stuck-name-cells">Stuck competitions and repeated name cells (STUCK.*, NAME.CELLS.*)</a></li><li class="depth-2"><a href="#override-drift-linked-rows-and-an-event-s-weapons-ovr-drift-excluded-weapon-event">Override drift, linked rows and an event&#x27;s weapons (OVR.DRIFT.*, EXCLUDED.*, WEAPON.EVENT.*)</a></li><li class="depth-2"><a href="#source-consistency-and-the-source-re-read-src-cons-src-regr">Source consistency and the source re-read (SRC.CONS.*, SRC.REGR.*)</a></li><li class="depth-2"><a href="#each-fencer-once-and-refusals-that-say-what-they-mean-identity-once-refusal-say">Each fencer once, and refusals that say what they mean (IDENTITY.ONCE.*, REFUSAL.SAY.*)</a></li><li class="depth-2"><a href="#a-run-that-writes-nothing-says-so-plan-line">A run that writes nothing says so (PLAN.LINE.*)</a></li><li class="depth-2"><a href="#a-past-season-s-open-event-4fence-s-second-bronze-every-known-combined-bracket-a-refused-ftl-sign-in-promo-life-18-fourfence-bronze-03-07-src-regr-05-ftl-refused-01-04">A past season&#x27;s open event, 4fence&#x27;s second bronze, every known combined bracket, a refused FTL sign-in (PROMO.LIFE.18, FOURFENCE.BRONZE.03–07, SRC.REGR.05, FTL.REFUSED.01–04)</a></li><li class="depth-2"><a href="#fencingtimelive-read-under-a-daily-cap-with-one-reused-session-and-a-name-ftl-sync-ftl-01-sync-sel-06-09-sync-cycle-10-16-src-regr-10-13">FencingTimeLive read under a daily cap, with one reused session and a name (FTL.*, SYNC.FTL.01, SYNC.SEL.06–09, SYNC.CYCLE.10–16, SRC.REGR.10–13)</a></li><li class="depth-2"><a href="#the-closing-plan-of-4-november-2026-past-season-events-closed-pool-rounds-known-by-content-the-second-ftl-block-close-past-01-05-event-past-ftl-de-01-05-intl-sched-03-04-and-06-07-ftl-off-01-02-ftl-403-01-ftl-budget-10-ftl-wf-02-src-regr-14">The closing plan of 4 November 2026: past-season events closed, pool rounds known by content, the second FTL block (CLOSE.PAST.01–05, EVENT.PAST, FTL.DE.01–05, INTL.SCHED.03–04 and 06–07, FTL.OFF.01–02, FTL.403.01, FTL.BUDGET.10, FTL.WF.02, SRC.REGR.14)</a></li><li class="depth-2"><a href="#when-the-daily-close-looks-at-past-seasons-4-november-2026-close-win-01-02-close-seed-01-02-life-season-01-07">When the daily close looks at past seasons, 4 November 2026 (CLOSE.WIN.01–02, CLOSE.SEED.01–02, LIFE.SEASON.01–07)</a></li><li class="depth-2"><a href="#the-entry-list-s-tiles-show-the-selection-fold-elsel">The entry list&#x27;s tiles show the selection (FOLD.*, ELSEL.*)</a></li><li class="depth-2"><a href="#an-administrator-removes-an-entry-regdel-elrem">An administrator removes an entry (REGDEL.*, ELREM.*)</a></li><li class="depth-2"><a href="#registration-names-one-form-titles-apart-reversed-fields-caught-rfname">Registration names: one form, titles apart, reversed fields caught (RFNAME.*)</a></li><li class="depth-2"><a href="#registration-birth-year-a-decade-grid-inside-the-season-s-range-rfyear">Registration birth year: a decade grid inside the season&#x27;s range (RFYEAR.*)</a></li><li class="depth-2"><a href="#registration-country-a-pick-list-a-flag-and-a-filter-rfctry">Registration country: a pick-list, a flag and a filter (RFCTRY.*)</a></li><li class="depth-2"><a href="#the-evf-ranking-s-countries-fill-entries-without-one-evfctry">The EVF ranking&#x27;s countries fill entries without one (EVFCTRY.*)</a></li><li class="depth-2"><a href="#the-roster-s-nationality-one-spelling-kept-to-the-evf-ranking-rnat">The roster&#x27;s nationality: one spelling, kept to the EVF ranking (RNAT.*)</a></li><li class="depth-2"><a href="#an-administrator-edits-an-entry-rfadm">An administrator edits an entry (RFADM.*)</a></li><li class="depth-2"><a href="#the-name-list-under-surname-rfac-01-30-rfac-34-35">The name list under SURNAME (RFAC.01–30, RFAC.34–35)</a></li><li class="depth-2"><a href="#name-folding-repaired-every-accented-letter-folds-to-its-base-i27-rfac-31-33">Name folding repaired: every accented letter folds to its base (I27, RFAC.31–33)</a></li><li class="depth-2"><a href="#seeding-by-the-organiser-s-ranking-evfseed">Seeding by the organiser&#x27;s ranking (EVFSEED.*)</a></li><li class="depth-2"><a href="#the-entry-list-shows-the-ranking-place-elrank">The entry list shows the ranking place (ELRANK.*)</a></li><li class="depth-2"><a href="#event-revenue-forecast-revfc">Event revenue forecast (REVFC.*)</a></li><li class="depth-2"><a href="#preflight-s-whitespace-gate-sees-uncommitted-and-new-files-wsgate">Preflight&#x27;s whitespace gate sees uncommitted and new files (WSGATE.*)</a></li><li class="depth-2"><a href="#the-api-test-of-fencing-time-s-final-results-api-ftlchk">The API test of Fencing Time&#x27;s Final Results API (FTLCHK.*)</a></li><li class="depth-2"><a href="#fencingtimelive-read-through-the-final-results-api-and-a-weapon-in-the-results-joins-the-event-adr-121">FencingTimeLive read through the Final Results API, and a weapon in the results joins the event (ADR-121)</a></li><li class="depth-2"><a href="#a-listing-that-the-final-results-api-does-not-give-from-a-local-file-adr-122">A listing that the Final Results API does not give, from a local file (ADR-122)</a></li><li class="depth-2"><a href="#a-renamed-event-the-gate-the-apply-the-dry-run-of-the-mirror-and-its-report-adr-121-adr-108-adr-081-amendments-of-2026-11-29">A renamed event: the gate, the apply, the dry run of the mirror and its report (ADR-121, ADR-108, ADR-081 amendments of 2026-11-29)</a></li><li class="depth-2"><a href="#planned-completed-in-one-write-i139-adr-077-and-adr-108-amendments-of-2026-11-29">PLANNED → COMPLETED in one write (I139, ADR-077 and ADR-108 amendments of 2026-11-29)</a></li><li class="depth-2"><a href="#evf-seed-files-for-an-evf-event-evffile-evfpick-evffill-evfmirror">EVF seed files for an EVF event (EVFFILE.*, EVFPICK.*, EVFFILL.*, EVFMIRROR.*)</a></li><li class="depth-2"><a href="#pools-mixed-only-for-ppw-and-mpw-events-mixorg-ftlsum">POOLS-MIXED only for PPW and MPW events (MIXORG.*, FTLSUM.*)</a></li><li class="depth-2"><a href="#the-age-category-of-each-de-file-ftage">The age category of each DE file (FTAGE.*)</a></li><li class="depth-2"><a href="#a-fencer-s-birth-year-range-and-the-recompute-move-report-byrange-rord">A fencer&#x27;s birth year range and the recompute move report (BYRANGE.*, RORD.*)</a></li><li class="depth-2"><a href="#hourly-results-sync-cycles-only-on-a-day-with-an-event-sync-day-fr-186">Hourly results-sync cycles only on a day with an event (SYNC.DAY.*, FR-186)</a></li><li class="depth-2"><a href="#the-results-sync-reads-an-engine-with-a-delay-after-the-delay-delay-readers-01-fr-187">The results sync reads an engine with a delay after the delay (DELAY.*, READERS.01, FR-187)</a></li><li class="depth-2"><a href="#reports-the-ophardt-reader-and-the-tools-of-the-international-route-stg-popurl-oph-oph-row-oph-evt-05-07-final-wpn-13-14-gate-local-01-planchk">Reports, the Ophardt reader and the tools of the international route (STG.*, POPURL.OPH.*, OPH.ROW.*, OPH.EVT.05–07, FINAL.WPN.13–14, GATE.LOCAL.01, PLANCHK.*)</a></li><li class="depth-2"><a href="#the-audit-log-stays-small-and-a-check-measures-the-size-audsz-fr-188">The audit log stays small, and a check measures the size (AUDSZ.*, FR-188)</a></li><li class="depth-2"><a href="#health-snapshot-telemetry-counts-and-the-health-dashboard-health-telem-tm-tmgate-tmperf-tmarch-hdash-fr-189-fr-190-fr-191-fr-192">Health snapshot, telemetry counts and the Health dashboard (HEALTH.*, TELEM.*, TM.*, TMGATE.*, TMPERF.*, TMARCH.*, HDASH.*, FR-189, FR-190, FR-191, FR-192)</a></li><li class="depth-2"><a href="#the-graph-and-the-rag-before-a-commit-and-a-push-know-nfr-19">The graph and the RAG before a commit and a push (KNOW.*, NFR-19)</a></li><li class="depth-2"><a href="#each-page-runs-one-whole-release-verstamp-verguard-nfr-20">Each page runs one whole release (VERSTAMP.*, VERGUARD.*, NFR-20)</a></li><li class="depth-2"><a href="#browser-tests-in-ci-and-the-live-check-after-a-release-pwci-cisum-09-n1-n3-live-nfr-21">Browser tests in CI and the live check after a release (PWCI.*, CISUM.09, N1–N3, LIVE.*, NFR-21)</a></li><li class="depth-2"><a href="#the-content-of-a-source-decides-what-an-entry-is-cv-intl-cv-dom-cv-run-cv-gate-cv-promote-cv-evfchk-12-18-ftlauth-end-fr-193-fr-194-nfr-22">The content of a source decides what an entry is (CV.*, INTL.CV, DOM.CV, RUN.CV, GATE.CV, PROMOTE.CV, EVFCHK.12–18, FTLAUTH.END, FR-193, FR-194, NFR-22)</a></li><li class="depth-2"><a href="#the-entry-list-of-a-started-event-for-the-administrator-pastel-fr-195">The entry list of a started event, for the administrator (PASTEL.*, FR-195)</a></li><li class="depth-2"><a href="#the-ingest-writes-the-fencer-into-the-entry-entlink-fr-198">The ingest writes the fencer into the entry (ENTLINK.*, FR-198)</a></li><li class="depth-2"><a href="#cross-references">Cross-references</a></li></ol></nav>
+  <nav class="toc" aria-label="Contents"><p class="kicker">On this page</p><ol><li class="depth-2"><a href="#functional-requirements">Functional Requirements</a></li><li class="depth-2"><a href="#non-functional-requirements">Non-Functional Requirements</a></li><li class="depth-2"><a href="#coverage-summary">Coverage Summary</a></li><li class="depth-2"><a href="#rebuild-infrastructure-phase-2b-adr-050-adr-055">Rebuild Infrastructure (Phase 2b — ADR-050 / ADR-055)</a></li><li class="depth-2"><a href="#versioned-season-scoring-and-pzsz-ranking-ss26">Versioned season scoring and PZSz ranking (SS26.*)</a></li><li class="depth-3"><a href="#migration-preflight-over-existing-constants-and-data">Migration preflight over existing constants and data</a></li><li class="depth-2"><a href="#2026-2027-scoring-engine-se27">2026/2027 scoring engine (SE27.*)</a></li><li class="depth-2"><a href="#admin-ranking-buckets-and-the-season-edit-card-adm27">Admin ranking buckets and the season edit card (ADM27.*)</a></li><li class="depth-2"><a href="#international-field-size-and-recompute-provenance-intl-recomp-prov">International field size and recompute provenance (INTL.*, RECOMP.PROV.*)</a></li><li class="depth-2"><a href="#international-admission-and-nationality-per-season-adm-id-nat">International admission and nationality per season (ADM.ID.*, NAT.*)</a></li><li class="depth-2"><a href="#each-result-printed-pol-gets-a-fencer-adm-pol">Each result printed POL gets a fencer (ADM.POL.*)</a></li><li class="depth-2"><a href="#wordpress-site-navigation-and-the-environment-split-wp-ce-demo">WordPress site navigation and the environment split (WP.*, CE.DEMO.*)</a></li><li class="depth-2"><a href="#calendar-drum-step-buttons-and-translation-completeness-cm-cb-tr-title">Calendar drum, step buttons and translation completeness (CM.*, CB.*, TR.*, TITLE.*)</a></li><li class="depth-2"><a href="#active-season-computed-on-read-as">Active season computed on read (AS.*)</a></li><li class="depth-2"><a href="#pzsz-results-by-surname-first-name-and-birth-year-pzsz-adm-pzsz-sl-pzsz-route-pzsz-js-pzsz-cal-pzsz-date-pzsz-cap-pzsz-store-pzsz-let-pzsz-prov-pzsz-mirror">PZSz results by surname, first name and birth year (PZSZ.ADM.*, PZSZ.SL.*, PZSZ.ROUTE.*, PZSZ.JS.*, PZSZ.CAL.*, PZSZ.DATE.*, PZSZ.CAP.*, PZSZ.STORE.*, PZSZ.LET.*, PZSZ.PROV.*, PZSZ.MIRROR.*)</a></li><li class="depth-2"><a href="#ingest-and-promote-for-every-organizer-route">Ingest and promote for every organizer (ROUTE.*)</a></li><li class="depth-2"><a href="#ranklist-points-display-rt-round">Ranklist points display (RT.ROUND.*)</a></li><li class="depth-2"><a href="#equal-totals-share-a-place-rank-tie">Equal totals share a place (RANK.TIE.*)</a></li><li class="depth-2"><a href="#github-actions-workflows-and-the-repository-wf-repo-fetool">GitHub Actions workflows and the repository (WF*, REPO.*, FETOOL.*)</a></li><li class="depth-2"><a href="#results-links-set-in-admin-only-calurl">Results links set in Admin only (CALURL.*)</a></li><li class="depth-2"><a href="#first-names-in-capitals-and-local-s-start-lists-namecase-localsl">First names in capitals and LOCAL&#x27;s start lists (NAMECASE.*, LOCALSL.*)</a></li><li class="depth-2"><a href="#event-details-from-cert-to-prod-one-contract-for-every-calendar-scraper-calsync">Event details from CERT to PROD, one contract for every calendar scraper (CALSYNC.*)</a></li><li class="depth-2"><a href="#branch-merge-and-release-names-naming">Branch, merge and release names (NAMING.*)</a></li><li class="depth-2"><a href="#release-notes-on-every-release-run-relnotes">Release notes on every Release run (RELNOTES.*)</a></li><li class="depth-2"><a href="#ci-test-summaries-cisum">CI test summaries (CISUM.*)</a></li><li class="depth-2"><a href="#final-brackets-the-organizer-registry-and-run-names-final-engine-route-org-runname">Final brackets, the organizer registry and run names (FINAL.*, ENGINE.*, ROUTE.ORG.*, RUNNAME.*)</a></li><li class="depth-2"><a href="#one-apply-on-both-sides-and-the-promote-ledger-certapply-apply-replace-apply-reserve-ledger-run-prior">One apply on both sides and the promote ledger (CERTAPPLY.*, APPLY.REPLACE.*, APPLY.RESERVE.*, LEDGER.*, RUN.PRIOR.*)</a></li><li class="depth-2"><a href="#the-hourly-results-sync-sync">The hourly results sync (SYNC.*)</a></li><li class="depth-2"><a href="#stuck-competitions-and-repeated-name-cells-stuck-name-cells">Stuck competitions and repeated name cells (STUCK.*, NAME.CELLS.*)</a></li><li class="depth-2"><a href="#override-drift-linked-rows-and-an-event-s-weapons-ovr-drift-excluded-weapon-event">Override drift, linked rows and an event&#x27;s weapons (OVR.DRIFT.*, EXCLUDED.*, WEAPON.EVENT.*)</a></li><li class="depth-2"><a href="#source-consistency-and-the-source-re-read-src-cons-src-regr">Source consistency and the source re-read (SRC.CONS.*, SRC.REGR.*)</a></li><li class="depth-2"><a href="#each-fencer-once-and-refusals-that-say-what-they-mean-identity-once-refusal-say">Each fencer once, and refusals that say what they mean (IDENTITY.ONCE.*, REFUSAL.SAY.*)</a></li><li class="depth-2"><a href="#a-run-that-writes-nothing-says-so-plan-line">A run that writes nothing says so (PLAN.LINE.*)</a></li><li class="depth-2"><a href="#a-past-season-s-open-event-4fence-s-second-bronze-every-known-combined-bracket-a-refused-ftl-sign-in-promo-life-18-fourfence-bronze-03-07-src-regr-05-ftl-refused-01-04">A past season&#x27;s open event, 4fence&#x27;s second bronze, every known combined bracket, a refused FTL sign-in (PROMO.LIFE.18, FOURFENCE.BRONZE.03–07, SRC.REGR.05, FTL.REFUSED.01–04)</a></li><li class="depth-2"><a href="#fencingtimelive-read-under-a-daily-cap-with-one-reused-session-and-a-name-ftl-sync-ftl-01-sync-sel-06-09-sync-cycle-10-16-src-regr-10-13">FencingTimeLive read under a daily cap, with one reused session and a name (FTL.*, SYNC.FTL.01, SYNC.SEL.06–09, SYNC.CYCLE.10–16, SRC.REGR.10–13)</a></li><li class="depth-2"><a href="#the-closing-plan-of-4-november-2026-past-season-events-closed-pool-rounds-known-by-content-the-second-ftl-block-close-past-01-05-event-past-ftl-de-01-05-intl-sched-03-04-and-06-07-ftl-off-01-02-ftl-403-01-ftl-budget-10-ftl-wf-02-src-regr-14">The closing plan of 4 November 2026: past-season events closed, pool rounds known by content, the second FTL block (CLOSE.PAST.01–05, EVENT.PAST, FTL.DE.01–05, INTL.SCHED.03–04 and 06–07, FTL.OFF.01–02, FTL.403.01, FTL.BUDGET.10, FTL.WF.02, SRC.REGR.14)</a></li><li class="depth-2"><a href="#when-the-daily-close-looks-at-past-seasons-4-november-2026-close-win-01-02-close-seed-01-02-life-season-01-07">When the daily close looks at past seasons, 4 November 2026 (CLOSE.WIN.01–02, CLOSE.SEED.01–02, LIFE.SEASON.01–07)</a></li><li class="depth-2"><a href="#the-entry-list-s-tiles-show-the-selection-fold-elsel">The entry list&#x27;s tiles show the selection (FOLD.*, ELSEL.*)</a></li><li class="depth-2"><a href="#an-administrator-removes-an-entry-regdel-elrem">An administrator removes an entry (REGDEL.*, ELREM.*)</a></li><li class="depth-2"><a href="#registration-names-one-form-titles-apart-reversed-fields-caught-rfname">Registration names: one form, titles apart, reversed fields caught (RFNAME.*)</a></li><li class="depth-2"><a href="#registration-birth-year-a-decade-grid-inside-the-season-s-range-rfyear">Registration birth year: a decade grid inside the season&#x27;s range (RFYEAR.*)</a></li><li class="depth-2"><a href="#registration-country-a-pick-list-a-flag-and-a-filter-rfctry">Registration country: a pick-list, a flag and a filter (RFCTRY.*)</a></li><li class="depth-2"><a href="#the-evf-ranking-s-countries-fill-entries-without-one-evfctry">The EVF ranking&#x27;s countries fill entries without one (EVFCTRY.*)</a></li><li class="depth-2"><a href="#the-roster-s-nationality-one-spelling-kept-to-the-evf-ranking-rnat">The roster&#x27;s nationality: one spelling, kept to the EVF ranking (RNAT.*)</a></li><li class="depth-2"><a href="#an-administrator-edits-an-entry-rfadm">An administrator edits an entry (RFADM.*)</a></li><li class="depth-2"><a href="#the-name-list-under-surname-rfac-01-30-rfac-34-35">The name list under SURNAME (RFAC.01–30, RFAC.34–35)</a></li><li class="depth-2"><a href="#name-folding-repaired-every-accented-letter-folds-to-its-base-i27-rfac-31-33">Name folding repaired: every accented letter folds to its base (I27, RFAC.31–33)</a></li><li class="depth-2"><a href="#seeding-by-the-organiser-s-ranking-evfseed">Seeding by the organiser&#x27;s ranking (EVFSEED.*)</a></li><li class="depth-2"><a href="#the-entry-list-shows-the-ranking-place-elrank">The entry list shows the ranking place (ELRANK.*)</a></li><li class="depth-2"><a href="#event-revenue-forecast-revfc">Event revenue forecast (REVFC.*)</a></li><li class="depth-2"><a href="#preflight-s-whitespace-gate-sees-uncommitted-and-new-files-wsgate">Preflight&#x27;s whitespace gate sees uncommitted and new files (WSGATE.*)</a></li><li class="depth-2"><a href="#the-api-test-of-fencing-time-s-final-results-api-ftlchk">The API test of Fencing Time&#x27;s Final Results API (FTLCHK.*)</a></li><li class="depth-2"><a href="#fencingtimelive-read-through-the-final-results-api-and-a-weapon-in-the-results-joins-the-event-adr-121">FencingTimeLive read through the Final Results API, and a weapon in the results joins the event (ADR-121)</a></li><li class="depth-2"><a href="#a-listing-that-the-final-results-api-does-not-give-from-a-local-file-adr-122">A listing that the Final Results API does not give, from a local file (ADR-122)</a></li><li class="depth-2"><a href="#a-renamed-event-the-gate-the-apply-the-dry-run-of-the-mirror-and-its-report-adr-121-adr-108-adr-081-amendments-of-2026-11-29">A renamed event: the gate, the apply, the dry run of the mirror and its report (ADR-121, ADR-108, ADR-081 amendments of 2026-11-29)</a></li><li class="depth-2"><a href="#planned-completed-in-one-write-i139-adr-077-and-adr-108-amendments-of-2026-11-29">PLANNED → COMPLETED in one write (I139, ADR-077 and ADR-108 amendments of 2026-11-29)</a></li><li class="depth-2"><a href="#evf-seed-files-for-an-evf-event-evffile-evfpick-evffill-evfmirror">EVF seed files for an EVF event (EVFFILE.*, EVFPICK.*, EVFFILL.*, EVFMIRROR.*)</a></li><li class="depth-2"><a href="#pools-mixed-only-for-ppw-and-mpw-events-mixorg-ftlsum">POOLS-MIXED only for PPW and MPW events (MIXORG.*, FTLSUM.*)</a></li><li class="depth-2"><a href="#the-age-category-of-each-de-file-ftage">The age category of each DE file (FTAGE.*)</a></li><li class="depth-2"><a href="#a-fencer-s-birth-year-range-and-the-recompute-move-report-byrange-rord">A fencer&#x27;s birth year range and the recompute move report (BYRANGE.*, RORD.*)</a></li><li class="depth-2"><a href="#hourly-results-sync-cycles-only-on-a-day-with-an-event-sync-day-fr-186">Hourly results-sync cycles only on a day with an event (SYNC.DAY.*, FR-186)</a></li><li class="depth-2"><a href="#the-results-sync-reads-an-engine-with-a-delay-after-the-delay-delay-readers-01-fr-187">The results sync reads an engine with a delay after the delay (DELAY.*, READERS.01, FR-187)</a></li><li class="depth-2"><a href="#reports-the-ophardt-reader-and-the-tools-of-the-international-route-stg-popurl-oph-oph-row-oph-evt-05-07-final-wpn-13-14-gate-local-01-planchk">Reports, the Ophardt reader and the tools of the international route (STG.*, POPURL.OPH.*, OPH.ROW.*, OPH.EVT.05–07, FINAL.WPN.13–14, GATE.LOCAL.01, PLANCHK.*)</a></li><li class="depth-2"><a href="#the-audit-log-stays-small-and-a-check-measures-the-size-audsz-fr-188">The audit log stays small, and a check measures the size (AUDSZ.*, FR-188)</a></li><li class="depth-2"><a href="#health-snapshot-telemetry-counts-and-the-health-dashboard-health-telem-tm-tmgate-tmperf-tmarch-hdash-fr-189-fr-190-fr-191-fr-192">Health snapshot, telemetry counts and the Health dashboard (HEALTH.*, TELEM.*, TM.*, TMGATE.*, TMPERF.*, TMARCH.*, HDASH.*, FR-189, FR-190, FR-191, FR-192)</a></li><li class="depth-2"><a href="#the-graph-and-the-rag-before-a-commit-and-a-push-know-nfr-19">The graph and the RAG before a commit and a push (KNOW.*, NFR-19)</a></li><li class="depth-2"><a href="#each-page-runs-one-whole-release-verstamp-verguard-nfr-20">Each page runs one whole release (VERSTAMP.*, VERGUARD.*, NFR-20)</a></li><li class="depth-2"><a href="#browser-tests-in-ci-and-the-live-check-after-a-release-pwci-cisum-09-n1-n3-live-nfr-21">Browser tests in CI and the live check after a release (PWCI.*, CISUM.09, N1–N3, LIVE.*, NFR-21)</a></li><li class="depth-2"><a href="#the-content-of-a-source-decides-what-an-entry-is-cv-intl-cv-dom-cv-run-cv-gate-cv-promote-cv-evfchk-12-18-ftlauth-end-fr-193-fr-194-nfr-22">The content of a source decides what an entry is (CV.*, INTL.CV, DOM.CV, RUN.CV, GATE.CV, PROMOTE.CV, EVFCHK.12–18, FTLAUTH.END, FR-193, FR-194, NFR-22)</a></li><li class="depth-2"><a href="#the-entry-list-of-a-started-event-for-the-administrator-pastel-fr-195">The entry list of a started event, for the administrator (PASTEL.*, FR-195)</a></li><li class="depth-2"><a href="#the-ingest-writes-the-fencer-into-the-entry-entlink-fr-198">The ingest writes the fencer into the entry (ENTLINK.*, FR-198)</a></li><li class="depth-2"><a href="#the-participation-list-of-an-event-plist-fr-196">The participation list of an event (PLIST.*, FR-196)</a></li><li class="depth-2"><a href="#cross-references">Cross-references</a></li></ol></nav>
   <main><section class="section-card detail"><p><em>Externalized from Project Specification Appendix C in Phase 0.5 (2026-05-01). The spec retains Appendix C as the Architecture Decision registry only.</em></p>
 <p>Every functional and non-functional requirement is listed below with its source section and verifying test(s). Test IDs reference the development plan test numbering; test files are in <code>supabase/tests/</code>, <code>python/tests/</code>, and <code>frontend/tests/</code>.</p>
 <p>For ADR-to-FR cross-references, see Project Specification Appendix C — Architecture Decisions.</p>
@@ -1318,10 +1318,17 @@
 <td></td>
 </tr>
 <tr>
+<td>FR-196</td>
+<td><strong>Each event with our registration on on PROD keeps its participation list.</strong> The ingest stores one pair for each fencer and weapon that the Fencing Time API gives for the event: the folded name with the country and the weapon is the key, so the pool rounds and the brackets give one pair. A pair holds the name, the country, the gender, the age category and a mark: none for a place, DNF, DNQ, DNS (also a fencer of the source with no result row, D1 A) or EXCLUDED. A pair with a place, DNF or DNQ is counted. A pair also keeps its Fencing Time status, Scratched or CheckedIn (rev 4, signed 2026-12-19). The run records the plan operation <code>replace_event_participants</code> only when the switch of the event is on on PROD: the refresh reads it and keeps the fact on CERT, and writes no switch (D2 A). The apply writes the list on CERT and on PROD, also on a skip. No fencer link, no birth year. Plan <code>doc/plans/participation-list-and-actual-revenue-report-plan-2026-12-19.html</code>, release 2 (rev 2, signed 2026-12-19); facts page <code>doc/plans/participation-list-source-facts-2026-12-19.html</code> (D1 A, D2 A).</td>
+<td>PLIST.01–40</td>
+<td>Built (2026-12-19, not released)</td>
+<td></td>
+</tr>
+<tr>
 <td>FR-198</td>
 <td><strong>The ingest writes the fencer into the entry of the event.</strong> Each run of an event with entries has the plan operation <code>link_event_registrations</code>. The apply calls <code>fn_link_event_registrations(event)</code> on CERT (the ingest) and on PROD (promote), also on a skip. The function links an entry with no fencer to the one fencer with a result in that event and the same folded surname and first name, gender and birth year, if no other open entry fits that fencer and the fencer has no entry of the event. After the link, the edit of the entry reaches the fencer. Plan <code>doc/plans/participation-list-and-actual-revenue-report-plan-2026-12-19.html</code>, release 4 (rev 3, signed 2026-12-19).</td>
 <td>ENTLINK.01–12</td>
-<td>Built (2026-12-19, not released)</td>
+<td><strong>Released</strong> (2026-12-19, main e7a51385, CERT + PROD)</td>
 <td></td>
 </tr>
 <tr>
@@ -10760,7 +10767,7 @@
 </table></div>
 </section>
 <section class="section-card detail"><h2 id="the-ingest-writes-the-fencer-into-the-entry-entlink-fr-198">The ingest writes the fencer into the entry (ENTLINK.*, FR-198)</h2>
-<p>Acceptance IDs of release 4 of plan <code>doc/plans/participation-list-and-actual-revenue-report-plan-2026-12-19.html</code> (rev 3, signed 2026-12-19: &quot;Sign rev 3&quot;). Registered before any code. All names are invented.</p>
+<p>Acceptance IDs of release 4 of plan <code>doc/plans/participation-list-and-actual-revenue-report-plan-2026-12-19.html</code> (rev 3, signed 2026-12-19: &quot;Sign rev 3&quot;). Registered before any code. All names are invented. D1 = A and the ADR-079 and ADR-108 amendments signed 2026-12-19 (&quot;Sign, D1 = A&quot;). Released 2026-12-19 (main e7a51385; CI 50505409106, Release 50505684157 green, deploy-prod approved by the user). Verified by query the same day on CERT and PROD: the two functions, the column <code>int_linked_entries</code>, the operation in the apply and the key <code>linked</code> of the ledger are there, and neither <code>anon</code> nor <code>authenticated</code> can call the new functions; a run of the function in a transaction that rolls back links 6 entries of PPW1-2026-2027 and 9 of PEW5efs-2026-2027 on each, the same as on LOCAL.</p>
 <div class="tablewrap"><table>
 <thead>
 <tr>
@@ -10777,83 +10784,379 @@
 <td>The function links an open entry to the one fencer of the event with the same folded name, gender and birth year, and returns the count of links.</td>
 <td>pgTAP</td>
 <td><code>supabase/tests/164_link_event_registrations.sql</code></td>
-<td>Built</td>
+<td><strong>Released</strong> (2026-12-19, main e7a51385, CERT + PROD)</td>
 </tr>
 <tr>
 <td>ENTLINK.02</td>
 <td>The function does not change an entry that has a link.</td>
 <td>pgTAP</td>
 <td><code>supabase/tests/164_link_event_registrations.sql</code></td>
-<td>Built</td>
+<td><strong>Released</strong> (2026-12-19, main e7a51385, CERT + PROD)</td>
 </tr>
 <tr>
 <td>ENTLINK.03</td>
 <td>The function links nothing for two fencers that fit one entry, for two entries that fit one fencer, and for a fencer who has an entry of the event already.</td>
 <td>pgTAP</td>
 <td><code>supabase/tests/164_link_event_registrations.sql</code></td>
-<td>Built</td>
+<td><strong>Released</strong> (2026-12-19, main e7a51385, CERT + PROD)</td>
 </tr>
 <tr>
 <td>ENTLINK.04</td>
 <td>The function links nothing to a fencer with no result in the event, or with a different birth year or gender.</td>
 <td>pgTAP</td>
 <td><code>supabase/tests/164_link_event_registrations.sql</code></td>
-<td>Built</td>
+<td><strong>Released</strong> (2026-12-19, main e7a51385, CERT + PROD)</td>
 </tr>
 <tr>
 <td>ENTLINK.05</td>
 <td>The apply runs the operation on a first run and on a skip; on a skip the result fingerprint stays the same; an operation for a different event refuses the plan.</td>
 <td>pgTAP</td>
 <td><code>supabase/tests/164_link_event_registrations.sql</code></td>
-<td>Built</td>
+<td><strong>Released</strong> (2026-12-19, main e7a51385, CERT + PROD)</td>
 </tr>
 <tr>
 <td>ENTLINK.06</td>
 <td>After the link, the administrator's edit of the birth year of the entry changes the fencer and queues the recompute.</td>
 <td>pgTAP</td>
 <td><code>supabase/tests/164_link_event_registrations.sql</code></td>
-<td>Built</td>
+<td><strong>Released</strong> (2026-12-19, main e7a51385, CERT + PROD)</td>
 </tr>
 <tr>
 <td>ENTLINK.07</td>
 <td>The ingest of an event with entries records one operation <code>link_event_registrations</code> after the results; an event with no entry records none; <code>apply_plan</code> applies it.</td>
 <td>pytest</td>
 <td><code>python/tests/test_link_event_registrations.py</code>, <code>python/tests/test_event_header_weapons.py</code> (EVENT_HEADER_04)</td>
-<td>Built</td>
+<td><strong>Released</strong> (2026-12-19, main e7a51385, CERT + PROD)</td>
 </tr>
 <tr>
 <td>ENTLINK.08</td>
 <td>The refresh copies the fencer link of each entry from PROD to the target.</td>
 <td>pytest</td>
 <td><code>python/tests/test_link_event_registrations.py</code></td>
-<td>Built</td>
+<td><strong>Released</strong> (2026-12-19, main e7a51385, CERT + PROD)</td>
 </tr>
 <tr>
 <td>ENTLINK.09</td>
 <td>A visitor and a signed-in administrator cannot call the function; the visitor allowlist of 52.7 does not change.</td>
 <td>pgTAP</td>
 <td><code>supabase/tests/164_link_event_registrations.sql</code></td>
-<td>Built</td>
+<td><strong>Released</strong> (2026-12-19, main e7a51385, CERT + PROD)</td>
 </tr>
 <tr>
 <td>ENTLINK.10</td>
 <td>The answer of the apply gives the count of linked entries (key <code>linked</code>); the job log of the ingest and of promote, and the promote summary, name it.</td>
 <td>pgTAP + pytest</td>
 <td><code>supabase/tests/164_link_event_registrations.sql</code>, <code>python/tests/test_link_event_registrations.py</code></td>
-<td>Built</td>
+<td><strong>Released</strong> (2026-12-19, main e7a51385, CERT + PROD)</td>
 </tr>
 <tr>
 <td>ENTLINK.11</td>
 <td>The CERT run record keeps the count while the run is RUNNING (<code>fn_ingest_run_set_linked</code>, <code>int_linked_entries</code>); a negative count and a closed run are refused; the promote ledger keeps the key <code>linked</code>, and a refusal keeps none; a visitor and an administrator cannot write the count.</td>
 <td>pgTAP</td>
 <td><code>supabase/tests/164_link_event_registrations.sql</code></td>
-<td>Built</td>
+<td><strong>Released</strong> (2026-12-19, main e7a51385, CERT + PROD)</td>
 </tr>
 <tr>
 <td>ENTLINK.12</td>
 <td>The CERT ingest writes the count into the run record before the run closes, the promote ledger entry has it, and the staging report has the line &quot;Entries linked to their fencer (FR-198)&quot;.</td>
 <td>pytest</td>
 <td><code>python/tests/test_link_event_registrations.py</code>, <code>python/tests/test_cert_apply.py</code></td>
+<td><strong>Released</strong> (2026-12-19, main e7a51385, CERT + PROD)</td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section class="section-card detail"><h2 id="the-participation-list-of-an-event-plist-fr-196">The participation list of an event (PLIST.*, FR-196)</h2>
+<p>Acceptance IDs of release 2 of plan <code>doc/plans/participation-list-and-actual-revenue-report-plan-2026-12-19.html</code> (rev 2, signed 2026-12-19: &quot;Sign&quot;), with D1 = A and D2 = A of the facts page <code>doc/plans/participation-list-source-facts-2026-12-19.html</code> (signed 2026-12-19). Registered before any code. PLIST.31–33 have the wording of D2 A; PLIST.34 comes from D1 A; PLIST.35 is the table of the fact of PROD that D2 A needs; PLIST.36–37 test two rows of the plan that had no test ID (the staging report, the LOCAL mirror). PLIST.38–40 come from rev 4 of the plan (signed 2026-12-19: &quot;Sign rev 4 and the three amendments&quot;). All names are invented.</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>Acceptance IDs</th>
+<th>Contract</th>
+<th>Layer</th>
+<th>File</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>PLIST.01</td>
+<td>One fencer in a pool round and in two brackets of one weapon gives one pair.</td>
+<td>pytest</td>
+<td><code>python/tests/test_participation_list.py</code></td>
+<td>Built</td>
+</tr>
+<tr>
+<td>PLIST.02</td>
+<td>One fencer in two weapons gives two pairs; one fencer in three weapons gives three pairs.</td>
+<td>pytest</td>
+<td><code>python/tests/test_participation_list.py</code></td>
+<td>Built</td>
+</tr>
+<tr>
+<td>PLIST.03</td>
+<td>A pair with DNF is counted, and a pair with DNQ is counted.</td>
+<td>pytest</td>
+<td><code>python/tests/test_participation_list.py</code></td>
+<td>Built</td>
+</tr>
+<tr>
+<td>PLIST.04</td>
+<td>A pair with only DNS has the mark DNS and is not counted.</td>
+<td>pytest</td>
+<td><code>python/tests/test_participation_list.py</code></td>
+<td>Built</td>
+</tr>
+<tr>
+<td>PLIST.05</td>
+<td>A pair with DNS in one entry and a place in a different entry is counted.</td>
+<td>pytest</td>
+<td><code>python/tests/test_participation_list.py</code></td>
+<td>Built</td>
+</tr>
+<tr>
+<td>PLIST.06</td>
+<td>A pair with an <code>excluded</code> row has the mark EXCLUDED and is not counted, also with a place in a different entry.</td>
+<td>pytest</td>
+<td><code>python/tests/test_participation_list.py</code></td>
+<td>Built</td>
+</tr>
+<tr>
+<td>PLIST.07</td>
+<td>Two rows with the same name and different countries give two pairs.</td>
+<td>pytest</td>
+<td><code>python/tests/test_participation_list.py</code></td>
+<td>Built</td>
+</tr>
+<tr>
+<td>PLIST.08</td>
+<td>The name of the pair is the text of the API; the key is the folded name and the country.</td>
+<td>pytest</td>
+<td><code>python/tests/test_participation_list.py</code></td>
+<td>Built</td>
+</tr>
+<tr>
+<td>PLIST.09</td>
+<td>A fencer of a mixed pool round gets the gender of the bracket entry.</td>
+<td>pytest</td>
+<td><code>python/tests/test_participation_list.py</code></td>
+<td>Built</td>
+</tr>
+<tr>
+<td>PLIST.10</td>
+<td>The age category: the bracket of one category, else the age mark of a row, else empty; a bracket of two categories gives none.</td>
+<td>pytest</td>
+<td><code>python/tests/test_participation_list.py</code></td>
+<td>Built</td>
+</tr>
+<tr>
+<td>PLIST.11</td>
+<td>The counts of one weapon: names from the API, pairs, counted pairs, DNS, EXCLUDED.</td>
+<td>pytest</td>
+<td><code>python/tests/test_participation_list.py</code></td>
+<td>Built</td>
+</tr>
+<tr>
+<td>PLIST.12</td>
+<td>A walkover row (one fencer, empty place) is a counted pair.</td>
+<td>pytest</td>
+<td><code>python/tests/test_participation_list.py</code></td>
+<td>Built</td>
+</tr>
+<tr>
+<td>PLIST.13</td>
+<td>The API reader returns an <code>excluded</code> row and a fencer with no result row in their own lists; the rows for the validation are the same as before.</td>
+<td>pytest</td>
+<td><code>python/tests/test_content_reader.py</code></td>
+<td>Built</td>
+</tr>
+<tr>
+<td>PLIST.14</td>
+<td>The report of the content validation is equal with and without <code>excluded_rows</code> and <code>no_result_rows</code>.</td>
+<td>pytest</td>
+<td><code>python/tests/test_content_validation.py</code></td>
+<td>Built</td>
+</tr>
+<tr>
+<td>PLIST.15</td>
+<td><code>RecordingConnector</code> records one operation <code>replace_event_participants</code> with the rows.</td>
+<td>pytest</td>
+<td><code>python/tests/test_participation_list.py</code></td>
+<td>Built</td>
+</tr>
+<tr>
+<td>PLIST.16</td>
+<td><code>apply_plan</code> applies the operation through the connector.</td>
+<td>pytest</td>
+<td><code>python/tests/test_participation_list.py</code></td>
+<td>Built</td>
+</tr>
+<tr>
+<td>PLIST.17</td>
+<td>The ingest of an event with the switch on on PROD records the operation after the results; an event that the validation does not read records none.</td>
+<td>pytest</td>
+<td><code>python/tests/test_ingest_participation.py</code></td>
+<td>Built</td>
+</tr>
+<tr>
+<td>PLIST.18</td>
+<td>Two runs on the same source give the same operation.</td>
+<td>pytest</td>
+<td><code>python/tests/test_ingest_participation.py</code></td>
+<td>Built</td>
+</tr>
+<tr>
+<td>PLIST.19</td>
+<td>The run record has the counts of each weapon and no name, or the line that the registration is off on PROD.</td>
+<td>pytest</td>
+<td><code>python/tests/test_ingest_participation.py</code></td>
+<td>Built</td>
+</tr>
+<tr>
+<td>PLIST.20</td>
+<td>The table has row security; a visitor and a signed-in administrator read no row and write no row.</td>
+<td>pgTAP</td>
+<td><code>supabase/tests/165_event_participant.sql</code></td>
+<td>Built</td>
+</tr>
+<tr>
+<td>PLIST.21</td>
+<td>The write function replaces the full list of the event and leaves the list of a different event.</td>
+<td>pgTAP</td>
+<td><code>supabase/tests/165_event_participant.sql</code></td>
+<td>Built</td>
+</tr>
+<tr>
+<td>PLIST.22</td>
+<td>A second row with the same event, weapon and key is refused.</td>
+<td>pgTAP</td>
+<td><code>supabase/tests/165_event_participant.sql</code></td>
+<td>Built</td>
+</tr>
+<tr>
+<td>PLIST.23</td>
+<td>A mark that is not DNF, DNQ, DNS or EXCLUDED is refused; the column <code>bool_counted</code> follows the mark.</td>
+<td>pgTAP</td>
+<td><code>supabase/tests/165_event_participant.sql</code></td>
+<td>Built</td>
+</tr>
+<tr>
+<td>PLIST.24</td>
+<td>A visitor and a signed-in administrator cannot call the write functions; the visitor allowlist of 52.7 does not change.</td>
+<td>pgTAP</td>
+<td><code>supabase/tests/165_event_participant.sql</code></td>
+<td>Built</td>
+</tr>
+<tr>
+<td>PLIST.25</td>
+<td>The apply writes the list on a skip: the results and the fingerprint stay, the list is new.</td>
+<td>pgTAP</td>
+<td><code>supabase/tests/165_event_participant.sql</code></td>
+<td>Built</td>
+</tr>
+<tr>
+<td>PLIST.26</td>
+<td>The apply writes the list with the results on a first run.</td>
+<td>pgTAP</td>
+<td><code>supabase/tests/165_event_participant.sql</code></td>
+<td>Built</td>
+</tr>
+<tr>
+<td>PLIST.27</td>
+<td>An operation for a different event raises <code>PROMOTE_PLAN_EVENT</code>.</td>
+<td>pgTAP</td>
+<td><code>supabase/tests/165_event_participant.sql</code></td>
+<td>Built</td>
+</tr>
+<tr>
+<td>PLIST.28</td>
+<td>A dry run of the apply writes no row of the list.</td>
+<td>pgTAP</td>
+<td><code>supabase/tests/165_event_participant.sql</code></td>
+<td>Built</td>
+</tr>
+<tr>
+<td>PLIST.29</td>
+<td>The delete of an event with no result deletes its list and its fact of PROD.</td>
+<td>pgTAP</td>
+<td><code>supabase/tests/165_event_participant.sql</code></td>
+<td>Built</td>
+</tr>
+<tr>
+<td>PLIST.30</td>
+<td>No function that a visitor can call reads the table.</td>
+<td>pgTAP</td>
+<td><code>supabase/tests/165_event_participant.sql</code></td>
+<td>Built</td>
+</tr>
+<tr>
+<td>PLIST.31</td>
+<td>The run of an event with the switch off on PROD records no operation, also if the event has the switch on where the run writes (D2 A).</td>
+<td>pytest</td>
+<td><code>python/tests/test_ingest_participation.py</code></td>
+<td>Built</td>
+</tr>
+<tr>
+<td>PLIST.32</td>
+<td>The refresh reads the switch of PROD in its read-only transaction, writes it as the fact of PROD on the target, and writes no switch (D2 A).</td>
+<td>pytest</td>
+<td><code>python/tests/test_promotion_refresh.py</code></td>
+<td>Built</td>
+</tr>
+<tr>
+<td>PLIST.33</td>
+<td>The switch is on on PROD and off where the run writes: the run records the operation (D2 A).</td>
+<td>pytest</td>
+<td><code>python/tests/test_ingest_participation.py</code></td>
+<td>Built</td>
+</tr>
+<tr>
+<td>PLIST.34</td>
+<td>A fencer of the source with no result row in any entry of the weapon gives a pair with the mark DNS (D1 A).</td>
+<td>pytest</td>
+<td><code>python/tests/test_participation_list.py</code></td>
+<td>Built</td>
+</tr>
+<tr>
+<td>PLIST.35</td>
+<td>The fact of PROD: the function writes one row for each event, replaces it, and only the service role can call it.</td>
+<td>pgTAP</td>
+<td><code>supabase/tests/165_event_participant.sql</code></td>
+<td>Built</td>
+</tr>
+<tr>
+<td>PLIST.36</td>
+<td>The staging report has one line for each weapon: names from the API, pairs, counted pairs, DNS, EXCLUDED.</td>
+<td>pytest</td>
+<td><code>python/tests/test_ingest_participation.py</code></td>
+<td>Built</td>
+</tr>
+<tr>
+<td>PLIST.37</td>
+<td>The mirror copies the list of each PROD event to LOCAL with the entries.</td>
+<td>pytest</td>
+<td><code>python/tests/test_promotion_refresh.py</code></td>
+<td>Built</td>
+</tr>
+<tr>
+<td>PLIST.38</td>
+<td>Rev 4: the builder gives the Fencing Time status of a pair: Scratched for a scratched row with no result, also when the pair is counted; CheckedIn for a checked-in row with no result in the weapon; empty otherwise.</td>
+<td>pytest</td>
+<td><code>python/tests/test_participation_list.py</code></td>
+<td>Built</td>
+</tr>
+<tr>
+<td>PLIST.39</td>
+<td>Rev 4: the write function stores the status; a status that is not Scratched or CheckedIn is refused.</td>
+<td>pgTAP</td>
+<td><code>supabase/tests/165_event_participant.sql</code></td>
+<td>Built</td>
+</tr>
+<tr>
+<td>PLIST.40</td>
+<td>Rev 4: the counts of each weapon and the staging line have the number of scratched pairs.</td>
+<td>pytest</td>
+<td><code>python/tests/test_ingest_participation.py</code></td>
 <td>Built</td>
 </tr>
 </tbody>
@@ -10869,5 +11172,5 @@
 </section></main>
 </div>
 <nav class="pager" aria-label="Documentation navigation"><a class="registry" href="handbook/index.html">← Current handbook</a><a class="next" href="adr/index.html">ADR registry →</a></nav>
-<footer class="foot">Generated from <code>requirements-traceability-matrix.md</code> · source SHA-256 <code>2923dbb9a18465b9a7a780d3c1d4ab1966fd0d137e493273cdd7b6ae72be8641</code></footer>
+<footer class="foot">Generated from <code>requirements-traceability-matrix.md</code> · source SHA-256 <code>d37eda43b68da2a6d2d2de1927111f689cd4ff83cec8d4c48b184d9ee3dcab35</code></footer>
 </div></body></html>

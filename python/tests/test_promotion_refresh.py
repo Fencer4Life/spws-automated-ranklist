@@ -382,6 +382,8 @@ def _world(target_rows, prod_rows, *, refs=None, after=None, waiting=None):
                     "id_fencer": 38,
                 }
             ],
+            # PLIST.32 (FR-196, D2 A): the switch of the event on PROD.
+            "AS on_prod FROM tbl_event": True,
         },
         read_only=True,
     )
@@ -406,6 +408,7 @@ def _world(target_rows, prod_rows, *, refs=None, after=None, waiting=None):
                 "not_filled": [],
             },
             "fn_fencers_made_by_ingest": waiting or [],
+            "fn_set_event_registration_on_prod": {"event": "PEW5efs-2026-2027", "on_prod": True},
             "fn_align_fencers_to(": {
                 "renumbered": 1,
                 "created": 0,
@@ -994,3 +997,90 @@ class TestWaitingFencers:
         _, target, t = _world([], [], waiting=[{"id_fencer": 7}, {"id_fencer": 9}])
         assert target.waiting_fencers() == {7, 9}
         assert "fn_fencers_made_by_ingest() m WHERE m.bool_waits" in t.sql[-1]
+
+
+class TestRegistrationOnProd:
+    """PLIST.32 (FR-196, D2 A of doc/plans/participation-list-source-facts-2026-12-19.html):
+    the refresh reads the registration switch of PROD and keeps it as a fact on
+    the target. It writes no switch: the switch of CERT is off by design
+    (migration 20260902000002)."""
+
+    def test_apply_reads_the_switch_of_prod_and_writes_the_fact(self):
+        """PLIST.32"""
+        prod, target, t = _world(
+            [_f(38, "WYMYŚLONY", "Tomasz", 1980)], [_f(38, "WYMYŚLONY", "Tomasz", 1977)]
+        )
+        out = rf.run_refresh(
+            prod, target, mode="apply", event_code="PEW5efs-2026-2027", drain=lambda: []
+        )
+        assert out.status == "applied"
+        prod_t = prod.transport
+        assert isinstance(prod_t, _FakeTransport)
+        read = [s for s in prod_t.sql if "AS on_prod FROM tbl_event" in s]
+        assert len(read) == 1 and "'PEW5efs-2026-2027'" in read[0]
+        calls = [s for s in t.sql if "fn_set_event_registration_on_prod" in s]
+        assert calls == ["SELECT fn_set_event_registration_on_prod('PEW5efs-2026-2027', TRUE) AS j"]
+        assert not any("UPDATE" in s.upper() and "bool_use_spws_registration" in s for s in t.sql)
+        assert out.registration_on_prod == {"event": "PEW5efs-2026-2027", "on_prod": True}
+
+    def test_without_an_event_or_a_write_no_fact_is_written(self):
+        """PLIST.32"""
+        for mode in ("plan", "dry-run"):
+            prod, target, t = _world(
+                [_f(38, "WYMYŚLONY", "Tomasz", 1980)], [_f(38, "WYMYŚLONY", "Tomasz", 1977)]
+            )
+            out = rf.run_refresh(prod, target, mode=mode, event_code="PEW5efs-2026-2027")
+            assert not any("fn_set_event_registration_on_prod" in s for s in t.sql), mode
+            assert out.registration_on_prod is None
+
+    def test_the_read_takes_an_exact_event_code_only(self):
+        """PLIST.32"""
+        with pytest.raises(rf.RefreshError):
+            rf.registration_on_prod_sql("PEW5efs-2026-2027'; DROP TABLE tbl_event; --")
+
+
+_PARTICIPANT = {
+    "weapon": "EPEE",
+    "name": "WZORCOWY Jan",
+    "country": "POL",
+    "gender": "M",
+    "category": "V2",
+    "mark": None,
+    "key": "wzorcowy jan|POL",
+    "url": "https://example.test/b",
+}
+
+
+class TestMirrorParticipants:
+    """PLIST.37 (FR-196): the LOCAL mirror copies the participation list of each
+    PROD event, as it copies the entries; the list is not in the seed file."""
+
+    def test_each_prod_list_is_copied_to_local(self):
+        """PLIST.37"""
+        prod_t = _FakeTransport(
+            {
+                "AS codes FROM tbl_event_participant": ["PEW5efs-2026-2027", "PPW1-2026-2027"],
+                "AS rows FROM tbl_event_participant": [_PARTICIPANT],
+            },
+            read_only=True,
+        )
+        target_t = _FakeTransport({"fn_replace_event_participants": 1})
+        out = rf.run_copy_participants(rf.ProdReader(prod_t), rf.TargetDb("local", target_t))
+        assert out == {"PEW5efs-2026-2027": 1, "PPW1-2026-2027": 1}
+        calls = [s for s in target_t.sql if "fn_replace_event_participants" in s]
+        assert [c.split("'")[1] for c in calls] == ["PEW5efs-2026-2027", "PPW1-2026-2027"]
+        assert all('"wzorcowy jan|POL"' in c for c in calls)
+        assert not any("INSERT" in s.upper() for s in prod_t.sql)
+
+    def test_only_local_mirrors_the_lists(self):
+        """PLIST.37 — CERT gets its list from its own ingest."""
+        prod_t = _FakeTransport({}, read_only=True)
+        with pytest.raises(rf.RefreshError, match="LOCAL"):
+            rf.run_copy_participants(rf.ProdReader(prod_t), rf.TargetDb("cert", _FakeTransport({})))
+        assert prod_t.sql == []
+
+    def test_the_mirror_step_copies_the_lists(self):
+        """PLIST.37 — the registrations step of the mirror runs the copy."""
+        import inspect
+
+        assert "run_copy_participants(" in inspect.getsource(rf.main)

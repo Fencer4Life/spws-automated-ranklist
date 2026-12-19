@@ -44,6 +44,7 @@ PASS_THROUGH = (
     "events_sharing_a_link",  # Q14 A: a read, never a write
     "fetch_registrations_for_identity",  # ADR-129 §1 step 3: a read
     "fetch_deleted_fencers",  # ADR-129 release 2: the kept delete decisions, a read
+    "fetch_registration_on_prod",  # FR-196 (D2 A): the switch of PROD that the refresh read
 )
 
 _FENCER_DEFAULTS = {
@@ -325,6 +326,14 @@ class RecordingConnector:
         )
         self._events.setdefault(id_event, {})["json_ingest_sources"] = copy.deepcopy(sources)
 
+    def replace_event_participants(self, id_event: int, rows: list[dict]) -> int:
+        """FR-196: the participation list of the event, written whole on each
+        target by fn_replace_event_participants (a record operation)."""
+        self.ops.append(
+            {"op": "replace_event_participants", "id_event": id_event, "rows": copy.deepcopy(rows)}
+        )
+        return len(rows)
+
     def link_event_registrations(self, id_event: int) -> int:
         """FR-198 (plan participation-list rev 3, release 4): the operation names
         the event and no entry, because the entry ids of CERT and PROD differ.
@@ -583,6 +592,8 @@ def apply_plan(
             db.set_event_source_url(op["id_event"], op["slot"], op["url_event"])
         elif kind == "set_event_ingest_sources":
             db.set_event_ingest_sources(op["id_event"], op["sources"])
+        elif kind == "replace_event_participants":
+            db.replace_event_participants(op["id_event"], op["rows"])
         elif kind == "link_event_registrations":
             db.link_event_registrations(op["id_event"])
         elif kind == "set_event_weapons":

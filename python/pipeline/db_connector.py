@@ -274,6 +274,25 @@ class DbConnector:
             .execute()
         )
 
+    def replace_event_participants(self, id_event: int, rows: list[dict]) -> int:
+        """FR-196: replace the participation list of the event; returns the count."""
+        resp = self._sb.rpc(
+            "fn_replace_event_participants", {"p_id_event": id_event, "p_rows": rows}
+        ).execute()
+        return int(resp.data or 0)
+
+    def fetch_registration_on_prod(self, id_event: int) -> bool | None:
+        """FR-196 (D2 A): the registration switch of PROD that the refresh read
+        for this event, or None where no refresh kept one (PROD, LOCAL)."""
+        resp = (
+            self._sb.table("tbl_event_registration_on_prod")
+            .select("bool_on_prod")
+            .eq("id_event", id_event)
+            .execute()
+        )
+        data = resp.data or []
+        return bool(data[0]["bool_on_prod"]) if data else None
+
     def link_event_registrations(self, id_event: int) -> int:
         """FR-198: write the fencer into each open entry of the event that has
         one starter with the same name, gender and birth year. Returns the

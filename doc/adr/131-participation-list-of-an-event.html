@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="adr-source" content="131-participation-list-of-an-event.md">
+<meta name="adr-source-sha256" content="f3631ad40053397d297297c28151d781408eabc1b3522db1bb1ef4eda5cbffb5">
+<title>ADR-131 · The Participation List of an Event Is a Stored Input of the Revenue Report</title>
+<link rel="stylesheet" href="assets/adr.css">
+</head>
+<body><div class="page">
+<header class="mast">
+  <div><p class="eyebrow">Architecture Decision Record · 131</p><h1>The Participation List of an Event Is a Stored Input of the Revenue Report</h1><p class="dek">Official architecture decision record for the SPWS Automated Ranklist System.</p></div>
+  <aside class="facts" aria-label="Decision metadata"><dl><div><dt>Status</dt><dd class="accepted">Accepted. The user signed the draft with plan <code>doc/plans/participation-list-and-actual-revenue-report-plan-2026-12-19.html</code> rev 2 in chat on 2026-12-19 (&quot;Sign&quot;). The user signed D1 = A and D2 = A of the facts page <code>doc/plans/participation-list-source-facts-2026-12-19.html</code> on 2026-12-19 (&quot;D1 = A, store them as DNS&quot;, &quot;D2 = A&quot;). Built test-first on 2026-12-19 (release 2, FR-196). Not released.</dd></div><div><dt>Date</dt><dd class="">2026-12-19</dd></div><div><dt>Source</dt><dd class=""><code>131-participation-list-of-an-event.md</code></dd></div><div><dt>Length</dt><dd class="">73 lines</dd></div></dl></aside>
+  <div class="source-note"><p><strong>Status:</strong> Accepted. The user signed the draft with plan <code>doc/plans/participation-list-and-actual-revenue-report-plan-2026-12-19.html</code> rev 2 in chat on 2026-12-19 (&quot;Sign&quot;). The user signed D1 = A and D2 = A of the facts page <code>doc/plans/participation-list-source-facts-2026-12-19.html</code> on 2026-12-19 (&quot;D1 = A, store them as DNS&quot;, &quot;D2 = A&quot;). Built test-first on 2026-12-19 (release 2, FR-196). Not released.
+<strong>Date:</strong> 2026-12-19
+<strong>Amends:</strong> <a href="108-promote-replays-verified-cert-ingestion.html">ADR-108</a> (one more record operation of the apply, and the refresh reads the registration switch of PROD), <a href="130-ingest-content-validation.html">ADR-130</a> (the content keeps the excluded rows and the fencers with no result row apart), <a href="078-gdpr-data-handling.html">ADR-078</a> (one more row of the inventory)
+<strong>Relates to:</strong> <a href="079-event-self-registration-identity.html">ADR-079</a> (the entries and the revenue forecast of FR-176), <a href="106-international-intake-by-identity-nationality-per-season.html">ADR-106</a> (a result of a fencer of another federation is stored only in special cases), <a href="083-server-enforced-authorization.html">ADR-083</a> (no right for a visitor)
+<strong>Source:</strong> <code>supabase/migrations/20261223000001_event_participant.sql</code>, <code>python/pipeline/participation_list.py</code></p>
+</div>
+</header>
+<div class="layout">
+  <nav class="toc" aria-label="Contents"><p class="kicker">On this record</p><ol><li class="depth-2"><a href="#context">Context</a></li><li class="depth-2"><a href="#decision">Decision</a></li><li class="depth-3"><a href="#1-one-pair-for-each-fencer-and-weapon">1 · One pair for each fencer and weapon</a></li><li class="depth-3"><a href="#2-the-mark-of-a-pair">2 · The mark of a pair</a></li><li class="depth-3"><a href="#3-what-a-row-holds">3 · What a row holds</a></li><li class="depth-3"><a href="#4-only-an-event-with-our-registration-on-prod">4 · Only an event with our registration on PROD</a></li><li class="depth-3"><a href="#5-the-write-is-one-record-operation-of-the-plan">5 · The write is one record operation of the plan</a></li><li class="depth-3"><a href="#6-the-reader-and-what-the-list-does-not-change">6 · The reader, and what the list does not change</a></li><li class="depth-2"><a href="#alternatives-considered">Alternatives considered</a></li><li class="depth-2"><a href="#consequences">Consequences</a></li><li class="depth-2"><a href="#open-items">Open items</a></li></ol></nav>
+  <main><section class="section-card adr-section context"><p class="kicker">context</p><h2 id="context">Context</h2>
+<p>The association organizes about 10 events in a season and collects one fee for each fencer by the count of weapons. The revenue forecast of FR-176 counts the entries. No part of the system knew who took part.</p>
+<p>A result row needs a place, and ADR-106 stores a result of a fencer of another federation only in special cases. Thus the results cannot answer the question. The ingest reads each fencer of each source entry for the content validation of ADR-130, and then it dropped the rows.</p>
+<p>The read of 19 Dec 2026 (the facts page) found no <code>excluded</code> row in PEW5efs-2026-2027 or PPW1-2026-2027. It found a field that the plan did not know: each fencer of the Fencing Time API has a status, <code>CheckedIn</code> or <code>Scratched</code>. 29 people of the two events have no result row in their weapon.</p>
+</section>
+<section class="section-card adr-section decision"><p class="kicker">decision</p><h2 id="decision">Decision</h2>
+<p><img src="../assets/diagrams/participation-list-decision.svg" alt="Decision diagram of ADR-131: a run of an event reads its source. First question: is our registration on, on PROD? The switch of PROD decides. No: no list, and the run record says so. Yes: one pair for each fencer and weapon; the pool rounds and the brackets give one pair. For each pair: an excluded row gives the mark EXCLUDED, not counted. Else a place in an entry gives no mark, counted. Else DNF or DNQ gives that mark, counted. Else the mark is DNS, not counted, also for a fencer of the source with no result row. The list replaces the list of the event on CERT, then by promote on PROD." /></p>
+<h3 id="1-one-pair-for-each-fencer-and-weapon">1 · One pair for each fencer and weapon</h3>
+<p>The ingest stores one row for each pair of fencer and weapon of an event. The key of a pair is the folded name, the country and the weapon, so the pool rounds and the brackets give one pair. The user, 19 Dec 2026: &quot;we take each name the API gives and count (fencer, weapon) pairs eliminating duplicates&quot;.</p>
+<h3 id="2-the-mark-of-a-pair">2 · The mark of a pair</h3>
+<ul>
+<li>A pair with an excluded row has the mark EXCLUDED and is not counted. The user: &quot;do not count such positions neither for Revenue nor for Refund&quot;.</li>
+<li>Else a pair with a place in an entry has no mark and is counted.</li>
+<li>Else a pair with DNF or DNQ has that mark and is counted.</li>
+<li>Else the pair has the mark DNS and is not counted. This includes a fencer of the source with no result row in any entry of the weapon (D1 A).</li>
+</ul>
+<h3 id="3-what-a-row-holds">3 · What a row holds</h3>
+<p>A row holds the name as the API gives it, the country, the gender, the age category and the mark. It holds no fencer link and no birth year. The gender comes from an entry that names one. The age category comes from an entry of one category, else from the age mark of a row.</p>
+<p>A row also holds the Fencing Time status of the pair (rev 4 of the plan, signed 19 Dec 2026). The status is Scratched if a row of the pair with no result has the status Scratched. This is true also when the pair is counted, because the fencer fenced in a different entry of the weapon. The status is CheckedIn if the pair has the mark DNS and a checked-in row. Else the status is empty. The user, 19 Dec 2026: &quot;make sure the revenue report provides a list of all fencers with Scratched FTL result status&quot;.</p>
+<h3 id="4-only-an-event-with-our-registration-on-prod">4 · Only an event with our registration on PROD</h3>
+<p>Only an event with the registration switch on, on PROD, gets a list. The user, 19 Dec 2026: &quot;only an event with our registration turned on PROD, regardless what CERT has&quot;.</p>
+<p>The switch of CERT is off by design (migration <code>20260902000002</code>). Thus the refresh reads the switch of PROD and keeps it as a fact of CERT. It writes no switch (D2 A). With no fact, as on PROD and on the LOCAL mirror, the switch of the event decides.</p>
+<h3 id="5-the-write-is-one-record-operation-of-the-plan">5 · The write is one record operation of the plan</h3>
+<p>The write is one operation of the plan of the run. The apply runs it on CERT and on PROD, also on a skip, and it changes no result.</p>
+<h3 id="6-the-reader-and-what-the-list-does-not-change">6 · The reader, and what the list does not change</h3>
+<p>The only reader is the revenue report of release 3, through its functions for the key holder and for a signed-in administrator. A visitor reads no row. The list changes no result, no fencer and no ranklist. It stays with no limit of time. Only the Fencing Time API route makes it.</p>
+</section>
+<section class="section-card adr-section alternatives"><p class="kicker">alternatives</p><h2 id="alternatives-considered">Alternatives considered</h2>
+<ol>
+<li><strong>Use the results.</strong> Rejected: a result has no row for DNF, DNQ or most fencers of other federations.</li>
+<li><strong>Keep the rows in the run record.</strong> Rejected: the run record is on CERT, and the report reads PROD. A record of a run is not a table that a function can read with a key.</li>
+<li><strong>Link each pair to a fencer.</strong> Rejected by the user: the list counts money, and a link adds identity rules that the count does not need.</li>
+<li><strong>Read the source when the report opens.</strong> Rejected: each open costs paid requests, and the answer can change after the event.</li>
+<li><strong>Copy the switch of PROD to CERT</strong> (the signed rev 2 of the plan). Rejected by D2 A. The switch of CERT is off by design. The account trigger refuses it for an event with no account on CERT.</li>
+<li><strong>Count a checked-in fencer with no result</strong> (D1 B). Rejected: a check-in is no proof of a payment.</li>
+</ol>
+</section>
+<section class="section-card adr-section consequences"><p class="kicker">consequences</p><h2 id="consequences">Consequences</h2>
+<ul>
+<li>The database holds the name and the country of fencers of other federations. ADR-078 has a row for it, marked for the review by counsel.</li>
+<li>Two persons with the same name and country in one weapon are one pair.</li>
+<li>A different spelling in the API and in the entry puts one person in two lists. The totals stay correct.</li>
+<li>An event that uses a different results engine has no list and no actual report.</li>
+<li>The LOCAL rehearsal of 19 Dec 2026 used a copy of PROD. PEW5efs-2026-2027 gets 254 pairs: 239 counted and 15 DNS. The 110 results and the result fingerprint stay the same. The second rehearsal, after rev 4, gives 20 pairs with the status Scratched. 7 of them are counted, because the fencer fenced in a different category of the weapon. 13 have the mark DNS. 2 pairs have the status CheckedIn.</li>
+<li>Tests: PLIST.01–40. The pgTAP file is <code>165_event_participant.sql</code>. The pytest files are <code>test_participation_list.py</code>, <code>test_ingest_participation.py</code>, <code>test_promotion_refresh.py</code>, <code>test_content_reader.py</code> and <code>test_content_validation.py</code>.</li>
+<li>The handbook pages Ingestion and Security posture describe the built code.</li>
+</ul>
+</section>
+<section class="section-card adr-section detail"><p class="kicker">Decision record</p><h2 id="open-items">Open items</h2>
+<ol>
+<li><strong>I9.</strong> The LOCAL rehearsal of this release found it. This release does not cause it. Rule C3 of ADR-130 refuses each of the 17 entries of PPW1-2026-2027. Each bracket has one fencer at place 3. Thus the ingest again of PPW1 cannot run. PPW2-2026-2027 can stop in the same way. Recommendation: its own plan before 30 Jan 2027.</li>
+</ol>
+</section></main>
+</div>
+<nav class="pager" aria-label="ADR navigation"><a class="previous" href="130-ingest-content-validation.html">← ADR-130: The Content of a Source Decides What an Entry Is — the Content Validation of the Ingest</a><a class="registry" href="index.html">ADR registry</a><span class="next"></span></nav>
+<footer class="foot">Generated from <code>131-participation-list-of-an-event.md</code> · source SHA-256 <code>f3631ad40053397d297297c28151d781408eabc1b3522db1bb1ef4eda5cbffb5</code></footer>
+</div></body></html>
