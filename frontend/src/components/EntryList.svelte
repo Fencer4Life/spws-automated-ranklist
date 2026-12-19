@@ -15,6 +15,14 @@
     </div>
   </div>
 
+  {#if closedToVisitor}
+    <!-- FR-195: from the start day, a visitor reads no row (the view refuses
+         them too); the page says why the list is empty. -->
+    <p class="el-closed" role="status">{t('reg_list_closed_after_start')}</p>
+  {:else}
+  {#if eventStarted && canRemove}
+    <p class="el-started-note" role="note">{t('reg_admin_started_note')}</p>
+  {/if}
   <!-- FR-165: while anything narrows the list, each tile reads "selection z
        total"; the selection is exactly the rows listed below. -->
   <div class="el-metrics" class:el-narrowed={isNarrowed} aria-live="polite">
@@ -142,11 +150,14 @@
                   disabled={!details.has(row.id_registration)}
                   aria-label={t('reg_admin_edit_row', { name: fullName(row) })}
                   onclick={() => askEdit(row)}>{t('reg_admin_edit')}</button>
-                <button data-tm-skip="admin"
-                  type="button"
-                  class="el-remove"
-                  aria-label={t('reg_remove_row', { name: fullName(row) })}
-                  onclick={() => askRemove(row)}>{t('reg_remove')}</button>
+                {#if !eventStarted}
+                  <!-- FR-195: no removal from the start day. -->
+                  <button data-tm-skip="admin"
+                    type="button"
+                    class="el-remove"
+                    aria-label={t('reg_remove_row', { name: fullName(row) })}
+                    onclick={() => askRemove(row)}>{t('reg_remove')}</button>
+                {/if}
               </td>
             {/if}
           </tr>
@@ -160,6 +171,7 @@
   <p class="el-legend">{t('reg_weapon_legend')}</p>
   {#if showRank}
     <p class="el-legend el-rank-legend">{rankLegend}</p>
+  {/if}
   {/if}
 
   <!-- FR-166: the administrator's confirmation. It takes focus when it opens
@@ -232,6 +244,7 @@
     canRemove = false,
     eventName = '',
     registrationOpen = true,
+    eventStarted = false,
     tmPlace = 'page',
   }: {
     // ADR-126 F1 A: where the list opens: page, calendar or form.
@@ -247,6 +260,10 @@
     // Whether the fencer could still register again: decides the
     // confirmation's second sentence (FR-166, Q1 of the plan).
     registrationOpen?: boolean
+    // FR-195: the event started (the rule hasStarted). A visitor then gets the
+    // line „closed” and no read; an administrator gets the list with „Edytuj”
+    // and no „Usuń”.
+    eventStarted?: boolean
     // Modal-embed (RegistrationModal, opened from CalendarView) — when
     // provided, renders a close (×) affordance. Undefined on the standalone
     // register.html page (nothing to close to).
@@ -310,7 +327,12 @@
     ranks = await fetchEntryRanks(eventId).catch(() => [])
   }
 
+  // FR-195: a visitor of a started event reads nothing; the view would give
+  // no row anyway.
+  const closedToVisitor = $derived(eventStarted && !canRemove)
+
   $effect(() => {
+    if (closedToVisitor) return
     void loadRows()
   })
 
@@ -793,6 +815,19 @@
     color: #8894a8;
     font-size: 0.9em;
     padding: 20px;
+  }
+  /* FR-195: the visitor's line for a started event, as the empty line. */
+  .el-closed {
+    text-align: center;
+    color: #8894a8;
+    font-size: 0.9em;
+    padding: 20px;
+  }
+  /* FR-195: the administrator's line above the list of a started event. */
+  .el-started-note {
+    color: #f0b967;
+    font-size: 0.9em;
+    margin: 0 0 12px;
   }
   .el-legend {
     color: #8894a8;

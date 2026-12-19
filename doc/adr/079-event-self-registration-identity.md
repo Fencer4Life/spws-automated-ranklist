@@ -6,6 +6,16 @@
 **Amended by:** [ADR-084](084-calendar-quarter-barrel-event-card.md) §7 (decouples the entry-list gate from the registration cutoff); [ADR-123](123-results-keep-source-place.md) §1 (2026-12-02 — the registration rule of the birth year also guards the fencers table).
 **Current behavior:** [Registration lifecycle](../handbook/reference/registration-lifecycle.html) — the handbook walkthrough of this decision as built, following one registration from the administrator enabling it to the row being purged after ingestion, with the failure at each stage and the screens as they appear. Read that for *what the system does*; read this ADR for *why it does it*.
 
+## Amendment (2026-12-19, FR-195 — the administrator has the entry list at each date)
+
+The amendment of 2026-08-09 gave the entry list to each visitor until the event starts. That stays for a visitor. A signed-in administrator now has the entry list at each date: before the start day, from the start day, and on a cancelled event. The user, 19 Dec 2026: "Each SPWS, EVF event that has an entry list link, at each date. The admin has the list on the event day too."
+
+From the start day the list has „Edytuj" and no „Usuń", and a line says „Zawody się rozpoczęły. Zgłoszenia można poprawiać, nie można ich usuwać." The edit of the amendment of 2026-11-21 (release 4) works as before: a linked entry's birth year reaches the fencer. The user retracted the view-only rule on 19 Dec 2026: "I like the idea of being able to correct the declared BY". „Usuń" goes away because the entry is the record that the Actual Revenue report compares.
+
+A visitor who opens `register.html?event=…&view=list` of a started event reads the line „Lista zgłoszeń jest zamknięta od dnia zawodów." and no row. The rule is `registrationState(event, today, { admin })` and `eventHasStarted` in `frontend/src/lib/calendarMonths.ts`. Tests: PASTEL.08–15 (Vitest). The database side is the ADR-083 amendment of the same date.
+
+The user signed this amendment on 19 Dec 2026 ("R1 = A, sign all four amendments, sheet approved"). Plan `doc/plans/participation-list-and-actual-revenue-report-plan-2026-12-19.html` (rev 2), release 1; records page `doc/plans/entry-list-after-start-records-2026-12-19.html`.
+
 ## Amendment (2026-12-02, FR-182 — the registration rule of the birth year also guards the fencers table)
 
 Plan `doc/plans/recompute-keeps-fenced-order-on-vcat-move-2026-12-02.html` (rev 3, Q5 and Q7 A, signed by the user in chat on 2026-12-02). The text is [ADR-123](123-results-keep-source-place.md) §1.

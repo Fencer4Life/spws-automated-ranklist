@@ -58,6 +58,9 @@ export interface RegistrationState {
   showDeadline: boolean
   showRegistrationLink: boolean
   showEntryListLink: boolean
+  /** FR-195: the start date is today or before, or the event has none: the
+   *  rule `hasStarted`. From then, a visitor gets no entry list. */
+  eventStarted: boolean
   /** Cutoff less than seven days away — ADR-030's two-tier urgency. */
   urgent: boolean
   /** ADR-079 §7: open RegistrationModal instead of navigating. */
@@ -626,15 +629,25 @@ export function findNextUpcoming(
  *   Who has entered becomes *more* interesting once the list is final, so it
  *   must not share a date with registration.
  */
+/** FR-195: the rule `hasStarted` of `registrationState`, for a caller with
+ *  only a start date: true for no date, or a date of today or before. */
+export function eventHasStarted(dtStart: string | null | undefined, today: string = todayIso()): boolean {
+  return !dtStart || dtStart <= today
+}
+
 export function registrationState(
   event: CalendarEvent,
   today: string = todayIso(),
+  // FR-195: a signed-in administrator has the entry list at each date, also
+  // after the start day and on a cancelled event. A visitor keeps the rule of
+  // ADR-084 §9.
+  { admin = false }: { admin?: boolean } = {},
 ): RegistrationState {
   const deadline = event.dt_registration_deadline
   const regCutoff = deadline ?? event.dt_start ?? null
   const cutoffOpen = !!regCutoff && today <= regCutoff
 
-  const hasStarted = !event.dt_start || event.dt_start <= today
+  const hasStarted = eventHasStarted(event.dt_start, today)
 
   return {
     regCutoff,
@@ -642,7 +655,8 @@ export function registrationState(
     showDeadline: deadline != null && today <= deadline,
     showRegistrationLink: !!event.url_registration && cutoffOpen,
     showEntryListLink:
-      !!event.url_entry_list && !hasStarted && event.enum_status !== 'CANCELLED',
+      !!event.url_entry_list && (admin || (!hasStarted && event.enum_status !== 'CANCELLED')),
+    eventStarted: hasStarted,
     urgent: !!regCutoff && Date.parse(regCutoff) - Date.parse(today) < 7 * DAY_MS,
     useSpwsModal: event.bool_use_spws_registration === true,
   }

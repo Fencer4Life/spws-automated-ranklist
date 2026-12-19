@@ -25,7 +25,8 @@ const mockRows = vi.mocked(fetchEntryList)
 
 beforeEach(() => {
   vi.clearAllMocks()
-  mockEvent.mockResolvedValue({ id_event: 3, txt_code: 'PPW1-2026-2027' } as never)
+  // FR-195: an event before its start day; the list is open to a visitor.
+  mockEvent.mockResolvedValue({ id_event: 3, txt_code: 'PPW1-2026-2027', dt_start: '2099-09-26' } as never)
   mockRows.mockResolvedValue([
     {
       id_registration: 1, id_event: 3, txt_surname: 'KOWALSKI', txt_first_name: 'Jan',
@@ -62,5 +63,19 @@ describe('EntryListElement — standalone roster', () => {
     })
     await findByText('KOWALSKI Jan')
     expect(container.querySelector('button.el-remove')).toBeNull()
+  })
+})
+
+// PASTEL.14 — FR-195: the public page of a started event says that the list
+// is closed and reads no row.
+describe('EntryListElement — a started event (FR-195)', () => {
+  it('PASTEL.14: shows the line „closed” and no table', async () => {
+    mockEvent.mockResolvedValue({ id_event: 3, txt_code: 'PPW1-2026-2027', dt_start: '2026-09-26' } as never)
+    const { container, findByText } = render(EntryListElement, {
+      props: { event: 'PPW1-2026-2027', demo: false },
+    })
+    await findByText('Lista zgłoszeń jest zamknięta od dnia zawodów.')
+    expect(container.querySelector('table')).toBeNull()
+    expect(mockRows).not.toHaveBeenCalled()
   })
 })

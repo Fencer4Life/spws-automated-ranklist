@@ -3,7 +3,7 @@
 <svelte:options customElement={{ tag: 'spws-entry-list', props: { demo: { type: 'Boolean' } } }} />
 
 {#if resolvedEventId != null}
-  <EntryList eventId={resolvedEventId} onclose={backToRegistration} />
+  <EntryList eventId={resolvedEventId} onclose={backToRegistration} {eventStarted} />
 {:else if event}
   <p class="el-not-found">{t('reg_event_not_found')}</p>
 {/if}
@@ -12,6 +12,7 @@
   import EntryList from '../components/EntryList.svelte'
   import { initClient, fetchEventForRegistration } from '../lib/api'
   import { t } from '../lib/locale.svelte'
+  import { eventHasStarted } from '../lib/calendarMonths'
 
   let {
     'supabase-cert-url': supabaseCertUrl = '',
@@ -30,6 +31,8 @@
   } = $props()
 
   let resolvedEventId = $state<number | null>(null)
+  // FR-195: from the start day the public list is closed.
+  let eventStarted = $state(false)
 
   // This page renders the roster with no registration form around it, so unlike
   // the modal there is nothing to dismiss to — and unlike the in-flow roster
@@ -56,6 +59,7 @@
   $effect(() => {
     if (demo || !event) return
     fetchEventForRegistration(event).then((ev) => {
+      eventStarted = ev ? eventHasStarted(ev.dt_start) : false
       resolvedEventId = ev?.id_event ?? null
     })
   })

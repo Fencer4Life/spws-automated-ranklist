@@ -483,6 +483,32 @@ describe('registrationState', () => {
     expect(out.showEntryListLink).toBe(false)
   })
 
+  // PASTEL.08 — FR-195: a signed-in administrator has the entry list at each
+  // date, also for a started and for a cancelled event; the link is still needed.
+  it('PASTEL.08: shows the entry list to an administrator after the start and when cancelled', () => {
+    const started = ev({ txt_code: 'A', dt_start: '2026-08-01', enum_status: 'COMPLETED', url_entry_list: 'https://example.test/list' })
+    const cancelled = ev({ txt_code: 'B', dt_start: '2026-09-19', enum_status: 'CANCELLED', url_entry_list: 'https://example.test/list' })
+    const noLink = ev({ txt_code: 'C', dt_start: '2026-08-01', url_entry_list: null })
+    expect(registrationState(started, TODAY, { admin: true }).showEntryListLink).toBe(true)
+    expect(registrationState(cancelled, TODAY, { admin: true }).showEntryListLink).toBe(true)
+    expect(registrationState(noLink, TODAY, { admin: true }).showEntryListLink).toBe(false)
+    expect(registrationState(started, TODAY, { admin: true }).eventStarted).toBe(true)
+    expect(registrationState(cancelled, TODAY, { admin: true }).eventStarted).toBe(false)
+  })
+
+  // PASTEL.09 — FR-195: a visitor gets the answers of before, with and
+  // without the explicit setting.
+  it('PASTEL.09: gives a visitor the rule of before', () => {
+    const cases = [
+      ev({ txt_code: 'A', dt_start: '2026-09-19', url_entry_list: 'https://example.test/list' }),
+      ev({ txt_code: 'B', dt_start: '2026-08-01', url_entry_list: 'https://example.test/list' }),
+      ev({ txt_code: 'C', dt_start: '2026-09-19', enum_status: 'CANCELLED', url_entry_list: 'https://example.test/list' }),
+      ev({ txt_code: 'D', dt_start: null, url_entry_list: 'https://example.test/list' }),
+    ]
+    expect(cases.map((e) => registrationState(e, TODAY).showEntryListLink)).toEqual([true, false, false, false])
+    expect(cases.map((e) => registrationState(e, TODAY, { admin: false }).showEntryListLink)).toEqual([true, false, false, false])
+  })
+
   it('CQ.34: requires a url_entry_list to show the link', () => {
     const out = registrationState(
       ev({ txt_code: 'A', dt_start: '2026-09-19', url_entry_list: null }),
