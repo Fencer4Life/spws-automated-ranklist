@@ -325,6 +325,13 @@ class RecordingConnector:
         )
         self._events.setdefault(id_event, {})["json_ingest_sources"] = copy.deepcopy(sources)
 
+    def link_event_registrations(self, id_event: int) -> int:
+        """FR-198 (plan participation-list rev 3, release 4): the operation names
+        the event and no entry, because the entry ids of CERT and PROD differ.
+        fn_link_event_registrations decides the links on each target."""
+        self.ops.append({"op": "link_event_registrations", "id_event": id_event})
+        return 0
+
     # -- writes an ingestion never makes --------------------------------------
 
     def _refuse(self, what: str) -> None:
@@ -576,6 +583,8 @@ def apply_plan(
             db.set_event_source_url(op["id_event"], op["slot"], op["url_event"])
         elif kind == "set_event_ingest_sources":
             db.set_event_ingest_sources(op["id_event"], op["sources"])
+        elif kind == "link_event_registrations":
+            db.link_event_registrations(op["id_event"])
         elif kind == "set_event_weapons":
             # Q18 B: the status below is set under the code the operation gives.
             done = db.set_event_weapons(

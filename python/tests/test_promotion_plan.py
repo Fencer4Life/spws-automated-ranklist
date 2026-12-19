@@ -91,6 +91,7 @@ class MemoryDb:
         "ingest_results",
         "set_event_url_event",
         "set_event_ingest_sources",
+        "link_event_registrations",
         "set_event_status",
     )
 
@@ -104,6 +105,7 @@ class MemoryDb:
         self._seq = 1000
         self._tseq = 500
         self.status_writes: list[str] = []
+        self.linked: list[int] = []
 
     # reads
     def fetch_spws_starter_ids(self):
@@ -235,6 +237,11 @@ class MemoryDb:
 
     def set_event_ingest_sources(self, id_event, sources):
         self.events[id_event]["json_ingest_sources"] = copy.deepcopy(sources)
+
+    def link_event_registrations(self, id_event):
+        # FR-198: the rule itself is the database's (pgTAP 164); here, the call.
+        self.linked.append(id_event)
+        return 0
 
     def set_event_status(self, id_event, status):
         self.events[id_event]["enum_status"] = status

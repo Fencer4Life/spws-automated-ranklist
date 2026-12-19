@@ -162,7 +162,12 @@ def test_EVENT_HEADER_04_the_ingest_records_the_operation_before_the_commit(monk
         post_run=False,
         read=read,
     )
-    assert [op["op"] for op in rec.ops] == ["set_event_weapons", "set_event_ingest_sources"]
+    # FR-198: the event holds an entry, so the run records the link after the results.
+    assert [op["op"] for op in rec.ops] == [
+        "set_event_weapons",
+        "set_event_ingest_sources",
+        "link_event_registrations",
+    ]
     assert rec.ops[0]["new_code"] == NEW
     assert committed == [NEW]
     assert (event["txt_code"], event["arr_weapons"]) == (NEW, ["EPEE", "FOIL", "SABRE"])

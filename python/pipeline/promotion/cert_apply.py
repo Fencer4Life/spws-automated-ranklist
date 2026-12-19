@@ -40,10 +40,25 @@ from collections import Counter
 from dataclasses import dataclass, field
 from typing import Any
 
-from python.pipeline.promotion.replay import MAX_DRAIN_ROUNDS, TIME_LIMIT, ApplyError
+from python.pipeline.promotion.replay import (
+    MAX_DRAIN_ROUNDS,
+    TIME_LIMIT,
+    ApplyError,
+    linked_text,
+)
 from python.supabase_token import supabase_access_token
 
 NOTHING_FINAL = "nothing_final"
+
+
+def applied_line(result: dict, target: str, reached: Any, status: str | None) -> str:
+    """The job log line of the apply on the target; FR-198 adds the linked entries."""
+    return (
+        f"applied: {result.get('writes')} write(s), "
+        f"{result.get('deleted') or 0} tournament(s) the plan does not name deleted, "
+        f"{linked_text(int(result.get('linked') or 0))}; "
+        f"{target} holds {str(reached)[:12]}, status {status}"
+    )
 
 
 class RecordedRunError(ValueError):
@@ -667,7 +682,10 @@ def ingest_recorded(
         result = {"fingerprint": now.get("fingerprint"), "writes": None, "event": holder}
 
     # 7) The run closes on what the apply wrote; a finished run lifts the
-    # results sync's pause of the event (D8).
+    # results sync's pause of the event (D8). FR-198 (D1 A): before it closes,
+    # the run keeps the count of the entries that the apply linked.
+    if result.get("linked") is not None:
+        run.set_linked(int(result["linked"]))
     run.finish()
     # Q22 A: the apply follows the code that set_event_weapons gave. From here
     # the event and each of its records have it; PROD keeps the old code until
@@ -677,11 +695,7 @@ def ingest_recorded(
     ingest_cli._github_output(finished="true", event_code=event_code)
     _lift_pause(db, event_code)
     reached = result.get("fingerprint")
-    print(
-        f"applied: {result.get('writes')} write(s), "
-        f"{result.get('deleted') or 0} tournament(s) the plan does not name deleted; "
-        f"{target} holds {str(reached)[:12]}, status {plan.status}"
-    )
+    print(applied_line(result, target, reached, plan.status))
     # Q18 B: the run changed the weapons of the event, and possibly its code.
     for op in plan.ops:
         if op.get("op") == "set_event_weapons":
@@ -743,6 +757,7 @@ def ingest_recorded(
         source_decisions=sources,
         notifier=notifier,
         md_target=md_target,
+        linked_entries=result.get("linked"),
     )  # ADR-075
     if send_telegram:
         ingest_cli._send_staging_via_telegram(

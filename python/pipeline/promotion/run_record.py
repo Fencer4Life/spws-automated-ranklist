@@ -404,6 +404,12 @@ class RunRecord(ListingLog):
         print(f"run record {run_id} opened on {environment} (commit {commit[:12]})")
         return cls(db, run_id)
 
+    def set_linked(self, linked: int) -> None:
+        """FR-198 (D1 A): the count of entries that the apply linked to their
+        fencer, on the RUNNING run. A connector with no such write is left alone."""
+        if hasattr(self.db, "set_ingest_run_linked"):
+            self.db.set_ingest_run_linked(self.run_id, linked)
+
     def finish(self) -> dict:
         changes = self.db.finish_ingest_run(self.run_id, self.listings()) or {}
         counts = ", ".join(f"{k} {len(v)}" for k, v in changes.items() if isinstance(v, list))

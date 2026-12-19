@@ -928,6 +928,14 @@ def _assemble(
     }
 
 
+def linked_entries_lines(linked: int | None) -> list[str]:
+    """FR-198 (D1 A): the count of entries that the apply linked to their
+    fencer; no line when the run has no answer of the apply."""
+    if linked is None:
+        return []
+    return [f"**Entries linked to their fencer (FR-198):** {linked}"]
+
+
 def render_staging_md(
     event_code,
     db,
@@ -939,6 +947,7 @@ def render_staging_md(
     weapon_notes=None,
     source_exceptions=None,
     source_disagreements=None,
+    linked_entries=None,
 ) -> str:
     """The report. `extra_sections` are lines rendered before the footer: an
     EVF or FIE event's international section (ADR-113). `weapon_notes` are the
@@ -960,6 +969,8 @@ def render_staging_md(
     for heading, renderer in STAGING_TEMPLATE:
         if not heading and extra_sections:
             lines += [*extra_sections, ""]
+        if not heading and (linked := linked_entries_lines(linked_entries)):
+            lines += [*linked, ""]
         if heading:
             lines += [heading, ""]
         lines += [renderer(m), ""]
@@ -1005,6 +1016,7 @@ class StagingFormatter(BasePlugin):
             weapon_notes=ctx.get("_weapon_notes"),
             source_exceptions=ctx.get("_source_exceptions"),
             source_disagreements=ctx.get("_source_disagreements"),
+            linked_entries=ctx.get("_linked_entries"),
         )
         write_for_event(
             event_code,
