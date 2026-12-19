@@ -242,6 +242,10 @@ class ListingLog:
         # facts, its kind, each finding and each warning. Not hashed, and
         # compared by nothing; the gate reads its findings.
         self.content_validation: dict | None = None
+        # FR-196: the counts of the participation list of each weapon, or the
+        # line that the registration is off on PROD. No name. Not hashed, and
+        # compared by nothing.
+        self.participation: dict | None = None
         # Each listing's entry, by the record it was read from, so the commit
         # adds its outcome to the entry the read made (ADR-119 §3, B9).
         self._entries: dict[int, dict] = {}
@@ -360,6 +364,8 @@ class ListingLog:
             out["event_weapons"] = dict(self.event_weapons)
         if self.content_validation is not None:
             out["content_validation"] = self.content_validation
+        if self.participation is not None:
+            out["participation"] = self.participation
         return out
 
 

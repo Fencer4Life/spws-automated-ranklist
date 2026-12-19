@@ -758,6 +758,7 @@ def ingest_recorded(
         notifier=notifier,
         md_target=md_target,
         linked_entries=result.get("linked"),
+        participation=run.participation,
     )  # ADR-075
     if send_telegram:
         ingest_cli._send_staging_via_telegram(

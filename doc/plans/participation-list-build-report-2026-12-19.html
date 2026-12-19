@@ -1,0 +1,248 @@
+<meta charset="utf-8">
+<title>Release 2 build report · the participation list of an event</title>
+<style>
+  :root{
+    --bg:#e8ecf3; --surface:#ffffff; --surface-2:#dce2ec;
+    --ink:#0f1319; --muted:#414b59; --faint:#6b7482;
+    --line:#c9d1dc; --line-strong:#b3bdcc;
+    --accent:#12467e; --accent-ink:#0d3763; --accent-soft:#dbe7f5;
+    --danger:#9e2418; --danger-soft:#f7ddd9;
+    --good:#0f5f37; --good-soft:#d8eede;
+    --warn:#7a4d02; --warn-soft:#f4e6c8;
+    --serif:"Iowan Old Style","Charter","Palatino Linotype",Palatino,Georgia,serif;
+    --sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,"Cascadia Code",Consolas,monospace;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --bg:#12151b; --surface:#1b2029; --surface-2:#232935;
+      --ink:#f1f4f8; --muted:#aeb8c6; --faint:#7c8797;
+      --line:#2c333f; --line-strong:#3c4552;
+      --accent:#8cbdec; --accent-ink:#a9d0f5; --accent-soft:#1a2a3c;
+      --danger:#f59a90; --danger-soft:#331d1a;
+      --good:#6cdc98; --good-soft:#15271b;
+      --warn:#e6bd6f; --warn-soft:#282011;
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#12151b; --surface:#1b2029; --surface-2:#232935;
+    --ink:#f1f4f8; --muted:#aeb8c6; --faint:#7c8797;
+    --line:#2c333f; --line-strong:#3c4552;
+    --accent:#8cbdec; --accent-ink:#a9d0f5; --accent-soft:#1a2a3c;
+    --danger:#f59a90; --danger-soft:#331d1a;
+    --good:#6cdc98; --good-soft:#15271b;
+    --warn:#e6bd6f; --warn-soft:#282011;
+  }
+  :root[data-theme="light"]{
+    --bg:#e8ecf3; --surface:#ffffff; --surface-2:#dce2ec;
+    --ink:#0f1319; --muted:#414b59; --faint:#6b7482;
+    --line:#c9d1dc; --line-strong:#b3bdcc;
+    --accent:#12467e; --accent-ink:#0d3763; --accent-soft:#dbe7f5;
+    --danger:#9e2418; --danger-soft:#f7ddd9;
+    --good:#0f5f37; --good-soft:#d8eede;
+    --warn:#7a4d02; --warn-soft:#f4e6c8;
+  }
+
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:20px;line-height:1.62;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:56rem;margin:0 auto;padding:60px 30px 110px}
+  code,.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+  code{background:var(--surface-2);color:var(--ink);padding:.1em .4em;border-radius:5px;font-size:.82em;font-weight:600;border:1px solid var(--line)}
+  a{color:var(--accent)}
+  a:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:2px}
+
+  .eyebrow{font-family:var(--mono);font-size:14px;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);margin:0 0 16px;font-weight:700}
+  h1{font-family:var(--serif);font-weight:700;font-size:clamp(38px,6vw,56px);line-height:1.06;letter-spacing:-.015em;margin:0 0 20px;text-wrap:balance;max-width:19ch;color:var(--ink)}
+  .dek{font-size:23px;line-height:1.5;color:var(--muted);margin:0 0 28px;max-width:56ch}
+  .dek b{color:var(--ink);font-weight:700}
+  .meta{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 8px}
+  .pill{display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);font-size:14px;letter-spacing:.02em;font-weight:600;padding:7px 13px;border-radius:7px;border:1px solid var(--line-strong);background:var(--surface);color:var(--muted)}
+  .pill .dot{width:8px;height:8px;border-radius:50%;background:var(--accent)}
+  .pill.warn .dot{background:var(--warn)}
+  .pill.danger .dot{background:var(--danger)}
+
+  .rule{height:2px;background:var(--line);border:0;margin:48px 0}
+  section{margin-top:52px}
+  .kicker{font-family:var(--mono);font-size:14px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:700;margin:0 0 10px}
+  h2{font-family:var(--serif);font-weight:700;font-size:33px;line-height:1.14;letter-spacing:-.012em;margin:0 0 18px;text-wrap:balance;color:var(--ink)}
+  h3{font-size:20px;font-weight:800;margin:26px 0 10px;letter-spacing:.005em;color:var(--ink)}
+  p{margin:0 0 16px;max-width:64ch}
+  ul,ol{margin:0 0 16px;padding-left:1.4em;max-width:64ch}
+  li{margin:9px 0}
+  li::marker{color:var(--accent)}
+  strong{font-weight:700;color:var(--ink)}
+  em{font-style:italic;color:var(--ink)}
+
+  .note{border:1px solid var(--line);border-left-width:5px;border-radius:10px;background:var(--surface);padding:18px 22px;margin:20px 0;max-width:none}
+  .note>:last-child{margin-bottom:0}
+  .note .lede{font-weight:800;font-size:19px;margin:0 0 8px;display:flex;align-items:center;gap:11px}
+  .note p{max-width:62ch}
+  .note.danger{border-left-color:var(--danger);background:var(--danger-soft)}
+  .note.danger .lede{color:var(--danger)}
+  .note.good{border-left-color:var(--good);background:var(--good-soft)}
+  .note.good .lede{color:var(--good)}
+  .note.warn{border-left-color:var(--warn);background:var(--warn-soft)}
+  .note.warn .lede{color:var(--warn)}
+  .note.accent{border-left-color:var(--accent);background:var(--accent-soft)}
+  .note.accent .lede{color:var(--accent-ink)}
+  .tick{font-family:var(--mono);font-weight:800;font-size:17px}
+
+  .op{margin:22px 0}
+  .op-tag{display:inline-block;font-family:var(--mono);font-size:14px;font-weight:800;letter-spacing:.09em;padding:5px 12px;border-radius:6px;margin-bottom:2px;background:var(--surface-2);border:1px solid var(--line);color:var(--muted)}
+  .op-tag.c{color:var(--good);background:var(--good-soft);border-color:transparent}
+  .op-tag.u{color:var(--accent);background:var(--accent-soft);border-color:transparent}
+  .op-tag.d{color:var(--danger);background:var(--danger-soft);border-color:transparent}
+  .op .set{font-family:var(--mono);font-size:16px;color:var(--faint);margin-left:10px}
+
+  .tablewrap{overflow-x:auto;margin:18px 0;border:1px solid var(--line);border-radius:10px}
+  table{border-collapse:collapse;width:100%;font-size:17px;min-width:560px}
+  th,td{text-align:left;vertical-align:top;padding:13px 16px;border-bottom:1px solid var(--line)}
+  tr:last-child td{border-bottom:0}
+  thead th{background:var(--surface-2);font-family:var(--mono);font-size:13px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:700}
+  tbody tr:hover{background:var(--surface-2)}
+  td code{background:transparent;border:0;padding:0;font-size:.9em;color:var(--muted)}
+  .chip{font-family:var(--mono);font-size:13px;font-weight:800;letter-spacing:.03em;padding:3px 9px;border-radius:6px;white-space:nowrap}
+  .chip.over{color:var(--danger);background:var(--danger-soft)}
+  .chip.fill{color:var(--accent);background:var(--accent-soft)}
+  .chip.never{color:var(--good);background:var(--good-soft)}
+  .chip.warn{color:var(--warn);background:var(--warn-soft)}
+  .chip.plain{color:var(--muted);background:var(--surface-2);border:1px solid var(--line)}
+  .strike{text-decoration:line-through;color:var(--faint)}
+
+  pre.trace{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-left:5px solid var(--warn);border-radius:10px;padding:16px 20px;margin:18px 0;font-family:var(--mono);font-size:15px;line-height:1.7;color:var(--ink)}
+  pre.trace b{color:var(--danger)}
+
+  ol.steps{counter-reset:step;list-style:none;padding-left:0;max-width:64ch}
+  ol.steps>li{position:relative;padding-left:48px;margin:15px 0;min-height:32px}
+  ol.steps>li::before{counter-increment:step;content:counter(step);position:absolute;left:0;top:-2px;width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:16px;font-weight:800;background:var(--accent);color:#fff;border:0}
+  .foot{margin-top:60px;padding-top:24px;border-top:2px solid var(--line);font-size:15px;color:var(--faint);font-family:var(--mono)}
+</style>
+<div class="wrap">
+  <p class="eyebrow">Release 2 · FR-196 · build report and records for your signature</p>
+  <h1>The participation list of an event</h1>
+  <p class="dek">Release 2 is built test-first on LOCAL and is not committed. It follows plan rev 2 with your D1 = A and D2 = A, and rev 4: each pair keeps its Fencing Time status. This page gives the three signed ADR amendments, the tests, two LOCAL rehearsals, and one new issue that the rehearsal found: I9.</p>
+  <div class="meta">
+    <span class="pill"><span class="dot"></span>Rev 3 · rev 4 of the plan built · the three amendments signed 19 Dec 2026 („Sign rev 4 and the three amendments”)</span>
+    <span class="pill">19 Dec 2026</span>
+    <span class="pill">Branch <code>claude/participation-list-of-each-event</code></span>
+  </div>
+  <hr class="rule">
+
+  <section>
+    <p class="kicker">01 · What you sign</p>
+    <h2>Three amendment drafts, one new ADR</h2>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Record</th><th>Content</th><th>State</th></tr></thead>
+      <tbody>
+        <tr><td>ADR-131, new</td><td>The participation list of an event: the draft of plan section 11, with D1 A (a fencer with no result row is DNS) and D2 A (the refresh reads the switch of PROD and writes none). It has its decision diagram and open item I9.</td><td>Accepted: you signed the draft with the plan, and D1 and D2.</td></tr>
+        <tr><td>ADR-108 amendment</td><td><code>replace_event_participants</code> is a record operation of the apply, also on a skip. The refresh reads the switch of PROD and keeps it as a fact. The LOCAL mirror copies the lists.</td><td>Signed 19 Dec 2026</td></tr>
+        <tr><td>ADR-130 amendment</td><td>The content of an entry keeps the excluded rows and the fencers with no result row in two lists of their own. No verdict reads them.</td><td>Signed 19 Dec 2026</td></tr>
+        <tr><td>ADR-078 amendment</td><td>One row of the inventory: the participation list holds the name and the country of fencers of other federations, with no limit of time. It is a point for the review by counsel.</td><td>Signed 19 Dec 2026</td></tr>
+      </tbody>
+    </table></div>
+    <p>Each amendment is in <code>doc/adr/</code> with your signature.</p>
+  </section>
+
+  <section>
+    <p class="kicker">02 · One design point inside D2 A</p>
+    <h2>Where the run finds the switch of PROD</h2>
+    <p>The refresh and the ingest are two steps of the workflow <code>ingest-event.yml</code>. The ingest cannot take the switch from the refresh in memory. Thus the refresh writes the switch of PROD into a new table of CERT, <code>tbl_event_registration_on_prod</code>, one row for each event. The run reads that row. With no row, as on PROD in promote and on the LOCAL mirror, the switch of the event itself decides. No step writes the switch <code>bool_use_spws_registration</code>.</p>
+    <p>Test PLIST.35 covers the table, and the RTM names it.</p>
+  </section>
+
+  <section>
+    <p class="kicker">03 · What is built</p>
+    <h2>Files and checks</h2>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Part</th><th>File</th></tr></thead>
+      <tbody>
+        <tr><td>Two tables, two write functions, the apply with the new operation, the column <code>txt_ftl_status</code> (rev 4)</td><td><code>supabase/migrations/20261223000001_event_participant.sql</code></td></tr>
+        <tr><td>The builder, with the Fencing Time status and the scratched count (rev 4)</td><td><code>python/pipeline/participation_list.py</code></td></tr>
+        <tr><td>The two new lists of the content</td><td><code>python/scrapers/ftl_api.py</code>, <code>python/pipeline/content_validation.py</code></td></tr>
+        <tr><td>The call after the results, the run record, the staging report</td><td><code>ingest_cli.py</code>, <code>run_record.py</code>, <code>staging_formatter.py</code>, <code>cert_apply.py</code></td></tr>
+        <tr><td>The plan operation, the connector</td><td><code>promotion/plan.py</code>, <code>db_connector.py</code></td></tr>
+        <tr><td>The read of PROD, the fact, the LOCAL mirror</td><td><code>promotion/refresh.py</code></td></tr>
+      </tbody>
+    </table></div>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Check on LOCAL</th><th>Result</th></tr></thead>
+      <tbody>
+        <tr><td>Each new test before the code</td><td>RED for its reason: no module, no table, no field</td></tr>
+        <tr><td>pgTAP, all files</td><td>166 files pass, 2,327 assertions (165: 28)</td></tr>
+        <tr><td>pytest</td><td>3,878 pass</td></tr>
+        <tr><td>ruff, basedpyright, postgrestools</td><td>0 findings</td></tr>
+        <tr><td>Mutation: the operation out of the skip list</td><td>Killed: PLIST.25 and PLIST.27 fail</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section>
+    <p class="kicker">04 · LOCAL rehearsal 1 (before rev 4)</p>
+    <h2>The ingest again of Łomianki on the copy of PROD</h2>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Weapon</th><th>Names from the API</th><th>Pairs</th><th>Counted</th><th>DNS</th><th>EXCLUDED</th></tr></thead>
+      <tbody>
+        <tr><td>EPEE</td><td>235</td><td>138</td><td>132</td><td>6</td><td>0</td></tr>
+        <tr><td>FOIL</td><td>94</td><td>55</td><td>52</td><td>3</td><td>0</td></tr>
+        <tr><td>SABRE</td><td>86</td><td>61</td><td>55</td><td>6</td><td>0</td></tr>
+        <tr><td><b>All</b></td><td>415</td><td>254</td><td>239</td><td>15</td><td>0</td></tr>
+      </tbody>
+    </table></div>
+    <ul>
+      <li>The results stay: 22 tournaments, 110 results, result fingerprint <code>ffbdd849</code> before and after.</li>
+      <li>Each pair has a gender. One pair of épée has no age category.</li>
+      <li>The 4 DNF rows each have a place in another entry, so their pairs have no mark.</li>
+      <li>The 15 DNS pairs are the 13 scratched people and the 2 checked-in people with no result in the weapon. The facts page (rev 4) has the corrected numbers.</li>
+      <li>The run also linked 9 entries to their fencer: release 4 on LOCAL.</li>
+      <li>The gate blocked only on <code>input.schema</code>: LOCAL has the new migration and PROD not yet.</li>
+    </ul>
+  </section>
+
+  <section>
+    <p class="kicker">04b · LOCAL rehearsal 2 (rev 4)</p>
+    <h2>The Fencing Time status of each pair</h2>
+    <p>The second ingest again of PEW5efs-2026-2027 on LOCAL (run record 385) gives the same pairs, marks and results. Each pair now has its status.</p>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Weapon</th><th>Pairs</th><th>Counted</th><th>DNS</th><th>Scratched</th><th>Scratched and counted</th><th>CheckedIn</th></tr></thead>
+      <tbody>
+        <tr><td>EPEE</td><td>138</td><td>132</td><td>6</td><td>5</td><td>1</td><td>2</td></tr>
+        <tr><td>FOIL</td><td>55</td><td>52</td><td>3</td><td>3</td><td>0</td><td>0</td></tr>
+        <tr><td>SABRE</td><td>61</td><td>55</td><td>6</td><td>12</td><td>6</td><td>0</td></tr>
+        <tr><td><b>All</b></td><td>254</td><td>239</td><td>15</td><td>20</td><td>7</td><td>2</td></tr>
+      </tbody>
+    </table></div>
+    <ul>
+      <li>The 7 scratched and counted pairs are 7 people with a scratch in one category. Each fenced in a different category of the same weapon and pays one fee for the weapon.</li>
+      <li>The 13 scratched pairs with the mark DNS and the 2 CheckedIn pairs are the 15 DNS pairs. They pay no fee.</li>
+      <li>The results stay: 110 results, result fingerprint <code>ffbdd849</code>.</li>
+      <li>The gate blocked on <code>input.schema</code> (the new migration) and on <code>input.registrations</code>. The second finding comes from rehearsal 1: it linked 9 entries on LOCAL, so LOCAL has 103 linked entries and PROD 94. On CERT the refresh copies the entries of PROD before each run. A query of 19 Dec 2026 shows the same registrations fingerprint on CERT and PROD.</li>
+    </ul>
+  </section>
+
+  <section>
+    <p class="kicker">05 · New issue</p>
+    <h2>I9 · Rule C3 stops the ingest of PPW1</h2>
+    <p>The LOCAL ingest again of PPW1-2026-2027 stopped before a write. The content validation of ADR-130 (rule C3) refuses each of its 17 entries. The text of each finding: <q>it has 1 fencer(s) at place 3. An entry with results has two.</q> PPW1 brackets have one fencer at place 3. Rule C3 came on 17 Dec, after the first ingest of PPW1 on 19 Nov.</p>
+    <p>This release does not cause I9, and the release does not fix it. Two results follow:</p>
+    <ul>
+      <li>The ingest again of PPW1 (your Q8) cannot run before a fix.</li>
+      <li>PPW2-2026-2027 on 30 Jan 2027 can stop in the same way.</li>
+    </ul>
+    <p>Recommendation: its own plan now, with a release before 30 Jan 2027.</p>
+  </section>
+
+  <section>
+    <p class="kicker">06 · After the release</p>
+    <h2>The ingest again of Łomianki on CERT and PROD</h2>
+    <ol>
+      <li>You start the ingest of PEW5efs-2026-2027 on CERT.</li>
+      <li>I read the list on CERT and compare the counts with LOCAL.</li>
+      <li>You start the promote.</li>
+      <li>I read the list on PROD and the result fingerprint of CERT and PROD.</li>
+    </ol>
+    <p>PPW1 waits for the fix of I9.</p>
+  </section>
+</div>
+</body>
+</html>

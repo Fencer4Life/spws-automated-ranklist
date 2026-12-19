@@ -123,6 +123,11 @@ class Entry:
     # ADR-066, ADR-130 §7: the one fencer of the entry had an empty place, and
     # has place 1.
     walkover: bool = False
+    # FR-196: the rows that the source marks excluded, and the fencers of the
+    # source with no result row (D1 A). The participation list reads them; no
+    # verdict does.
+    excluded_rows: tuple[Row, ...] = ()
+    no_result_rows: tuple[Row, ...] = ()
 
     @property
     def placed(self) -> frozenset[str]:
@@ -311,9 +316,25 @@ def describe(
         ),
         competitors=content.get("competitors"),
         hints=dict(content.get("hints") or {}),
+        excluded_rows=_side_rows(content.get("excluded_rows")),
+        no_result_rows=_side_rows(content.get("no_result_rows")),
         keepable=facts.parsed and skip_reason is None,
         skip_reason=skip_reason or (None if facts.parsed else "unparseable name"),
         no_direct_elimination=bool(content.get("no_direct_elimination")),
+    )
+
+
+def _side_rows(rows: Any) -> tuple[Row, ...]:
+    """FR-196: a list of the content that is not a row for the validation."""
+    return tuple(
+        Row(
+            name=str(r.get("name") or ""),
+            place=None,
+            place_text=str(r.get("place_text") or ""),
+            country=r.get("country") or None,
+            age_mark=r.get("age_mark") or None,
+        )
+        for r in rows or []
     )
 
 

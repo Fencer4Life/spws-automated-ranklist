@@ -12,6 +12,14 @@
 > go-live SPWS should obtain a one-time review by Polish counsel or a Data
 > Protection Officer, execute the Supabase Data Processing Agreement, and publish
 > the privacy notice (*informacja RODO*) and Record of Processing Activities.
+## Amendment (2026-12-19, FR-196 — the participation list in the inventory)
+
+**Source:** `doc/plans/participation-list-and-actual-revenue-report-plan-2026-12-19.html` rev 2, release 2 (signed by the user in chat on 19 Dec 2026, "Sign"), and D1 = A and D2 = A of `doc/plans/participation-list-source-facts-2026-12-19.html` (signed 19 Dec 2026). [ADR-131](131-participation-list-of-an-event.md) gives the decision. The user signed this amendment on 19 Dec 2026 ("Sign rev 4 and the three amendments").
+
+§1 gains one row. `tbl_event_participant` holds one row for each fencer and weapon of an event with our registration on PROD. A row holds the name as the Fencing Time API gives it, the country, the gender, the age category and a mark. It holds no fencer link, no birth year and no contact data. The source is the published results of the event (Art. 14: the data does not come from the person).
+
+The list includes fencers of other federations and people who did not start. It stays with no limit of time, as the entries do (the amendment of the same date). Only the service role reads it. A visitor reads no row. An erasure request anonymises a row as §4 says for a result. This row is a point for the review by counsel, with the consents of v1.0–v1.3.
+
 ## Amendment (2026-12-19, FR-195 — an entry stays, and the user retracts the purge)
 
 §1 said of each column of `tbl_registration`: "Purged after results ingested + reconciled". No code ever purged an entry. On 19 Dec 2026 PROD holds 325 entries of two completed events. The user retracts the purge on 19 Dec 2026: "we keep the lists in the tables indefinitely. scratch the plan for deleting the lists after an event is complete", and "amend the ADR we are retracting the purge idea".

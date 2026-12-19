@@ -928,6 +928,21 @@ def _assemble(
     }
 
 
+def participation_lines(participation: dict | None) -> list[str]:
+    """FR-196: the counts of the participation list of each weapon, or the line
+    that the registration is off on PROD. No name."""
+    if not participation:
+        return []
+    head = "**Participation list (FR-196):**"
+    if not participation.get("registration_on_prod"):
+        return [f"{head} {participation.get('line') or 'no list'}"]
+    return [head] + [
+        f"- {w}: {c['names']} names from the API, {c['pairs']} pairs, {c['counted']} counted, "
+        f"{c['dns']} DNS, {c['excluded']} EXCLUDED, {c.get('scratched', 0)} scratched"
+        for w, c in (participation.get("weapons") or {}).items()
+    ]
+
+
 def linked_entries_lines(linked: int | None) -> list[str]:
     """FR-198 (D1 A): the count of entries that the apply linked to their
     fencer; no line when the run has no answer of the apply."""
@@ -948,6 +963,7 @@ def render_staging_md(
     source_exceptions=None,
     source_disagreements=None,
     linked_entries=None,
+    participation=None,
 ) -> str:
     """The report. `extra_sections` are lines rendered before the footer: an
     EVF or FIE event's international section (ADR-113). `weapon_notes` are the
@@ -971,6 +987,8 @@ def render_staging_md(
             lines += [*extra_sections, ""]
         if not heading and (linked := linked_entries_lines(linked_entries)):
             lines += [*linked, ""]
+        if not heading and (part := participation_lines(participation)):
+            lines += [*part, ""]
         if heading:
             lines += [heading, ""]
         lines += [renderer(m), ""]
@@ -1017,6 +1035,7 @@ class StagingFormatter(BasePlugin):
             source_exceptions=ctx.get("_source_exceptions"),
             source_disagreements=ctx.get("_source_disagreements"),
             linked_entries=ctx.get("_linked_entries"),
+            participation=ctx.get("_participation"),
         )
         write_for_event(
             event_code,

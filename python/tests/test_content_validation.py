@@ -598,3 +598,22 @@ def test_CV_WALK_04_a_walkover_fencer_with_a_place_in_a_second_entry_is_a_findin
     ]
     report = cv.validate(entries, event_over=True)
     assert "C5" in _checks(report.findings)
+
+
+def test_PLIST_14_the_report_is_the_same_with_and_without_the_two_new_lists():
+    """PLIST.14 (FR-196): no verdict reads `excluded_rows` or `no_result_rows`.
+    The invented event of 35 entries, with and without the two lists."""
+    from python.tests.test_ftl_api_reader import Api, _reader
+
+    api = Api(ev.bodies())
+    with _reader(api) as reader:
+        listed, _skipped = reader.tournament_events_list(ev.SCHEDULE)
+        entries = [cv.describe(b, reader.content(b["uuid"])) for b in listed]
+    extra = cv.Row(name="Dodatkowy Jan", place=None, country="POL")
+    loaded = [replace(e, excluded_rows=(extra,), no_result_rows=(extra,)) for e in entries]
+    bare = [replace(e, excluded_rows=(), no_result_rows=()) for e in entries]
+    assert (
+        cv.validate(loaded, event_over=True).to_record()
+        == cv.validate(bare, event_over=True).to_record()
+    )
+    assert cv.describe(listed[0], {"rows": []}).excluded_rows == ()

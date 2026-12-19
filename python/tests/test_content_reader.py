@@ -157,3 +157,26 @@ def test_FTLAPI_05_the_rule_of_the_gender_field_ended():
         content = reader.content(U_MIX)
     assert content["hints"]["gender"] == "Mixed"
     assert [r["place"] for r in content["rows"]] == [1, 2, 3, 3]
+
+
+def test_PLIST_13_an_excluded_row_and_a_fencer_with_no_result_have_their_own_lists():
+    """PLIST.13 (FR-196, D1 A): the content keeps the excluded rows and the
+    fencers of the source with no result row apart; the rows for the content
+    validation are the same as before. No new request."""
+    api = Api()
+    with _reader(api) as reader:
+        reader.tournament_events_list(SCHEDULE)
+        content = reader.content(U_V2)
+    assert [r["name"] for r in content["rows"]] == [
+        "Przykładowy Jan",
+        "Wzorcowy Piotr",
+        "Beispiel Hans",
+        "Minta Imre",
+    ]
+    assert [(r["name"], r["country"]) for r in content["excluded_rows"]] == [("Exemple Guy", "FRA")]
+    assert [(r["name"], r["country"]) for r in content["no_result_rows"]] == [("Absent Ann", "GBR")]
+    assert api.paths == [
+        f"/v2/tournaments/{T}/events",
+        f"/v2/events/{U_V2}/fencers",
+        f"/v2/events/{U_V2}/results",
+    ]
