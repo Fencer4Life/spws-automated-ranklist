@@ -467,11 +467,12 @@ jq -n --rawfile q "$SQL_FILE" '{query: $q}' &gt; "$BODY_FILE"
 
   <section>
     <p class="kicker">Build notes · 20 Dec 2026</p>
-    <h2>Three changes that the tests required</h2>
-    <p>The tests SQLBODY.01 to 08 were RED before the change: 10 of 10 failed (log <code>/Users/aleks/coding/SPWS-reviews/logs/claude-deploy-sends-sql-in-a-file-red.log</code>). After the change, the tests found three more errors. Each change keeps the signed decisions.</p>
+    <h2>Changes after the signature</h2>
+    <p>The tests SQLBODY.01 to 08 were RED before the change: 10 of 10 failed (log <code>/Users/aleks/coding/SPWS-reviews/logs/claude-deploy-sends-sql-in-a-file-red.log</code>). After the change, the tests found three more errors, and the plan review gave one note. Each change keeps the signed decisions.</p>
     <ol class="steps">
       <li><b>macOS <code>mktemp</code> ignores <code>TMPDIR</code></b> when it gets no template. Each script now uses <code>mktemp "${TMPDIR:-/tmp}/spws-body.XXXXXX"</code> (and <code>spws-sql.XXXXXX</code>). This works the same on macOS and on Linux.</li>
       <li><b>The empty check of <code>cloud-sql.sh</code>.</b> <code>"${SQL// /}"</code> needs minutes in bash 3.2 (macOS) for a SQL of 1 MB. SQLBODY.04 stopped at its time limit of 120 seconds. The script now uses the builtin regex <code>[[ $SQL =~ [^[:space:]] ]]</code>. A SQL of only blanks, tabs and line breaks is now empty too.</li>
+      <li><b>The RTM rows are under NFR-18</b> (note R2 of the plan review). NFR-18 has the same scope: each caller of the Management API, the shell scripts too. Its text now has the rule of this plan. The workflows section of the RTM has no SQLBODY row.</li>
       <li><b>The first word of <code>cloud-sql.sh</code>.</b> <code>head -1</code> closed the pipe early, and with <code>pipefail</code> a large SQL ended the script with SIGPIPE (exit 141). The script now uses <code>sed -n 1p</code>, which reads all of its input.</li>
     </ol>
   </section>

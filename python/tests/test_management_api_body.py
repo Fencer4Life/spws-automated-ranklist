@@ -1,4 +1,4 @@
-"""SQLBODY.01–08: a script sends SQL to the Management API in a body file, never in a
+"""SQLBODY.01–08 (NFR-18): a script sends SQL to the Management API in a body file, never in a
 command-line argument (plan deploy-sends-sql-in-a-file-plan-2026-12-20, E1 A).
 
 Release run 50663428025 stopped in deploy-cert on a data migration of 614 KB:
