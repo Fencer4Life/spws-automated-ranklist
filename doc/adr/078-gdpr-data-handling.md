@@ -185,7 +185,7 @@ have caught it.
 
 ## Amendment (2026-12-20, FR-199) — the club of an entry goes to the public results of the event
 
-**Status:** Accepted (the user signed this text in chat on 2026-12-20: „Sign both”). The user chose the new consent line in chat on 2026-12-20 (decision D6 = A of plan `doc/plans/club-in-registration-form-plan-2026-12-20.html`, and its Polish words with decision P6 = A).
+**Status:** Accepted (the user signed this text in chat on 2026-12-20: „Sign both”). The user chose the new consent line in chat on 2026-12-20 (decision D6 = A of plan `doc/plans/club-in-registration-form-plan-2026-12-20.html`, and its Polish words with decision P6 = A). The review session released release 1 to CERT and PROD on 2026-12-20 (main `a8d5f49a`, Release run 50668887708). The first Release run (50663428025) stopped in `deploy-cert`: `scripts/apply-migrations.sh` could not send the data migration of 614 KB as one argument. PR 30 fixed the script. PROD did not change before the fix.
 
 1. **What changed.** The club of an entry is a club of the club table `tbl_fencing_club` ([ADR-080](080-clean-roster-ftl-seeding.md), amendment of 2026-12-20). The seed files carry its short name. The organizer imports the files into Fencing Time, and the FTL results site shows the club. Thus the club of a fencer becomes public with the results of the event.
 2. **The consent text.** The club line of the consent screen was „Klub — tylko do plików startowych”. It is „Klub — do plików startowych, publicznych wyników zawodów i podpowiedzi w formularzu zgłoszeń”. The consent version moved from `v1.4` to `v1.5`. The merge review of 2026-12-20 added the name list of the form to the line (the user: „Send, Q1 Q2 = A”); the version v1.5 was not released, so it stays v1.5.
