@@ -6,6 +6,8 @@
 
 **Amendment of 2026-12-17:** the age of a fencer in an entry with two age categories. The user signed it in chat on 2026-12-17 ("Sign both"). It is released to CERT and PROD on 2026-12-17 (main fe8e7cfe, CI run 50105540090, Release run 50106084711).
 
+**Amendment of 2026-12-20:** one rule for each organizer, and the count at place 3 as a rule of EVF only (fix of issue I9). The user signed it in chat on 2026-12-20 ("Sign, D8 = A") with plan `doc/plans/spws-pool-round-rule-fix-plan-2026-12-20.html` rev 9, and decision D9 of rev 10 on the same day ("Sign, D9 = A"). It is built test-first and not released.
+
 **Date:** 2026-12-16
 
 **Supersedes:** [ADR-121](121-ftl-final-results-api-reader.md) §2, the two rules of a pool round (SPWS: the field `gender` = Mixed. EVF: a name of two or more age categories with one fencer at place 3). The other parts of §2 and §1, §3 to §8 are untouched. [ADR-053](053-evf-parity-gate.md), one sentence of its amendment of 2026-10-25: "A Polish result EVF lists that PROD does not hold is not reported".
@@ -231,3 +233,41 @@ The dry run of Łomianki with release 1 made 3 fencers a second time. §6 gives 
 - **The reader of the two lists** is the participation list of ADR-131.
 
 Tests: PLIST.13 (`python/tests/test_content_reader.py`) and PLIST.14 (`python/tests/test_content_validation.py`).
+
+## Amendment (2026-12-20) — one rule for each organizer, and place 3 is a rule of EVF only
+
+**Source:** plan `doc/plans/spws-pool-round-rule-fix-plan-2026-12-20.html` rev 9, with the draft of this amendment in its section 06. The user signed the plan in chat on 2026-12-20 with the words "Sign, D8 = A". The user gave each rule in chat on the same day. The user signed decision D9 of rev 10 on the same day with the words "Sign, D9 = A".
+
+**Cause (issue I9).** The second sign of §3 expects two fencers at place 3 in each entry with results. A PPW or MPW event of SPWS has a bout for place 3, so its entries have one fencer at place 3. The LOCAL ingest again of PPW1-2026-2027 on 19 Dec 2026 stopped: the validation gave a finding for each of the 17 entries. These are the 14 entries with results, and the 3 pool rounds that rule C2 did not prove. The name reader also gives the gender of women to a name with „kobiet i mężczyzn”. Thus rule C2 compared the pool round only with the entries of women, and it did not prove the pool round.
+
+**Decision.** The organizer of the SPWS event gives the rule of the content validation. Each organizer has one row in one table of rules.
+
+| Organizer | How the run knows a pool round | Fencers at place 3 of an entry with results |
+| --- | --- | --- |
+| EVF | §3, unchanged: each fencer has a final place in a smaller entry of the same weapon and gender. | Two. One is a finding (§3, unchanged). |
+| SPWS | The pool round of a weapon holds all fencers of the weapon. | The count says nothing: a bout for place 3. |
+| PZSz | No pool round exists. | The count says nothing. |
+| FIE | No pool round exists. | The count says nothing. |
+
+- **The count at place 3 is a rule of EVF only** (the user, 2026-12-20: the count at place 3 decides nothing for PZSz and FIE, and "it is EVF specific"). PPS has no bout for place 3. At MPS a bronze medal match can occur, but sometimes two fencers get a bronze medal. The MSW of FIE has no bronze medal match for now.
+- **SPWS, the pool round (D1 A).** An SPWS event has one pool round for each weapon, with women and men, each age category and all fencers of the weapon. An entry is a pool round when it holds each fencer with a place of two or more smaller entries of its weapon. The rule reads the fencers and the weapon. It does not read the gender field or the gender word of the name, because a human error is possible there. With one other entry only, or with an entry of the same fencers, the name must also have a pool sign.
+- **SPWS, a pool sign (D4 A).** A name has a pool sign when it gives no age category, or when it has a word for both genders („kobiet i mężczyzn”, „mixed”, or a synonym). A sign is not the answer: the fencers give the answer.
+- **SPWS, an entry alone in its weapon (D9 A, D4 A).** An SPWS event has a pool round for each weapon, so a complete source never has a lone entry in a weapon. An entry alone in its weapon thus waits while the event is open, as a listing that is not final, with each name. The run writes no pool places. After the end of the event, such an entry is a finding when its name has a pool sign, and it holds results if not.
+- **SPWS, a fencer of the pool round with no bracket (D5 B).** Such a fencer normally has a DNF row in a bracket. If the fencer has no row in a different entry of the weapon, the run goes on and the fencer gets no result. The entry stays a pool round, and the report has a warning with the count.
+- **PZSz and FIE, no pool round.** The user, 20 Dec 2026: "PZSz - there are no pool only rounds", "FIE - no pool only rounds are allowed in FIE rules". An entry that the fencers prove as a pool round disagrees with this rule. It is a finding C2, and the run stops before a write.
+- **The organizer of an event (D2 A, D8 A).** The run takes the organizer of the event row, else the organizer of the family of the event code. An event always has an organizer: the column `tbl_event.id_organizer` is NOT NULL (CV.ORG.01). An event record with no organizer stops the run before a read of the content of an entry, and before a write (CV.ORG.02). The run reads the Tournament Events List first. An organizer with no row in the table of rules gets the rule of EVF, the strictest rule. The report then has a warning that names the organizer. Łomianki (PEW5efs-2026-2027) has the organizer EVF, so it keeps the rule of EVF.
+- **No check for two pool rounds of one weapon (D3, removed by the user).** That case is against the SPWS competition formula, and FencingTimeLive does not post an error round.
+
+![Decision diagram of the amendment of 20 Dec 2026: the organizer of the event gives the rule of the content validation. For EVF, an entry is a pool round when each fencer has a final place in a smaller entry, and an entry with results has two fencers at place 3. For SPWS, the pool round of a weapon holds all fencers of the weapon, a fencer of the pool round with no row in a bracket gets no result, an entry alone in its weapon waits while the event is open, and the count at place 3 says nothing. For PZSz and FIE no pool round exists, an entry that the fencers prove as a pool round is a finding, and the count at place 3 says nothing. An organizer with no rule gets the rule of EVF and a warning.](../assets/diagrams/content-validation-organizer-rules.svg)
+
+The diagram of "The design in pictures" shows the rule of EVF. This diagram shows the rule of each organizer.
+
+**Consequences.**
+
+- `python/pipeline/content_validation.py` has the table `ORGANIZER_RULES` and the function `_spws_kinds`. `validate` gets the code of the organizer. `python/pipeline/international_sources.py` has `organizer_of_event`, and `python/pipeline/ingest_cli.py` gives the code of the event and the organizer of its route.
+- Tests CV.C3.05–17 and CV.ORG.02 (pytest), CV.ORG.01 (pgTAP). CV.C3.17 has a pgTAP assertion too: each organizer of `tbl_organizer` is in the list of the table of rules. Two tests of the domestic route changed with the rule: DOM.CV.03 and DOM.CV.04. They now take the wait and the finding from the rule of a lone entry, not from the count at place 3. CV.C3.18 and DOM.CV.05 test the wait of a lone entry that names an age category (D9 A). The fixtures of 24 older tests have one bracket for each weapon and no pool round. Their runs now tell the content validation that the event is over (`LONE_BRACKETS_ARE_FINAL` in three test files).
+- LOCAL rehearsal of 20 Dec 2026. PPW1-2026-2027: 17 entries read, 14 with results, 3 pool rounds, no finding, the gate passed, and the 102 results did not change. PEW5efs-2026-2027: 35 entries read, 23 with results, 8 pool rounds, 4 with no place, as before the change.
+- The answer „process” of the administrator is not necessary for a PPW or MPW event. It stays for an event of EVF.
+- The fix has no migration, and it changes no stored row.
+- The review of 20 Dec 2026 found issue I17: the first build kept a lone pool round that names an age category as results on the event day. D9 A closes it: such an entry waits.
+- On the event day, the bracket of a weapon is kept when the source also has the pool round of that weapon. If FencingTimeLive posts a bracket before the pool round, that bracket waits until the pool round or a second bracket is in the source.

@@ -156,7 +156,7 @@ class DbConnector:
                 "id_organizer, txt_location, json_source_overrides, "
                 "arr_weapons, "
                 "dt_registration_deadline, bool_use_spws_registration, "
-                "id_pzsz_event"
+                "id_pzsz_event, tbl_organizer(txt_code)"
             )
             .eq("txt_code", event_code)
             .execute()

@@ -10,6 +10,8 @@ Moved here from Appendix D on 2026-10-31 (ADR-118 plan, F6 C), unchanged: the sp
 
 The total was 1558 assertions on 2026-10-31. Each entry names the change and the assertions it added; "The N before it" opens the previous entry.
 
+ADR-130 fix I9, 2026-12-20 (plan `doc/plans/spws-pool-round-rule-fix-plan-2026-12-20.html` rev 9): +4 in `supabase/tests/167_event_has_an_organizer.sql` — CV.ORG.01, an event always has an organizer, and CV.C3.17, each organizer of the database has a rule of the content validation. The 2370 before it.
+
 FR-197 fix I12, 2026-12-19 (plan `doc/plans/actual-revenue-name-match-fix-plan-2026-12-19.html` rev 3): +6 in `supabase/tests/166_event_actual_revenue_report.sql` — ACTREV.29–32, one person by the name words with no title in any order and the age category. The 2364 before it.
 
 FR-197, 2026-12-19 (plan `doc/plans/participation-list-and-actual-revenue-report-plan-2026-12-19.html`, release 3, with rev 4): +37 in `supabase/tests/166_event_actual_revenue_report.sql` — ACTREV.01–14 and ACTREV.27, the actual revenue report of an event and the marks of the entry list. The 2327 before it.

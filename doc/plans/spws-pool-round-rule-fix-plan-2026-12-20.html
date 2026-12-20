@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>SPWS pool round rule: fix plan for I9</title>
+<style>
+  :root{
+    --bg:#e8ecf3; --surface:#ffffff; --surface-2:#dce2ec;
+    --ink:#0f1319; --muted:#414b59; --faint:#6b7482;
+    --line:#c9d1dc; --line-strong:#b3bdcc;
+    --accent:#12467e; --accent-ink:#0d3763; --accent-soft:#dbe7f5;
+    --danger:#9e2418; --danger-soft:#f7ddd9;
+    --good:#0f5f37; --good-soft:#d8eede;
+    --warn:#7a4d02; --warn-soft:#f4e6c8;
+    --serif:"Iowan Old Style","Charter","Palatino Linotype",Palatino,Georgia,serif;
+    --sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,"Cascadia Code",Consolas,monospace;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --bg:#12151b; --surface:#1b2029; --surface-2:#232935;
+      --ink:#f1f4f8; --muted:#aeb8c6; --faint:#7c8797;
+      --line:#2c333f; --line-strong:#3c4552;
+      --accent:#8cbdec; --accent-ink:#a9d0f5; --accent-soft:#1a2a3c;
+      --danger:#f59a90; --danger-soft:#331d1a;
+      --good:#6cdc98; --good-soft:#15271b;
+      --warn:#e6bd6f; --warn-soft:#282011;
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#12151b; --surface:#1b2029; --surface-2:#232935;
+    --ink:#f1f4f8; --muted:#aeb8c6; --faint:#7c8797;
+    --line:#2c333f; --line-strong:#3c4552;
+    --accent:#8cbdec; --accent-ink:#a9d0f5; --accent-soft:#1a2a3c;
+    --danger:#f59a90; --danger-soft:#331d1a;
+    --good:#6cdc98; --good-soft:#15271b;
+    --warn:#e6bd6f; --warn-soft:#282011;
+  }
+  :root[data-theme="light"]{
+    --bg:#e8ecf3; --surface:#ffffff; --surface-2:#dce2ec;
+    --ink:#0f1319; --muted:#414b59; --faint:#6b7482;
+    --line:#c9d1dc; --line-strong:#b3bdcc;
+    --accent:#12467e; --accent-ink:#0d3763; --accent-soft:#dbe7f5;
+    --danger:#9e2418; --danger-soft:#f7ddd9;
+    --good:#0f5f37; --good-soft:#d8eede;
+    --warn:#7a4d02; --warn-soft:#f4e6c8;
+  }
+
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:20px;line-height:1.62;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:56rem;margin:0 auto;padding:60px 30px 110px}
+  code,.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+  code{background:var(--surface-2);color:var(--ink);padding:.1em .4em;border-radius:5px;font-size:.82em;font-weight:600;border:1px solid var(--line)}
+  a{color:var(--accent)}
+  a:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:2px}
+
+  .eyebrow{font-family:var(--mono);font-size:14px;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);margin:0 0 16px;font-weight:700}
+  h1{font-family:var(--serif);font-weight:700;font-size:clamp(38px,6vw,56px);line-height:1.06;letter-spacing:-.015em;margin:0 0 20px;text-wrap:balance;max-width:19ch;color:var(--ink)}
+  .dek{font-size:23px;line-height:1.5;color:var(--muted);margin:0 0 28px;max-width:56ch}
+  .dek b{color:var(--ink);font-weight:700}
+  .meta{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 8px}
+  .pill{display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);font-size:14px;letter-spacing:.02em;font-weight:600;padding:7px 13px;border-radius:7px;border:1px solid var(--line-strong);background:var(--surface);color:var(--muted)}
+  .pill .dot{width:8px;height:8px;border-radius:50%;background:var(--accent)}
+  .pill.warn .dot{background:var(--warn)}
+  .pill.danger .dot{background:var(--danger)}
+
+  .rule{height:2px;background:var(--line);border:0;margin:48px 0}
+  section{margin-top:52px}
+  .kicker{font-family:var(--mono);font-size:14px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:700;margin:0 0 10px}
+  h2{font-family:var(--serif);font-weight:700;font-size:33px;line-height:1.14;letter-spacing:-.012em;margin:0 0 18px;text-wrap:balance;color:var(--ink)}
+  h3{font-size:20px;font-weight:800;margin:26px 0 10px;letter-spacing:.005em;color:var(--ink)}
+  p{margin:0 0 16px;max-width:64ch}
+  ul,ol{margin:0 0 16px;padding-left:1.4em;max-width:64ch}
+  li{margin:9px 0}
+  li::marker{color:var(--accent)}
+  strong{font-weight:700;color:var(--ink)}
+  em{font-style:italic;color:var(--ink)}
+
+  .note{border:1px solid var(--line);border-left-width:5px;border-radius:10px;background:var(--surface);padding:18px 22px;margin:20px 0;max-width:none}
+  .note>:last-child{margin-bottom:0}
+  .note .lede{font-weight:800;font-size:19px;margin:0 0 8px;display:flex;align-items:center;gap:11px}
+  .note p{max-width:62ch}
+  .note.danger{border-left-color:var(--danger);background:var(--danger-soft)}
+  .note.danger .lede{color:var(--danger)}
+  .note.good{border-left-color:var(--good);background:var(--good-soft)}
+  .note.good .lede{color:var(--good)}
+  .note.warn{border-left-color:var(--warn);background:var(--warn-soft)}
+  .note.warn .lede{color:var(--warn)}
+  .note.accent{border-left-color:var(--accent);background:var(--accent-soft)}
+  .note.accent .lede{color:var(--accent-ink)}
+  .tick{font-family:var(--mono);font-weight:800;font-size:17px}
+
+  .op{margin:22px 0}
+  .op-tag{display:inline-block;font-family:var(--mono);font-size:14px;font-weight:800;letter-spacing:.09em;padding:5px 12px;border-radius:6px;margin-bottom:2px;background:var(--surface-2);border:1px solid var(--line);color:var(--muted)}
+  .op-tag.c{color:var(--good);background:var(--good-soft);border-color:transparent}
+  .op-tag.u{color:var(--accent);background:var(--accent-soft);border-color:transparent}
+  .op-tag.d{color:var(--danger);background:var(--danger-soft);border-color:transparent}
+  .op .set{font-family:var(--mono);font-size:16px;color:var(--faint);margin-left:10px}
+
+  .tablewrap{overflow-x:auto;margin:18px 0;border:1px solid var(--line);border-radius:10px}
+  table{border-collapse:collapse;width:100%;font-size:17px;min-width:560px}
+  th,td{text-align:left;vertical-align:top;padding:13px 16px;border-bottom:1px solid var(--line)}
+  tr:last-child td{border-bottom:0}
+  thead th{background:var(--surface-2);font-family:var(--mono);font-size:13px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:700}
+  tbody tr:hover{background:var(--surface-2)}
+  td code{background:transparent;border:0;padding:0;font-size:.9em;color:var(--muted)}
+  .chip{font-family:var(--mono);font-size:13px;font-weight:800;letter-spacing:.03em;padding:3px 9px;border-radius:6px;white-space:nowrap}
+  .chip.over{color:var(--danger);background:var(--danger-soft)}
+  .chip.fill{color:var(--accent);background:var(--accent-soft)}
+  .chip.never{color:var(--good);background:var(--good-soft)}
+  .chip.warn{color:var(--warn);background:var(--warn-soft)}
+  .chip.plain{color:var(--muted);background:var(--surface-2);border:1px solid var(--line)}
+  .strike{text-decoration:line-through;color:var(--faint)}
+
+  pre.trace{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-left:5px solid var(--warn);border-radius:10px;padding:16px 20px;margin:18px 0;font-family:var(--mono);font-size:15px;line-height:1.7;color:var(--ink)}
+  pre.trace b{color:var(--danger)}
+
+  ol.steps{counter-reset:step;list-style:none;padding-left:0;max-width:64ch}
+  ol.steps>li{position:relative;padding-left:48px;margin:15px 0;min-height:32px}
+  ol.steps>li::before{counter-increment:step;content:counter(step);position:absolute;left:0;top:-2px;width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:16px;font-weight:800;background:var(--accent);color:#fff;border:0}
+  .foot{margin-top:60px;padding-top:24px;border-top:2px solid var(--line);font-size:15px;color:var(--faint);font-family:var(--mono)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <p class="eyebrow">ADR-130 · content validation · fix plan for your signature</p>
+  <h1>A pool round of an SPWS event holds all fencers of its weapon</h1>
+  <p class="dek">Rule C3 refuses each of the 17 entries of PPW1-2026-2027. These are the 14 entries with results, and the 3 pool rounds that rule C2 did not prove. Your rule of 20 Dec 2026 replaces the place 3 pattern for an SPWS event.</p>
+  <div class="meta">
+    <span class="pill"><span class="dot"></span>Rev 11 · signed 20 Dec 2026 („Sign, D8 = A”, „Sign, D9 = A”) · built</span>
+    <span class="pill">20 Dec 2026</span>
+    <span class="pill">Issue I9</span>
+    <span class="pill">Before PPW3-2026-2027, 30 Jan 2027</span>
+  </div>
+  <hr class="rule">
+
+  <section>
+    <p class="kicker">01 · Your words</p>
+    <h2>The rule that this plan builds</h2>
+    <blockquote class="verbatim">there is a bout for 3rd place in MPW and PPW event.. so the 3rd place rule is valid only for EVF events. for SPWS pool event FTL final results would be multi age cathegory, both genders, and all fencers for a given weapon.. can we make a rule out of that?</blockquote>
+    <blockquote class="verbatim">this means we need separate rule per organizer. EVF - as it is now. SPWS - a diferent rule. PZSz - there are no pool only rounds.</blockquote>
+    <blockquote class="verbatim">FIE - no pool only rounds are allowed in FIE rules.</blockquote>
+    <p>Rev 4 added one rule for each organizer (section 03a, decisions D6 to D8). Rev 5 added your rule for FIE.</p>
+    <blockquote class="verbatim">The count at place 3 is not determining anything for PZSz and FIE. it is EVF specific.</blockquote>
+    <p>Rev 6 closed D6 and D7 with these words: only EVF has the count at place 3.</p>
+    <blockquote class="verbatim">for PPW no they do not. for MPW a bronze medal match can happen but some time they give two bronze medals.. FIE: the MSW is once a year and for now there is no bronze medal match. if we look at passed ingestions of Tbilisi, Manama, Dubai. we will see that there are NO pool only results</blockquote>
+    <blockquote class="verbatim">D1: an SPWS pool round is found from the fencers. the gender field alone is not enough, and a human error is possible. so the gender field is not reliable enough. D2 YES. D3 I do not understand do we have passed ingestions with such cases? D4 SPWS entry that is alone in its weapon and names no age category, or has mixed or synonym in the name, most probably indicates a pool round, but again the number of fencers is the best and final indicator. D8 there cannot be an event without an organizer id. make sure we have a test for that. and yes I meant PPS and MPS but made a mistake</blockquote>
+    <blockquote class="verbatim">D3. you are going too far. The organizer makes one pool round for women and one for men: THIS IS AGAINST the SPWS competition formula! The organizer makes the same pool round two times in Fencing Time, by error: THIS IS NOT POSIBLE. the error round would be ovewritten by the actual one and not posted to the FTL results site. D5 it should get DNF entry but if she does not than B = the run goes on, and the fencer gets no result.</blockquote>
+    <p>Rev 9 removes D3 with its check and its test. It records D5 = B.</p>
+    <p>Rev 8 recorded these answers in section 04, and it corrects the facts of PZSz to PPS and MPS.</p>
+    <p>Rev 7 recorded these facts in section 03a. They change no rule: the count at place 3 says nothing for SPWS, PZSz and FIE in each case.</p>
+    <p>Rev 3 built the SPWS rule from the fencers of the entries. It replaces the rule of rev 2, which used the gender field and place 3.</p>
+    <p>Your earlier messages of 20 Dec 2026 stay in force:</p>
+    <blockquote class="verbatim">there should be no more than 3 mixed pool rounds in SPWS formula events. one per each weapon. it can happen that no women would attend though.. will the algorithm break?</blockquote>
+    <p>You also gave three facts about the season. PPW2-2026-2027 does not occur. PPW3-2026-2027 is on 30 Jan 2027. Łomianki is an EVF event and an SPWS event, because SPWS organized it. This plan treats PPW2 as absent, and it changes no row of PPW2.</p>
+  </section>
+
+  <section>
+    <p class="kicker">02 · The cause</p>
+    <h2>Rule C3 expects two fencers at place 3 in each results entry</h2>
+    <p>Rule C3 of ADR-130 §3 came on 17 Dec 2026, from the brackets of Łomianki. An EVF bracket has two fencers at place 3. A PPW or MPW event has a bout for place 3, so its bracket has one fencer at place 3. Thus rule C3 gives a finding for each results entry of PPW1, and the gate refuses the run.</p>
+    <p>I read the 17 source entries of PPW1-2026-2027 on 20 Dec 2026 with one request to the Fencing Time API.</p>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Weapon</th><th>Pool round: fencers</th><th>The other entries of the weapon: fencers</th><th>Sum</th></tr></thead>
+      <tbody>
+        <tr><td>Épée</td><td>47</td><td>7 + 6 + 12 + 8 + 9 + 5 (2 of women, 4 of men)</td><td>47</td></tr>
+        <tr><td>Foil</td><td>24</td><td>4 + 4 + 8 + 8 (2 of women, 2 of men)</td><td>24</td></tr>
+        <tr><td>Sabre</td><td>31</td><td>5 + 5 + 11 + 10 (1 of women, 3 of men)</td><td>31</td></tr>
+      </tbody>
+    </table></div>
+    <p>The size of each pool round of PPW1 is equal to the sum of the other entries of its weapon. This agrees with your rule. The LOCAL rehearsal of section 05 compares the fencers by name. The results of PPW1 on PROD are correct. PPW1 was ingested on 19 Nov 2026, before rule C3.</p>
+  </section>
+
+  <section>
+    <p class="kicker">03 · The fix</p>
+    <h2>The SPWS rule in the content validation</h2>
+    <p>The content validation gets the organizer of the SPWS event. For an event with the organizer SPWS, the validation uses the SPWS rule. For each other organizer, rule C3 does not change.</p>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Entry of an SPWS event</th><th>Kind</th><th>What the run does</th></tr></thead>
+      <tbody>
+        <tr><td>It holds each fencer with a place of two or more other entries of its weapon, and no other entry of the weapon is larger.</td><td>Pool round</td><td>Does not store it</td></tr>
+        <tr><td>Each other entry with a place</td><td>Results</td><td>Keeps it. The count at place 3 says nothing.</td></tr>
+        <tr><td>Event day: the entry is alone in its weapon</td><td>Not known yet</td><td>Waits while the event is open, with each name (D9 A). After the end: a finding when the name has a pool sign (D4 A), results if not.</td></tr>
+      </tbody>
+    </table></div>
+    <p>The rule reads the fencers, not the fields. Thus it gives the parts of your sentence in this way:</p>
+    <ul>
+      <li><strong>All fencers of a weapon.</strong> The pool round holds each fencer of the other entries of the weapon.</li>
+      <li><strong>Both genders.</strong> The other entries are the entries of women and of men. With no women at the event, the pool round holds all men, and the rule gives the same answer.</li>
+      <li><strong>Multi age category.</strong> The rule needs two or more other entries. One results entry is not a pool round of itself.</li>
+    </ul>
+    <p>The gender field Mixed and a name with no age category stay as signs in the report. A disagreement between a sign and the kind is a warning, as rule C7 does for each field today.</p>
+    <p>Rules C4 and C5 stay. Thus no fencer is lost, and no fencer has two results.</p>
+    <h3>Flow: the kind of an entry of an SPWS event</h3>
+    <svg viewBox="0 0 960 470" role="img" aria-label="Flow diagram: the SPWS rule of the content validation. An entry that holds all fencers of the other entries of its weapon is a pool round. A different entry holds results. An entry alone in its weapon waits while the event is open. After the end of the event, it is a finding when its name says a pool round, and it holds results if not." xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto;font-family:system-ui,sans-serif">
+<defs><marker id="i9f-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--muted,#414b59)"/></marker></defs>
+<g fill="var(--surface,#fff)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.5">
+<rect x="15" y="195" width="170" height="80" rx="8"/>
+<rect x="250" y="195" width="215" height="80" rx="8"/>
+<rect x="250" y="360" width="215" height="80" rx="8"/>
+</g>
+<rect x="560" y="30" width="385" height="70" rx="8" fill="var(--accent-soft,#dbe7f5)" stroke="var(--accent,#12467e)" stroke-width="1.5"/>
+<rect x="560" y="200" width="385" height="70" rx="8" fill="var(--good-soft,#d8eede)" stroke="var(--good,#0f5f37)" stroke-width="1.5"/>
+<rect x="560" y="365" width="385" height="70" rx="8" fill="var(--warn-soft,#f4e6c8)" stroke="var(--warn,#7a4d02)" stroke-width="1.5"/>
+<g fill="var(--ink,#0f1319)" font-size="14" text-anchor="middle">
+<text x="100" y="230" font-weight="700">Entry of an</text><text x="100" y="250" font-weight="700">SPWS event</text>
+<text x="357" y="222" font-weight="700">Other entries of the</text><text x="357" y="242" font-weight="700">weapon in the source</text><text x="357" y="262">does it hold all their fencers?</text>
+<text x="357" y="392" font-weight="700">Alone: it waits while</text><text x="357" y="414">the event is open. Then:</text>
+<text x="752" y="60" font-weight="700">Pool round: not stored</text><text x="752" y="82">one for each weapon at most</text>
+<text x="752" y="230" font-weight="700">Results: the run keeps the entry</text><text x="752" y="252">the count at place 3 says nothing</text>
+<text x="752" y="395" font-weight="700">A finding after the end of the event</text><text x="752" y="417">the name says a pool round</text>
+</g>
+<g stroke="var(--muted,#414b59)" stroke-width="1.5" fill="none" marker-end="url(#i9f-a)">
+<path d="M185 235H248"/>
+<path d="M357 195V65H558"/>
+<path d="M465 235H558"/>
+<path d="M357 275V358"/>
+<path d="M465 400H558"/>
+<path d="M465 380H510V272H558" />
+</g>
+<g fill="var(--muted,#414b59)" font-size="13">
+<text x="367" y="140">yes, two or more entries</text>
+<text x="472" y="226">no</text>
+<text x="367" y="322">no other entry yet</text>
+<text x="516" y="330">an age</text><text x="516" y="346">category</text>
+<text x="470" y="420">pool sign</text>
+</g>
+</svg>
+
+    <h3>Sequence: the ingest of PPW1 with the SPWS rule</h3>
+    <svg viewBox="0 0 1060 872" role="img" aria-label="Sequence diagram: the ingest run reads the entries of an SPWS event from the Fencing Time API, the content validation gives each entry its kind with the SPWS rule, and the run writes CERT" style="width:100%;height:auto;color:var(--ink,#0f1319)">
+  <defs>
+    <marker id="i9s-call" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="10" refX="10" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--accent,#12467e)"/></marker>
+    <marker id="i9s-open" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M1,1 L10,6 L1,11" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6"/></marker>
+    <marker id="i9s-call-r" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="10" refX="10" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--danger,#9e2418)"/></marker>
+    <marker id="i9s-open-r" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M1,1 L10,6 L1,11" fill="none" stroke="var(--danger,#9e2418)" stroke-width="1.6"/></marker>
+  </defs>
+  <rect x="4" y="4" width="1052" height="864" rx="6" fill="none" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4"/>
+  <path d="M4 4 h542 v15 l-8 8 H4 z" fill="var(--accent-soft,#dbe7f5)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4"/>
+  <text x="14" y="21" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="11.5" font-weight="700" fill="var(--accent,#12467e)">sd Ingest of an SPWS event: the content validation with the SPWS rule</text>
+  <rect x="186" y="36" width="398" height="764" rx="10" fill="var(--accent-soft,#dbe7f5)" fill-opacity="0.45" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.2" stroke-dasharray="3 4"/>
+  <text x="385" y="52" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="10.5" font-weight="700" letter-spacing="1" fill="var(--accent,#12467e)">GITHUB ACTIONS</text>
+  <rect x="876" y="36" width="168" height="764" rx="10" fill="var(--accent-soft,#dbe7f5)" fill-opacity="0.45" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.2" stroke-dasharray="3 4"/>
+  <text x="960" y="52" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="10.5" font-weight="700" letter-spacing="1" fill="var(--accent,#12467e)">CERT</text>
+  <path d="M70 138 L70 794" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <path d="M270 118 L270 794" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <path d="M500 118 L500 794" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <path d="M740 118 L740 794" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <path d="M960 138 L960 794" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="70" cy="70" r="6.5" fill="var(--surface,#fff)"/><path d="M70 76.5 V90 M59 81 H81 M70 90 L61 102 M70 90 L79 102"/></g>
+  <text x="70" y="119" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">Admin</text>
+  <text x="70" y="134" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">sends ingest</text>
+  <rect x="194" y="68" width="152" height="50" rx="8" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.6"/>
+  <text x="270" y="89" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">Ingest run</text>
+  <text x="270" y="106" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">ingest_cli.py</text>
+  <rect x="424" y="68" width="152" height="50" rx="8" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.6"/>
+  <text x="500" y="89" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">Content validation</text>
+  <text x="500" y="106" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">content_validation.py</text>
+  <rect x="664" y="68" width="152" height="50" rx="2" fill="var(--bg,#fff)" stroke="var(--muted,#414b59)" stroke-width="1.5" stroke-dasharray="6 3"/>
+  <text x="740" y="81" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10" font-style="italic" fill="var(--muted,#414b59)">«external system»</text>
+  <text x="740" y="96" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">Fencing Time API</text>
+  <text x="740" y="111" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11" fill="var(--muted,#414b59)">Final Results</text>
+  <g fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.6"><path d="M934 71 v24 a26 7 0 0 0 52 0 v-24"/><ellipse cx="960" cy="71" rx="26" ry="7"/></g>
+  <text x="960" y="119" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">Database</text>
+  <text x="960" y="134" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">event, results, list</text>
+  <rect x="265" y="180" width="10" height="602" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <rect x="735" y="276" width="10" height="34" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <rect x="495" y="358" width="10" height="204" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <rect x="10" y="576" width="1038" height="194" rx="3" fill="none" stroke="var(--muted,#414b59)" stroke-width="1.2"/>
+  <path d="M10 576 h44 v12 l-7 7 H10 z" fill="var(--accent-soft,#dbe7f5)" stroke="var(--muted,#414b59)" stroke-width="1.2"/>
+  <text x="18" y="590" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="11" font-weight="700" fill="var(--accent,#12467e)">alt</text>
+  <rect x="57" y="577" width="181" height="18" rx="3" fill="var(--surface,#fff)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1"/>
+  <text x="62" y="590" font-family="system-ui,sans-serif" font-size="11.5" font-style="italic" fill="currentColor">[the report has no finding]</text>
+  <path d="M10 692 H1048" stroke="var(--muted,#414b59)" stroke-width="1.2" stroke-dasharray="7 4" fill="none"/>
+  <rect x="15" y="695" width="175" height="18" rx="3" fill="var(--surface,#fff)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1"/>
+  <text x="20" y="708" font-family="system-ui,sans-serif" font-size="11.5" font-style="italic" fill="currentColor">[the report has a finding]</text>
+  <path d="M70 180 L265 180" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#i9s-open)"/>
+  <text x="170" y="174" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">1 · ingest PPW1-2026-2027</text>
+  <path d="M275 228 L960 228" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#i9s-call)"/>
+  <text x="385" y="208" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">2 · read the event</text>
+  <text x="385" y="222" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">and its organizer</text>
+  <path d="M275 276 L735 276" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#i9s-call)"/>
+  <text x="385" y="256" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">3 · read the 17 entries</text>
+  <text x="385" y="270" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">and their rows</text>
+  <path d="M735 310 L275 310" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#i9s-open)"/>
+  <text x="620" y="304" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">entries, gender field, places</text>
+  <path d="M275 358 L495 358" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#i9s-call)"/>
+  <text x="385" y="338" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">4 · validate: the entries,</text>
+  <text x="385" y="352" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">organizer = SPWS</text>
+  <path d="M505 378 h30 v32 h-30" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#i9s-call)"/>
+  <text x="545" y="390" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">5 · C2: the kind of</text>
+  <text x="545" y="404" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">each entry (no change)</text>
+  <path d="M505 430 h30 v32 h-30" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#i9s-call)"/>
+  <text x="545" y="442" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">6 · SPWS rule: all fencers</text>
+  <text x="545" y="456" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">of the weapon: pool round</text>
+  <path d="M505 482 h30 v32 h-30" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#i9s-call)"/>
+  <text x="545" y="494" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">7 · SPWS rule: place 3</text>
+  <text x="545" y="508" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">says nothing</text>
+  <path d="M495 562 L275 562" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#i9s-open)"/>
+  <text x="385" y="542" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">report: 14 results,</text>
+  <text x="385" y="556" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">3 pool rounds</text>
+  <path d="M275 642 L960 642" fill="none" stroke="var(--accent,#12467e)" stroke-width="2.2" marker-end="url(#i9s-call)"/>
+  <text x="385" y="622" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" font-weight="700" fill="var(--accent,#12467e)">8 · write on CERT: results,</text>
+  <text x="385" y="636" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" font-weight="700" fill="var(--accent,#12467e)">participation list</text>
+  <path d="M265 676 L70 676" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#i9s-open)"/>
+  <text x="170" y="670" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">9 · the staging report</text>
+  <path d="M265 754 L70 754" fill="none" stroke="var(--danger,#9e2418)" stroke-width="2.2" marker-end="url(#i9s-open-r)"/>
+  <text x="170" y="734" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" font-weight="700" fill="var(--danger,#9e2418)">10 · the findings:</text>
+  <text x="170" y="748" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" font-weight="700" fill="var(--danger,#9e2418)">nothing written</text>
+  <path d="M12 804 H1048" stroke="var(--line-strong,#b3bdcc)" stroke-width="1" fill="none"/>
+  <path d="M20 824 H52" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#i9s-call)"/>
+  <text x="60" y="828" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">call: the sender waits</text>
+  <path d="M220 824 H252" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#i9s-open)"/>
+  <text x="260" y="828" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">message: the sender does not wait</text>
+  <path d="M489 824 H521" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#i9s-open)"/>
+  <text x="529" y="828" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">answer</text>
+  <rect x="600" y="816" width="9" height="16" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <text x="628" y="828" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">a participant at work</text>
+  <g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="798" cy="818" r="3.2"/><path d="M798 821.2 V827 M793 823.5 H803 M798 827 L794 832 M798 827 L802 832"/></g>
+  <text x="822" y="828" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">person</text>
+  <rect x="22" y="841" width="28" height="14" rx="3" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.4"/>
+  <text x="60" y="852" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">part of our system</text>
+  <g fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"><path d="M201 843 v9 a10 3 0 0 0 20 0 v-9"/><ellipse cx="211" cy="843" rx="10" ry="3"/></g>
+  <text x="235" y="852" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">data store</text>
+  <rect x="321" y="841" width="28" height="14" rx="1" fill="var(--bg,#fff)" stroke="var(--muted,#414b59)" stroke-width="1.3" stroke-dasharray="5 3"/>
+  <text x="359" y="852" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">system of a different party</text>
+  <rect x="553" y="841" width="28" height="14" rx="4" fill="var(--accent-soft,#dbe7f5)" fill-opacity="0.6" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.2" stroke-dasharray="3 4"/>
+  <text x="591" y="852" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">environment or platform</text>
+</svg>
+
+    <h3>Files</h3>
+    <ul>
+      <li><code>python/pipeline/content_validation.py</code>: <code>validate</code> gets the organizer rule. <code>_kinds</code> and <code>_pattern_agrees</code> use it.</li>
+      <li><code>python/pipeline/international_sources.py</code> and <code>python/pipeline/ingest_cli.py</code>: the caller gives the organizer of the event.</li>
+      <li><code>python/tests/test_content_validation.py</code>: the tests CV.C3.05–17 and CV.ORG.02, written first.</li>
+      <li><code>supabase/tests/</code>: one pgTAP file for CV.ORG.01.</li>
+      <li>ADR-130 amendment (the draft is in section 06), the handbook page of the ingest, the specification and the RTM.</li>
+    </ul>
+    <p>The fix needs no migration, and it changes no stored row. CV.ORG.01 tests a constraint that exists.</p>
+  </section>
+
+  <section>
+    <p class="kicker">03a · One rule for each organizer</p>
+    <h2>Four organizers, one table of rules in the code</h2>
+    <p>The Event table has four organizers. The content validation gets one table with one row for each organizer (<code>python/pipeline/content_validation.py</code>). The caller gives the organizer of the SPWS event, and the validation takes the row.</p>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Organizer</th><th>Events in the table</th><th>How the run knows a pool round</th><th>Fencers at place 3 of a results entry</th><th>Source of the rule</th></tr></thead>
+      <tbody>
+        <tr><td>EVF</td><td>68</td><td>Rule C2 of today: each fencer has a final place in a smaller entry of the same weapon and gender.</td><td>Two. One is a finding (rule C3 of today).</td><td>You, 20 Dec 2026: „EVF - as it is now”</td></tr>
+        <tr><td>SPWS</td><td>28</td><td>The entry holds all fencers of its weapon (section 03). One for each weapon at most.</td><td>Says nothing: a bout for place 3.</td><td>You, 20 Dec 2026</td></tr>
+        <tr><td>PZSz</td><td>11</td><td>No pool round exists. An entry that rule C2 proves as a pool round is a finding.</td><td>Says nothing</td><td>You, 20 Dec 2026: „there are no pool only rounds”</td></tr>
+        <tr><td>FIE</td><td>2</td><td>No pool round exists. An entry that rule C2 proves as a pool round is a finding.</td><td>Says nothing</td><td>You, 20 Dec 2026: „no pool only rounds are allowed in FIE rules”</td></tr>
+      </tbody>
+    </table></div>
+    <h3>The facts behind the rows, in your words of 20 Dec 2026</h3>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Organizer</th><th>Bout for place 3</th><th>Pool round with no bracket</th></tr></thead>
+      <tbody>
+        <tr><td>EVF</td><td>No. Two fencers at place 3.</td><td>Can be in the source. Rule C2 finds it.</td></tr>
+        <tr><td>SPWS</td><td>Yes. Each bracket of PPW1-2026-2027 has one fencer at place 3.</td><td>One for each weapon, with all fencers of the weapon.</td></tr>
+        <tr><td>PZSz</td><td>PPS: no. MPS: a bronze medal match can occur, but sometimes two fencers get a bronze medal.</td><td>None.</td></tr>
+        <tr><td>FIE</td><td>No, for now. The MSW is one event each year.</td><td>None. The FIE rules do not permit one, and the past MSW ingests had none.</td></tr>
+      </tbody>
+    </table></div>
+    <p>The Event table has two FIE events: IMSW-2025-2026 and MSW-2026-2027.</p>
+    <p>Each row has its tests. A new organizer has no row, and decision D8 says what the run does then.</p>
+  </section>
+
+  <section>
+    <p class="kicker">03b · No women at the event</p>
+    <h2>The rule gives the same answer</h2>
+    <p>The rule does not read the gender field. With men only, the pool round holds each fencer of the entries of men. It is a pool round by the same test.</p>
+    <p>One case stays open on the event day.</p>
+    <p>The source can have the pool round before the first direct elimination entry. The pool round is then alone in its weapon, and the rule has no entry to compare. Decisions D4 and D9 answer this case: the entry waits while the event is open. After the end of the event, the name decides. A pool round of PPW1 names no age category („… eliminacje grupowe”). Each results entry names one or more („… V0, V1”).</p>
+  </section>
+
+  <section>
+    <p class="kicker">04 · Decide this first</p>
+    <h2>Each decision has your answer</h2>
+    <div class="tablewrap"><table>
+      <thead><tr><th>No.</th><th>Question</th><th>A (recommended)</th><th>B</th></tr></thead>
+      <tbody>
+        <tr><td>D1</td><td>How does the run know a pool round of an SPWS event?</td><td colspan="2"><strong>Answered by you, 20 Dec 2026: A.</strong> From the fencers. The gender field alone is not reliable, because a human error is possible.</td></tr>
+        <tr><td>D2</td><td>Which events use the SPWS rule?</td><td colspan="2"><strong>Answered by you, 20 Dec 2026: A („YES”).</strong> Each event with the organizer SPWS in <code>tbl_event</code>. Łomianki has the organizer EVF.</td></tr>
+        <tr><td>D4</td><td>Event day: an entry is alone in its weapon. What is it?</td><td colspan="2"><strong>Answered by you, 20 Dec 2026: A, with one more sign.</strong> Two signs in the name say that the entry is most probably a pool round. The name gives no age category, or the name has a word for both genders („kobiet i mężczyzn”, „mixed”, or a synonym). Such an entry waits while the event is open. The fencers give the final answer when the other entries are in the source. After the end of the event, an entry that still waits is a finding.</td></tr>
+        <tr><td>D3</td><td>Two pool rounds of one weapon.</td><td colspan="2"><strong>Removed by you, 20 Dec 2026.</strong> The case is against the SPWS competition formula, and Fencing Time does not post an error round: the actual round replaces it. The plan has no check and no test for it.</td></tr>
+        <tr><td>D5</td><td>A fencer of the pool round has no place in a different entry.</td><td colspan="2"><strong>Answered by you, 20 Dec 2026: B.</strong> The fencer normally has a DNF row in the bracket. If the row is absent, the run goes on, and the fencer gets no result. The entry stays a pool round. The report has a warning that names the entry, so the admin knows.</td></tr>
+        <tr><td>D6, D7</td><td>The count at place 3 for FIE and PZSz.</td><td colspan="2"><strong>Closed by you, 20 Dec 2026.</strong> The count at place 3 says nothing for PZSz and FIE. It is a rule of EVF only. An entry of PZSz or FIE that rule C2 proves as a pool round stays a finding, because no pool round exists there.</td></tr>
+        <tr><td>D8</td><td>A fifth organizer comes into <code>tbl_organizer</code>, and the table of rules has no row for it.</td><td colspan="2"><strong>Answered by you, 20 Dec 2026: A.</strong> The run uses the rule of EVF, the strictest rule, and the report has a warning that names the organizer.</td></tr>
+        <tr><td>D9</td><td>Event day: an SPWS entry is alone in its weapon, and its name gives an age category and no word for both genders (finding R1 of the review, issue I17).</td><td colspan="2"><strong>Answered by you, 20 Dec 2026: A („Sign, D9 = A”).</strong> The entry waits while the event is open, as each other entry that is alone in its weapon. After the end of the event, the entry holds results. The run writes no pool places.</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section>
+    <p class="kicker">04a · Your question on D8</p>
+    <h2>D8: an event always has an organizer</h2>
+    <p>You are correct. The column <code>tbl_event.id_organizer</code> is NOT NULL, and it has a foreign key to <code>tbl_organizer</code>. All 109 events of LOCAL have an organizer. No test checks this today. The plan adds two tests: CV.ORG.01 and CV.ORG.02.</p>
+    <p>D8 is a different case: a new organizer in <code>tbl_organizer</code> that the table of rules does not know. Test CV.C3.17 has two parts. The pytest part fails when an organizer of the code registry has no row. The pgTAP part fails when <code>tbl_organizer</code> has an organizer that the list of rules does not have. Thus the case shows before a release.</p>
+  </section>
+
+  <section>
+    <p class="kicker">05 · Tests first</p>
+    <h2>Fifteen tests, with invented names</h2>
+    <div class="tablewrap"><table>
+      <thead><tr><th>ID</th><th>Requirement</th><th>Kind</th></tr></thead>
+      <tbody>
+        <tr><td>CV.C3.05</td><td>SPWS event: a results entry has 4 or more placed fencers and one fencer at place 3. It holds results, after the end of the event too. No finding.</td><td>pytest</td></tr>
+        <tr><td>CV.C3.06</td><td>SPWS event: an entry with each fencer of two or more other entries of its weapon is a pool round. The run does not store it.</td><td>pytest</td></tr>
+        <tr><td>CV.C3.07</td><td>SPWS event with men only: the pool round with the field Mens is a pool round.</td><td>pytest</td></tr>
+        <tr><td>CV.C3.08</td><td>SPWS event: a results entry with two fencers at place 3 holds results. No finding.</td><td>pytest</td></tr>
+        <tr><td>CV.C3.09</td><td>An event of a different organizer keeps rule C3 of today: one fencer at place 3 in a results entry is a finding.</td><td>pytest</td></tr>
+        <tr><td>CV.C3.10</td><td>An event in the shape of PPW1 (14 results entries, 3 pool rounds) gives 14 results, 3 pool rounds and no finding. The ingest gives the organizer to the validation.</td><td>pytest</td></tr>
+        <tr><td>CV.C3.12</td><td>SPWS event: an entry is alone in its weapon. It waits while the event is open when its name gives no age category or has a word for both genders. After the end, it is a finding (D4 A).</td><td>pytest</td></tr>
+        <tr><td>CV.C3.13</td><td>SPWS event: a pool round has a fencer with no row in a different entry. It stays a pool round. The run goes on, the fencer gets no result, and the report has a warning (D5 B).</td><td>pytest</td></tr>
+        <tr><td>CV.C3.11</td><td>SPWS event: a fencer of the pool round has a DNF row in a bracket. The pool round is a pool round, with no warning.</td><td>pytest</td></tr>
+        <tr><td>CV.C3.14</td><td>FIE event: an entry that rule C2 proves as a pool round is a finding. A results entry with one fencer at place 3 holds results, with no finding.</td><td>pytest</td></tr>
+        <tr><td>CV.C3.15</td><td>PZSz event: a results entry with one fencer at place 3 holds results, with no finding.</td><td>pytest</td></tr>
+        <tr><td>CV.C3.16</td><td>PZSz event: an entry that rule C2 proves as a pool round is a finding.</td><td>pytest</td></tr>
+        <tr><td>CV.C3.17</td><td>An organizer with no row gets the rule of EVF, and the report has a warning with the organizer (D8 A). Each organizer of the Event table has a row.</td><td>pytest</td></tr>
+        <tr><td>CV.ORG.01</td><td>The column <code>tbl_event.id_organizer</code> is NOT NULL, and it refers to <code>tbl_organizer</code>. An event with no organizer is refused.</td><td>pgTAP</td></tr>
+        <tr><td>CV.ORG.02</td><td>The ingest gives the organizer of the event to the validation. An event record with no organizer stops the run with an error before a read of the content of an entry, and before a write. The run reads the Tournament Events List first.</td><td>pytest</td></tr>
+      </tbody>
+    </table></div>
+    <ol class="steps">
+      <li>Write the fifteen tests. Each new rule must fail first.</li>
+      <li>Write the code. Each test must pass.</li>
+      <li>Remove the SPWS rule in a mutation run. CV.C3.05 must fail.</li>
+      <li>Run the LOCAL ingest again of PPW1-2026-2027.</li>
+      <li>Compare the results fingerprint of PPW1 before and after the run. It must be equal.</li>
+      <li>Read the participation list of PPW1 on LOCAL.</li>
+      <li>Run the LOCAL ingest again of PEW5efs-2026-2027. Its report must be equal to the report of today.</li>
+    </ol>
+  </section>
+
+  <section>
+    <p class="kicker">06 · ADR-130 amendment, signed with rev 9</p>
+    <h2>§3, the kind of an entry of an SPWS event</h2>
+    <div class="note accent">
+      <p>The second sign of §3, the count at place 3, applies to an event of each organizer except SPWS. A PPW or MPW event has a bout for place 3 (the user, 20 Dec 2026). For an event with the organizer SPWS, the count at place 3 says nothing.</p>
+      <p>A pool round of an SPWS event holds all fencers of its weapon (the user, 20 Dec 2026). The entry is a pool round when it holds each fencer with a place of two or more other entries of its weapon. An SPWS event has one pool round for each weapon. A fencer of the pool round with no row in a different entry gets no result, and the report has a warning.</p>
+      <p>An entry that is alone in its weapon can have a name with no age category, or with a word for both genders. Such an entry waits while the event is open. The fencers give the final answer. After the end of the event, it is a finding.</p>
+      <p>Each organizer has one row in the table of rules. EVF keeps the rule of §3. A PZSz event and an FIE event have no pool round (the user, 20 Dec 2026). An entry that the fencers prove as a pool round is a finding there. The count at place 3 is a rule of EVF only. It says nothing for SPWS, PZSz and FIE.</p>
+      <p>An organizer with no row gets the rule of EVF, and the report has a warning.</p>
+      <p>Cause: rule C3 refused the 17 entries of PPW1-2026-2027 (issue I9).</p>
+    </div>
+    <p>The amendment gets the flow diagram of section 03 as its decision diagram.</p>
+  </section>
+
+  <section>
+    <p class="kicker">07 · After the release</p>
+    <h2>PPW1 gets its participation list, and PPW3 can run</h2>
+    <ul>
+      <li>The release has no migration. It changes the pipeline code only.</li>
+      <li>You start the ingest of PPW1-2026-2027 on CERT, and then the promote. I check the list and the „Przychód rzeczywisty” of PPW1 on CERT and PROD.</li>
+      <li>On 30 Jan 2027 the results sync of PPW3-2026-2027 uses the SPWS rule. Its brackets with one fencer at place 3 pass.</li>
+    </ul>
+    <h3>Issues that I found, with a number each</h3>
+    <div class="tablewrap"><table>
+      <thead><tr><th>No.</th><th>Issue</th><th>Recommendation</th></tr></thead>
+      <tbody>
+        <tr><td>I14</td><td>The Event table has PPW2-2026-2027 and PPW3-2026-2027 on the same day, 30 Jan 2027. You said that PPW2 does not occur.</td><td>No change in this plan: you said to treat PPW2 as absent. A removal of the PPW2 row needs your word.</td></tr>
+        <tr><td>I15</td><td>Łomianki counts as an SPWS event too. The scoring of an event with two roles has no rule in the records.</td><td>Its own brainstorm page, when you want it. This plan does not touch the scoring.</td></tr>
+        <tr><td>I16</td><td>The answer „process” of the admin (CV.OVR) was the only way to pass rule C3 for PPW1. It needs a person.</td><td>The SPWS rule makes the answer unnecessary for PPW and MPW events. The answer stays for an event of EVF.</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section>
+    <p class="kicker">08 · Built on LOCAL, 20 Dec 2026</p>
+    <h2>Tests first, then the two rehearsals</h2>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Check</th><th>Result</th></tr></thead>
+      <tbody>
+        <tr><td>The new tests before the code</td><td>RED: 20 pytest cases failed. CV.ORG.01 passed at once, because the constraint exists.</td></tr>
+        <tr><td>After the code, with the review corrections and D9 A</td><td>GREEN. pytest: 3,910 passed. pgTAP 167: 4 of 4.</td></tr>
+        <tr><td>Mutation 3: the wait of D9 A is off</td><td>Killed: CV.C3.12, CV.C3.18, DOM.CV.03 and DOM.CV.05 fail.</td></tr>
+        <tr><td>Mutation 1: SPWS gets the count of two at place 3</td><td>Killed: 11 tests fail, CV.C3.05 is one of them.</td></tr>
+        <tr><td>Mutation 2: the SPWS pool rule is off</td><td>Killed: CV.C3.06, 10, 11, 12 and 13 fail.</td></tr>
+        <tr><td>LOCAL ingest again of PPW1-2026-2027</td><td>17 entries read: 14 with results, 3 pool rounds, no finding. The gate passed. The results did not change: 25 tournaments, 102 results, the same hash before and after. This run was before D9 A. I did not repeat it, because each run reads the paid API. D9 A applies only to an open event, and PPW1 is over.</td></tr>
+        <tr><td>The participation list of PPW1 on LOCAL</td><td>116 pairs, 102 counted. The count is equal to the 102 results.</td></tr>
+        <tr><td><code>scripts/preflight.sh</code>, before the commit</td><td>39 gates passed. One gate failed: „branch, merge and release named”, because the branch had no description. I run the full preflight again before the commit and keep its log.</td></tr>
+        <tr><td>LOCAL ingest again of PEW5efs-2026-2027</td><td>35 entries read: 23 with results, 8 pool rounds, 4 with no place, no finding, as before the change. The list has the hash of PROD (1f926dab).</td></tr>
+      </tbody>
+    </table></div>
+    <h3>What the build found</h3>
+    <div class="tablewrap"><table>
+      <thead><tr><th>No.</th><th>Fact</th><th>What I did</th></tr></thead>
+      <tbody>
+        <tr><td>F1</td><td>The name reader gives the gender of women to a name with „kobiet i mężczyzn”. Thus rule C2 compared each pool round of PPW1 only with the entries of women, and it proved none. This is the second cause of I9.</td><td>The SPWS rule compares the entries of one weapon, with no regard to the gender. The name reader did not change.</td></tr>
+        <tr><td>F2</td><td>An old test fixture has 24 entries with the same fencers. My first version of the rule made each of them a pool round.</td><td>The pool round must be larger than each bracket, and the rule needs two or more brackets. If not, the name must also have a pool sign. Test CV.C3.06 has a case for it.</td></tr>
+        <tr><td>F3</td><td>Two tests of the domestic route had the old rule in them: DOM.CV.03 and DOM.CV.04. In the old rule, a lone entry waits because it has one fencer at place 3.</td><td>I changed them to the signed rule: the wait comes from the pool sign of the name. One new test shows that a lone entry with an age category holds results.</td></tr>
+        <tr><td>F4</td><td>Some tests give an event row with no code, or an invented code of no family.</td><td>The domestic route gives the organizer SPWS, and the roster route gives PZSz, when the event row and the code give none. The event row is the first source.</td></tr>
+        <tr><td>I17</td><td>Event day: a pool round that is alone in its weapon and names an age category has no pool sign. The run keeps it as results until the first bracket is in the source. The next cycle then finds the pool round from the fencers.</td><td>Closed by D9 A: such an entry waits. The review found that the first build needed its own signature for this case.</td></tr>
+        <tr><td>F5</td><td>D9 A reaches 24 older tests in three files. Their fixture has one bracket for each weapon and no pool round, on an open event. With D9 A, such a run waits and writes nothing.</td><td>I did not change the cases of those tests. Their drivers tell the content validation that the event is over (<code>LONE_BRACKETS_ARE_FINAL</code>), with a comment that gives the cause.</td></tr>
+        <tr><td>F6</td><td>Event day: FencingTimeLive can post the bracket of a weapon before its pool round. That bracket is then alone, and it waits until the pool round or a second bracket is in the source.</td><td>No change: it follows D9 A. At PPW1 the pool rounds are in the source.</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section>
+    <p class="kicker">09 · Review of 20 Dec 2026</p>
+    <h2>The findings of the review session, and what I did</h2>
+    <p>The review session read rev 9 and the build. You told it to send the findings. Its message is information, not an approval. Report: <code>doc/plans/review-spws-pool-round-rule-fix-2026-12-20.html</code> in the worktree of the review session.</p>
+    <div class="tablewrap"><table>
+      <thead><tr><th>No.</th><th>Finding</th><th>State</th></tr></thead>
+      <tbody>
+        <tr><td>R1</td><td>Issue I17 changes behaviour with no signature: a lone pool round that names an age category is kept as results on the event day.</td><td><span class="chip never">Closed</span> You signed D9 = A. It is built: tests CV.C3.18 and DOM.CV.05.</td></tr>
+        <tr><td>R2</td><td>No full preflight run is on record.</td><td>A run before the commit is now in section 08. The full run with the commit SHA follows the branch description.</td></tr>
+        <tr><td>R3</td><td>CV.C3.17 reads the code registry, not <code>tbl_organizer</code>.</td><td><span class="chip never">Corrected</span> pgTAP 167 has one more assertion on <code>tbl_organizer</code>, and one pytest case compares its list with the table of rules.</td></tr>
+        <tr><td>R4</td><td>„Before a read of the source” is not exact.</td><td><span class="chip never">Corrected</span> in the plan, the ADR, the RTM and the error text: before a read of the content of an entry, and before a write.</td></tr>
+        <tr><td>R5</td><td>The plan said 14 refused entries, and the ADR said 17.</td><td><span class="chip never">Corrected</span> 17: the 14 entries with results, and the 3 pool rounds that rule C2 did not prove (F1).</td></tr>
+        <tr><td>R6</td><td>Section 04 and section 06 had headings of an unsigned plan.</td><td><span class="chip never">Corrected</span></td></tr>
+        <tr><td>R7</td><td>An entry with no weapon counts as an entry of each weapon.</td><td>A note. It is the rule of ADR-130 for each organizer, and it writes no wrong row.</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+</div>
+</body>
+</html>
