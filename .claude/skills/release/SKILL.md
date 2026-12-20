@@ -150,6 +150,13 @@ gate fails there, because a rebuild from a stale tree removes newer documents.
 
 ## Push and operate workflows
 
+- **Only the review session integrates and pushes main (ADR-132, NFR-23).** A worker session
+  stops at "SHA <x> is ready for the merge review": it commits on its branch, writes the RED
+  log and the preflight log of the SHA into `/Users/aleks/coding/SPWS-reviews/logs/`, pushes
+  its branch, opens a draft pull request with `gh pr create --draft`, and tells the user. It
+  never pushes main. The review session integrates one SHA that the user approved in chat,
+  and pushes main after the user's word for the push. Procedure: `doc/claude/review.md`,
+  skill `review-session`.
 - Recheck branch and remote immediately before pushing.
 - Push the integration branch to main with `git push origin <integration-branch>:main`
   (`integration/main:main` in the dedicated integration worktree); the pre-push hook refuses
