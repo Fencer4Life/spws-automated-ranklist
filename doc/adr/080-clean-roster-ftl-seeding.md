@@ -960,9 +960,9 @@ A text with no pick.
 
 <p><a href="assets/adr-080-club-not-picked.png"><img src="assets/adr-080-club-not-picked.png" alt="The registration form. The club box is empty, and a yellow line below it says: Klub można tylko wybrać z listy." style="display:block;max-width:100%;height:auto;border:1px solid #d7dce4;border-radius:8px"></a></p>
 
-The consent screen with the club line of the approved sheet. The picture shows the first text of the line, „Klub — do plików startowych i publicznych wyników zawodów”. The merge review added the name list of the form to the line afterwards (item 7).
+The consent screen with the new club line (item 7). The sheet approved the screen with the first text of the line. The picture was taken again after the merge review, on 2026-12-20, from the code of the branch.
 
-<p><a href="assets/adr-080-club-consent.png"><img src="assets/adr-080-club-consent.png" alt="The consent screen. The club line says the first text: Klub — do plików startowych i publicznych wyników zawodów." style="display:block;max-width:100%;height:auto;border:1px solid #d7dce4;border-radius:8px"></a></p>
+<p><a href="assets/adr-080-club-consent.png"><img src="assets/adr-080-club-consent.png" alt="The consent screen. The club line says: Klub — do plików startowych, publicznych wyników zawodów i podpowiedzi w formularzu zgłoszeń." style="display:block;max-width:100%;height:auto;border:1px solid #d7dce4;border-radius:8px"></a></p>
 
 The sheet has no picture of the admin edit of an entry. Its club box is the same component (test CLUB.29).
 
