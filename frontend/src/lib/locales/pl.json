@@ -521,7 +521,7 @@
   "reg_duplicate_warning": "Na liście zgłoszonych jest już zawodnik o takim imieniu i nazwisku. Jeśli to Ty, nie zgłaszaj się ponownie — w razie wątpliwości skontaktuj się z organizatorem.",
   "reg_submit_error": "Nie udało się zapisać zgłoszenia. Sprawdź połączenie i spróbuj ponownie. Jeśli problem się powtarza, skontaktuj się z organizatorem.",
   "reg_rodo_title": "Informacja i zgoda (RODO)",
-  "reg_rodo_controller": "Administrator: SPWS · kontakt: rodo@spws.pl",
+  "reg_rodo_controller": "Administrator: SPWS · email: kontakt@weteraniszermierki.pl",
   "reg_rodo_basis_title": "Co przetwarzamy i na jakiej podstawie",
   "reg_rodo_basis_identity": "Imię, nazwisko, płeć, rok urodzenia — ranking i weryfikacja kategorii",
   "reg_rodo_basis_identity_law": "uzasadniony interes · art. 6(1)(f)",

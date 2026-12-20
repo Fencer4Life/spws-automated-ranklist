@@ -38,6 +38,7 @@ vi.mock('../src/lib/editToken', () => ({ newEditToken: vi.fn() }))
 import { newEditToken } from '../src/lib/editToken'
 import { setLocale, t } from '../src/lib/locale.svelte'
 import en from '../src/lib/locales/en.json'
+import pl from '../src/lib/locales/pl.json'
 import RegistrationForm from '../src/components/RegistrationForm.svelte'
 import type { NameSuggestion, RegistrationEventInfo } from '../src/lib/types'
 
@@ -841,9 +842,18 @@ describe('RegistrationForm — the consent notice names the right law', () => {
     const consentKeys = Object.keys(en).filter((k) => k.startsWith('reg_rodo_'))
     expect(consentKeys.length).toBeGreaterThan(10)
     const offenders = consentKeys.filter((k) => /\bRODO\b/.test(t(k)))
-    // `rodo@spws.pl` is the association's real mailbox and stays as it is —
-    // the word boundary above is what keeps the address out of this.
+    // The word boundary keeps a word that only contains "rodo" out of this.
     expect(offenders).toEqual([])
+  })
+
+  it('GDPR.4: the consent screen gives the contact address kontakt@weteraniszermierki.pl in both locales', () => {
+    // The user, 2026-12-20: rodo@spws.pl does not exist.
+    // The user, 2026-12-20, gave the words of the Polish line: "Administrator: SPWS · email: …".
+    expect(pl.reg_rodo_controller).toBe('Administrator: SPWS · email: kontakt@weteraniszermierki.pl')
+    expect(en.reg_rodo_controller).toBe('Controller: SPWS · email: kontakt@weteraniszermierki.pl')
+    for (const locale of [pl, en] as Record<string, string>[]) {
+      expect(locale.reg_rodo_controller).not.toContain('rodo@spws.pl')
+    }
   })
 })
 

@@ -192,6 +192,7 @@ have caught it.
 3. **The rule.** An entry gives its club to a seed file only with the consent version `v1.5` or later. An entry of before the change gives no club, until the fencer saves the entry again in the new form. The name list under SURNAME gives the club of a person by the same rule.
 4. **What stays private.** The public entry list has no club. The results and the ranklist of SPWS store no club. The club table holds no phone number and no e-mail address of a club.
 5. **The club table is not personal data.** It holds the names, the towns and the countries of clubs, from the public club lists of the federations.
+6. **The contact address of the consent screen.** The consent screen gave the contact address `rodo@spws.pl`. That address does not exist (the user, 2026-12-20). The address is now `kontakt@weteraniszermierki.pl`, in both locales (test GDPR.4). The amendment of 2026-08 above says that `rodo@spws.pl` is the real mailbox of the association. That sentence is wrong.
 
 ## Context
 
