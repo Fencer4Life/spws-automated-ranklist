@@ -300,6 +300,15 @@ class TestTransports:
         ):
             assert column in sql
 
+    def test_club_20_the_copy_reads_the_club_of_the_entry(self):
+        """CLUB.20 (FR-199) — the PROD → CERT copy carries the club ID of the
+        entry. A club has the same ID in each environment, because the ID comes
+        from the club list file. The consent stamp stays on PROD."""
+        assert "id_club" in rf.REGISTRATION_COLUMNS
+        sql = rf.registrations_sql("PPW1-2026-2027")
+        assert "'id_club', r.id_club" in sql
+        assert "txt_consent_version" not in sql
+
     def test_rfctry_21_the_copy_reads_the_declared_country(self):
         """RFCTRY.21 (FR-169) — the PROD → CERT copy carries the entry's country."""
         assert "txt_country" in rf.REGISTRATION_COLUMNS

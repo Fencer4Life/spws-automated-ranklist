@@ -14,10 +14,10 @@ import type { NameSuggestion } from '../src/lib/types'
 const mockFetch = vi.mocked(fetchNameSuggestions)
 
 const ROWS: NameSuggestion[] = [
-  { surname: 'NOWAK', firstName: 'Anna', gender: 'F', country: 'POL', vcat: 'V2', club: 'AZS', source: 'ROSTER', entered: false },
-  { surname: 'NOWAK', firstName: 'Jan', gender: 'M', country: 'POL', vcat: 'V3', club: null, source: 'ROSTER', entered: true },
-  { surname: 'NOVÁK', firstName: 'Petr', gender: 'M', country: 'CZE', vcat: 'V2', club: null, source: 'EVF', entered: false },
-  { surname: 'NOWICKA', firstName: 'Maria', gender: 'F', country: null, vcat: null, club: null, source: 'ENTRY', entered: false },
+  { surname: 'NOWAK', firstName: 'Anna', gender: 'F', country: 'POL', vcat: 'V2', club: 'AZS', clubId: 11, source: 'ROSTER', entered: false },
+  { surname: 'NOWAK', firstName: 'Jan', gender: 'M', country: 'POL', vcat: 'V3', club: null, clubId: null, source: 'ROSTER', entered: true },
+  { surname: 'NOVÁK', firstName: 'Petr', gender: 'M', country: 'CZE', vcat: 'V2', club: null, clubId: null, source: 'EVF', entered: false },
+  { surname: 'NOWICKA', firstName: 'Maria', gender: 'F', country: null, vcat: null, club: null, clubId: null, source: 'ENTRY', entered: false },
 ]
 
 function setup(props: Partial<{ eventId: number | null }> = {}) {

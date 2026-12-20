@@ -66,6 +66,7 @@ read -r -d '' ALLOWLIST <<'EOF' || true
 'fn_today','fn_active_season_id','bool_active',
 'fn_name_without_title','fn_registration_name_check',
 'fn_registration_name_suggestions','fn_set_registration_name_source',
+'fn_fencing_club_suggestions',
 'fn_registration_entry_ranks','fn_event_revenue_report','fn_event_actual_revenue_report',
 'fn_telemetry_record','fn_telemetry_ping'
 EOF

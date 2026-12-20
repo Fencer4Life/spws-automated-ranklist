@@ -76,7 +76,7 @@
 
     <label class="reg-fld">
       <span class="reg-lbl">{t('reg_club_optional')}</span>
-      <input name="club" autocomplete="off" bind:value={club} />
+      <ClubSuggest bind:clubId bind:clubName={club} {country} />
     </label>
 
     <div class="reg-fld">
@@ -101,6 +101,7 @@
   import { birthYearToVcat } from '../lib/birthYearEstimate'
   import YearPicker from './YearPicker.svelte'
   import CountryPicker from './CountryPicker.svelte'
+  import ClubSuggest from './ClubSuggest.svelte'
   import type { AdminEntryDetail, GenderType, RegistrationEntry, WeaponType } from '../lib/types'
 
   let {
@@ -148,7 +149,10 @@
   // svelte-ignore state_referenced_locally
   let weapons = $state<WeaponType[]>([...entry.arr_weapons])
   // svelte-ignore state_referenced_locally
-  let club = $state(detail.txt_club ?? '')
+  let club = $state(detail.club_short_name ?? '')
+  // FR-199: the club of the club table that the box holds.
+  // svelte-ignore state_referenced_locally
+  let clubId = $state<number | null>(detail.id_club)
   // svelte-ignore state_referenced_locally
   let country = $state(detail.txt_country ?? '')
 
@@ -203,7 +207,7 @@
         gender,
         birthYear,
         weapons,
-        club,
+        clubId,
         country,
       })
       onsaved()

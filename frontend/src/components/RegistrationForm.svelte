@@ -102,7 +102,7 @@
 
     <label class="reg-fld">
       <span class="reg-lbl">{t('reg_club_optional')}</span>
-      <input data-tm="club" bind:value={club} placeholder={t('reg_club_placeholder')} />
+      <ClubSuggest bind:clubId bind:clubName={club} {country} />
     </label>
 
     <div class="reg-feebar">
@@ -298,6 +298,7 @@
   import YearPicker from './YearPicker.svelte'
   import CountryPicker from './CountryPicker.svelte'
   import NameSuggest from './NameSuggest.svelte'
+  import ClubSuggest from './ClubSuggest.svelte'
   import { DEFAULT_COUNTRY, isFencingCountry } from '../lib/fencingCountries'
   import { WEAPON_PL } from '../lib/orgPayment'
   import type {
@@ -318,7 +319,10 @@
   // counts of the Telemetry module. A count is not personal data (ADR-078).
   // v1.4 (FR-195, R1 = A, 19 Dec 2026): the entry stays as the record of the
   // event; the text no longer says that we delete it (ADR-078 amendment).
-  const CONSENT_VERSION = 'v1.4'
+  // v1.5 (FR-199, D6 = A, 20 Dec 2026): the club line names the public results
+  // of the event. The seed files take the club only from an entry with this
+  // version or a later one (fn_consent_version_at_least).
+  const CONSENT_VERSION = 'v1.5'
 
   let {
     eventCode = '',
@@ -381,7 +385,10 @@
   // FR-169: the declared fencing country, „Polska” pre-chosen (Q4 B).
   let country = $state(DEFAULT_COUNTRY)
   let weapons = $state<WeaponType[]>([])
+  // FR-199: the text of the club box, and the club of the club table that the
+  // box holds. Only a picked club gives an ID; the entry keeps no club text.
   let club = $state('')
+  let clubId = $state<number | null>(null)
   let fencerId = $state<number | null>(null)
   let consentChecked = $state(false)
   let consentInvalid = $state(false)
@@ -553,7 +560,12 @@
     firstName = n.firstName
     gender = s.gender
     if (s.country && isFencingCountry(s.country)) country = s.country
-    if (s.club && club.trim() === '') club = s.club
+    // FR-199: the club of the person's newest entry is a start value. A box
+    // that has a text or a club stays as it is.
+    if (s.clubId != null && s.club && clubId == null && club.trim() === '') {
+      clubId = s.clubId
+      club = s.club
+    }
     picked = { source: s.source, surname: n.surname, firstName: n.firstName }
     yearHintDecade = vcatDecade(s.vcat, seasonEndYear)
     yearPicker?.focusBox()
@@ -855,7 +867,7 @@
         gender: gender as GenderType,
         birthYear: birthYear as number,
         weapons,
-        club: club.trim() || null,
+        clubId,
         country,
       })
       step = 'payment'
@@ -895,7 +907,7 @@
         fencerId,
         consentVersion: CONSENT_VERSION,
         editToken: token,
-        club: club.trim() || null,
+        clubId,
         country,
       })
       registrationId = id

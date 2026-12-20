@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1050 600" role="img" aria-label="Sequence diagram: the ingest reads the results, asks the database which club names are unknown, sends one Telegram line to the admin for an unknown name, and writes the results without a club" style="width:100%;height:auto;color:var(--ink,#0f1319)">
+  <defs>
+    <marker id="uc-call" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="10" refX="10" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--accent,#12467e)"/></marker>
+    <marker id="uc-open" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M1,1 L10,6 L1,11" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6"/></marker>
+    <marker id="uc-call-r" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="10" refX="10" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--danger,#9e2418)"/></marker>
+    <marker id="uc-open-r" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M1,1 L10,6 L1,11" fill="none" stroke="var(--danger,#9e2418)" stroke-width="1.6"/></marker>
+  </defs>
+  <rect x="4" y="4" width="1042" height="592" rx="6" fill="none" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4"/>
+  <path d="M4 4 h602 v15 l-8 8 H4 z" fill="var(--accent-soft,#dbe7f5)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4"/>
+  <text x="14" y="21" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="11.5" font-weight="700" fill="var(--accent,#12467e)">sd The ingest finds a club name that the club table does not have (release 2)</text>
+  <path d="M130 100 L130 522" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <path d="M420 120 L420 522" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <path d="M700 100 L700 522" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <path d="M950 120 L950 522" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <rect x="54" y="50" width="152" height="50" rx="8" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.6"/>
+  <text x="130" y="71" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">Ingest</text>
+  <text x="130" y="88" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">python/pipeline</text>
+  <g fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.6"><path d="M394 53 v24 a26 7 0 0 0 52 0 v-24"/><ellipse cx="420" cy="53" rx="26" ry="7"/></g>
+  <text x="420" y="101" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">Database</text>
+  <text x="420" y="116" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">club table, results</text>
+  <rect x="624" y="50" width="152" height="50" rx="2" fill="var(--bg,#fff)" stroke="var(--muted,#414b59)" stroke-width="1.5" stroke-dasharray="6 3"/>
+  <text x="700" y="63" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10" font-style="italic" fill="var(--muted,#414b59)">«external system»</text>
+  <text x="700" y="78" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">FencingTime API</text>
+  <text x="700" y="93" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11" fill="var(--muted,#414b59)">final results</text>
+  <g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="950" cy="52" r="6.5" fill="var(--surface,#fff)"/><path d="M950 58.5 V72 M939 63 H961 M950 72 L941 84 M950 72 L959 84"/></g>
+  <text x="950" y="101" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">Admin</text>
+  <text x="950" y="116" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">reads Telegram</text>
+  <rect x="125" y="162" width="10" height="348" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <rect x="415" y="264" width="10" height="34" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <rect x="415" y="418" width="10" height="84" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <rect x="42" y="312" width="996" height="68" rx="3" fill="none" stroke="var(--muted,#414b59)" stroke-width="1.2"/>
+  <path d="M42 312 h44 v12 l-7 7 H42 z" fill="var(--accent-soft,#dbe7f5)" stroke="var(--muted,#414b59)" stroke-width="1.2"/>
+  <text x="50" y="326" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="11" font-weight="700" fill="var(--accent,#12467e)">opt</text>
+  <rect x="89" y="313" width="162" height="18" rx="3" fill="var(--surface,#fff)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1"/>
+  <text x="94" y="326" font-family="system-ui,sans-serif" font-size="11.5" font-style="italic" fill="currentColor">[a club name is unknown]</text>
+  <circle cx="70" cy="162" r="5" fill="var(--accent,#12467e)"/>
+  <path d="M75 162 L125 162" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#uc-open)"/>
+  <text x="118" y="156" text-anchor="end" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">ingest starts</text>
+  <path d="M135 196 L700 196" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#uc-call)"/>
+  <text x="275" y="190" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">1 · read the final results</text>
+  <path d="M700 230 L135 230" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#uc-open)"/>
+  <text x="560" y="224" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">2 · result rows, each with club1</text>
+  <path d="M135 264 L415 264" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#uc-call)"/>
+  <text x="275" y="258" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">3 · which club names are unknown?</text>
+  <path d="M415 298 L135 298" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#uc-open)"/>
+  <text x="275" y="292" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">4 · the unknown club names</text>
+  <path d="M135 364 L950 364" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#uc-open)"/>
+  <text x="275" y="358" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">5 · Telegram: unknown clubs of the event</text>
+  <path d="M135 418 L415 418" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#uc-call)"/>
+  <text x="275" y="412" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">6 · write the results, without a club</text>
+  <path d="M436 434 h117 l10 10 v30 h-127 z" fill="var(--warn-soft,#f4e6c8)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.1"/>
+  <text x="446" y="450" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">The results have</text>
+  <text x="446" y="464" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">no club</text>
+  <path d="M415 502 L135 502" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#uc-open)"/>
+  <text x="275" y="496" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">7 · results saved</text>
+  <path d="M12 532 H1038" stroke="var(--line-strong,#b3bdcc)" stroke-width="1" fill="none"/>
+  <path d="M20 552 H52" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#uc-call)"/>
+  <text x="60" y="556" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">call: the sender waits</text>
+  <path d="M220 552 H252" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#uc-open)"/>
+  <text x="260" y="556" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">message: the sender does not wait</text>
+  <path d="M489 552 H521" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#uc-open)"/>
+  <text x="529" y="556" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">answer</text>
+  <circle cx="593" cy="552" r="4.5" fill="var(--accent,#12467e)"/><path d="M598 552 H620" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#uc-open)"/>
+  <text x="628" y="556" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">trigger from outside the diagram</text>
+  <g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="867" cy="546" r="3.2"/><path d="M867 549.2 V555 M862 551.5 H872 M867 555 L863 560 M867 555 L871 560"/></g>
+  <text x="891" y="556" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">person</text>
+  <rect x="22" y="569" width="28" height="14" rx="3" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.4"/>
+  <text x="60" y="580" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">part of our system</text>
+  <g fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"><path d="M201 571 v9 a10 3 0 0 0 20 0 v-9"/><ellipse cx="211" cy="571" rx="10" ry="3"/></g>
+  <text x="235" y="580" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">data store</text>
+  <rect x="321" y="569" width="28" height="14" rx="1" fill="var(--bg,#fff)" stroke="var(--muted,#414b59)" stroke-width="1.3" stroke-dasharray="5 3"/>
+  <text x="359" y="580" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">system of a different party</text>
+</svg>

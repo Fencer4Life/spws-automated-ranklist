@@ -342,9 +342,8 @@ describe('naming', () => {
 // ---------------------------------------------------------------------------
 describe('buildFieXml', () => {
   it('X8.14 matches the Python exporter byte for byte, escaping included', () => {
-    // Captured from build_fie_xml() in the venv on 2026-09-24, re-captured when
-    // the declared club was withdrawn: a club is passed in below and the
-    // exporter emits Club="" regardless, which is the point of the assertion. Attribute
+    // Captured from build_fie_xml() in the venv on 2026-09-24. The Tireur has
+    // no club, so the exporter emits Club="" (FR-199: CLUB.21 has a club). Attribute
     // order, the space before "/>", the XML declaration and the DOCTYPE are
     // all part of what Fencing Time has been proven to accept, so this is an
     // equality assertion and not a structural one.
@@ -455,11 +454,11 @@ describe('buildEventSeedFiles', () => {
     expect(manifest.filter((m) => m.kind === 'DE').map((m) => m.count).sort()).toEqual([1, 1, 2])
   })
 
-  it('X8.20b emits an empty club even when the projection still carries one', () => {
-    // ADR-080 amendment (f) withdrawn 2026-09-24: 41 of PPW1's 90 registrations
-    // declared a club and the free text was unusable — one Poznan club under
-    // three spellings, a "Wawrszawa" typo, diacritics dropped. The attribute
-    // stays because the validated FIE reference files carry it.
+  it('X8.20b, CLUB.21: the club of the projection reaches the MIXALL file and the DE file', () => {
+    // FR-199 (ADR-080 amendment of 2026-12-20). The free text of amendment (f)
+    // was withdrawn on 2026-09-24: one Poznan club arrived under three
+    // spellings. The projection now gives the short name of a club of the club
+    // table, and the files carry it. An entry with no club keeps Club="".
     const files = buildEventSeedFiles(
       [
         {
@@ -470,14 +469,55 @@ describe('buildEventSeedFiles', () => {
           enum_weapon: 'EPEE',
           int_order: 1,
           int_rank: 1,
+          txt_club: 'KS Zmyślony',
+        },
+        {
+          txt_surname: 'Nowak',
+          txt_first_name: 'Piotr',
+          enum_gender: 'M',
+          enum_age_category: 'V0',
+          enum_weapon: 'EPEE',
+          int_order: 2,
+          int_rank: null,
+          txt_club: null,
         },
       ],
       'PPW1-2026-2027',
       '',
     )
     const mixall = files.find((f) => f.kind === 'MIXALL')!
-    expect(mixall.xml).toContain('Nom="KOWALSKI (0)" Prenom="Jan" Sexe="M" Club=""')
-    expect(mixall.xml).not.toContain('AZS')
+    expect(mixall.xml).toContain('Nom="KOWALSKI (0)" Prenom="Jan" Sexe="M" Club="KS Zmyślony"')
+    expect(mixall.xml).toContain('Nom="NOWAK (0)" Prenom="Piotr" Sexe="M" Club=""')
+    const de = files.find((f) => f.kind === 'DE')!
+    expect(de.xml).toContain('Prenom="Jan" Sexe="M" Club="KS Zmyślony"')
+  })
+
+  it('CLUB.21, CLUB.23: a club list matches the Python exporter byte for byte', () => {
+    // The same literal is asserted in python/tests/test_ftl_seed_export.py
+    // (CLUB_MIXED). A club name with an ampersand, a quotation mark, an angle
+    // bracket and a Polish letter is correct XML.
+    const xml = buildFieXml({
+      rootId: 'ID1',
+      weaponCode: 'E',
+      genderCode: 'M',
+      title: 'T',
+      tireurs: [
+        { id: 1, nom: 'KOWALSKI (2)', prenom: 'Jan', sexe: 'M', classement: 1, club: 'KS Łódź & "Syn" <1>' },
+        { id: 2, nom: 'NOWAK (2)', prenom: 'Piotr', sexe: 'M', classement: 2 },
+      ],
+      dateFichierXml: '2026-12-20',
+    })
+    expect(xml).toBe(
+      '<?xml version="1.0" encoding="UTF-8"?>\n' +
+        '<!DOCTYPE BaseCompetitionIndividuelle>\n' +
+        '<BaseCompetitionIndividuelle Championnat="SPWS" ID="ID1" Arme="E" Sexe="M" ' +
+        'Domaine="N" Federation="POL" Categorie="V" TitreLong="T" Date="" DateFichierXML="2026-12-20">' +
+        '<Tireurs><Tireur ID="1" Nom="KOWALSKI (2)" Prenom="Jan" Sexe="M" Club="KS Łódź &amp; &quot;Syn&quot; &lt;1&gt;" ' +
+        'Nation="POL" Licence="" Statut="N" Classement="1" />' +
+        '<Tireur ID="2" Nom="NOWAK (2)" Prenom="Piotr" Sexe="M" Club="" ' +
+        'Nation="POL" Licence="" Statut="N" Classement="2" /></Tireurs>' +
+        '</BaseCompetitionIndividuelle>',
+    )
   })
 
   it('X8.20 ignores a weapon nobody entered', () => {

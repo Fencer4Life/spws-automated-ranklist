@@ -233,7 +233,10 @@ export const TELEMETRY_NAMES: Record<string, Record<string, string[]>> = {
       "components/RegistrationForm.svelte"
     ],
     "club": [
-      "components/RegistrationForm.svelte:105"
+      "components/ClubSuggest.svelte:16"
+    ],
+    "club-suggestion": [
+      "components/ClubSuggest.svelte:33"
     ],
     "consent": [
       "components/RegistrationForm.svelte:229",

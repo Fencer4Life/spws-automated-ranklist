@@ -171,15 +171,14 @@ SELECT ok(
   AND pg_get_function_result('fn_ftl_export_entries(integer,uuid)'::regprocedure) NOT LIKE '%email%',
   '76.4 the projection publishes no birth year, fencer id, registration id, edit token or e-mail hash');
 
--- 76.4b/76.4c — the declared club is WITHDRAWN (2026-09-24). ADR-080 amendment
--- (f) added it on 2026-09-13; 41 of PPW1's 90 registrations supplied one and
--- the free text was already unusable — one Poznan club arrived under three
--- spellings, plus a "Wawrszawa" typo and dropped diacritics. tbl_registration
--- .txt_club still holds what was collected; the public projection stops
--- publishing it, so the seed files stop carrying it.
+-- 76.4b — the club is back, from the club table (FR-199, ADR-080 amendment of
+-- 2026-12-20). The free text of an entry was withdrawn on 2026-09-24: one Poznan
+-- club arrived under three spellings. The column txt_club of the projection now
+-- carries the short name of a club of tbl_fencing_club, and never the old text
+-- of tbl_registration.txt_club (CLUB.14 to CLUB.16 in 168_fencing_club.sql).
 SELECT ok(
-  pg_get_function_result('fn_ftl_export_entries(integer,uuid)'::regprocedure) NOT LIKE '%txt_club%',
-  '76.4b the projection no longer publishes txt_club');
+  pg_get_function_result('fn_ftl_export_entries(integer,uuid)'::regprocedure) LIKE '%txt_club text%',
+  '76.4b the projection has the column txt_club: the club of the club table');
 
 -- 76.4c — the seed tier is the fencer's TRUE rank, published alongside the
 -- dense int_order that now only orders the unranked tail. Returning the

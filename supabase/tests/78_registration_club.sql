@@ -1,21 +1,16 @@
 -- =============================================================================
--- pgTAP — tbl_registration.txt_club round-trips through both write RPCs and
--- the FTL export projection (ADR-080 amendment (f))
+-- pgTAP — the club TEXT of an entry is no longer stored (FR-199, rule R9)
 -- =============================================================================
--- Verifies migration 20260913000001_registration_club.sql.
+-- History: migration 20260913000001_registration_club.sql added the parameter
+-- p_club and the column tbl_registration.txt_club, and the two write functions
+-- stored the text. Since migration 20261226000004 the club of an entry is a
+-- club of tbl_fencing_club (p_id_club, tests CLUB.12 to CLUB.16 in
+-- 168_fencing_club.sql). The parameter p_club stays for a page of the release
+-- before: the functions accept it and do not store it. The column keeps the
+-- texts of before that release, and a later release removes it.
 --
--- The club input has existed on the public registration form since Phase 2
--- (2026-07-05) but was decorative: nothing read it, there was no column, and
--- both FTL exporters hardcoded Club="". This file pins the fix end to end:
--- fn_create_registration and fn_update_registration both accept and persist
--- p_club, fn_ftl_export_entries returns it, and — the privacy boundary this
--- whole change turns on — anon still cannot read tbl_registration directly,
--- so widening this one token-gated projection does not widen what the public
--- entry list (vw_registration_entry_list, unaffected, still excludes it per
--- 49.16) publishes to the whole field.
---
--- Plan-test-ID 78 (this file). Complements 49 (schema/column), 57 (trim
--- trigger) and 76 (the projection's own fixture-based club assertions).
+-- Plan-test-ID 78 (this file): 78.1 to 78.6 prove that no path stores the text.
+-- 78.7 and the privacy tests that follow keep their subject.
 -- =============================================================================
 
 BEGIN;
@@ -46,8 +41,8 @@ RESET ROLE;
 
 SELECT is(
   (SELECT txt_club FROM tbl_registration WHERE txt_surname = 'PGTAP78_NEW'),
-  'AZS AWFiS Gdańsk',
-  '78.1 fn_create_registration persists p_club on the unmatched (INSERT) path'
+  NULL,
+  '78.1 fn_create_registration accepts p_club and does not store it, unmatched path'
 );
 
 -- 78.2 — a caller that omits p_club leaves the row with no club (NULL), not
@@ -80,8 +75,8 @@ RESET ROLE;
 
 SELECT is(
   (SELECT txt_club FROM tbl_registration WHERE txt_surname = 'PGTAP78_NOCLUB'),
-  'KS Pogoń',
-  '78.3 a later submission that DOES supply a club sets it on the upserted row'
+  NULL,
+  '78.3 a later submission with p_club does not store it on the upserted row'
 );
 
 -- 78.4 — the matched path (p_id_fencer given) persists p_club on first INSERT.
@@ -105,8 +100,8 @@ RESET ROLE;
 
 SELECT is(
   (SELECT txt_club FROM tbl_registration WHERE txt_surname = 'PGTAP78MATCH'),
-  'MKS Start',
-  '78.4 fn_create_registration persists p_club on the matched (INSERT) path'
+  NULL,
+  '78.4 fn_create_registration does not store p_club on the matched path'
 );
 
 -- 78.5 — fn_update_registration accepts p_club and SETs it directly (not
@@ -129,8 +124,8 @@ END $update_fixture$;
 
 SELECT is(
   (SELECT txt_club FROM tbl_registration WHERE txt_surname = 'PGTAP78EDIT'),
-  'New Club',
-  '78.5 fn_update_registration overwrites the club with the new declared value'
+  NULL,
+  '78.5 fn_update_registration accepts p_club and does not store it'
 );
 
 -- 78.6 — and, unlike the create path's COALESCE, an edit that supplies NULL
@@ -155,7 +150,7 @@ END $update_clears$;
 SELECT is(
   (SELECT txt_club FROM tbl_registration WHERE txt_surname = 'PGTAP78CLEAR'),
   NULL,
-  '78.6 fn_update_registration with p_club NULL clears a previously declared club'
+  '78.6 fn_update_registration with p_club NULL stores no club text'
 );
 
 -- 78.7 — the club is still COLLECTED (78.1-78.6 above) but is no longer
@@ -168,8 +163,8 @@ INSERT INTO tbl_ftl_export_token (uuid_token, txt_label)
   VALUES ('78000000-0000-4000-8000-000000000001', 'pgTAP 78');
 
 SELECT ok(
-  pg_get_function_result('fn_ftl_export_entries(integer,uuid)'::regprocedure) NOT LIKE '%txt_club%',
-  '78.7 fn_ftl_export_entries no longer publishes the declared club'
+  pg_get_function_result('fn_ftl_export_entries(integer,uuid)'::regprocedure) LIKE '%txt_club text%',
+  '78.7 fn_ftl_export_entries has the column txt_club: the club of the club table (values: CLUB.14 to CLUB.16)'
 );
 
 -- ---------------------------------------------------------------------------

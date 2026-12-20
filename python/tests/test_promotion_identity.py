@@ -244,6 +244,9 @@ class TestRosterAndRegistrations:
         assert "txt_email_hash" not in idn.REGISTRATION_FIELDS
         # RFCTRY.21 (FR-169): a country that differs between PROD and CERT is a change.
         assert "txt_country" in idn.REGISTRATION_FIELDS
+        # CLUB.20 (FR-199): the club of the entry is a field that the two
+        # environments must have equal.
+        assert "id_club" in idn.REGISTRATION_FIELDS
         assert "uuid_edit_token" not in idn.REGISTRATION_FIELDS
         c = idn.normalise_registrations([_registration("NOWAK", "Jan", 1975, ["EPEE"], club="AZS")])
         key = idn.Identity.of("NOWAK", "Jan", 1975)

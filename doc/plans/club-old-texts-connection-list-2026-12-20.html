@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Connection list of the old club texts (FR-199)</title>
+<style>
+  :root{
+    --bg:#e8ecf3; --surface:#ffffff; --surface-2:#dce2ec;
+    --ink:#0f1319; --muted:#414b59; --faint:#6b7482;
+    --line:#c9d1dc; --line-strong:#b3bdcc;
+    --accent:#12467e; --accent-ink:#0d3763; --accent-soft:#dbe7f5;
+    --danger:#9e2418; --danger-soft:#f7ddd9;
+    --good:#0f5f37; --good-soft:#d8eede;
+    --warn:#7a4d02; --warn-soft:#f4e6c8;
+    --serif:"Iowan Old Style","Charter","Palatino Linotype",Palatino,Georgia,serif;
+    --sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,"Cascadia Code",Consolas,monospace;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --bg:#12151b; --surface:#1b2029; --surface-2:#232935;
+      --ink:#f1f4f8; --muted:#aeb8c6; --faint:#7c8797;
+      --line:#2c333f; --line-strong:#3c4552;
+      --accent:#8cbdec; --accent-ink:#a9d0f5; --accent-soft:#1a2a3c;
+      --danger:#f59a90; --danger-soft:#331d1a;
+      --good:#6cdc98; --good-soft:#15271b;
+      --warn:#e6bd6f; --warn-soft:#282011;
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#12151b; --surface:#1b2029; --surface-2:#232935;
+    --ink:#f1f4f8; --muted:#aeb8c6; --faint:#7c8797;
+    --line:#2c333f; --line-strong:#3c4552;
+    --accent:#8cbdec; --accent-ink:#a9d0f5; --accent-soft:#1a2a3c;
+    --danger:#f59a90; --danger-soft:#331d1a;
+    --good:#6cdc98; --good-soft:#15271b;
+    --warn:#e6bd6f; --warn-soft:#282011;
+  }
+  :root[data-theme="light"]{
+    --bg:#e8ecf3; --surface:#ffffff; --surface-2:#dce2ec;
+    --ink:#0f1319; --muted:#414b59; --faint:#6b7482;
+    --line:#c9d1dc; --line-strong:#b3bdcc;
+    --accent:#12467e; --accent-ink:#0d3763; --accent-soft:#dbe7f5;
+    --danger:#9e2418; --danger-soft:#f7ddd9;
+    --good:#0f5f37; --good-soft:#d8eede;
+    --warn:#7a4d02; --warn-soft:#f4e6c8;
+  }
+
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:20px;line-height:1.62;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:56rem;margin:0 auto;padding:60px 30px 110px}
+  code,.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+  code{background:var(--surface-2);color:var(--ink);padding:.1em .4em;border-radius:5px;font-size:.82em;font-weight:600;border:1px solid var(--line)}
+  a{color:var(--accent)}
+  a:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:2px}
+
+  .eyebrow{font-family:var(--mono);font-size:14px;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);margin:0 0 16px;font-weight:700}
+  h1{font-family:var(--serif);font-weight:700;font-size:clamp(38px,6vw,56px);line-height:1.06;letter-spacing:-.015em;margin:0 0 20px;text-wrap:balance;max-width:19ch;color:var(--ink)}
+  .dek{font-size:23px;line-height:1.5;color:var(--muted);margin:0 0 28px;max-width:56ch}
+  .dek b{color:var(--ink);font-weight:700}
+  .meta{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 8px}
+  .pill{display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);font-size:14px;letter-spacing:.02em;font-weight:600;padding:7px 13px;border-radius:7px;border:1px solid var(--line-strong);background:var(--surface);color:var(--muted)}
+  .pill .dot{width:8px;height:8px;border-radius:50%;background:var(--accent)}
+  .pill.warn .dot{background:var(--warn)}
+  .pill.danger .dot{background:var(--danger)}
+
+  .rule{height:2px;background:var(--line);border:0;margin:48px 0}
+  section{margin-top:52px}
+  .kicker{font-family:var(--mono);font-size:14px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:700;margin:0 0 10px}
+  h2{font-family:var(--serif);font-weight:700;font-size:33px;line-height:1.14;letter-spacing:-.012em;margin:0 0 18px;text-wrap:balance;color:var(--ink)}
+  h3{font-size:20px;font-weight:800;margin:26px 0 10px;letter-spacing:.005em;color:var(--ink)}
+  p{margin:0 0 16px;max-width:64ch}
+  ul,ol{margin:0 0 16px;padding-left:1.4em;max-width:64ch}
+  li{margin:9px 0}
+  li::marker{color:var(--accent)}
+  strong{font-weight:700;color:var(--ink)}
+  em{font-style:italic;color:var(--ink)}
+
+  .note{border:1px solid var(--line);border-left-width:5px;border-radius:10px;background:var(--surface);padding:18px 22px;margin:20px 0;max-width:none}
+  .note>:last-child{margin-bottom:0}
+  .note .lede{font-weight:800;font-size:19px;margin:0 0 8px;display:flex;align-items:center;gap:11px}
+  .note p{max-width:62ch}
+  .note.danger{border-left-color:var(--danger);background:var(--danger-soft)}
+  .note.danger .lede{color:var(--danger)}
+  .note.good{border-left-color:var(--good);background:var(--good-soft)}
+  .note.good .lede{color:var(--good)}
+  .note.warn{border-left-color:var(--warn);background:var(--warn-soft)}
+  .note.warn .lede{color:var(--warn)}
+  .note.accent{border-left-color:var(--accent);background:var(--accent-soft)}
+  .note.accent .lede{color:var(--accent-ink)}
+  .tick{font-family:var(--mono);font-weight:800;font-size:17px}
+
+  .op{margin:22px 0}
+  .op-tag{display:inline-block;font-family:var(--mono);font-size:14px;font-weight:800;letter-spacing:.09em;padding:5px 12px;border-radius:6px;margin-bottom:2px;background:var(--surface-2);border:1px solid var(--line);color:var(--muted)}
+  .op-tag.c{color:var(--good);background:var(--good-soft);border-color:transparent}
+  .op-tag.u{color:var(--accent);background:var(--accent-soft);border-color:transparent}
+  .op-tag.d{color:var(--danger);background:var(--danger-soft);border-color:transparent}
+  .op .set{font-family:var(--mono);font-size:16px;color:var(--faint);margin-left:10px}
+
+  .tablewrap{overflow-x:auto;margin:18px 0;border:1px solid var(--line);border-radius:10px}
+  table{border-collapse:collapse;width:100%;font-size:17px;min-width:560px}
+  th,td{text-align:left;vertical-align:top;padding:13px 16px;border-bottom:1px solid var(--line)}
+  tr:last-child td{border-bottom:0}
+  thead th{background:var(--surface-2);font-family:var(--mono);font-size:13px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:700}
+  tbody tr:hover{background:var(--surface-2)}
+  td code{background:transparent;border:0;padding:0;font-size:.9em;color:var(--muted)}
+  .chip{font-family:var(--mono);font-size:13px;font-weight:800;letter-spacing:.03em;padding:3px 9px;border-radius:6px;white-space:nowrap}
+  .chip.over{color:var(--danger);background:var(--danger-soft)}
+  .chip.fill{color:var(--accent);background:var(--accent-soft)}
+  .chip.never{color:var(--good);background:var(--good-soft)}
+  .chip.warn{color:var(--warn);background:var(--warn-soft)}
+  .chip.plain{color:var(--muted);background:var(--surface-2);border:1px solid var(--line)}
+  .strike{text-decoration:line-through;color:var(--faint)}
+
+  pre.trace{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-left:5px solid var(--warn);border-radius:10px;padding:16px 20px;margin:18px 0;font-family:var(--mono);font-size:15px;line-height:1.7;color:var(--ink)}
+  pre.trace b{color:var(--danger)}
+
+  ol.steps{counter-reset:step;list-style:none;padding-left:0;max-width:64ch}
+  ol.steps>li{position:relative;padding-left:48px;margin:15px 0;min-height:32px}
+  ol.steps>li::before{counter-increment:step;content:counter(step);position:absolute;left:0;top:-2px;width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:16px;font-weight:800;background:var(--accent);color:#fff;border:0}
+  .foot{margin-top:60px;padding-top:24px;border-top:2px solid var(--line);font-size:15px;color:var(--faint);font-family:var(--mono)}
+</style>
+</head><body><div class="wrap">
+<h1>Connection list of the old club texts</h1>
+<p>Revision 2, 20 Dec 2026. <strong>Signed by the user on 20 Dec 2026</strong>: L1 = A, L2 = A, L3 as proposed („the rest is OK”).</p>
+<p>The user decided three lines of the list C. AZS AWF Kraków is KS AZS AKF KRAKÓW: <q>Akademia Wychowania Fizycznego was renamed to Akademia Kultury Fizycznej</q>. IKS AWF Warszawa is IKS WARSZAWA. SPWS Łódz is SPWS. The migration <code>20261226000005_connect_old_club_texts.sql</code> holds the list (test CLUB.19). This page is the list of decision D5 = B of the plan <code>club-in-registration-form-plan-2026-12-20.html</code> (test CLUB.19).</p>
+
+<h2>1 · What this page is</h2>
+<p>Before FR-199 a fencer typed the club as free text. The column <code>tbl_registration.txt_club</code> holds these texts.</p>
+<p>I read PROD on 20 Dec 2026 with one query. PROD has 233 entries with a club text. The entries have 176 different texts.</p>
+<p>This page gives a club of the club table for each text, or no club. After your signature, one migration writes the club ID into each entry. The migration changes no text.</p>
+
+<h2>2 · The numbers</h2>
+<div class="tablewrap"><table><thead><tr><th>Group</th><th>Texts</th><th>Entries</th><th>What I ask</th></tr></thead><tbody>
+<tr><td>S · The name is the same</td><td>43</td><td>62</td><td>Nothing. Case, accents and the words "Fencing Club" are the only differences.</td></tr>
+<tr><td>P · My proposal</td><td>84</td><td>112</td><td>Read the list. Tell me each wrong line.</td></tr>
+<tr><td>C · My proposal, not sure</td><td>10</td><td>12</td><td>Decide each line.</td></tr>
+<tr><td>N · No club of the club table</td><td>39</td><td>47</td><td>Decide L2.</td></tr>
+<tr><td><strong>Total</strong></td><td><strong>176</strong></td><td><strong>233</strong></td><td></td></tr>
+</tbody></table></div>
+
+<h2>3 · Decide this first</h2>
+<h3>L1 · The lists S and P</h3>
+<ul><li><strong>A (recommended).</strong> You sign the lists S and P with your corrections. The migration connects these entries.</li>
+<li>B. You sign only the list S. The texts of the list P get no club.</li></ul>
+<h3>L2 · The texts of the list N</h3>
+<p>The club table has no club for these texts. Some texts are not a club („Niezrzeszony”, „hungary”).</p>
+<ul><li><strong>A (recommended).</strong> The entry gets no club. This agrees with your words of D5: "no rubish in the house". The fencer can select a club in the form later.</li>
+<li>B. You give me the club, and I add it to the club list file first. Examples: KS Baildon Katowice, MTK Budapest, the clubs of Israel, Akademia Broni.</li></ul>
+<h3>L3 · The lines of the list C</h3>
+<p>Each line has my proposal and the reason of the doubt. Write "C as proposed", or give the line numbers that get no club.</p>
+<div class="tablewrap"><table><thead><tr><th>Old club text</th><th>The doubt</th></tr></thead><tbody>
+<tr><td>A.O.L fencing club</td><td>I read A.O.L as „Athlitikos Omilos Lefkosias”. I did not find the abbreviation in a source.</td></tr>
+<tr><td>Azs AWF Kraków</td><td>The club table has KS AZS AKF KRAKÓW, not AZS AWF Kraków. Possibly these are two clubs.</td></tr>
+<tr><td>FF.OO</td><td>I read FF.OO as „Fiamme Oro”. The club table has FIAMME ORO ROMA.</td></tr>
+<tr><td>florete</td><td>The entry has the country POL. The club table has FK „Floretė” in Lithuania only.</td></tr>
+<tr><td>IKS AWF Warszawa</td><td>The club table has IKS WARSZAWA and AZS AWF WARSZAWA. I propose IKS WARSZAWA.</td></tr>
+<tr><td>Salle Paul Phoenix</td><td>The club table has „Salle Paul” in Great Britain. One entry has the country IRL.</td></tr>
+<tr><td>SPWS Łódz</td><td>The club table has one SPWS, in Kraków.</td></tr>
+<tr><td>SV Esslingen / NOR Bygdø FK</td><td>The text names two clubs. I propose the second club, because the entry has the country NOR.</td></tr>
+<tr><td>VVSK</td><td>Two other texts say „Veresegyház VVSK”. The text VVSK alone is possibly a different club.</td></tr>
+<tr><td>Warta Poznań</td><td>The club table has WARTA-MUSZKIETEROWIE POZNAŃ. Possibly the fencer meant the old club „Warta Poznań”.</td></tr>
+</tbody></table></div>
+
+<h2>4 · What the connection changes, and what it does not change</h2>
+<ul>
+<li>The entry gets the club ID. The admin sees the club in the edit of the entry.</li>
+<li>The release that removes the column <code>txt_club</code> (release 3) loses no club of these entries.</li>
+<li>The connection does not put the club into a seed file. An entry gives its club to a seed file only with the consent version v1.5 or later (ADR-078, amendment of 20 Dec 2026). All these entries have an older version. The fencer must save the entry again in the new form.</li>
+<li>The migration finds an entry by its club text, with case and accents ignored. Thus the same migration is correct on LOCAL, CERT and PROD.</li>
+<li>An entry that has a club ID at that time keeps it.</li>
+</ul>
+<p>Note: the page and the migration hold the club texts that fencers typed. They hold no name of a fencer.</p>
+
+<h2>5 · List C · My proposal, not sure (10 texts, 12 entries)</h2>
+<div class="tablewrap"><table><thead><tr><th>No.</th><th>Old club text</th><th>Entries</th><th>Country of the entry</th><th>Club of the club table</th><th>Country, town</th><th>ID</th></tr></thead><tbody>
+<tr><td>C1</td><td>A.O.L fencing club</td><td>1</td><td>CYP</td><td>ΑΟ Λευκωσίας (Τμήμα Ξιφασκίας) – Λευκωσία<br><small>Αθλητικός Όμιλος Λευκωσίας (Τμήμα Ξιφασκίας) – Λευκωσία</small><br><small>AO Leykosias (Tmima Xifaskias) – Leykosia</small></td><td>CYP</td><td>286</td></tr>
+<tr><td>C2</td><td>Azs AWF Kraków</td><td>1</td><td>—</td><td>KS AZS AKF KRAKÓW</td><td>POL, Kraków</td><td>2750</td></tr>
+<tr><td>C3</td><td>FF.OO</td><td>1</td><td>ITA</td><td>FIAMME ORO ROMA</td><td>ITA, Roma</td><td>2540</td></tr>
+<tr><td>C4</td><td>florete</td><td>1</td><td>POL</td><td>FK „Floretė”<br><small>Fechtavimo klubas „Floretė”</small></td><td>LTU</td><td>2624</td></tr>
+<tr><td>C5</td><td>IKS AWF Warszawa</td><td>2</td><td>POL</td><td>IKS WARSZAWA</td><td>POL, Warszawa</td><td>2744</td></tr>
+<tr><td>C6</td><td>Salle Paul Phoenix</td><td>2</td><td>GBR, IRL</td><td>Salle Paul</td><td>GBR</td><td>1584</td></tr>
+<tr><td>C7</td><td>SPWS Łódz</td><td>1</td><td>POL</td><td>SPWS<br><small>Stowarzyszenie Polskich Weteranów Szermierki</small></td><td>POL, Kraków</td><td>2785</td></tr>
+<tr><td>C8</td><td>SV Esslingen / NOR Bygdø FK</td><td>1</td><td>NOR</td><td>Bygdø FK (BYF)<br><small>Bygdø Fekteklubb (BYF)</small></td><td>NOR</td><td>2700</td></tr>
+<tr><td>C9</td><td>VVSK</td><td>1</td><td>HUN</td><td>VERESEGYHÁZ VÁROSI SPORTKÖR</td><td>HUN</td><td>2284</td></tr>
+<tr><td>C10</td><td>Warta Poznań</td><td>1</td><td>—</td><td>WARTA-MUSZKIETEROWIE POZNAŃ</td><td>POL, Poznań</td><td>2832</td></tr>
+</tbody></table></div>
+<h2>6 · List P · My proposal (84 texts, 112 entries)</h2>
+<div class="tablewrap"><table><thead><tr><th>No.</th><th>Old club text</th><th>Entries</th><th>Country of the entry</th><th>Club of the club table</th><th>Country, town</th><th>ID</th></tr></thead><tbody>
+<tr><td>P1</td><td>A.S. COMINI 1885</td><td>3</td><td>ITA</td><td>A.S. COMINI 1885 PADOVA SCHERMA ASD<br><small>A.S. COMINI 1885 PADOVA SCHERMA ASSOCIAZIONE SPORTIVA DILETTANTISTICA</small></td><td>ITA, Padova</td><td>2317</td></tr>
+<tr><td>P2</td><td>Akademia Szermierki Warszawa</td><td>1</td><td>POL</td><td>AKADEMIA SZERMIERKI W-WA</td><td>POL, Warszawa</td><td>2726</td></tr>
+<tr><td>P3</td><td>Associazione Scherma Pro Vercelli</td><td>1</td><td>ITA</td><td>ASS.SCHERMA PRO VERCELLI ASD<br><small>ASS.SCHERMA PRO VERCELLI ASSOCIAZIONE SPORTIVA DILETTANTISTICA</small></td><td>ITA, Vercelli</td><td>2373</td></tr>
+<tr><td>P4</td><td>Augusta Taurinorum</td><td>1</td><td>ITA</td><td>AS AUGUSTA TAURINORUM SSD<br><small>ACCADEMIA SCHERMA AUGUSTA TAURINORUM SSD</small></td><td>ITA, Torino</td><td>2346</td></tr>
+<tr><td>P5</td><td>AZS AKF Kraków</td><td>3</td><td>POL, —</td><td>KS AZS AKF KRAKÓW</td><td>POL, Kraków</td><td>2750</td></tr>
+<tr><td>P6</td><td>azs awf wwa</td><td>1</td><td>—</td><td>AZS AWF WARSZAWA</td><td>POL, Warszawa</td><td>2730</td></tr>
+<tr><td>P7</td><td>AZS AWFiS Gdańsk</td><td>3</td><td>POL, —</td><td>KS ORLEN AZS AWFIS GDAŃSK</td><td>POL, Gdańsk</td><td>2755</td></tr>
+<tr><td>P8</td><td>AZS Poznań</td><td>1</td><td>POL</td><td>O.Ś. AZS POZNAŃ</td><td>POL, Poznań</td><td>2773</td></tr>
+<tr><td>P9</td><td>AŠ Bratislava</td><td>1</td><td>SVK</td><td>Akadémia šermu Bratislava</td><td>SVK</td><td>3016</td></tr>
+<tr><td>P10</td><td>BHSE</td><td>1</td><td>HUN</td><td>BUDAPESTI HONVÉD SE<br><small>BUDAPESTI HONVÉD SPORTEGYESÜLET</small></td><td>HUN</td><td>2203</td></tr>
+<tr><td>P11</td><td>Budakalász</td><td>1</td><td>HUN</td><td>FÉNYLAKK BUDAKALÁSZI VÍVÓ SE</td><td>HUN</td><td>2219</td></tr>
+<tr><td>P12</td><td>BVSC</td><td>1</td><td>HUN</td><td>BVSC-ZUGLÓ</td><td>HUN</td><td>2205</td></tr>
+<tr><td>P13</td><td>Bygdøy</td><td>1</td><td>GBR</td><td>Bygdø FK (BYF)<br><small>Bygdø Fekteklubb (BYF)</small></td><td>NOR</td><td>2700</td></tr>
+<tr><td>P14</td><td>Bytomskie Towarzystwo Szermiercze</td><td>1</td><td>—</td><td>BTS BYTOM</td><td>POL, Bytom</td><td>2734</td></tr>
+<tr><td>P15</td><td>CLUB DE ESGRIMA SANT CUGAT</td><td>1</td><td>ESP</td><td>CE Sant Cugat 2020<br><small>Club Esgrima Sant Cugat 2020</small></td><td>ESP, Sant Cugat del Vallès</td><td>506</td></tr>
+<tr><td>P16</td><td>Club Scherma Firenze</td><td>1</td><td>ITA</td><td>CS FIRENZE ASD<br><small>CLUB SCHERMA FIRENZE ASSOCIAZIONE SPORTIVA DILETTANTISTICA</small></td><td>ITA, Firenze</td><td>2504</td></tr>
+<tr><td>P17</td><td>Club Scherma Legnano</td><td>1</td><td>ITA</td><td>CS LEGNANO ASD<br><small>CLUB SCHERMA LEGNANO ASSOCIAZIONE SPORTIVA DILETTANTISTICA</small></td><td>ITA, Legnano</td><td>2512</td></tr>
+<tr><td>P18</td><td>club scherma napoli</td><td>1</td><td>ITA</td><td>CS NAPOLI - ASD<br><small>CLUB SCHERMA NAPOLI - ASSOCIAZIONE SPORTIVA DILETTANTISTICA</small></td><td>ITA, Napoli</td><td>2515</td></tr>
+<tr><td>P19</td><td>Club Scherma Roma</td><td>1</td><td>ITA</td><td>CS ROMA ASD<br><small>CLUB SCHERMA ROMA ASSOCIAZIONE SPORTIVA DILETTANTISTICA</small></td><td>ITA, Roma</td><td>2522</td></tr>
+<tr><td>P20</td><td>Cracovia 1906</td><td>2</td><td>POL, —</td><td>KS CRACOVIA 1906.</td><td>POL, Kraków</td><td>2751</td></tr>
+<tr><td>P21</td><td>CRO MK Zagreb</td><td>1</td><td>CRO</td><td>MK Zagreb</td><td>CRO</td><td>282</td></tr>
+<tr><td>P22</td><td>CSKA</td><td>2</td><td>BUL</td><td>КФ ЦСКА<br><small>Клуб по Фехтовка ЦСКА</small><br><small>KF TSSKA</small></td><td>BUL</td><td>156</td></tr>
+<tr><td>P23</td><td>Danubius RSC</td><td>2</td><td>HUN</td><td>DANUBIUS REGIONALIS SC<br><small>DANUBIUS REGIONALIS SPORT CLUB</small></td><td>HUN</td><td>2209</td></tr>
+<tr><td>P24</td><td>EFG Essen</td><td>3</td><td>GER, UKR</td><td>Essener Fechtsportgemeinschaft e.V.<br><small>Essener Fechtsportgemeinschaft e. V.</small></td><td>GER</td><td>1748</td></tr>
+<tr><td>P25</td><td>Fencing Legionowo</td><td>1</td><td>POL</td><td>UKS LEGIONOWO FENCING</td><td>POL, Legionowo</td><td>2814</td></tr>
+<tr><td>P26</td><td>FIDES LIVORNO</td><td>1</td><td>ITA</td><td>C.S. FIDES LIVORNO ASD<br><small>C.S. FIDES LIVORNO ASSOCIAZIONE SPORTIVA DILETTANTISTICA</small></td><td>ITA, Livorno</td><td>2446</td></tr>
+<tr><td>P27</td><td>Florete</td><td>1</td><td>LTU</td><td>FK „Floretė”<br><small>Fechtavimo klubas „Floretė”</small></td><td>LTU</td><td>2624</td></tr>
+<tr><td>P28</td><td>Floretė</td><td>1</td><td>LTU</td><td>FK „Floretė”<br><small>Fechtavimo klubas „Floretė”</small></td><td>LTU</td><td>2624</td></tr>
+<tr><td>P29</td><td>Fundacja Fundakcja Szczecin</td><td>2</td><td>POL</td><td>FUNDAKCJA</td><td>POL, Szczecin</td><td>2738</td></tr>
+<tr><td>P30</td><td>Fundakcja Szczecin</td><td>1</td><td>—</td><td>FUNDAKCJA</td><td>POL, Szczecin</td><td>2738</td></tr>
+<tr><td>P31</td><td>Hamburger-Fecht-Club</td><td>1</td><td>GER</td><td>Hamburger FC (HFC)<br><small>Hamburger Fecht-Club (HFC)</small></td><td>GER</td><td>1840</td></tr>
+<tr><td>P32</td><td>Haverstock</td><td>1</td><td>GBR</td><td>Haverstock FC<br><small>Haverstock Fencing Club</small></td><td>GBR</td><td>1460</td></tr>
+<tr><td>P33</td><td>Hellerup Faegte Klub</td><td>1</td><td>DEN</td><td>Hellerup Fægte-Klub (HFK)</td><td>DEN</td><td>353</td></tr>
+<tr><td>P34</td><td>Hiperaktiv SE Hungary</td><td>1</td><td>HUN</td><td>HIPERAKTÍV SE<br><small>HIPERAKTÍV SPORTEGYESÜLET</small></td><td>HUN</td><td>2226</td></tr>
+<tr><td>P35</td><td>Hiperaktív</td><td>3</td><td>HUN, POL</td><td>HIPERAKTÍV SE<br><small>HIPERAKTÍV SPORTEGYESÜLET</small></td><td>HUN</td><td>2226</td></tr>
+<tr><td>P36</td><td>il Discobolo A.S.D. Sciacca (Sicily- Italy)</td><td>1</td><td>POL</td><td>&#x27;IL DISCOBOLO A. S. DILETTANTISTICA&#x27; SCIACCA</td><td>ITA, Sciacca</td><td>2551</td></tr>
+<tr><td>P37</td><td>KKS Krakowski Klub Szermierzy</td><td>1</td><td>POL</td><td>KKS KRAKÓW</td><td>POL, Kraków</td><td>2745</td></tr>
+<tr><td>P38</td><td>KKSz</td><td>1</td><td>—</td><td>KKSZ KONIN</td><td>POL, Konin</td><td>2746</td></tr>
+<tr><td>P39</td><td>KKSZ</td><td>2</td><td>POL, —</td><td>KKSZ KONIN</td><td>POL, Konin</td><td>2746</td></tr>
+<tr><td>P40</td><td>Klub Szermierczy &quot;Wrocławianie&quot;</td><td>1</td><td>POL</td><td>WROCŁAWIANIE</td><td>POL, Wrocław</td><td>2835</td></tr>
+<tr><td>P41</td><td>Koniński Klub Szermerczy</td><td>1</td><td>POL</td><td>KKSZ KONIN</td><td>POL, Konin</td><td>2746</td></tr>
+<tr><td>P42</td><td>Koniński Klub Szermierczy</td><td>1</td><td>POL</td><td>KKSZ KONIN</td><td>POL, Konin</td><td>2746</td></tr>
+<tr><td>P43</td><td>Krakowski klub szarmierczy</td><td>1</td><td>POL</td><td>KKS KRAKÓW</td><td>POL, Kraków</td><td>2745</td></tr>
+<tr><td>P44</td><td>KS AZS-AWFiS Gdańsk</td><td>1</td><td>POL</td><td>KS ORLEN AZS AWFIS GDAŃSK</td><td>POL, Gdańsk</td><td>2755</td></tr>
+<tr><td>P45</td><td>KS D&#x27;ARTAGNAN URSYNÓW</td><td>2</td><td>POL, —</td><td>D&#x27; ARTAGNAN URSYNÓW</td><td>POL, Warszawa</td><td>2735</td></tr>
+<tr><td>P46</td><td>KS KARABELA Wawrszawa</td><td>1</td><td>—</td><td>KS KARABELA</td><td>POL, Warszawa</td><td>2752</td></tr>
+<tr><td>P47</td><td>KS Warszawianka</td><td>1</td><td>POL</td><td>KSZ WARSZAWIANKA</td><td>POL, Warszawa</td><td>2761</td></tr>
+<tr><td>P48</td><td>KS Wrocławianie</td><td>1</td><td>POL</td><td>WROCŁAWIANIE</td><td>POL, Wrocław</td><td>2835</td></tr>
+<tr><td>P49</td><td>Lansdowne</td><td>1</td><td>GBR</td><td>The Lansdowne FC<br><small>The Lansdowne Fencing Club</small></td><td>GBR</td><td>1640</td></tr>
+<tr><td>P50</td><td>Laszlo&#x27;s</td><td>2</td><td>GBR</td><td>Laszlo</td><td>GBR</td><td>1492</td></tr>
+<tr><td>P51</td><td>Le Glaive</td><td>1</td><td>EST</td><td>Spordiklubi Le Glaive</td><td>EST</td><td>586</td></tr>
+<tr><td>P52</td><td>Lviv Academy of Fencing</td><td>1</td><td>UKR</td><td>ГО СК «Львівська академія фехтування»<br><small>HO SK «Lvivska akademiia fekhtuvannia»</small></td><td>UKR</td><td>3105</td></tr>
+<tr><td>P53</td><td>MKS KUSY</td><td>1</td><td>POL</td><td>MKS KUSY SZCZECIN</td><td>POL, Szczecin</td><td>2768</td></tr>
+<tr><td>P54</td><td>MLADOST</td><td>1</td><td>BUL</td><td>КФ Младост<br><small>Клуб по Фехтовка Младост</small><br><small>KF Mladost</small></td><td>BUL</td><td>139</td></tr>
+<tr><td>P55</td><td>Piccolo Teatro Milano FCA</td><td>1</td><td>ITA</td><td>A.S. PICCOLO TEATRO MILANO ASD<br><small>A.S. PICCOLO TEATRO MILANO ASSOCIAZIONE SPORTIVA DILETTANTISTICA</small></td><td>ITA, Milano</td><td>2322</td></tr>
+<tr><td>P56</td><td>PKSerm</td><td>1</td><td>UKR</td><td>PKSZERM WARSZAWA</td><td>POL, Warszawa</td><td>2776</td></tr>
+<tr><td>P57</td><td>Polski Klub Szermierczy</td><td>1</td><td>—</td><td>PKSZERM WARSZAWA</td><td>POL, Warszawa</td><td>2776</td></tr>
+<tr><td>P58</td><td>Polski Klub Szermierczy Warszawa</td><td>1</td><td>POL</td><td>PKSZERM WARSZAWA</td><td>POL, Warszawa</td><td>2776</td></tr>
+<tr><td>P59</td><td>Polski Kub Szermierczy</td><td>1</td><td>—</td><td>PKSZERM WARSZAWA</td><td>POL, Warszawa</td><td>2776</td></tr>
+<tr><td>P60</td><td>Pont à Mousson</td><td>1</td><td>FRA</td><td>PT A MOUSSON</td><td>FRA</td><td>1122</td></tr>
+<tr><td>P61</td><td>PRO VERCELLI</td><td>1</td><td>ITA</td><td>ASS.SCHERMA PRO VERCELLI ASD<br><small>ASS.SCHERMA PRO VERCELLI ASSOCIAZIONE SPORTIVA DILETTANTISTICA</small></td><td>ITA, Vercelli</td><td>2373</td></tr>
+<tr><td>P62</td><td>Schermschool De Jordaan Amsterdam, Netherlands</td><td>1</td><td>NED</td><td>Schermschool De Jordaan</td><td>NED</td><td>2689</td></tr>
+<tr><td>P63</td><td>SVECHNIKOV</td><td>1</td><td>BUL</td><td>КФ Свечников<br><small>Клуб по Фехтовка Свечников</small><br><small>KF Svechnikov</small></td><td>BUL</td><td>153</td></tr>
+<tr><td>P64</td><td>Szermierz Łomianki</td><td>4</td><td>POL</td><td>KS SZERMIERZ ŁOMIANKI</td><td>POL, Łomianki</td><td>2757</td></tr>
+<tr><td>P65</td><td>SZERMIERZ ŁOMIANKI</td><td>1</td><td>—</td><td>KS SZERMIERZ ŁOMIANKI</td><td>POL, Łomianki</td><td>2757</td></tr>
+<tr><td>P66</td><td>Szombathelyi Vivóakadémia</td><td>2</td><td>HUN</td><td>SZOMBATHELYI VA SE<br><small>SZOMBATHELYI VÍVÓAKADÉMIA SPORTEGYESÜLET</small></td><td>HUN</td><td>2268</td></tr>
+<tr><td>P67</td><td>Szurka-Piszka</td><td>1</td><td>HUN</td><td>SZURKA-PISZKA VETERÁN SE<br><small>SZURKA-PISZKA VETERÁN SPORTEGYESÜLET</small></td><td>HUN</td><td>2269</td></tr>
+<tr><td>P68</td><td>Tallinna Mõõk</td><td>1</td><td>EST</td><td>VK Tallinna Mõõk<br><small>Vehklemisklubi Tallinna Mõõk</small></td><td>EST</td><td>590</td></tr>
+<tr><td>P69</td><td>Tenterden</td><td>1</td><td>GBR</td><td>Tenterden Swords</td><td>GBR</td><td>1632</td></tr>
+<tr><td>P70</td><td>TJ SLAVOJ ČESKÝ TĚŠÍN</td><td>1</td><td>CZE</td><td>TJ Slavoj Český Těšín, z.s.</td><td>CZE</td><td>311</td></tr>
+<tr><td>P71</td><td>Toruńska Akademia Floretu T.A.F. Toruń</td><td>1</td><td>POL</td><td>TORUŃSKA AKADEMIA FLORETU</td><td>POL, Toruń</td><td>2793</td></tr>
+<tr><td>P72</td><td>Törekvés</td><td>2</td><td>HUN</td><td>TÖREKVÉS SE</td><td>HUN</td><td>2280</td></tr>
+<tr><td>P73</td><td>TÖREKVÉS Budapest</td><td>2</td><td>HUN</td><td>TÖREKVÉS SE</td><td>HUN</td><td>2280</td></tr>
+<tr><td>P74</td><td>UAM Poznań</td><td>3</td><td>POL, —</td><td>KU AZS-UAM POZNAŃ</td><td>POL, Poznań</td><td>2763</td></tr>
+<tr><td>P75</td><td>UKS 35 Bielawy</td><td>1</td><td>POL</td><td>UKS 35 BIELAWY TORUŃ</td><td>POL, Toruń</td><td>2798</td></tr>
+<tr><td>P76</td><td>Vasas</td><td>2</td><td>HUN</td><td>VASAS SC</td><td>HUN</td><td>2283</td></tr>
+<tr><td>P77</td><td>Veresegyház VVSK</td><td>1</td><td>HUN</td><td>VERESEGYHÁZ VÁROSI SPORTKÖR</td><td>HUN</td><td>2284</td></tr>
+<tr><td>P78</td><td>Veresegyházi VVSK</td><td>1</td><td>HUN</td><td>VERESEGYHÁZ VÁROSI SPORTKÖR</td><td>HUN</td><td>2284</td></tr>
+<tr><td>P79</td><td>Warszawianka Warszawa</td><td>1</td><td>POL</td><td>KSZ WARSZAWIANKA</td><td>POL, Warszawa</td><td>2761</td></tr>
+<tr><td>P80</td><td>Warta Muszkieter Poznań</td><td>1</td><td>—</td><td>WARTA-MUSZKIETEROWIE POZNAŃ</td><td>POL, Poznań</td><td>2832</td></tr>
+<tr><td>P81</td><td>WKSZ KOLEJARZ WROCŁAW</td><td>1</td><td>—</td><td>WKS KOLEJARZ WROCŁAW</td><td>POL, Wrocław</td><td>2833</td></tr>
+<tr><td>P82</td><td>XAZS AWF WARSZAWA</td><td>1</td><td>POL</td><td>AZS AWF WARSZAWA</td><td>POL, Warszawa</td><td>2730</td></tr>
+<tr><td>P83</td><td>Zagłębiowski Klub Szermierczy Sosnowiec</td><td>1</td><td>POL</td><td>ZAGŁĘBIOWSKI KSz<br><small>ZAGŁĘBIOWSKI KLUB SZERMIERCZY</small></td><td>POL, Sosnowiec</td><td>2836</td></tr>
+<tr><td>P84</td><td>ZKS Sosnowiec</td><td>3</td><td>POL, —</td><td>ZAGŁĘBIOWSKI KSz<br><small>ZAGŁĘBIOWSKI KLUB SZERMIERCZY</small></td><td>POL, Sosnowiec</td><td>2836</td></tr>
+</tbody></table></div>
+<h2>7 · List N · No club of the club table (39 texts, 47 entries)</h2>
+<div class="tablewrap"><table><thead><tr><th>No.</th><th>Old club text</th><th>Entries</th><th>Country of the entry</th></tr></thead><tbody>
+<tr><td>N1</td><td>Accademia d&#x27;Armi Musumeci Greco</td><td>1</td><td>ITA</td></tr>
+<tr><td>N2</td><td>Akademia Broni</td><td>1</td><td>POL</td></tr>
+<tr><td>N3</td><td>Akademia-Broni</td><td>1</td><td>POL</td></tr>
+<tr><td>N4</td><td>Baildon Katowice</td><td>2</td><td>POL, —</td></tr>
+<tr><td>N5</td><td>Carlisle Fencing Club</td><td>1</td><td>ESP</td></tr>
+<tr><td>N6</td><td>City Fencing Club</td><td>1</td><td>HUN</td></tr>
+<tr><td>N7</td><td>CITY FENCING CLUB HUNGARY</td><td>4</td><td>HUN</td></tr>
+<tr><td>N8</td><td>Comaer Roma</td><td>1</td><td>ITA</td></tr>
+<tr><td>N9</td><td>DGRSZ</td><td>2</td><td>POL, —</td></tr>
+<tr><td>N10</td><td>Edvino Krungolco Fechtavimo Klubas</td><td>1</td><td>LTU</td></tr>
+<tr><td>N11</td><td>Fechtgesellschaft Basel</td><td>1</td><td>SVK</td></tr>
+<tr><td>N12</td><td>Federacja Weteranów Szermierki</td><td>2</td><td>POL</td></tr>
+<tr><td>N13</td><td>Hapoel Ashkelon</td><td>1</td><td>ISR</td></tr>
+<tr><td>N14</td><td>Hapoel Kfar Sab</td><td>1</td><td>ISR</td></tr>
+<tr><td>N15</td><td>hungary</td><td>1</td><td>HUN</td></tr>
+<tr><td>N16</td><td>K S BAILDON</td><td>1</td><td>POL</td></tr>
+<tr><td>N17</td><td>KKS/TKS</td><td>2</td><td>POL</td></tr>
+<tr><td>N18</td><td>KS Baildon Katowice</td><td>1</td><td>POL</td></tr>
+<tr><td>N19</td><td>KS BAILDON Katowice</td><td>1</td><td>POL</td></tr>
+<tr><td>N20</td><td>KS BAILDON KATOWICE</td><td>1</td><td>POL</td></tr>
+<tr><td>N21</td><td>La flashe</td><td>1</td><td>POL</td></tr>
+<tr><td>N22</td><td>Levallois Sporting Club</td><td>1</td><td>FRA</td></tr>
+<tr><td>N23</td><td>Maccabi Modiin</td><td>1</td><td>ISR</td></tr>
+<tr><td>N24</td><td>Maccabi Modiin Fencing Club</td><td>1</td><td>ISR</td></tr>
+<tr><td>N25</td><td>Maccabi Petah-Tikva</td><td>1</td><td>ISR</td></tr>
+<tr><td>N26</td><td>Maccabi TA</td><td>1</td><td>ISR</td></tr>
+<tr><td>N27</td><td>MATE-GEAC Gödöllő, Hungary</td><td>1</td><td>HUN</td></tr>
+<tr><td>N28</td><td>MTK</td><td>1</td><td>HUN</td></tr>
+<tr><td>N29</td><td>MTK Budapest</td><td>1</td><td>HUN</td></tr>
+<tr><td>N30</td><td>Nauka Szermierki</td><td>2</td><td>POL, —</td></tr>
+<tr><td>N31</td><td>NAUKA SZERMIERKI</td><td>1</td><td>POL</td></tr>
+<tr><td>N32</td><td>Niezrzeszony</td><td>1</td><td>POL</td></tr>
+<tr><td>N33</td><td>SCA</td><td>1</td><td>POL</td></tr>
+<tr><td>N34</td><td>Szkoła Cyrkowa w Julinku</td><td>1</td><td>POL</td></tr>
+<tr><td>N35</td><td>Terezvaros, Budaepest</td><td>1</td><td>HUN</td></tr>
+<tr><td>N36</td><td>TFG Köln-Nippes</td><td>1</td><td>GER</td></tr>
+<tr><td>N37</td><td>Tomasz Motyka Team</td><td>1</td><td>—</td></tr>
+<tr><td>N38</td><td>TSG 1862 Weinheim</td><td>1</td><td>GER</td></tr>
+<tr><td>N39</td><td>UKraine</td><td>1</td><td>UKR</td></tr>
+</tbody></table></div>
+<h2>8 · List S · The name is the same (43 texts, 62 entries)</h2>
+<div class="tablewrap"><table><thead><tr><th>No.</th><th>Old club text</th><th>Entries</th><th>Country of the entry</th><th>Club of the club table</th><th>Country, town</th><th>ID</th></tr></thead><tbody>
+<tr><td>S1</td><td>AKS Mikołów</td><td>1</td><td>—</td><td>AKS MIKOŁÓW</td><td>POL, Mikołów</td><td>2727</td></tr>
+<tr><td>S2</td><td>AZS AWF Katowice</td><td>1</td><td>POL</td><td>AZS AWF KATOWICE</td><td>POL, Katowice</td><td>2728</td></tr>
+<tr><td>S3</td><td>AZS AWF KATOWICE</td><td>1</td><td>POL</td><td>AZS AWF KATOWICE</td><td>POL, Katowice</td><td>2728</td></tr>
+<tr><td>S4</td><td>AZS AWF Warszawa</td><td>5</td><td>POL</td><td>AZS AWF WARSZAWA</td><td>POL, Warszawa</td><td>2730</td></tr>
+<tr><td>S5</td><td>AZS AWF WARSZAWA</td><td>2</td><td>POL, UKR</td><td>AZS AWF WARSZAWA</td><td>POL, Warszawa</td><td>2730</td></tr>
+<tr><td>S6</td><td>BTS BYTOM</td><td>1</td><td>POL</td><td>BTS BYTOM</td><td>POL, Bytom</td><td>2734</td></tr>
+<tr><td>S7</td><td>Camden Fencing Club</td><td>1</td><td>GBR</td><td>Camden FC<br><small>Camden Fencing Club</small></td><td>GBR</td><td>1370</td></tr>
+<tr><td>S8</td><td>d&#x27;Artagnan Ursynów</td><td>1</td><td>POL</td><td>D&#x27; ARTAGNAN URSYNÓW</td><td>POL, Warszawa</td><td>2735</td></tr>
+<tr><td>S9</td><td>Dragon Lodz</td><td>1</td><td>—</td><td>DRAGON ŁÓDŹ</td><td>POL, Łódź</td><td>2736</td></tr>
+<tr><td>S10</td><td>Edinburgh Fencing Club</td><td>1</td><td>GER</td><td>Edinburgh FC<br><small>Edinburgh Fencing Club</small></td><td>GBR</td><td>1416</td></tr>
+<tr><td>S11</td><td>Egyptian Fencing Club</td><td>1</td><td>EGY</td><td>نادى السلاح المصرى<br><small>Egyptian FC</small></td><td>EGY</td><td>379</td></tr>
+<tr><td>S12</td><td>Essener Fechtsportgemeinschaft e.V.</td><td>2</td><td>GER</td><td>Essener Fechtsportgemeinschaft e.V.<br><small>Essener Fechtsportgemeinschaft e. V.</small></td><td>GER</td><td>1748</td></tr>
+<tr><td>S13</td><td>Fechtklub Wiener Neudorf</td><td>1</td><td>AUT</td><td>FK Wiener Neudorf<br><small>Fechtklub Wiener Neudorf</small></td><td>AUT</td><td>21</td></tr>
+<tr><td>S14</td><td>Fiamme oro Roma</td><td>1</td><td>ITA</td><td>FIAMME ORO ROMA</td><td>ITA, Roma</td><td>2540</td></tr>
+<tr><td>S15</td><td>Fundakcja</td><td>1</td><td>—</td><td>FUNDAKCJA</td><td>POL, Szczecin</td><td>2738</td></tr>
+<tr><td>S16</td><td>FundAkcja</td><td>1</td><td>—</td><td>FUNDAKCJA</td><td>POL, Szczecin</td><td>2738</td></tr>
+<tr><td>S17</td><td>Hiperaktív SE</td><td>1</td><td>HUN</td><td>HIPERAKTÍV SE<br><small>HIPERAKTÍV SPORTEGYESÜLET</small></td><td>HUN</td><td>2226</td></tr>
+<tr><td>S18</td><td>KKS Krakow</td><td>2</td><td>POL, —</td><td>KKS KRAKÓW</td><td>POL, Kraków</td><td>2745</td></tr>
+<tr><td>S19</td><td>KKS Kraków</td><td>5</td><td>POL, —</td><td>KKS KRAKÓW</td><td>POL, Kraków</td><td>2745</td></tr>
+<tr><td>S20</td><td>KS AGH Kraków</td><td>1</td><td>—</td><td>KS AGH KRAKÓW</td><td>POL, Kraków</td><td>2749</td></tr>
+<tr><td>S21</td><td>KS Cracovia 1906</td><td>2</td><td>POL, —</td><td>KS CRACOVIA 1906.</td><td>POL, Kraków</td><td>2751</td></tr>
+<tr><td>S22</td><td>KS SAMORIN</td><td>1</td><td>SVK</td><td>KŠ ŠAMORÍN<br><small>KLUB ŠERMU ŠAMORÍN</small></td><td>SVK</td><td>3021</td></tr>
+<tr><td>S23</td><td>KSz Warszawianka</td><td>2</td><td>POL, —</td><td>KSZ WARSZAWIANKA</td><td>POL, Warszawa</td><td>2761</td></tr>
+<tr><td>S24</td><td>KSZ Warszawianka</td><td>1</td><td>—</td><td>KSZ WARSZAWIANKA</td><td>POL, Warszawa</td><td>2761</td></tr>
+<tr><td>S25</td><td>Miekka-Miehet</td><td>1</td><td>FIN</td><td>Miekka Miehet</td><td>FIN</td><td>604</td></tr>
+<tr><td>S26</td><td>MTV stuttgart</td><td>1</td><td>GER</td><td>MTV Stuttgart</td><td>GER</td><td>1875</td></tr>
+<tr><td>S27</td><td>MUKS Victor Warszawa</td><td>1</td><td>POL</td><td>MUKS VICTOR WARSZAWA</td><td>POL, Warszawa</td><td>2771</td></tr>
+<tr><td>S28</td><td>MUKS VICTOR WARSZAWA</td><td>1</td><td>POL</td><td>MUKS VICTOR WARSZAWA</td><td>POL, Warszawa</td><td>2771</td></tr>
+<tr><td>S29</td><td>Norfolk Fencing Club</td><td>1</td><td>POL</td><td>Norfolk FC<br><small>Norfolk Fencing Club</small></td><td>GBR</td><td>1528</td></tr>
+<tr><td>S30</td><td>Paul Davis Fencing Academy</td><td>1</td><td>GBR</td><td>Paul Davis FA<br><small>Paul Davis Fencing Academy</small></td><td>GBR</td><td>1540</td></tr>
+<tr><td>S31</td><td>Piast Gliwice</td><td>2</td><td>POL, —</td><td>PIAST GLIWICE</td><td>POL, Gliwice</td><td>2775</td></tr>
+<tr><td>S32</td><td>PTG SOKÓŁ 1893 MIELEC</td><td>1</td><td>POL</td><td>PTG SOKÓŁ 1893 MIELEC</td><td>POL, Mielec</td><td>2778</td></tr>
+<tr><td>S33</td><td>SPWS</td><td>3</td><td>POL, —</td><td>SPWS<br><small>Stowarzyszenie Polskich Weteranów Szermierki</small></td><td>POL, Kraków</td><td>2785</td></tr>
+<tr><td>S34</td><td>Stowarzyszenie Polskich Weteranów Szermierki</td><td>1</td><td>POL</td><td>SPWS<br><small>Stowarzyszenie Polskich Weteranów Szermierki</small></td><td>POL, Kraków</td><td>2785</td></tr>
+<tr><td>S35</td><td>Tg landshut</td><td>1</td><td>GER</td><td>TG Landshut</td><td>GER</td><td>1963</td></tr>
+<tr><td>S36</td><td>TG Landshut</td><td>1</td><td>GER</td><td>TG Landshut</td><td>GER</td><td>1963</td></tr>
+<tr><td>S37</td><td>Trion SC</td><td>2</td><td>HUN</td><td>TRION SC</td><td>HUN</td><td>2278</td></tr>
+<tr><td>S38</td><td>Turun miekkailijat</td><td>1</td><td>FIN</td><td>Turun M.<br><small>Turun Miekkailijat</small></td><td>FIN</td><td>612</td></tr>
+<tr><td>S39</td><td>UKS Sokolik MOSiR Krosno</td><td>1</td><td>POL</td><td>UKS SOKOLIK MOSIR KROSNO</td><td>POL, Krosno</td><td>2821</td></tr>
+<tr><td>S40</td><td>Warta Muszkieterowie Poznań</td><td>3</td><td>—</td><td>WARTA-MUSZKIETEROWIE POZNAŃ</td><td>POL, Poznań</td><td>2832</td></tr>
+<tr><td>S41</td><td>Warta-Muszkieterowie Poznań</td><td>1</td><td>POL</td><td>WARTA-MUSZKIETEROWIE POZNAŃ</td><td>POL, Poznań</td><td>2832</td></tr>
+<tr><td>S42</td><td>WARTA-MUSZKIETEROWIE POZNAŃ</td><td>1</td><td>—</td><td>WARTA-MUSZKIETEROWIE POZNAŃ</td><td>POL, Poznań</td><td>2832</td></tr>
+<tr><td>S43</td><td>Wrocławianie</td><td>1</td><td>POL</td><td>WROCŁAWIANIE</td><td>POL, Wrocław</td><td>2835</td></tr>
+</tbody></table></div>
+</div></body></html>

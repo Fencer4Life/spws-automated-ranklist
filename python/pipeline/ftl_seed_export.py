@@ -62,6 +62,32 @@ GENDER_FILE_TOKEN = {"F": "WOMEN", "M": "MEN"}
 IMPORT_AS = {"MIXALL": "COMPETITION", "DE": "COMPETITION", "ROSTER": "PICKLIST"}
 
 
+# FR-199 rule R10: the consent text names the public results since this version.
+CLUB_CONSENT_VERSION = (1, 5)
+_CONSENT_VERSION = re.compile(r"v(\d{1,4})\.(\d{1,4})")
+
+
+def consent_version_at_least(version: str | None, minimum: tuple[int, int]) -> bool:
+    """True if a consent version (vMAJOR.MINOR) is ``minimum`` or later. The twin
+    of fn_consent_version_at_least: it compares the two numbers, because as text
+    v1.10 is before v1.5. No version, or a text of a different form, gives False."""
+    match = _CONSENT_VERSION.fullmatch(version or "")
+    return match is not None and (int(match[1]), int(match[2])) >= minimum
+
+
+def club_of_registration(reg: dict) -> str | None:
+    """The club that an entry gives to a seed file (FR-199, rules R5 and R10):
+    the short name of its club of the club table, in Latin letters, and only if
+    the entry has the consent version v1.5 or later. The twin of the club column
+    of fn_ftl_export_entries. The old club text of an entry is never the club."""
+    club = reg.get("tbl_fencing_club")
+    if not club or not consent_version_at_least(
+        reg.get("txt_consent_version"), CLUB_CONSENT_VERSION
+    ):
+        return None
+    return club.get("txt_short_name_latin") or club.get("txt_short_name") or None
+
+
 @dataclass
 class FencerEntry:
     id_fencer: int | None
@@ -77,6 +103,9 @@ class FencerEntry:
     points: float | None = None
     # FR-169: the entry's declared fencing code; None writes POL.
     nation: str | None = None
+    # FR-199: the short name of the entry's club, in Latin letters; None writes
+    # an empty Club (club_of_registration).
+    club: str | None = None
 
 
 @dataclass
@@ -346,9 +375,9 @@ def build_fie_xml(
     Section 1). No DateNaissance (FTL infers/enforces an age category from it
     otherwise; the authoritative BY lives only in tbl_registration). No
     Lateralite (FTL accepts import without it). Licence always "" (not
-    collected). Club always "" — the declared-club field of ADR-080 amendment
-    (f) was withdrawn on 2026-09-24 (see the Club attribute below). Matches the
-    validated reference files in doc/external_files/FTL_SRC/.
+    collected). Club is the short name of the entry's club (FR-199, see the Club
+    attribute below), and "" for an entry with no club. Matches the validated
+    reference files in doc/external_files/FTL_SRC/.
 
     FR-177: ``championnat`` is the root's Championnat. An EVF event's files carry
     the event's name. An empty value gives SPWS, so every other file keeps its
@@ -383,12 +412,12 @@ def build_fie_xml(
                 "Nom": t["nom"],
                 "Prenom": t["prenom"],
                 "Sexe": t["sexe"],
-                # Club withdrawn 2026-09-24: the declared values were free text
-                # and already unusable (one club arrived under three spellings,
-                # plus a "Wawrszawa" typo). The ATTRIBUTE stays — the validated
-                # FIE reference files carry it — and is empty, exactly as it was
-                # before ADR-080 amendment (f) added the field.
-                "Club": "",
+                # FR-199 (ADR-080 amendment of 2026-12-20): the short name of a
+                # club of the club table. The free text of amendment (f) was
+                # withdrawn on 2026-09-24, because one club arrived under three
+                # spellings; a club from a table has one spelling. An entry with
+                # no club keeps the empty attribute, so its bytes do not change.
+                "Club": t.get("club") or "",
                 # FR-169: the entry's declared country; POL when it has none, so
                 # the files of Polish entrants do not change by one byte.
                 "Nation": t.get("nation") or "POL",
@@ -504,6 +533,7 @@ def assemble_mixall_subrankings(
                 rank=_true_rank(reg),
                 points=_points(reg),
                 nation=reg.get("txt_country"),
+                club=club_of_registration(reg),
             )
             for reg in ordered
         ]
@@ -543,6 +573,8 @@ def mixall_tireurs(
                     # FR-169: only an entry with a country carries one, so a
                     # record without stays exactly as before.
                     **({"nation": entry.nation} if entry.nation else {}),
+                    # FR-199: the same for the club.
+                    **({"club": entry.club} if entry.club else {}),
                 },
             )
         )

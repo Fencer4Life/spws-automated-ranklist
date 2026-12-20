@@ -1,0 +1,589 @@
+<meta charset="utf-8">
+<title>Club in the registration form · brainstorm and draft plan</title>
+<style>
+  :root{
+    --bg:#e8ecf3; --surface:#ffffff; --surface-2:#dce2ec;
+    --ink:#0f1319; --muted:#414b59; --faint:#6b7482;
+    --line:#c9d1dc; --line-strong:#b3bdcc;
+    --accent:#12467e; --accent-ink:#0d3763; --accent-soft:#dbe7f5;
+    --danger:#9e2418; --danger-soft:#f7ddd9;
+    --good:#0f5f37; --good-soft:#d8eede;
+    --warn:#7a4d02; --warn-soft:#f4e6c8;
+    --serif:"Iowan Old Style","Charter","Palatino Linotype",Palatino,Georgia,serif;
+    --sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,"Cascadia Code",Consolas,monospace;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --bg:#12151b; --surface:#1b2029; --surface-2:#232935;
+      --ink:#f1f4f8; --muted:#aeb8c6; --faint:#7c8797;
+      --line:#2c333f; --line-strong:#3c4552;
+      --accent:#8cbdec; --accent-ink:#a9d0f5; --accent-soft:#1a2a3c;
+      --danger:#f59a90; --danger-soft:#331d1a;
+      --good:#6cdc98; --good-soft:#15271b;
+      --warn:#e6bd6f; --warn-soft:#282011;
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#12151b; --surface:#1b2029; --surface-2:#232935;
+    --ink:#f1f4f8; --muted:#aeb8c6; --faint:#7c8797;
+    --line:#2c333f; --line-strong:#3c4552;
+    --accent:#8cbdec; --accent-ink:#a9d0f5; --accent-soft:#1a2a3c;
+    --danger:#f59a90; --danger-soft:#331d1a;
+    --good:#6cdc98; --good-soft:#15271b;
+    --warn:#e6bd6f; --warn-soft:#282011;
+  }
+  :root[data-theme="light"]{
+    --bg:#e8ecf3; --surface:#ffffff; --surface-2:#dce2ec;
+    --ink:#0f1319; --muted:#414b59; --faint:#6b7482;
+    --line:#c9d1dc; --line-strong:#b3bdcc;
+    --accent:#12467e; --accent-ink:#0d3763; --accent-soft:#dbe7f5;
+    --danger:#9e2418; --danger-soft:#f7ddd9;
+    --good:#0f5f37; --good-soft:#d8eede;
+    --warn:#7a4d02; --warn-soft:#f4e6c8;
+  }
+
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:20px;line-height:1.62;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:56rem;margin:0 auto;padding:60px 30px 110px}
+  code,.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+  code{background:var(--surface-2);color:var(--ink);padding:.1em .4em;border-radius:5px;font-size:.82em;font-weight:600;border:1px solid var(--line)}
+  a{color:var(--accent)}
+  a:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:2px}
+
+  .eyebrow{font-family:var(--mono);font-size:14px;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);margin:0 0 16px;font-weight:700}
+  h1{font-family:var(--serif);font-weight:700;font-size:clamp(38px,6vw,56px);line-height:1.06;letter-spacing:-.015em;margin:0 0 20px;text-wrap:balance;max-width:19ch;color:var(--ink)}
+  .dek{font-size:23px;line-height:1.5;color:var(--muted);margin:0 0 28px;max-width:56ch}
+  .dek b{color:var(--ink);font-weight:700}
+  .meta{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 8px}
+  .pill{display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);font-size:14px;letter-spacing:.02em;font-weight:600;padding:7px 13px;border-radius:7px;border:1px solid var(--line-strong);background:var(--surface);color:var(--muted)}
+  .pill .dot{width:8px;height:8px;border-radius:50%;background:var(--accent)}
+  .pill.warn .dot{background:var(--warn)}
+  .pill.danger .dot{background:var(--danger)}
+
+  .rule{height:2px;background:var(--line);border:0;margin:48px 0}
+  section{margin-top:52px}
+  .kicker{font-family:var(--mono);font-size:14px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:700;margin:0 0 10px}
+  h2{font-family:var(--serif);font-weight:700;font-size:33px;line-height:1.14;letter-spacing:-.012em;margin:0 0 18px;text-wrap:balance;color:var(--ink)}
+  h3{font-size:20px;font-weight:800;margin:26px 0 10px;letter-spacing:.005em;color:var(--ink)}
+  p{margin:0 0 16px;max-width:64ch}
+  ul,ol{margin:0 0 16px;padding-left:1.4em;max-width:64ch}
+  li{margin:9px 0}
+  li::marker{color:var(--accent)}
+  strong{font-weight:700;color:var(--ink)}
+  em{font-style:italic;color:var(--ink)}
+
+  .note{border:1px solid var(--line);border-left-width:5px;border-radius:10px;background:var(--surface);padding:18px 22px;margin:20px 0;max-width:none}
+  .note>:last-child{margin-bottom:0}
+  .note .lede{font-weight:800;font-size:19px;margin:0 0 8px;display:flex;align-items:center;gap:11px}
+  .note p{max-width:62ch}
+  .note.danger{border-left-color:var(--danger);background:var(--danger-soft)}
+  .note.danger .lede{color:var(--danger)}
+  .note.good{border-left-color:var(--good);background:var(--good-soft)}
+  .note.good .lede{color:var(--good)}
+  .note.warn{border-left-color:var(--warn);background:var(--warn-soft)}
+  .note.warn .lede{color:var(--warn)}
+  .note.accent{border-left-color:var(--accent);background:var(--accent-soft)}
+  .note.accent .lede{color:var(--accent-ink)}
+  .tick{font-family:var(--mono);font-weight:800;font-size:17px}
+
+  .op{margin:22px 0}
+  .op-tag{display:inline-block;font-family:var(--mono);font-size:14px;font-weight:800;letter-spacing:.09em;padding:5px 12px;border-radius:6px;margin-bottom:2px;background:var(--surface-2);border:1px solid var(--line);color:var(--muted)}
+  .op-tag.c{color:var(--good);background:var(--good-soft);border-color:transparent}
+  .op-tag.u{color:var(--accent);background:var(--accent-soft);border-color:transparent}
+  .op-tag.d{color:var(--danger);background:var(--danger-soft);border-color:transparent}
+  .op .set{font-family:var(--mono);font-size:16px;color:var(--faint);margin-left:10px}
+
+  .tablewrap{overflow-x:auto;margin:18px 0;border:1px solid var(--line);border-radius:10px}
+  table{border-collapse:collapse;width:100%;font-size:17px;min-width:560px}
+  th,td{text-align:left;vertical-align:top;padding:13px 16px;border-bottom:1px solid var(--line)}
+  tr:last-child td{border-bottom:0}
+  thead th{background:var(--surface-2);font-family:var(--mono);font-size:13px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:700}
+  tbody tr:hover{background:var(--surface-2)}
+  td code{background:transparent;border:0;padding:0;font-size:.9em;color:var(--muted)}
+  .chip{font-family:var(--mono);font-size:13px;font-weight:800;letter-spacing:.03em;padding:3px 9px;border-radius:6px;white-space:nowrap}
+  .chip.over{color:var(--danger);background:var(--danger-soft)}
+  .chip.fill{color:var(--accent);background:var(--accent-soft)}
+  .chip.never{color:var(--good);background:var(--good-soft)}
+  .chip.warn{color:var(--warn);background:var(--warn-soft)}
+  .chip.plain{color:var(--muted);background:var(--surface-2);border:1px solid var(--line)}
+  .strike{text-decoration:line-through;color:var(--faint)}
+
+  pre.trace{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-left:5px solid var(--warn);border-radius:10px;padding:16px 20px;margin:18px 0;font-family:var(--mono);font-size:15px;line-height:1.7;color:var(--ink)}
+  pre.trace b{color:var(--danger)}
+
+  ol.steps{counter-reset:step;list-style:none;padding-left:0;max-width:64ch}
+  ol.steps>li{position:relative;padding-left:48px;margin:15px 0;min-height:32px}
+  ol.steps>li::before{counter-increment:step;content:counter(step);position:absolute;left:0;top:-2px;width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:16px;font-weight:800;background:var(--accent);color:#fff;border:0}
+  .foot{margin-top:60px;padding-top:24px;border-top:2px solid var(--line);font-size:15px;color:var(--faint);font-family:var(--mono)}
+</style>
+
+<div class="wrap">
+
+  <p class="eyebrow">Registration form · FTL seed files · Brainstorm and draft plan</p>
+  <h1>The club of a fencer, from the registration form to Fencing Time</h1>
+  <p class="dek">The fencer selects a club from a <b>club table</b>. The club goes into the FTL seed files. The ranklist does not read the club back.</p>
+  <div class="meta">
+    <span class="pill warn"><span class="dot"></span>Brainstorm rev 8 · not signed</span>
+    <span class="pill">20 Dec 2026</span>
+    <span class="pill">8 open decisions · 2 open questions</span>
+    <span class="pill">no code before your signature</span>
+  </div>
+
+  <hr class="rule">
+
+  <section>
+    <p class="kicker">01 · Your request</p>
+    <h2>Is the request clear? Yes. This is how I read it</h2>
+    <ul>
+      <li>The registration form gets a club field that takes its values from a club table.</li>
+      <li>The club table has the clubs before the first fencer opens the form.</li>
+      <li>The club is optional. If the club is not in the table, the entry has no club.</li>
+      <li>The club is the club of one entry, for one event. A fencer can select a different club at the next event.</li>
+      <li>The FTL seed files carry the club. Fencing Time and the FTL results site show the club.</li>
+      <li>The ingest does not read the club from the results. The ranklist has no club.</li>
+      <li>The work must add almost no complexity and no churn.</li>
+    </ul>
+    <p>I extended your list with the parts that the code connects to the club:</p>
+    <ul><li>the admin edit of an entry</li><li>the name list under SURNAME</li><li>the consent text</li><li>the Python generator of the seed files</li><li>the records: ADR, handbook, specification, RTM</li></ul>
+
+    <div class="tablewrap"><table>
+      <tr><th>Name in this page</th><th>Definition</th><th>Source</th></tr>
+      <tr><td>Club</td><td>The fencing club that a fencer represents at one event.</td><td>Your message, 20 Dec 2026</td></tr>
+      <tr><td>Club table</td><td>The new table of club names. You name it <code>tbl_Fencing_Clubs</code>. See decision D8 for the spelling.</td><td>Your message</td></tr>
+      <tr><td>Entry</td><td>One row of <code>tbl_registration</code>.</td><td>Handbook, „Events and Registration”</td></tr>
+      <tr><td>Club text</td><td>The column <code>tbl_registration.txt_club</code>: the text that a fencer types in the club box today.</td><td>Migration <code>20260913000001</code></td></tr>
+      <tr><td>Seed files</td><td>The FTL XML files that the organizer gets from the FTL download page.</td><td>ADR-080</td></tr>
+      <tr><td>Fencing Time</td><td>The software that runs the event. FencingTimeLive (FTL) is its results site.</td><td>Your message</td></tr>
+    </table></div>
+  </section>
+
+  <section>
+    <p class="kicker">02 · What I found</p>
+    <h2>We built the club one time, and we withdrew it</h2>
+
+    <div class="note danger">
+      <p class="lede"><span class="tick">1</span> The club was in the seed files for eleven days</p>
+      <p>We put the club text into the seed files on 13 Sep 2026. We withdrew it on 24 Sep 2026 (ADR-080, amendment of that date).</p>
+      <p>The cause was the free text. One club of Poznań came in three spellings. <q>A free-text field filled in by ninety different people is not a club roster</q>, says the ADR.</p>
+    </div>
+    <div class="note good">
+      <p class="lede"><span class="tick">2</span> Your club table removes that cause</p>
+      <p>A club from a table has one spelling. Thus the cause of the withdrawal does not apply, and the old build is a good base.</p>
+    </div>
+    <div class="note accent">
+      <p class="lede"><span class="tick">3</span> Most of the parts are there today</p>
+      <p>The form has a club box (<code>data-tm="club"</code>). The database stores the club text. The two functions that write an entry accept it. The admin edit of an entry shows it.</p>
+      <p>The seed files have the attribute <code>Club</code> on each fencer. The two generators write it empty: <code>Club=""</code>.</p>
+    </div>
+    <div class="note warn">
+      <p class="lede"><span class="tick">4</span> PROD today (query of 20 Dec 2026)</p>
+      <p>PROD has 326 entries. 233 of them have a club text. The texts have 176 different spellings, and 161 after I ignore case and punctuation.</p>
+      <p>126 of these entries are Polish and 107 are foreign, from 23 countries. No row of the fencer table has a club (0 of 382).</p>
+    </div>
+    <div class="note danger">
+      <p class="lede"><span class="tick">5</span> Correction: club lists exist</p>
+      <p>Revision 1 said that no list of all clubs exists and that PZSz has no club list. You told me on 20 Dec 2026: <q>this is not true</q>. My web search was too weak, and I wrote its result as a fact.</p>
+      <p>You give me the links. I read the club lists from them in this session (decision D1).</p>
+    </div>
+    <div class="note warn">
+      <p class="lede"><span class="tick">6</span> The consent text limits the use of the club</p>
+      <p>The form tells the fencer: „Klub — tylko do plików startowych”. The FTL results site is public. Thus the text must change before a club goes there (decision D6).</p>
+    </div>
+  </section>
+
+  <section>
+    <p class="kicker">03 · Approaches</p>
+    <h2>Three ways to get a clean club</h2>
+    <div class="tablewrap"><table>
+      <tr><th></th><th>A · Club table, select only <span class="chip fill">recommended</span></th><th>B · Free text, cleaned later</th><th>C · Club on the fencer</th></tr>
+      <tr><td>What it is</td><td>The club box searches the club table. The entry stores the ID of the club.</td><td>The fencer types. A program or the admin corrects the text before the download.</td><td>The fencer table holds one club for each fencer. The form shows it.</td></tr>
+      <tr><td>Spellings</td><td>One for each club.</td><td>Many. This is the error of September.</td><td>One, but the admin must maintain it.</td></tr>
+      <tr><td>Work for the admin</td><td>None for each event. The list grows from a file (D2).</td><td>A correction pass before each event.</td><td>A change request each time a fencer moves.</td></tr>
+      <tr><td>Club changes between events</td><td>No problem. Each entry has its own club.</td><td>No problem.</td><td>This is the problem that you do not want.</td></tr>
+      <tr><td>New code</td><td>One table, one search function, one column, one list in the form.</td><td>A match program and a review screen.</td><td>History of clubs, an admin screen, effects on the ranklist.</td></tr>
+    </table></div>
+    <p>I recommend A. It is your idea, and it is the smallest of the three. The rest of this page describes A.</p>
+  </section>
+
+  <section>
+    <p class="kicker">04 · Design · structure</p>
+    <h2>Where the club goes</h2>
+    <p>The flow diagram shows each part that holds or moves the club. The parts with a blue border are new. The dashed part is the limit: the club does not come back.</p>
+    <figure style="margin:22px 0"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1050 440" role="img" aria-label="Flow diagram: the club goes from the club list file to the club table, to the registration form, to the entry, to the export function, to the FTL download page, to the seed files, to Fencing Time and to the FTL results site. The FTL API reader does not read the club." style="width:100%;height:auto;color:var(--ink,#0f1319)">
+  <defs>
+    <marker id="fc-arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="var(--accent,#12467e)"/></marker>
+    <marker id="fc-arrow-m" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="var(--muted,#414b59)"/></marker>
+  </defs>
+  <g fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="2.5">
+    <rect x="20" y="40" width="220" height="64" rx="9"/><rect x="290" y="40" width="220" height="64" rx="9"/><rect x="560" y="40" width="220" height="64" rx="9"/>
+  </g>
+  <g fill="var(--surface,#fff)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.5">
+    <rect x="820" y="40" width="210" height="64" rx="9"/>
+    <rect x="820" y="190" width="210" height="64" rx="9"/><rect x="560" y="190" width="220" height="64" rx="9"/><rect x="290" y="190" width="220" height="64" rx="9"/><rect x="20" y="190" width="220" height="64" rx="9"/>
+    <rect x="20" y="340" width="220" height="64" rx="9"/><rect x="290" y="340" width="220" height="64" rx="9"/><rect x="820" y="340" width="210" height="64" rx="9"/>
+  </g>
+  <rect x="560" y="340" width="220" height="64" rx="9" fill="var(--surface,#fff)" stroke="var(--muted,#414b59)" stroke-width="1.5" stroke-dasharray="6 5"/>
+  <g font-family="system-ui,sans-serif" font-size="15" font-weight="700" fill="currentColor" text-anchor="middle">
+    <text x="130" y="68">Club list file</text><text x="400" y="68">Club table</text><text x="670" y="68">Club search function</text><text x="925" y="68">Registration form</text>
+    <text x="925" y="218">Entry</text><text x="670" y="218">Export function</text><text x="400" y="218">FTL download page</text><text x="130" y="218">Seed files</text>
+    <text x="130" y="368">Fencing Time</text><text x="400" y="368">FTL results site</text><text x="670" y="368">FTL API reader</text><text x="925" y="368">Admin edit of an entry</text>
+  </g>
+  <g font-family="ui-monospace,Menlo,Consolas,monospace" font-size="11.5" fill="var(--muted,#414b59)" text-anchor="middle">
+    <text x="130" y="88">CSV in the repository</text><text x="400" y="88">tbl_fencing_club</text><text x="670" y="88">new, read only</text><text x="925" y="88">RegistrationForm.svelte</text>
+    <text x="925" y="238">tbl_registration</text><text x="670" y="238">fn_ftl_export_entries</text><text x="400" y="238">buildFieXml</text><text x="130" y="238">Club="name"</text>
+    <text x="130" y="388">the organizer imports</text><text x="400" y="388">shows the club</text><text x="670" y="388">does not read the club</text><text x="925" y="388">EntryEdit.svelte</text>
+  </g>
+  <g stroke="var(--accent,#12467e)" stroke-width="2" fill="none" marker-end="url(#fc-arrow)">
+    <path d="M240,72 H288"/><path d="M510,72 H558"/><path d="M780,72 H818"/>
+    <path d="M925,104 V188"/>
+    <path d="M820,222 H782"/><path d="M560,222 H512"/><path d="M290,222 H242"/>
+    <path d="M400,104 V140 H670 V188"/>
+    <path d="M130,254 V338"/><path d="M240,372 H288"/>
+    <path d="M925,340 V256"/>
+  </g>
+  <path d="M510,372 H558" stroke="var(--muted,#414b59)" stroke-width="1.5" stroke-dasharray="6 5" fill="none" marker-end="url(#fc-arrow-m)"/>
+  <g font-family="system-ui,sans-serif" font-size="12" fill="var(--muted,#414b59)">
+    <text x="935" y="150">club ID</text><text x="935" y="302">club ID</text><text x="535" y="134" text-anchor="middle">club name</text><text x="140" y="300">XML</text>
+  </g>
+  <g font-family="system-ui,sans-serif" font-size="12" fill="var(--muted,#414b59)">
+    <rect x="20" y="420" width="22" height="12" rx="3" fill="none" stroke="var(--accent,#12467e)" stroke-width="2.5"/><text x="50" y="431">new part</text>
+    <rect x="130" y="420" width="22" height="12" rx="3" fill="none" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.5"/><text x="160" y="431">part of today, changed or used</text>
+    <rect x="360" y="420" width="22" height="12" rx="3" fill="none" stroke="var(--muted,#414b59)" stroke-width="1.5" stroke-dasharray="6 5"/><text x="390" y="431">the limit: no club comes back into the ranklist</text>
+  </g>
+</svg>
+</figure>
+    <div class="tablewrap"><table>
+      <tr><th>Part</th><th>Today</th><th>With the plan</th></tr>
+      <tr><td>Club list file</td><td>Absent</td><td>One CSV file in the repository: country, club name. It is the source of the club table.</td></tr>
+      <tr><td>Club table</td><td>Absent</td><td>ID, country, name, a search form of the name, an „active” mark. A visitor can read it only through the search function.</td></tr>
+      <tr><td>Club search function</td><td>Absent</td><td>Gets the typed text and the country of the form. Gives a maximum of 10 club names. It ignores case and accents.</td></tr>
+      <tr><td>Registration form</td><td>A free text box</td><td>The same box, with a list below it, as the name list under SURNAME (FR-173).</td></tr>
+      <tr><td><code>tbl_registration</code></td><td><code>txt_club</code></td><td>A new column with the ID of the club. <code>txt_club</code> stays (D2, D5).</td></tr>
+      <tr><td><code>fn_ftl_export_entries</code></td><td>6 columns, no club</td><td>A seventh column: the club name from the club table.</td></tr>
+      <tr><td>The two generators</td><td><code>Club=""</code></td><td><code>Club="&lt;name&gt;"</code> when the entry has a club. The TypeScript file and the Python file change together (test X8.14 compares them byte for byte).</td></tr>
+      <tr><td>Admin edit of an entry</td><td>A free text box</td><td>The same club list.</td></tr>
+      <tr><td>Public entry list</td><td>No club</td><td>No club. No change.</td></tr>
+      <tr><td>Ingest, results, ranklist</td><td>No club</td><td>No club. No change.</td></tr>
+    </table></div>
+  </section>
+
+  <section>
+    <p class="kicker">05 · Design · behaviour</p>
+    <h2>One entry with a club, step by step</h2>
+    <p>The sequence diagram shows who does what. Messages 1 to 7 occur when the fencer fills the form. Messages 8 to 13 occur when the organizer prepares the event.</p>
+    <figure style="margin:22px 0"><svg viewBox="0 0 1050 790" role="img" aria-label="Sequence diagram: the fencer selects a club in the registration form, the form writes the entry with the club, the organizer gets the seed files with the club and imports them into Fencing Time" style="width:100%;height:auto;color:var(--ink,#0f1319)">
+  <defs>
+    <marker id="cl-call" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="10" refX="10" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--accent,#12467e)"/></marker>
+    <marker id="cl-open" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M1,1 L10,6 L1,11" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6"/></marker>
+    <marker id="cl-call-r" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="10" refX="10" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--danger,#9e2418)"/></marker>
+    <marker id="cl-open-r" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M1,1 L10,6 L1,11" fill="none" stroke="var(--danger,#9e2418)" stroke-width="1.6"/></marker>
+  </defs>
+  <rect x="4" y="4" width="1042" height="782" rx="6" fill="none" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4"/>
+  <path d="M4 4 h436 v15 l-8 8 H4 z" fill="var(--accent-soft,#dbe7f5)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4"/>
+  <text x="14" y="21" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="11.5" font-weight="700" fill="var(--accent,#12467e)">sd One entry with a club, from the form to Fencing Time</text>
+  <path d="M62 120 L62 712" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <path d="M232 100 L232 712" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <path d="M420 120 L420 712" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <path d="M615 100 L615 712" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <path d="M795 120 L795 712" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <path d="M965 100 L965 712" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="62" cy="52" r="6.5" fill="var(--surface,#fff)"/><path d="M62 58.5 V72 M51 63 H73 M62 72 L53 84 M62 72 L71 84"/></g>
+  <text x="62" y="101" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">Fencer</text>
+  <text x="62" y="116" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">fills the form</text>
+  <rect x="156" y="50" width="152" height="50" rx="8" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.6"/>
+  <text x="232" y="71" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">Registration form</text>
+  <text x="232" y="88" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">RegistrationForm.svelte</text>
+  <g fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.6"><path d="M394 53 v24 a26 7 0 0 0 52 0 v-24"/><ellipse cx="420" cy="53" rx="26" ry="7"/></g>
+  <text x="420" y="101" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">Database</text>
+  <text x="420" y="116" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">club table, entries</text>
+  <rect x="539" y="50" width="152" height="50" rx="8" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.6"/>
+  <text x="615" y="71" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">FTL download page</text>
+  <text x="615" y="88" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">FtlExport.svelte</text>
+  <g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="795" cy="52" r="6.5" fill="var(--surface,#fff)"/><path d="M795 58.5 V72 M784 63 H806 M795 72 L786 84 M795 72 L804 84"/></g>
+  <text x="795" y="101" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">Organizer</text>
+  <text x="795" y="116" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">has the link</text>
+  <rect x="889" y="50" width="152" height="50" rx="2" fill="var(--bg,#fff)" stroke="var(--muted,#414b59)" stroke-width="1.5" stroke-dasharray="6 3"/>
+  <text x="965" y="63" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10" font-style="italic" fill="var(--muted,#414b59)">«external system»</text>
+  <text x="965" y="78" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">Fencing Time</text>
+  <text x="965" y="93" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11" fill="var(--muted,#414b59)">runs the event</text>
+  <rect x="227" y="162" width="10" height="276" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <rect x="415" y="196" width="10" height="34" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <rect x="415" y="346" width="10" height="84" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <rect x="610" y="504" width="10" height="154" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <rect x="415" y="538" width="10" height="34" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <path d="M62 162 L227 162" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#cl-open)"/>
+  <text x="147" y="156" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">1 · type 3 letters</text>
+  <path d="M237 196 L415 196" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#cl-call)"/>
+  <text x="326" y="190" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">2 · search the club table</text>
+  <path d="M415 230 L237 230" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#cl-open)"/>
+  <text x="326" y="224" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">3 · club names</text>
+  <path d="M62 264 L227 264" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#cl-open)"/>
+  <text x="147" y="258" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">4 · select one club</text>
+  <path d="M62 298 L227 298" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#cl-open)"/>
+  <text x="147" y="292" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">5 · agree and save</text>
+  <path d="M237 346 L415 346" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#cl-call)"/>
+  <text x="326" y="326" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">6 · write the entry</text>
+  <text x="326" y="340" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">with the club ID</text>
+  <path d="M436 362 h97 l10 10 v30 h-107 z" fill="var(--warn-soft,#f4e6c8)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.1"/>
+  <text x="446" y="378" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">The entry has</text>
+  <text x="446" y="392" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">the club now</text>
+  <path d="M415 430 L237 430" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#cl-open)"/>
+  <text x="326" y="424" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">7 · entry saved</text>
+  <path d="M12 456 H1038 M12 460 H1038" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.2" fill="none"/>
+  <rect x="440" y="447" width="170" height="22" rx="4" fill="var(--surface,#fff)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.2"/>
+  <text x="525" y="462" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="12" font-weight="700" letter-spacing="1.5" fill="var(--accent,#12467e)">BEFORE THE EVENT</text>
+  <path d="M795 504 L620 504" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#cl-open)"/>
+  <text x="705" y="498" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">8 · click download</text>
+  <path d="M610 538 L425 538" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#cl-call)"/>
+  <text x="518" y="532" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">9 · read the entries</text>
+  <path d="M425 572 L610 572" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#cl-open)"/>
+  <text x="518" y="566" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">10 · entries, club names</text>
+  <path d="M620 592 h30 v32 h-30" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#cl-call)"/>
+  <text x="660" y="604" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">11 · build the XML</text>
+  <text x="660" y="618" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">Club = club name</text>
+  <path d="M620 658 L795 658" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#cl-open)"/>
+  <text x="705" y="652" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">12 · ZIP file</text>
+  <path d="M795 692 L965 692" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#cl-open)"/>
+  <text x="880" y="686" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">13 · import the files</text>
+  <path d="M12 722 H1038" stroke="var(--line-strong,#b3bdcc)" stroke-width="1" fill="none"/>
+  <path d="M20 742 H52" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#cl-call)"/>
+  <text x="60" y="746" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">call: the sender waits</text>
+  <path d="M220 742 H252" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#cl-open)"/>
+  <text x="260" y="746" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">message: the sender does not wait</text>
+  <path d="M489 742 H521" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#cl-open)"/>
+  <text x="529" y="746" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">answer</text>
+  <rect x="600" y="734" width="9" height="16" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <text x="628" y="746" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">a participant at work</text>
+  <g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="798" cy="736" r="3.2"/><path d="M798 739.2 V745 M793 741.5 H803 M798 745 L794 750 M798 745 L802 750"/></g>
+  <text x="822" y="746" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">person</text>
+  <rect x="22" y="759" width="28" height="14" rx="3" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.4"/>
+  <text x="60" y="770" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">part of our system</text>
+  <g fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"><path d="M201 761 v9 a10 3 0 0 0 20 0 v-9"/><ellipse cx="211" cy="761" rx="10" ry="3"/></g>
+  <text x="235" y="770" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">data store</text>
+  <rect x="321" y="759" width="28" height="14" rx="1" fill="var(--bg,#fff)" stroke="var(--muted,#414b59)" stroke-width="1.3" stroke-dasharray="5 3"/>
+  <text x="359" y="770" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">system of a different party</text>
+</svg>
+</figure>
+    <p>The function names of messages 2, 6 and 9 are in the table of section 04. Message 2 is the only new request of the form. Messages 6 and 9 exist today and get one more field each.</p>
+    <p>After message 13, Fencing Time holds the club. The diagram stops there, because our system does no more work with the club.</p>
+  </section>
+
+  <section>
+    <p class="kicker">06 · Design · screen</p>
+    <h2>The form keeps one club box</h2>
+    <ul>
+      <li>The fencer types in the club box. After 3 letters, a list of clubs of the fencer's country opens below the box.</li>
+      <li>The fencer selects a club. The box shows the name from the club table.</li>
+      <li>If the fencer selects no club, the entry has no club in the seed files.</li>
+      <li>A fencer who comes back gets the club of the last entry as a start value, as today. The fencer can change it.</li>
+      <li>The form gets no new step and no new mandatory field.</li>
+    </ul>
+    <p>You get a before and after sheet of the form before a push. Each new control gets a <code>data-tm</code> name, and you sign the names (ADR-126).</p>
+  </section>
+
+  <section>
+    <p class="kicker">07 · Decide this first</p>
+    <h2>Nine decisions. A is my recommendation in each</h2>
+
+    <div class="note good">
+      <p class="lede"><span class="tick">D1</span> The first content of the club table · decided, 20 Dec 2026</p>
+      <p>You decided: the club table gets the clubs from the club lists of your links. I read each list in this session.</p>
+      <p>I write the clubs to the club list file first: country, club name, link of the source. You see the counts for each country before a row goes into a database.</p>
+    </div>
+
+    <div class="note good">
+      <p class="lede"><span class="tick">D2</span> A club that is not in the table · decided: B, 20 Dec 2026</p>
+      <p>You decided: the club box accepts only a club from the list. The form does not keep other text. An entry with no selected club has no club.</p>
+      <p>Your reason: <q>we will learn when the new club comes from ingestion</q>.</p>
+      <p>The form writes no new text to <code>txt_club</code>. The column keeps the old texts (decision D5).</p>
+    </div>
+
+    <div class="note accent">
+      <p class="lede"><span class="tick">D13</span> How the ingest tells us about a new club</p>
+      <p>Your first message said that the system does not ingest the club field of the results. Your reason for D2 needs one read of that field. I ask, because I must not guess.</p>
+      <p><b>A (recommended).</b> The ingest reads the club name of each result row and compares it with the club table. For a name that the table does not have, the admin gets one Telegram line with the name, the country and the event. The ingest stores no club in the results and no club in the ranklist.</p>
+      <p><b>B.</b> The ingest does not read the club. You tell me a new club when you see one on the results page.</p>
+      <p>A keeps your rule that the ranklist has no club. It adds one read and one message. The organizer adds a missing club in Fencing Time at the event, so the results are the place where a new club shows first.</p>
+    </div>
+
+    <div class="note good">
+      <p class="lede"><span class="tick">D3</span> Which events get the club · decided, 20 Dec 2026</p>
+      <p>You decided: each event that has our registration.</p>
+    </div>
+
+    <div class="note good">
+      <p class="lede"><span class="tick">D4</span> How the form gets the club names · decided, 20 Dec 2026</p>
+      <p>You decided: autocomplete, as the name list under SURNAME does it (FR-173).</p>
+      <p>The club box thus sends one search request for the typed text and shows the answer as a list below the box. This is option A of revision 1. The form uses the same list component as the SURNAME box.</p>
+    </div>
+
+    <div class="note good">
+      <p class="lede"><span class="tick">D5</span> The 233 entries that have a club text today · decided: B, 20 Dec 2026</p>
+      <p>You decided: B. Your words: <q>no rubish in the house</q>.</p>
+      <p>I connect each old club text to a club of the club table, with a list that you sign. See D14 for the texts that have no club in the table.</p>
+    </div>
+
+    <div class="note accent">
+      <p class="lede"><span class="tick">D14</span> The old club texts after the connection</p>
+      <p><b>A (recommended).</b> After the connection, the migration removes the column <code>txt_club</code>. A text with no club in the table goes with it. The database has no free club text after that.</p>
+      <p><b>B.</b> The column stays, with the texts that have no club.</p>
+      <p>A is what „no rubish in the house” says to me. I ask, because a removal removes only what you name. Before the removal you get the list of the texts that have no club.</p>
+    </div>
+
+    <div class="note accent">
+      <p class="lede"><span class="tick">D6</span> The consent text</p>
+      <p><b>A (recommended).</b> The club line changes to: „Klub — do plików startowych i publicznych wyników zawodów”. The English text changes in the same way. <code>CONSENT_VERSION</code> moves from <code>v1.4</code> to <code>v1.5</code>.</p>
+      <p>The seed files take the club only from an entry with version <code>v1.5</code> or later. You sign the Polish words.</p>
+      <p><b>B.</b> No change to the text. I do not recommend this: the text is then not true.</p>
+    </div>
+
+    <div class="note accent">
+      <p class="lede"><span class="tick">D7</span> The public entry list</p>
+      <p><b>A (recommended).</b> No club there, as today. You named Fencing Time and the FTL results site only.</p>
+      <p><b>B.</b> The entry list shows the club too. This is a UI change of a public page, with its own sheet.</p>
+    </div>
+
+    <div class="note accent">
+      <p class="lede"><span class="tick">D8</span> The name of the table</p>
+      <p><b>A (recommended).</b> <code>tbl_fencing_club</code>. Each table of the schema has a lower-case name in the singular: <code>tbl_fencer</code>, <code>tbl_event</code>, <code>tbl_registration</code>.</p>
+      <p><b>B.</b> <code>tbl_Fencing_Clubs</code>, as you wrote it. PostgreSQL then needs quotation marks around the name in each query.</p>
+    </div>
+
+    <div class="note good">
+      <p class="lede"><span class="tick">D10</span> The start value of the club box · decided, 20 Dec 2026</p>
+      <p>You decided: the club box starts empty. A fencer who types „SPWS” must get the correct club in the list.</p>
+      <p>The club has the short name „SPWS” and the long name „Stowarzyszenie Polskich Weteranów Szermierki” (PZSz licence 142/2016). The search finds it by each of the two (requirement of section 07b).</p>
+      <p>A test of the plan types „SPWS”, „spws” and „weteran” and expects this club in the list.</p>
+    </div>
+
+    <div class="note good">
+      <p class="lede"><span class="tick">D12</span> The search works in two alphabets · decided, 20 Dec 2026</p>
+      <p>You decided: each club with a different alphabet has two names, the name of the source and a Latin name. The club box finds a club by each of the two names.</p>
+      <p>Example: a fencer types „Дин” or „Dyn”, and the list shows „ДЮСШ «Динамівець» · DIUSSH «Dynamivets»”.</p>
+      <p>The club table thus has two search forms for each club. The search function compares the typed text with the two. The seed files get the Latin name.</p>
+    </div>
+
+    <div class="note accent">
+      <p class="lede"><span class="tick">D9</span> The column <code>tbl_fencer.txt_club</code></p>
+      <p><b>A (recommended).</b> No change. The column is empty on PROD, and four admin screens read it. The removal is not part of this work.</p>
+      <p><b>B.</b> A second plan removes the column and the four reads.</p>
+    </div>
+  </section>
+
+  <section>
+    <p class="kicker">07b · New requirement</p>
+    <h2>Each club has a short name and a long name</h2>
+    <p>Your words of 20 Dec 2026: <q>the short one stays as Club value, the long one is only shown as a subtitle during auto complete, like a guide</q>.</p>
+    <div class="tablewrap"><table>
+      <tr><th>Rule</th><th>Text</th></tr>
+      <tr><td>R1</td><td>A club has one short name. The short name is mandatory.</td></tr>
+      <tr><td>R2</td><td>A club can have one long name. The long name is optional.</td></tr>
+      <tr><td>R3</td><td>A line of the club list shows the short name, and the long name below it in small letters.</td></tr>
+      <tr><td>R4</td><td>After a pick, the club box shows the short name only.</td></tr>
+      <tr><td>R5</td><td>The seed files get the short name in the attribute <code>Club</code>. For a club with a different alphabet, they get the Latin short name.</td></tr>
+      <tr><td>R6</td><td>The search compares the typed text with the short name and with the long name, in the source alphabet and in Latin letters (D12).</td></tr>
+      <tr><td>R7</td><td>The search ignores case and accents. A match at the start of the short name comes first in the list.</td></tr>
+      <tr><td>R8</td><td>In one country, no two clubs have the same short name.</td></tr>
+    </table></div>
+    <p>Example of one line of the list:</p>
+    <div class="tablewrap"><table>
+      <tr><th>Typed</th><th>Line 1 (the club value)</th><th>Line 2 (the guide)</th></tr>
+      <tr><td>spws</td><td>SPWS</td><td>Stowarzyszenie Polskich Weteranów Szermierki · Kraków</td></tr>
+      <tr><td>warsz</td><td>KSZ WARSZAWIANKA</td><td>Warszawa</td></tr>
+      <tr><td>дин</td><td>ДЮСШ «Динамівець»</td><td>DIUSSH «Dynamivets»</td></tr>
+    </table></div>
+
+    <h2>What the club file has today for the two names</h2>
+    <p>The file has 3,933 rows. This is the state of the two names in it.</p>
+    <div class="tablewrap"><table>
+      <tr><th>Group</th><th>Rows</th><th>What the source gives</th><th>Work for the two names</th></tr>
+      <tr><td>USA, Spain</td><td>969</td><td>A name and a short code in its own column („AFM”, „SAZ-Z”).</td><td>None for the long name. See D15 for the code.</td></tr>
+      <tr><td>Canada, Denmark, Norway and 3 more</td><td>145</td><td>A name with a code in parentheses: „Bergens Fekteklubb (BF)”.</td><td>A program divides the two.</td></tr>
+      <tr><td>France</td><td>698</td><td>The short name of the federation only: „MONTROUGE MF”.</td><td>The long name is on the page of each club: 698 more requests.</td></tr>
+      <tr><td>Italy</td><td>324</td><td>The long legal name only. The median is 55 letters, and the longest has 97.</td><td>A short name for each club. A program can remove the legal words. A person must check the result.</td></tr>
+      <tr><td>Poland</td><td>115</td><td>A short form: „KS SZERMIERZ ŁOMIANKI”. The median is 18 letters.</td><td>The short name exists. The long name stays empty, but SPWS gets the two by hand.</td></tr>
+      <tr><td>The other countries</td><td>1,682</td><td>One name.</td><td>The one name is the short name. The long name stays empty.</td></tr>
+    </table></div>
+    <p>Thus the requirement needs no second name for most clubs. The real work is Italy (a short name for 298 clubs) and SPWS (the two names by hand).</p>
+
+    <div class="note accent">
+      <p class="lede"><span class="tick">D15</span> What a short name is</p>
+      <p><b>A (recommended).</b> The short name is a name that a person reads: „SPWS”, „KSZ WARSZAWIANKA”, „MONTROUGE MF”, „Alliance Fencing Academy”. It is the name that the results page of the federation uses.</p>
+      <p>A code such as „SAZ-Z” or „100TO-C” is not a short name. Nobody knows the club by it. The club table keeps such a code in a third column, and the search finds the club by it too.</p>
+      <p><b>B.</b> The short name is the code where the source has one: „AFM”, „SAZ-Z”.</p>
+      <p>The reason for A: the club value goes to the public results page, and a spectator must know the club from it.</p>
+    </div>
+    <div class="note accent">
+      <p class="lede"><span class="tick">D16</span> The maximum length of a short name</p>
+      <p><b>A (recommended).</b> 30 characters, as a first limit. The test of Q2 in Fencing Time gives the real limit, and I correct the number then.</p>
+      <p><b>B.</b> No limit.</p>
+    </div>
+  </section>
+
+  <section>
+    <p class="kicker">08 · My questions</p>
+    <h2>Three facts that only you know</h2>
+    <div class="note good">
+      <p class="lede"><span class="tick">Q1</span> The club lists · answered</p>
+      <p>You give me the links to the club lists.</p>
+    </div>
+    <div class="note warn">
+      <p class="lede"><span class="tick">Q2</span> What Fencing Time does with a club name · not known</p>
+      <p>You answered: no idea. I found no document about it. Thus the plan has a test before the release. I give you one seed file from LOCAL, with invented fencers and real club names. You import it into Fencing Time.</p>
+      <p>The test shows three things:</p>
+      <ul><li>if Fencing Time accepts a new club name</li><li>how long a name can be</li><li>if letters such as „Ł” and „ö” stay correct</li></ul>
+    </div>
+    <div class="note good">
+      <p class="lede"><span class="tick">Q3</span> The form of the name · answered: two names</p>
+      <p>You answered: each club has a short name and a long name. Section 07b has the requirement.</p>
+    </div>
+  </section>
+
+  <section>
+    <p class="kicker">09 · Draft plan</p>
+    <h2>One release, tests first</h2>
+    <p>This is a draft. I write the full plan page after you answer the decisions. I write no code before you sign that plan.</p>
+    <ol class="steps">
+      <li>I read the club lists of your links and write the club list file.</li>
+      <li>You correct and sign the club list.</li>
+      <li>I write the amendment of ADR-080, with its decision diagram. It reverses the withdrawal of 24 Sep 2026 for a club from the club table.</li>
+      <li>You sign the amendment and the new consent words.</li>
+      <li>I register the requirement and the test IDs in the RTM.</li>
+      <li>I write the database tests (pgTAP). They fail.</li>
+      <li>I write one migration. It has the club table, the search function, the club ID of an entry and the changed export.</li>
+      <li>I write the tests of the two generators. They fail.</li>
+      <li>I change the TypeScript generator and the Python generator.</li>
+      <li>I write the tests of the form and of the admin edit. They fail.</li>
+      <li>I change the form and the admin edit.</li>
+      <li>I run the static gates and the full test sets.</li>
+      <li>I rehearse on LOCAL with invented fencers: entry, download, the club in the XML.</li>
+      <li>I give you the before and after sheet with the <code>data-tm</code> names.</li>
+      <li>You approve the sheet.</li>
+      <li>I update the handbook, the specification, ADR-078 and the RTM.</li>
+      <li>You give the word for the release to CERT and PROD.</li>
+      <li>I verify CERT and PROD with a query.</li>
+      <li>You import one seed file into Fencing Time and tell me what you see.</li>
+    </ol>
+
+    <div class="tablewrap"><table>
+      <tr><th>Risk</th><th>What the plan does</th></tr>
+      <tr><td>Fencing Time refuses or changes a club name.</td><td>Question Q2 before the build. Step 19 after the release, before the first event.</td></tr>
+      <tr><td>Two clubs have the same name in two countries.</td><td>The club table is unique on country and name. The search uses the country of the form.</td></tr>
+      <tr><td>A wrong club in the list.</td><td>The „active” mark hides a club from the search. The entries that have it keep it.</td></tr>
+      <tr><td>The pgTAP test 78.7 says that the export has no club.</td><td>The test changes with the ADR amendment. No gate becomes weaker: the new test says which entries give a club to the export.</td></tr>
+      <tr><td>The club of a person is personal data.</td><td>ADR-078 gets the changed row. The export stays behind the organizer's link. The public entry list stays without the club.</td></tr>
+    </table></div>
+
+    <p><b>What this work does not change:</b> the ingest, the results, the ranklist, the fencer table, the public entry list, the seed order, the file names.</p>
+  </section>
+
+  <section>
+    <p class="kicker">10 · Your answer</p>
+    <h2>What I need from you</h2>
+    <p>Answer D1 to D9 and Q1 to Q3 in chat. „All A” is a complete answer for the decisions. Then I write the plan page for your signature.</p>
+  </section>
+
+  <p class="foot">Records: ADR-080 (amendments of 13 Sep and 24 Sep 2026), ADR-078, ADR-079, ADR-126, handbook „Events and Registration”. Code: <code>RegistrationForm.svelte</code>, <code>EntryEdit.svelte</code>, <code>ftlSeedExport.ts</code>, <code>ftl_seed_export.py</code>, pgTAP <code>78_registration_club.sql</code>. Data: PROD query and web search of 20 Dec 2026.</p>
+</div>

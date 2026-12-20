@@ -17,6 +17,8 @@ vi.mock('../src/lib/api', () => ({
   fetchEntryRanks: vi.fn(() => Promise.resolve([])),
   checkRegistrationName: vi.fn(),
   fetchNameSuggestions: vi.fn(),
+  // FR-199: no club for a typed text, unless a test gives one.
+  fetchClubSuggestions: vi.fn(() => Promise.resolve([])),
   setRegistrationNameSource: vi.fn(),
 }))
 import {
@@ -29,6 +31,7 @@ import {
   fetchEntryList,
   checkRegistrationName,
   fetchNameSuggestions,
+  fetchClubSuggestions,
   setRegistrationNameSource,
 } from '../src/lib/api'
 vi.mock('../src/lib/editToken', () => ({ newEditToken: vi.fn() }))
@@ -48,6 +51,7 @@ const mockUpdate = vi.mocked(updateRegistration)
 const mockNewToken = vi.mocked(newEditToken)
 const mockNameCheck = vi.mocked(checkRegistrationName)
 const mockSuggest = vi.mocked(fetchNameSuggestions)
+const mockClubs = vi.mocked(fetchClubSuggestions)
 const mockSetSource = vi.mocked(setRegistrationNameSource)
 
 const BASE_EVENT: RegistrationEventInfo = {
@@ -351,8 +355,8 @@ describe('RegistrationForm — RODO gate + payment (P2.5/P2.6)', () => {
 
   // v1.2 since FR-169 (D3): the consent screen names the country as a public detail.
   // v1.3 since ADR-126 (D8): the consent screen has one sentence about the anonymous counts.
-  // v1.4 since FR-195 (R1 = A): the entry stays as the record of the event.
-  it('ticking the checkbox clears the invalid flag, then accept writes with consentVersion v1.4', async () => {
+  // v1.5 since FR-199 (D6 = A): the club line names the public results.
+  it('ticking the checkbox clears the invalid flag, then accept writes with consentVersion v1.5', async () => {
     const { container, findByText } = render(RegistrationForm, { props: { eventCode: 'PPW4-2025-2026' } })
     await toRodo(container, findByText)
     const acceptBtn = container.querySelector('button.reg-rodo-accept') as HTMLButtonElement
@@ -370,8 +374,8 @@ describe('RegistrationForm — RODO gate + payment (P2.5/P2.6)', () => {
         firstName: 'Jan',
         birthYear: 1970,
         fencerId: 42,
-        consentVersion: 'v1.4',
-        club: null,
+        consentVersion: 'v1.5',
+        clubId: null,
       }),
     )
   })
@@ -1490,7 +1494,7 @@ describe('RegistrationForm — FR-169 country (RFCTRY.04, RFCTRY.27)', () => {
     expect(text).toContain('Kraj jest widoczny na publicznej liście zgłoszonych.')
     await fireEvent.click(container.querySelector('input.reg-rodo-checkbox') as HTMLInputElement)
     await fireEvent.click(container.querySelector('button.reg-rodo-accept') as HTMLButtonElement)
-    await waitFor(() => expect(mockCreate).toHaveBeenCalledWith(expect.objectContaining({ consentVersion: 'v1.4' })))
+    await waitFor(() => expect(mockCreate).toHaveBeenCalledWith(expect.objectContaining({ consentVersion: 'v1.5' })))
   })
 
   // ADR-126, decision D8: one Polish sentence and one English sentence tell the
@@ -1520,8 +1524,9 @@ describe('RegistrationForm — FR-169 country (RFCTRY.04, RFCTRY.27)', () => {
 
   // PASTEL.15 — FR-195, decision R1 = A (the user, 19 Dec 2026): the entry
   // stays as the record of the event, so the privacy text says so, and the
-  // text change moves the consent version to v1.4 (ADR-078 amendment).
-  it('PASTEL.15 the privacy text says that the entry stays, and records consent v1.4', async () => {
+  // text change moved the consent version to v1.4 (ADR-078 amendment). FR-199
+  // changed the club line, so the version is v1.5 now.
+  it('PASTEL.15 the privacy text says that the entry stays, and records the consent version of today', async () => {
     const { container, findByText } = await toRodo()
     await fillIdentity(container)
     await fireEvent.click(container.querySelector('button.reg-continue') as HTMLButtonElement)
@@ -1537,7 +1542,7 @@ describe('RegistrationForm — FR-169 country (RFCTRY.04, RFCTRY.27)', () => {
     )
     await fireEvent.click(container.querySelector('input.reg-rodo-checkbox') as HTMLInputElement)
     await fireEvent.click(container.querySelector('button.reg-rodo-accept') as HTMLButtonElement)
-    await waitFor(() => expect(mockCreate).toHaveBeenCalledWith(expect.objectContaining({ consentVersion: 'v1.4' })))
+    await waitFor(() => expect(mockCreate).toHaveBeenCalledWith(expect.objectContaining({ consentVersion: 'v1.5' })))
   })
 
   it('RFCTRY.27 in English too', async () => {
@@ -1564,7 +1569,7 @@ describe('RegistrationForm — FR-169 country (RFCTRY.04, RFCTRY.27)', () => {
 // ---------------------------------------------------------------------------
 describe('RegistrationForm — the name list under SURNAME (FR-173, RFAC.25–30)', () => {
   const ANNA: NameSuggestion = {
-    surname: 'NOWAK', firstName: 'Anna', gender: 'F', country: 'HUN', vcat: 'V1', club: 'AZS', source: 'ROSTER', entered: false,
+    surname: 'NOWAK', firstName: 'Anna', gender: 'F', country: 'HUN', vcat: 'V1', club: 'AZS', clubId: 11, source: 'ROSTER', entered: false,
   }
 
   async function openForm() {
@@ -1612,16 +1617,78 @@ describe('RegistrationForm — the name list under SURNAME (FR-173, RFAC.25–30
   it('RFAC.26 a pick fills an empty club box and leaves a typed one; no country or a non-fencing code leaves the country box', async () => {
     const a = await openForm()
     await pick(a.container, { ...ANNA, country: null })
-    expect((a.container.querySelector('input[placeholder]') as HTMLInputElement).value).toBe('AZS')
+    expect((a.container.querySelector('input[name="club"]') as HTMLInputElement).value).toBe('AZS')
     expect(a.container.querySelector('.cp-code')?.textContent).toBe('POL')
     a.unmount()
 
     const b = await openForm()
-    const club = b.container.querySelector('input[placeholder]') as HTMLInputElement
+    const club = b.container.querySelector('input[name="club"]') as HTMLInputElement
     await fireEvent.input(club, { target: { value: 'Mój klub' } })
     await pick(b.container, { ...ANNA, country: 'XXX' })
     expect(club.value).toBe('Mój klub')
     expect(b.container.querySelector('.cp-code')?.textContent).toBe('POL')
+  })
+
+  // FR-199 (plan club-in-registration-form-plan-2026-12-20 rev 3).
+  it('CLUB.25 the form sends the club ID of a picked club, and no club text', async () => {
+    mockMatch.mockResolvedValue(5)
+    mockCreate.mockResolvedValue(301)
+    mockClubs.mockResolvedValue([
+      { id: 31, shortName: 'KS Zmyślony', longName: null, shortNameLatin: null, longNameLatin: null, town: 'Łódź', country: 'POL' },
+    ])
+    const { container, findByText, field } = await openForm()
+    await pick(container, { ...ANNA, club: null, clubId: null })
+    await giveYearAndWeapon(container)
+    await fireEvent.input(field('club'), { target: { value: 'ks' } })
+    await waitFor(() => expect(container.querySelector('[data-tm="club-suggestion"]')).not.toBeNull())
+    expect(mockClubs).toHaveBeenCalledWith('ks', 'HUN')
+    await fireEvent.click(container.querySelector('[data-tm="club-suggestion"]') as HTMLElement)
+    expect(field('club').value).toBe('KS Zmyślony')
+    await submitThroughConsent(container, findByText)
+    const sent = mockCreate.mock.calls[0][0] as unknown as Record<string, unknown>
+    expect(sent.clubId).toBe(31)
+    expect('club' in sent).toBe(false)
+  })
+
+  it('CLUB.25 the club of the picked person is the start value of the club box, and the form sends its ID', async () => {
+    mockMatch.mockResolvedValue(5)
+    mockCreate.mockResolvedValue(301)
+    const { container, findByText, field } = await openForm()
+    await pick(container, ANNA)
+    expect(field('club').value).toBe('AZS')
+    await giveYearAndWeapon(container)
+    await submitThroughConsent(container, findByText)
+    expect(mockCreate).toHaveBeenCalledWith(expect.objectContaining({ clubId: 11 }))
+  })
+
+  it('CLUB.26 a typed text with no pick becomes empty, the form says why, and the form sends no club', async () => {
+    mockMatch.mockResolvedValue(5)
+    mockCreate.mockResolvedValue(301)
+    const { container, findByText, field } = await openForm()
+    await pick(container, { ...ANNA, club: null, clubId: null })
+    await giveYearAndWeapon(container)
+    await fireEvent.input(field('club'), { target: { value: 'Mój klub' } })
+    await fireEvent.blur(field('club'))
+    expect(field('club').value).toBe('')
+    expect(container.textContent).toContain(t('reg_club_pick_only'))
+    await submitThroughConsent(container, findByText)
+    expect(mockCreate).toHaveBeenCalledWith(expect.objectContaining({ clubId: null }))
+  })
+
+  it('CLUB.30 the consent screen has the new club line, and the entry gets the consent version v1.5', async () => {
+    mockMatch.mockResolvedValue(5)
+    mockCreate.mockResolvedValue(301)
+    const { container, findByText } = await openForm()
+    await pick(container, ANNA)
+    await giveYearAndWeapon(container)
+    await fireEvent.click(container.querySelector('button.reg-continue') as HTMLButtonElement)
+    await findByText(/RODO/)
+    expect(container.textContent).toContain('Klub — do plików startowych i publicznych wyników zawodów')
+    expect(container.textContent).not.toContain('Klub — tylko do plików startowych')
+    expect(en.reg_rodo_basis_club).toBe('Club — for the seed files and the public results of the event')
+    await fireEvent.click(container.querySelector('input.reg-rodo-checkbox') as HTMLInputElement)
+    await fireEvent.click(container.querySelector('button.reg-rodo-accept') as HTMLButtonElement)
+    await waitFor(() => expect(mockCreate).toHaveBeenCalledWith(expect.objectContaining({ consentVersion: 'v1.5' })))
   })
 
   it("RFAC.27 after a pick the year grid is open on the category's decade with the focus in the year box", async () => {

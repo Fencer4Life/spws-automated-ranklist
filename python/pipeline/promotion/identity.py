@@ -51,6 +51,8 @@ REGISTRATION_FIELDS: tuple[str, ...] = (
     "txt_ftl_name",
     "txt_club",
     "txt_country",
+    # FR-199: the club of the entry, a club of tbl_fencing_club.
+    "id_club",
 )
 
 

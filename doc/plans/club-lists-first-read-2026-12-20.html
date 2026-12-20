@@ -1,0 +1,236 @@
+<meta charset="utf-8">
+<title>Club lists of the national federations · tenth read</title>
+<style>
+  :root{
+    --bg:#e8ecf3; --surface:#ffffff; --surface-2:#dce2ec;
+    --ink:#0f1319; --muted:#414b59; --faint:#6b7482;
+    --line:#c9d1dc; --line-strong:#b3bdcc;
+    --accent:#12467e; --accent-ink:#0d3763; --accent-soft:#dbe7f5;
+    --danger:#9e2418; --danger-soft:#f7ddd9;
+    --good:#0f5f37; --good-soft:#d8eede;
+    --warn:#7a4d02; --warn-soft:#f4e6c8;
+    --serif:"Iowan Old Style","Charter","Palatino Linotype",Palatino,Georgia,serif;
+    --sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,"Cascadia Code",Consolas,monospace;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --bg:#12151b; --surface:#1b2029; --surface-2:#232935;
+      --ink:#f1f4f8; --muted:#aeb8c6; --faint:#7c8797;
+      --line:#2c333f; --line-strong:#3c4552;
+      --accent:#8cbdec; --accent-ink:#a9d0f5; --accent-soft:#1a2a3c;
+      --danger:#f59a90; --danger-soft:#331d1a;
+      --good:#6cdc98; --good-soft:#15271b;
+      --warn:#e6bd6f; --warn-soft:#282011;
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#12151b; --surface:#1b2029; --surface-2:#232935;
+    --ink:#f1f4f8; --muted:#aeb8c6; --faint:#7c8797;
+    --line:#2c333f; --line-strong:#3c4552;
+    --accent:#8cbdec; --accent-ink:#a9d0f5; --accent-soft:#1a2a3c;
+    --danger:#f59a90; --danger-soft:#331d1a;
+    --good:#6cdc98; --good-soft:#15271b;
+    --warn:#e6bd6f; --warn-soft:#282011;
+  }
+  :root[data-theme="light"]{
+    --bg:#e8ecf3; --surface:#ffffff; --surface-2:#dce2ec;
+    --ink:#0f1319; --muted:#414b59; --faint:#6b7482;
+    --line:#c9d1dc; --line-strong:#b3bdcc;
+    --accent:#12467e; --accent-ink:#0d3763; --accent-soft:#dbe7f5;
+    --danger:#9e2418; --danger-soft:#f7ddd9;
+    --good:#0f5f37; --good-soft:#d8eede;
+    --warn:#7a4d02; --warn-soft:#f4e6c8;
+  }
+
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:20px;line-height:1.62;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:56rem;margin:0 auto;padding:60px 30px 110px}
+  code,.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+  code{background:var(--surface-2);color:var(--ink);padding:.1em .4em;border-radius:5px;font-size:.82em;font-weight:600;border:1px solid var(--line)}
+  a{color:var(--accent)}
+  a:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:2px}
+
+  .eyebrow{font-family:var(--mono);font-size:14px;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);margin:0 0 16px;font-weight:700}
+  h1{font-family:var(--serif);font-weight:700;font-size:clamp(38px,6vw,56px);line-height:1.06;letter-spacing:-.015em;margin:0 0 20px;text-wrap:balance;max-width:19ch;color:var(--ink)}
+  .dek{font-size:23px;line-height:1.5;color:var(--muted);margin:0 0 28px;max-width:56ch}
+  .dek b{color:var(--ink);font-weight:700}
+  .meta{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 8px}
+  .pill{display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);font-size:14px;letter-spacing:.02em;font-weight:600;padding:7px 13px;border-radius:7px;border:1px solid var(--line-strong);background:var(--surface);color:var(--muted)}
+  .pill .dot{width:8px;height:8px;border-radius:50%;background:var(--accent)}
+  .pill.warn .dot{background:var(--warn)}
+  .pill.danger .dot{background:var(--danger)}
+
+  .rule{height:2px;background:var(--line);border:0;margin:48px 0}
+  section{margin-top:52px}
+  .kicker{font-family:var(--mono);font-size:14px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:700;margin:0 0 10px}
+  h2{font-family:var(--serif);font-weight:700;font-size:33px;line-height:1.14;letter-spacing:-.012em;margin:0 0 18px;text-wrap:balance;color:var(--ink)}
+  h3{font-size:20px;font-weight:800;margin:26px 0 10px;letter-spacing:.005em;color:var(--ink)}
+  p{margin:0 0 16px;max-width:64ch}
+  ul,ol{margin:0 0 16px;padding-left:1.4em;max-width:64ch}
+  li{margin:9px 0}
+  li::marker{color:var(--accent)}
+  strong{font-weight:700;color:var(--ink)}
+  em{font-style:italic;color:var(--ink)}
+
+  .note{border:1px solid var(--line);border-left-width:5px;border-radius:10px;background:var(--surface);padding:18px 22px;margin:20px 0;max-width:none}
+  .note>:last-child{margin-bottom:0}
+  .note .lede{font-weight:800;font-size:19px;margin:0 0 8px;display:flex;align-items:center;gap:11px}
+  .note p{max-width:62ch}
+  .note.danger{border-left-color:var(--danger);background:var(--danger-soft)}
+  .note.danger .lede{color:var(--danger)}
+  .note.good{border-left-color:var(--good);background:var(--good-soft)}
+  .note.good .lede{color:var(--good)}
+  .note.warn{border-left-color:var(--warn);background:var(--warn-soft)}
+  .note.warn .lede{color:var(--warn)}
+  .note.accent{border-left-color:var(--accent);background:var(--accent-soft)}
+  .note.accent .lede{color:var(--accent-ink)}
+  .tick{font-family:var(--mono);font-weight:800;font-size:17px}
+
+  .op{margin:22px 0}
+  .op-tag{display:inline-block;font-family:var(--mono);font-size:14px;font-weight:800;letter-spacing:.09em;padding:5px 12px;border-radius:6px;margin-bottom:2px;background:var(--surface-2);border:1px solid var(--line);color:var(--muted)}
+  .op-tag.c{color:var(--good);background:var(--good-soft);border-color:transparent}
+  .op-tag.u{color:var(--accent);background:var(--accent-soft);border-color:transparent}
+  .op-tag.d{color:var(--danger);background:var(--danger-soft);border-color:transparent}
+  .op .set{font-family:var(--mono);font-size:16px;color:var(--faint);margin-left:10px}
+
+  .tablewrap{overflow-x:auto;margin:18px 0;border:1px solid var(--line);border-radius:10px}
+  table{border-collapse:collapse;width:100%;font-size:17px;min-width:560px}
+  th,td{text-align:left;vertical-align:top;padding:13px 16px;border-bottom:1px solid var(--line)}
+  tr:last-child td{border-bottom:0}
+  thead th{background:var(--surface-2);font-family:var(--mono);font-size:13px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:700}
+  tbody tr:hover{background:var(--surface-2)}
+  td code{background:transparent;border:0;padding:0;font-size:.9em;color:var(--muted)}
+  .chip{font-family:var(--mono);font-size:13px;font-weight:800;letter-spacing:.03em;padding:3px 9px;border-radius:6px;white-space:nowrap}
+  .chip.over{color:var(--danger);background:var(--danger-soft)}
+  .chip.fill{color:var(--accent);background:var(--accent-soft)}
+  .chip.never{color:var(--good);background:var(--good-soft)}
+  .chip.warn{color:var(--warn);background:var(--warn-soft)}
+  .chip.plain{color:var(--muted);background:var(--surface-2);border:1px solid var(--line)}
+  .strike{text-decoration:line-through;color:var(--faint)}
+
+  pre.trace{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-left:5px solid var(--warn);border-radius:10px;padding:16px 20px;margin:18px 0;font-family:var(--mono);font-size:15px;line-height:1.7;color:var(--ink)}
+  pre.trace b{color:var(--danger)}
+
+  ol.steps{counter-reset:step;list-style:none;padding-left:0;max-width:64ch}
+  ol.steps>li{position:relative;padding-left:48px;margin:15px 0;min-height:32px}
+  ol.steps>li::before{counter-increment:step;content:counter(step);position:absolute;left:0;top:-2px;width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:16px;font-weight:800;background:var(--accent);color:#fff;border:0}
+  .foot{margin-top:60px;padding-top:24px;border-top:2px solid var(--line);font-size:15px;color:var(--faint);font-family:var(--mono)}
+</style>
+<div class="wrap">
+  <p class="eyebrow">Club table · source data · tenth read · 20 Dec 2026</p>
+  <h1>Club lists of the 83 federation sites: the tenth read</h1>
+  <p class="dek">I read France, Germany, the Netherlands, Czechia and Croatia. Italy and Argentina show a CAPTCHA. The file now has <b>3885 clubs of 39 countries</b>. No database has a club yet.</p>
+  <div class="meta"><span class="pill warn"><span class="dot"></span>Report rev 10 · your help on 2 sites</span><span class="pill">source: fie.org, federations map</span></div>
+  <hr class="rule">
+
+  <section>
+    <p class="kicker">01 · Result</p>
+    <h2>The state of the 83 sites</h2>
+    <div class="tablewrap"><table>
+      <tr><th>State</th><th>Sites</th><th>Meaning</th></tr>
+      <tr><td><span class="chip fill">read</span></td><td>39</td><td>The clubs are in the file <code>clubs_pilot.csv</code>.</td></tr>
+      <tr><td><span class="chip plain">page found</span></td><td>1</td><td>The club page exists. A program cannot read the list with a plain request, or I did not write its extract program.</td></tr>
+      <tr><td><span class="chip over">regional</span></td><td>3</td><td>The national site has no club list. The regional associations have the clubs.</td></tr>
+      <tr><td><span class="chip never">stopped</span></td><td>2</td><td>The site forbids or refuses a program. I did not go around it.</td></tr>
+      <tr><td><span class="chip warn">not found</span></td><td>38</td><td>No club list found, or the site gave no page.</td></tr>
+    </table></div>
+    <p>Poland has 115 clubs, from your screenshots of the PZSz page. Each has the name, the voivodeship, the town, the licence number and the end date of the licence. The screenshots show no address and no contact data.</p>
+    <p>Romania has 88 rows from the PDF file of the federation. Each has the name, the address, the identification number and the type. 4 of the rows are county associations, not clubs.</p>
+    <p>The file has 11 columns now. The Polish list has the club „STOWARZYSZENIE POLSKICH WETERANÓW SZERMIERKI”, licence 142/2016.</p>
+    <p>The files are in <code>doc/staging/club-lists/</code>: <code>federations.csv</code> and <code>clubs_pilot.csv</code>. They are not committed.</p>
+    <div class="note danger">
+      <p class="lede"><span class="tick">!</span> The club file is raw</p>
+      <p>I did not correct the names. The German list comes from a pattern search and can have lines that are not clubs. The French names are the short names of the federation. The Egyptian list has the first two pages only. Do not use the file as the club table.</p>
+    </div>
+  </section>
+
+  <section>
+    <p class="kicker">02 · The large countries</p>
+    <h2>France, Germany and Italy</h2>
+    <div class="tablewrap"><table>
+      <tr><th>Country</th><th>Result</th><th>How</th></tr>
+      <tr><td>France</td><td><span class="chip fill">read</span> 697 clubs</td><td>The club search of the federation, one request for each department. The names are the short names that the federation uses.</td></tr>
+      <tr><td>Germany</td><td><span class="chip fill">read</span> 406 clubs of 15 state associations</td><td>The federation page gave the 20 state associations. 15 have a club page. Five sites have no club page that I found.</td></tr>
+      <tr><td>Italy</td><td><span class="chip fill">read</span> 298 clubs</td><td>The page that you saved from your browser on 20 Dec 2026. The page says „Numero di Sale di Scherma: 325”. Each club has the address, and most have a phone number, an e-mail address and a web site.</td></tr>
+      <tr><td>Netherlands</td><td><span class="chip fill">read</span> 60 clubs</td><td>The page <code>/verenigingenlijst</code>, found in the browser.</td></tr>
+      <tr><td>Czechia</td><td><span class="chip fill">read</span> 48 clubs</td><td>The data address of the club map.</td></tr>
+      <tr><td>Croatia</td><td><span class="chip fill">read</span> 14 clubs</td><td>The page <code>/klubovi</code>, read in the browser.</td></tr>
+      <tr><td>Argentina</td><td><span class="chip never">stopped</span></td><td>The site shows a CAPTCHA. Your picture names four regional federations: FECBA, FME, FSE, FCE. A web search found no site with their club lists.</td></tr>
+    </table></div>
+  </section>
+
+  <section>
+    <p class="kicker">02b · Your help</p>
+    <h2>Two sites that only a person can open</h2>
+    <p>Open each page in your browser. Save it with „Save page as” (the complete page). Put the files in one folder and tell me the folder.</p>
+    <div class="tablewrap"><table>
+      <tr><th>Country</th><th>Page to save</th><th>Note</th></tr>
+      <tr><td>Argentina</td><td><code>https://www.esgrima-fae.com.ar/</code></td><td>The menu item with FECBA, FME, FSE, FCE: save each page that it opens.</td></tr>
+      <tr><td>Serbia</td><td><code>https://mss.org.rs/</code></td><td>The site shows a human-only check page. After the check, save the page with the clubs („klubovi”).</td></tr>
+    </table></div>
+  </section>
+
+  <section>
+    <p class="kicker">02c · Latin names</p>
+    <h2>Each club has a name in Latin letters</h2>
+    <p>You decided on 20 Dec 2026: each club with a different alphabet gets a Latin name. The file has two name columns now: <code>club_source</code> and <code>club_latin</code>.</p>
+    <div class="tablewrap"><table>
+      <tr><th>Alphabet</th><th>Countries in the file</th><th>How I made the Latin name</th></tr>
+      <tr><td>Cyrillic (Ukrainian)</td><td>Ukraine</td><td>A program with the national Ukrainian table of 2010. Example: „Динамівець” gives „Dynamivets”.</td></tr>
+      <tr><td>Greek</td><td>Cyprus</td><td>A program with a letter table. No person checked the result.</td></tr>
+      <tr><td>Arabic</td><td>Egypt</td><td>My translation of 8 names, for example „Gezira Sporting Club”. No person checked the result.</td></tr>
+      <tr><td>Chinese</td><td>Hong Kong</td><td>The source gives an English name next to the Chinese name. I took it.</td></tr>
+    </table></div>
+    <p>Hebrew, Japanese, Korean, Russian, Bulgarian, Georgian and Thai names come with their countries. A letter table works for Cyrillic and Greek.</p>
+    <p>The other alphabets need the English name that the club uses, or a person who reads the language.</p>
+  </section>
+
+  <section>
+    <p class="kicker">03 · Size</p>
+    <h2>The table will be much smaller than 50,000</h2>
+    <p>The 39 countries in the file have 3885 clubs. That is 99 clubs for each country. Hungary is the largest, with 101.</p>
+    <p>Documents give these counts for countries that I did not read:</p><ul><li>Germany: more than 450</li><li>Canada: approximately 100</li><li>The Netherlands: 65 to 70</li><li>Portugal: 40</li><li>Israel: 19</li></ul>
+    <p>France has 698 and Germany more than 450. My estimate for all federations stays at 4,000 to 8,000 clubs. This is an estimate, not a count.</p>
+  </section>
+
+  <section>
+    <p class="kicker">04 · Clubs in the file</p>
+    <h2>39 countries, 3885 clubs</h2>
+    <div class="tablewrap"><table><tr><th>Country</th><th>Clubs</th><th>Three names from the list</th></tr><tr><td class="mono">USA</td><td>757</td><td>3 Dragons Fencing Club · 5T Fencers Club · &quot;A&#x27; La&quot; Fencing Instruction</td></tr><tr><td class="mono">FRA</td><td>697</td><td> · ABBEVILLE · Académie de la Rapière Laser</td></tr><tr><td class="mono">GER</td><td>406</td><td>1. FC Quadrath-Ichendorf 1913/21 e. V. · 1. FFV Rodleben e. V. · 1. Sport Club Norderstedt e.V.</td></tr><tr><td class="mono">GBR</td><td>392</td><td>3 Blades Fencing Club · 3rd Avenue Fencing Club · Aberdeen City Fencing Club</td></tr><tr><td class="mono">ITA</td><td>298</td><td>A S DILETTANTISTICA SCHERMA VITTORIO VENETO · A. S. DILETTANTISTICA SOCIETA&#x27; SCHERMA PRATO · A.P.D. PIETRO MICCA DI BIELLA</td></tr><tr><td class="mono">ESP</td><td>194</td><td>Academia de Esgrima Castilla La Mancha · Academia de Esgrima de Badajoz · ACADEMIA INTERNACIONAL ESGRIMA</td></tr><tr><td class="mono">POL</td><td>115</td><td>AKADEMIA SZERMIERCZA TALENT · AKADEMIA SZERMIERKI W-WA · AKS MIKOŁÓW</td></tr><tr><td class="mono">HUN</td><td>101</td><td>ALBA REGIA VÍVÓ AKADÉMIA SPORTEGYESÜLET · ALBA VOLÁN SPORTCLUB · ALFÖLD VÍVÓ AKADÉMIA</td></tr><tr><td class="mono">CAN</td><td>100</td><td>AAA Fencing Club · Ajax Fencing Club (AJF) · Amber Fencing Center (AFC)</td></tr><tr><td class="mono">ROU</td><td>88</td><td>Asociata Club Sportiv &quot;Future Fencing&quot; · Asociata Club Sportiv Duel Bucuresti · Asociatia &quot;Sport Club Corona 2010&quot; Brasov</td></tr><tr><td class="mono">BEL</td><td>74</td><td>Academy of Stage Combat Arts - Woluwe · Académie de Sabre Laser · Antwerp Fencing Nation</td></tr><tr><td class="mono">NED</td><td>60</td><td>ASSV Esprit · Deventer Schermvereniging · E.S.S.V. Hoc Habet</td></tr><tr><td class="mono">GRE</td><td>59</td><td>Α. Γ. Σ. ΑΞΙΟΝ ΠΕΙΡΑΙΩΣ · Α. Γ. Σ. ΚΟΡΔΕΛΙΟΥ · Α. Λ. ΞΙΦΑΣΚΙΑΣ ΧΑΝΙΩΝ</td></tr><tr><td class="mono">SWE</td><td>55</td><td>A6 Fäktning · Alingsås Fäktklubb · Allez Fäktförening</td></tr><tr><td class="mono">AUT</td><td>48</td><td>ASC Wien · ASVÖ-Fechtclub Salzburg · Dynamo Wien</td></tr><tr><td class="mono">CZE</td><td>48</td><td>1.FC Bělá pod Bezdězem, z.s. · AMU Praha - SKUŠ · FC Chomutov</td></tr><tr><td class="mono">POR</td><td>42</td><td>Academia de Esgrima João Gomes · Academia de Esgrima Santo António · ACM - Associação Cristã da Mocidade - Sala Armas Coimbra</td></tr><tr><td class="mono">DEN</td><td>41</td><td>Aalborg Fægteklub (AAFK) · Albertslund Fægteklub (ALF) · Aros Historical Fencing Guild (tidl. Laurentiusgildet Aarhus) (AHFG)</td></tr><tr><td class="mono">BUL</td><td>38</td><td>Клуб МК Спортна Академия Клуб по Фехтовка · Клуб по Фехтовка Ахил Варна · Клуб по Фехтовка Академик</td></tr><tr><td class="mono">UKR</td><td>37</td><td>ALTER EGO · Чернівецька обласна федерація фехтування · ДЮСШ «Армієць»</td></tr><tr><td class="mono">HKG</td><td>25</td><td>劍樂會聯盟俱樂部(九龍)有限公司 I-Fencing Alliance Club (Kowloon) Limited · 香港劍擊學院 Academy of Fencing (Hong Kong) · 傲智劍擊 All Fencers Club</td></tr><tr><td class="mono">FIN</td><td>24</td><td>Allez Keski-Suomi · Espoon Miekkailijat · Habda</td></tr><tr><td class="mono">NOR</td><td>24</td><td>AI Skjetten (AIS) · Asker Fekteklubb · Bekkestua Fekting (BEFE)</td></tr><tr><td class="mono">SGP</td><td>22</td><td>ABSOLUTE FENCING CLUB · AFFILIATED SCHOOLS · AFFILIATION DOCUMENTS</td></tr><tr><td class="mono">IRL</td><td>20</td><td>Ambush Fencing Club · Ascend Blades Fencing Club · Blessington Fencing Club</td></tr><tr><td class="mono">SUI</td><td>16</td><td>Akademischer Fechtclub Bern · Berner Fechtkameraden · CEB Biel/Bienne</td></tr><tr><td class="mono">SVK</td><td>16</td><td>Akadémia moderného päťboja Banská Bystrica · Akadémia šermu Bratislava · BA – M.P.C Slovakia</td></tr><tr><td class="mono">CRO</td><td>14</td><td>HAMK Mladost · MK Athos Zadar · MK Ban Jelačić</td></tr><tr><td class="mono">EST</td><td>12</td><td>Eesti Spordiselts Põhjakotkas · Epee Export OÜ · Irina Embrichi vehklemisklubi IREM</td></tr><tr><td class="mono">LAT</td><td>9</td><td>Daugavpils Sporta skola · J.Salkovas Paukošanas Klubs “Florete” · Paukošanas klubs “Asmens”</td></tr><tr><td class="mono">EGY</td><td>8</td><td>نادى السلاح السكندرى · نادى سبورتنج الاسكندرية · نادى السلاح المصرى</td></tr><tr><td class="mono">LTU</td><td>8</td><td>Fechtavimo Akademija · Fechtavimo klubas „Duelis” · Fechtavimo klubas „Dvikova”</td></tr><tr><td class="mono">SLO</td><td>7</td><td>Sabljaški klub Erazem · Sabljaški klub Izola · Sabljaški klub Kamnik</td></tr><tr><td class="mono">CHI</td><td>6</td><td>Club de Esgrima Aramis · Club Deportivo Español de Osorno · Club Deportivo José Miguel Carrera</td></tr><tr><td class="mono">LUX</td><td>6</td><td>Cercle d’Escrime des Communautés Européennes · Cercle d’Escrime Luxembourg · Cercle d’Escrime Nordstad</td></tr><tr><td class="mono">PAN</td><td>6</td><td>Centro de Alto Rendimiento de Esgrima Cyrano de Bergerac · Club de Esgrima Absolute Coclé · Club de Esgrima Balboa</td></tr><tr><td class="mono">UAE</td><td>5</td><td>ADFC · AL AIN FC · D B F SPORT ACADEMY</td></tr><tr><td class="mono">CAM</td><td>4</td><td>CamED Fencing Club · HYSA Fencing Club · PANDA Fencing Club</td></tr><tr><td class="mono">CYP</td><td>3</td><td>Ακαδημία Ξιφασκίας ΑΞΙΑ Κύπρου – Λευκωσία · Αθλητικός Όμιλος Λευκωσίας (Τμήμα Ξιφασκίας) – Λευκωσία · Όμιλος Ξιφασκίας «ΜΕΓΑΣ ΑΛΕΞΑΝΔΡΟΣ» – Λάρνακα</td></tr></table></div>
+  </section>
+
+  <section>
+    <p class="kicker">05 · Decide this first</p>
+    <h2>All decisions E1 to E7 are made: A in each, as recommended</h2>
+    <div class="note accent"><p class="lede"><span class="tick">E1</span> The sites that forbid or refuse a program · decided: you help</p>
+      <p><b>A (recommended).</b> You open the club page in your browser and save it as a file. I read the file. For Poland this is one page.</p>
+      <p><b>B.</b> You ask the federation for the list. <b>C.</b> The country gets its clubs only from the entries of our fencers.</p></div>
+    <div class="note accent"><p class="lede"><span class="tick">E2</span> The sequence of the work</p>
+      <p><b>A (recommended).</b> Europe first, because our fencers come from there. Then the other continents.</p>
+      <p><b>B.</b> All countries with the same priority.</p></div>
+    <div class="note accent"><p class="lede"><span class="tick">E3</span> The 73 federations with no site, and the 15 sites that gave no page</p>
+      <p><b>A (recommended).</b> I search for the correct site of each European federation of these groups. For the others, the club table starts empty.</p>
+      <p><b>B.</b> I search for all 88.</p></div>
+    <div class="note accent"><p class="lede"><span class="tick">E4</span> Names in a different alphabet · decided: a Latin name for each</p>
+      <p><b>A (recommended).</b> The table keeps the name of the source and a second name in Latin letters. The seed files get the Latin name.</p>
+      <p><b>B.</b> The source name only.</p></div>
+    <div class="note accent"><p class="lede"><span class="tick">E5</span> Clubs of historical fencing in a federation list</p>
+      <p><b>A (recommended).</b> I keep them. <b>B.</b> I remove them by hand.</p></div>
+    <div class="note accent"><p class="lede"><span class="tick">E6</span> Pages that load the list with a script · decided: a real browser view</p>
+      <p><b>A (recommended).</b> I open each such page one time in the browser of this application and read the list from the screen. This is a normal page view, with no sign-in. I do not use it on a site that forbids programs.</p>
+      <p><b>B.</b> You save these pages too.</p></div>
+    <div class="note accent"><p class="lede"><span class="tick">E7</span> The countries with regional lists (7)</p>
+      <p><b>A (recommended).</b> Germany first: its 19 state associations. Then Spain, Belgium and Canada. Australia, South Africa and India come last.</p>
+      <p><b>B.</b> These countries get their clubs only from the entries of our fencers.</p></div>
+  </section>
+
+  <section>
+    <p class="kicker">06 · All 83 sites</p>
+    <h2>The state of each site</h2>
+    <div class="tablewrap"><table><tr><th>Code</th><th>Country</th><th>Site in the FIE list</th><th>State</th></tr><tr><td class="mono">ANT</td><td>Antigua And Barbuda</td><td><a href="https://www.facebook.com/AntiguaFencing">facebook.com/AntiguaFencing</a></td><td><span class="chip warn">not found</span> The site of the FIE list gave no page.</td></tr><tr><td class="mono">ARG</td><td>Argentina</td><td><a href="http://www.esgrima-fae.com.ar">esgrima-fae.com.ar</a></td><td><span class="chip never">stopped</span> Stopped. The site shows a CAPTCHA on each page.</td></tr><tr><td class="mono">AUS</td><td>Australia</td><td><a href="http://www.ausfencing.org">ausfencing.org</a></td><td><span class="chip over">regional</span> Regional. The state associations have the clubs.</td></tr><tr><td class="mono">AUT</td><td>Austria</td><td><a href="http://www.oefv.com">oefv.com</a></td><td><span class="chip fill">read</span> 48 clubs</td></tr><tr><td class="mono">AZE</td><td>Azerbaijan</td><td><a href="http://www.fencing.az">fencing.az</a></td><td><span class="chip warn">not found</span> No club list found on the home page, the menu or the sitemap.</td></tr><tr><td class="mono">BAN</td><td>Bangladesh</td><td><a href="https://fencingbangladesh.org">fencingbangladesh.org</a></td><td><span class="chip warn">not found</span> The site of the FIE list gave no page.</td></tr><tr><td class="mono">BEL</td><td>Belgium</td><td><a href="http://www.fencing-belgium.be">fencing-belgium.be</a></td><td><span class="chip fill">read</span> 74 clubs</td></tr><tr><td class="mono">BER</td><td>Bermuda</td><td><a href="http://bermudafencing.com/">bermudafencing.com</a></td><td><span class="chip warn">not found</span> No club list found on the home page, the menu or the sitemap.</td></tr><tr><td class="mono">BLR</td><td>Belarus</td><td><a href="http://www.fencing.by">fencing.by</a></td><td><span class="chip warn">not found</span> The site of the FIE list gave no page.</td></tr><tr><td class="mono">BRA</td><td>Brazil</td><td><a href="http://www.cbesgrima.org.br">cbesgrima.org.br</a></td><td><span class="chip warn">not found</span> No club list found on the home page, the menu or the sitemap.</td></tr><tr><td class="mono">BRU</td><td>Brunei Darussalam</td><td><a href="http://www.bruneifencing.org">bruneifencing.org</a></td><td><span class="chip warn">not found</span> The site of the FIE list gave no page.</td></tr><tr><td class="mono">BUL</td><td>Bulgaria</td><td><a href="http://www.bulfencing.com">bulfencing.com</a></td><td><span class="chip fill">read</span> 38 clubs</td></tr><tr><td class="mono">CAM</td><td>Cambodia</td><td><a href="http://www.camfencing.org">camfencing.org</a></td><td><span class="chip fill">read</span> 4 clubs</td></tr><tr><td class="mono">CAN</td><td>Canada</td><td><a href="http://www.fencing.ca">fencing.ca</a></td><td><span class="chip fill">read</span> 100 clubs</td></tr><tr><td class="mono">CHI</td><td>Chile</td><td><a href="http://www.esgrima.cl/">esgrima.cl</a></td><td><span class="chip fill">read</span> 6 clubs</td></tr><tr><td class="mono">CHN</td><td>China</td><td><a href="http://fencing.sport.org.cn">fencing.sport.org.cn</a></td><td><span class="chip warn">not found</span> No club list found on the home page, the menu or the sitemap.</td></tr><tr><td class="mono">CIV</td><td>Cote D&#x27;Ivoire</td><td><a href="http://www.five.ci">five.ci</a></td><td><span class="chip warn">not found</span> No club list found on the home page, the menu or the sitemap.</td></tr><tr><td class="mono">COL</td><td>Colombia</td><td><a href="https://sistemainfo.fedesgrimacol.com/">sistemainfo.fedesgrimacol.com</a></td><td><span class="chip warn">not found</span> No club list found on the home page, the menu or the sitemap.</td></tr><tr><td class="mono">CRC</td><td>Costa Rica</td><td><a href="http://www.esgrimacostarica.net/">esgrimacostarica.net</a></td><td><span class="chip warn">not found</span> No club list found on the home page, the menu or the sitemap.</td></tr><tr><td class="mono">CRO</td><td>Croatia</td><td><a href="http://www.hms.hr">hms.hr</a></td><td><span class="chip fill">read</span> 14 clubs</td></tr><tr><td class="mono">CUB</td><td>Cuba</td><td><a href="http://www.inder.co.cu">inder.co.cu</a></td><td><span class="chip warn">not found</span> The site of the FIE list gave no page.</td></tr><tr><td class="mono">CYP</td><td>Cyprus</td><td><a href="http://www.fencing.org.cy">fencing.org.cy</a></td><td><span class="chip fill">read</span> 3 clubs</td></tr><tr><td class="mono">CZE</td><td>Czechia</td><td><a href="http://www.czechfencing.cz">czechfencing.cz</a></td><td><span class="chip fill">read</span> 48 clubs</td></tr><tr><td class="mono">DEN</td><td>Denmark</td><td><a href="http://www.faegtning.dk">faegtning.dk</a></td><td><span class="chip fill">read</span> 41 clubs</td></tr><tr><td class="mono">DOM</td><td>Dominican Republic</td><td><a href="http://www.fedomes.org/">fedomes.org</a></td><td><span class="chip warn">not found</span> No club list found on the home page, the menu or the sitemap.</td></tr><tr><td class="mono">ECU</td><td>Ecuador</td><td><a href="https://esgrima-fee.com">esgrima-fee.com</a></td><td><span class="chip warn">not found</span> No club list found on the home page, the menu or the sitemap.</td></tr><tr><td class="mono">EGY</td><td>Egypt</td><td><a href="http://www.fencingegypt.org/">fencingegypt.org</a></td><td><span class="chip fill">read</span> 8 clubs (first two pages only)</td></tr><tr><td class="mono">ESP</td><td>Spain</td><td><a href="http://www.esgrima.es">esgrima.es</a></td><td><span class="chip fill">read</span> 194 clubs</td></tr><tr><td class="mono">EST</td><td>Estonia</td><td><a href="http://www.vehklemisliit.ee">vehklemisliit.ee</a></td><td><span class="chip fill">read</span> 12 clubs</td></tr><tr><td class="mono">FIN</td><td>Finland</td><td><a href="http://www.fencing-pentathlon.fi">fencing-pentathlon.fi</a></td><td><span class="chip fill">read</span> 24 clubs</td></tr><tr><td class="mono">FRA</td><td>France</td><td><a href="http://www.escrime-ffe.fr">escrime-ffe.fr</a></td><td><span class="chip fill">read</span> 697 clubs</td></tr><tr><td class="mono">GBR</td><td>Great Britain</td><td><a href="http://www.britishfencing.com">britishfencing.com</a></td><td><span class="chip fill">read</span> 392 clubs</td></tr><tr><td class="mono">GEO</td><td>Georgia</td><td><a href="http://www.fencing.ge">fencing.ge</a></td><td><span class="chip warn">not found</span> The site of the FIE list gave no page.</td></tr><tr><td class="mono">GER</td><td>Germany</td><td><a href="http://www.fechten.org">fechten.org</a></td><td><span class="chip fill">read</span> 406 clubs</td></tr><tr><td class="mono">GRE</td><td>Greece</td><td><a href="http://www.fencing.org.gr">fencing.org.gr</a></td><td><span class="chip fill">read</span> 59 clubs</td></tr><tr><td class="mono">GUA</td><td>Guatemala</td><td><a href="http://www.esgrimaguatemala.gt">esgrimaguatemala.gt</a></td><td><span class="chip warn">not found</span> No club list found on the home page, the menu or the sitemap.</td></tr><tr><td class="mono">GUM</td><td>Guam</td><td><a href="http://www.guamfencing.org/">guamfencing.org</a></td><td><span class="chip warn">not found</span> No club list found on the home page, the menu or the sitemap.</td></tr><tr><td class="mono">HKG</td><td>Hong Kong, China</td><td><a href="http://www.hkfa.org.hk">hkfa.org.hk</a></td><td><span class="chip fill">read</span> 25 clubs</td></tr><tr><td class="mono">HUN</td><td>Hungary</td><td><a href="http://www.hunfencing.hu">hunfencing.hu</a></td><td><span class="chip fill">read</span> 101 clubs</td></tr><tr><td class="mono">INA</td><td>Indonesia</td><td><a href="http://www.ikasi.co.id">ikasi.co.id</a></td><td><span class="chip warn">not found</span> The site of the FIE list gave no page.</td></tr><tr><td class="mono">IND</td><td>India</td><td><a href="http://www.fencingindia.org">fencingindia.org</a></td><td><span class="chip over">regional</span> Regional. The site lists state units. The academies page says „Coming Soon”.</td></tr><tr><td class="mono">IRL</td><td>Ireland</td><td><a href="http://www.fencingireland.net/">fencingireland.net</a></td><td><span class="chip fill">read</span> 20 clubs</td></tr><tr><td class="mono">ISL</td><td>Iceland</td><td><a href="http://www.skylmingar.is">skylmingar.is</a></td><td><span class="chip warn">not found</span> No club list found on the home page, the menu or the sitemap.</td></tr><tr><td class="mono">ISR</td><td>Israel</td><td><a href="http://www.fencing.org.il/">fencing.org.il</a></td><td><span class="chip warn">not found</span> The site of the FIE list gave no page.</td></tr><tr><td class="mono">ITA</td><td>Italy</td><td><a href="http://www.federscherma.it">federscherma.it</a></td><td><span class="chip fill">read</span> 298 clubs</td></tr><tr><td class="mono">JAM</td><td>Jamaica</td><td><a href="http://www.JamaicanFencing.org">JamaicanFencing.org</a></td><td><span class="chip warn">not found</span> The site of the FIE list gave no page.</td></tr><tr><td class="mono">JOR</td><td>Jordan</td><td><a href="http://www.fencingjordan.com">fencingjordan.com</a></td><td><span class="chip warn">not found</span> The site of the FIE list gave no page.</td></tr><tr><td class="mono">JPN</td><td>Japan</td><td><a href="http://www.fencing-jpn.jp">fencing-jpn.jp</a></td><td><span class="chip warn">not found</span> No club list found on the home page, the menu or the sitemap.</td></tr><tr><td class="mono">KAZ</td><td>Kazakhstan</td><td><a href="http://www.kazfencing.com">kazfencing.com</a></td><td><span class="chip warn">not found</span> No club list found on the home page, the menu or the sitemap.</td></tr><tr><td class="mono">KEN</td><td>Kenya</td><td><a href="http://www.fencing.co.ke">fencing.co.ke</a></td><td><span class="chip warn">not found</span> No club list found on the home page, the menu or the sitemap.</td></tr><tr><td class="mono">KOR</td><td>Korea</td><td><a href="http://fencing.sports.or.kr/eng/greet">fencing.sports.or.kr/eng/greet</a></td><td><span class="chip warn">not found</span> No club list found on the home page, the menu or the sitemap.</td></tr><tr><td class="mono">KSA</td><td>Saudi Arabia</td><td><a href="http://www.fencing.sa">fencing.sa</a></td><td><span class="chip warn">not found</span> No club list found on the home page, the menu or the sitemap.</td></tr><tr><td class="mono">KUW</td><td>Kuwait</td><td><a href="http://www.q8-fencing.com">q8-fencing.com</a></td><td><span class="chip warn">not found</span> The site of the FIE list gave no page.</td></tr><tr><td class="mono">LAT</td><td>Latvia</td><td><a href="http://www.paukosana.lv/">paukosana.lv</a></td><td><span class="chip fill">read</span> 9 clubs</td></tr><tr><td class="mono">LTU</td><td>Lithuania</td><td><a href="http://www.fechtavimas.lt">fechtavimas.lt</a></td><td><span class="chip fill">read</span> 8 clubs</td></tr><tr><td class="mono">LUX</td><td>Luxembourg</td><td><a href="http://www.escrime-fle.lu/">escrime-fle.lu</a></td><td><span class="chip fill">read</span> 6 clubs</td></tr><tr><td class="mono">MAR</td><td>Morocco</td><td><a href="http://www.marocescrime.com">marocescrime.com</a></td><td><span class="chip warn">not found</span> No club list found on the home page, the menu or the sitemap.</td></tr><tr><td class="mono">MON</td><td>Monaco</td><td><a href="http://www.escrimemonaco.com">escrimemonaco.com</a></td><td><span class="chip warn">not found</span> The federation is one club.</td></tr><tr><td class="mono">NED</td><td>Netherlands</td><td><a href="http://www.knas.nl">knas.nl</a></td><td><span class="chip fill">read</span> 60 clubs</td></tr><tr><td class="mono">NOR</td><td>Norway</td><td><a href="http://www.fekting.no">fekting.no</a></td><td><span class="chip fill">read</span> 24 clubs</td></tr><tr><td class="mono">NZL</td><td>New Zealand</td><td><a href="http://www.fencing.org.nz">fencing.org.nz</a></td><td><span class="chip plain">page found</span> Club page found. The extract program is not written.</td></tr><tr><td class="mono">PAK</td><td>Pakistan</td><td><a href="http://www.fencing.pk">fencing.pk</a></td><td><span class="chip warn">not found</span> No club list found on the home page, the menu or the sitemap.</td></tr><tr><td class="mono">PAN</td><td>Panama</td><td><a href="http://www.esgrimadepanama.com">esgrimadepanama.com</a></td><td><span class="chip fill">read</span> 6 clubs</td></tr><tr><td class="mono">POL</td><td>Poland</td><td><a href="http://www.pzszerm.pl">pzszerm.pl</a></td><td><span class="chip fill">read</span> 115 clubs</td></tr><tr><td class="mono">POR</td><td>Portugal</td><td><a href="http://www.fpe.pt">fpe.pt</a></td><td><span class="chip fill">read</span> 42 clubs</td></tr><tr><td class="mono">PUR</td><td>Puerto Rico</td><td><a href="http://www.fedesgrimapuertorico.org">fedesgrimapuertorico.org</a></td><td><span class="chip warn">not found</span> No club list found on the home page, the menu or the sitemap.</td></tr><tr><td class="mono">QAT</td><td>Qatar</td><td><a href="http://www.qatarfencing.qa">qatarfencing.qa</a></td><td><span class="chip warn">not found</span> No club list found on the home page, the menu or the sitemap.</td></tr><tr><td class="mono">ROU</td><td>Romania</td><td><a href="http://www.frscrima.ro">frscrima.ro</a></td><td><span class="chip fill">read</span> 88 clubs</td></tr><tr><td class="mono">RSA</td><td>South Africa</td><td><a href="http://www.safencer.co.za">safencer.co.za</a></td><td><span class="chip over">regional</span> Regional. The province pages have the clubs.</td></tr><tr><td class="mono">RUS</td><td>Russia</td><td><a href="http://www.rusfencing.ru/">rusfencing.ru</a></td><td><span class="chip warn">not found</span> No club list found on the home page, the menu or the sitemap.</td></tr><tr><td class="mono">SGP</td><td>Singapore</td><td><a href="http://www.fencingsingapore.org.sg">fencingsingapore.org.sg</a></td><td><span class="chip fill">read</span> 22 clubs</td></tr><tr><td class="mono">SLO</td><td>Slovenia</td><td><a href="http://www.sabljanje.si/">sabljanje.si</a></td><td><span class="chip fill">read</span> 7 clubs</td></tr><tr><td class="mono">SRB</td><td>Serbia</td><td><a href="http://www.mss.org.rs">mss.org.rs</a></td><td><span class="chip never">stopped</span> Stopped. The site shows a human-only check page, in a program and in the browser.</td></tr><tr><td class="mono">SUI</td><td>Switzerland</td><td><a href="http://www.swiss-fencing.ch">swiss-fencing.ch</a></td><td><span class="chip fill">read</span> 16 clubs</td></tr><tr><td class="mono">SVK</td><td>Slovakia</td><td><a href="http://www.slovak-fencing.sk/">slovak-fencing.sk</a></td><td><span class="chip fill">read</span> 16 clubs</td></tr><tr><td class="mono">SWE</td><td>Sweden</td><td><a href="http://www.fencing.se">fencing.se</a></td><td><span class="chip fill">read</span> 55 clubs</td></tr><tr><td class="mono">THA</td><td>Thailand</td><td><a href="http://www.thaifencing.org">thaifencing.org</a></td><td><span class="chip warn">not found</span> The site of the FIE list gave no page.</td></tr><tr><td class="mono">TJK</td><td>Tajikistan</td><td><a href="http://www.fencing.tj">fencing.tj</a></td><td><span class="chip warn">not found</span> The site of the FIE list gave no page.</td></tr><tr><td class="mono">TUR</td><td>Türkiye</td><td><a href="http://www.eskrim.org.tr">eskrim.org.tr</a></td><td><span class="chip warn">not found</span> No club list found on the home page, the menu or the sitemap.</td></tr><tr><td class="mono">UAE</td><td>United Arab Emirates</td><td><a href="https://uaefencing.ae">uaefencing.ae</a></td><td><span class="chip fill">read</span> 5 clubs</td></tr><tr><td class="mono">UKR</td><td>Ukraine</td><td><a href="http://www.nffu.org.ua/">nffu.org.ua</a></td><td><span class="chip fill">read</span> 37 clubs</td></tr><tr><td class="mono">URU</td><td>Uruguay</td><td><a href="http://federacionuruguayaesgrima.com">federacionuruguayaesgrima.com</a></td><td><span class="chip warn">not found</span> The site of the FIE list gave no page.</td></tr><tr><td class="mono">USA</td><td>United States Of America</td><td><a href="http://www.USFencing.org">USFencing.org</a></td><td><span class="chip fill">read</span> 757 clubs</td></tr></table></div>
+    <p>The 73 federations with no site in the FIE list:</p><p><code>AFG, ALG, ANG, ARM, ARU, ASA, BAH, BAR, BEN, BIZ, BOL, BOT, BRN, BUR, CGO, CMR, COD, CPV, DMA, ESA, GHA, GUI, GUY, HAI, HON, IRI, IRQ, ISV, KGZ, KOS, LBA, LBN, MAC, MAD, MAS, MDA, MEX, MGL, MKD, MLI, MLT, MNE, MRI, MTN, MYA, NAM, NCA, NEP, NGR, NIG, OMA, PAR, PER, PHI, PLE, PNG, PRK, RWA, SAM, SEN, SLE, SMR, SRI, SYR, TKM, TOG, TPE, TUN, UGA, UZB, VEN, VIE, YEM</code></p>
+  </section>
+  <p class="foot">Source of the federation list: the page „federations map” of fie.org, read on 20 Dec 2026. I read each page one time, with no sign-in.</p>
+</div>

@@ -899,3 +899,97 @@ The ingest reads Senior as V0 and Vet-40 to Vet-70 as V1 to V4 (`parse_tournamen
 Fencing Time now gives the V0 file and the V1 file the point list FIE Senior. The V2 file gets FIE Veteran A, the V3 file FIE Veteran B and the V4 file FIE Veteran C. The V0 file and the V1 file of one weapon and gender hold different fencers. Question Q8 of the plan stays open for a PPW or MPW event, where the POOLS-MIXED file keeps FIE Veteran A.
 
 Two tests change on purpose: EVFFILE.08 and EVFFILE.09 expect `V40` and `V50` in the roots of their two DE files. Tests for FR-180, part B1: FTAGE.01 and FTAGE.06 (Vitest `ftlSeedExport.test.ts`), and FTAGE.05 and FTAGE.06 (pytest `test_ftl_seed_export.py`). FTAGE.05 reads the name that Fencing Time gives each DE file back through the ingest. FR-180 has the status Partial until part B2.
+
+## Amendment (2026-12-20, FR-199) — the club of an entry is a club of the club table, and the seed files carry it
+
+**Status:** Accepted (the user signed this text in chat on 2026-12-20: „Sign both”). The user signed the plan and its draft decision in chat on 2026-12-20: „rebase from main and begin development. I sign the plan”. Release 1 is built and not released. Releases 2 and 3 are not built.
+
+Plan `doc/plans/club-in-registration-form-plan-2026-12-20.html` (rev 4). Brainstorm page `doc/plans/club-in-registration-form-brainstorm-2026-12-20.html` (rev 8).
+
+**Context.** Amendment (f) of 2026-09-13 put the club text of an entry into the seed files. The amendment of 2026-09-24 withdrew it: 41 of 90 entries of one event had a club text, and one club arrived in three spellings. The cause was the free text.
+
+The user asked on 2026-12-20 for the club in the registration form again, from a table of clubs: „I envision a preset CLub name table”. The user gave these limits:
+
+- The club is optional. A club that is not in the table gives an entry with no club.
+- The club is the club of one entry, for one event: „we do not want to enter the pandora box of changing clubs from an Event to Event”.
+- The ranklist and the results get no club.
+
+PROD had 326 entries on 2026-12-20. 233 had a club text, in 176 spellings. The fencer table had no club (0 of 382 rows).
+
+The Final Results API gives the club of a fencer in the field `club1` (read of the event PEW3efs-2026-2027 on 2026-12-20). That event had 94 club values. The longest had 33 characters, and letters with accents were correct.
+
+**Decision.**
+
+The decision diagram shows which value the attribute `Club` of a fencer gets in a seed file.
+
+![Decision diagram of the ADR-080 amendment of 20 Dec 2026: which value the attribute Club of a fencer gets in a seed file. First question: does the entry have a club of the club table? No: Club is empty. Yes: second question: does the entry have the consent version v1.5 or later? No: Club is empty. Yes: third question: does the club have a Latin short name? Yes: Club is the Latin short name. No: Club is the short name.](../assets/diagrams/club-of-an-entry-decision.svg)
+
+1. **The seed files carry the club of an entry again.** This reverses the withdrawal of 2026-09-24 for a club of the club table. The cause of the withdrawal does not apply: a club of a table has one spelling.
+2. **The club is a club of the club table `tbl_fencing_club`.** The club box of the form accepts only a club of its list. A text with no pick becomes empty, and the entry keeps no club text (rule R9 of FR-199).
+3. **A club has a short name and can have a long name.** The short name is the club value: the form shows it after a pick, and the seed files carry it. The long name is a guide in the list. The user, 2026-12-20: „the short one stays as Club value, the long one is only shown as a subtitle during auto complete, like a guide”.
+4. **A short name has 45 characters at most.** The user set this limit on 2026-12-20. The longest club name that we read in a Fencing Time event has 33 characters. A longer name is not proven there.
+5. **A short name abbreviates the common words.** The user, 2026-12-20: „the way to get to the short name is you get all common stuff and abbreviate it”. „Associazione Sportiva Dilettantistica” becomes „ASD”, „Club Sportiv” becomes „CS”, „Klub Sportowy” becomes „KS”.
+6. **A club with a different alphabet has a Latin name too.** The search finds the club by each of the two names. The seed files get the Latin short name.
+7. **An entry gives its club only with the consent version `v1.5` or later.** The club line of the consent screen changed to „Klub — do plików startowych i publicznych wyników zawodów”, and the version moved from `v1.4` to `v1.5`. The comparison reads the two numbers of a version (`fn_consent_version_at_least`).
+8. **The source of the club table is the club list file** `supabase/club_list/fencing_clubs.csv`. A tool writes a data migration from the file (`python/tools/build_club_migration.py`). A club has the ID of the file, so LOCAL, CERT and PROD have the same ID for the same club. The table has no admin screen. No release deletes a club: a wrong club gets `bool_active = FALSE`.
+9. **The results and the ranklist get no club.** The ingest stores no club. In release 2, the ingest compares the club names of the results with the club table and sends one Telegram message for each event, with the names that the table does not have.
+10. **The public entry list has no club**, as before (ADR-078).
+11. **The column `tbl_registration.txt_club` stays until release 3.** No function writes it since release 1. Release 3 removes it, after the user sees the texts that have no club.
+
+**The design in pictures.**
+
+The flow diagram shows each part that holds or moves the club.
+
+![Flow diagram: the club goes from the club list file to the club table, to the club search function, to the registration form, to the entry, to the export function, to the FTL download page, to the seed files, to Fencing Time and to the FTL results site. The admin edit of an entry writes the club ID too. The ingest reads the results and the known club names, sends a Telegram message to the admin for an unknown name, and gives only places to the results and the ranklist, which store no club.](../assets/diagrams/club-of-an-entry-flow.svg)
+
+The first sequence diagram shows one entry with a club, from the form to Fencing Time.
+
+![Sequence diagram: the fencer types 2 letters in the registration form. The form searches the club table and gets 8 clubs at most. The fencer selects one club, agrees and saves. The form writes the entry with the club ID. Before the event, the organizer clicks download on the FTL download page. The page reads the entries with their club names, builds the XML with Club equal to the short name and gives a ZIP file. The organizer imports the files into Fencing Time.](../assets/diagrams/club-of-an-entry-sequence.svg)
+
+The second sequence diagram shows release 2: the ingest finds a club name that the club table does not have.
+
+![Sequence diagram: an ingest starts. The ingest reads the final results from the FencingTime API and gets result rows, each with the field club1. The ingest asks the database which club names are unknown. If a name is unknown, the ingest sends one Telegram message to the admin with the unknown clubs of the event. Then the ingest writes the results without a club.](../assets/diagrams/club-unknown-in-results-sequence.svg)
+
+The user approved the before and after sheet `doc/plans/club-in-registration-form-sheet-2026-12-20.html` in chat on 2026-12-20 („Approve all”, items S1 to S8). The three pictures are from that sheet. The event, the fencer and the clubs of the pictures are invented.
+
+The club list, two letters after the fencer starts to type.
+
+<p><a href="assets/adr-080-club-list.png"><img src="assets/adr-080-club-list.png" alt="The registration form. The fencer typed ks in the club box. A list of four clubs is open below the box. Each line has the short name in bold, and the long name and the town below it. A club of a different country shows its country code. The last line says: Nie widzisz swojego klubu? Zostaw pole puste." style="display:block;max-width:100%;height:auto;border:1px solid #d7dce4;border-radius:8px"></a></p>
+
+A text with no pick.
+
+<p><a href="assets/adr-080-club-not-picked.png"><img src="assets/adr-080-club-not-picked.png" alt="The registration form. The club box is empty, and a yellow line below it says: Klub można tylko wybrać z listy." style="display:block;max-width:100%;height:auto;border:1px solid #d7dce4;border-radius:8px"></a></p>
+
+The consent screen with the new club line.
+
+<p><a href="assets/adr-080-club-consent.png"><img src="assets/adr-080-club-consent.png" alt="The consent screen. The club line says: Klub — do plików startowych i publicznych wyników zawodów." style="display:block;max-width:100%;height:auto;border:1px solid #d7dce4;border-radius:8px"></a></p>
+
+The sheet has no picture of the admin edit of an entry. Its club box is the same component (test CLUB.29).
+
+**Alternatives considered.**
+
+1. Free text, cleaned before each download — rejected. This is the error of September 2026, with a correction pass before each event.
+2. One club for each fencer, in the fencer table — rejected. The user does not want a club that follows a fencer from event to event.
+3. A club box that also keeps a typed text for a club that is not in the list — rejected by the user on 2026-12-20: „D2 NO. put B. we will learn when the new club comes from ingestion”.
+4. A short name without the common words („Lame Friulane”) — rejected by the user on 2026-12-20. The abbreviation stays in the name („CS LAME FRIULANE ASD”).
+5. A limit of 30 or 33 characters for the short name — replaced by the user's limit of 45 on 2026-12-20.
+6. An admin screen for the club table — not built. A change of the club list file has a commit and a test, and it reaches each environment with the same ID.
+7. The club in the public entry list — not built. The user named Fencing Time and the FTL results site only.
+
+**Consequences.**
+
+- New: `tbl_fencing_club`, `fn_fencing_club_suggestions`, `fn_consent_version_at_least`, the column `tbl_registration.id_club`, the component `frontend/src/components/ClubSuggest.svelte`, the club list file and its tool. Migrations `20261226000001` to `20261226000004`.
+- Changed: `fn_create_registration`, `fn_update_registration` and `fn_update_registration_as_admin` get `p_id_club` and store no club text. `fn_ftl_export_entries` gives the column `txt_club`. `fn_registration_name_suggestions` gives the club of the newest entry of a person, and only from an entry with consent `v1.5` or later. `fn_replace_event_registrations` and `fn_event_input_fingerprint` carry the club ID.
+- The two builders write `Club="short name"`. An entry with no club keeps `Club=""`, so its bytes do not change. The pick-list file has no club.
+- The consent version never goes to CERT (ADR-108 §2). Thus a seed file from CERT has no club. The organizer's files come from PROD.
+- An entry of before release 1 has an old consent version. Its club does not go into a seed file until the fencer saves the entry again in the new form.
+- Tests: CLUB.01 to CLUB.35 (RTM, FR-199). The tests 78.1 to 78.7 and 76.4b now prove that no path stores or publishes the old club text.
+- The visitor-facing function `fn_fencing_club_suggestions` is on the allowlist of pgTAP 52.7 and of `scripts/check-security-posture.sh`.
+
+**Open items.**
+
+1. Closed: the user approved the before and after sheet on 2026-12-20. A picture of the admin edit is absent.
+2. The connection of the 233 old club texts to clubs (decision D5 of the plan, test CLUB.19). It needs a list that the user signs.
+3. 61 clubs of the club list file have no short name within the limit. A person gives each a short name.
+4. The letter „Ł” in Fencing Time is not proven. The user imports one seed file after release 1.
+5. Release 2 (the Telegram message) and release 3 (the removal of `txt_club`).
