@@ -6,7 +6,7 @@ and the name of the entry are hints. `validate` gets each entry that a run
 read, and gives a `Report`:
 
     C2  the kind of each entry: no place, pool round, or results
-    C3  the place pattern agrees with the kind (the second sign)
+    C3  the place pattern agrees with the kind (the second sign, EVF only)
     C4  each fencer with a place has a final place in a kept entry
     C5  no fencer has a final place in two kept entries
     C6  the count of the results agrees with the competitor count
@@ -27,8 +27,14 @@ The public lines of a report (`lines`, `summary_text`, the text of a finding)
 name an entry and a count, never a fencer. The record (`to_record`) holds names,
 as the run record holds the rows of each listing.
 
+Each organizer has one row in `ORGANIZER_RULES` (ADR-130 §3, amendment of
+20 Dec 2026). The count at place 3 is a rule of EVF only. A pool round of an
+SPWS event holds all fencers of its weapon. PZSz and FIE have no pool round.
+
 Plan: doc/plans/ingest-content-validation-plan-2026-12-16.html (rev 2, signed
-16 Dec 2026). ADR-130, signed 17 Dec 2026.
+16 Dec 2026). ADR-130, signed 17 Dec 2026. Fix I9: plan
+doc/plans/spws-pool-round-rule-fix-plan-2026-12-20.html (rev 9, signed
+20 Dec 2026).
 """
 
 from __future__ import annotations
@@ -47,6 +53,32 @@ from python.pipeline.promotion.lifecycle import NOT_FINAL_PREFIX
 NO_PLACE = "no place"
 POOL_ROUND = "pool round"
 RESULTS = "results"
+
+# How the run knows a pool round of an organizer (ADR-130 §3).
+POOL_BY_SMALLER_ENTRIES = "smaller entries"  # rule C2
+POOL_HOLDS_THE_WEAPON = "all fencers of the weapon"  # C2, and the SPWS rule
+NO_POOL_ROUND = "no pool round"
+
+
+@dataclass(frozen=True)
+class OrganizerRule:
+    """The format of the competitions of one organizer. `third` is the count of
+    fencers at place 3 of an entry with results; None when the count says
+    nothing (a bout for place 3, or a format that differs)."""
+
+    pool_round: str
+    third: int | None
+
+
+EVF_RULE = OrganizerRule(POOL_BY_SMALLER_ENTRIES, 2)
+# One row for each organizer (the user, 20 Dec 2026). An organizer with no row
+# gets the rule of EVF, the strictest rule, and a warning (D8 A).
+ORGANIZER_RULES: Mapping[str, OrganizerRule] = {
+    "EVF": EVF_RULE,
+    "SPWS": OrganizerRule(POOL_HOLDS_THE_WEAPON, None),
+    "PZSz": OrganizerRule(NO_POOL_ROUND, None),
+    "FIE": OrganizerRule(NO_POOL_ROUND, None),
+}
 
 # What the run does with an entry. A pool round and an entry with no place
 # have their kind as their state.
@@ -147,6 +179,11 @@ class Verdict:
     marks: dict[str, int] = field(default_factory=dict)
     other_marks: list[str] = field(default_factory=list)
     answered: str | None = None
+    # The SPWS rule: the fencers of a pool round with no row in a different
+    # entry, and an entry alone in its weapon whose name has a pool sign.
+    without_a_bracket: int = 0
+    alone_in_its_weapon: bool = False
+    alone_with_a_pool_sign: bool = False
 
     @property
     def placed(self) -> int:
@@ -401,11 +438,67 @@ def _kinds(entries: Sequence[Entry], skip: set[str], process: set[str]) -> dict[
     return verdicts
 
 
-def _pattern_agrees(v: Verdict) -> bool:
-    """C3. Fewer than four placed fencers say nothing."""
-    if v.placed < MIN_PLACED_FOR_THE_PATTERN:
+def _pattern_agrees(v: Verdict, rule: OrganizerRule = EVF_RULE) -> bool:
+    """C3. Fewer than four placed fencers say nothing. An organizer with no
+    count at place 3 says nothing too."""
+    if rule.third is None or v.placed < MIN_PLACED_FOR_THE_PATTERN:
         return True
-    return v.third == (1 if v.kind == POOL_ROUND else 2)
+    return v.third == (1 if v.kind == POOL_ROUND else rule.third)
+
+
+def _same_weapon(a: Entry, b: Entry) -> bool:
+    return a.weapon is None or b.weapon is None or a.weapon == b.weapon
+
+
+def _pool_sign(e: Entry) -> bool:
+    """The name says that the entry is most probably a pool round: it gives no
+    age category, or it has a word for both genders. A sign, never the answer:
+    the fencers give the answer (the user, 20 Dec 2026)."""
+    from python.tools.scrape_ftl_event_urls import GENDER_FEMALE, GENDER_MALE, MIKST_PATTERN
+
+    both = bool(GENDER_FEMALE.search(e.name)) and bool(
+        GENDER_MALE.search(GENDER_FEMALE.sub(" ", e.name))
+    )
+    return not e.names_a_category or both or bool(MIKST_PATTERN.search(e.name))
+
+
+def _spws_kinds(entries: Sequence[Entry], verdicts: dict[str, Verdict], skip: set[str]) -> None:
+    """The SPWS rule (the user, 20 Dec 2026): the pool round of a weapon holds
+    all fencers of the weapon. The rule reads the fencers and the weapon, never
+    the gender: the gender field and the gender word of the name can be wrong.
+
+    An entry is a pool round when it holds each fencer with a place of two or
+    more smaller entries of its weapon. With one other entry, or with an entry
+    of the same fencers, the name must have a pool sign too. A fencer of the pool round with no row in a different
+    entry has no result (D5 B): `Verdict.without_a_bracket` counts them.
+
+    An entry alone in its weapon says that the source is not complete, because
+    an SPWS event has a pool round for each weapon. It waits while the event is
+    open, with each name (D9 A). After the end of the event, it is a finding
+    when its name has a pool sign (D4 A), and it holds results if not."""
+    live = [e for e in entries if e.url not in skip and e.placed]
+    for e in live:
+        v = verdicts[e.uuid]
+        others = [o for o in live if o is not e and _same_weapon(o, e)]
+        if not others:
+            v.alone_in_its_weapon = v.kind == RESULTS
+            v.alone_with_a_pool_sign = v.kind == RESULTS and _pool_sign(e)
+            continue
+        inside = set().union(*(o.placed for o in others))
+        if not inside <= e.placed:
+            continue
+        # The pool round is larger than each bracket. Two entries with the same
+        # fencers, or one bracket only, do not say which one is the pool round:
+        # then the name must have a pool sign too.
+        larger = all(len(e.placed) > len(o.placed) for o in others)
+        if not (larger and len(others) >= 2) and not _pool_sign(e):
+            continue
+        rows = set().union(
+            *({r.key for r in (*o.rows, *o.excluded_rows, *o.no_result_rows)} for o in others)
+        )
+        v.kind = POOL_ROUND
+        v.covered_by = [o.name for o in others]
+        v.without_a_bracket = len(e.placed - rows)
 
 
 def validate(
@@ -414,19 +507,35 @@ def validate(
     event_over: bool,
     overrides: Mapping[str, Any] | None = None,
     international: bool = True,
+    organizer: str = "EVF",
 ) -> Report:
     """The report for the entries of one source. `event_over` is False while a
     listing that is not final holds its event open (lifecycle.holds_open): then
     an entry with the pool pattern and no proof waits. `overrides` is the answer
     of the administrator, {"skip": [link], "process": [link]}. The domestic
     route gives `international=False`: its keep rule gives one source for each
-    category (ADR-076), and a category comes from the birth year."""
+    category (ADR-076), and a category comes from the birth year. `organizer`
+    is the code of the organizer of the event: it gives the row of
+    `ORGANIZER_RULES`."""
+    rule = ORGANIZER_RULES.get(organizer, EVF_RULE)
     entries = [_walkover(e) for e in entries]
     overrides = overrides or {}
     skip = {str(u) for u in overrides.get("skip") or []}
     process = {str(u) for u in overrides.get("process") or []}
     verdicts = _kinds(entries, skip, process)
+    if rule.pool_round == POOL_HOLDS_THE_WEAPON:
+        _spws_kinds(entries, verdicts, skip)
     report = Report([verdicts[e.uuid] for e in entries])
+    if organizer not in ORGANIZER_RULES:  # D8 A
+        report.warnings.append(
+            {
+                "check": "organizer",
+                "uuid": None,
+                "name": None,
+                "hint": "organizer",
+                "text": f"The organizer {organizer!r} has no rule. The run used the rule of EVF.",
+            }
+        )
 
     for v in report.verdicts:
         e = v.entry
@@ -439,6 +548,18 @@ def validate(
         if v.kind == NO_PLACE:
             v.state, v.reason = NO_PLACE, _no_place_reason(e)
             continue
+        if v.kind == POOL_ROUND and rule.pool_round == NO_POOL_ROUND:
+            v.state = OPEN
+            v.reason = f"a pool round by its fencers, and {organizer} has no pool round"
+            report.findings.append(
+                _finding(
+                    "C2",
+                    e,
+                    f"{e.name!r} is a pool round by its fencers, and an event of {organizer} "
+                    f"has no pool round. {ANSWER}",
+                )
+            )
+            continue
         if v.kind == POOL_ROUND and e.no_direct_elimination:
             v.state, v.reason = POOL_ROUND, PAGE_POOL_ROUND
             continue
@@ -448,7 +569,19 @@ def validate(
                 f"pool round ({v.placed} fencers, each with a final place in: "
                 f"{', '.join(v.covered_by)})"
             )
-            if not _pattern_agrees(v):
+            if v.without_a_bracket:  # D5 B
+                v.reason = f"pool round ({v.placed} fencers, in: {', '.join(v.covered_by)})"
+                report.warnings.append(
+                    _finding(
+                        "C4",
+                        e,
+                        f"{e.name!r}: {v.without_a_bracket} fencer(s) of the pool round have no "
+                        "row in a different entry of the weapon, and get no result.",
+                        hint="pool",
+                        count=v.without_a_bracket,
+                    )
+                )
+            if not _pattern_agrees(v, rule):
                 report.findings.append(
                     _finding(
                         "C3",
@@ -458,7 +591,23 @@ def validate(
                     )
                 )
             continue
-        if not _pattern_agrees(v):
+        if v.alone_in_its_weapon and not event_over:  # D9 A
+            v.state, v.reason = WAITS, WAITS_REASON
+            continue
+        if v.alone_with_a_pool_sign:  # D4 A
+            v.state = OPEN
+            v.reason = "alone in its weapon, and the name says a pool round"
+            report.findings.append(
+                _finding(
+                    "C3",
+                    e,
+                    f"{e.name!r} is the one entry of its weapon ({v.placed} fencers with a "
+                    "place), and its name says a pool round. The source has no direct "
+                    f"elimination of the weapon. {ANSWER}",
+                )
+            )
+            continue
+        if not _pattern_agrees(v, rule):
             if v.third == 1 and not event_over:
                 v.state, v.reason = WAITS, WAITS_REASON
                 continue

@@ -418,21 +418,52 @@ def test_DOM_CV_02_the_rule_of_the_field_gender_ended_on_the_domestic_route():
     }
 
 
+POOL_ALONE = "Szpada kobiet i mężczyzn"
+
+
+def _only_the_pool_round():
+    """Only the pool round is final, and its name has a pool sign (a word for
+    both genders). ADR-130 §3, amendment of 20 Dec 2026: an SPWS entry alone in its
+    weapon waits by the sign in its name, not by the count at place 3."""
+    bodies = _dom_bodies()
+    listed = bodies[f"/v2/tournaments/{D}/events"]
+    bodies[f"/v2/tournaments/{D}/events"] = [{**listed[0], "name": POOL_ALONE}]
+    return bodies
+
+
 def test_DOM_CV_03_a_pool_round_with_no_direct_elimination_yet_waits():
     from python.pipeline.promotion import lifecycle
 
-    bodies = _dom_bodies()
-    listed = bodies[f"/v2/tournaments/{D}/events"]
-    bodies[f"/v2/tournaments/{D}/events"] = listed[:1]  # only the pool round is final
+    bodies = _only_the_pool_round()
     read = _read_domestic(Api(bodies), today=dt.date(2026, 11, 22))
     assert read.listings == [] and read.validation.findings == []
-    waits = [s for s in read.skipped if s["name"] == "Szpada kat. 2"]
+    waits = [s for s in read.skipped if s["name"] == POOL_ALONE]
     assert len(waits) == 1 and lifecycle.is_not_final(waits[0]["reason"])
     assert read.kept == []
 
 
 def test_DOM_CV_04_after_the_event_such_an_entry_is_a_finding():
+    read = _read_domestic(Api(_only_the_pool_round()))
+    assert [f["check"] for f in read.validation.findings] == ["C3"]
+
+
+def test_DOM_CV_05_an_entry_alone_in_its_weapon_that_names_a_category_waits_too():
+    """ADR-130 §3, amendment of 20 Dec 2026 (D9 A): the name „Szpada kat. 2”
+    has no pool sign. The entry is alone in its weapon, so the source is not
+    complete: it waits while the event is open, and the run writes nothing."""
+    from python.pipeline.promotion import lifecycle
+
+    bodies = _dom_bodies()
+    bodies[f"/v2/tournaments/{D}/events"] = bodies[f"/v2/tournaments/{D}/events"][:1]
+    read = _read_domestic(Api(bodies), today=dt.date(2026, 11, 22))
+    assert read.listings == [] and read.kept == [] and read.validation.findings == []
+    waits = [s for s in read.skipped if s["name"] == "Szpada kat. 2"]
+    assert len(waits) == 1 and lifecycle.is_not_final(waits[0]["reason"])
+
+
+def test_DOM_CV_05_after_the_event_such_an_entry_holds_results():
     bodies = _dom_bodies()
     bodies[f"/v2/tournaments/{D}/events"] = bodies[f"/v2/tournaments/{D}/events"][:1]
     read = _read_domestic(Api(bodies))
-    assert [f["check"] for f in read.validation.findings] == ["C3"]
+    assert read.validation.findings == []
+    assert [d["status"] for d in read.decisions] == ["committed"]

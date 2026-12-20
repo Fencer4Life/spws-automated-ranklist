@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- ADR-130, amendment of 2026-12-20: the decision in words (no code names). Redraw or delete it with each amendment that makes it wrong. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1060 560" role="img" aria-label="Decision diagram of ADR-130, amendment of 20 Dec 2026: the organizer of the event gives the rule of the content validation. For EVF, an entry is a pool round when each fencer has a final place in a smaller entry, and an entry with results has two fencers at place 3. For SPWS, the pool round of a weapon holds all fencers of the weapon, a fencer of the pool round with no row in a bracket gets no result, an entry alone in its weapon waits while the event is open, and the count at place 3 says nothing. For PZSz and FIE no pool round exists, an entry that the fencers prove as a pool round is a finding, and the count at place 3 says nothing. An organizer with no rule gets the rule of EVF and a warning." style="font-family:system-ui,-apple-system,'Segoe UI',sans-serif">
+<defs><marker id="cvor-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#414b59"/></marker></defs>
+<rect width="1060" height="560" fill="#ffffff"/>
+<rect x="20" y="230" width="190" height="90" rx="8" fill="#ffffff" stroke="#b3bdcc" stroke-width="1.5"/>
+<text x="115" y="262" text-anchor="middle" font-size="15" font-weight="700" fill="#0f1319">The organizer</text>
+<text x="115" y="284" text-anchor="middle" font-size="15" font-weight="700" fill="#0f1319">of the event</text>
+<text x="115" y="306" text-anchor="middle" font-size="13" fill="#414b59">gives the rule</text>
+<g stroke="#414b59" stroke-width="1.5" fill="none" marker-end="url(#cvor-a)">
+<path d="M210 250H250V80H298"/><path d="M210 275H298"/><path d="M210 300H250V455H298"/>
+</g>
+<g font-size="13" fill="#414b59"><text x="258" y="72">EVF</text><text x="240" y="268">SPWS</text><text x="244" y="400" text-anchor="end">PZSz, FIE</text></g>
+<rect x="300" y="20" width="740" height="120" rx="8" fill="#dbe7f5" stroke="#12467e" stroke-width="1.5"/>
+<text x="320" y="48" font-size="15" font-weight="700" fill="#0d3763">EVF: the rule of ADR-130 §3, unchanged</text>
+<text x="320" y="74" font-size="14" fill="#0f1319">Pool round: each fencer has a final place in a smaller entry of the same weapon and gender.</text>
+<text x="320" y="98" font-size="14" fill="#0f1319">Results: an entry of four or more placed fencers has two fencers at place 3. One is a finding.</text>
+<text x="320" y="122" font-size="14" fill="#0f1319">An organizer with no rule gets this rule, and the report has a warning.</text>
+<rect x="300" y="165" width="740" height="215" rx="8" fill="#d8eede" stroke="#0f5f37" stroke-width="1.5"/>
+<text x="320" y="193" font-size="15" font-weight="700" fill="#0f5f37">SPWS: a bout for place 3, and one pool round for each weapon</text>
+<text x="320" y="219" font-size="14" fill="#0f1319">Pool round: the entry holds all fencers of its weapon, women and men, each age category.</text>
+<text x="320" y="243" font-size="14" fill="#0f1319">The fencers decide. The gender field and the name are signs only.</text>
+<text x="320" y="267" font-size="14" fill="#0f1319">A fencer of the pool round with no row in a bracket gets no result. The report has a warning.</text>
+<text x="320" y="291" font-size="14" fill="#0f1319">Event day: an entry alone in its weapon waits, with each name. After the end of the event</text>
+<text x="320" y="311" font-size="14" fill="#0f1319">it is a finding when its name says a pool round, and it holds results if not.</text>
+<text x="320" y="337" font-size="14" fill="#0f1319">Each other entry holds results. The count at place 3 says nothing.</text>
+<text x="320" y="361" font-size="14" fill="#0f1319">The rule compares the entries of one weapon, with no regard to the gender.</text>
+<rect x="300" y="405" width="740" height="120" rx="8" fill="#f4e6c8" stroke="#7a4d02" stroke-width="1.5"/>
+<text x="320" y="433" font-size="15" font-weight="700" fill="#7a4d02">PZSz and FIE: no pool round exists</text>
+<text x="320" y="459" font-size="14" fill="#0f1319">Each entry with a place holds results.</text>
+<text x="320" y="483" font-size="14" fill="#0f1319">An entry that the fencers prove as a pool round is a finding: the run stops, the admin answers.</text>
+<text x="320" y="507" font-size="14" fill="#0f1319">The count at place 3 says nothing.</text>
+</svg>

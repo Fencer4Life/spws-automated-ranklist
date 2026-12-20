@@ -617,3 +617,271 @@ def test_PLIST_14_the_report_is_the_same_with_and_without_the_two_new_lists():
         == cv.validate(bare, event_over=True).to_record()
     )
     assert cv.describe(listed[0], {"rows": []}).excluded_rows == ()
+
+
+# ---------------------------------------------------------------------------
+# C3 · one rule for each organizer (fix I9; plan
+# doc/plans/spws-pool-round-rule-fix-plan-2026-12-20.html rev 9, signed
+# 20 Dec 2026). The count at place 3 is a rule of EVF only. A pool round of an
+# SPWS event holds all fencers of its weapon. PZSz and FIE have no pool round.
+# ---------------------------------------------------------------------------
+
+W = [f"Zmyślona{c} Ewa" for c in "abcde"]
+POOL_NAME = "Szpada kobiet i mężczyzn - eliminacje grupowe"
+
+
+def _spws_event(*, pool_gender="F", pool_name=POOL_NAME, pool_rows=None):
+    """An SPWS weapon: one pool round of all fencers, and three brackets with
+    a bout for place 3 (one fencer at place 3). The name reader gives "F" to a
+    name with „kobiet i mężczyzn”."""
+    return [
+        _entry(
+            "P",
+            pool_name,
+            pool_rows if pool_rows is not None else _pool(A + B + W),
+            gender=pool_gender,
+            cats=(),
+            named=False,
+        ),
+        _entry("M2", "Szpada Mężczyzn V2", _pool(A), cats=("V2",)),
+        _entry("M3", "Szpada Mężczyzn V3", _pool(B), cats=("V3",)),
+        _entry("K", "Szpada Kobiet V0, V1", _pool(W), gender="F", cats=("V0", "V1")),
+    ]
+
+
+def _states(report):
+    return {v.entry.uuid: v.state for v in report.verdicts}
+
+
+def test_CV_C3_05_spws_results_with_one_fencer_at_place_3_are_no_finding():
+    report = cv.validate(
+        [_entry("M2", "Szpada Mężczyzn V2", _pool(A))], event_over=True, organizer="SPWS"
+    )
+    assert report.ok
+    assert _kinds(report) == {"M2": cv.RESULTS}
+    assert _states(report) == {"M2": cv.KEPT}
+
+
+def test_CV_C3_06_spws_entry_with_all_fencers_of_its_weapon_is_a_pool_round():
+    report = cv.validate(_spws_event(), event_over=True, organizer="SPWS")
+    assert report.ok
+    assert _states(report) == {"P": cv.POOL_ROUND, "M2": cv.KEPT, "M3": cv.KEPT, "K": cv.KEPT}
+    assert "pool" not in [w.get("hint") for w in report.warnings]
+
+
+def test_CV_C3_07_spws_pool_round_of_men_only_with_the_word_men_is_a_pool_round():
+    entries = [
+        _entry("P", "Szpada mężczyzn - eliminacje grupowe", _pool(A + B), cats=(), named=False),
+        _entry("M2", "Szpada Mężczyzn V2", _pool(A), cats=("V2",)),
+        _entry("M3", "Szpada Mężczyzn V3", _pool(B), cats=("V3",)),
+    ]
+    report = cv.validate(entries, event_over=True, organizer="SPWS")
+    assert report.ok
+    assert _states(report) == {"P": cv.POOL_ROUND, "M2": cv.KEPT, "M3": cv.KEPT}
+
+
+def test_CV_C3_08_spws_results_with_two_fencers_at_place_3_are_no_finding():
+    report = cv.validate(
+        [_entry("M2", "Szpada Mężczyzn V2", _de(A))], event_over=True, organizer="SPWS"
+    )
+    assert report.ok
+    assert _states(report) == {"M2": cv.KEPT}
+
+
+def test_CV_C3_09_evf_keeps_the_rule_of_two_fencers_at_place_3():
+    entries = [_entry("M2", "V2 Men's épée", _pool(A))]
+    report = cv.validate(entries, event_over=True, organizer="EVF")
+    assert _checks(report.findings) == ["C3"]
+    assert cv.validate(entries, event_over=True).findings == report.findings
+
+
+def test_CV_C3_10_an_event_in_the_shape_of_ppw1_has_no_finding():
+    entries = []
+    for weapon, word in (("EPEE", "Szpada"), ("FOIL", "Floret"), ("SABRE", "Szabla")):
+        groups = {
+            f"{word} Mężczyzn V{n}": [f"Wymyślony{weapon}{n}{c} Jan" for c in "abcde"]
+            for n in (1, 2, 3)
+        }
+        groups[f"{word} Kobiet V0, V1"] = [f"Zmyślona{weapon}{c} Ewa" for c in "abcd"]
+        groups[f"{word} Kobiet V2, V4"] = [f"Zmyślona{weapon}{c} Ada" for c in "ab"]
+        groups = dict(
+            list(groups.items())[: 5 if weapon == "EPEE" else 4 if weapon == "FOIL" else 5]
+        )
+        everyone = [n for names in groups.values() for n in names]
+        entries.append(
+            _entry(
+                f"P{weapon}",
+                f"{word} kobiet i mężczyzn - eliminacje grupowe",
+                _pool(everyone),
+                weapon=weapon,
+                gender="F",
+                cats=(),
+                named=False,
+            )
+        )
+        for name, names in groups.items():
+            entries.append(
+                _entry(
+                    name,
+                    name,
+                    _pool(names),
+                    weapon=weapon,
+                    gender="F" if "Kobiet" in name else "M",
+                    cats=("V1",),
+                )
+            )
+    assert len(entries) == 17
+    report = cv.validate(entries, event_over=True, organizer="SPWS")
+    assert report.ok
+    assert report.summary()["pool_rounds"] == 3
+    assert report.summary()["kept"] == 14
+
+
+def test_CV_C3_11_spws_pool_fencer_with_a_dnf_row_in_a_bracket_gives_no_warning():
+    event = _spws_event()
+    hurt = "Wymyślonyx Jan"
+    event[0] = replace(event[0], rows=_rows([*_pool(A + B + W), (hurt, 20)]))
+    event[1] = replace(event[1], rows=_rows([*_pool(A), (hurt, "DNF")]))
+    report = cv.validate(event, event_over=True, organizer="SPWS")
+    assert report.ok
+    assert _states(report)["P"] == cv.POOL_ROUND
+    assert "pool" not in [w.get("hint") for w in report.warnings]
+
+
+@pytest.mark.parametrize(
+    ("name", "named"),
+    [("Szpada - eliminacje grupowe", False), (POOL_NAME, False), ("Mixed épée V2", True)],
+)
+def test_CV_C3_12_spws_entry_alone_in_its_weapon_with_a_pool_sign_waits(name, named):
+    entries = [
+        _entry("P", name, _pool(A + B), cats=() if not named else ("V2",), named=named),
+        _entry("F", "Floret Mężczyzn V2", _pool(A), weapon="FOIL"),
+    ]
+    open_ = cv.validate(entries, event_over=False, organizer="SPWS")
+    assert open_.ok
+    assert _states(open_) == {"P": cv.WAITS, "F": cv.WAITS}  # F is alone in foil (D9 A)
+    over = cv.validate(entries, event_over=True, organizer="SPWS")
+    assert _checks(over.findings) == ["C3"]
+    assert _states(over)["P"] == cv.OPEN
+
+
+def test_CV_C3_18_spws_entry_alone_in_its_weapon_waits_with_each_name():
+    """D9 A (signed 20 Dec 2026): an SPWS event has a pool round for each
+    weapon, so a lone entry says that the source is not complete. It waits
+    while the event is open, also when its name gives an age category. After
+    the end of the event, it holds results."""
+    entries = [_entry("M2", "Szpada Mężczyzn V2", _pool(A))]
+    open_ = cv.validate(entries, event_over=False, organizer="SPWS")
+    assert open_.ok
+    assert _states(open_) == {"M2": cv.WAITS}
+    over = cv.validate(entries, event_over=True, organizer="SPWS")
+    assert over.ok
+    assert _states(over) == {"M2": cv.KEPT}
+
+
+def test_CV_C3_18_an_entry_of_a_different_organizer_does_not_wait_for_that_cause():
+    entries = [_entry("M2", "V2 Men's épée", _de(A))]
+    for organizer in ("EVF", "FIE", "PZSz"):
+        report = cv.validate(entries, event_over=False, organizer=organizer)
+        assert _states(report) == {"M2": cv.KEPT}
+
+
+def test_CV_C3_13_spws_pool_fencer_with_no_row_in_a_bracket_gets_a_warning_only():
+    event = _spws_event(pool_rows=[*_pool(A + B + W), ("Wymyślonyx Jan", 20)])
+    report = cv.validate(event, event_over=True, organizer="SPWS")
+    assert report.ok
+    assert _states(report) == {"P": cv.POOL_ROUND, "M2": cv.KEPT, "M3": cv.KEPT, "K": cv.KEPT}
+    warning = next(w for w in report.warnings if w.get("hint") == "pool")
+    assert warning["count"] == 1
+    assert "Wymyślonyx" not in warning["text"]
+
+
+@pytest.mark.parametrize("organizer", ["FIE", "PZSz"])
+def test_CV_C3_14_15_fie_and_pzsz_results_with_one_fencer_at_place_3_are_no_finding(organizer):
+    report = cv.validate(
+        [_entry("M2", "V2 Men's épée", _pool(A))], event_over=True, organizer=organizer
+    )
+    assert report.ok
+    assert _states(report) == {"M2": cv.KEPT}
+
+
+@pytest.mark.parametrize("organizer", ["FIE", "PZSz"])
+def test_CV_C3_14_16_fie_and_pzsz_have_no_pool_round(organizer):
+    report = cv.validate(_event(), event_over=True, organizer=organizer)
+    assert _checks(report.findings) == ["C2"]
+    assert report.findings[0]["uuid"] == "P"
+    assert _states(report)["P"] == cv.OPEN
+    assert cv.validate(_event(), event_over=True, organizer="EVF").ok
+
+
+def test_CV_C3_17_an_organizer_with_no_row_gets_the_rule_of_evf_and_a_warning():
+    entries = [_entry("M2", "V2 Men's épée", _pool(A))]
+    report = cv.validate(entries, event_over=True, organizer="NOWY")
+    assert _checks(report.findings) == ["C3"]
+    warning = next(w for w in report.warnings if w["check"] == "organizer")
+    assert "NOWY" in warning["text"]
+
+
+def test_CV_C3_17_each_organizer_of_the_registry_has_a_row():
+    from python.pipeline import organizers
+
+    codes = {f.organizer for f in organizers.FAMILIES}
+    assert codes
+    assert codes <= set(cv.ORGANIZER_RULES)
+    assert {"EVF", "SPWS", "PZSz", "FIE"} <= set(cv.ORGANIZER_RULES)
+
+
+def test_CV_C3_17_the_database_check_names_the_organizers_of_the_table_of_rules():
+    """pgTAP 167 refuses an organizer of tbl_organizer that its list does not
+    have. That list and the table of rules name the same organizers."""
+    import re
+    from pathlib import Path
+
+    sql = Path("supabase/tests/167_event_has_an_organizer.sql").read_text(encoding="utf-8")
+    listed = re.search(r"txt_code NOT IN \(([^)]*)\)", sql)
+    assert listed is not None
+    assert set(re.findall(r"'([^']+)'", listed.group(1))) == set(cv.ORGANIZER_RULES)
+
+
+class _NoRead:
+    def content(self, uuid):
+        raise AssertionError("the run read the source before it knew the organizer")
+
+
+def test_CV_C3_10_the_ingest_gives_the_organizer_of_the_event_to_the_validation(monkeypatch):
+    from python.pipeline import international_sources as sources
+
+    seen = {}
+
+    def fake(entries, **kw):
+        seen.update(kw)
+        return cv.Report([])
+
+    monkeypatch.setattr(cv, "validate", fake)
+    sources._validated(_NoRead(), [], [], {"txt_code": "PPW1-2098-2099", "dt_end": "2098-01-01"})
+    assert seen["organizer"] == "SPWS"
+    sources._validated(
+        _NoRead(), [], [], {"txt_code": "PPW1-2098-2099", "tbl_organizer": {"txt_code": "EVF"}}
+    )
+    assert seen["organizer"] == "EVF"
+    sources._validated(_NoRead(), [], [], None)
+    assert seen["organizer"] == "EVF"
+
+
+def test_CV_ORG_02_an_event_record_with_no_organizer_stops_the_run_before_a_read():
+    from python.pipeline import international_sources as sources
+
+    listing = {"uuid": "X", "name": "Szpada Mężczyzn V2"}
+    with pytest.raises(ValueError, match="EVENT_HAS_NO_ORGANIZER"):
+        sources._validated(_NoRead(), [listing], [], {"txt_code": "ZZZ9-2098-2099"})
+
+
+def test_CV_C3_06_spws_entries_with_the_same_fencers_and_no_pool_sign_are_results():
+    """Two or more entries with the same fencers do not say which one is the
+    pool round. With no pool sign in a name, each holds results."""
+    entries = [
+        _entry(u, f"Szpada Mężczyzn V{n}", _pool(A), cats=(f"V{n}",))
+        for u, n in (("M1", 1), ("M2", 2), ("M3", 3))
+    ]
+    report = cv.validate(entries, event_over=True, organizer="SPWS")
+    assert set(_states(report).values()) == {cv.KEPT}
