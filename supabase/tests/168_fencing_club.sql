@@ -6,7 +6,8 @@
 --   CLUB.01  the club table refuses a club with no short name
 --   CLUB.02  the club table refuses a short name above 45 characters
 --   CLUB.03  one country has no two clubs with the same folded short name
---   CLUB.04  a visitor cannot read the club table and can run the search
+--   CLUB.04  a visitor cannot read the club table and can run the search;
+--            a signed-in administrator reads the club of an entry (merge review B1)
 --   CLUB.05  the search finds the club SPWS for SPWS, spws and weteran
 --   CLUB.06  the search ignores accents
 --   CLUB.07  the search finds a club by its Cyrillic name and by its Latin name
@@ -30,7 +31,7 @@
 -- =============================================================================
 
 BEGIN;
-SELECT plan(46);
+SELECT plan(49);
 
 INSERT INTO tbl_event (txt_code, txt_name, id_season, id_organizer, dt_start, dt_end, enum_status)
 SELECT v.code, 'CLUB fixture', (SELECT id_season FROM tbl_season WHERE txt_code = 'SPWS-2026-2027'),
@@ -96,6 +97,16 @@ SET LOCAL ROLE anon;
 SELECT is((SELECT txt_short_name FROM fn_fencing_club_suggestions('xqks', 'XQA') LIMIT 1), 'XQKS Łódź',
   'CLUB.04 the search answers a visitor');
 RESET ROLE;
+-- The admin entry list reads tbl_fencing_club(txt_short_name) as a signed-in
+-- administrator (fetchAdminEntryDetails, frontend/src/lib/api.ts).
+SELECT set_config('request.jwt.claims', '{"role":"authenticated","sub":"test-admin"}', TRUE);
+SET LOCAL ROLE authenticated;
+SELECT lives_ok($$SELECT txt_short_name FROM tbl_fencing_club LIMIT 1$$,
+  'CLUB.04 a signed-in administrator can read the club table');
+SELECT is((SELECT txt_short_name FROM tbl_fencing_club WHERE txt_country = 'XQA' AND txt_short_name = 'XQKS Łódź'), 'XQKS Łódź',
+  'CLUB.04 a signed-in administrator reads the short name of a club, as the admin entry list does');
+RESET ROLE;
+SELECT set_config('request.jwt.claims', '', TRUE);
 
 -- CLUB.05 (decision D10)
 SELECT is((SELECT array_agg(s.txt_short_name || '|' || s.txt_long_name) FROM (
@@ -106,6 +117,8 @@ SELECT is((SELECT s.txt_short_name FROM fn_fencing_club_suggestions('spws', 'POL
   'CLUB.05 spws in small letters gives the club SPWS first');
 SELECT ok(EXISTS (SELECT 1 FROM fn_fencing_club_suggestions('weteran', 'POL') s WHERE s.txt_short_name = 'SPWS'),
   'CLUB.05 weteran finds the club SPWS by its long name');
+SELECT is((SELECT txt_town FROM fn_fencing_club_suggestions('SPWS', 'POL') WHERE txt_short_name = 'SPWS'), NULL,
+  'CLUB.05 the club SPWS has no town: the user, 20 Dec 2026, "SPWS without any city or additional words"');
 
 -- CLUB.06
 SELECT is((SELECT array_agg(s.id_club) FROM fn_fencing_club_suggestions('xqks lodz', 'XQA') s

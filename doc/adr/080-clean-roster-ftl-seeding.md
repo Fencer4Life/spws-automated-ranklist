@@ -930,7 +930,7 @@ The decision diagram shows which value the attribute `Club` of a fencer gets in 
 4. **A short name has 45 characters at most.** The user set this limit on 2026-12-20. The longest club name that we read in a Fencing Time event has 33 characters. A longer name is not proven there.
 5. **A short name abbreviates the common words.** The user, 2026-12-20: „the way to get to the short name is you get all common stuff and abbreviate it”. „Associazione Sportiva Dilettantistica” becomes „ASD”, „Club Sportiv” becomes „CS”, „Klub Sportowy” becomes „KS”.
 6. **A club with a different alphabet has a Latin name too.** The search finds the club by each of the two names. The seed files get the Latin short name.
-7. **An entry gives its club only with the consent version `v1.5` or later.** The club line of the consent screen changed to „Klub — do plików startowych i publicznych wyników zawodów”, and the version moved from `v1.4` to `v1.5`. The comparison reads the two numbers of a version (`fn_consent_version_at_least`).
+7. **An entry gives its club only with the consent version `v1.5` or later.** The club line of the consent screen changed to „Klub — do plików startowych, publicznych wyników zawodów i podpowiedzi w formularzu zgłoszeń”, and the version moved from `v1.4` to `v1.5`. The merge review of 2026-12-20 added the name list of the form to the line (the user: „Send, Q1 Q2 = A”); the version v1.5 was not released, so it stays v1.5. The comparison reads the two numbers of a version (`fn_consent_version_at_least`).
 8. **The source of the club table is the club list file** `supabase/club_list/fencing_clubs.csv`. A tool writes a data migration from the file (`python/tools/build_club_migration.py`). A club has the ID of the file, so LOCAL, CERT and PROD have the same ID for the same club. The table has no admin screen. No release deletes a club: a wrong club gets `bool_active = FALSE`.
 9. **The results and the ranklist get no club.** The ingest stores no club. In release 2, the ingest compares the club names of the results with the club table and sends one Telegram message for each event, with the names that the table does not have.
 10. **The public entry list has no club**, as before (ADR-078).
@@ -960,9 +960,9 @@ A text with no pick.
 
 <p><a href="assets/adr-080-club-not-picked.png"><img src="assets/adr-080-club-not-picked.png" alt="The registration form. The club box is empty, and a yellow line below it says: Klub można tylko wybrać z listy." style="display:block;max-width:100%;height:auto;border:1px solid #d7dce4;border-radius:8px"></a></p>
 
-The consent screen with the new club line.
+The consent screen with the club line of the approved sheet. The picture shows the first text of the line, „Klub — do plików startowych i publicznych wyników zawodów”. The merge review added the name list of the form to the line afterwards (item 7).
 
-<p><a href="assets/adr-080-club-consent.png"><img src="assets/adr-080-club-consent.png" alt="The consent screen. The club line says: Klub — do plików startowych i publicznych wyników zawodów." style="display:block;max-width:100%;height:auto;border:1px solid #d7dce4;border-radius:8px"></a></p>
+<p><a href="assets/adr-080-club-consent.png"><img src="assets/adr-080-club-consent.png" alt="The consent screen. The club line says the first text: Klub — do plików startowych i publicznych wyników zawodów." style="display:block;max-width:100%;height:auto;border:1px solid #d7dce4;border-radius:8px"></a></p>
 
 The sheet has no picture of the admin edit of an entry. Its club box is the same component (test CLUB.29).
 

@@ -1960,8 +1960,8 @@ Acceptance IDs of plan `doc/plans/club-in-registration-form-plan-2026-12-20.html
 | CLUB.01 | The club table refuses a club with no short name. | pgTAP | `supabase/tests/168_fencing_club.sql` | **Built** (2026-12-20, LOCAL; not released) |
 | CLUB.02 | The club table refuses a short name above 45 characters. | pgTAP | `supabase/tests/168_fencing_club.sql` | **Built** (2026-12-20, LOCAL; not released) |
 | CLUB.03 | One country has no two clubs with the same folded short name. | pgTAP | `supabase/tests/168_fencing_club.sql` | **Built** (2026-12-20, LOCAL; not released) |
-| CLUB.04 | A visitor cannot read the club table. A visitor can run the search function. | pgTAP | `supabase/tests/168_fencing_club.sql`, `supabase/tests/52_security_posture.sql` | **Built** (2026-12-20, LOCAL; not released) |
-| CLUB.05 | The search finds the club „SPWS” for „SPWS”, „spws” and „weteran”. | pgTAP | `supabase/tests/168_fencing_club.sql` | **Built** (2026-12-20, LOCAL; not released) |
+| CLUB.04 | A visitor cannot read the club table. A visitor can run the search function. A signed-in administrator can read the club table (the admin entry list reads the club of an entry) and cannot write it (merge review B1, 2026-12-20). | pgTAP | `supabase/tests/168_fencing_club.sql`, `supabase/tests/52_security_posture.sql` | **Built** (2026-12-20, LOCAL; not released) |
+| CLUB.05 | The search finds the club „SPWS” for „SPWS”, „spws” and „weteran”. The club SPWS has no town (the user, 2026-12-20: „SPWS without any city or additional words”). | pgTAP | `supabase/tests/168_fencing_club.sql` | **Built** (2026-12-20, LOCAL; not released) |
 | CLUB.06 | The search ignores accents. | pgTAP | `supabase/tests/168_fencing_club.sql` | **Built** (2026-12-20, LOCAL; not released) |
 | CLUB.07 | The search finds a club by its Cyrillic name and by its Latin name. | pgTAP | `supabase/tests/168_fencing_club.sql` | **Built** (2026-12-20, LOCAL; not released) |
 | CLUB.08 | The search finds a club by its code. | pgTAP | `supabase/tests/168_fencing_club.sql` | **Built** (2026-12-20, LOCAL; not released) |
@@ -1986,7 +1986,7 @@ Acceptance IDs of plan `doc/plans/club-in-registration-form-plan-2026-12-20.html
 | CLUB.27 | The arrow keys, Enter and Escape work as in the SURNAME list. | Vitest | `frontend/tests/ClubSuggest.test.ts` | **Built** (2026-12-20, LOCAL; not released) |
 | CLUB.28 | A failed search request leaves the box usable, with no club. | Vitest | `frontend/tests/ClubSuggest.test.ts` | **Built** (2026-12-20, LOCAL; not released) |
 | CLUB.29 | The admin edit of an entry uses the same list and sends the club ID. | Vitest | `frontend/tests/EntryEdit.test.ts` | **Built** (2026-12-20, LOCAL; not released) |
-| CLUB.30 | The form shows the new club line of the consent screen and sends the consent version v1.5. | Vitest | `frontend/tests/RegistrationForm.test.ts` | **Built** (2026-12-20, LOCAL; not released) |
+| CLUB.30 | The form shows the new club line of the consent screen („Klub — do plików startowych, publicznych wyników zawodów i podpowiedzi w formularzu zgłoszeń”, merge review Q1) and sends the consent version v1.5. | Vitest | `frontend/tests/RegistrationForm.test.ts` | **Built** (2026-12-20, LOCAL; not released) |
 | CLUB.31 | The newest data migration is the text that the tool makes from the club list file, with the ID of each club. | pytest | `python/tests/test_club_list.py` | **Built** (2026-12-20, LOCAL; not released) |
 | CLUB.32 | The club list file has no two rows with one ID, no short name above the limit and no two clubs of one country with one short name. | pytest | `python/tests/test_club_list.py` | **Built** (2026-12-20, LOCAL; not released) |
 | CLUB.33 | The ingest sends one Telegram message with the unknown club names of an event (release 2). | pytest | not written | **Planned** |

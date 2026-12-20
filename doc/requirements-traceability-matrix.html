@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="doc-source" content="requirements-traceability-matrix.md">
-<meta name="doc-source-sha256" content="3152da1e966783ea10e6bb9f8dbe84d9ea540178b725ff68d6db64ae3226dfad">
+<meta name="doc-source-sha256" content="3228717993d48282d698990458d5806fa7f29788b2f3f2bf24441b6f3f85f165">
 <title>Requirements Traceability Matrix (RTM) · SPWS</title>
 <link rel="stylesheet" href="adr/assets/adr.css">
 </head>
@@ -11028,14 +11028,14 @@
 </tr>
 <tr>
 <td>CLUB.04</td>
-<td>A visitor cannot read the club table. A visitor can run the search function.</td>
+<td>A visitor cannot read the club table. A visitor can run the search function. A signed-in administrator can read the club table (the admin entry list reads the club of an entry) and cannot write it (merge review B1, 2026-12-20).</td>
 <td>pgTAP</td>
 <td><code>supabase/tests/168_fencing_club.sql</code>, <code>supabase/tests/52_security_posture.sql</code></td>
 <td><strong>Built</strong> (2026-12-20, LOCAL; not released)</td>
 </tr>
 <tr>
 <td>CLUB.05</td>
-<td>The search finds the club „SPWS” for „SPWS”, „spws” and „weteran”.</td>
+<td>The search finds the club „SPWS” for „SPWS”, „spws” and „weteran”. The club SPWS has no town (the user, 2026-12-20: „SPWS without any city or additional words”).</td>
 <td>pgTAP</td>
 <td><code>supabase/tests/168_fencing_club.sql</code></td>
 <td><strong>Built</strong> (2026-12-20, LOCAL; not released)</td>
@@ -11210,7 +11210,7 @@
 </tr>
 <tr>
 <td>CLUB.30</td>
-<td>The form shows the new club line of the consent screen and sends the consent version v1.5.</td>
+<td>The form shows the new club line of the consent screen („Klub — do plików startowych, publicznych wyników zawodów i podpowiedzi w formularzu zgłoszeń”, merge review Q1) and sends the consent version v1.5.</td>
 <td>Vitest</td>
 <td><code>frontend/tests/RegistrationForm.test.ts</code></td>
 <td><strong>Built</strong> (2026-12-20, LOCAL; not released)</td>
@@ -11885,5 +11885,5 @@
 </section></main>
 </div>
 <nav class="pager" aria-label="Documentation navigation"><a class="registry" href="handbook/index.html">← Current handbook</a><a class="next" href="adr/index.html">ADR registry →</a></nav>
-<footer class="foot">Generated from <code>requirements-traceability-matrix.md</code> · source SHA-256 <code>3152da1e966783ea10e6bb9f8dbe84d9ea540178b725ff68d6db64ae3226dfad</code></footer>
+<footer class="foot">Generated from <code>requirements-traceability-matrix.md</code> · source SHA-256 <code>3228717993d48282d698990458d5806fa7f29788b2f3f2bf24441b6f3f85f165</code></footer>
 </div></body></html>

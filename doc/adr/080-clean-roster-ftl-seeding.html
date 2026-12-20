@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="adr-source" content="080-clean-roster-ftl-seeding.md">
-<meta name="adr-source-sha256" content="5cf4b4529ebd8699b4a8099c132f53526ca7aafb925dc2d1980213ff8b34be61">
+<meta name="adr-source-sha256" content="5a397e43c292f11aa38bbf1c5d04607001af22023051433752066c6225eec95b">
 <title>ADR-080 · Clean-Roster FTL Seeding</title>
 <link rel="stylesheet" href="assets/adr.css">
 </head>
@@ -874,7 +874,7 @@ the same obstacle and must not be planned as though the capability exists.</p>
 <li><strong>A short name has 45 characters at most.</strong> The user set this limit on 2026-12-20. The longest club name that we read in a Fencing Time event has 33 characters. A longer name is not proven there.</li>
 <li><strong>A short name abbreviates the common words.</strong> The user, 2026-12-20: „the way to get to the short name is you get all common stuff and abbreviate it”. „Associazione Sportiva Dilettantistica” becomes „ASD”, „Club Sportiv” becomes „CS”, „Klub Sportowy” becomes „KS”.</li>
 <li><strong>A club with a different alphabet has a Latin name too.</strong> The search finds the club by each of the two names. The seed files get the Latin short name.</li>
-<li><strong>An entry gives its club only with the consent version <code>v1.5</code> or later.</strong> The club line of the consent screen changed to „Klub — do plików startowych i publicznych wyników zawodów”, and the version moved from <code>v1.4</code> to <code>v1.5</code>. The comparison reads the two numbers of a version (<code>fn_consent_version_at_least</code>).</li>
+<li><strong>An entry gives its club only with the consent version <code>v1.5</code> or later.</strong> The club line of the consent screen changed to „Klub — do plików startowych, publicznych wyników zawodów i podpowiedzi w formularzu zgłoszeń”, and the version moved from <code>v1.4</code> to <code>v1.5</code>. The merge review of 2026-12-20 added the name list of the form to the line (the user: „Send, Q1 Q2 = A”); the version v1.5 was not released, so it stays v1.5. The comparison reads the two numbers of a version (<code>fn_consent_version_at_least</code>).</li>
 <li><strong>The source of the club table is the club list file</strong> <code>supabase/club_list/fencing_clubs.csv</code>. A tool writes a data migration from the file (<code>python/tools/build_club_migration.py</code>). A club has the ID of the file, so LOCAL, CERT and PROD have the same ID for the same club. The table has no admin screen. No release deletes a club: a wrong club gets <code>bool_active = FALSE</code>.</li>
 <li><strong>The results and the ranklist get no club.</strong> The ingest stores no club. In release 2, the ingest compares the club names of the results with the club table and sends one Telegram message for each event, with the names that the table does not have.</li>
 <li><strong>The public entry list has no club</strong>, as before (ADR-078).</li>
@@ -892,8 +892,8 @@ the same obstacle and must not be planned as though the capability exists.</p>
 <p><a href="assets/adr-080-club-list.png"><img src="assets/adr-080-club-list.png" alt="The registration form. The fencer typed ks in the club box. A list of four clubs is open below the box. Each line has the short name in bold, and the long name and the town below it. A club of a different country shows its country code. The last line says: Nie widzisz swojego klubu? Zostaw pole puste." style="display:block;max-width:100%;height:auto;border:1px solid #d7dce4;border-radius:8px"></a></p>
 <p>A text with no pick.</p>
 <p><a href="assets/adr-080-club-not-picked.png"><img src="assets/adr-080-club-not-picked.png" alt="The registration form. The club box is empty, and a yellow line below it says: Klub można tylko wybrać z listy." style="display:block;max-width:100%;height:auto;border:1px solid #d7dce4;border-radius:8px"></a></p>
-<p>The consent screen with the new club line.</p>
-<p><a href="assets/adr-080-club-consent.png"><img src="assets/adr-080-club-consent.png" alt="The consent screen. The club line says: Klub — do plików startowych i publicznych wyników zawodów." style="display:block;max-width:100%;height:auto;border:1px solid #d7dce4;border-radius:8px"></a></p>
+<p>The consent screen with the club line of the approved sheet. The picture shows the first text of the line, „Klub — do plików startowych i publicznych wyników zawodów”. The merge review added the name list of the form to the line afterwards (item 7).</p>
+<p><a href="assets/adr-080-club-consent.png"><img src="assets/adr-080-club-consent.png" alt="The consent screen. The club line says the first text: Klub — do plików startowych i publicznych wyników zawodów." style="display:block;max-width:100%;height:auto;border:1px solid #d7dce4;border-radius:8px"></a></p>
 <p>The sheet has no picture of the admin edit of an entry. Its club box is the same component (test CLUB.29).</p>
 <p><strong>Alternatives considered.</strong></p>
 <ol>
@@ -926,5 +926,5 @@ the same obstacle and must not be planned as though the capability exists.</p>
 </section></main>
 </div>
 <nav class="pager" aria-label="ADR navigation"><a class="previous" href="079-event-self-registration-identity.html">← ADR-079: Event Self-Registration &amp; Identity Resolution</a><a class="registry" href="index.html">ADR registry</a><a class="next" href="081-cert-prod-event-reconciler.html">→ ADR-081: CERT→PROD Event Reconciler</a></nav>
-<footer class="foot">Generated from <code>080-clean-roster-ftl-seeding.md</code> · source SHA-256 <code>5cf4b4529ebd8699b4a8099c132f53526ca7aafb925dc2d1980213ff8b34be61</code></footer>
+<footer class="foot">Generated from <code>080-clean-roster-ftl-seeding.md</code> · source SHA-256 <code>5a397e43c292f11aa38bbf1c5d04607001af22023051433752066c6225eec95b</code></footer>
 </div></body></html>

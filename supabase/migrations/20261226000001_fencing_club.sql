@@ -63,7 +63,7 @@ CREATE TABLE tbl_fencing_club (
 );
 
 COMMENT ON TABLE tbl_fencing_club IS
-  'FR-199: the fencing clubs that a fencer can select in the registration form. The source is supabase/club_list/fencing_clubs.csv; a data migration writes the rows. A visitor reads it only through fn_fencing_club_suggestions.';
+  'FR-199: the fencing clubs that a fencer can select in the registration form. The source is supabase/club_list/fencing_clubs.csv; a data migration writes the rows. A visitor reads it only through fn_fencing_club_suggestions; a signed-in administrator can read it.';
 
 -- Rule R8: in one country, no two clubs have the same short name.
 CREATE UNIQUE INDEX tbl_fencing_club_country_short_name_key
@@ -72,6 +72,12 @@ CREATE UNIQUE INDEX tbl_fencing_club_country_short_name_key
 ALTER TABLE tbl_fencing_club ENABLE ROW LEVEL SECURITY;
 REVOKE ALL ON tbl_fencing_club FROM PUBLIC, anon, authenticated;
 GRANT SELECT, INSERT, UPDATE ON tbl_fencing_club TO service_role;
+-- A signed-in administrator reads the club of an entry in the admin entry list
+-- (fetchAdminEntryDetails embeds tbl_fencing_club). A visitor gets no grant and
+-- reads clubs only through fn_fencing_club_suggestions. Nobody but the data
+-- migration writes the table.
+GRANT SELECT ON tbl_fencing_club TO authenticated;
+CREATE POLICY "Admin read clubs" ON tbl_fencing_club FOR SELECT USING (auth.role() = 'authenticated');
 
 -- ---------------------------------------------------------------------------
 -- 2. The search of the club box.

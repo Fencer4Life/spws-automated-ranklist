@@ -2744,7 +2744,7 @@ INSERT INTO tbl_fencing_club (id_club, txt_country, txt_short_name, txt_long_nam
   (2782, 'POL', 'SKS GRASS-HOPPER KALWARIA', NULL, NULL, NULL, NULL, 'Kalwaria Zebrzydowska', 'pzszerm.pl/kluby/, screenshots of the user, 20 Dec 2026'),
   (2783, 'POL', 'SPKS JAKUB WIĘCŁAWICE STARE', NULL, NULL, NULL, NULL, 'Więcławice Stare, gm. Michałowice', 'pzszerm.pl/kluby/, screenshots of the user, 20 Dec 2026'),
   (2784, 'POL', 'ST PIĘCIOBÓJ POLSKI CWKS LEGIA', NULL, NULL, NULL, NULL, 'Warszawa', 'pzszerm.pl/kluby/, screenshots of the user, 20 Dec 2026'),
-  (2785, 'POL', 'SPWS', 'Stowarzyszenie Polskich Weteranów Szermierki', NULL, NULL, NULL, 'Kraków', 'pzszerm.pl/kluby/, screenshots of the user, 20 Dec 2026'),
+  (2785, 'POL', 'SPWS', 'Stowarzyszenie Polskich Weteranów Szermierki', NULL, NULL, NULL, NULL, 'pzszerm.pl/kluby/, screenshots of the user, 20 Dec 2026'),
   (2786, 'POL', 'STSZERM LEGIA WARSZAWA', NULL, NULL, NULL, NULL, 'Warszawa', 'pzszerm.pl/kluby/, screenshots of the user, 20 Dec 2026'),
   (2787, 'POL', 'T.S. GÓRNIK RADLIN', NULL, NULL, NULL, NULL, 'Radlin', 'pzszerm.pl/kluby/, screenshots of the user, 20 Dec 2026'),
   (2788, 'POL', 'T.S. PIAST GLIWICE', NULL, NULL, NULL, NULL, 'Gliwice', 'pzszerm.pl/kluby/, screenshots of the user, 20 Dec 2026'),
