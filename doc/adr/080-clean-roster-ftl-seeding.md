@@ -902,7 +902,7 @@ Two tests change on purpose: EVFFILE.08 and EVFFILE.09 expect `V40` and `V50` in
 
 ## Amendment (2026-12-20, FR-199) — the club of an entry is a club of the club table, and the seed files carry it
 
-**Status:** Accepted (the user signed this text in chat on 2026-12-20: „Sign both”). The user signed the plan and its draft decision in chat on 2026-12-20: „rebase from main and begin development. I sign the plan”. Release 1 is built and not released. Releases 2 and 3 are not built.
+**Status:** Accepted (the user signed this text in chat on 2026-12-20: „Sign both”). The user signed the plan and its draft decision in chat on 2026-12-20: „rebase from main and begin development. I sign the plan”. The review session released release 1 to CERT and PROD on 2026-12-20 (main `a8d5f49a`, Release run 50668887708). The first Release run (50663428025) stopped in `deploy-cert`: `scripts/apply-migrations.sh` could not send the data migration of 614 KB as one argument. PR 30 fixed the script. PROD did not change before the fix. Releases 2 and 3 are not built.
 
 Plan `doc/plans/club-in-registration-form-plan-2026-12-20.html` (rev 4). Brainstorm page `doc/plans/club-in-registration-form-brainstorm-2026-12-20.html` (rev 8).
 

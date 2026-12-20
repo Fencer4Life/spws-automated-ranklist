@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="adr-source" content="078-gdpr-data-handling.md">
-<meta name="adr-source-sha256" content="1c7c164ed7d8f7e7a58158ae2100d1e7c5cb8bebfcfd225a71ef1f57f1024792">
+<meta name="adr-source-sha256" content="ea1970d058f67734a77929c95092aebee0196d0f37137d093b220fe85bcdaa40">
 <title>ADR-078 · GDPR Data Handling &amp; Data-Subject Rights</title>
 <link rel="stylesheet" href="assets/adr.css">
 </head>
@@ -237,7 +237,7 @@ only holds because no paid/unpaid state exists to gate on.</li>
 </ul>
 </section>
 <section class="section-card adr-section detail"><p class="kicker">Decision record</p><h2 id="amendment-2026-12-20-fr-199-the-club-of-an-entry-goes-to-the-public-results-of-the-event">Amendment (2026-12-20, FR-199) — the club of an entry goes to the public results of the event</h2>
-<p><strong>Status:</strong> Accepted (the user signed this text in chat on 2026-12-20: „Sign both”). The user chose the new consent line in chat on 2026-12-20 (decision D6 = A of plan <code>doc/plans/club-in-registration-form-plan-2026-12-20.html</code>, and its Polish words with decision P6 = A).</p>
+<p><strong>Status:</strong> Accepted (the user signed this text in chat on 2026-12-20: „Sign both”). The user chose the new consent line in chat on 2026-12-20 (decision D6 = A of plan <code>doc/plans/club-in-registration-form-plan-2026-12-20.html</code>, and its Polish words with decision P6 = A). The review session released release 1 to CERT and PROD on 2026-12-20 (main <code>a8d5f49a</code>, Release run 50668887708). The first Release run (50663428025) stopped in <code>deploy-cert</code>: <code>scripts/apply-migrations.sh</code> could not send the data migration of 614 KB as one argument. PR 30 fixed the script. PROD did not change before the fix.</p>
 <ol>
 <li><strong>What changed.</strong> The club of an entry is a club of the club table <code>tbl_fencing_club</code> (<a href="080-clean-roster-ftl-seeding.html">ADR-080</a>, amendment of 2026-12-20). The seed files carry its short name. The organizer imports the files into Fencing Time, and the FTL results site shows the club. Thus the club of a fencer becomes public with the results of the event.</li>
 <li><strong>The consent text.</strong> The club line of the consent screen was „Klub — tylko do plików startowych”. It is „Klub — do plików startowych, publicznych wyników zawodów i podpowiedzi w formularzu zgłoszeń”. The consent version moved from <code>v1.4</code> to <code>v1.5</code>. The merge review of 2026-12-20 added the name list of the form to the line (the user: „Send, Q1 Q2 = A”); the version v1.5 was not released, so it stays v1.5.</li>
@@ -525,5 +525,5 @@ erasure, retention, consent).</li>
 </section></main>
 </div>
 <nav class="pager" aria-label="ADR navigation"><a class="previous" href="077-event-lifecycle-season-skeletons.html">← ADR-077: Event lifecycle, season-skeleton provisioning &amp; CERT→PROD calendar promotion</a><a class="registry" href="index.html">ADR registry</a><a class="next" href="079-event-self-registration-identity.html">→ ADR-079: Event Self-Registration &amp; Identity Resolution</a></nav>
-<footer class="foot">Generated from <code>078-gdpr-data-handling.md</code> · source SHA-256 <code>1c7c164ed7d8f7e7a58158ae2100d1e7c5cb8bebfcfd225a71ef1f57f1024792</code></footer>
+<footer class="foot">Generated from <code>078-gdpr-data-handling.md</code> · source SHA-256 <code>ea1970d058f67734a77929c95092aebee0196d0f37137d093b220fe85bcdaa40</code></footer>
 </div></body></html>

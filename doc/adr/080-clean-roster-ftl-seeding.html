@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="adr-source" content="080-clean-roster-ftl-seeding.md">
-<meta name="adr-source-sha256" content="f8ed0e695de5f4e214427bf151e28811a214a9867ea002c370edca5b745efe49">
+<meta name="adr-source-sha256" content="e8e2aeac8fd8f32bc68b70aafbdaf68a60059a12d5b133646c750f549b4ed055">
 <title>ADR-080 · Clean-Roster FTL Seeding</title>
 <link rel="stylesheet" href="assets/adr.css">
 </head>
@@ -853,7 +853,7 @@ the same obstacle and must not be planned as though the capability exists.</p>
 <p>Two tests change on purpose: EVFFILE.08 and EVFFILE.09 expect <code>V40</code> and <code>V50</code> in the roots of their two DE files. Tests for FR-180, part B1: FTAGE.01 and FTAGE.06 (Vitest <code>ftlSeedExport.test.ts</code>), and FTAGE.05 and FTAGE.06 (pytest <code>test_ftl_seed_export.py</code>). FTAGE.05 reads the name that Fencing Time gives each DE file back through the ingest. FR-180 has the status Partial until part B2.</p>
 </section>
 <section class="section-card adr-section detail"><p class="kicker">Decision record</p><h2 id="amendment-2026-12-20-fr-199-the-club-of-an-entry-is-a-club-of-the-club-table-and-the-seed-files-carry-it">Amendment (2026-12-20, FR-199) — the club of an entry is a club of the club table, and the seed files carry it</h2>
-<p><strong>Status:</strong> Accepted (the user signed this text in chat on 2026-12-20: „Sign both”). The user signed the plan and its draft decision in chat on 2026-12-20: „rebase from main and begin development. I sign the plan”. Release 1 is built and not released. Releases 2 and 3 are not built.</p>
+<p><strong>Status:</strong> Accepted (the user signed this text in chat on 2026-12-20: „Sign both”). The user signed the plan and its draft decision in chat on 2026-12-20: „rebase from main and begin development. I sign the plan”. The review session released release 1 to CERT and PROD on 2026-12-20 (main <code>a8d5f49a</code>, Release run 50668887708). The first Release run (50663428025) stopped in <code>deploy-cert</code>: <code>scripts/apply-migrations.sh</code> could not send the data migration of 614 KB as one argument. PR 30 fixed the script. PROD did not change before the fix. Releases 2 and 3 are not built.</p>
 <p>Plan <code>doc/plans/club-in-registration-form-plan-2026-12-20.html</code> (rev 4). Brainstorm page <code>doc/plans/club-in-registration-form-brainstorm-2026-12-20.html</code> (rev 8).</p>
 <p><strong>Context.</strong> Amendment (f) of 2026-09-13 put the club text of an entry into the seed files. The amendment of 2026-09-24 withdrew it: 41 of 90 entries of one event had a club text, and one club arrived in three spellings. The cause was the free text.</p>
 <p>The user asked on 2026-12-20 for the club in the registration form again, from a table of clubs: „I envision a preset CLub name table”. The user gave these limits:</p>
@@ -926,5 +926,5 @@ the same obstacle and must not be planned as though the capability exists.</p>
 </section></main>
 </div>
 <nav class="pager" aria-label="ADR navigation"><a class="previous" href="079-event-self-registration-identity.html">← ADR-079: Event Self-Registration &amp; Identity Resolution</a><a class="registry" href="index.html">ADR registry</a><a class="next" href="081-cert-prod-event-reconciler.html">→ ADR-081: CERT→PROD Event Reconciler</a></nav>
-<footer class="foot">Generated from <code>080-clean-roster-ftl-seeding.md</code> · source SHA-256 <code>f8ed0e695de5f4e214427bf151e28811a214a9867ea002c370edca5b745efe49</code></footer>
+<footer class="foot">Generated from <code>080-clean-roster-ftl-seeding.md</code> · source SHA-256 <code>e8e2aeac8fd8f32bc68b70aafbdaf68a60059a12d5b133646c750f549b4ed055</code></footer>
 </div></body></html>
