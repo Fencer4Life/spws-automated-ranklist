@@ -4,22 +4,28 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="adr-source" content="132-review-session-reviews-plans-and-merges.md">
-<meta name="adr-source-sha256" content="53fe0dd8bab97062c6523af22e36e6feb58cb5af9224673679484f08d1f387d9">
+<meta name="adr-source-sha256" content="d3076c9626d1732d7c8b6c8952b6b3b37c781a07c52135f7789ebca6881a16d5">
 <title>ADR-132 · A Review Session Reviews Each Plan and Each Merge, and It Alone Integrates</title>
 <link rel="stylesheet" href="assets/adr.css">
 </head>
 <body><div class="page">
 <header class="mast">
   <div><p class="eyebrow">Architecture Decision Record · 132</p><h1>A Review Session Reviews Each Plan and Each Merge, and It Alone Integrates</h1><p class="dek">Official architecture decision record for the SPWS Automated Ranklist System.</p></div>
-  <aside class="facts" aria-label="Decision metadata"><dl><div><dt>Status</dt><dd class="accepted">Accepted. The user signed the brainstorm <code>doc/plans/review-session-process-brainstorm-2026-12-20.html</code> rev 2 in chat on 2026-12-20 (&quot;Sign the brainstorm, D1-D12 = A&quot;). The user signed the draft of this record with the plan <code>doc/plans/review-session-step-1-procedure-plan-2026-12-20.html</code> rev 1 in chat on 2026-12-20 (&quot;Sign, S1-S4 = A&quot;). Step 1 (the procedure, by hand) is built on branch <code>claude/review-plans-and-merges-before-main</code>, and it is not released.</dd></div><div><dt>Date</dt><dd class="">2026-12-20 <strong>Relates to:</strong> <a href="094-release-docs-only-skip.html">ADR-094</a> (the Release gate skips the deploys of a run with documents only, for example a merge of step 1), <a href="082-markdown-source-generated-html-docs.html">ADR-082</a> (the procedure is a Markdown file of <code>doc/claude/</code>).</dd></div><div><dt>Source</dt><dd class=""><code>132-review-session-reviews-plans-and-merges.md</code></dd></div><div><dt>Length</dt><dd class="">86 lines</dd></div></dl></aside>
-  <div class="source-note"><p><strong>Status:</strong> Accepted. The user signed the brainstorm <code>doc/plans/review-session-process-brainstorm-2026-12-20.html</code> rev 2 in chat on 2026-12-20 (&quot;Sign the brainstorm, D1-D12 = A&quot;). The user signed the draft of this record with the plan <code>doc/plans/review-session-step-1-procedure-plan-2026-12-20.html</code> rev 1 in chat on 2026-12-20 (&quot;Sign, S1-S4 = A&quot;). Step 1 (the procedure, by hand) is built on branch <code>claude/review-plans-and-merges-before-main</code>, and it is not released.
+  <aside class="facts" aria-label="Decision metadata"><dl><div><dt>Status</dt><dd class="accepted">Accepted and released on 2026-12-20. Step 1 (the procedure, by hand) is on main <code>e6a84748</code> (CI run 50633478010, Release run 50633775832).</dd></div><div><dt>Date</dt><dd class="">2026-12-20 <strong>Relates to:</strong> <a href="094-release-docs-only-skip.html">ADR-094</a> (the Release gate skips the deploys of a run with documents only, for example a merge of step 1), <a href="082-markdown-source-generated-html-docs.html">ADR-082</a> (the procedure is a Markdown file of <code>doc/claude/</code>).</dd></div><div><dt>Source</dt><dd class=""><code>132-review-session-reviews-plans-and-merges.md</code></dd></div><div><dt>Length</dt><dd class="">118 lines</dd></div></dl></aside>
+  <div class="source-note"><p><strong>Status:</strong> Accepted and released on 2026-12-20. Step 1 (the procedure, by hand) is on main <code>e6a84748</code> (CI run 50633478010, Release run 50633775832).
 <strong>Date:</strong> 2026-12-20
 <strong>Relates to:</strong> <a href="094-release-docs-only-skip.html">ADR-094</a> (the Release gate skips the deploys of a run with documents only, for example a merge of step 1), <a href="082-markdown-source-generated-html-docs.html">ADR-082</a> (the procedure is a Markdown file of <code>doc/claude/</code>).
 <strong>Source:</strong> <code>doc/claude/review.md</code>, <code>.claude/skills/review-session/SKILL.md</code>, <code>doc/claude/planning.md</code> §17, <code>scripts/integrate-agent-branch.sh</code>, <code>.githooks/pre-push</code></p>
+<p>The user signed three texts in chat on 2026-12-20:</p>
+<ul>
+<li>The brainstorm <code>doc/plans/review-session-process-brainstorm-2026-12-20.html</code> rev 2 (&quot;Sign the brainstorm, D1-D12 = A&quot;).</li>
+<li>The plan <code>doc/plans/review-session-step-1-procedure-plan-2026-12-20.html</code> rev 1 with the draft of this record (&quot;Sign, S1-S4 = A&quot;).</li>
+<li>The amendment of §2 (&quot;Q1 = A, approve, integrate&quot;).</li>
+</ul>
 </div>
 </header>
 <div class="layout">
-  <nav class="toc" aria-label="Contents"><p class="kicker">On this record</p><ol><li class="depth-2"><a href="#context">Context</a></li><li class="depth-2"><a href="#decision">Decision</a></li><li class="depth-3"><a href="#1-two-reviews">1 · Two reviews</a></li><li class="depth-3"><a href="#2-the-approval-and-the-integration">2 · The approval and the integration</a></li><li class="depth-3"><a href="#3-what-the-review-session-does-not-do">3 · What the review session does not do</a></li><li class="depth-3"><a href="#4-where-the-records-stay">4 · Where the records stay</a></li><li class="depth-3"><a href="#5-three-steps">5 · Three steps</a></li><li class="depth-3"><a href="#6-decision-diagram">6 · Decision diagram</a></li><li class="depth-2"><a href="#alternatives-considered">Alternatives considered</a></li><li class="depth-2"><a href="#consequences">Consequences</a></li><li class="depth-2"><a href="#open-items">Open items</a></li></ol></nav>
+  <nav class="toc" aria-label="Contents"><p class="kicker">On this record</p><ol><li class="depth-2"><a href="#context">Context</a></li><li class="depth-2"><a href="#decision">Decision</a></li><li class="depth-3"><a href="#1-two-reviews">1 · Two reviews</a></li><li class="depth-3"><a href="#2-the-approval-and-the-integration">2 · The approval and the integration</a></li><li class="depth-3"><a href="#3-what-the-review-session-does-not-do">3 · What the review session does not do</a></li><li class="depth-3"><a href="#4-where-the-records-stay">4 · Where the records stay</a></li><li class="depth-3"><a href="#5-three-steps">5 · Three steps</a></li><li class="depth-3"><a href="#6-decision-diagram">6 · Decision diagram</a></li><li class="depth-2"><a href="#amendment-2026-12-20-the-approval-binds-the-sha-and-the-patch-id">Amendment (2026-12-20) — the approval binds the SHA and the patch-id</a></li><li class="depth-2"><a href="#alternatives-considered">Alternatives considered</a></li><li class="depth-2"><a href="#consequences">Consequences</a></li><li class="depth-2"><a href="#open-items">Open items</a></li></ol></nav>
   <main><section class="section-card adr-section context"><p class="kicker">context</p><h2 id="context">Context</h2>
 <p>Before this record, each worker session wrote its plan, built it, tested it and pushed main from the integration checkout. Nobody checked the work before the signature of the user or before the push.</p>
 <ul>
@@ -39,8 +45,8 @@
 <p>The review session also reviews ADR drafts and amendments, before and after sheets of a screen, and the check after a release.</p>
 <h3 id="2-the-approval-and-the-integration">2 · The approval and the integration</h3>
 <ul>
-<li>The user approves one commit SHA in the review session. The review session writes a receipt line: the SHA, the words of the user, the date.</li>
-<li>The review session integrates that SHA with <code>scripts/integrate-agent-branch.sh</code>. If the branch tip is not that SHA, it stops.</li>
+<li>The user approves one commit SHA in the review session. The review session writes a receipt line: the SHA, the patch-id of the change, the words of the user, the date.</li>
+<li>The review session integrates that SHA with <code>scripts/integrate-agent-branch.sh</code>. If the branch tip is not that SHA, it stops. The amendment of 2026-12-20 gives the one exception: a merge of main that keeps the patch-id.</li>
 <li>The review session pushes main only after the word of the user for the push.</li>
 <li>A worker session never pushes main.</li>
 </ul>
@@ -68,10 +74,29 @@ build, RED log, preflight log,
 draft PR (CI) -------------&gt;  merge review (M1-M11, code review)
                               merge approval sheet ---------&gt; reads
                                                               approves one SHA
-                              receipt line
-                              integrate the SHA
+                              receipt line (SHA, patch-id)
+                              main moved?
+                                no  -&gt; integrate the SHA
+                                yes -&gt; merge main into the branch
+                                       no conflict and same patch-id?
+                                         yes -&gt; receipt line (new SHA), integrate
+                                         no  -&gt; stop, new merge review
                               push main  &lt;------------------- word for the push
 </code></pre>
+</section>
+<section class="section-card adr-section detail"><p class="kicker">Decision record</p><h2 id="amendment-2026-12-20-the-approval-binds-the-sha-and-the-patch-id">Amendment (2026-12-20) — the approval binds the SHA and the patch-id</h2>
+<p><strong>Context.</strong> Bots write commits with <code>[skip ci]</code> to main after a promote, a deploy or a reconcile run. On 2026-12-20, four bot commits came within about one hour. Each one made the approved SHA old, because the integration script refuses a branch that is not based on the current main. Each merge of main into the branch made a new SHA, and the rule of §2 asked for a new approval each time.</p>
+<p><strong>Decision.</strong> The approval of the user binds two values: the SHA and the patch-id of <code>git diff origin/main...&lt;sha&gt; | git patch-id --stable</code>. The patch-id is a hash of the change only: it has no line numbers and no parent SHA. If main moves after the approval, the review session does these steps:</p>
+<ol>
+<li>It merges <code>origin/main</code> into the branch.</li>
+<li>If the merge has a conflict, it stops. The change needs a new merge review.</li>
+<li>It calculates the patch-id again.</li>
+<li>If the patch-id is different, it stops. The change needs a new merge review.</li>
+<li>If the patch-id is the same, the approval stays. The receipt line records the new SHA and the equal patch-id.</li>
+</ol>
+<p>The review session also compares the tree of the merge commit with the tree of the approved branch tip after the merge. The two trees must be equal.</p>
+<p><strong>Evidence.</strong> The first merge of this process used the rule. The user approved <code>599fd5cb</code>. Two bot commits moved main. The merge of main gave <code>939abb33</code> with the same patch-id <code>55891acf</code>. The merge commit <code>e6a84748</code> has the same tree as <code>939abb33</code>.</p>
+<p><strong>Alternatives.</strong> B: each new SHA needs a new approval. Rejected: the user must approve again after each bot commit, and the content of the change is the same.</p>
 </section>
 <section class="section-card adr-section alternatives"><p class="kicker">alternatives</p><h2 id="alternatives-considered">Alternatives considered</h2>
 <ol>
@@ -83,20 +108,36 @@ draft PR (CI) -------------&gt;  merge review (M1-M11, code review)
 </section>
 <section class="section-card adr-section consequences"><p class="kicker">consequences</p><h2 id="consequences">Consequences</h2>
 <ul>
-<li>New files: <code>doc/claude/review.md</code>, <code>.claude/skills/review-session/SKILL.md</code>. Changed: <code>doc/claude/planning.md</code> (§17), <code>.claude/skills/release/SKILL.md</code>, <code>CLAUDE.md</code>, <code>doc/claude/key-references.md</code>, the handbook page <code>doc/handbook/operations/claude-codex-collaboration.html</code>.</li>
-<li>NFR-23 records the rule. Acceptance: REV.01-05 (no pytest or pgTAP test: step 1 has no code).</li>
-<li>Each merge has one more page and one more approval.</li>
-<li>Until step 3, no code enforces the rule. Any session can still run a command in the integration checkout.</li>
-<li>A review session that is isolated in its worktree cannot run git in the integration checkout. The user's approval words that say &quot;integrate&quot; are the request to leave the worktree for the integration. If that route fails, the review session gives the user the commands.</li>
-<li>The first merge of this process is the branch of this record. Its merge approval sheet comes from the same review session, so it is not independent (S4 A of the plan).</li>
+<li>
+<p>New files: <code>doc/claude/review.md</code>, <code>.claude/skills/review-session/SKILL.md</code>. Changed: <code>doc/claude/planning.md</code> (§17), <code>.claude/skills/release/SKILL.md</code>, <code>CLAUDE.md</code>, <code>doc/claude/key-references.md</code>, the handbook page <code>doc/handbook/operations/claude-codex-collaboration.html</code>.</p>
+</li>
+<li>
+<p>NFR-23 records the rule. Acceptance: REV.01-06 (no pytest or pgTAP test: step 1 has no code). REV.06 records the rule of the amendment.</p>
+</li>
+<li>
+<p>Each merge has one more page and one more approval.</p>
+</li>
+<li>
+<p>Until step 3, no code enforces the rule. Any session can still run a command in the integration checkout.</p>
+</li>
+<li>
+<p>A review session that is isolated in its worktree cannot run git in the integration checkout. The user's approval words that say &quot;integrate&quot; are the request to leave the worktree for the integration. If that route fails, the review session gives the user the commands.</p>
+</li>
+<li>
+<p>The first merge of this process is the branch of this record. Its merge approval sheet comes from the same review session, so it is not independent (S4 A of the plan).</p>
+</li>
+<li>
+<p>The release of 2026-12-20 deployed CERT, Pages and PROD, but the change had documents only. The Release gate measures from the last PROD deploy, and the bot seed export <code>bffd7c5f</code> changed two files under <code>supabase/</code> in that range (issue I8 of the merge approval sheet). The deploy put the same code on CERT and PROD again.</p>
+</li>
 </ul>
 </section>
 <section class="section-card adr-section detail"><p class="kicker">Decision record</p><h2 id="open-items">Open items</h2>
 <ul>
 <li>Steps 2 and 3 get their own plan pages, and a second review session reviews them (S4 A).</li>
+<li>Issue I8: the seed exports of the bot after a promote make the next run with documents only deploy. A decision about the gate pattern needs its own plan.</li>
 </ul>
 </section></main>
 </div>
 <nav class="pager" aria-label="ADR navigation"><a class="previous" href="131-participation-list-of-an-event.html">← ADR-131: The Participation List of an Event Is a Stored Input of the Revenue Report</a><a class="registry" href="index.html">ADR registry</a><span class="next"></span></nav>
-<footer class="foot">Generated from <code>132-review-session-reviews-plans-and-merges.md</code> · source SHA-256 <code>53fe0dd8bab97062c6523af22e36e6feb58cb5af9224673679484f08d1f387d9</code></footer>
+<footer class="foot">Generated from <code>132-review-session-reviews-plans-and-merges.md</code> · source SHA-256 <code>d3076c9626d1732d7c8b6c8952b6b3b37c781a07c52135f7789ebca6881a16d5</code></footer>
 </div></body></html>
