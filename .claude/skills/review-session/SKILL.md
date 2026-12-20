@@ -22,7 +22,7 @@ The full procedure is `doc/claude/review.md`. Read it. This skill is the short f
 - A merge review: the checks M1-M11, the skill `code-review`, a merge approval sheet. The user approves one SHA in the review session.
 - Write each page into `/Users/aleks/coding/SPWS-reviews/`. Give the link with the skill `present-plan`.
 - Send the findings to the worker session only when the user says so.
-- Integrate only the approved SHA. Push main only after the word of the user for the push.
+- Integrate only the approved SHA. The approval binds the SHA and its patch-id. If main moves, a merge of main with no conflict, the same patch-id and a green CI run keeps the approval (`doc/claude/review.md` section 4a). Push main only after the word of the user for the push.
 
 ## If you are a worker session
 
