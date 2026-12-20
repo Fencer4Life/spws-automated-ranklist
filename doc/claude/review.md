@@ -90,10 +90,12 @@ Note: the Release gate measures from the last PROD deploy, not from the last pus
 2. If the merge has a conflict, stop. The change needs a new merge review.
 3. Calculate the patch-id again.
 4. If the patch-id is different, stop. The change needs a new merge review.
-5. If the patch-id is the same, the approval stays. Add the new SHA and the equal patch-id to the receipt line.
-6. Continue with step 5 of section 4.
+5. Push the branch. Wait for the CI run of the new SHA in the foreground.
+6. If the CI run is not green, stop. The change needs a new merge review.
+7. If the patch-id is the same and CI is green, the approval stays. Add the new SHA, the equal patch-id and the CI run to the receipt line.
+8. Continue with step 5 of section 4.
 
-A review session that is isolated in its worktree cannot run git in the integration checkout. The approval words of the user that say "integrate" are the request to leave the worktree (`ExitWorktree` with `keep`). Run steps 4 and 5 in the integration checkout. Then enter the worktree of the review session again. If this route fails, give the user the commands with the skill `git-command-to-copy`.
+A review session that is isolated in its worktree cannot run git in the integration checkout. The approval words of the user that say "integrate" are the request to leave the worktree (`ExitWorktree` with `keep`). Run steps 5 to 8 in the integration checkout. Run section 4a in the worktree of the branch. Then enter the worktree of the review session again. If this route fails, give the user the commands with the skill `git-command-to-copy`.
 
 ## 5 · The checks of a plan review
 

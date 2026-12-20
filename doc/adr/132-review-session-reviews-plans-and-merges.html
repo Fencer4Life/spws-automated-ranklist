@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="adr-source" content="132-review-session-reviews-plans-and-merges.md">
-<meta name="adr-source-sha256" content="d3076c9626d1732d7c8b6c8952b6b3b37c781a07c52135f7789ebca6881a16d5">
+<meta name="adr-source-sha256" content="0644318f2a36df6c3efd5853ce4e713c1ee2fee8fb48db2a110ce9684f300941">
 <title>ADR-132 · A Review Session Reviews Each Plan and Each Merge, and It Alone Integrates</title>
 <link rel="stylesheet" href="assets/adr.css">
 </head>
 <body><div class="page">
 <header class="mast">
   <div><p class="eyebrow">Architecture Decision Record · 132</p><h1>A Review Session Reviews Each Plan and Each Merge, and It Alone Integrates</h1><p class="dek">Official architecture decision record for the SPWS Automated Ranklist System.</p></div>
-  <aside class="facts" aria-label="Decision metadata"><dl><div><dt>Status</dt><dd class="accepted">Accepted and released on 2026-12-20. Step 1 (the procedure, by hand) is on main <code>e6a84748</code> (CI run 50633478010, Release run 50633775832).</dd></div><div><dt>Date</dt><dd class="">2026-12-20 <strong>Relates to:</strong> <a href="094-release-docs-only-skip.html">ADR-094</a> (the Release gate skips the deploys of a run with documents only, for example a merge of step 1), <a href="082-markdown-source-generated-html-docs.html">ADR-082</a> (the procedure is a Markdown file of <code>doc/claude/</code>).</dd></div><div><dt>Source</dt><dd class=""><code>132-review-session-reviews-plans-and-merges.md</code></dd></div><div><dt>Length</dt><dd class="">118 lines</dd></div></dl></aside>
+  <aside class="facts" aria-label="Decision metadata"><dl><div><dt>Status</dt><dd class="accepted">Accepted and released on 2026-12-20. Step 1 (the procedure, by hand) is on main <code>e6a84748</code> (CI run 50633478010, Release run 50633775832).</dd></div><div><dt>Date</dt><dd class="">2026-12-20 <strong>Relates to:</strong> <a href="094-release-docs-only-skip.html">ADR-094</a> (the Release gate skips the deploys of a run with documents only, for example a merge of step 1), <a href="082-markdown-source-generated-html-docs.html">ADR-082</a> (the procedure is a Markdown file of <code>doc/claude/</code>).</dd></div><div><dt>Source</dt><dd class=""><code>132-review-session-reviews-plans-and-merges.md</code></dd></div><div><dt>Length</dt><dd class="">119 lines</dd></div></dl></aside>
   <div class="source-note"><p><strong>Status:</strong> Accepted and released on 2026-12-20. Step 1 (the procedure, by hand) is on main <code>e6a84748</code> (CI run 50633478010, Release run 50633775832).
 <strong>Date:</strong> 2026-12-20
 <strong>Relates to:</strong> <a href="094-release-docs-only-skip.html">ADR-094</a> (the Release gate skips the deploys of a run with documents only, for example a merge of step 1), <a href="082-markdown-source-generated-html-docs.html">ADR-082</a> (the procedure is a Markdown file of <code>doc/claude/</code>).
@@ -78,7 +78,7 @@ draft PR (CI) -------------&gt;  merge review (M1-M11, code review)
                               main moved?
                                 no  -&gt; integrate the SHA
                                 yes -&gt; merge main into the branch
-                                       no conflict and same patch-id?
+                                       no conflict, same patch-id, CI green?
                                          yes -&gt; receipt line (new SHA), integrate
                                          no  -&gt; stop, new merge review
                               push main  &lt;------------------- word for the push
@@ -92,9 +92,10 @@ draft PR (CI) -------------&gt;  merge review (M1-M11, code review)
 <li>If the merge has a conflict, it stops. The change needs a new merge review.</li>
 <li>It calculates the patch-id again.</li>
 <li>If the patch-id is different, it stops. The change needs a new merge review.</li>
-<li>If the patch-id is the same, the approval stays. The receipt line records the new SHA and the equal patch-id.</li>
+<li>It pushes the branch, so that CI runs on the new SHA. If the CI run is not green, it stops.</li>
+<li>If the patch-id is the same and CI is green, the approval stays. The receipt line records the new SHA, the equal patch-id and the CI run.</li>
 </ol>
-<p>The review session also compares the tree of the merge commit with the tree of the approved branch tip after the merge. The two trees must be equal.</p>
+<p>The CI run of step 5 tests the change together with the new commits of main. A commit of main can change a file that the branch does not touch, and the change can still break the branch. The review session also compares the tree of the merge commit with the tree of the approved branch tip after the merge. The two trees must be equal.</p>
 <p><strong>Evidence.</strong> The first merge of this process used the rule. The user approved <code>599fd5cb</code>. Two bot commits moved main. The merge of main gave <code>939abb33</code> with the same patch-id <code>55891acf</code>. The merge commit <code>e6a84748</code> has the same tree as <code>939abb33</code>.</p>
 <p><strong>Alternatives.</strong> B: each new SHA needs a new approval. Rejected: the user must approve again after each bot commit, and the content of the change is the same.</p>
 </section>
@@ -139,5 +140,5 @@ draft PR (CI) -------------&gt;  merge review (M1-M11, code review)
 </section></main>
 </div>
 <nav class="pager" aria-label="ADR navigation"><a class="previous" href="131-participation-list-of-an-event.html">← ADR-131: The Participation List of an Event Is a Stored Input of the Revenue Report</a><a class="registry" href="index.html">ADR registry</a><span class="next"></span></nav>
-<footer class="foot">Generated from <code>132-review-session-reviews-plans-and-merges.md</code> · source SHA-256 <code>d3076c9626d1732d7c8b6c8952b6b3b37c781a07c52135f7789ebca6881a16d5</code></footer>
+<footer class="foot">Generated from <code>132-review-session-reviews-plans-and-merges.md</code> · source SHA-256 <code>0644318f2a36df6c3efd5853ce4e713c1ee2fee8fb48db2a110ce9684f300941</code></footer>
 </div></body></html>

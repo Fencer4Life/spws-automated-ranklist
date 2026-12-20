@@ -70,7 +70,7 @@ draft PR (CI) ------------->  merge review (M1-M11, code review)
                               main moved?
                                 no  -> integrate the SHA
                                 yes -> merge main into the branch
-                                       no conflict and same patch-id?
+                                       no conflict, same patch-id, CI green?
                                          yes -> receipt line (new SHA), integrate
                                          no  -> stop, new merge review
                               push main  <------------------- word for the push
@@ -86,9 +86,10 @@ draft PR (CI) ------------->  merge review (M1-M11, code review)
 2. If the merge has a conflict, it stops. The change needs a new merge review.
 3. It calculates the patch-id again.
 4. If the patch-id is different, it stops. The change needs a new merge review.
-5. If the patch-id is the same, the approval stays. The receipt line records the new SHA and the equal patch-id.
+5. It pushes the branch, so that CI runs on the new SHA. If the CI run is not green, it stops.
+6. If the patch-id is the same and CI is green, the approval stays. The receipt line records the new SHA, the equal patch-id and the CI run.
 
-The review session also compares the tree of the merge commit with the tree of the approved branch tip after the merge. The two trees must be equal.
+The CI run of step 5 tests the change together with the new commits of main. A commit of main can change a file that the branch does not touch, and the change can still break the branch. The review session also compares the tree of the merge commit with the tree of the approved branch tip after the merge. The two trees must be equal.
 
 **Evidence.** The first merge of this process used the rule. The user approved `599fd5cb`. Two bot commits moved main. The merge of main gave `939abb33` with the same patch-id `55891acf`. The merge commit `e6a84748` has the same tree as `939abb33`.
 

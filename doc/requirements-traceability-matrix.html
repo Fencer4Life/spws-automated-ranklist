@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="doc-source" content="requirements-traceability-matrix.md">
-<meta name="doc-source-sha256" content="66a873d5312ffd02ca383f2e60cb3a2c0fd31e58832d55376ff8e9ee0b217572">
+<meta name="doc-source-sha256" content="4d89e62cb8a621f035222544d0f60b8cd854975aad030b7b3b9f740f2df60f89">
 <title>Requirements Traceability Matrix (RTM) · SPWS</title>
 <link rel="stylesheet" href="adr/assets/adr.css">
 </head>
@@ -1396,7 +1396,7 @@
 </tr>
 <tr>
 <td>NFR-23</td>
-<td><strong>Each plan has a review, and each merge into main has a review and an approval of its commit SHA.</strong> The user opened the first review session on 20 Dec 2026: &quot;the goal is to review and validate plans made in other sessions. also to approve test results, before merging&quot;. A review session reviews each plan page before the user's signature (checks P1-P13) and writes a review report. It reviews each build before the merge (checks M1-M11): the RED log and the preflight log of the SHA, the CI run of the SHA on a draft pull request, and a code review. The user approves one SHA in the review session. The approval binds the SHA and the patch-id of the change: a merge of main with no conflict and the same patch-id keeps it (ADR-132 amendment of 2026-12-20). Only the review session integrates and pushes main. A worker session never pushes main. The review pages and the logs stay in <code>/Users/aleks/coding/SPWS-reviews/</code>, outside the public repository. Step 1 is a procedure (<code>doc/claude/review.md</code>, skill <code>review-session</code>); steps 2 and 3 add the records and the gate in code.</td>
+<td><strong>Each plan has a review, and each merge into main has a review and an approval of its commit SHA.</strong> The user opened the first review session on 20 Dec 2026: &quot;the goal is to review and validate plans made in other sessions. also to approve test results, before merging&quot;. A review session reviews each plan page before the user's signature (checks P1-P13) and writes a review report. It reviews each build before the merge (checks M1-M11): the RED log and the preflight log of the SHA, the CI run of the SHA on a draft pull request, and a code review. The user approves one SHA in the review session. The approval binds the SHA and the patch-id of the change: a merge of main with no conflict, the same patch-id and a green CI run of the new SHA keeps it (ADR-132 amendment of 2026-12-20). Only the review session integrates and pushes main. A worker session never pushes main. The review pages and the logs stay in <code>/Users/aleks/coding/SPWS-reviews/</code>, outside the public repository. Step 1 is a procedure (<code>doc/claude/review.md</code>, skill <code>review-session</code>); steps 2 and 3 add the records and the gate in code.</td>
 <td>ADR-132</td>
 <td>REV.01–06</td>
 <td><strong>Released</strong> (step 1, by hand: main <code>e6a84748</code>, 2026-12-20; REV.06 built 2026-12-20, branch <code>claude/review-approval-survives-bot-commits</code>)</td>
@@ -11606,7 +11606,7 @@
 </tr>
 <tr>
 <td>REV.06</td>
-<td>If main moves after the approval, a merge of main with no conflict and the same patch-id keeps the approval, and the receipt line records the new SHA.</td>
+<td>If main moves after the approval, a merge of main with no conflict, the same patch-id and a green CI run of the new SHA keeps the approval, and the receipt line records the new SHA.</td>
 <td>record</td>
 <td>the receipt line of REV.04 (<code>599fd5cb</code> to <code>939abb33</code>, patch-id <code>55891acf</code>)</td>
 <td>Built (2026-12-20)</td>
@@ -11624,5 +11624,5 @@
 </section></main>
 </div>
 <nav class="pager" aria-label="Documentation navigation"><a class="registry" href="handbook/index.html">← Current handbook</a><a class="next" href="adr/index.html">ADR registry →</a></nav>
-<footer class="foot">Generated from <code>requirements-traceability-matrix.md</code> · source SHA-256 <code>66a873d5312ffd02ca383f2e60cb3a2c0fd31e58832d55376ff8e9ee0b217572</code></footer>
+<footer class="foot">Generated from <code>requirements-traceability-matrix.md</code> · source SHA-256 <code>4d89e62cb8a621f035222544d0f60b8cd854975aad030b7b3b9f740f2df60f89</code></footer>
 </div></body></html>
