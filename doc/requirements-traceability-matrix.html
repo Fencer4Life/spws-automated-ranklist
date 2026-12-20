@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="doc-source" content="requirements-traceability-matrix.md">
-<meta name="doc-source-sha256" content="7aef2d930dd13ccbdd7337ecbe3fd4eb0a8d46ed04f0579ad7679b6b3de182ab">
+<meta name="doc-source-sha256" content="739b2260fdb43f0842c9b99855f4239013b725a12e75770f261022946ff20e03">
 <title>Requirements Traceability Matrix (RTM) · SPWS</title>
 <link rel="stylesheet" href="adr/assets/adr.css">
 </head>
@@ -1342,7 +1342,7 @@
 <td>FR-199</td>
 <td><strong>The club of an entry is a club of the club table.</strong> The registration form and the admin edit of an entry have a club box that accepts only a club of <code>tbl_fencing_club</code> (<code>fn_fencing_club_suggestions</code>: 8 clubs at most for 2 letters or more, the clubs of the form's country first). A club has a short name of 45 characters at most and can have a long name and Latin names (rules R1 to R8). An entry stores the club ID and no club text (R9). The seed files carry the short name, in Latin letters, only from an entry with the consent version v1.5 or later (R5, R10). The results and the ranklist get no club; in release 2 the admin gets one Telegram message for each event with the club names that the table does not have (R11). The source of the table is <code>supabase/club_list/fencing_clubs.csv</code>. Plan <code>doc/plans/club-in-registration-form-plan-2026-12-20.html</code> (rev 4, signed 2026-12-20). ADR-080 amendment of 2026-12-20.</td>
 <td>CLUB.01–35</td>
-<td><strong>Built</strong> (2026-12-20, LOCAL; not released); CLUB.33–35 <strong>Planned</strong></td>
+<td><strong>Released</strong> CLUB.01–32 (2026-12-20, main a8d5f49a, CERT + PROD; CI run 50668651040, Release run 50668887708). CLUB.33–35 <strong>Planned</strong> (releases 2 and 3).</td>
 <td></td>
 </tr>
 <tr>
@@ -10993,7 +10993,7 @@
 </table></div>
 </section>
 <section class="section-card detail"><h2 id="the-club-of-an-entry-is-a-club-of-the-club-table-club-fr-199">The club of an entry is a club of the club table (CLUB.*, FR-199)</h2>
-<p>Acceptance IDs of plan <code>doc/plans/club-in-registration-form-plan-2026-12-20.html</code> (rev 4, signed by the user on 2026-12-20: &quot;I sign the plan&quot;). ADR-080 amendment of 2026-12-20. Each club and each person of a test is invented; CLUB.05 reads the club SPWS, which decision D10 of the plan names. Release 1 is built on LOCAL and is not released. CLUB.19 uses the list that the user signed on 2026-12-20 (<code>doc/plans/club-old-texts-connection-list-2026-12-20.html</code>, rev 2: 137 texts with a club, 39 texts with no club). CLUB.33 and CLUB.34 are release 2. CLUB.35 is release 3.</p>
+<p>Acceptance IDs of plan <code>doc/plans/club-in-registration-form-plan-2026-12-20.html</code> (rev 4, signed by the user on 2026-12-20: &quot;I sign the plan&quot;). ADR-080 amendment of 2026-12-20. Each club and each person of a test is invented; CLUB.05 reads the club SPWS, which decision D10 of the plan names. The review session released release 1 to CERT and PROD on 2026-12-20 (PR 29 merged as ac36c115, main a8d5f49a, CI run 50668651040, Release run 50668887708). The first Release run 50663428025 stopped in <code>deploy-cert</code>. <code>scripts/apply-migrations.sh</code> could not send the data migration of 614 KB as one argument. PR 30 sends each migration in a file. The review session read CERT and PROD on 2026-12-20. Each has 3,823 clubs, and the club SPWS has no town. 186 of 233 entries with a club text have a club. The schema fingerprint of CERT and PROD is equal. CLUB.19 uses the list that the user signed on 2026-12-20 (<code>doc/plans/club-old-texts-connection-list-2026-12-20.html</code>, rev 2: 137 texts with a club, 39 texts with no club). CLUB.33 and CLUB.34 are release 2. CLUB.35 is release 3.</p>
 <div class="tablewrap"><table>
 <thead>
 <tr>
@@ -11010,224 +11010,224 @@
 <td>The club table refuses a club with no short name.</td>
 <td>pgTAP</td>
 <td><code>supabase/tests/168_fencing_club.sql</code></td>
-<td><strong>Built</strong> (2026-12-20, LOCAL; not released)</td>
+<td><strong>Released</strong> (2026-12-20, main a8d5f49a, CERT + PROD)</td>
 </tr>
 <tr>
 <td>CLUB.02</td>
 <td>The club table refuses a short name above 45 characters.</td>
 <td>pgTAP</td>
 <td><code>supabase/tests/168_fencing_club.sql</code></td>
-<td><strong>Built</strong> (2026-12-20, LOCAL; not released)</td>
+<td><strong>Released</strong> (2026-12-20, main a8d5f49a, CERT + PROD)</td>
 </tr>
 <tr>
 <td>CLUB.03</td>
 <td>One country has no two clubs with the same folded short name.</td>
 <td>pgTAP</td>
 <td><code>supabase/tests/168_fencing_club.sql</code></td>
-<td><strong>Built</strong> (2026-12-20, LOCAL; not released)</td>
+<td><strong>Released</strong> (2026-12-20, main a8d5f49a, CERT + PROD)</td>
 </tr>
 <tr>
 <td>CLUB.04</td>
 <td>A visitor cannot read the club table. A visitor can run the search function. A signed-in administrator can read the club table (the admin entry list reads the club of an entry) and cannot write it (merge review B1, 2026-12-20).</td>
 <td>pgTAP</td>
 <td><code>supabase/tests/168_fencing_club.sql</code>, <code>supabase/tests/52_security_posture.sql</code></td>
-<td><strong>Built</strong> (2026-12-20, LOCAL; not released)</td>
+<td><strong>Released</strong> (2026-12-20, main a8d5f49a, CERT + PROD)</td>
 </tr>
 <tr>
 <td>CLUB.05</td>
 <td>The search finds the club „SPWS” for „SPWS”, „spws” and „weteran”. The club SPWS has no town (the user, 2026-12-20: „SPWS without any city or additional words”).</td>
 <td>pgTAP</td>
 <td><code>supabase/tests/168_fencing_club.sql</code></td>
-<td><strong>Built</strong> (2026-12-20, LOCAL; not released)</td>
+<td><strong>Released</strong> (2026-12-20, main a8d5f49a, CERT + PROD)</td>
 </tr>
 <tr>
 <td>CLUB.06</td>
 <td>The search ignores accents.</td>
 <td>pgTAP</td>
 <td><code>supabase/tests/168_fencing_club.sql</code></td>
-<td><strong>Built</strong> (2026-12-20, LOCAL; not released)</td>
+<td><strong>Released</strong> (2026-12-20, main a8d5f49a, CERT + PROD)</td>
 </tr>
 <tr>
 <td>CLUB.07</td>
 <td>The search finds a club by its Cyrillic name and by its Latin name.</td>
 <td>pgTAP</td>
 <td><code>supabase/tests/168_fencing_club.sql</code></td>
-<td><strong>Built</strong> (2026-12-20, LOCAL; not released)</td>
+<td><strong>Released</strong> (2026-12-20, main a8d5f49a, CERT + PROD)</td>
 </tr>
 <tr>
 <td>CLUB.08</td>
 <td>The search finds a club by its code.</td>
 <td>pgTAP</td>
 <td><code>supabase/tests/168_fencing_club.sql</code></td>
-<td><strong>Built</strong> (2026-12-20, LOCAL; not released)</td>
+<td><strong>Released</strong> (2026-12-20, main a8d5f49a, CERT + PROD)</td>
 </tr>
 <tr>
 <td>CLUB.09</td>
 <td>The clubs of the country of the form are first. In them, a match at the start of the short name is first.</td>
 <td>pgTAP</td>
 <td><code>supabase/tests/168_fencing_club.sql</code></td>
-<td><strong>Built</strong> (2026-12-20, LOCAL; not released)</td>
+<td><strong>Released</strong> (2026-12-20, main a8d5f49a, CERT + PROD)</td>
 </tr>
 <tr>
 <td>CLUB.10</td>
 <td>The search gives 8 clubs at most, and no club for 1 letter.</td>
 <td>pgTAP</td>
 <td><code>supabase/tests/168_fencing_club.sql</code></td>
-<td><strong>Built</strong> (2026-12-20, LOCAL; not released)</td>
+<td><strong>Released</strong> (2026-12-20, main a8d5f49a, CERT + PROD)</td>
 </tr>
 <tr>
 <td>CLUB.11</td>
 <td>The search does not show a club that is not active.</td>
 <td>pgTAP</td>
 <td><code>supabase/tests/168_fencing_club.sql</code></td>
-<td><strong>Built</strong> (2026-12-20, LOCAL; not released)</td>
+<td><strong>Released</strong> (2026-12-20, main a8d5f49a, CERT + PROD)</td>
 </tr>
 <tr>
 <td>CLUB.12</td>
 <td>Each of the three write functions stores the club ID and keeps no club text. An edit with no club removes the club.</td>
 <td>pgTAP</td>
 <td><code>supabase/tests/168_fencing_club.sql</code>, <code>supabase/tests/78_registration_club.sql</code></td>
-<td><strong>Built</strong> (2026-12-20, LOCAL; not released)</td>
+<td><strong>Released</strong> (2026-12-20, main a8d5f49a, CERT + PROD)</td>
 </tr>
 <tr>
 <td>CLUB.13</td>
 <td>A write function refuses a club ID that the club table does not have.</td>
 <td>pgTAP</td>
 <td><code>supabase/tests/168_fencing_club.sql</code></td>
-<td><strong>Built</strong> (2026-12-20, LOCAL; not released)</td>
+<td><strong>Released</strong> (2026-12-20, main a8d5f49a, CERT + PROD)</td>
 </tr>
 <tr>
 <td>CLUB.14</td>
 <td>The export gives the short name for an entry with consent v1.5.</td>
 <td>pgTAP</td>
 <td><code>supabase/tests/168_fencing_club.sql</code>, <code>supabase/tests/76_ftl_export_entries.sql</code></td>
-<td><strong>Built</strong> (2026-12-20, LOCAL; not released)</td>
+<td><strong>Released</strong> (2026-12-20, main a8d5f49a, CERT + PROD)</td>
 </tr>
 <tr>
 <td>CLUB.15</td>
 <td>The export gives no club for an entry with v1.4, with no version or with no club, and never the old club text.</td>
 <td>pgTAP</td>
 <td><code>supabase/tests/168_fencing_club.sql</code></td>
-<td><strong>Built</strong> (2026-12-20, LOCAL; not released)</td>
+<td><strong>Released</strong> (2026-12-20, main a8d5f49a, CERT + PROD)</td>
 </tr>
 <tr>
 <td>CLUB.16</td>
 <td>The export gives the Latin short name of a club with a different alphabet.</td>
 <td>pgTAP</td>
 <td><code>supabase/tests/168_fencing_club.sql</code></td>
-<td><strong>Built</strong> (2026-12-20, LOCAL; not released)</td>
+<td><strong>Released</strong> (2026-12-20, main a8d5f49a, CERT + PROD)</td>
 </tr>
 <tr>
 <td>CLUB.17</td>
 <td>The version comparison reads numbers: v1.10 is later than v1.5.</td>
 <td>pgTAP</td>
 <td><code>supabase/tests/168_fencing_club.sql</code></td>
-<td><strong>Built</strong> (2026-12-20, LOCAL; not released)</td>
+<td><strong>Released</strong> (2026-12-20, main a8d5f49a, CERT + PROD)</td>
 </tr>
 <tr>
 <td>CLUB.18</td>
 <td>The name list under SURNAME gives the club of the newest entry of the person, only from an entry with consent v1.5 or later.</td>
 <td>pgTAP</td>
 <td><code>supabase/tests/168_fencing_club.sql</code>, <code>supabase/tests/138_registration_name_suggestions.sql</code></td>
-<td><strong>Built</strong> (2026-12-20, LOCAL; not released)</td>
+<td><strong>Released</strong> (2026-12-20, main a8d5f49a, CERT + PROD)</td>
 </tr>
 <tr>
 <td>CLUB.19</td>
 <td>The connection gives each old club text of the signed list its club (<code>fn_connect_old_club_texts</code>): case and accents ignored, no text changed, an entry with a club keeps it, a text that is not in the list gets no club, a second run changes no entry.</td>
 <td>pgTAP</td>
 <td><code>supabase/tests/169_club_old_texts.sql</code> (CLUB.19a–g)</td>
-<td><strong>Built</strong> (2026-12-20, LOCAL)</td>
+<td><strong>Released</strong> (2026-12-20, main a8d5f49a, CERT + PROD)</td>
 </tr>
 <tr>
 <td>CLUB.20</td>
 <td>The fingerprint and the row copy of an event carry the club ID, and the PROD to CERT path reads it.</td>
 <td>pgTAP, pytest</td>
 <td><code>supabase/tests/168_fencing_club.sql</code>, <code>python/tests/test_promotion_refresh.py</code>, <code>python/tests/test_promotion_identity.py</code></td>
-<td><strong>Built</strong> (2026-12-20, LOCAL; not released)</td>
+<td><strong>Released</strong> (2026-12-20, main a8d5f49a, CERT + PROD)</td>
 </tr>
 <tr>
 <td>CLUB.21</td>
 <td>The TypeScript builder writes <code>Club=&quot;short name&quot;</code>, and <code>Club=&quot;&quot;</code> for an entry with no club.</td>
 <td>Vitest</td>
 <td><code>frontend/tests/ftlSeedExport.test.ts</code></td>
-<td><strong>Built</strong> (2026-12-20, LOCAL; not released)</td>
+<td><strong>Released</strong> (2026-12-20, main a8d5f49a, CERT + PROD)</td>
 </tr>
 <tr>
 <td>CLUB.22</td>
 <td>The Python builder writes the same bytes. The club of an entry needs the consent v1.5, and the old club text is never the club.</td>
 <td>pytest</td>
 <td><code>python/tests/test_ftl_seed_export.py</code></td>
-<td><strong>Built</strong> (2026-12-20, LOCAL; not released)</td>
+<td><strong>Released</strong> (2026-12-20, main a8d5f49a, CERT + PROD)</td>
 </tr>
 <tr>
 <td>CLUB.23</td>
 <td>A club name with an ampersand, a quotation mark, an angle bracket and „Ł” is correct XML.</td>
 <td>Vitest, pytest</td>
 <td><code>frontend/tests/ftlSeedExport.test.ts</code>, <code>python/tests/test_ftl_seed_export.py</code></td>
-<td><strong>Built</strong> (2026-12-20, LOCAL; not released)</td>
+<td><strong>Released</strong> (2026-12-20, main a8d5f49a, CERT + PROD)</td>
 </tr>
 <tr>
 <td>CLUB.24</td>
 <td>The club list opens after 2 letters and 200 ms, and shows two lines for each club.</td>
 <td>Vitest</td>
 <td><code>frontend/tests/ClubSuggest.test.ts</code>, <code>frontend/tests/api.registration.test.ts</code></td>
-<td><strong>Built</strong> (2026-12-20, LOCAL; not released)</td>
+<td><strong>Released</strong> (2026-12-20, main a8d5f49a, CERT + PROD)</td>
 </tr>
 <tr>
 <td>CLUB.25</td>
 <td>A pick puts the short name in the box, and the form sends the club ID and no club text.</td>
 <td>Vitest</td>
 <td><code>frontend/tests/ClubSuggest.test.ts</code>, <code>frontend/tests/RegistrationForm.test.ts</code>, <code>frontend/tests/api.registration.test.ts</code></td>
-<td><strong>Built</strong> (2026-12-20, LOCAL; not released)</td>
+<td><strong>Released</strong> (2026-12-20, main a8d5f49a, CERT + PROD)</td>
 </tr>
 <tr>
 <td>CLUB.26</td>
 <td>A text with no pick becomes empty, the form says why, and the form sends no club.</td>
 <td>Vitest</td>
 <td><code>frontend/tests/ClubSuggest.test.ts</code>, <code>frontend/tests/RegistrationForm.test.ts</code></td>
-<td><strong>Built</strong> (2026-12-20, LOCAL; not released)</td>
+<td><strong>Released</strong> (2026-12-20, main a8d5f49a, CERT + PROD)</td>
 </tr>
 <tr>
 <td>CLUB.27</td>
 <td>The arrow keys, Enter and Escape work as in the SURNAME list.</td>
 <td>Vitest</td>
 <td><code>frontend/tests/ClubSuggest.test.ts</code></td>
-<td><strong>Built</strong> (2026-12-20, LOCAL; not released)</td>
+<td><strong>Released</strong> (2026-12-20, main a8d5f49a, CERT + PROD)</td>
 </tr>
 <tr>
 <td>CLUB.28</td>
 <td>A failed search request leaves the box usable, with no club.</td>
 <td>Vitest</td>
 <td><code>frontend/tests/ClubSuggest.test.ts</code></td>
-<td><strong>Built</strong> (2026-12-20, LOCAL; not released)</td>
+<td><strong>Released</strong> (2026-12-20, main a8d5f49a, CERT + PROD)</td>
 </tr>
 <tr>
 <td>CLUB.29</td>
 <td>The admin edit of an entry uses the same list and sends the club ID.</td>
 <td>Vitest</td>
 <td><code>frontend/tests/EntryEdit.test.ts</code></td>
-<td><strong>Built</strong> (2026-12-20, LOCAL; not released)</td>
+<td><strong>Released</strong> (2026-12-20, main a8d5f49a, CERT + PROD)</td>
 </tr>
 <tr>
 <td>CLUB.30</td>
 <td>The form shows the new club line of the consent screen („Klub — do plików startowych, publicznych wyników zawodów i podpowiedzi w formularzu zgłoszeń”, merge review Q1) and sends the consent version v1.5.</td>
 <td>Vitest</td>
 <td><code>frontend/tests/RegistrationForm.test.ts</code></td>
-<td><strong>Built</strong> (2026-12-20, LOCAL; not released)</td>
+<td><strong>Released</strong> (2026-12-20, main a8d5f49a, CERT + PROD)</td>
 </tr>
 <tr>
 <td>CLUB.31</td>
 <td>The newest data migration is the text that the tool makes from the club list file, with the ID of each club.</td>
 <td>pytest</td>
 <td><code>python/tests/test_club_list.py</code></td>
-<td><strong>Built</strong> (2026-12-20, LOCAL; not released)</td>
+<td><strong>Released</strong> (2026-12-20, main a8d5f49a, CERT + PROD)</td>
 </tr>
 <tr>
 <td>CLUB.32</td>
 <td>The club list file has no two rows with one ID, no short name above the limit and no two clubs of one country with one short name.</td>
 <td>pytest</td>
 <td><code>python/tests/test_club_list.py</code></td>
-<td><strong>Built</strong> (2026-12-20, LOCAL; not released)</td>
+<td><strong>Released</strong> (2026-12-20, main a8d5f49a, CERT + PROD)</td>
 </tr>
 <tr>
 <td>CLUB.33</td>
@@ -11892,5 +11892,5 @@
 </section></main>
 </div>
 <nav class="pager" aria-label="Documentation navigation"><a class="registry" href="handbook/index.html">← Current handbook</a><a class="next" href="adr/index.html">ADR registry →</a></nav>
-<footer class="foot">Generated from <code>requirements-traceability-matrix.md</code> · source SHA-256 <code>7aef2d930dd13ccbdd7337ecbe3fd4eb0a8d46ed04f0579ad7679b6b3de182ab</code></footer>
+<footer class="foot">Generated from <code>requirements-traceability-matrix.md</code> · source SHA-256 <code>739b2260fdb43f0842c9b99855f4239013b725a12e75770f261022946ff20e03</code></footer>
 </div></body></html>
