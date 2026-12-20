@@ -28,10 +28,10 @@ The full procedure is `doc/claude/review.md`. Read it. This skill is the short f
 
 Follow `doc/claude/planning.md` §17:
 
-1. When the plan page is ready, tell the user: "ready for the plan review".
-2. Write the RED log of the new tests to `SPWS-reviews/logs/<branch>-red.log`.
+1. When the plan page is ready, tell the user: "ready for the plan review". When you ask for the signature, give the sha256 of the page. If it is not the reviewed sha256, ask for a new plan review.
+2. Write the RED log of the new tests to `/Users/aleks/coding/SPWS-reviews/logs/<name>-red.log`. The name is the branch with each `/` as `-`.
 3. Commit on the branch, and set the branch description.
-4. Write the preflight log: `scripts/preflight.sh 2>&1 | tee /Users/aleks/coding/SPWS-reviews/logs/<branch>-<sha>.log`.
+4. Write the preflight log: `mkdir -p /Users/aleks/coding/SPWS-reviews/logs && set -o pipefail && scripts/preflight.sh 2>&1 | tee /Users/aleks/coding/SPWS-reviews/logs/<name>-<sha>.log`. The last line of a green log is "All gates passed."
 5. Push the branch, and open a draft pull request with `gh pr create --draft`.
 6. Tell the user: "SHA <x> is ready for the merge review".
 7. Never push main.

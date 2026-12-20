@@ -51,13 +51,13 @@ The report has five parts:
 | Correction | A wrong fact or a wrong sentence. The worker session corrects it. |
 | Note | Information. No change is necessary. |
 
-The verdict is "ready for your signature" or "not ready". The user signs in the worker session.
+The verdict is "ready for your signature" or "not ready". The verdict applies only to the reviewed sha256. The user signs in the worker session. The worker session gives the sha256 of the page when it asks for the signature. A page with a different sha256 needs a new plan review.
 
 ## 3 · A merge review
 
 1. The user names the branch in chat.
 2. Read the commit SHA of the branch tip.
-3. Read the RED log and the preflight log of that SHA in `SPWS-reviews/logs/`.
+3. Read the RED log and the preflight log of that SHA in `/Users/aleks/coding/SPWS-reviews/logs/`. The last line of a green preflight log is "All gates passed."
 4. Read the CI run of the SHA on the draft pull request (`gh pr checks`, `gh run view`).
 5. Do the checks M1-M11 (section 6).
 6. Run the skill `code-review` on the diff. Use medium. Use high when the diff changes a migration, the scoring engine (ADR-102) or the ingest.
