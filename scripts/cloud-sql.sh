@@ -17,6 +17,10 @@
 #   scripts/cloud-sql.sh <cert|prod> "SELECT count(*) FROM tbl_registration;"
 #   scripts/cloud-sql.sh prod < some-query.sql
 #
+# Give a large SQL on stdin: "$2" is a command-line argument of this script,
+# and Linux limits one argument to 128 KB. The script itself sends the SQL in a
+# body file, never in an argument (SQLBODY.04-05).
+#
 # Environment:
 #   SUPABASE_ACCESS_TOKEN  Management API personal access token. Read from .env,
 #                          falling back to the environment (supabase-token.sh;
@@ -41,7 +45,10 @@ SQL="${2:-}"
 if [ -z "$SQL" ]; then
   SQL="$(cat)"
 fi
-if [ -z "${SQL// /}" ]; then
+# A builtin regex, not "${SQL// /}": bash 3.2 (macOS) needs minutes for that
+# substitution on a SQL of 1 MB.
+NOT_BLANK='[^[:space:]]'
+if ! [[ $SQL =~ $NOT_BLANK ]]; then
   echo "ERROR: no SQL supplied (pass as \$2 or on stdin)" >&2
   exit 1
 fi
@@ -87,11 +94,13 @@ fi
 # Take the first WORD, not the first six characters of the whitespace-stripped
 # statement — "WITH f AS (SELECT ..." collapses to "WITHfA" and never matches,
 # so read-only CTEs were being sent to the confirmation gate. Failing safe, but
-# wrong. Leading SQL comments are stripped first.
+# wrong. Leading SQL comments are stripped first. `sed -n 1p` reads all of its
+# input: `head -1` closed the pipe early, and with pipefail a large SQL ended
+# the script with SIGPIPE (141).
 FIRST_WORD="$(printf '%s' "$SQL" \
   | sed -E 's@/\*([^*]|\*[^/])*\*/@ @g' \
   | sed -E 's@--[^\n]*@ @g' \
-  | grep -oiE '[a-z]+' | head -1 | tr '[:lower:]' '[:upper:]')"
+  | grep -oiE '[a-z]+' | sed -n 1p | tr '[:lower:]' '[:upper:]')"
 case "$FIRST_WORD" in
   SELECT|WITH|EXPLAIN|SHOW|TABLE|VALUES)
     ;;
@@ -105,11 +114,19 @@ case "$FIRST_WORD" in
     ;;
 esac
 
+# The SQL and the JSON body go through files, never through a command-line
+# argument (Linux: 128 KB for one argument). printf is a builtin: no limit.
+SQL_FILE="$(mktemp "${TMPDIR:-/tmp}/spws-sql.XXXXXX")"
+BODY_FILE="$(mktemp "${TMPDIR:-/tmp}/spws-body.XXXXXX")"
+trap 'rm -f "$SQL_FILE" "$BODY_FILE"' EXIT
+printf '%s' "$SQL" > "$SQL_FILE"
+jq -n --rawfile q "$SQL_FILE" '{query: $q}' > "$BODY_FILE"
+
 RESPONSE=$(curl -s -w "\n%{http_code}" \
   -X POST "https://api.supabase.com/v1/projects/${REF}/database/query" \
   -H "Authorization: Bearer ${TOKEN}" \
   -H "Content-Type: application/json" \
-  -d "$(jq -n --arg q "$SQL" '{query: $q}')")
+  --data-binary @"$BODY_FILE")
 
 HTTP_CODE=$(echo "$RESPONSE" | tail -1)
 BODY=$(echo "$RESPONSE" | sed '$d')

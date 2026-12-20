@@ -76,11 +76,19 @@ elif [ "$MODE" = "cloud" ]; then
     exit 1
   fi
 
+  # The SQL and the JSON body go through files, never through a command-line
+  # argument (Linux: 128 KB for one argument), as in each sender (SQLBODY.07).
+  SQL_FILE="$(mktemp "${TMPDIR:-/tmp}/spws-sql.XXXXXX")"
+  BODY_FILE="$(mktemp "${TMPDIR:-/tmp}/spws-body.XXXXXX")"
+  trap 'rm -f "$SQL_FILE" "$BODY_FILE"' EXIT
+  printf '%s' "$FINGERPRINT_SQL" > "$SQL_FILE"
+  jq -n --rawfile q "$SQL_FILE" '{query: $q}' > "$BODY_FILE"
+
   RESPONSE=$(curl -s -w "\n%{http_code}" \
     -X POST "https://api.supabase.com/v1/projects/${SUPABASE_REF}/database/query" \
     -H "Authorization: Bearer ${SUPABASE_ACCESS_TOKEN}" \
     -H "Content-Type: application/json" \
-    -d "$(jq -n --arg q "$FINGERPRINT_SQL" '{query: $q}')")
+    --data-binary @"$BODY_FILE")
 
   HTTP_CODE=$(echo "$RESPONSE" | tail -1)
   BODY=$(echo "$RESPONSE" | sed '$d')

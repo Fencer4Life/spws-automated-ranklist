@@ -113,12 +113,18 @@ SQL="SELECT json_build_object(
                  AND p.proname NOT IN ($ALLOWLIST))
 ) AS posture;"
 
-PAYLOAD=$(python3 -c 'import json,sys;print(json.dumps({"query":sys.stdin.read()}))' <<<"$SQL")
+# The SQL and the JSON body go through files, never through a command-line
+# argument (Linux: 128 KB for one argument), as in each sender (SQLBODY.07).
+SQL_FILE="$(mktemp "${TMPDIR:-/tmp}/spws-sql.XXXXXX")"
+BODY_FILE="$(mktemp "${TMPDIR:-/tmp}/spws-body.XXXXXX")"
+trap 'rm -f "$SQL_FILE" "$BODY_FILE"' EXIT
+printf '%s' "$SQL" > "$SQL_FILE"
+jq -n --rawfile q "$SQL_FILE" '{query: $q}' > "$BODY_FILE"
 
 RESP=$(curl -s -X POST \
   -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" \
   -H "Content-Type: application/json" \
-  -d "$PAYLOAD" \
+  --data-binary @"$BODY_FILE" \
   "https://api.supabase.com/v1/projects/$REF/database/query")
 
 echo "=== ADR-083 security posture: $LABEL ==="

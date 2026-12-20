@@ -34,6 +34,13 @@ fi
 
 API_URL="https://api.supabase.com/v1/projects/${SUPABASE_REF}/database/query"
 
+# The JSON body goes through a file, never through a command-line argument:
+# Linux limits one argument to 128 KB, and a data migration of 614 KB stopped
+# deploy-cert on 20 Dec 2026 ("jq: Argument list too long"). jq reads the
+# migration file and writes the body file; curl sends that file (SQLBODY.01-03).
+BODY_FILE="$(mktemp "${TMPDIR:-/tmp}/spws-body.XXXXXX")"
+trap 'rm -f "$BODY_FILE"' EXIT
+
 # Step 1: Get pending migrations
 echo "=== Checking pending migrations for $TARGET_ENV ==="
 PENDING_OUTPUT=$("$SCRIPT_DIR/check-new-migrations.sh" "$TARGET_ENV")
@@ -70,13 +77,13 @@ while IFS= read -r filename; do
   fi
 
   echo "  Applying: $filename"
-  SQL_CONTENT=$(cat "$FILEPATH")
+  jq -n --rawfile q "$FILEPATH" '{query: $q}' > "$BODY_FILE"
 
   RESPONSE=$(curl -s -w "\n%{http_code}" \
     -X POST "$API_URL" \
     -H "Authorization: Bearer ${SUPABASE_ACCESS_TOKEN}" \
     -H "Content-Type: application/json" \
-    -d "$(jq -n --arg q "$SQL_CONTENT" '{query: $q}')")
+    --data-binary @"$BODY_FILE")
 
   HTTP_CODE=$(echo "$RESPONSE" | tail -1)
   BODY=$(echo "$RESPONSE" | sed '$d')
