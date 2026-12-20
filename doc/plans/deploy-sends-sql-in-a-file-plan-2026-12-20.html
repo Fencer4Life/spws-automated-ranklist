@@ -126,11 +126,12 @@
 <body>
 <div class="wrap">
 
-  <p class="eyebrow">Deploy script · incident 20 Dec 2026, decision D1 A · fix plan · rev 1 · 20 Dec 2026 · signed 20 Dec 2026</p>
+  <p class="eyebrow">Deploy script · incident 20 Dec 2026, decision D1 A · fix plan · rev 1 · 20 Dec 2026 · signed 20 Dec 2026 · released 20 Dec 2026</p>
   <h1>The deploy sends the SQL in a file, not in a command-line argument</h1>
   <p class="dek">Release run 50663428025 stopped in deploy-cert on the data migration <code>20261226000002_fencing_club_data.sql</code> (614 KB). The script <code>scripts/apply-migrations.sh</code> gives the full SQL text to <code>jq</code> as one command-line argument, and Linux limits one argument to 128 KB. This plan changes the script, and the 4 other scripts with the same pattern, so that <b>no command-line argument holds SQL text</b>. No code, and no test, before your signature.</p>
   <div class="meta">
     <span class="pill"><span class="dot"></span>Plan rev 1: SIGNED in chat, 20 Dec 2026: "Sign, E1 E2 = A".</span>
+    <span class="pill"><span class="dot"></span>RELEASED 20 Dec 2026: main a8d5f49a, Release 50668887708.</span>
     <span class="pill">Incident: D1 A, D3 A, D4 A.</span>
     <span class="pill">No migration, no workflow change.</span>
     <span class="pill">CERT and PROD: no change by this session.</span>
@@ -432,6 +433,10 @@ jq -n --rawfile q "$SQL_FILE" '{query: $q}' &gt; "$BODY_FILE"
       <li>Then option B of the incident follows (decided as the fallback of D1): the club tool writes the clubs as several data migrations below 100 KB each. That is a new plan.</li>
       <li>CERT must be clean before that Release (decision D2 A, the task of the review session). If not, the Release fails at migration 1 again (<code>CREATE TABLE tbl_fencing_club</code>), for a different cause.</li>
     </ul>
+    <div class="note good">
+      <p class="lede">Resolved on 20 Dec 2026: the API accepted 614 KB</p>
+      <p>Release 50668887708 sent the data migration <code>20261226000002_fencing_club_data.sql</code> (614 KB) in a body file, first in deploy-cert, then in deploy-prod. The Management API accepted it both times. Option B (split the data migration) is not necessary.</p>
+    </div>
   </section>
 
   <section>
@@ -475,6 +480,22 @@ jq -n --rawfile q "$SQL_FILE" '{query: $q}' &gt; "$BODY_FILE"
       <li><b>The RTM rows are under NFR-18</b> (note R2 of the plan review). NFR-18 has the same scope: each caller of the Management API, the shell scripts too. Its text now has the rule of this plan. The workflows section of the RTM has no SQLBODY row.</li>
       <li><b>The first word of <code>cloud-sql.sh</code>.</b> <code>head -1</code> closed the pipe early, and with <code>pipefail</code> a large SQL ended the script with SIGPIPE (exit 141). The script now uses <code>sed -n 1p</code>, which reads all of its input.</li>
     </ol>
+  </section>
+
+  <section>
+    <p class="kicker">Release record · 20 Dec 2026</p>
+    <h2>Released to CERT and PROD</h2>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Fact</th><th>Evidence</th></tr></thead>
+      <tbody>
+        <tr><td>The review session merged PR 30 (45debbc1) on the approval of the user. The merge commit is a8d5f49a, and its tree is the tree of 45debbc1 (eee7b80b).</td><td><code>git rev-parse a8d5f49a^{tree} 45debbc1^{tree}</code></td></tr>
+        <tr><td>CI passed: 7 of 7 jobs.</td><td>CI run 50668651040 on a8d5f49a.</td></tr>
+        <tr><td>The Release passed in each job. The user approved deploy-prod.</td><td>Release run 50668887708 on a8d5f49a: gate, build, deploy-pages, deploy-cert, deploy-prod, Release notes.</td></tr>
+        <tr><td>deploy-cert and deploy-prod each applied migrations 1 to 5 of the club change. Each sent the data migration of 614 KB in a body file, and the API answered OK.</td><td>Log of run 50668887708: "Applying: 20261226000002_fencing_club_data.sql", then "OK", in each deploy job.</td></tr>
+        <tr><td>The schema fingerprint is 9a8e6a2d3a387b6d7b7cf6cea65a7ad9 on CERT and on PROD.</td><td>Log of run 50668887708: "Fingerprint OK" in each deploy job.</td></tr>
+        <tr><td>CERT and PROD each hold 3,823 clubs, and 186 entries with a club.</td><td>Read-only query through <code>scripts/cloud-sql.sh</code> on 20 Dec 2026, after the Release.</td></tr>
+      </tbody>
+    </table></div>
   </section>
 
   <p class="foot">Fix plan · deploy script · 20 Dec 2026 · incident page: /Users/aleks/coding/SPWS-reviews/incident-cert-deploy-large-migration-2026-12-20.html</p>

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="doc-source" content="requirements-traceability-matrix.md">
-<meta name="doc-source-sha256" content="bc57f227d5692fed12952769e996691a164b4fed4e0539544885d31c58cfbab2">
+<meta name="doc-source-sha256" content="739b2260fdb43f0842c9b99855f4239013b725a12e75770f261022946ff20e03">
 <title>Requirements Traceability Matrix (RTM) · SPWS</title>
 <link rel="stylesheet" href="adr/assets/adr.css">
 </head>
@@ -1371,7 +1371,7 @@
 <td>One rule for the Supabase Management API token: every reader (pipeline, scrapers, tools, tests and shell scripts) reads <code>SUPABASE_ACCESS_TOKEN</code> through <code>python/supabase_token.py</code> or <code>scripts/supabase-token.sh</code>, which take the checkout's <code>.env</code> before the process environment (<code>CLOUD_SQL_TOKEN_FROM_ENV=1</code> inverts it; CI ships no <code>.env</code>); no test is handed the real token; preflight fails on a reader that goes round the helpers; the SessionStart hook names both in every session's context and links the primary's <code>.env</code> into the registered integration checkout, where preflight runs before a push, when it lacks one Each script that sends SQL to the Management API endpoint <code>/database/query</code> sends it in a body file, never in a command-line argument: jq reads the SQL from a file and writes the JSON body into a temporary file, curl sends that file with <code>--data-binary</code>, and a trap removes the temporary files. Linux limits one argument to 128 KB, and a data migration of 614 KB stopped deploy-cert of Release run 50663428025 on 2026-12-20.</td>
 <td>User directive 2026-11-01; <a href="plans/supabase-token-read-from-env-first-2026-11-01.html">plan</a> T1 A, T2 A; <a href="plans/integration-checkout-env-link-and-release-records-2026-11-01.html">plan</a> E1 A; <a href="adr/036-prod-export-local-mirror.html">ADR-036</a> amendment 2026-11-01; <a href="plans/deploy-sends-sql-in-a-file-plan-2026-12-20.html">plan</a> E1 A, E2 A (signed 2026-12-20), incident decision D1 A</td>
 <td>ENVTOKEN.01–11, MIRROR.TOKEN.01, SQLBODY.01–08</td>
-<td>Covered (released 2026-11-01, main 0f866342); ENVTOKEN.10–11 Landed (2026-11-01, LOCAL); SQLBODY.01–08 Built (2026-12-20, <code>python/tests/test_management_api_body.py</code>)</td>
+<td>Covered (released 2026-11-01, main 0f866342); ENVTOKEN.10–11 Landed (2026-11-01, LOCAL); SQLBODY.01–08 Released (2026-12-20, main a8d5f49a, CI 50668651040, Release 50668887708, <code>python/tests/test_management_api_body.py</code>): deploy-cert and deploy-prod each sent the data migration <code>20261226000002_fencing_club_data.sql</code> of 614 KB in a body file, and the Management API accepted it. CERT and PROD hold 3,823 clubs and the fingerprint 9a8e6a2d on both</td>
 </tr>
 <tr>
 <td>NFR-19</td>
@@ -11892,5 +11892,5 @@
 </section></main>
 </div>
 <nav class="pager" aria-label="Documentation navigation"><a class="registry" href="handbook/index.html">← Current handbook</a><a class="next" href="adr/index.html">ADR registry →</a></nav>
-<footer class="foot">Generated from <code>requirements-traceability-matrix.md</code> · source SHA-256 <code>bc57f227d5692fed12952769e996691a164b4fed4e0539544885d31c58cfbab2</code></footer>
+<footer class="foot">Generated from <code>requirements-traceability-matrix.md</code> · source SHA-256 <code>739b2260fdb43f0842c9b99855f4239013b725a12e75770f261022946ff20e03</code></footer>
 </div></body></html>
