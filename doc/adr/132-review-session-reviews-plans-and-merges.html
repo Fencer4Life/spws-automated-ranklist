@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="adr-source" content="132-review-session-reviews-plans-and-merges.md">
+<meta name="adr-source-sha256" content="53fe0dd8bab97062c6523af22e36e6feb58cb5af9224673679484f08d1f387d9">
+<title>ADR-132 · A Review Session Reviews Each Plan and Each Merge, and It Alone Integrates</title>
+<link rel="stylesheet" href="assets/adr.css">
+</head>
+<body><div class="page">
+<header class="mast">
+  <div><p class="eyebrow">Architecture Decision Record · 132</p><h1>A Review Session Reviews Each Plan and Each Merge, and It Alone Integrates</h1><p class="dek">Official architecture decision record for the SPWS Automated Ranklist System.</p></div>
+  <aside class="facts" aria-label="Decision metadata"><dl><div><dt>Status</dt><dd class="accepted">Accepted. The user signed the brainstorm <code>doc/plans/review-session-process-brainstorm-2026-12-20.html</code> rev 2 in chat on 2026-12-20 (&quot;Sign the brainstorm, D1-D12 = A&quot;). The user signed the draft of this record with the plan <code>doc/plans/review-session-step-1-procedure-plan-2026-12-20.html</code> rev 1 in chat on 2026-12-20 (&quot;Sign, S1-S4 = A&quot;). Step 1 (the procedure, by hand) is built on branch <code>claude/review-plans-and-merges-before-main</code>, and it is not released.</dd></div><div><dt>Date</dt><dd class="">2026-12-20 <strong>Relates to:</strong> <a href="094-release-docs-only-skip.html">ADR-094</a> (the Release gate skips the deploys of a run with documents only, for example a merge of step 1), <a href="082-markdown-source-generated-html-docs.html">ADR-082</a> (the procedure is a Markdown file of <code>doc/claude/</code>).</dd></div><div><dt>Source</dt><dd class=""><code>132-review-session-reviews-plans-and-merges.md</code></dd></div><div><dt>Length</dt><dd class="">86 lines</dd></div></dl></aside>
+  <div class="source-note"><p><strong>Status:</strong> Accepted. The user signed the brainstorm <code>doc/plans/review-session-process-brainstorm-2026-12-20.html</code> rev 2 in chat on 2026-12-20 (&quot;Sign the brainstorm, D1-D12 = A&quot;). The user signed the draft of this record with the plan <code>doc/plans/review-session-step-1-procedure-plan-2026-12-20.html</code> rev 1 in chat on 2026-12-20 (&quot;Sign, S1-S4 = A&quot;). Step 1 (the procedure, by hand) is built on branch <code>claude/review-plans-and-merges-before-main</code>, and it is not released.
+<strong>Date:</strong> 2026-12-20
+<strong>Relates to:</strong> <a href="094-release-docs-only-skip.html">ADR-094</a> (the Release gate skips the deploys of a run with documents only, for example a merge of step 1), <a href="082-markdown-source-generated-html-docs.html">ADR-082</a> (the procedure is a Markdown file of <code>doc/claude/</code>).
+<strong>Source:</strong> <code>doc/claude/review.md</code>, <code>.claude/skills/review-session/SKILL.md</code>, <code>doc/claude/planning.md</code> §17, <code>scripts/integrate-agent-branch.sh</code>, <code>.githooks/pre-push</code></p>
+</div>
+</header>
+<div class="layout">
+  <nav class="toc" aria-label="Contents"><p class="kicker">On this record</p><ol><li class="depth-2"><a href="#context">Context</a></li><li class="depth-2"><a href="#decision">Decision</a></li><li class="depth-3"><a href="#1-two-reviews">1 · Two reviews</a></li><li class="depth-3"><a href="#2-the-approval-and-the-integration">2 · The approval and the integration</a></li><li class="depth-3"><a href="#3-what-the-review-session-does-not-do">3 · What the review session does not do</a></li><li class="depth-3"><a href="#4-where-the-records-stay">4 · Where the records stay</a></li><li class="depth-3"><a href="#5-three-steps">5 · Three steps</a></li><li class="depth-3"><a href="#6-decision-diagram">6 · Decision diagram</a></li><li class="depth-2"><a href="#alternatives-considered">Alternatives considered</a></li><li class="depth-2"><a href="#consequences">Consequences</a></li><li class="depth-2"><a href="#open-items">Open items</a></li></ol></nav>
+  <main><section class="section-card adr-section context"><p class="kicker">context</p><h2 id="context">Context</h2>
+<p>Before this record, each worker session wrote its plan, built it, tested it and pushed main from the integration checkout. Nobody checked the work before the signature of the user or before the push.</p>
+<ul>
+<li><code>scripts/integrate-agent-branch.sh</code> checks the name and the description of the branch. It checks no review and no test result.</li>
+<li><code>scripts/preflight.sh</code> writes its summary only to the screen. No file ties the result to a commit.</li>
+<li><code>.githooks/pre-push</code> lets only the registered integration checkout push main. It does not check who asked for the push.</li>
+<li>The repository is public, so a review comment on GitHub is public too.</li>
+</ul>
+<p>On 2026-12-20 a pilot review of the plan <code>doc/plans/spws-pool-round-rule-fix-plan-2026-12-20.html</code> rev 9 and its build found two blockers. A change of behaviour had no signature. On an event day, a lone pool round that names an age category became results. A changed test expected it. No full preflight log was on record.</p>
+</section>
+<section class="section-card adr-section decision"><p class="kicker">decision</p><h2 id="decision">Decision</h2>
+<h3 id="1-two-reviews">1 · Two reviews</h3>
+<ul>
+<li><strong>Plan review.</strong> A review session reviews each plan page before the signature of the user. It checks the page against the checks P1-P13 of <code>doc/claude/review.md</code>. It writes a review report with numbered findings and a verdict: &quot;ready for your signature&quot; or &quot;not ready&quot;. The user signs in the worker session.</li>
+<li><strong>Merge review.</strong> A review session reviews each build before the merge into main. It reads the RED log and the preflight log of the commit SHA, and the CI run of that SHA on a draft pull request. It checks the build against the checks M1-M11 and runs the skill <code>code-review</code>. It writes a merge approval sheet.</li>
+</ul>
+<p>The review session also reviews ADR drafts and amendments, before and after sheets of a screen, and the check after a release.</p>
+<h3 id="2-the-approval-and-the-integration">2 · The approval and the integration</h3>
+<ul>
+<li>The user approves one commit SHA in the review session. The review session writes a receipt line: the SHA, the words of the user, the date.</li>
+<li>The review session integrates that SHA with <code>scripts/integrate-agent-branch.sh</code>. If the branch tip is not that SHA, it stops.</li>
+<li>The review session pushes main only after the word of the user for the push.</li>
+<li>A worker session never pushes main.</li>
+</ul>
+<h3 id="3-what-the-review-session-does-not-do">3 · What the review session does not do</h3>
+<ul>
+<li>It writes no file of a worker session.</li>
+<li>It runs nothing on the LOCAL stack, because each worktree uses the one LOCAL stack.</li>
+<li>It puts no review comment on GitHub.</li>
+</ul>
+<h3 id="4-where-the-records-stay">4 · Where the records stay</h3>
+<p>The review pages and the logs stay in <code>/Users/aleks/coding/SPWS-reviews/</code>, outside the repository. The release record keeps the facts: who approved which SHA.</p>
+<h3 id="5-three-steps">5 · Three steps</h3>
+<ol>
+<li>Step 1, by hand: the procedure <code>doc/claude/review.md</code> and the skill <code>review-session</code>. No code enforces the rule.</li>
+<li>Step 2: <code>scripts/preflight.sh</code> writes its log with the SHA, and a script writes the requests and the receipts.</li>
+<li>Step 3: <code>scripts/integrate-agent-branch.sh</code> refuses a branch tip with no receipt.</li>
+</ol>
+<h3 id="6-decision-diagram">6 · Decision diagram</h3>
+<pre><code class="language-text">Worker session                Review session                  User
+--------------                --------------                  ----
+plan page -----------------&gt;  plan review (P1-P13)
+                              review report, verdict -------&gt; reads
+                                                              signs in the worker session
+build, RED log, preflight log,
+draft PR (CI) -------------&gt;  merge review (M1-M11, code review)
+                              merge approval sheet ---------&gt; reads
+                                                              approves one SHA
+                              receipt line
+                              integrate the SHA
+                              push main  &lt;------------------- word for the push
+</code></pre>
+</section>
+<section class="section-card adr-section alternatives"><p class="kicker">alternatives</p><h2 id="alternatives-considered">Alternatives considered</h2>
+<ol>
+<li><strong>GitHub pull requests with review comments.</strong> Rejected: the repository is public, and a finding can quote the data of a fencer.</li>
+<li><strong>The review session runs preflight again on the LOCAL stack.</strong> Rejected: no lock stops two runs at the same time. Also, the gate &quot;pipeline tests on LOCAL&quot; can change a LOCAL trial.</li>
+<li><strong>The worker session integrates after a receipt.</strong> Rejected: the session that built the change also pushes it, so the four-eyes check is weaker.</li>
+<li><strong>Build the script and the gate first.</strong> Rejected for now: three pilot reviews by hand first show which checks are useful.</li>
+</ol>
+</section>
+<section class="section-card adr-section consequences"><p class="kicker">consequences</p><h2 id="consequences">Consequences</h2>
+<ul>
+<li>New files: <code>doc/claude/review.md</code>, <code>.claude/skills/review-session/SKILL.md</code>. Changed: <code>doc/claude/planning.md</code> (§17), <code>.claude/skills/release/SKILL.md</code>, <code>CLAUDE.md</code>, <code>doc/claude/key-references.md</code>, the handbook page <code>doc/handbook/operations/claude-codex-collaboration.html</code>.</li>
+<li>NFR-23 records the rule. Acceptance: REV.01-05 (no pytest or pgTAP test: step 1 has no code).</li>
+<li>Each merge has one more page and one more approval.</li>
+<li>Until step 3, no code enforces the rule. Any session can still run a command in the integration checkout.</li>
+<li>A review session that is isolated in its worktree cannot run git in the integration checkout. The user's approval words that say &quot;integrate&quot; are the request to leave the worktree for the integration. If that route fails, the review session gives the user the commands.</li>
+<li>The first merge of this process is the branch of this record. Its merge approval sheet comes from the same review session, so it is not independent (S4 A of the plan).</li>
+</ul>
+</section>
+<section class="section-card adr-section detail"><p class="kicker">Decision record</p><h2 id="open-items">Open items</h2>
+<ul>
+<li>Steps 2 and 3 get their own plan pages, and a second review session reviews them (S4 A).</li>
+</ul>
+</section></main>
+</div>
+<nav class="pager" aria-label="ADR navigation"><a class="previous" href="131-participation-list-of-an-event.html">← ADR-131: The Participation List of an Event Is a Stored Input of the Revenue Report</a><a class="registry" href="index.html">ADR registry</a><span class="next"></span></nav>
+<footer class="foot">Generated from <code>132-review-session-reviews-plans-and-merges.md</code> · source SHA-256 <code>53fe0dd8bab97062c6523af22e36e6feb58cb5af9224673679484f08d1f387d9</code></footer>
+</div></body></html>

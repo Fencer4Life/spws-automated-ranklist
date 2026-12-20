@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A review session for plans and test results: brainstorm</title>
+<style>
+  :root{
+    --bg:#e8ecf3; --surface:#ffffff; --surface-2:#dce2ec;
+    --ink:#0f1319; --muted:#414b59; --faint:#6b7482;
+    --line:#c9d1dc; --line-strong:#b3bdcc;
+    --accent:#12467e; --accent-ink:#0d3763; --accent-soft:#dbe7f5;
+    --danger:#9e2418; --danger-soft:#f7ddd9;
+    --good:#0f5f37; --good-soft:#d8eede;
+    --warn:#7a4d02; --warn-soft:#f4e6c8;
+    --serif:"Iowan Old Style","Charter","Palatino Linotype",Palatino,Georgia,serif;
+    --sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,"Cascadia Code",Consolas,monospace;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --bg:#12151b; --surface:#1b2029; --surface-2:#232935;
+      --ink:#f1f4f8; --muted:#aeb8c6; --faint:#7c8797;
+      --line:#2c333f; --line-strong:#3c4552;
+      --accent:#8cbdec; --accent-ink:#a9d0f5; --accent-soft:#1a2a3c;
+      --danger:#f59a90; --danger-soft:#331d1a;
+      --good:#6cdc98; --good-soft:#15271b;
+      --warn:#e6bd6f; --warn-soft:#282011;
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#12151b; --surface:#1b2029; --surface-2:#232935;
+    --ink:#f1f4f8; --muted:#aeb8c6; --faint:#7c8797;
+    --line:#2c333f; --line-strong:#3c4552;
+    --accent:#8cbdec; --accent-ink:#a9d0f5; --accent-soft:#1a2a3c;
+    --danger:#f59a90; --danger-soft:#331d1a;
+    --good:#6cdc98; --good-soft:#15271b;
+    --warn:#e6bd6f; --warn-soft:#282011;
+  }
+  :root[data-theme="light"]{
+    --bg:#e8ecf3; --surface:#ffffff; --surface-2:#dce2ec;
+    --ink:#0f1319; --muted:#414b59; --faint:#6b7482;
+    --line:#c9d1dc; --line-strong:#b3bdcc;
+    --accent:#12467e; --accent-ink:#0d3763; --accent-soft:#dbe7f5;
+    --danger:#9e2418; --danger-soft:#f7ddd9;
+    --good:#0f5f37; --good-soft:#d8eede;
+    --warn:#7a4d02; --warn-soft:#f4e6c8;
+  }
+
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:20px;line-height:1.62;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:56rem;margin:0 auto;padding:60px 30px 110px}
+  code,.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+  code{background:var(--surface-2);color:var(--ink);padding:.1em .4em;border-radius:5px;font-size:.82em;font-weight:600;border:1px solid var(--line)}
+  a{color:var(--accent)}
+  a:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:2px}
+
+  .eyebrow{font-family:var(--mono);font-size:14px;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);margin:0 0 16px;font-weight:700}
+  h1{font-family:var(--serif);font-weight:700;font-size:clamp(38px,6vw,56px);line-height:1.06;letter-spacing:-.015em;margin:0 0 20px;text-wrap:balance;max-width:19ch;color:var(--ink)}
+  .dek{font-size:23px;line-height:1.5;color:var(--muted);margin:0 0 28px;max-width:56ch}
+  .dek b{color:var(--ink);font-weight:700}
+  .meta{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 8px}
+  .pill{display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);font-size:14px;letter-spacing:.02em;font-weight:600;padding:7px 13px;border-radius:7px;border:1px solid var(--line-strong);background:var(--surface);color:var(--muted)}
+  .pill .dot{width:8px;height:8px;border-radius:50%;background:var(--accent)}
+  .pill.warn .dot{background:var(--warn)}
+  .pill.danger .dot{background:var(--danger)}
+
+  .rule{height:2px;background:var(--line);border:0;margin:48px 0}
+  section{margin-top:52px}
+  .kicker{font-family:var(--mono);font-size:14px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:700;margin:0 0 10px}
+  h2{font-family:var(--serif);font-weight:700;font-size:33px;line-height:1.14;letter-spacing:-.012em;margin:0 0 18px;text-wrap:balance;color:var(--ink)}
+  h3{font-size:20px;font-weight:800;margin:26px 0 10px;letter-spacing:.005em;color:var(--ink)}
+  p{margin:0 0 16px;max-width:64ch}
+  ul,ol{margin:0 0 16px;padding-left:1.4em;max-width:64ch}
+  li{margin:9px 0}
+  li::marker{color:var(--accent)}
+  strong{font-weight:700;color:var(--ink)}
+  em{font-style:italic;color:var(--ink)}
+
+  .note{border:1px solid var(--line);border-left-width:5px;border-radius:10px;background:var(--surface);padding:18px 22px;margin:20px 0;max-width:none}
+  .note>:last-child{margin-bottom:0}
+  .note .lede{font-weight:800;font-size:19px;margin:0 0 8px;display:flex;align-items:center;gap:11px}
+  .note p{max-width:62ch}
+  .note.danger{border-left-color:var(--danger);background:var(--danger-soft)}
+  .note.danger .lede{color:var(--danger)}
+  .note.good{border-left-color:var(--good);background:var(--good-soft)}
+  .note.good .lede{color:var(--good)}
+  .note.warn{border-left-color:var(--warn);background:var(--warn-soft)}
+  .note.warn .lede{color:var(--warn)}
+  .note.accent{border-left-color:var(--accent);background:var(--accent-soft)}
+  .note.accent .lede{color:var(--accent-ink)}
+  .tick{font-family:var(--mono);font-weight:800;font-size:17px}
+
+  .op{margin:22px 0}
+  .op-tag{display:inline-block;font-family:var(--mono);font-size:14px;font-weight:800;letter-spacing:.09em;padding:5px 12px;border-radius:6px;margin-bottom:2px;background:var(--surface-2);border:1px solid var(--line);color:var(--muted)}
+  .op-tag.c{color:var(--good);background:var(--good-soft);border-color:transparent}
+  .op-tag.u{color:var(--accent);background:var(--accent-soft);border-color:transparent}
+  .op-tag.d{color:var(--danger);background:var(--danger-soft);border-color:transparent}
+  .op .set{font-family:var(--mono);font-size:16px;color:var(--faint);margin-left:10px}
+
+  .tablewrap{overflow-x:auto;margin:18px 0;border:1px solid var(--line);border-radius:10px}
+  table{border-collapse:collapse;width:100%;font-size:17px;min-width:560px}
+  th,td{text-align:left;vertical-align:top;padding:13px 16px;border-bottom:1px solid var(--line)}
+  tr:last-child td{border-bottom:0}
+  thead th{background:var(--surface-2);font-family:var(--mono);font-size:13px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:700}
+  tbody tr:hover{background:var(--surface-2)}
+  td code{background:transparent;border:0;padding:0;font-size:.9em;color:var(--muted)}
+  .chip{font-family:var(--mono);font-size:13px;font-weight:800;letter-spacing:.03em;padding:3px 9px;border-radius:6px;white-space:nowrap}
+  .chip.over{color:var(--danger);background:var(--danger-soft)}
+  .chip.fill{color:var(--accent);background:var(--accent-soft)}
+  .chip.never{color:var(--good);background:var(--good-soft)}
+  .chip.warn{color:var(--warn);background:var(--warn-soft)}
+  .chip.plain{color:var(--muted);background:var(--surface-2);border:1px solid var(--line)}
+  .strike{text-decoration:line-through;color:var(--faint)}
+
+  pre.trace{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-left:5px solid var(--warn);border-radius:10px;padding:16px 20px;margin:18px 0;font-family:var(--mono);font-size:15px;line-height:1.7;color:var(--ink)}
+  pre.trace b{color:var(--danger)}
+
+  ol.steps{counter-reset:step;list-style:none;padding-left:0;max-width:64ch}
+  ol.steps>li{position:relative;padding-left:48px;margin:15px 0;min-height:32px}
+  ol.steps>li::before{counter-increment:step;content:counter(step);position:absolute;left:0;top:-2px;width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:16px;font-weight:800;background:var(--accent);color:#fff;border:0}
+  .foot{margin-top:60px;padding-top:24px;border-top:2px solid var(--line);font-size:15px;color:var(--faint);font-family:var(--mono)}
+</style>
+
+</head>
+<body>
+<div class="wrap">
+  <p class="eyebrow">Process · review session · brainstorm rev 2 · signed</p>
+  <h1>A review session for plans and test results</h1>
+  <p class="dek">One Claude session reviews the work of the other sessions: <b>each plan before your signature</b>, and <b>each build and its test results before a merge</b>. You decide. The review session gives you a report with numbered findings and a verdict.</p>
+  <div class="meta">
+    <span class="pill"><span class="dot" style="background:var(--good)"></span>Signed 20 Dec 2026: D1-D12 = A</span>
+    <span class="pill">Pilot review done: 20 Dec 2026</span>
+    <span class="pill">No code before your signature</span>
+  </div>
+
+  <hr class="rule">
+
+  <section>
+    <p class="kicker">Read in this order</p>
+    <ol>
+      <li>01 · Your words</li>
+      <li>02 · What exists today</li>
+      <li>03 · The proposal, with two diagrams</li>
+      <li>04 · The checks</li>
+      <li>05 · Decided: D1 to D12</li>
+      <li>06 · What the pilot review showed</li>
+      <li>07 · Build order</li>
+    </ol>
+    <h3>Terms</h3>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Name</th><th>Definition</th><th>Source</th></tr></thead>
+      <tbody>
+        <tr><td>Worker session</td><td>A Claude session that works in its own worktree on one branch <code>claude/&lt;task&gt;</code>.</td><td>Handbook, <code>operations/claude-codex-collaboration.html</code> („worker”)</td></tr>
+        <tr><td>Integration checkout</td><td>The checkout <code>/Users/aleks/coding/SPWSranklist-integration</code>. It merges one branch at a time with <code>scripts/integrate-agent-branch.sh</code>.</td><td>Handbook, same page</td></tr>
+        <tr><td>Review session</td><td>The Claude session that reviews plans and builds of the worker sessions.</td><td>You, 20 Dec 2026</td></tr>
+        <tr><td>Plan review</td><td>The review of a plan page before your signature.</td><td>Proposed (this page)</td></tr>
+        <tr><td>Merge review</td><td>The review of a build and of its test results before the merge into main.</td><td>Proposed (this page). You said „pull request”. Since 25 Oct 2026 this project uses no GitHub pull request: a worker branch waits for the integration.</td></tr>
+        <tr><td>Review report</td><td>The .html page of a plan review: numbered findings R1, R2 and so on, and a verdict.</td><td>Proposed (this page)</td></tr>
+        <tr><td>Merge approval sheet</td><td>The .html page of a merge review. You approve one commit SHA from it.</td><td>Proposed (this page)</td></tr>
+        <tr><td>Review queue</td><td>A folder of review requests and receipts in the git common folder of the repository. Each worktree sees it. Git does not track it.</td><td>Proposed (this page)</td></tr>
+        <tr><td>Receipt</td><td>The record of your approval: the commit SHA, your words, the date.</td><td>Proposed (this page)</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section>
+    <p class="kicker">01 · Your words</p>
+    <blockquote class="note accent"><p>THIS A Review Session. the goal is to review and validate plans made in other sessions. also to approve test results, before merging pool requests. brainstorm with me how to achieve this</p></blockquote>
+    <blockquote class="note accent"><p>here is a plan we can start practicing the Claude review step</p></blockquote>
+    <p>Your list names plans and test results. This page covers each document that waits for your word today:</p>
+    <ul><li>plans,</li><li>ADR drafts and amendments,</li><li>before and after sheets of a screen,</li><li>builds with their test results,</li><li>the check after a release.</li></ul>
+    <p> Decision D1 lets you cut the set.</p>
+  </section>
+
+  <section>
+    <p class="kicker">02 · What exists today</p>
+    <h2>Seven facts that shape the design</h2>
+    <div class="tablewrap"><table>
+      <thead><tr><th>No.</th><th>Fact</th><th>Source</th></tr></thead>
+      <tbody>
+        <tr><td>F1</td><td>The last GitHub pull request is #25, merged on 25 Oct 2026. After that date, each branch goes to main through <code>scripts/integrate-agent-branch.sh</code> and <code>git push origin integration/main:main</code>.</td><td><code>gh pr list</code>, the handbook</td></tr>
+        <tr><td>F2</td><td>The integration script merges and stops before the push. It checks the name and the description of the branch. It checks no review and no test result.</td><td><code>scripts/integrate-agent-branch.sh</code></td></tr>
+        <tr><td>F3</td><td><code>scripts/preflight.sh</code> writes its summary only to the screen. No file ties the result to a commit.</td><td><code>scripts/preflight.sh</code>, its last 15 lines</td></tr>
+        <tr><td>F4</td><td>Each worktree uses the one LOCAL Supabase stack in Docker. No lock stops two preflight runs at the same time. The gate „pipeline tests on LOCAL” writes to that stack.</td><td><code>scripts/preflight.sh</code>, <code>scripts/run_local_integration.py</code></td></tr>
+        <tr><td>F5</td><td>The repository is public. A review comment on GitHub is public too.</td><td><code>gh repo view</code>: PUBLIC</td></tr>
+        <tr><td>F6</td><td>CI runs on a pull request to main. Release starts only after a CI run of the branch main. Thus CI on a draft pull request deploys nothing.</td><td><code>.github/workflows/ci.yml</code>, <code>release.yml</code> lines 7–12</td></tr>
+        <tr><td>F7</td><td>A guard hook refuses a git command of one session in the worktree of a different session. A session can read the branches from its own worktree, and the files of a different worktree as plain files. A session can search the transcripts of the other sessions and send them a message.</td><td>The pilot review of 20 Dec 2026</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section>
+    <p class="kicker">03 · The proposal</p>
+    <h2>Two gates: a plan review, then a merge review</h2>
+    <p>The worker session asks for a review. The review session reads the request, checks, and writes a page for you. You sign the plan in the worker session, as today. You approve the merge in the review session, because the review session then does the merge. Thus each approval goes to the session that acts on it.</p>
+    <p>The review session reads and does not write. It writes no file of a worker session. Its only writes are its own pages, the receipts, and the merge in the integration checkout after your approval.</p>
+    <h3>Flow diagram: where each piece of data goes</h3>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1050 530" role="img" aria-label="Flow diagram: what the worker session gives to the review session, what the review session reads, and where its review report, its merge approval sheet and its receipt go" style="width:100%;height:auto;color:var(--ink,#0f1319)">
+  <defs>
+    <marker id="rvf-arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="var(--accent,#12467e)"/></marker>
+  </defs>
+  <g font-family="ui-monospace,Menlo,Consolas,monospace" font-size="12" font-weight="700" fill="var(--accent,#12467e)" letter-spacing="1.5">
+    <text x="20" y="24">WORKER SESSION GIVES</text><text x="500" y="24">REVIEW SESSION</text><text x="780" y="24">INPUTS, OUTPUTS</text>
+  </g>
+  <g fill="var(--surface,#fff)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.5">
+    <rect x="20" y="50" width="240" height="46" rx="9"/><rect x="20" y="106" width="240" height="46" rx="9"/><rect x="20" y="162" width="240" height="46" rx="9"/><rect x="20" y="218" width="240" height="46" rx="9"/><rect x="20" y="300" width="240" height="46" rx="9"/>
+    <rect x="500" y="36" width="220" height="56" rx="9"/>
+    <rect x="780" y="125" width="250" height="46" rx="9"/><rect x="780" y="180" width="250" height="46" rx="9"/>
+    <rect x="780" y="240" width="250" height="46" rx="9"/><rect x="780" y="295" width="250" height="46" rx="9"/>
+    <rect x="500" y="460" width="220" height="46" rx="9"/>
+  </g>
+  <g fill="var(--surface,#fff)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.5" stroke-dasharray="5 4">
+    <rect x="780" y="460" width="250" height="46" rx="9"/>
+  </g>
+  <g fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="2">
+    <rect x="300" y="290" width="140" height="66" rx="22"/>
+    <rect x="780" y="380" width="250" height="46" rx="9"/>
+  </g>
+  <g fill="var(--accent-soft,#dbe7f5)" stroke="var(--accent,#12467e)" stroke-width="2">
+    <rect x="500" y="120" width="220" height="210" rx="9"/>
+  </g>
+  <g fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6">
+    <path d="M260 73 L285 73"/><path d="M260 129 L285 129"/><path d="M260 185 L285 185"/><path d="M260 241 L285 241"/><path d="M285 73 L285 241"/>
+    <path d="M285 157 L498 157" marker-end="url(#rvf-arrow)"/>
+    <path d="M260 323 L298 323" marker-end="url(#rvf-arrow)"/>
+    <path d="M370 290 L370 230 L498 230" marker-end="url(#rvf-arrow)"/>
+    <path d="M610 92 L610 118" marker-end="url(#rvf-arrow)"/>
+    <path d="M780 148 L722 148" marker-end="url(#rvf-arrow)"/>
+    <path d="M780 203 L722 203" marker-end="url(#rvf-arrow)"/>
+    <path d="M720 263 L778 263" marker-end="url(#rvf-arrow)"/>
+    <path d="M720 318 L778 318" marker-end="url(#rvf-arrow)"/>
+    <path d="M1030 263 L1042 263"/><path d="M1030 318 L1042 318"/><path d="M1042 263 L1042 403 L1032 403" marker-end="url(#rvf-arrow)"/>
+    <path d="M780 403 L650 403 L650 332" marker-end="url(#rvf-arrow)"/>
+    <path d="M500 320 L442 320" marker-end="url(#rvf-arrow)"/>
+    <path d="M370 356 L370 483 L498 483" marker-end="url(#rvf-arrow)"/>
+    <path d="M20 129 L8 129 L8 518 L560 518 L560 508" marker-end="url(#rvf-arrow)"/>
+    <path d="M720 483 L778 483" marker-end="url(#rvf-arrow)"/>
+  </g>
+  <g font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-size="14" font-weight="700" fill="var(--ink,#0f1319)">
+    <text x="34" y="78">Plan page (.html), rev n</text>
+    <text x="34" y="134">Branch commits: the diff</text>
+    <text x="34" y="190">RED log of the new tests</text>
+    <text x="34" y="246">Preflight log of the SHA</text>
+    <text x="34" y="328">Review request</text>
+    <text x="370" y="320" text-anchor="middle">Review queue</text>
+    <text x="514" y="60">Rules of the project</text>
+    <text x="610" y="150" text-anchor="middle">Review session</text>
+    <text x="794" y="153">CI run on the draft PR</text>
+    <text x="794" y="208">Session transcripts</text>
+    <text x="794" y="268">Review report (.html)</text>
+    <text x="794" y="323">Merge approval sheet</text>
+    <text x="794" y="408">User</text>
+    <text x="514" y="479">Integration checkout</text>
+    <text x="794" y="479">main branch (origin)</text>
+  </g>
+  <g font-family="ui-monospace,Menlo,Consolas,monospace" font-size="11.5" fill="var(--muted,#414b59)">
+    <text x="514" y="80">planning.md, skills, memory</text>
+    <text x="370" y="340" text-anchor="middle">git common dir</text>
+    <text x="610" y="176" text-anchor="middle">own worktree, reads only</text>
+    <text x="610" y="196" text-anchor="middle">plan checks P1-P13</text>
+    <text x="610" y="214" text-anchor="middle">merge checks M1-M11</text>
+    <text x="610" y="232" text-anchor="middle">code review of the diff</text>
+    <text x="610" y="270" text-anchor="middle">writes no file of</text>
+    <text x="610" y="286" text-anchor="middle">the worker session</text>
+    <text x="840" y="408">reads, signs, approves</text>
+    <text x="514" y="498">integrate-agent-branch.sh</text>
+    <text x="794" y="498">the push starts Release</text>
+  </g>
+  <g font-family="ui-monospace,Menlo,Consolas,monospace" font-size="11" fill="var(--accent-ink,#0d3763)">
+    <text x="296" y="150">read the files</text>
+    <text x="380" y="224">the requests</text>
+    <text x="448" y="313">receipt</text>
+    <text x="660" y="396">approval words</text>
+    <text x="378" y="430">receipt of the tip SHA</text>
+    <text x="200" y="512">the branch</text>
+    <text x="728" y="476">push</text>
+  </g>
+</svg>
+
+    <h3>Sequence diagram: a plan review, then a merge review</h3>
+    <p>The diagram shows the proposal with each decision at A. Step 22 occurs only after your word.</p>
+    <svg viewBox="0 0 1190 1724" role="img" aria-label="Sequence diagram: the worker session asks for a plan review and a merge review through the review queue. The review session checks, the user decides, and the review session integrates the approved commit." style="width:100%;height:auto;color:var(--ink,#0f1319)">
+  <defs>
+    <marker id="rv-call" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="10" refX="10" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--accent,#12467e)"/></marker>
+    <marker id="rv-open" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M1,1 L10,6 L1,11" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6"/></marker>
+    <marker id="rv-call-r" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="10" refX="10" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--danger,#9e2418)"/></marker>
+    <marker id="rv-open-r" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M1,1 L10,6 L1,11" fill="none" stroke="var(--danger,#9e2418)" stroke-width="1.6"/></marker>
+  </defs>
+  <rect x="4" y="4" width="1182" height="1716" rx="6" fill="none" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4"/>
+  <path d="M4 4 h595 v15 l-8 8 H4 z" fill="var(--accent-soft,#dbe7f5)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4"/>
+  <text x="14" y="21" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="11.5" font-weight="700" fill="var(--accent,#12467e)">sd Review session: a plan review, then a merge review (proposal, D1-D11 = A)</text>
+  <rect x="131" y="36" width="643" height="1616" rx="10" fill="var(--accent-soft,#dbe7f5)" fill-opacity="0.45" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.2" stroke-dasharray="3 4"/>
+  <text x="452" y="52" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="10.5" font-weight="700" letter-spacing="1" fill="var(--accent,#12467e)">MAC OF THE USER</text>
+  <rect x="796" y="36" width="323" height="1616" rx="10" fill="var(--accent-soft,#dbe7f5)" fill-opacity="0.45" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.2" stroke-dasharray="3 4"/>
+  <text x="958" y="52" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="10.5" font-weight="700" letter-spacing="1" fill="var(--accent,#12467e)">GITHUB</text>
+  <path d="M60 138 L60 1646" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <path d="M215 118 L215 1646" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <path d="M370 138 L370 1646" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <path d="M525 118 L525 1646" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <path d="M690 118 L690 1646" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <path d="M880 118 L880 1646" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <path d="M1035 138 L1035 1646" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="60" cy="70" r="6.5" fill="var(--surface,#fff)"/><path d="M60 76.5 V90 M49 81 H71 M60 90 L51 102 M60 90 L69 102"/></g>
+  <text x="60" y="119" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">User</text>
+  <text x="60" y="134" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">signs, approves</text>
+  <rect x="139" y="68" width="152" height="50" rx="8" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.6"/>
+  <text x="215" y="89" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">Worker session</text>
+  <text x="215" y="106" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">claude/&lt;task&gt;</text>
+  <g fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.6"><path d="M346 70 h48 a7 14 0 0 1 0 28 h-48"/><ellipse cx="346" cy="84" rx="7" ry="14"/></g>
+  <text x="370" y="119" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">Review queue</text>
+  <text x="370" y="134" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">git common dir</text>
+  <rect x="449" y="68" width="152" height="50" rx="8" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.6"/>
+  <text x="525" y="89" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">Review session</text>
+  <text x="525" y="106" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">own worktree</text>
+  <rect x="614" y="68" width="152" height="50" rx="8" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.6"/>
+  <text x="690" y="89" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">Integration checkout</text>
+  <text x="690" y="106" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">integrate-agent-branch.sh</text>
+  <rect x="804" y="68" width="152" height="50" rx="8" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.6"/>
+  <text x="880" y="89" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">CI run</text>
+  <text x="880" y="106" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">ci.yml, draft PR</text>
+  <g fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.6"><path d="M1009 71 v24 a26 7 0 0 0 52 0 v-24"/><ellipse cx="1035" cy="71" rx="26" ry="7"/></g>
+  <text x="1035" y="119" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">main branch</text>
+  <text x="1035" y="134" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">origin, starts Release</text>
+  <rect x="365" y="334" width="10" height="34" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <rect x="365" y="1012" width="10" height="34" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <rect x="875" y="1094" width="10" height="34" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <rect x="685" y="1386" width="10" height="248" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <rect x="127" y="482" width="486" height="148" rx="3" fill="none" stroke="var(--muted,#414b59)" stroke-width="1.2"/>
+  <path d="M127 482 h44 v12 l-7 7 H127 z" fill="var(--accent-soft,#dbe7f5)" stroke="var(--muted,#414b59)" stroke-width="1.2"/>
+  <text x="135" y="496" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="11" font-weight="700" fill="var(--accent,#12467e)">opt</text>
+  <rect x="174" y="483" width="169" height="18" rx="3" fill="var(--surface,#fff)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1"/>
+  <text x="179" y="496" font-family="system-ui,sans-serif" font-size="11.5" font-style="italic" fill="currentColor">[the report has findings]</text>
+  <path d="M12 172 H1178 M12 176 H1178" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.2" fill="none"/>
+  <rect x="532" y="163" width="127" height="22" rx="4" fill="var(--surface,#fff)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.2"/>
+  <text x="595" y="178" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="12" font-weight="700" letter-spacing="1.5" fill="var(--accent,#12467e)">PLAN REVIEW</text>
+  <path d="M215 206 h30 v32 h-30" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#rv-call)"/>
+  <text x="255" y="218" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">1 · write</text>
+  <text x="255" y="232" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">the plan .html</text>
+  <path d="M215 286 L370 286" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#rv-open)"/>
+  <text x="292" y="266" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">2 · request: plan,</text>
+  <text x="292" y="280" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">sha256 of the page</text>
+  <path d="M525 334 L375 334" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#rv-call)"/>
+  <text x="448" y="314" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">3 · read the</text>
+  <text x="448" y="328" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">requests</text>
+  <path d="M375 368 L525 368" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#rv-open)"/>
+  <text x="448" y="362" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">the plan request</text>
+  <path d="M525 388 h30 v32 h-30" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#rv-call)"/>
+  <text x="565" y="400" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">4 · check the</text>
+  <text x="565" y="414" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">plan: P1-P13</text>
+  <path d="M525 468 L60 468" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#rv-open)"/>
+  <text x="448" y="448" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">5 · review report</text>
+  <text x="448" y="462" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">findings, verdict</text>
+  <path d="M525 548 L215 548" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#rv-open)"/>
+  <text x="448" y="528" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">6 · the path of</text>
+  <text x="448" y="542" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">the report</text>
+  <path d="M215 568 h30 v46 h-30" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#rv-call)"/>
+  <text x="255" y="580" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">7 · write</text>
+  <text x="255" y="594" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">rev n+1, then</text>
+  <text x="255" y="608" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">step 2 again</text>
+  <path d="M60 682 L215 682" fill="none" stroke="var(--accent,#12467e)" stroke-width="2.2" marker-end="url(#rv-open)"/>
+  <text x="138" y="662" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" font-weight="700" fill="var(--accent,#12467e)">8 · sign the plan</text>
+  <text x="138" y="676" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" font-weight="700" fill="var(--accent,#12467e)">(verdict: ready)</text>
+  <path d="M12 708 H1178 M12 712 H1178" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.2" fill="none"/>
+  <rect x="527" y="699" width="135" height="22" rx="4" fill="var(--surface,#fff)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.2"/>
+  <text x="595" y="714" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="12" font-weight="700" letter-spacing="1.5" fill="var(--accent,#12467e)">MERGE REVIEW</text>
+  <path d="M215 742 h30 v60 h-30" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#rv-call)"/>
+  <text x="255" y="754" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">9 · tests</text>
+  <text x="255" y="768" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">first: the</text>
+  <text x="255" y="782" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">RED log,</text>
+  <text x="255" y="796" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">then code</text>
+  <path d="M215 822 h30 v46 h-30" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#rv-call)"/>
+  <text x="255" y="834" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">10 · commit,</text>
+  <text x="255" y="848" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">preflight:</text>
+  <text x="255" y="862" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">log of SHA</text>
+  <path d="M215 916 L880 916" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#rv-open)"/>
+  <text x="292" y="896" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">11 · push branch,</text>
+  <text x="292" y="910" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">open a draft PR</text>
+  <path d="M215 964 L370 964" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#rv-open)"/>
+  <text x="292" y="944" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">12 · request: merge,</text>
+  <text x="292" y="958" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">SHA, logs</text>
+  <path d="M525 1012 L375 1012" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#rv-call)"/>
+  <text x="448" y="992" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">13 · read the</text>
+  <text x="448" y="1006" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">request</text>
+  <path d="M375 1046 L525 1046" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#rv-open)"/>
+  <text x="448" y="1040" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">SHA, logs</text>
+  <path d="M525 1094 L875 1094" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#rv-call)"/>
+  <text x="608" y="1074" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">14 · the CI result</text>
+  <text x="608" y="1088" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">of the SHA</text>
+  <path d="M875 1128 L525 1128" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#rv-open)"/>
+  <text x="785" y="1122" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">green or red</text>
+  <path d="M525 1148 h30 v46 h-30" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#rv-call)"/>
+  <text x="565" y="1160" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">15 · check</text>
+  <text x="565" y="1174" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">M1-M11, code</text>
+  <text x="565" y="1188" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">review of diff</text>
+  <path d="M525 1242 L60 1242" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#rv-open)"/>
+  <text x="448" y="1222" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">16 · merge approval</text>
+  <text x="448" y="1236" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">sheet .html</text>
+  <path d="M60 1290 L525 1290" fill="none" stroke="var(--accent,#12467e)" stroke-width="2.2" marker-end="url(#rv-open)"/>
+  <text x="138" y="1270" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" font-weight="700" fill="var(--accent,#12467e)">17 · approve</text>
+  <text x="138" y="1284" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" font-weight="700" fill="var(--accent,#12467e)">SHA &lt;x&gt;</text>
+  <path d="M525 1338 L370 1338" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#rv-call)"/>
+  <text x="448" y="1318" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">18 · write receipt:</text>
+  <text x="448" y="1332" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">SHA, user's words</text>
+  <path d="M525 1386 L685 1386" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#rv-call)"/>
+  <text x="608" y="1366" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">19 · integrate</text>
+  <text x="608" y="1380" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">&lt;branch&gt;</text>
+  <path d="M685 1434 L370 1434" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#rv-call)"/>
+  <text x="608" y="1414" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">20 · a receipt for</text>
+  <text x="608" y="1428" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">the tip SHA?</text>
+  <path d="M695 1454 h30 v46 h-30" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#rv-call)"/>
+  <text x="735" y="1466" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">21 · merge</text>
+  <text x="735" y="1480" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">--no-ff; no</text>
+  <text x="735" y="1494" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">receipt: stop</text>
+  <path d="M695 1562 L1035 1562" fill="none" stroke="var(--accent,#12467e)" stroke-width="2.2" marker-end="url(#rv-call)"/>
+  <text x="785" y="1528" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" font-weight="700" fill="var(--accent,#12467e)">22 · WRITE main:</text>
+  <text x="785" y="1542" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" font-weight="700" fill="var(--accent,#12467e)">push on the</text>
+  <text x="785" y="1556" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" font-weight="700" fill="var(--accent,#12467e)">user's word</text>
+  <path d="M1051 1578 h104 l10 10 v44 h-114 z" fill="var(--warn-soft,#f4e6c8)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.1"/>
+  <text x="1061" y="1594" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">main has</text>
+  <text x="1061" y="1608" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">the change,</text>
+  <text x="1061" y="1622" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">Release starts</text>
+  <path d="M12 1656 H1178" stroke="var(--line-strong,#b3bdcc)" stroke-width="1" fill="none"/>
+  <path d="M20 1676 H52" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#rv-call)"/>
+  <text x="60" y="1680" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">call: the sender waits</text>
+  <path d="M220 1676 H252" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#rv-open)"/>
+  <text x="260" y="1680" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">message: the sender does not wait</text>
+  <path d="M489 1676 H521" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#rv-open)"/>
+  <text x="529" y="1680" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">answer</text>
+  <rect x="600" y="1668" width="9" height="16" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <text x="628" y="1680" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">a participant at work</text>
+  <g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="798" cy="1670" r="3.2"/><path d="M798 1673.2 V1679 M793 1675.5 H803 M798 1679 L794 1684 M798 1679 L802 1684"/></g>
+  <text x="822" y="1680" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">person</text>
+  <rect x="884" y="1669" width="28" height="14" rx="3" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.4"/>
+  <text x="922" y="1680" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">part of our system</text>
+  <g fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"><path d="M26 1695 v9 a10 3 0 0 0 20 0 v-9"/><ellipse cx="36" cy="1695" rx="10" ry="3"/></g>
+  <text x="60" y="1704" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">data store</text>
+  <g fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"><path d="M152 1695 h18 a3 5 0 0 1 0 10 h-18"/><ellipse cx="152" cy="1700" rx="3" ry="5"/></g>
+  <text x="185" y="1704" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">queue</text>
+  <rect x="240" y="1693" width="28" height="14" rx="4" fill="var(--accent-soft,#dbe7f5)" fill-opacity="0.6" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.2" stroke-dasharray="3 4"/>
+  <text x="278" y="1704" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">environment or platform</text>
+</svg>
+
+  </section>
+
+  <section>
+    <p class="kicker">04 · The checks</p>
+    <h2>Each check names the rule that it comes from</h2>
+    <p>The checks do not copy a rule. Each check points to the file of the rule, so one change of a rule changes the check too (the lesson of <code>doc/claude/planning.md</code> §5a).</p>
+    <h3>Plan review: P1 to P13</h3>
+    <div class="tablewrap"><table>
+      <thead><tr><th>No.</th><th>Check</th><th>Source of the rule</th></tr></thead>
+      <tbody>
+        <tr><td>P1</td><td>Each file, function, table, column and workflow that the plan names exists. The review reads the code graph, the LSP and the files.</td><td><code>planning.md</code> §2</td></tr>
+        <tr><td>P2</td><td>Each requirement has one or more plan-test IDs.</td><td><code>planning.md</code> §1</td></tr>
+        <tr><td>P3</td><td>The plan covers the whole set that the code defines, not only the examples of the request.</td><td><code>planning.md</code> §3a, skill <code>brainstorming</code></td></tr>
+        <tr><td>P4</td><td>A flow diagram and a sequence diagram, with the same names. A timeline only for a service in time.</td><td><code>planning.md</code> §3b, skills <code>present-plan</code>, <code>sequence-diagram</code></td></tr>
+        <tr><td>P5</td><td>Scenario walk-throughs, and LOCAL, CERT and PROD side by side.</td><td><code>planning.md</code> §3, §4, §9</td></tr>
+        <tr><td>P6</td><td>The definition of done names <code>scripts/preflight.sh</code>, not a list of gates.</td><td><code>planning.md</code> §5a</td></tr>
+        <tr><td>P7</td><td>An architecture decision has an ADR draft or amendment, with its decision diagram.</td><td><code>planning.md</code> §6, skill <code>new-adr</code></td></tr>
+        <tr><td>P8</td><td>A public UI form has a telemetry section.</td><td><code>planning.md</code> §3c</td></tr>
+        <tr><td>P9</td><td>Each open question is in the page, with options and a recommendation.</td><td>Skill <code>present-plan</code></td></tr>
+        <tr><td>P10</td><td>The language checker gives 0 errors. No invented name and no invented definition.</td><td>Skill <code>asd-ste100</code></td></tr>
+        <tr><td>P11</td><td>The domain rules of your memory file: for example the sources of a birth year, the EVF circuit, tests with invented data.</td><td><code>MEMORY.md</code>, section „Rules that bind every session”</td></tr>
+        <tr><td>P12</td><td>Each „signed” or „you said” in the page is in the transcript, in your words.</td><td>The transcripts of the sessions</td></tr>
+        <tr><td>P13</td><td>The branch starts from the current <code>origin/main</code>.</td><td><code>doc/claude/session-start.md</code></td></tr>
+      </tbody>
+    </table></div>
+    <h3>Merge review: M1 to M11</h3>
+    <div class="tablewrap"><table>
+      <thead><tr><th>No.</th><th>Check</th><th>Source of the rule</th></tr></thead>
+      <tbody>
+        <tr><td>M1</td><td>The tip of the branch is the reviewed SHA. The branch starts from <code>origin/main</code>. The branch has its description.</td><td><code>integrate-agent-branch.sh</code>, <code>branch_description.py</code></td></tr>
+        <tr><td>M2</td><td>The diff does only what the signed plan says: no other removal, no other change of a screen.</td><td><code>MEMORY.md</code>: a removal removes only what you named, a UI change changes only what you asked for</td></tr>
+        <tr><td>M3</td><td>Each plan-test ID is a test in the diff, and the log shows that the test ran.</td><td><code>planning.md</code> §1</td></tr>
+        <tr><td>M4</td><td>The RED log: the new tests failed before the code.</td><td><code>planning.md</code> §5</td></tr>
+        <tr><td>M5</td><td>The full <code>scripts/preflight.sh</code> log of the SHA, exit 0.</td><td><code>planning.md</code> §5a</td></tr>
+        <tr><td>M6</td><td>The CI run of the SHA is green.</td><td><code>.github/workflows/ci.yml</code></td></tr>
+        <tr><td>M7</td><td>A code review of the diff, with the skill <code>code-review</code> at the level of D10.</td><td>Skill <code>code-review</code></td></tr>
+        <tr><td>M8</td><td>A deployed migration did not change. Each changed SQL file passed <code>postgrestools</code>.</td><td>ADR-011, skill <code>plpgsql-check</code></td></tr>
+        <tr><td>M9</td><td>The RTM, the specification, the handbook and the ADR status agree with the build.</td><td><code>doc/claude/documenting.md</code></td></tr>
+        <tr><td>M10</td><td>No test holds the data of a real fencer.</td><td><code>MEMORY.md</code></td></tr>
+        <tr><td>M11</td><td>A change of data has a LOCAL rehearsal, with the numbers before and after.</td><td><code>planning.md</code> §4</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section>
+    <p class="kicker">05 · Decided</p>
+    <h2>Twelve decisions: each one is A</h2>
+    <div class="note good">
+      <p class="lede"><span class="tick">✓</span> Signed in chat on 20 Dec 2026</p>
+      <blockquote class="verbatim">Sign the brainstorm, D1-D12 = A</blockquote>
+      <p>Each decision below is A. The columns B and C stay as the record of the options.</p>
+    </div>
+    <div class="tablewrap"><table>
+      <thead><tr><th>No.</th><th>Question</th><th>A (recommended)</th><th>B</th><th>C</th></tr></thead>
+      <tbody>
+        <tr><td>D1</td><td>What does the review session review?</td><td>Plans, ADR drafts and amendments, before and after sheets, merge reviews, and the check after a release (Release run green, CERT and PROD read by a query).</td><td>Only plans and merge reviews: your list.</td><td>—</td></tr>
+        <tr><td>D2</td><td>Where do you give your word?</td><td>You sign a plan in the worker session, after the verdict „ready”. You approve a merge in the review session.</td><td>Each word in the review session. The review session sends your words to the worker session.</td><td>Each word in the worker session.</td></tr>
+        <tr><td>D3</td><td>Who merges and pushes main?</td><td>Only the review session, after your approval. A worker session never pushes main.</td><td>The worker session, after a receipt.</td><td>—</td></tr>
+        <tr><td>D4</td><td>How does a request reach the review session?</td><td>A request file in the review queue, written by a new script <code>scripts/review_queue.py</code>. You can also name a page in chat, as today.</td><td>Only you name the page in chat.</td><td>GitHub pull requests with review comments. They are public (F5).</td></tr>
+        <tr><td>D5</td><td>What does an approval bind to?</td><td>A plan: the sha256 of the page. A merge: one commit SHA. The worker session commits on its own branch before the merge review. Your word then moves from „commit” to „merge”.</td><td>The tree hash of the files of the worktree, with no commit.</td><td>—</td></tr>
+        <tr><td>D6</td><td>Which test results does the review trust?</td><td><code>preflight.sh</code> writes its full log with the SHA (new). CI runs on a draft pull request of the branch (F6). The review session runs nothing on the LOCAL stack.</td><td>The review session runs <code>preflight.sh</code> again on the LOCAL stack. This needs a lock first (F4), and it can change the LOCAL trial of a different session.</td><td>The summary of the worker session only.</td></tr>
+        <tr><td>D7</td><td>Is a RED log necessary?</td><td>Yes. The worker session keeps the log of the first run of the new tests.</td><td>No.</td><td>—</td></tr>
+        <tr><td>D8</td><td>How do the findings reach the worker session?</td><td>After you read the report, the review session sends its path to the worker session.</td><td>You copy the findings.</td><td>—</td></tr>
+        <tr><td>D9</td><td>Where do the review pages stay?</td><td>In a folder outside the repository, <code>/Users/aleks/coding/SPWS-reviews/</code>, as the mailbox pages in <code>SPWS-mailbox</code>. The release record keeps the facts: who approved which SHA.</td><td><code>doc/plans/reviews/</code>, committed. The repository is public.</td><td>—</td></tr>
+        <tr><td>D10</td><td>Which level of the skill <code>code-review</code>?</td><td>Medium for each merge. High when the diff changes a migration, the scoring engine (ADR-102) or the ingest.</td><td>High for each merge.</td><td>No code review.</td></tr>
+        <tr><td>D11</td><td>In which sequence do we build it?</td><td>Start by hand today: this session is the review session. Build the script and the gate after three pilot reviews.</td><td>Build the script and the gate first.</td><td>—</td></tr>
+        <tr><td>D12</td><td>How long does one review session live?</td><td>Until its context is long. The review queue holds the state, so a new review session continues from the files.</td><td>One review session for each review.</td><td>—</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section>
+    <p class="kicker">06 · The pilot review of 20 Dec 2026</p>
+    <h2>What the first practice showed</h2>
+    <p>The pilot reviewed <code>doc/plans/spws-pool-round-rule-fix-plan-2026-12-20.html</code> (rev 9, signed) and its build on LOCAL. The review report is a separate page (link in the chat).</p>
+    <div class="tablewrap"><table>
+      <thead><tr><th>No.</th><th>Lesson</th><th>Effect on the design</th></tr></thead>
+      <tbody>
+        <tr><td>L1</td><td>The review found one change of behaviour that has no signature: on the event day, a pool round can become results (R1 of the report). A test now expects that behaviour.</td><td>Check M2 („only what the plan says”) found it. A changed old test is a sign for the reviewer.</td></tr>
+        <tr><td>L2</td><td>The build has no commit. The branch tip is equal to <code>origin/main</code>.</td><td>D5: the merge review needs a commit to bind your approval to.</td></tr>
+        <tr><td>L3</td><td>The test results exist only as sentences in the plan. No <code>preflight.sh</code> log exists.</td><td>D6 A: a log file with the SHA.</td></tr>
+        <tr><td>L4</td><td>The transcript search found your words „Sign, D8 = A” in a few seconds.</td><td>Check P12 is cheap. Keep it.</td></tr>
+        <tr><td>L5</td><td>The guard hook refused git in the worker worktree. The review read the branch from its own worktree and compared the files with <code>diff</code>.</td><td>The review session needs no change of the hook.</td></tr>
+        <tr><td>L6</td><td>The plan said „signed” and still had „open decision” in two headers.</td><td>Check P9: after a signature, the page says „Decided”.</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section>
+    <p class="kicker">07 · Build order</p>
+    <h2>Three steps, each one small</h2>
+    <ol class="steps">
+      <li>By hand (D11 A). Write the procedure <code>doc/claude/review.md</code> and the skill <code>review-session</code>. They hold the checks of section 04 and the format of the two pages. Documents only.</li>
+      <li>Records. <code>preflight.sh</code> writes its log with the SHA. The script <code>scripts/review_queue.py</code> writes requests and receipts. Tests first.</li>
+      <li>The gate. <code>integrate-agent-branch.sh</code> refuses a branch tip with no receipt. The pre-push hook refuses a push to main from a worker worktree. Tests first.</li>
+    </ol>
+    <p>Each step gets its own plan page and passes through the plan review. Thus the process reviews its own build.</p>
+  </section>
+
+  <p class="foot">brainstorm · review session · rev 2 · signed 20 Dec 2026</p>
+</div>
+
+</body>
+</html>

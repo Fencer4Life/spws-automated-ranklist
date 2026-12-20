@@ -14,6 +14,7 @@ Use references by authority. Do not substitute a historical document for the cur
 | How do releases and environments work? | [Environments and release](../handbook/operations/environments-and-release.html) |
 | How do operators diagnose/recover? | [Operator runbooks](../handbook/operations/operator-runbooks.html) |
 | Which validation and traceability rules apply? | [Test and traceability](../handbook/reference/test-and-traceability.html), [testing.md](testing.md), [scripts/check-coherence.sh](../../scripts/check-coherence.sh) and [scripts/check-spec-sync.sh](../../scripts/check-spec-sync.sh) |
+| Who reviews a plan or a merge, and who pushes main? | [review.md](review.md), [ADR-132](../adr/132-review-session-reviews-plans-and-merges.md) and [Claude and Codex collaboration](../handbook/operations/claude-codex-collaboration.html#integrate) |
 | How must documentation be maintained? | [Documentation standard](../handbook/reference/documentation-standard.html) and [documenting.md](documenting.md) |
 | Where is run/design evidence? | [Evidence catalog](../evidence/index.html) |
 | Where is superseded history? | [Legacy archive](../archive/legacy-2026-07/index.html)—historical use only |

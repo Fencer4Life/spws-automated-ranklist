@@ -274,3 +274,28 @@ category to the row, REJECT on mismatch. Plus pgTAP/pytest coverage.
 
 XLSX/XLSM/XLS files are off-limits unless the user names the specific file
 and authorises that specific read.
+
+## 17. Ask for a review (ADR-132, NFR-23)
+
+A review session reviews each plan before the user's signature, and each
+build before the merge into main. The procedure is
+[review.md](review.md), and the skill is `review-session`. A worker session
+does these steps:
+
+1. When the plan page is ready, tell the user: "ready for the plan review".
+   The user signs in the worker session after the verdict "ready". When you
+   ask for the signature, give the sha256 of the page (`shasum -a 256 <page>`).
+   If it is not the sha256 of the review report, ask for a new plan review.
+2. Write the new tests. Run them before the code. Write that log to
+   `/Users/aleks/coding/SPWS-reviews/logs/<name>-red.log`. The name is the
+   branch with each `/` as `-`, for example `claude-foo-red.log`.
+3. After the code, commit on the branch, and set the branch description.
+   The user's word now gates the merge, not the commit on the branch.
+4. Write the preflight log of the commit:
+   `mkdir -p /Users/aleks/coding/SPWS-reviews/logs && set -o pipefail && scripts/preflight.sh 2>&1 | tee /Users/aleks/coding/SPWS-reviews/logs/<name>-<sha>.log`.
+   Without `pipefail` the exit code is the code of `tee`. The last line of a
+   green log is "All gates passed."
+5. Push the branch. Open a draft pull request with `gh pr create --draft`, so
+   CI runs on the SHA. The Release workflow runs only for `main`.
+6. Tell the user: "SHA <x> is ready for the merge review".
+7. Never push main. Only the review session integrates and pushes main.
