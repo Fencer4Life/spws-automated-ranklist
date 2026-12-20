@@ -639,7 +639,7 @@ def _ftl_has_direct_elimination(client, uuid: str) -> bool:
     return has_direct_elimination(resp.text)
 
 
-def _content_report(reader, final, skipped, event):
+def _content_report(reader, final, skipped, event, event_code=None, route_organizer=None):
     """The content validation of a domestic or a roster event (ADR-130 §1):
     (the report, the final listings without each one that waits, the skips of
     those that wait). A listing with the places of a pool round and no direct
@@ -647,12 +647,16 @@ def _content_report(reader, final, skipped, event):
     listing that is not final."""
     from python.pipeline import content_validation, international_sources
 
+    # The organizer of the event gives the rule of the validation (ADR-130 §3).
+    # A caller with no code in its event row gives the code of the run.
+    event = {**(event or {}), "txt_code": (event or {}).get("txt_code") or event_code}
     report = international_sources._validated(
         reader,
         final,
         international_sources.hinted_by_name(skipped),
         event,
         international=False,
+        route_organizer=route_organizer,
     )
     waiting = {
         v.entry.uuid: v.reason for v in report.verdicts if v.state == content_validation.WAITS
@@ -979,7 +983,7 @@ def _read_domestic(event, event_code, season_end_year, url_event) -> EventRead:
         kept, not_final = split_final(kept)
         skipped = [*skipped, *not_final]
         # ADR-130: the content of each final listing decides what it is.
-        report, kept, waits = _content_report(reader, kept, skipped, event)
+        report, kept, waits = _content_report(reader, kept, skipped, event, event_code, "SPWS")
         skipped = [*skipped, *waits]
         print(f"discovered {len(kept)} round(s), {len(skipped)} schedule-skipped")
         for s in skipped:
@@ -1502,7 +1506,7 @@ def _read_pzsz(
         kept, not_final = split_final(kept)
         skipped = [*skipped, *not_final]
         # ADR-130: the content of each final listing decides what it is.
-        report, kept, waits = _content_report(reader, kept, skipped, event)
+        report, kept, waits = _content_report(reader, kept, skipped, event, event_code, "PZSz")
         skipped = [*skipped, *waits]
         print(f"discovered {len(kept)} round(s), {len(skipped)} schedule-skipped")
         for s in skipped:

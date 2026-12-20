@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="doc-source" content="test-baseline-history.md">
-<meta name="doc-source-sha256" content="5aad39b2b1f41df9da4978131af590de9fa15463484ce847393544b9b095d283">
+<meta name="doc-source-sha256" content="b346596761d279197707cce53a500c04949ddf393e9d49b8c02c2d285518a104">
 <title>Test Baseline History — SPWS Automated Ranklist System · SPWS</title>
 <link rel="stylesheet" href="../../adr/assets/adr.css">
 </head>
 <body><div class="page">
 <header class="mast">
   <div><p class="eyebrow">SPWS · Project Documentation</p><h1>Test Baseline History — SPWS Automated Ranklist System</h1><p class="dek">Project documentation for the SPWS Automated Ranklist System — generated from the retained Markdown source.</p></div>
-  <aside class="facts" aria-label="Document metadata"><dl><div><dt>Source</dt><dd><code>test-baseline-history.md</code></dd></div><div><dt>Length</dt><dd>86 lines</dd></div><div><dt>Kind</dt><dd>Project documentation</dd></div></dl></aside>
+  <aside class="facts" aria-label="Document metadata"><dl><div><dt>Source</dt><dd><code>test-baseline-history.md</code></dd></div><div><dt>Length</dt><dd>88 lines</dd></div><div><dt>Kind</dt><dd>Project documentation</dd></div></dl></aside>
 </header>
 <div class="layout">
   <nav class="toc" aria-label="Contents"><p class="kicker">On this page</p><ol><li class="depth-2"><a href="#how-the-pgtap-total-grew-change-by-change">How the pgTAP total grew, change by change</a></li><li class="depth-2"><a href="#the-suite-table-as-it-stood-until-2026-10-31">The suite table as it stood until 2026-10-31</a></li><li class="depth-2"><a href="#per-change-test-notes">Per-change test notes</a></li></ol></nav>
@@ -21,6 +21,7 @@
 </section>
 <section class="section-card detail"><h2 id="how-the-pgtap-total-grew-change-by-change">How the pgTAP total grew, change by change</h2>
 <p>The total was 1558 assertions on 2026-10-31. Each entry names the change and the assertions it added; &quot;The N before it&quot; opens the previous entry.</p>
+<p>ADR-130 fix I9, 2026-12-20 (plan <code>doc/plans/spws-pool-round-rule-fix-plan-2026-12-20.html</code> rev 9): +4 in <code>supabase/tests/167_event_has_an_organizer.sql</code> — CV.ORG.01, an event always has an organizer, and CV.C3.17, each organizer of the database has a rule of the content validation. The 2370 before it.</p>
 <p>FR-197 fix I12, 2026-12-19 (plan <code>doc/plans/actual-revenue-name-match-fix-plan-2026-12-19.html</code> rev 3): +6 in <code>supabase/tests/166_event_actual_revenue_report.sql</code> — ACTREV.29–32, one person by the name words with no title in any order and the age category. The 2364 before it.</p>
 <p>FR-197, 2026-12-19 (plan <code>doc/plans/participation-list-and-actual-revenue-report-plan-2026-12-19.html</code>, release 3, with rev 4): +37 in <code>supabase/tests/166_event_actual_revenue_report.sql</code> — ACTREV.01–14 and ACTREV.27, the actual revenue report of an event and the marks of the entry list. The 2327 before it.</p>
 <p>FR-196, 2026-12-19 (plan <code>doc/plans/participation-list-and-actual-revenue-report-plan-2026-12-19.html</code>, release 2, with D1 A and D2 A of <code>doc/plans/participation-list-source-facts-2026-12-19.html</code>): +28 in <code>supabase/tests/165_event_participant.sql</code> — PLIST.20–30, PLIST.35 and PLIST.39, the participation list of an event, the fact of the registration switch of PROD and the Fencing Time status of a pair (rev 4). The 2299 before it.</p>
@@ -111,5 +112,5 @@ PPW5 silently dropped 14 of 26 brackets at the FTL splitter (&quot;unparseable b
 </section></main>
 </div>
 <nav class="pager" aria-label="Documentation navigation"><a class="registry" href="../../handbook/index.html">← Current handbook</a><a class="next" href="../../adr/index.html">ADR registry →</a></nav>
-<footer class="foot">Generated from <code>test-baseline-history.md</code> · source SHA-256 <code>5aad39b2b1f41df9da4978131af590de9fa15463484ce847393544b9b095d283</code></footer>
+<footer class="foot">Generated from <code>test-baseline-history.md</code> · source SHA-256 <code>b346596761d279197707cce53a500c04949ddf393e9d49b8c02c2d285518a104</code></footer>
 </div></body></html>

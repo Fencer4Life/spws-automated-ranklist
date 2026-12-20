@@ -516,6 +516,32 @@ def hinted_by_name(skipped: Iterable[Mapping[str, Any]]) -> list[dict]:
     ]
 
 
+def organizer_of_event(event: Mapping[str, Any] | None, route: str | None = None) -> str:
+    """The code of the organizer of an event, for the rule of the content
+    validation (ADR-130 §3): the organizer of the event row, else the organizer
+    of the code family. A run with no event record is on the international
+    route and has the rule of EVF. An event record with no organizer is refused
+    before a read of the content of an entry, and before a write (CV.ORG.02). `route` is the organizer of a
+    route with one organizer (the roster route of PZSz), for an event code of
+    no family."""
+    if event is None:
+        return "EVF"
+    from python.pipeline import organizers
+
+    row = event.get("tbl_organizer")
+    code = event.get("txt_organizer") or (row.get("txt_code") if isinstance(row, Mapping) else None)
+    code = code or organizers.organizer_of(event.get("txt_code"))
+    if code == "UNKNOWN":
+        code = route
+    if not code or code == "UNKNOWN":
+        raise ValueError(
+            f"EVENT_HAS_NO_ORGANIZER: the event {event.get('txt_code')!r} has no organizer, "
+            "and the content validation takes its rule from the organizer. The run read no entry "
+            "and wrote nothing."
+        )
+    return str(code)
+
+
 def _validated(
     reader: Any,
     final: list[dict],
@@ -523,11 +549,13 @@ def _validated(
     event: Any,
     *,
     international: bool = True,
+    route_organizer: str | None = None,
 ) -> Any:
     """C1 and C2 to C8 (ADR-130): the content of each final entry, read through
     the reader of the run, then the report of the content validation."""
     from python.pipeline import content_validation
 
+    organizer = organizer_of_event(event, route_organizer)
     entries = [content_validation.describe(b, reader.content(b["uuid"])) for b in final]
     entries += [
         content_validation.describe(s, reader.content(s["uuid"]), skip_reason=s["reason"])
@@ -538,6 +566,7 @@ def _validated(
         event_over=_event_over(event),
         overrides=(event or {}).get("json_source_overrides"),
         international=international,
+        organizer=organizer,
     )
 
 

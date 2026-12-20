@@ -39,6 +39,12 @@ FIXTURE = Path(__file__).parent / "fixtures" / "ftl" / "event_schedule_PPW2.html
 FINISHED = '<i class="fas fa-check green-text mr-1"></i>Finished at 12:53 PM<span class="ml-3">(10 competitors)</span>'
 POOLS = 'Pools<span class="ml-3">(10 competitors)</span>'
 
+# The fixture source has one bracket for each weapon and no pool round. An SPWS
+# event has a pool round for each weapon, so a lone bracket waits while the
+# event is open (ADR-130 §3, amendment of 20 Dec 2026, D9 A). For the content
+# validation of these runs, the event is over. CV.C3.18 and DOM.CV.05 test the wait.
+LONE_BRACKETS_ARE_FINAL = "python.pipeline.international_sources._event_over"
+
 
 def _row(uuid: str, name: str, status: str) -> str:
     return (
@@ -256,6 +262,7 @@ def _drive_schedule(fn, *args, finished=("U3", "U4"), day="2027-02-13", today=No
     with (
         patch("python.scrapers.ftl_auth.get_authed_ftl_client", return_value=FTL),
         patch("python.scrapers.ftl_auth.normalize_ftl_url", side_effect=lambda u: u),
+        patch(LONE_BRACKETS_ARE_FINAL, return_value=True),
         patch("python.tools.scrape_ftl_event_urls.parse_event_schedule", return_value=(kept, [])),
         patch("python.pipeline.ingest_cli._fire_staging_report", return_value=None),
         patch("python.pipeline.ingest_cli._after_event_run"),
