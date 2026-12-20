@@ -17,7 +17,8 @@ The user opened the first review session on 20 Dec 2026:
 | Merge review | The review of a build and its test results before the merge into main. |
 | Review report | The .html page of a plan review. |
 | Merge approval sheet | The .html page of a merge review. The user approves one commit SHA from it. |
-| Receipt line | The line in the merge approval sheet with the SHA, the words of the user and the date. |
+| Receipt line | The line in the merge approval sheet with the SHA, the patch-id, the words of the user and the date. |
+| Patch-id | The output of `git diff origin/main...<sha> \| git patch-id --stable`: a hash of the change only, with no line numbers and no parent SHA. |
 | Reviews folder | `/Users/aleks/coding/SPWS-reviews/`, outside the repository. It holds the review pages, and the logs in `logs/`. |
 
 ## 1 · The role of the review session
@@ -62,22 +63,39 @@ The verdict is "ready for your signature" or "not ready". The verdict applies on
 5. Do the checks M1-M11 (section 6).
 6. Run the skill `code-review` on the diff. Use medium. Use high when the diff changes a migration, the scoring engine (ADR-102) or the ingest.
 7. Write the merge approval sheet into the reviews folder.
-8. Give the user the path, the SHA and the verdict.
+8. Write the patch-id of the SHA into the sheet.
+9. Give the user the path, the SHA and the verdict.
 
 The verdict is "ready for your approval of SHA <x>" or "not ready".
 
 ## 4 · The approval and the integration
 
 1. The user approves one SHA in chat, in the review session.
-2. Write the receipt line into the sheet: the SHA, the words of the user, the date.
+2. Write the receipt line into the sheet: the SHA, the patch-id, the words of the user, the date.
 3. Read the branch tip again. If it is not the approved SHA, stop and tell the user.
-4. Run `scripts/integrate-agent-branch.sh <branch>` in the integration checkout.
-5. Push main with `git push origin integration/main:main` only after the word of the user for the push.
-6. Watch CI and Release in the foreground.
-7. Check CERT and PROD by a query (skill `cloud-db-ops`).
-8. Write the result into the sheet.
+4. Fetch `origin/main`. If `origin/main` is not an ancestor of the branch tip, do section 4a.
+5. If the integration checkout is behind `origin/main`, fast-forward it with `git merge --ff-only origin/main`.
+6. Run `scripts/integrate-agent-branch.sh <branch>` in the integration checkout.
+7. Compare the tree of the merge commit with the tree of the branch tip (`git rev-parse <sha>^{tree}`). If the trees are different, stop and tell the user.
+8. Push main with `git push origin integration/main:main` only after the word of the user for the push.
+9. Watch CI and Release in the foreground.
+10. If the change has a migration or code that writes data, check CERT and PROD by a query (skill `cloud-db-ops`).
+11. Write the result into the sheet.
 
-A review session that is isolated in its worktree cannot run git in the integration checkout. The approval words of the user that say "integrate" are the request to leave the worktree (`ExitWorktree` with `keep`). Run steps 4 and 5 in the integration checkout. Then enter the worktree of the review session again. If this route fails, give the user the commands with the skill `git-command-to-copy`.
+Note: the Release gate measures from the last PROD deploy, not from the last push (ADR-094). A bot commit in that range can make a run with documents only deploy. Read the gate result before you tell the user that the deploys skip.
+
+### 4a · Main moved after the approval (ADR-132 amendment of 2026-12-20)
+
+1. Merge `origin/main` into the branch, in the worktree of the branch.
+2. If the merge has a conflict, stop. The change needs a new merge review.
+3. Calculate the patch-id again.
+4. If the patch-id is different, stop. The change needs a new merge review.
+5. Push the branch. Wait for the CI run of the new SHA in the foreground.
+6. If the CI run is not green, stop. The change needs a new merge review.
+7. If the patch-id is the same and CI is green, the approval stays. Add the new SHA, the equal patch-id and the CI run to the receipt line.
+8. Continue with step 5 of section 4.
+
+A review session that is isolated in its worktree cannot run git in the integration checkout. The approval words of the user that say "integrate" are the request to leave the worktree (`ExitWorktree` with `keep`). Run steps 5 to 8 in the integration checkout. Run section 4a in the worktree of the branch. Then enter the worktree of the review session again. If this route fails, give the user the commands with the skill `git-command-to-copy`.
 
 ## 5 · The checks of a plan review
 

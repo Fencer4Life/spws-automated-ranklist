@@ -1,9 +1,15 @@
 # ADR-132: A Review Session Reviews Each Plan and Each Merge, and It Alone Integrates
 
-**Status:** Accepted. The user signed the brainstorm `doc/plans/review-session-process-brainstorm-2026-12-20.html` rev 2 in chat on 2026-12-20 ("Sign the brainstorm, D1-D12 = A"). The user signed the draft of this record with the plan `doc/plans/review-session-step-1-procedure-plan-2026-12-20.html` rev 1 in chat on 2026-12-20 ("Sign, S1-S4 = A"). Step 1 (the procedure, by hand) is built on branch `claude/review-plans-and-merges-before-main`, and it is not released.
+**Status:** Accepted and released on 2026-12-20. Step 1 (the procedure, by hand) is on main `e6a84748` (CI run 50633478010, Release run 50633775832).
 **Date:** 2026-12-20
 **Relates to:** [ADR-094](094-release-docs-only-skip.md) (the Release gate skips the deploys of a run with documents only, for example a merge of step 1), [ADR-082](082-markdown-source-generated-html-docs.md) (the procedure is a Markdown file of `doc/claude/`).
 **Source:** `doc/claude/review.md`, `.claude/skills/review-session/SKILL.md`, `doc/claude/planning.md` §17, `scripts/integrate-agent-branch.sh`, `.githooks/pre-push`
+
+The user signed three texts in chat on 2026-12-20:
+
+- The brainstorm `doc/plans/review-session-process-brainstorm-2026-12-20.html` rev 2 ("Sign the brainstorm, D1-D12 = A").
+- The plan `doc/plans/review-session-step-1-procedure-plan-2026-12-20.html` rev 1 with the draft of this record ("Sign, S1-S4 = A").
+- The amendment of §2 ("Q1 = A, approve, integrate").
 
 ## Context
 
@@ -27,8 +33,8 @@ The review session also reviews ADR drafts and amendments, before and after shee
 
 ### 2 · The approval and the integration
 
-- The user approves one commit SHA in the review session. The review session writes a receipt line: the SHA, the words of the user, the date.
-- The review session integrates that SHA with `scripts/integrate-agent-branch.sh`. If the branch tip is not that SHA, it stops.
+- The user approves one commit SHA in the review session. The review session writes a receipt line: the SHA, the patch-id of the change, the words of the user, the date.
+- The review session integrates that SHA with `scripts/integrate-agent-branch.sh`. If the branch tip is not that SHA, it stops. The amendment of 2026-12-20 gives the one exception: a merge of main that keeps the patch-id.
 - The review session pushes main only after the word of the user for the push.
 - A worker session never pushes main.
 
@@ -60,10 +66,34 @@ build, RED log, preflight log,
 draft PR (CI) ------------->  merge review (M1-M11, code review)
                               merge approval sheet ---------> reads
                                                               approves one SHA
-                              receipt line
-                              integrate the SHA
+                              receipt line (SHA, patch-id)
+                              main moved?
+                                no  -> integrate the SHA
+                                yes -> merge main into the branch
+                                       no conflict, same patch-id, CI green?
+                                         yes -> receipt line (new SHA), integrate
+                                         no  -> stop, new merge review
                               push main  <------------------- word for the push
 ```
+
+## Amendment (2026-12-20) — the approval binds the SHA and the patch-id
+
+**Context.** Bots write commits with `[skip ci]` to main after a promote, a deploy or a reconcile run. On 2026-12-20, four bot commits came within about one hour. Each one made the approved SHA old, because the integration script refuses a branch that is not based on the current main. Each merge of main into the branch made a new SHA, and the rule of §2 asked for a new approval each time.
+
+**Decision.** The approval of the user binds two values: the SHA and the patch-id of `git diff origin/main...<sha> | git patch-id --stable`. The patch-id is a hash of the change only: it has no line numbers and no parent SHA. If main moves after the approval, the review session does these steps:
+
+1. It merges `origin/main` into the branch.
+2. If the merge has a conflict, it stops. The change needs a new merge review.
+3. It calculates the patch-id again.
+4. If the patch-id is different, it stops. The change needs a new merge review.
+5. It pushes the branch, so that CI runs on the new SHA. If the CI run is not green, it stops.
+6. If the patch-id is the same and CI is green, the approval stays. The receipt line records the new SHA, the equal patch-id and the CI run.
+
+The CI run of step 5 tests the change together with the new commits of main. A commit of main can change a file that the branch does not touch, and the change can still break the branch. The review session also compares the tree of the merge commit with the tree of the approved branch tip after the merge. The two trees must be equal.
+
+**Evidence.** The first merge of this process used the rule. The user approved `599fd5cb`. Two bot commits moved main. The merge of main gave `939abb33` with the same patch-id `55891acf`. The merge commit `e6a84748` has the same tree as `939abb33`.
+
+**Alternatives.** B: each new SHA needs a new approval. Rejected: the user must approve again after each bot commit, and the content of the change is the same.
 
 ## Alternatives considered
 
@@ -75,12 +105,15 @@ draft PR (CI) ------------->  merge review (M1-M11, code review)
 ## Consequences
 
 - New files: `doc/claude/review.md`, `.claude/skills/review-session/SKILL.md`. Changed: `doc/claude/planning.md` (§17), `.claude/skills/release/SKILL.md`, `CLAUDE.md`, `doc/claude/key-references.md`, the handbook page `doc/handbook/operations/claude-codex-collaboration.html`.
-- NFR-23 records the rule. Acceptance: REV.01-05 (no pytest or pgTAP test: step 1 has no code).
+- NFR-23 records the rule. Acceptance: REV.01-06 (no pytest or pgTAP test: step 1 has no code). REV.06 records the rule of the amendment.
 - Each merge has one more page and one more approval.
 - Until step 3, no code enforces the rule. Any session can still run a command in the integration checkout.
 - A review session that is isolated in its worktree cannot run git in the integration checkout. The user's approval words that say "integrate" are the request to leave the worktree for the integration. If that route fails, the review session gives the user the commands.
 - The first merge of this process is the branch of this record. Its merge approval sheet comes from the same review session, so it is not independent (S4 A of the plan).
 
+- The release of 2026-12-20 deployed CERT, Pages and PROD, but the change had documents only. The Release gate measures from the last PROD deploy, and the bot seed export `bffd7c5f` changed two files under `supabase/` in that range (issue I8 of the merge approval sheet). The deploy put the same code on CERT and PROD again.
+
 ## Open items
 
 - Steps 2 and 3 get their own plan pages, and a second review session reviews them (S4 A).
+- Issue I8: the seed exports of the bot after a promote make the next run with documents only deploy. A decision about the gate pattern needs its own plan.
