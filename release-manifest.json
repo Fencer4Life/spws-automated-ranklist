@@ -32,9 +32,9 @@
       "schema_fingerprint": "9a8e6a2d3a387b6d7b7cf6cea65a7ad9"
     },
     "prod": {
-      "at": "2026-12-20T13:56:32Z",
-      "sha": "e6a847484f2eb5ad6e448eed512aec142aafb574",
-      "schema_fingerprint": "06c6399ceee28fcaadd4929c5f5cc7a6"
+      "at": "2026-12-20T19:25:15Z",
+      "sha": "a8d5f49acd88a84cfaffed55dbd71e82d5b00ef8",
+      "schema_fingerprint": "9a8e6a2d3a387b6d7b7cf6cea65a7ad9"
     }
   }
 }
