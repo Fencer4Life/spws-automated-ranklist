@@ -124,11 +124,11 @@
 </head>
 <body>
 <div class="wrap">
-  <p class="eyebrow">ADR-130 · content validation · fix plan for your signature</p>
+  <p class="eyebrow">ADR-130 · content validation · fix plan · released</p>
   <h1>A pool round of an SPWS event holds all fencers of its weapon</h1>
   <p class="dek">Rule C3 refuses each of the 17 entries of PPW1-2026-2027. These are the 14 entries with results, and the 3 pool rounds that rule C2 did not prove. Your rule of 20 Dec 2026 replaces the place 3 pattern for an SPWS event.</p>
   <div class="meta">
-    <span class="pill"><span class="dot"></span>Rev 11 · signed 20 Dec 2026 („Sign, D8 = A”, „Sign, D9 = A”) · built</span>
+    <span class="pill"><span class="dot"></span>Rev 12 · signed 20 Dec 2026 („Sign, D8 = A”, „Sign, D9 = A”) · released 20 Dec 2026</span>
     <span class="pill">20 Dec 2026</span>
     <span class="pill">Issue I9</span>
     <span class="pill">Before PPW3-2026-2027, 30 Jan 2027</span>
@@ -515,6 +515,47 @@
         <tr><td>R7</td><td>An entry with no weapon counts as an entry of each weapon.</td><td>A note. It is the rule of ADR-130 for each organizer, and it writes no wrong row.</td></tr>
       </tbody>
     </table></div>
+  </section>
+  <section>
+    <p class="kicker">10 · Released, 20 Dec 2026</p>
+    <h2>The fix is on CERT and PROD, and PPW1 has its list</h2>
+    <p>You said „Commit and release” on 20 Dec 2026. The release has no migration. Each number below comes from a run page or from a query on that day.</p>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Step</th><th>Record</th><th>Result</th></tr></thead>
+      <tbody>
+        <tr><td>Commit</td><td><code>8b7031d6</code>, main <code>651bd265</code></td><td>The full preflight on the commit passed each gate.</td></tr>
+        <tr><td>CI</td><td>Run 50616146222</td><td>Green.</td></tr>
+        <tr><td>Release</td><td>Run 50616414294</td><td>Green. It deployed CERT, and PROD after your approval.</td></tr>
+        <tr><td>Ingest of PPW1-2026-2027 on CERT</td><td>Run 50617113267, run record 35</td><td>17 entries: 14 with results, 3 pool rounds, 0 findings. The gate passed.</td></tr>
+        <tr><td>Promote of PPW1-2026-2027</td><td>Run 50617613390</td><td>Green. PROD is equal to CERT.</td></tr>
+      </tbody>
+    </table></div>
+    <h3>PPW1-2026-2027 on CERT and PROD</h3>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Fact</th><th>CERT</th><th>PROD</th></tr></thead>
+      <tbody>
+        <tr><td>Results</td><td>25 tournaments, 102 results</td><td>25 tournaments, 102 results</td></tr>
+        <tr><td>Hash of the results</td><td><code>4326ac53</code></td><td><code>4326ac53</code></td></tr>
+        <tr><td>Participation list</td><td>116 pairs, 102 counted</td><td>116 pairs, 102 counted</td></tr>
+        <tr><td>Hash of the list</td><td><code>77a2c468</code></td><td><code>77a2c468</code></td></tr>
+      </tbody>
+    </table></div>
+    <h3>The „Przychód rzeczywisty” of PPW1 on PROD</h3>
+    <ul>
+      <li>I read the report with a temporary key in a transaction that ended in ROLLBACK. PROD has no live key for PPW1.</li>
+      <li>The report has 84 fencers and 10 refund rows with a total of 2,550 PLN.</li>
+      <li>It has 2 fencers with no entry, 14 scratched fencers and no excluded fencer.</li>
+      <li>The 10 refund rows have 14 refunded weapons. For each weapon, the fencer has no result in that weapon, and the pair has the mark DNS with the status Scratched in Fencing Time.</li>
+      <li>Two entries of the refund rows have no fencer link. One of them has three weapons and looks like a test entry. The organiser must check it before a payment.</li>
+      <li>I did not check the two fencers with no entry further.</li>
+    </ul>
+    <h3>Łomianki after the fix, on LOCAL</h3>
+    <p>You asked for a check of PEW5efs-2026-2027 with the released code. The run read 35 entries: 23 with results, 8 pool rounds and 4 with no place. It had no finding, and the gate passed. The results (22 tournaments, 110 results) and the participation list (254 pairs, hash <code>1f926dab</code>) did not change.</p>
+    <h3>Open after the release</h3>
+    <ul>
+      <li>Issues I14, I15 and F6 stay open. The SPWS rule closes issue I16.</li>
+      <li>The first event day with decision D9 A at work is PPW3-2026-2027 on 30 Jan 2027.</li>
+    </ul>
   </section>
 </div>
 </body>

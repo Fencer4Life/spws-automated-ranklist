@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="doc-source" content="requirements-traceability-matrix.md">
-<meta name="doc-source-sha256" content="7445e73ed9d17d92e65739e4326eb3413fea66e172d2cb7f31162e3320e568d4">
+<meta name="doc-source-sha256" content="a9a6306a4d0b6f24f782c360f96429751acc24f3349752ded75ca32b38dd057f">
 <title>Requirements Traceability Matrix (RTM) · SPWS</title>
 <link rel="stylesheet" href="adr/assets/adr.css">
 </head>
@@ -1301,7 +1301,7 @@
 <td><strong>The content of a source decides what an entry is.</strong> The run reads the fencers and the places of each final entry of a FencingTimeLive source before it decides, on the international and on the domestic route. An entry where no fencer has a place gives no result. An entry is a pool round when each fencer with a place has a final place in a smaller entry with results of the same weapon and gender. Each other entry holds results. The fields <code>gender</code>, <code>weapon</code> and <code>age</code> and the name are hints: a hint that disagrees is a warning and never stops a run. A finding stops the run before a write: results with the place pattern of a pool round (after the event; before, the entry waits), a fencer with a place and no kept entry, a fencer with a place in two kept entries (international), fewer result rows than competitors in a kept entry. An international entry with results is one tournament under the youngest category that its name gives. A lone fencer with DNF, DNS or DNQ gets no result; the walkover is for an empty place only. The run record keeps the report, Telegram gets the summary and each finding with no name of a fencer, and the gate of the promote refuses an open finding and compares the write with the read. The administrator answers with the source choices of the event (skip a link, process a link). Cause: the ingest of Łomianki kept 6 of 23 entries with results. Plan <code>doc/plans/ingest-content-validation-plan-2026-12-16.html</code> (rev 2, signed 2026-12-16). Each organizer has one rule (fix I9, plan <code>doc/plans/spws-pool-round-rule-fix-plan-2026-12-20.html</code> rev 9). The count at place 3 is a rule of EVF only. The pool round of an SPWS weapon holds all fencers of the weapon. PZSz and FIE have no pool round. An event always has an organizer.</td>
 <td>FR-162, FR-163, FR-187, ADR-130, ADR-121, ADR-105, ADR-066, ADR-119</td>
 <td>CV.C2–C8, CV.ORG.01–02, CV.OVR, CV.WALK, CV.EVT, CV.REC, NAME.RANGE, NAME.FACTS, FTLAPI.05, FTLAPI.18–21, INTL.CV.01–11, DOM.CV.01–04, RUN.CV.01–08, GATE.CV.01–11, PROMOTE.CV.01, 5.M3.11–14</td>
-<td><strong>Released</strong> (2026-12-17, main a8d53ae5, CERT + PROD, ADR-130 release 1). Fix I9 (CV.C3.05–18, CV.ORG.01–02, DOM.CV.05) built, not released.</td>
+<td><strong>Released</strong> (2026-12-17, main a8d53ae5, CERT + PROD, ADR-130 release 1). Fix I9 (CV.C3.05–18, CV.ORG.01–02, DOM.CV.05): <strong>Released</strong> (2026-12-20, main 651bd265, CERT + PROD).</td>
 </tr>
 <tr>
 <td>FR-194</td>
@@ -10528,105 +10528,105 @@
 <td>Fix I9 (plan <code>doc/plans/spws-pool-round-rule-fix-plan-2026-12-20.html</code> rev 9, signed 2026-12-20: &quot;Sign, D8 = A&quot;). SPWS event: results with one fencer at place 3 are no finding, after the end of the event too.</td>
 <td>pytest</td>
 <td><code>python/tests/test_content_validation.py</code></td>
-<td>Built</td>
+<td><strong>Released</strong> (2026-12-20, main 651bd265, CERT + PROD)</td>
 </tr>
 <tr>
 <td>CV.C3.06</td>
 <td>SPWS event: an entry with each fencer of two or more smaller entries of its weapon is a pool round (D1 A). Entries with the same fencers and no pool sign hold results.</td>
 <td>pytest</td>
 <td><code>python/tests/test_content_validation.py</code></td>
-<td>Built</td>
+<td><strong>Released</strong> (2026-12-20, main 651bd265, CERT + PROD)</td>
 </tr>
 <tr>
 <td>CV.C3.07</td>
 <td>SPWS event with men only: the pool round with the word for men is a pool round.</td>
 <td>pytest</td>
 <td><code>python/tests/test_content_validation.py</code></td>
-<td>Built</td>
+<td><strong>Released</strong> (2026-12-20, main 651bd265, CERT + PROD)</td>
 </tr>
 <tr>
 <td>CV.C3.08</td>
 <td>SPWS event: results with two fencers at place 3 are no finding.</td>
 <td>pytest</td>
 <td><code>python/tests/test_content_validation.py</code></td>
-<td>Built</td>
+<td><strong>Released</strong> (2026-12-20, main 651bd265, CERT + PROD)</td>
 </tr>
 <tr>
 <td>CV.C3.09</td>
 <td>An EVF event keeps the rule of two fencers at place 3. The validation with no organizer gives the same report.</td>
 <td>pytest</td>
 <td><code>python/tests/test_content_validation.py</code></td>
-<td>Built</td>
+<td><strong>Released</strong> (2026-12-20, main 651bd265, CERT + PROD)</td>
 </tr>
 <tr>
 <td>CV.C3.10</td>
 <td>An event in the shape of PPW1 (14 entries with results, 3 pool rounds) has no finding. The ingest gives the organizer of the event to the validation (D2 A).</td>
 <td>pytest</td>
 <td><code>python/tests/test_content_validation.py</code></td>
-<td>Built</td>
+<td><strong>Released</strong> (2026-12-20, main 651bd265, CERT + PROD)</td>
 </tr>
 <tr>
 <td>CV.C3.11</td>
 <td>SPWS event: a fencer of the pool round with a DNF row in a bracket gives no warning.</td>
 <td>pytest</td>
 <td><code>python/tests/test_content_validation.py</code></td>
-<td>Built</td>
+<td><strong>Released</strong> (2026-12-20, main 651bd265, CERT + PROD)</td>
 </tr>
 <tr>
 <td>CV.C3.12</td>
 <td>SPWS event: an entry alone in its weapon with a pool sign in its name waits while the event is open. After the end, it is a finding (D4 A).</td>
 <td>pytest</td>
 <td><code>python/tests/test_content_validation.py</code></td>
-<td>Built</td>
+<td><strong>Released</strong> (2026-12-20, main 651bd265, CERT + PROD)</td>
 </tr>
 <tr>
 <td>CV.C3.13</td>
 <td>SPWS event: a fencer of the pool round with no row in a bracket gets no result. The run goes on, and the report has a warning with the count and no name (D5 B).</td>
 <td>pytest</td>
 <td><code>python/tests/test_content_validation.py</code></td>
-<td>Built</td>
+<td><strong>Released</strong> (2026-12-20, main 651bd265, CERT + PROD)</td>
 </tr>
 <tr>
 <td>CV.C3.14–16</td>
 <td>FIE and PZSz: results with one fencer at place 3 are no finding. An entry that the fencers prove as a pool round is a finding C2, because no pool round exists there.</td>
 <td>pytest</td>
 <td><code>python/tests/test_content_validation.py</code></td>
-<td>Built</td>
+<td><strong>Released</strong> (2026-12-20, main 651bd265, CERT + PROD)</td>
 </tr>
 <tr>
 <td>CV.C3.17</td>
 <td>An organizer with no row gets the rule of EVF, and the report has a warning with the organizer (D8 A). Each organizer of the registry has a row, and each organizer of <code>tbl_organizer</code> is in the list of the table of rules.</td>
 <td>pytest, pgTAP</td>
 <td><code>python/tests/test_content_validation.py</code>, <code>supabase/tests/167_event_has_an_organizer.sql</code></td>
-<td>Built</td>
+<td><strong>Released</strong> (2026-12-20, main 651bd265, CERT + PROD)</td>
 </tr>
 <tr>
 <td>CV.C3.18</td>
 <td>SPWS event: an entry alone in its weapon waits while the event is open, also when its name gives an age category. After the end, it holds results (D9 A, signed 2026-12-20: &quot;Sign, D9 = A&quot;). An entry of EVF, FIE or PZSz does not wait for that cause.</td>
 <td>pytest</td>
 <td><code>python/tests/test_content_validation.py</code></td>
-<td>Built</td>
+<td><strong>Released</strong> (2026-12-20, main 651bd265, CERT + PROD)</td>
 </tr>
 <tr>
 <td>DOM.CV.05</td>
 <td>The domestic route: an entry alone in its weapon that names an age category waits while the event is open, and the run writes nothing. After the event, the run keeps it (D9 A).</td>
 <td>pytest</td>
 <td><code>python/tests/test_content_route.py</code></td>
-<td>Built</td>
+<td><strong>Released</strong> (2026-12-20, main 651bd265, CERT + PROD)</td>
 </tr>
 <tr>
 <td>CV.ORG.01</td>
 <td><code>tbl_event.id_organizer</code> is NOT NULL and refers to <code>tbl_organizer</code>. An event with no organizer is refused.</td>
 <td>pgTAP</td>
 <td><code>supabase/tests/167_event_has_an_organizer.sql</code></td>
-<td>Built</td>
+<td><strong>Released</strong> (2026-12-20, main 651bd265, CERT + PROD)</td>
 </tr>
 <tr>
 <td>CV.ORG.02</td>
 <td>An event record with no organizer stops the run before a read of the content of an entry, and before a write.</td>
 <td>pytest</td>
 <td><code>python/tests/test_content_validation.py</code></td>
-<td>Built</td>
+<td><strong>Released</strong> (2026-12-20, main 651bd265, CERT + PROD)</td>
 </tr>
 <tr>
 <td>CV.C4.01–02, CV.C5.01–02</td>
@@ -11617,5 +11617,5 @@
 </section></main>
 </div>
 <nav class="pager" aria-label="Documentation navigation"><a class="registry" href="handbook/index.html">← Current handbook</a><a class="next" href="adr/index.html">ADR registry →</a></nav>
-<footer class="foot">Generated from <code>requirements-traceability-matrix.md</code> · source SHA-256 <code>7445e73ed9d17d92e65739e4326eb3413fea66e172d2cb7f31162e3320e568d4</code></footer>
+<footer class="foot">Generated from <code>requirements-traceability-matrix.md</code> · source SHA-256 <code>a9a6306a4d0b6f24f782c360f96429751acc24f3349752ded75ca32b38dd057f</code></footer>
 </div></body></html>
