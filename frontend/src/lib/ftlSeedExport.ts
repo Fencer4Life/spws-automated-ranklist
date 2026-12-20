@@ -79,6 +79,12 @@ export interface ExportEntryRow {
   /** FR-169: the entry's declared fencing code; null (or absent) writes POL. */
   txt_country?: string | null
   /**
+   * FR-199: the short name of the entry's club of the club table, in Latin
+   * letters. The projection gives it only for an entry whose consent text names
+   * the public results (v1.5 or later); null or absent writes an empty Club.
+   */
+  txt_club?: string | null
+  /**
    * FR-174: the ranking the seed comes from: EVF for an event EVF organises,
    * SPWS otherwise. Optional because the page is published before PROD's
    * migration is approved, and the earlier function sends neither field.
@@ -114,6 +120,8 @@ export interface SeedEntry {
   points?: number | null
   /** FR-169: the entry's declared fencing code; absent writes POL. */
   nation?: string | null
+  /** FR-199: the short name of the entry's club; absent writes an empty Club. */
+  club?: string | null
 }
 
 export interface Tireur {
@@ -124,6 +132,8 @@ export interface Tireur {
   classement: number
   /** FR-169: the Tireur's Nation; absent writes POL, as every file did before. */
   nation?: string | null
+  /** FR-199: the Tireur's Club; absent writes Club="", as every file did before. */
+  club?: string | null
 }
 
 export type SeedFileKind = 'MIXALL' | 'DE' | 'ROSTER'
@@ -307,6 +317,7 @@ export function mixallTireurs(seedOrder: Array<[SeedEntry, string]>): Tireur[] {
       sexe: key[0],
       classement: i + 1,
       nation: entry.nation ?? null,
+      club: entry.club ?? null,
     },
     // Keyed off the raw names, not the formatted Nom: the "(N)" marker is
     // appended above, and sorting on it would interleave categories instead of
@@ -448,8 +459,8 @@ export interface FieXmlInput {
 /**
  * One FIE <BaseCompetitionIndividuelle> document. No DateNaissance (Fencing
  * Time would infer and then enforce an age category from it, and the
- * authoritative birth year is not ours to publish), no Lateralite, Club and
- * Licence empty.
+ * authoritative birth year is not ours to publish), no Lateralite, Licence
+ * empty, and Club the short name of the entry's club (FR-199) or empty.
  */
 export function buildFieXml(input: FieXmlInput): string {
   const root = attrs([
@@ -471,11 +482,12 @@ export function buildFieXml(input: FieXmlInput): string {
         ['Nom', t.nom],
         ['Prenom', t.prenom],
         ['Sexe', t.sexe],
-        // Club withdrawn 2026-09-24: the declared values were free text and
-        // already unusable (one club under three spellings). The ATTRIBUTE
-        // stays — the validated FIE reference files carry it — and is empty,
-        // exactly as it was before ADR-080 amendment (f) added the field.
-        ['Club', ''],
+        // FR-199 (ADR-080 amendment of 2026-12-20): the short name of a club of
+        // the club table. The free text of amendment (f) was withdrawn on
+        // 2026-09-24, because one club arrived under three spellings; a club
+        // from a table has one spelling. An entry with no club keeps the empty
+        // attribute, so its bytes do not change.
+        ['Club', t.club || ''],
         // FR-169: the entry's declared country; POL when it has none, so the
         // files of Polish entrants do not change by one byte.
         ['Nation', t.nation || 'POL'],
@@ -510,6 +522,7 @@ function subRankingsForWeapon(rows: ExportEntryRow[]): Record<string, SeedEntry[
       // numeric, so 99.5 cannot end up before 100 as text would.
       points: r.num_rank_points == null ? null : Number(r.num_rank_points),
       nation: r.txt_country ?? null,
+      club: r.txt_club ?? null,
     })
   }
   for (const entries of Object.values(buckets)) entries.sort((a, b) => a.idx - b.idx)

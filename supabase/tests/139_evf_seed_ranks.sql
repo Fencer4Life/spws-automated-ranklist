@@ -214,8 +214,8 @@ SELECT is(
   pg_get_function_result('fn_ftl_export_entries(integer,uuid)'::regprocedure),
   'TABLE(txt_surname text, txt_first_name text, enum_gender enum_gender_type, enum_age_category enum_age_category, '
   'enum_weapon enum_weapon_type, int_order integer, int_rank integer, num_rank_points numeric, txt_country text, '
-  'txt_ranking text, ts_ranking_read timestamp with time zone)',
-  'EVFSEED.15 the export keeps its nine columns in order and adds the ranking and its read time');
+  'txt_ranking text, ts_ranking_read timestamp with time zone, txt_club text)',
+  'EVFSEED.15 the export keeps its nine columns in order and adds the ranking, its read time and the club (FR-199)');
 SELECT is(
   (SELECT DISTINCT txt_ranking FROM fn_ftl_export_entries(
      (SELECT id_event FROM tbl_event WHERE txt_code = 'SEED139EVF'), '13900000-0000-4000-8000-0000000000aa')),

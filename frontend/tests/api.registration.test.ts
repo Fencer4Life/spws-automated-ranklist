@@ -26,6 +26,7 @@ import {
   updateRegistrationAsAdmin,
   fetchEventSeasonEndYear,
   fetchNameSuggestions,
+  fetchClubSuggestions,
   setRegistrationNameSource,
   fetchEntryRanks,
   fetchEventShowSeed,
@@ -66,21 +67,21 @@ describe('matchRegistrationFencer (FR-124, exact-only form-side router)', () => 
 })
 
 describe('fetchNameSuggestions (FR-173, RFAC.13)', () => {
-  it('calls fn_registration_name_suggestions with the event and the text and maps the eight columns', async () => {
+  it('calls fn_registration_name_suggestions with the event and the text and maps the nine columns', async () => {
     mockRpc.mockResolvedValue({
       data: [
         { txt_surname: 'NOWAK', txt_first_name: 'Anna', enum_gender: 'F', txt_country: 'POL', enum_age_category: 'V2',
-          txt_club: 'AZS', txt_source: 'ROSTER', bool_entered: true },
+          txt_club: 'AZS', txt_source: 'ROSTER', bool_entered: true, id_club: 11 },
         { txt_surname: 'NOVÁK', txt_first_name: 'Petr', enum_gender: 'M', txt_country: null, enum_age_category: null,
-          txt_club: null, txt_source: 'EVF', bool_entered: false },
+          txt_club: null, txt_source: 'EVF', bool_entered: false, id_club: null },
       ],
       error: null,
     })
     const rows = await fetchNameSuggestions(3, 'NOW')
     expect(mockRpc).toHaveBeenCalledWith('fn_registration_name_suggestions', { p_id_event: 3, p_typed: 'NOW' })
     expect(rows).toEqual([
-      { surname: 'NOWAK', firstName: 'Anna', gender: 'F', country: 'POL', vcat: 'V2', club: 'AZS', source: 'ROSTER', entered: true },
-      { surname: 'NOVÁK', firstName: 'Petr', gender: 'M', country: null, vcat: null, club: null, source: 'EVF', entered: false },
+      { surname: 'NOWAK', firstName: 'Anna', gender: 'F', country: 'POL', vcat: 'V2', club: 'AZS', clubId: 11, source: 'ROSTER', entered: true },
+      { surname: 'NOVÁK', firstName: 'Petr', gender: 'M', country: null, vcat: null, club: null, clubId: null, source: 'EVF', entered: false },
     ])
   })
 
@@ -109,6 +110,34 @@ describe('setRegistrationNameSource (FR-173, RFAC.14)', () => {
   })
 })
 
+describe('fetchClubSuggestions (FR-199, CLUB.24)', () => {
+  it('calls fn_fencing_club_suggestions with the text and the country and maps the seven columns', async () => {
+    mockRpc.mockResolvedValue({
+      data: [
+        { id_club: 11, txt_short_name: 'KS Zmyślony', txt_long_name: 'Klub Sportowy Zmyślony', txt_short_name_latin: null,
+          txt_long_name_latin: null, txt_town: 'Łódź', txt_country: 'POL' },
+        { id_club: 13, txt_short_name: 'Клуб Вигаданий', txt_long_name: null, txt_short_name_latin: 'Klub Vyhadanyi',
+          txt_long_name_latin: null, txt_town: null, txt_country: 'UKR' },
+      ],
+      error: null,
+    })
+    const rows = await fetchClubSuggestions('ks', 'POL')
+    expect(mockRpc).toHaveBeenCalledWith('fn_fencing_club_suggestions', { p_typed: 'ks', p_country: 'POL' })
+    expect(rows).toEqual([
+      { id: 11, shortName: 'KS Zmyślony', longName: 'Klub Sportowy Zmyślony', shortNameLatin: null, longNameLatin: null, town: 'Łódź', country: 'POL' },
+      { id: 13, shortName: 'Клуб Вигаданий', longName: null, shortNameLatin: 'Klub Vyhadanyi', longNameLatin: null, town: null, country: 'UKR' },
+    ])
+  })
+
+  it('sends no country as null, returns no rows for an empty answer and throws on an error', async () => {
+    mockRpc.mockResolvedValue({ data: null, error: null })
+    expect(await fetchClubSuggestions('ks', '')).toEqual([])
+    expect(mockRpc).toHaveBeenCalledWith('fn_fencing_club_suggestions', { p_typed: 'ks', p_country: null })
+    mockRpc.mockResolvedValue({ data: null, error: { message: 'boom' } })
+    await expect(fetchClubSuggestions('ks', 'POL')).rejects.toThrow()
+  })
+})
+
 describe('createRegistration (FR-122, sole public write path)', () => {
   it('calls fn_create_registration with mapped params and returns the new id', async () => {
     mockRpc.mockResolvedValue({ data: 7, error: null })
@@ -134,12 +163,22 @@ describe('createRegistration (FR-122, sole public write path)', () => {
       // the server then leaves any token already on the row alone — an older
       // cached bundle must not silently revoke a live edit capability.
       p_edit_token: null,
-      // Declared club (2026-09-13, ADR-080 amendment (f)). Optional.
-      p_club: null,
+      // FR-199: the club of the club table. The page sends no club text.
+      p_id_club: null,
       // Declared country (FR-169). Optional: an old caller stores none.
       p_country: null,
     })
     expect(id).toBe(7)
+  })
+
+  it('CLUB.25 forwards the club of the entry as p_id_club, and no club text', async () => {
+    mockRpc.mockResolvedValue({ data: 8, error: null })
+    await createRegistration({
+      eventId: 3, surname: 'KOWALSKI', firstName: 'Jan', gender: 'M', birthYear: 1970, weapons: ['EPEE'], clubId: 11,
+    })
+    const args = mockRpc.mock.calls[0][1] as Record<string, unknown>
+    expect(args.p_id_club).toBe(11)
+    expect('p_club' in args).toBe(false)
   })
 
   it('forwards an optional matched fencer id and email hash', async () => {
@@ -301,21 +340,21 @@ describe('fetchAdminEntryDetails (FR-170, RFADM.15)', () => {
   }
 
   // FR-173 (RFAC.29) amends this read: it also brings how the name arrived.
-  it('reads the declared year, club, country, link, name source and the roster\'s year in one request', async () => {
+  it('reads the declared year, the club of the club table, country, link, name source and the roster\'s year in one request', async () => {
     const c = chain({
       data: [
-        { id_registration: 4, int_birth_year: 1980, txt_club: 'AZS', txt_country: 'POL', id_fencer: 12, txt_name_source: 'ROSTER', tbl_fencer: { int_birth_year: 1984 } },
-        { id_registration: 5, int_birth_year: 1975, txt_club: null, txt_country: null, id_fencer: null, txt_name_source: 'TYPED', tbl_fencer: null },
+        { id_registration: 4, int_birth_year: 1980, id_club: 11, txt_country: 'POL', id_fencer: 12, txt_name_source: 'ROSTER', tbl_fencer: { int_birth_year: 1984 }, tbl_fencing_club: { txt_short_name: 'KS Zmyślony' } },
+        { id_registration: 5, int_birth_year: 1975, id_club: null, txt_country: null, id_fencer: null, txt_name_source: 'TYPED', tbl_fencer: null, tbl_fencing_club: null },
       ],
       error: null,
     })
     const rows = await fetchAdminEntryDetails(3)
     expect(mockFrom).toHaveBeenCalledWith('tbl_registration')
-    expect(c.select).toHaveBeenCalledWith('id_registration, int_birth_year, txt_club, txt_country, id_fencer, txt_name_source, tbl_fencer(int_birth_year)')
+    expect(c.select).toHaveBeenCalledWith('id_registration, int_birth_year, id_club, txt_country, id_fencer, txt_name_source, tbl_fencer(int_birth_year), tbl_fencing_club(txt_short_name)')
     expect(c.eq).toHaveBeenCalledWith('id_event', 3)
     expect(rows).toEqual([
-      { id_registration: 4, int_birth_year: 1980, txt_club: 'AZS', txt_country: 'POL', id_fencer: 12, txt_name_source: 'ROSTER', roster_birth_year: 1984 },
-      { id_registration: 5, int_birth_year: 1975, txt_club: null, txt_country: null, id_fencer: null, txt_name_source: 'TYPED', roster_birth_year: null },
+      { id_registration: 4, int_birth_year: 1980, id_club: 11, club_short_name: 'KS Zmyślony', txt_country: 'POL', id_fencer: 12, txt_name_source: 'ROSTER', roster_birth_year: 1984 },
+      { id_registration: 5, int_birth_year: 1975, id_club: null, club_short_name: null, txt_country: null, id_fencer: null, txt_name_source: 'TYPED', roster_birth_year: null },
     ])
   })
 
@@ -329,7 +368,7 @@ describe('updateRegistrationAsAdmin (FR-170, RFADM.04, RFADM.23)', () => {
   // The save is one database function: the entry, and a linked entry's changed
   // birth year, gender and country on the roster, in one transaction (pgTAP
   // RFADM.16–22). Never the link, the consent record or the edit token.
-  const FIELDS = { gender: 'F' as const, birthYear: 1979, weapons: ['EPEE' as const, 'FOIL' as const], club: 'AZS', country: 'UKR' }
+  const FIELDS = { gender: 'F' as const, birthYear: 1979, weapons: ['EPEE' as const, 'FOIL' as const], clubId: 11, country: 'UKR' }
 
   it('sends a newcomer\'s declared fields, names included, to the one function', async () => {
     mockRpc.mockResolvedValue({ data: null, error: null })
@@ -341,22 +380,25 @@ describe('updateRegistrationAsAdmin (FR-170, RFADM.04, RFADM.23)', () => {
       p_gender: 'F',
       p_birth_year: 1979,
       p_weapons: ['EPEE', 'FOIL'],
-      p_club: 'AZS',
+      // FR-199: the function still has p_club, and the page sends no club text.
+      p_club: null,
       p_country: 'UKR',
+      p_id_club: 11,
     })
     expect(mockFrom).not.toHaveBeenCalled()
   })
 
-  it('sends no name for a linked entry, and an empty club or country as null', async () => {
+  it('sends no name for a linked entry, and no club or an empty country as null', async () => {
     mockRpc.mockResolvedValue({ data: null, error: null })
-    await updateRegistrationAsAdmin(9, { ...FIELDS, club: ' ', country: '' })
+    await updateRegistrationAsAdmin(9, { ...FIELDS, clubId: null, country: '' })
     const args = mockRpc.mock.calls[0][1] as Record<string, unknown>
     expect(Object.keys(args).sort()).toEqual(
-      ['p_birth_year', 'p_club', 'p_country', 'p_first_name', 'p_gender', 'p_id_registration', 'p_surname', 'p_weapons'],
+      ['p_birth_year', 'p_club', 'p_country', 'p_first_name', 'p_gender', 'p_id_club', 'p_id_registration', 'p_surname', 'p_weapons'],
     )
     expect(args.p_surname).toBeNull()
     expect(args.p_first_name).toBeNull()
     expect(args.p_club).toBeNull()
+    expect(args.p_id_club).toBeNull()
     expect(args.p_country).toBeNull()
   })
 

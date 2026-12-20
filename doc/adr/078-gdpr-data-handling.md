@@ -183,6 +183,17 @@ have caught it.
   only holds because no paid/unpaid state exists to gate on.
 - No other ADR in the corpus mentions payment or paid status.
 
+## Amendment (2026-12-20, FR-199) — the club of an entry goes to the public results of the event
+
+**Status:** Accepted (the user signed this text in chat on 2026-12-20: „Sign both”). The user chose the new consent line in chat on 2026-12-20 (decision D6 = A of plan `doc/plans/club-in-registration-form-plan-2026-12-20.html`, and its Polish words with decision P6 = A).
+
+1. **What changed.** The club of an entry is a club of the club table `tbl_fencing_club` ([ADR-080](080-clean-roster-ftl-seeding.md), amendment of 2026-12-20). The seed files carry its short name. The organizer imports the files into Fencing Time, and the FTL results site shows the club. Thus the club of a fencer becomes public with the results of the event.
+2. **The consent text.** The club line of the consent screen was „Klub — tylko do plików startowych”. It is „Klub — do plików startowych, publicznych wyników zawodów i podpowiedzi w formularzu zgłoszeń”. The consent version moved from `v1.4` to `v1.5`. The merge review of 2026-12-20 added the name list of the form to the line (the user: „Send, Q1 Q2 = A”); the version v1.5 was not released, so it stays v1.5.
+3. **The rule.** An entry gives its club to a seed file only with the consent version `v1.5` or later. An entry of before the change gives no club, until the fencer saves the entry again in the new form. The name list under SURNAME gives the club of a person by the same rule.
+4. **What stays private.** The public entry list has no club. The results and the ranklist of SPWS store no club. The club table holds no phone number and no e-mail address of a club.
+5. **The club table is not personal data.** It holds the names, the towns and the countries of clubs, from the public club lists of the federations.
+6. **The contact address of the consent screen.** The consent screen gave the contact address `rodo@spws.pl`. That address does not exist (the user, 2026-12-20). The address is now `kontakt@weteraniszermierki.pl`, in both locales (test GDPR.4). The amendment of 2026-08 above says that `rodo@spws.pl` is the real mailbox of the association. That sentence is wrong.
+
 ## Context
 
 The Event Registration subsystem (ADR-079) has fencers **self-declare** personal
@@ -223,7 +234,7 @@ below.
 | Email (only on non-exact match) | One-time verification (friction/accountability) | Legitimate interest 6(1)(f) | GoTrue auth (**not** `tbl_fencer`) | Transient; not persisted in domain tables | **Not collected** — Phases 4/5 unbuilt, and since 2026-08-17 a non-exact match registers without email (ADR-079 amendment a) |
 | Salted email **hash** + request timestamps | Abuse defence (repeat erase/register) | Legal claims 17(3)(e) | `tbl_registration` / abuse log | Minimal, bounded | **Not collected** — `txt_email_hash` exists and stays NULL |
 | Edit handle (random UUID) | Authorise a fencer to correct their own declaration (Art. 16) | Contract 6(1)(b) | `tbl_registration.uuid_edit_token` | Purged with the registration | **Not personal data** — random, unlinked to any person, never returned by a public projection |
-| Club (free text), optional | Organizer's FTL start files only | Contract 6(1)(b) | `tbl_registration.txt_club` (ephemeral) | Purged with the registration | **Collected** (2026-09-13) — read only by the token-gated `fn_ftl_export_entries`; `vw_registration_entry_list` and `fn_ftl_roster` are unchanged and never expose it. Closes ADR-079 open item 2; see [ADR-080](080-clean-roster-ftl-seeding.md) amendment (f) |
+| Club (a club of the club table since FR-199, 2026-12-20; free text before), optional | Organizer's FTL start files and, through them, the public results of the event (consent text v1.5; an entry with an older version gives no club) | Contract 6(1)(b) | `tbl_registration.id_club`; the old text stays in `tbl_registration.txt_club` until the release that removes the column | Kept with the registration | **Collected** (2026-09-13; a club of `tbl_fencing_club` since FR-199, see the amendment of 2026-12-20 below) — read only by the token-gated `fn_ftl_export_entries`; `vw_registration_entry_list` and `fn_ftl_roster` are unchanged and never expose it. Closes ADR-079 open item 2; see [ADR-080](080-clean-roster-ftl-seeding.md) amendment (f) |
 | PZSz start-list starters: printed name, birth year | Tell a veteran from a namesake in a PZSz field (ADR-111) | Legitimate interest 6(1)(f) | `tbl_pzsz_start_list` on CERT, `service_role` only | Until the event's season is no longer active (`fn_pzsz_start_list_purge`) | **Collected** on CERT from the [ADR-112](112-pzsz-start-lists-are-stored-inputs.md) release — taken from pzszerm.pl, not from the fencer (Art. 14); the birth date is never stored |
 
 Birth **date** is not collected (year-only suffices for the age category); full

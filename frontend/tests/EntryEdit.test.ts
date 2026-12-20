@@ -10,26 +10,28 @@ import { birthYearRange } from '../src/lib/birthYearRange'
 
 vi.mock('../src/lib/api', () => ({
   updateRegistrationAsAdmin: vi.fn(),
+  fetchClubSuggestions: vi.fn(),
 }))
-import { updateRegistrationAsAdmin } from '../src/lib/api'
+import { fetchClubSuggestions, updateRegistrationAsAdmin } from '../src/lib/api'
 import EntryEdit from '../src/components/EntryEdit.svelte'
 import type { AdminEntryDetail, RegistrationEntry } from '../src/lib/types'
 
 const mockUpdate = vi.mocked(updateRegistrationAsAdmin)
+const mockClubs = vi.mocked(fetchClubSuggestions)
 
 const NEWCOMER: RegistrationEntry = {
   id_registration: 9, id_event: 3, txt_surname: 'SMITH', txt_first_name: 'John', enum_gender: 'M',
   arr_weapons: ['EPEE'], enum_age_category: 'V0', txt_country: 'GBR',
 }
 const NEWCOMER_DETAIL: AdminEntryDetail = {
-  id_registration: 9, int_birth_year: 1990, txt_club: 'London FC', txt_country: 'GBR', id_fencer: null, txt_name_source: 'EVF', roster_birth_year: null,
+  id_registration: 9, int_birth_year: 1990, id_club: 21, club_short_name: 'London FC', txt_country: 'GBR', id_fencer: null, txt_name_source: 'EVF', roster_birth_year: null,
 }
 const LINKED: RegistrationEntry = {
   id_registration: 4, id_event: 3, txt_surname: 'NOWAK', txt_first_name: 'Piotr', enum_gender: 'M',
   arr_weapons: ['SABRE'], enum_age_category: 'V1', txt_country: null,
 }
 const LINKED_DETAIL: AdminEntryDetail = {
-  id_registration: 4, int_birth_year: 1980, txt_club: null, txt_country: null, id_fencer: 12, txt_name_source: 'TYPED', roster_birth_year: 1984,
+  id_registration: 4, int_birth_year: 1980, id_club: null, club_short_name: null, txt_country: null, id_fencer: 12, txt_name_source: 'TYPED', roster_birth_year: 1984,
 }
 
 function open(entry = NEWCOMER, detail = NEWCOMER_DETAIL) {
@@ -121,8 +123,36 @@ describe('EntryEdit — saving (RFADM.04 from the dialog)', () => {
     await fireEvent.click(v.save())
     await waitFor(() => expect(v.onsaved).toHaveBeenCalledTimes(1))
     expect(mockUpdate).toHaveBeenCalledWith(9, {
-      surname: 'SMYTH', firstName: 'John', gender: 'M', birthYear: 1990, weapons: ['EPEE', 'FOIL'], club: '', country: 'GBR',
+      surname: 'SMYTH', firstName: 'John', gender: 'M', birthYear: 1990, weapons: ['EPEE', 'FOIL'], clubId: null, country: 'GBR',
     })
+  })
+
+  // FR-199: the club box of the dialog is the club list of the form.
+  it('CLUB.29 keeps the club of the entry, and saves the club that the administrator picks from the list', async () => {
+    mockUpdate.mockResolvedValue(undefined)
+    const v = open()
+    await fireEvent.click(v.save())
+    await waitFor(() => expect(mockUpdate).toHaveBeenCalledWith(9, expect.objectContaining({ clubId: 21 })))
+    v.unmount()
+
+    vi.useFakeTimers()
+    try {
+      mockClubs.mockResolvedValue([
+        { id: 22, shortName: 'Invented Blades', longName: null, shortNameLatin: null, longNameLatin: null, town: 'Leeds', country: 'GBR' },
+      ])
+      const w = open()
+      await fireEvent.input(w.field('club'), { target: { value: 'inv' } })
+      await vi.advanceTimersByTimeAsync(200)
+      expect(mockClubs).toHaveBeenCalledWith('inv', 'GBR')
+      await fireEvent.click(w.c.querySelector('[role="option"]') as HTMLElement)
+      expect(w.field('club').value).toBe('Invented Blades')
+      mockUpdate.mockClear()
+      await fireEvent.click(w.save())
+      await vi.advanceTimersByTimeAsync(0)
+      expect(mockUpdate).toHaveBeenCalledWith(9, expect.objectContaining({ clubId: 22 }))
+    } finally {
+      vi.useRealTimers()
+    }
   })
 
   it('saves a linked entry without its name', async () => {
@@ -130,7 +160,7 @@ describe('EntryEdit — saving (RFADM.04 from the dialog)', () => {
     const v = open(LINKED, LINKED_DETAIL)
     await fireEvent.click(v.save())
     await waitFor(() => expect(v.onsaved).toHaveBeenCalledTimes(1))
-    expect(mockUpdate).toHaveBeenCalledWith(4, { gender: 'M', birthYear: 1980, weapons: ['SABRE'], club: '', country: '' })
+    expect(mockUpdate).toHaveBeenCalledWith(4, { gender: 'M', birthYear: 1980, weapons: ['SABRE'], clubId: null, country: '' })
   })
 
   it('keeps „Zapisz” off without a weapon, an empty name or a year outside the range', async () => {

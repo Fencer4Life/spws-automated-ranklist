@@ -28,6 +28,7 @@ from python.pipeline.ftl_seed_export import (
     build_event_mixall_files,
     build_event_seed_files,
     build_fie_xml,
+    club_of_registration,
     de_title,
     event_has_pools_mixed,
     export_filename,
@@ -457,11 +458,11 @@ def test_build_fie_xml_tireur_attributes_canonical_and_empty_club_licence():
     assert tireur.get("Nation") == "POL"
 
 
-def test_build_fie_xml_tireur_club_is_always_empty():
-    """ADR-080 amendment (f) withdrawn 2026-09-24. A club supplied by a caller
-    is ignored rather than emitted: the declared values were free text and one
-    Poznan club reached us under three spellings. The ATTRIBUTE survives, empty
-    — the validated FIE reference files carry it."""
+def test_build_fie_xml_tireur_carries_the_club():
+    """CLUB.22 (FR-199, rule R5): the Tireur carries the club that the caller
+    gives. The value is the short name of a club of the club table. The free
+    text of ADR-080 amendment (f) was withdrawn on 2026-09-24, because one club
+    reached us under three spellings; a club from a table has one spelling."""
     xml_text = build_fie_xml(
         root_id="x",
         weapon_code="S",
@@ -481,7 +482,7 @@ def test_build_fie_xml_tireur_club_is_always_empty():
     root = ET.fromstring(xml_text.split("\n", 2)[-1] if xml_text.startswith("<?xml") else xml_text)
     tireur = root.find(".//Tireur")
     assert tireur is not None
-    assert tireur.get("Club") == ""
+    assert tireur.get("Club") == "AZS AWFiS Gdańsk"
 
 
 def test_build_fie_xml_tireur_renders_none_club_as_empty_string():
@@ -685,6 +686,113 @@ def test_rfctry_26_the_nation_travels_from_the_entry_to_the_tireur():
         ]
     )
     assert [t.get("nation") for t in tireurs] == ["GER", None]
+
+
+# ---------------------------------------------------------------------------
+# FR-199 — Club comes from the club table (CLUB.22, CLUB.23)
+# ---------------------------------------------------------------------------
+# Plan doc/plans/club-in-registration-form-plan-2026-12-20.html rev 3.
+# The same literal is asserted in frontend/tests/ftlSeedExport.test.ts.
+CLUB_MIXED = (
+    '<?xml version="1.0" encoding="UTF-8"?>\n'
+    "<!DOCTYPE BaseCompetitionIndividuelle>\n"
+    '<BaseCompetitionIndividuelle Championnat="SPWS" ID="ID1" Arme="E" Sexe="M" '
+    'Domaine="N" Federation="POL" Categorie="V" TitreLong="T" Date="" DateFichierXML="2026-12-20">'
+    '<Tireurs><Tireur ID="1" Nom="KOWALSKI (2)" Prenom="Jan" Sexe="M" Club="KS Łódź &amp; &quot;Syn&quot; &lt;1&gt;" '
+    'Nation="POL" Licence="" Statut="N" Classement="1" />'
+    '<Tireur ID="2" Nom="NOWAK (2)" Prenom="Piotr" Sexe="M" Club="" '
+    'Nation="POL" Licence="" Statut="N" Classement="2" /></Tireurs>'
+    "</BaseCompetitionIndividuelle>"
+)
+
+
+def _club_reg(version: str | None, club: dict | None) -> dict:
+    reg = _reg("KOWALSKI", "Jan", "POL")
+    reg["txt_consent_version"] = version
+    reg["tbl_fencing_club"] = club
+    return reg
+
+
+def test_club_22_club_list_matches_the_typescript_exporter_byte_for_byte():
+    """CLUB.22, CLUB.23: the literal the TypeScript twin asserts. A club name
+    with an ampersand, a quotation mark, an angle bracket and a Polish letter
+    is correct XML."""
+    xml = build_fie_xml(
+        "ID1",
+        "E",
+        "M",
+        "T",
+        [
+            {
+                "id": 1,
+                "nom": "KOWALSKI (2)",
+                "prenom": "Jan",
+                "sexe": "M",
+                "classement": 1,
+                "club": 'KS Łódź & "Syn" <1>',
+            },
+            {"id": 2, "nom": "NOWAK (2)", "prenom": "Piotr", "sexe": "M", "classement": 2},
+        ],
+        "2026-12-20",
+    )
+    assert xml == CLUB_MIXED
+
+
+def test_club_22_the_club_of_an_entry_needs_the_consent_of_v1_5():
+    """CLUB.22 (rule R10): an entry gives its club only if its consent text
+    names the public results: version v1.5 or later. The comparison reads the
+    two numbers, so v1.10 is later than v1.5."""
+    club = {"txt_short_name": "KS Zmyślony", "txt_short_name_latin": None}
+    assert club_of_registration(_club_reg("v1.5", club)) == "KS Zmyślony"
+    assert club_of_registration(_club_reg("v1.10", club)) == "KS Zmyślony"
+    assert club_of_registration(_club_reg("v2.0", club)) == "KS Zmyślony"
+    assert club_of_registration(_club_reg("v1.4", club)) is None
+    assert club_of_registration(_club_reg(None, club)) is None
+    assert club_of_registration(_club_reg("wersja", club)) is None
+    assert club_of_registration(_club_reg("v1.5", None)) is None
+    assert club_of_registration(_reg("KOWALSKI", "Jan", "POL")) is None
+
+
+def test_club_22_a_club_with_a_different_alphabet_gives_its_latin_short_name():
+    """CLUB.22 (rule R5): the seed files get the Latin short name."""
+    club = {"txt_short_name": "Клуб Вигаданий", "txt_short_name_latin": "Klub Vyhadanyi"}
+    assert club_of_registration(_club_reg("v1.5", club)) == "Klub Vyhadanyi"
+
+
+def test_club_22_the_old_club_text_of_an_entry_is_never_the_club():
+    """CLUB.22 (rule R9): the free text of before FR-199 does not reach a file."""
+    reg = _club_reg("v1.5", None)
+    reg["txt_club"] = "Stary tekst"
+    sub = assemble_mixall_subrankings([reg], "EPEE", {}, 2027)
+    tireurs = mixall_tireurs(interleave_mixall(sub))
+    assert "club" not in tireurs[0]
+    assert 'Club=""' in build_fie_xml("ID1", "E", "M", "T", tireurs, "2026-12-20")
+
+
+def test_club_22_the_club_travels_from_the_entry_to_the_tireur():
+    """CLUB.22: the registration's club reaches the Tireur and the file."""
+    club = {"txt_short_name": "KS Zmyślony", "txt_short_name_latin": None}
+    regs = [_club_reg("v1.5", club), _reg("NOWAK", "Piotr", "POL")]
+    sub = assemble_mixall_subrankings(regs, "EPEE", {}, 2027)
+    tireurs = mixall_tireurs(interleave_mixall(sub))
+    assert [t.get("club") for t in tireurs] == ["KS Zmyślony", None]
+    xml = build_fie_xml("ID1", "E", "M", "T", tireurs, "2026-12-20")
+    assert 'Nom="KOWALSKI (2)" Prenom="Jan" Sexe="M" Club="KS Zmyślony" Nation="POL"' in xml
+
+
+def test_club_22_the_registration_read_asks_for_the_club_and_not_for_the_old_text():
+    """CLUB.22: the read of the entries names the club of the club table and the
+    consent version, and it does not name the old club text."""
+    from unittest.mock import MagicMock
+
+    from python.pipeline.ftl_seed_export_db import FtlSeedExporter
+
+    client = MagicMock()
+    FtlSeedExporter(client).fetch_registrations(7)
+    columns = client.table.return_value.select.call_args.args[0]
+    assert "tbl_fencing_club(txt_short_name, txt_short_name_latin)" in columns
+    assert "txt_consent_version" in columns
+    assert "txt_club" not in columns
 
 
 # ---------------------------------------------------------------------------

@@ -87,6 +87,9 @@ REGISTRATION_COLUMNS: tuple[str, ...] = (
     # FR-173 (I28): how the name arrived (TYPED, ROSTER, EVF, ENTRY).
     "txt_name_source",
     "id_fencer",
+    # FR-199: the club of the entry. A club has the same ID in each environment
+    # (supabase/club_list/fencing_clubs.csv), so the ID moves as it is.
+    "id_club",
 )
 
 ROSTER_SQL = "SELECT coalesce(jsonb_agg(to_jsonb(f) ORDER BY f.id_fencer), '[]'::jsonb) AS j FROM tbl_fencer f"

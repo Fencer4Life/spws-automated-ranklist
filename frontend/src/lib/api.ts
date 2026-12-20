@@ -40,6 +40,7 @@ import type {
   IdentityCandidateKind,
   NameSource,
   NameSuggestion,
+  FencingClub,
   ConfirmIdentityParams,
   IdentityProposal,
   FtlExportEvent,
@@ -583,6 +584,7 @@ export async function fetchNameSuggestions(eventId: number, typed: string): Prom
     country: r.txt_country,
     vcat: r.enum_age_category,
     club: r.txt_club,
+    clubId: r.id_club,
     source: r.txt_source,
     entered: r.bool_entered,
   }))
@@ -612,6 +614,38 @@ interface RawNameSuggestion {
   txt_club: string | null
   txt_source: NameSource
   bool_entered: boolean
+  id_club: number | null
+}
+
+// FR-199 — the club list under the club box: at most 8 clubs of the club table
+// for two or more typed letters, filtered in the database
+// (fn_fencing_club_suggestions), so a visitor never receives the whole table.
+// The clubs of the form's country come first.
+export async function fetchClubSuggestions(typed: string, country: string): Promise<FencingClub[]> {
+  const { data, error } = await getClient().rpc('fn_fencing_club_suggestions', {
+    p_typed: typed,
+    p_country: country === '' ? null : country,
+  })
+  if (error) throw error
+  return ((data ?? []) as RawFencingClub[]).map((r) => ({
+    id: r.id_club,
+    shortName: r.txt_short_name,
+    longName: r.txt_long_name,
+    shortNameLatin: r.txt_short_name_latin,
+    longNameLatin: r.txt_long_name_latin,
+    town: r.txt_town,
+    country: r.txt_country,
+  }))
+}
+
+interface RawFencingClub {
+  id_club: number
+  txt_short_name: string
+  txt_long_name: string | null
+  txt_short_name_latin: string | null
+  txt_long_name_latin: string | null
+  txt_town: string | null
+  txt_country: string
 }
 
 interface RawIdentityCandidate {
@@ -709,8 +743,9 @@ export async function createRegistration(params: CreateRegistrationParams): Prom
     p_email_hash: params.emailHash ?? null,
     p_consent_version: params.consentVersion ?? null,
     p_edit_token: params.editToken ?? null,
-    p_club: params.club ?? null,
     p_country: params.country ?? null,
+    // FR-199: the club of the club table. The page sends no club text.
+    p_id_club: params.clubId ?? null,
   })
   if (error) throw error
   return data as number
@@ -730,8 +765,9 @@ export async function updateRegistration(params: UpdateRegistrationParams): Prom
     p_gender: params.gender,
     p_birth_year: params.birthYear,
     p_weapons: params.weapons,
-    p_club: params.club ?? null,
     p_country: params.country ?? null,
+    // FR-199: set as given; no club removes the club of the entry.
+    p_id_club: params.clubId ?? null,
   })
   if (error) throw error
   return data as number
@@ -858,17 +894,21 @@ export async function deleteRegistration(id: number): Promise<void> {
 // own triggers: the name form, the roster's name for a linked entry, the
 // season's year range and the country's code.
 
-// The declared year, club, country and link, with the linked fencer's roster
-// year, in one request (D5).
+// The declared year, the club of the club table, country and link, with the
+// linked fencer's roster year, in one request (D5).
 export async function fetchAdminEntryDetails(eventId: number): Promise<AdminEntryDetail[]> {
   const { data, error } = await getClient()
     .from('tbl_registration')
-    .select('id_registration, int_birth_year, txt_club, txt_country, id_fencer, txt_name_source, tbl_fencer(int_birth_year)')
+    .select('id_registration, int_birth_year, id_club, txt_country, id_fencer, txt_name_source, tbl_fencer(int_birth_year), tbl_fencing_club(txt_short_name)')
     .eq('id_event', eventId)
   if (error) throw error
-  type Row = Omit<AdminEntryDetail, 'roster_birth_year'> & { tbl_fencer: { int_birth_year: number | null } | null }
-  return ((data ?? []) as unknown as Row[]).map(({ tbl_fencer, ...r }) => ({
+  type Row = Omit<AdminEntryDetail, 'roster_birth_year' | 'club_short_name'> & {
+    tbl_fencer: { int_birth_year: number | null } | null
+    tbl_fencing_club: { txt_short_name: string } | null
+  }
+  return ((data ?? []) as unknown as Row[]).map(({ tbl_fencer, tbl_fencing_club, ...r }) => ({
     ...r,
+    club_short_name: tbl_fencing_club?.txt_short_name ?? null,
     roster_birth_year: tbl_fencer?.int_birth_year ?? null,
   }))
 }
@@ -887,8 +927,10 @@ export async function updateRegistrationAsAdmin(id: number, u: AdminEntryUpdate)
     p_gender: u.gender,
     p_birth_year: u.birthYear,
     p_weapons: u.weapons,
-    p_club: u.club.trim() === '' ? null : u.club,
+    // FR-199: the function still has p_club, and the page sends no club text.
+    p_club: null,
     p_country: u.country === '' ? null : u.country,
+    p_id_club: u.clubId,
   })
   if (error) throw error
 }

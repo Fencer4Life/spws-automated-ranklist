@@ -503,11 +503,11 @@ export interface UpdateRegistrationParams {
   gender: GenderType
   birthYear: number
   weapons: WeaponType[]
-  // Declared club (2026-09-13, ADR-080 amendment (f)). Set directly by
-  // fn_update_registration, not COALESCEd — an edit that clears this field
-  // actually clears the stored club. Never published by
-  // vw_registration_entry_list, only by the token-gated FTL export.
-  club?: string | null
+  // FR-199: the club of the entry, a club of the club table. Set directly by
+  // fn_update_registration, not COALESCEd — an edit with no club removes the
+  // club of the entry. Never published by vw_registration_entry_list, only by
+  // the token-gated FTL export. The page sends no club text (rule R9).
+  clubId?: number | null
   // FR-169: the declared fencing country (three-letter code). Omitted by an
   // old cached page; the database then keeps the stored one.
   country?: string | null
@@ -533,10 +533,10 @@ export interface CreateRegistrationParams {
   consentVersion?: string | null
   // FR-169: the declared fencing country (three-letter code); null stores none.
   country?: string | null
-  // Declared club (2026-09-13, ADR-080 amendment (f)), optional. Stored
-  // verbatim (trimmed to NULL when blank); never published by
-  // vw_registration_entry_list, only by the token-gated FTL export.
-  club?: string | null
+  // FR-199: the club of the entry, a club of the club table; optional. Never
+  // published by vw_registration_entry_list, only by the token-gated FTL
+  // export. The page sends no club text (rule R9).
+  clubId?: number | null
 }
 
 // How a fencer already in tbl_fencer relates to what this registrant typed.
@@ -564,6 +564,22 @@ export interface IdentityCandidate {
 // their own year, which is the only check on an entry.
 export type NameSource = 'ROSTER' | 'EVF' | 'ENTRY'
 
+// FR-199 — one club of the club table, as the club box shows it
+// (fn_fencing_club_suggestions).
+export interface FencingClub {
+  id: number
+  // The club value: the box shows it after a pick, and the seed files carry it.
+  shortName: string
+  // A guide in the list.
+  longName: string | null
+  // For a club whose source uses a different alphabet.
+  shortNameLatin: string | null
+  longNameLatin: string | null
+  town: string | null
+  // A fencing code.
+  country: string
+}
+
 export interface NameSuggestion {
   surname: string
   firstName: string
@@ -572,8 +588,10 @@ export interface NameSuggestion {
   country: string | null
   // 'V0'…'V4' in the event's season, or null when no year is held.
   vcat: string | null
-  // Our fencer table only.
+  // FR-199: the club of the person's newest entry (its short name and its ID),
+  // and only if that entry has the consent text of v1.5 or later.
   club: string | null
+  clubId: number | null
   source: NameSource
   // Already entered in this event.
   entered: boolean
@@ -693,12 +711,14 @@ export interface EntryRank {
 }
 
 // FR-170 — what a signed-in administrator reads about an entry beyond the
-// public list: the declared year, club and country, the link, and the linked
-// fencer's roster year (null for a newcomer).
+// public list: the declared year, the club (FR-199: its ID and its short name)
+// and the country, the link, and the linked fencer's roster year (null for a
+// newcomer).
 export interface AdminEntryDetail {
   id_registration: number
   int_birth_year: number
-  txt_club: string | null
+  id_club: number | null
+  club_short_name: string | null
   txt_country: string | null
   id_fencer: number | null
   // FR-173: how the name arrived ('TYPED', 'ROSTER', 'EVF', 'ENTRY').
@@ -707,15 +727,16 @@ export interface AdminEntryDetail {
 }
 
 // FR-170 — the declared fields an administrator saves. The names are left out
-// for a linked entry, whose name is the roster's. An empty club or country is
-// stored as none.
+// for a linked entry, whose name is the roster's. No club or an empty country
+// is stored as none.
 export interface AdminEntryUpdate {
   surname?: string
   firstName?: string
   gender: GenderType
   birthYear: number
   weapons: WeaponType[]
-  club: string
+  // FR-199: a club of the club table, or null.
+  clubId: number | null
   country: string
 }
 

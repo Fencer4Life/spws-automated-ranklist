@@ -1,0 +1,180 @@
+country,words,abbreviation,clubs
+ITA,Associazione Sportiva Dilettantistica,ASD,155
+ITA,A.S.Dilettantistica,ASD,0
+ITA,A.S. Dilettantistica,ASD,22
+ITA,A.S.D.,ASD,0
+ITA,A. S. D.,ASD,11
+ITA,Societa' Sportiva Dilettantistica,SSD,7
+ITA,Societa Sportiva Dilettantistica,SSD,0
+ITA,S.S.D.,SSD,2
+ITA,Associazione Polisportiva Dilettantistica,APD,1
+ITA,Associazione Dilettantistica,AD,12
+ITA,Polisportiva Dilettantistica,PD,4
+ITA,Associazione Sportiva,AS,1
+ITA,Societa' Sportiva,SS,1
+ITA,Societa Sportiva,SS,0
+ITA,Circolo della Scherma,CdS,11
+ITA,Circolo Scherma,CS,14
+ITA,Club Scherma,CS,55
+ITA,Centro Universitario Sportivo,CUS,1
+ITA,a responsabilita' limitata,a r.l.,4
+ROU,Asociatia Club Sportiv,ACS,24
+ROU,Asociatia Clubul Sportiv,ACS,6
+ROU,Clubul Sportiv Municipal,CSM,11
+ROU,Club Sportiv Municipal,CSM,0
+ROU,Clubul Sportiv Scolar,CSS,9
+ROU,Club Sportiv Scolar,CSS,0
+ROU,Clubul Sportiv Universitar,CSU,3
+ROU,Club Sportiv Universitar,CSU,0
+ROU,Asociatia Judeteana de Scrima,AJS,4
+ROU,Liceul cu Program Sportiv,LPS,4
+ROU,Clubul Sportiv,CS,20
+ROU,Club Sportiv,CS,4
+ESP,Club Deportivo de Esgrima,CDE,5
+ESP,Club de Esgrima,CE,60
+ESP,Club d'Esgrima,CE,4
+ESP,Club Esgrima,CE,23
+ESP,Sala de Armas,SA,20
+ESP,Sala d'Armes,SA,7
+ESP,Club Deportivo,CD,15
+ESP,Federacion,Fed.,17
+POR,Clube de Esgrima,CE,1
+POR,Associacao Desportiva,AD,3
+POR,Clube Desportivo,CD,3
+GER,Turn- und Sportverein,TSV,1
+GER,Turn und Sportverein,TSV,0
+GER,Fechtclub,FC,0
+GER,Fecht-Club,FC,12
+GER,Fecht Club,FC,29
+GER,Fechtklub,FK,2
+GER,Turnverein,TV,12
+GER,Sportverein,SV,10
+GER,Turngemeinde,TG,7
+GER,Fechtgemeinschaft,FG,3
+GER,e. V.,e.V.,183
+AUT,Fechtclub,FC,10
+AUT,Fechtklub,FK,4
+AUT,Fecht Union,FU,7
+AUT,Fecht-Union,FU,0
+SUI,Fechtclub,FC,3
+SUI,Cercle d'Escrime,CE,1
+SUI,Societe d'Escrime,SE,2
+FRA,Cercle d'Escrime,CE,10
+FRA,Societe d'Escrime,SE,2
+BEL,Cercle Royal d'Escrime,CRE,7
+BEL,Cercle d'Escrime,CE,17
+BEL,Schermclub,SC,5
+BEL,Schermkring,SK,4
+LUX,Cercle d'Escrime,CE,3
+NED,Schermvereniging,SV,2
+NED,Schermclub,SC,3
+NED,Fencing Club,FC,4
+HUN,Vivo Sportegyesulet,VSE,0
+HUN,Vivo Sport Egyesulet,VSE,6
+HUN,Vivo Egyesulet,VE,9
+HUN,Vivo Klub,VK,7
+HUN,Vivo Club,VC,1
+HUN,Sportegyesulet,SE,0
+HUN,Sport Egyesulet,SE,21
+HUN,Sport Club,SC,5
+HUN,Atletikai Club,AC,4
+HUN,Torna Club,TC,2
+POL,Uczniowski Klub Sportowy,UKS,0
+POL,Miejski Klub Sportowy,MKS,0
+POL,Integracyjny Klub Sportowy,IKS,0
+POL,Akademicki Zwiazek Sportowy,AZS,0
+POL,Klub Sportowy,KS,0
+POL,Klub Szermierczy,KSz,4
+CZE,Telovychovna jednota,TJ,4
+CZE,Sermirsky klub,ŠK,5
+CZE,Sportovni klub,SK,3
+SVK,Sermiarsky klub,ŠK,5
+SVK,Sportovy klub,ŠK,0
+SWE,Faktklubb,FK,10
+SWE,Faktforening,FF,9
+DEN,Faegteklub,FK,23
+DEN,Faegteklubben,FK,5
+NOR,Fekteklubb,FK,13
+FIN,Miekkailijat,M.,10
+GRE,Athlitikos Omilos,AO,2
+GRE,Gymnastikos Syllogos,GS,2
+GRE,Athlitikos Syllogos,AS,3
+GRE,Omilos Xifaskias,OX,3
+BUL,Klub po fehtovka,KF,38
+USA,Fencing Club,FC,255
+USA,Fencers Club,FC,36
+USA,Fencing Academy,FA,152
+USA,Fencing Center,FCtr,44
+USA,University,Univ.,109
+CAN,Fencing Club,FC,58
+CAN,Fencing Academy,FA,13
+CAN,University,Univ.,8
+GBR,Fencing Club,FC,231
+GBR,Sword Club,SC,14
+GBR,University,Univ.,37
+IRL,Fencing Club,FC,11
+BUL,Клуб по фехтовка,КФ,
+BUL,Спортен клуб по фехтовка,СКФ,
+BUL,Sporten klub po fehtovka,SKF,
+GRE,Αθλητικός Γυμναστικός Σύλλογος,ΑΓΣ,
+GRE,Ακαδημία Ξιφασκίας,ΑΞ,
+GRE,Όμιλος Ξιφασκίας,ΟΞ,
+GRE,Αθλητικός Όμιλος,ΑΟ,
+GRE,Αθλητικός Σύλλογος,ΑΣ,
+GRE,Γυμναστικός Σύλλογος,ΓΣ,
+GRE,Σύλλογος Ξιφασκίας,ΣΞ,
+GRE,Akadimia Xifaskias,AX,
+GRE,Syllogos Xifaskias,SX,
+CYP,Ακαδημία Ξιφασκίας,ΑΞ,
+CYP,Όμιλος Ξιφασκίας,ΟΞ,
+CYP,Αθλητικός Όμιλος,ΑΟ,
+CYP,Akadimia Xifaskias,AX,
+CYP,Omilos Xifaskias,OX,
+CYP,Athlitikos Omilos,AO,
+UKR,Клуб фехтування,КФ,
+UKR,Klub fekhtuvannia,KF,
+LAT,Paukošanas klubs,PK,
+LTU,Fechtavimo klubas,FK,
+SLO,Sabljaški klub,SK,
+EST,Vehklemisklubi,VK,
+SVK,Klub šermu,KŠ,
+CZE,Klub šermu,KŠ,
+PAN,Club de Esgrima,CE,
+PAN,Club Esgrima,CE,
+CHI,Club de Esgrima,CE,
+CHI,Club Esgrima,CE,
+ESP,Sala de Esgrima,SE,
+ESP,Escuela de Esgrima,EE,
+ESP,Escola d'Esgrima,EE,
+POR,Sala de Armas,SA,
+FRA,Salle d'Armes,SA,
+FRA,Club d'Escrime,CE,
+FRA,Escrime Club,EC,
+BEL,Salle d'Armes,SA,
+BEL,Club d'Escrime,CE,
+BEL,Fencing Club,FC,
+SUI,Salle d'Armes,SA,
+SUI,Club d'Escrime,CE,
+LUX,Club d'Escrime,CE,
+ITA,Associazione Schermistica Dilettantistica,ASD,
+ITA,Societa' Schermistica,SS,
+ITA,Societa Schermistica,SS,
+ITA,Circolo Schermistico,CS,
+ITA,Accademia della Scherma,AS,
+ITA,Accademia di Scherma,AS,
+ITA,Accademia Scherma,AS,
+ITA,Sportiva Dilettantistica,SD,
+HUN,Vivo Akademia,VA,
+HUN,Vivoegylet,VE,
+SWE,Faktklubben,FK,
+NOR,Fekteklubben,FK,
+FIN,Fencing Club,FC,
+GBR,Fencing Academy,FA,
+GBR,Fencers Club,FC,
+IRL,Fencing Academy,FA,
+ROU,Fencing Club,FC,
+ROU,Clubul de Scrima,CS,
+ROU,Club de Scrima,CS,
+each country,Fencing Club,FC,
+each country,Fencers Club,FC,
+each country,Fencing Academy,FA,

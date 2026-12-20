@@ -5,7 +5,8 @@
 -- name arrived.
 --
 --   RFAC.01  one letter, an empty or NULL text, or an unknown event: no row
---   RFAC.02  two letters give the roster fencer, with gender, country, club, category
+--   RFAC.02  two letters give the roster fencer, with gender, country, category; the club
+--            is the club of the newest entry (FR-199, CLUB.18), never the text of tbl_fencer
 --   RFAC.03  typed without Polish letters and in lower case, found
 --   RFAC.04  either name first, found
 --   RFAC.05  a person in our table and on the EVF ranking comes once, from our table
@@ -84,7 +85,7 @@ SELECT is((SELECT coalesce(string_agg(concat_ws('/', s.txt_surname || ' ' || s.t
          coalesce(s.txt_country, '-'), coalesce(s.enum_age_category::TEXT, '-'), coalesce(s.txt_club, '-'),
          s.txt_source, s.bool_entered::TEXT), '; ' ORDER BY s.ordinality), '')
     FROM fn_registration_name_suggestions(current_setting('rfac.other')::INT, 'XQNOWAK A') WITH ORDINALITY AS s),
-  'XQNOWAK Anna/F/POL/V2/KS Xq/ROSTER/false', 'RFAC.02 the roster fencer with gender, country, category and club');
+  'XQNOWAK Anna/F/POL/V2/-/ROSTER/false', 'RFAC.02 the roster fencer with gender, country and category; the club text of the fencer table is not given (FR-199)');
 
 -- RFAC.03
 SELECT is((SELECT coalesce(string_agg(concat_ws('/', s.txt_surname || ' ' || s.txt_first_name, s.enum_gender::TEXT,
@@ -98,19 +99,19 @@ SELECT is((SELECT coalesce(string_agg(concat_ws('/', s.txt_surname || ' ' || s.t
          coalesce(s.txt_country, '-'), coalesce(s.enum_age_category::TEXT, '-'), coalesce(s.txt_club, '-'),
          s.txt_source, s.bool_entered::TEXT), '; ' ORDER BY s.ordinality), '')
     FROM fn_registration_name_suggestions(current_setting('rfac.other')::INT, 'anna xqnow') WITH ORDINALITY AS s),
-  'XQNOWAK Anna/F/POL/V2/KS Xq/ROSTER/false', 'RFAC.04 the given name first, found');
+  'XQNOWAK Anna/F/POL/V2/-/ROSTER/false', 'RFAC.04 the given name first, found');
 SELECT is((SELECT coalesce(string_agg(concat_ws('/', s.txt_surname || ' ' || s.txt_first_name, s.enum_gender::TEXT,
          coalesce(s.txt_country, '-'), coalesce(s.enum_age_category::TEXT, '-'), coalesce(s.txt_club, '-'),
          s.txt_source, s.bool_entered::TEXT), '; ' ORDER BY s.ordinality), '')
     FROM fn_registration_name_suggestions(current_setting('rfac.other')::INT, 'xqnowak an') WITH ORDINALITY AS s),
-  'XQNOWAK Anna/F/POL/V2/KS Xq/ROSTER/false', 'RFAC.04 the surname, a space and the given name, found');
+  'XQNOWAK Anna/F/POL/V2/-/ROSTER/false', 'RFAC.04 the surname, a space and the given name, found');
 
 -- RFAC.05
 SELECT is((SELECT coalesce(string_agg(concat_ws('/', s.txt_surname || ' ' || s.txt_first_name, s.enum_gender::TEXT,
          coalesce(s.txt_country, '-'), coalesce(s.enum_age_category::TEXT, '-'), coalesce(s.txt_club, '-'),
          s.txt_source, s.bool_entered::TEXT), '; ' ORDER BY s.ordinality), '')
     FROM fn_registration_name_suggestions(current_setting('rfac.other')::INT, 'xqnowak anna') WITH ORDINALITY AS s),
-  'XQNOWAK Anna/F/POL/V2/KS Xq/ROSTER/false', 'RFAC.05 a person in our table and on the EVF ranking comes once, from our table');
+  'XQNOWAK Anna/F/POL/V2/-/ROSTER/false', 'RFAC.05 a person in our table and on the EVF ranking comes once, from our table');
 
 -- RFAC.06
 SELECT is((SELECT coalesce(string_agg(concat_ws('/', s.txt_surname || ' ' || s.txt_first_name, s.enum_gender::TEXT,
@@ -154,8 +155,8 @@ SELECT is((SELECT array_agg(a.n ORDER BY a.k) FROM pg_proc p,
              unnest(p.proargnames, p.proargmodes::TEXT[]) WITH ORDINALITY AS a(n, m, k)
             WHERE p.proname = 'fn_registration_name_suggestions' AND a.m = 't'),
   ARRAY['txt_surname', 'txt_first_name', 'enum_gender', 'txt_country', 'enum_age_category', 'txt_club',
-        'txt_source', 'bool_entered']::TEXT[],
-  'RFAC.10 exactly the eight named columns: no birth year, no id');
+        'txt_source', 'bool_entered', 'id_club']::TEXT[],
+  'RFAC.10 exactly the nine named columns: no birth year, no id of a person (id_club is the club, FR-199)');
 SELECT is((SELECT coalesce(string_agg(concat_ws('/', s.txt_surname || ' ' || s.txt_first_name, s.enum_gender::TEXT,
          coalesce(s.txt_country, '-'), coalesce(s.enum_age_category::TEXT, '-'), coalesce(s.txt_club, '-'),
          s.txt_source, s.bool_entered::TEXT), '; ' ORDER BY s.ordinality), '')

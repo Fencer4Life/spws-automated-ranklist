@@ -49,7 +49,10 @@ class FtlSeedExporter:
             self._sb.table("tbl_registration")
             .select(
                 "id_registration, id_fencer, txt_surname, txt_first_name, "
-                "enum_gender, int_birth_year, arr_weapons, ts_created, txt_club, txt_country"
+                "enum_gender, int_birth_year, arr_weapons, ts_created, txt_country, "
+                # FR-199: the club of the club table and the consent version that
+                # permits it in a file (club_of_registration). Never the old club text.
+                "txt_consent_version, tbl_fencing_club(txt_short_name, txt_short_name_latin)"
             )
             .eq("id_event", id_event)
             .order("ts_created")

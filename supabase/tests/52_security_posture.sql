@@ -203,6 +203,15 @@ SELECT set_eq(
     -- fixed words (RFAC.12).
     'fn_registration_name_suggestions',
     'fn_set_registration_name_source',
+    -- FR-199 (2026-12-20). fn_fencing_club_suggestions is SECURITY DEFINER and
+    -- is the only way a visitor reads tbl_fencing_club, which has no grant to
+    -- anon (CLUB.04). It gives at most 8 active clubs for two or more typed
+    -- letters, and per club its names, town and country: the data that the
+    -- federations publish in their own club lists. It reads no entry and no
+    -- person. Since the same release fn_registration_name_suggestions gives the
+    -- club of the newest entry of a person, and only if that entry has the
+    -- consent text that names the public results (v1.5 or later, CLUB.18).
+    'fn_fencing_club_suggestions',
     -- FR-175 (2026-11-22). fn_registration_entry_ranks is SECURITY DEFINER over
     -- fn_event_seed_ranks, which is not itself on this list: it reads the EVF
     -- places kept in tbl_evf_ranking_place, which a visitor cannot read. What it
