@@ -6,7 +6,7 @@
 
 **Amendment of 2026-12-17:** the age of a fencer in an entry with two age categories. The user signed it in chat on 2026-12-17 ("Sign both"). It is released to CERT and PROD on 2026-12-17 (main fe8e7cfe, CI run 50105540090, Release run 50106084711).
 
-**Amendment of 2026-12-20:** one rule for each organizer, and the count at place 3 as a rule of EVF only (fix of issue I9). The user signed it in chat on 2026-12-20 ("Sign, D8 = A") with plan `doc/plans/spws-pool-round-rule-fix-plan-2026-12-20.html` rev 9, and decision D9 of rev 10 on the same day ("Sign, D9 = A"). It is built test-first and not released.
+**Amendment of 2026-12-20:** one rule for each organizer, and the count at place 3 as a rule of EVF only (fix of issue I9). The user signed it in chat on 2026-12-20 ("Sign, D8 = A") with plan `doc/plans/spws-pool-round-rule-fix-plan-2026-12-20.html` rev 9, and decision D9 of rev 10 on the same day ("Sign, D9 = A"). It is released to CERT and PROD on 2026-12-20 (main 651bd265, CI run 50616146222, Release run 50616414294).
 
 **Date:** 2026-12-16
 
@@ -237,6 +237,8 @@ Tests: PLIST.13 (`python/tests/test_content_reader.py`) and PLIST.14 (`python/te
 ## Amendment (2026-12-20) — one rule for each organizer, and place 3 is a rule of EVF only
 
 **Source:** plan `doc/plans/spws-pool-round-rule-fix-plan-2026-12-20.html` rev 9, with the draft of this amendment in its section 06. The user signed the plan in chat on 2026-12-20 with the words "Sign, D8 = A". The user gave each rule in chat on the same day. The user signed decision D9 of rev 10 on the same day with the words "Sign, D9 = A".
+
+**Status of this amendment:** Accepted. It is released to CERT and PROD on 2026-12-20 (main 651bd265, CI run 50616146222, Release run 50616414294). The release has no migration. The first run with the rule was the ingest of PPW1-2026-2027 on CERT (run 50617113267). The run read 17 entries: 14 with results and 3 pool rounds. It had no finding. The promote run 50617613390 wrote the same rows to PROD.
 
 **Cause (issue I9).** The second sign of §3 expects two fencers at place 3 in each entry with results. A PPW or MPW event of SPWS has a bout for place 3, so its entries have one fencer at place 3. The LOCAL ingest again of PPW1-2026-2027 on 19 Dec 2026 stopped: the validation gave a finding for each of the 17 entries. These are the 14 entries with results, and the 3 pool rounds that rule C2 did not prove. The name reader also gives the gender of women to a name with „kobiet i mężczyzn”. Thus rule C2 compared the pool round only with the entries of women, and it did not prove the pool round.
 
