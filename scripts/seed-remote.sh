@@ -46,16 +46,24 @@ fi
 
 API_URL="https://api.supabase.com/v1/projects/${SUPABASE_REF}/database/query"
 
-# ── Helper: execute SQL via Management API ──────────────────────────────────
-run_sql() {
-  local label="$1"
-  local sql="$2"
+# The SQL and the JSON body go through files, never through a command-line
+# argument: Linux limits one argument to 128 KB, and the seed file has MBs
+# (SQLBODY.06). printf is a builtin: no limit.
+SQL_FILE="$(mktemp "${TMPDIR:-/tmp}/spws-sql.XXXXXX")"
+BODY_FILE="$(mktemp "${TMPDIR:-/tmp}/spws-body.XXXXXX")"
+trap 'rm -f "$SQL_FILE" "$BODY_FILE"' EXIT
 
+# ── Helper: send the SQL of a file via Management API ───────────────────────
+run_sql_file() {
+  local label="$1"
+  local file="$2"
+
+  jq -n --rawfile q "$file" '{query: $q}' > "$BODY_FILE"
   RESPONSE=$(curl -s -w "\n%{http_code}" \
     -X POST "$API_URL" \
     -H "Authorization: Bearer ${SUPABASE_ACCESS_TOKEN}" \
     -H "Content-Type: application/json" \
-    -d "$(jq -n --arg q "$sql" '{query: $q}')")
+    --data-binary @"$BODY_FILE")
 
   HTTP_CODE=$(echo "$RESPONSE" | tail -1)
   BODY=$(echo "$RESPONSE" | sed '$d')
@@ -82,13 +90,14 @@ TRUNCATE TABLE
   tbl_season
 RESTART IDENTITY CASCADE;
 "
-run_sql "TRUNCATE" "$TRUNCATE_SQL"
+printf '%s' "$TRUNCATE_SQL" > "$SQL_FILE"
+run_sql_file "TRUNCATE" "$SQL_FILE"
 echo "  Truncated all tables."
 sleep 1
 
 # ── Step 2: Push monolithic seed file (ADR-036) ───────────────────────────
 echo "=== Step 2: Seeding from $(basename "$SEED_FILE") ==="
-run_sql "seed_prod" "$(cat "$SEED_FILE")"
+run_sql_file "seed_prod" "$SEED_FILE"
 echo "  Seed applied."
 sleep 1
 
@@ -105,11 +114,13 @@ SELECT json_build_object(
 );
 "
 
+printf '%s' "$VERIFY_SQL" > "$SQL_FILE"
+jq -n --rawfile q "$SQL_FILE" '{query: $q}' > "$BODY_FILE"
 RESPONSE=$(curl -s -w "\n%{http_code}" \
   -X POST "$API_URL" \
   -H "Authorization: Bearer ${SUPABASE_ACCESS_TOKEN}" \
   -H "Content-Type: application/json" \
-  -d "$(jq -n --arg q "$VERIFY_SQL" '{query: $q}')")
+  --data-binary @"$BODY_FILE")
 
 HTTP_CODE=$(echo "$RESPONSE" | tail -1)
 BODY=$(echo "$RESPONSE" | sed '$d')

@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The deploy sends the SQL in a file, not in a command-line argument · fix plan</title>
+<style>
+  :root{
+    --bg:#e8ecf3; --surface:#ffffff; --surface-2:#dce2ec;
+    --ink:#0f1319; --muted:#414b59; --faint:#6b7482;
+    --line:#c9d1dc; --line-strong:#b3bdcc;
+    --accent:#12467e; --accent-ink:#0d3763; --accent-soft:#dbe7f5;
+    --danger:#9e2418; --danger-soft:#f7ddd9;
+    --good:#0f5f37; --good-soft:#d8eede;
+    --warn:#7a4d02; --warn-soft:#f4e6c8;
+    --serif:"Iowan Old Style","Charter","Palatino Linotype",Palatino,Georgia,serif;
+    --sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,"Cascadia Code",Consolas,monospace;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --bg:#12151b; --surface:#1b2029; --surface-2:#232935;
+      --ink:#f1f4f8; --muted:#aeb8c6; --faint:#7c8797;
+      --line:#2c333f; --line-strong:#3c4552;
+      --accent:#8cbdec; --accent-ink:#a9d0f5; --accent-soft:#1a2a3c;
+      --danger:#f59a90; --danger-soft:#331d1a;
+      --good:#6cdc98; --good-soft:#15271b;
+      --warn:#e6bd6f; --warn-soft:#282011;
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#12151b; --surface:#1b2029; --surface-2:#232935;
+    --ink:#f1f4f8; --muted:#aeb8c6; --faint:#7c8797;
+    --line:#2c333f; --line-strong:#3c4552;
+    --accent:#8cbdec; --accent-ink:#a9d0f5; --accent-soft:#1a2a3c;
+    --danger:#f59a90; --danger-soft:#331d1a;
+    --good:#6cdc98; --good-soft:#15271b;
+    --warn:#e6bd6f; --warn-soft:#282011;
+  }
+  :root[data-theme="light"]{
+    --bg:#e8ecf3; --surface:#ffffff; --surface-2:#dce2ec;
+    --ink:#0f1319; --muted:#414b59; --faint:#6b7482;
+    --line:#c9d1dc; --line-strong:#b3bdcc;
+    --accent:#12467e; --accent-ink:#0d3763; --accent-soft:#dbe7f5;
+    --danger:#9e2418; --danger-soft:#f7ddd9;
+    --good:#0f5f37; --good-soft:#d8eede;
+    --warn:#7a4d02; --warn-soft:#f4e6c8;
+  }
+
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:20px;line-height:1.62;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:56rem;margin:0 auto;padding:60px 30px 110px}
+  code,.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+  code{background:var(--surface-2);color:var(--ink);padding:.1em .4em;border-radius:5px;font-size:.82em;font-weight:600;border:1px solid var(--line)}
+  a{color:var(--accent)}
+  a:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:2px}
+
+  .eyebrow{font-family:var(--mono);font-size:14px;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);margin:0 0 16px;font-weight:700}
+  h1{font-family:var(--serif);font-weight:700;font-size:clamp(38px,6vw,56px);line-height:1.06;letter-spacing:-.015em;margin:0 0 20px;text-wrap:balance;max-width:19ch;color:var(--ink)}
+  .dek{font-size:23px;line-height:1.5;color:var(--muted);margin:0 0 28px;max-width:56ch}
+  .dek b{color:var(--ink);font-weight:700}
+  .meta{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 8px}
+  .pill{display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);font-size:14px;letter-spacing:.02em;font-weight:600;padding:7px 13px;border-radius:7px;border:1px solid var(--line-strong);background:var(--surface);color:var(--muted)}
+  .pill .dot{width:8px;height:8px;border-radius:50%;background:var(--accent)}
+  .pill.warn .dot{background:var(--warn)}
+  .pill.danger .dot{background:var(--danger)}
+
+  .rule{height:2px;background:var(--line);border:0;margin:48px 0}
+  section{margin-top:52px}
+  .kicker{font-family:var(--mono);font-size:14px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:700;margin:0 0 10px}
+  h2{font-family:var(--serif);font-weight:700;font-size:33px;line-height:1.14;letter-spacing:-.012em;margin:0 0 18px;text-wrap:balance;color:var(--ink)}
+  h3{font-size:20px;font-weight:800;margin:26px 0 10px;letter-spacing:.005em;color:var(--ink)}
+  p{margin:0 0 16px;max-width:64ch}
+  ul,ol{margin:0 0 16px;padding-left:1.4em;max-width:64ch}
+  li{margin:9px 0}
+  li::marker{color:var(--accent)}
+  strong{font-weight:700;color:var(--ink)}
+  em{font-style:italic;color:var(--ink)}
+
+  .note{border:1px solid var(--line);border-left-width:5px;border-radius:10px;background:var(--surface);padding:18px 22px;margin:20px 0;max-width:none}
+  .note>:last-child{margin-bottom:0}
+  .note .lede{font-weight:800;font-size:19px;margin:0 0 8px;display:flex;align-items:center;gap:11px}
+  .note p{max-width:62ch}
+  .note.danger{border-left-color:var(--danger);background:var(--danger-soft)}
+  .note.danger .lede{color:var(--danger)}
+  .note.good{border-left-color:var(--good);background:var(--good-soft)}
+  .note.good .lede{color:var(--good)}
+  .note.warn{border-left-color:var(--warn);background:var(--warn-soft)}
+  .note.warn .lede{color:var(--warn)}
+  .note.accent{border-left-color:var(--accent);background:var(--accent-soft)}
+  .note.accent .lede{color:var(--accent-ink)}
+  .tick{font-family:var(--mono);font-weight:800;font-size:17px}
+
+  .op{margin:22px 0}
+  .op-tag{display:inline-block;font-family:var(--mono);font-size:14px;font-weight:800;letter-spacing:.09em;padding:5px 12px;border-radius:6px;margin-bottom:2px;background:var(--surface-2);border:1px solid var(--line);color:var(--muted)}
+  .op-tag.c{color:var(--good);background:var(--good-soft);border-color:transparent}
+  .op-tag.u{color:var(--accent);background:var(--accent-soft);border-color:transparent}
+  .op-tag.d{color:var(--danger);background:var(--danger-soft);border-color:transparent}
+  .op .set{font-family:var(--mono);font-size:16px;color:var(--faint);margin-left:10px}
+
+  .tablewrap{overflow-x:auto;margin:18px 0;border:1px solid var(--line);border-radius:10px}
+  table{border-collapse:collapse;width:100%;font-size:17px;min-width:560px}
+  th,td{text-align:left;vertical-align:top;padding:13px 16px;border-bottom:1px solid var(--line)}
+  tr:last-child td{border-bottom:0}
+  thead th{background:var(--surface-2);font-family:var(--mono);font-size:13px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:700}
+  tbody tr:hover{background:var(--surface-2)}
+  td code{background:transparent;border:0;padding:0;font-size:.9em;color:var(--muted)}
+  .chip{font-family:var(--mono);font-size:13px;font-weight:800;letter-spacing:.03em;padding:3px 9px;border-radius:6px;white-space:nowrap}
+  .chip.over{color:var(--danger);background:var(--danger-soft)}
+  .chip.fill{color:var(--accent);background:var(--accent-soft)}
+  .chip.never{color:var(--good);background:var(--good-soft)}
+  .chip.warn{color:var(--warn);background:var(--warn-soft)}
+  .chip.plain{color:var(--muted);background:var(--surface-2);border:1px solid var(--line)}
+  .strike{text-decoration:line-through;color:var(--faint)}
+
+  pre.trace{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-left:5px solid var(--warn);border-radius:10px;padding:16px 20px;margin:18px 0;font-family:var(--mono);font-size:15px;line-height:1.7;color:var(--ink)}
+  pre.trace b{color:var(--danger)}
+
+  ol.steps{counter-reset:step;list-style:none;padding-left:0;max-width:64ch}
+  ol.steps>li{position:relative;padding-left:48px;margin:15px 0;min-height:32px}
+  ol.steps>li::before{counter-increment:step;content:counter(step);position:absolute;left:0;top:-2px;width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:16px;font-weight:800;background:var(--accent);color:#fff;border:0}
+  .foot{margin-top:60px;padding-top:24px;border-top:2px solid var(--line);font-size:15px;color:var(--faint);font-family:var(--mono)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <p class="eyebrow">Deploy script · incident 20 Dec 2026, decision D1 A · fix plan · rev 1 · 20 Dec 2026 · signed 20 Dec 2026</p>
+  <h1>The deploy sends the SQL in a file, not in a command-line argument</h1>
+  <p class="dek">Release run 50663428025 stopped in deploy-cert on the data migration <code>20261226000002_fencing_club_data.sql</code> (614 KB). The script <code>scripts/apply-migrations.sh</code> gives the full SQL text to <code>jq</code> as one command-line argument, and Linux limits one argument to 128 KB. This plan changes the script, and the 4 other scripts with the same pattern, so that <b>no command-line argument holds SQL text</b>. No code, and no test, before your signature.</p>
+  <div class="meta">
+    <span class="pill"><span class="dot"></span>Plan rev 1: SIGNED in chat, 20 Dec 2026: "Sign, E1 E2 = A".</span>
+    <span class="pill">Incident: D1 A, D3 A, D4 A.</span>
+    <span class="pill">No migration, no workflow change.</span>
+    <span class="pill">CERT and PROD: no change by this session.</span>
+  </div>
+
+  <hr class="rule">
+
+  <section>
+    <p class="kicker">What I found</p>
+    <h2>The SQL text goes into one argument of jq, then one argument of curl</h2>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Fact</th><th>Evidence</th></tr></thead>
+      <tbody>
+        <tr><td>The script reads the migration file into a shell variable. Then it gives the variable to <code>jq</code> as one argument, and it gives the JSON body to <code>curl</code> as one more argument.</td><td><code>scripts/apply-migrations.sh</code> lines 73 to 79: <code>SQL_CONTENT=$(cat "$FILEPATH")</code>, <code>-d "$(jq -n --arg q "$SQL_CONTENT" '{query: $q}')"</code>.</td></tr>
+        <tr><td>Linux limits one command-line argument to 131,072 bytes (128 KB, <code>MAX_ARG_STRLEN</code>). macOS has no limit for one argument. But macOS limits all arguments and the environment together to 1,048,576 bytes (<code>getconf ARG_MAX</code>).</td><td>The CI and Release runners are Linux (<code>ubuntu-latest</code>). <code>getconf ARG_MAX</code> on this Mac: 1048576.</td></tr>
+        <tr><td>The data migration has 614,540 bytes. The largest migration that a Release deployed before has 95,959 bytes (<code>20260928000001_spws_place_medal_engine.sql</code>). Thus no earlier Release met the limit.</td><td><code>ls -S supabase/migrations</code>.</td></tr>
+        <tr><td>jq did not start. The command substitution gave an empty text, and <code>set -e</code> does not stop the script for a failure inside an argument. Thus curl sent a body with no query, and the API answered HTTP 400.</td><td>Log of run 50663428025: <code>/usr/bin/jq: Argument list too long</code>, then <code>query: Invalid input: expected string, received undefined</code>.</td></tr>
+        <tr><td>5 shell scripts send SQL to the Management API endpoint <code>/database/query</code> with the same pattern. The Python callers send the body through <code>requests</code>, which has no argument limit.</td><td>Search of <code>scripts/</code> for <code>database/query</code>. The table below gives each script.</td></tr>
+      </tbody>
+    </table></div>
+
+    <h3>The whole set: each shell script that sends SQL to <code>/database/query</code></h3>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Script</th><th>Line</th><th>Source of the SQL</th><th>Size today</th><th>Who runs it</th></tr></thead>
+      <tbody>
+        <tr><td><code>scripts/apply-migrations.sh</code></td><td>79</td><td>each pending migration file</td><td>up to 614,540 bytes: <b>fails</b></td><td>release.yml, deploy-cert and deploy-prod</td></tr>
+        <tr><td><code>scripts/cloud-sql.sh</code></td><td>112</td><td>the caller: <code>$2</code> or stdin</td><td>any size: fails above 128 KB</td><td>sessions and the skill <code>cloud-db-ops</code></td></tr>
+        <tr><td><code>scripts/seed-remote.sh</code></td><td>58, 112</td><td><code>supabase/seed_prod_latest.sql</code></td><td>2,820,927 bytes: <b>fails</b></td><td>by hand only (no workflow calls it)</td></tr>
+        <tr><td><code>scripts/schema-fingerprint.sh</code> (cloud mode)</td><td>83</td><td>fixed SQL in the script</td><td>below 4 KB</td><td>release.yml, deploy-cert and deploy-prod</td></tr>
+        <tr><td><code>scripts/check-security-posture.sh</code></td><td>120 to 126</td><td>fixed SQL in the script. Python writes the JSON body into a variable, and <code>curl -d "$PAYLOAD"</code> sends it.</td><td>below 9 KB</td><td>release.yml, deploy-cert and deploy-prod</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section>
+    <p class="kicker">The fix</p>
+    <h2>jq reads a file, writes a file, and curl sends that file</h2>
+    <p>Each script makes its temporary files with <code>mktemp</code>. A <code>trap … EXIT</code> removes them after a success and after an error. Bash writes a variable into a file with the builtin <code>printf</code>, and a builtin has no argument limit.</p>
+<pre class="trace"><b># apply-migrations.sh (the same 3 lines in seed-remote.sh, with the seed file)</b>
+BODY_FILE="$(mktemp)"
+trap 'rm -f "$BODY_FILE"' EXIT
+…
+jq -n --rawfile q "$FILEPATH" '{query: $q}' &gt; "$BODY_FILE"
+RESPONSE=$(curl -s -w "\n%{http_code}" -X POST "$API_URL" \
+  -H "Authorization: Bearer ${SUPABASE_ACCESS_TOKEN}" \
+  -H "Content-Type: application/json" \
+  --data-binary @"$BODY_FILE")
+
+<b># cloud-sql.sh, schema-fingerprint.sh, check-security-posture.sh: the SQL is in a variable</b>
+SQL_FILE="$(mktemp)"; BODY_FILE="$(mktemp)"
+trap 'rm -f "$SQL_FILE" "$BODY_FILE"' EXIT
+printf '%s' "$SQL" &gt; "$SQL_FILE"
+jq -n --rawfile q "$SQL_FILE" '{query: $q}' &gt; "$BODY_FILE"
+… curl … --data-binary @"$BODY_FILE"</pre>
+    <ul>
+      <li><code>--data-binary</code> sends the file without a change. <code>-d @file</code> removes the line breaks, so the fix does not use it.</li>
+      <li>jq is now a command of its own, not a part of an argument. If jq fails, <code>set -e</code> stops the script before curl sends a body.</li>
+      <li><code>jq --rawfile</code> keeps the last line break of the file. The old <code>$(cat …)</code> removed it. PostgreSQL ignores it.</li>
+      <li><code>cloud-sql.sh</code> keeps its two inputs: <code>$2</code> or stdin. Its usage text gets one line: give a large SQL on stdin, because <code>$2</code> is an argument of the script itself.</li>
+      <li><code>check-security-posture.sh</code> uses jq in place of its Python line for the body, the same as the other 4 scripts. Its Python check of the answer does not change.</li>
+    </ul>
+    <figure>
+<svg viewBox="0 0 1100 460" role="img" aria-label="Flow diagram: jq reads the migration file or a temporary SQL file and writes the JSON body into a temporary body file. curl sends the body file to the Management API, and the API writes the SQL in the database. A trap removes the temporary files. The old path, the SQL in one command-line argument, stops at 128 KB on Linux." xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto;font-family:system-ui,sans-serif;font-size:13px">
+<defs>
+<marker id="fa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--accent,#12467e)"/></marker>
+<marker id="fd" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--danger,#9e2418)"/></marker>
+</defs>
+<g fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.5">
+<rect x="10" y="20" width="240" height="62" rx="6"/>
+<rect x="10" y="102" width="240" height="62" rx="6"/>
+<rect x="10" y="184" width="240" height="62" rx="6"/>
+<rect x="300" y="102" width="150" height="62" rx="6"/>
+<rect x="500" y="102" width="160" height="62" rx="6"/>
+<rect x="710" y="102" width="150" height="62" rx="6"/>
+<rect x="890" y="20" width="200" height="62" rx="6" stroke-dasharray="6 4"/>
+</g>
+<g fill="var(--accent-soft,#dbe7f5)" stroke="var(--accent,#12467e)" stroke-width="1.5">
+<path d="M890,190 v52 a100,12 0 0 0 200,0 v-52"/>
+<ellipse cx="990" cy="190" rx="100" ry="12"/>
+</g>
+<g fill="var(--ink,#0f1319)" text-anchor="middle">
+<text x="130" y="44" font-weight="600">Migration file or seed file</text>
+<text x="130" y="64" font-family="ui-monospace,Menlo,monospace" font-size="11">apply-migrations, seed-remote</text>
+<text x="130" y="126" font-weight="600">SQL of the caller: $2 or stdin</text>
+<text x="130" y="146" font-family="ui-monospace,Menlo,monospace" font-size="11">cloud-sql.sh</text>
+<text x="130" y="208" font-weight="600">Fixed SQL in the script</text>
+<text x="130" y="228" font-family="ui-monospace,Menlo,monospace" font-size="11">fingerprint, posture</text>
+<text x="375" y="126" font-weight="600">SQL file</text>
+<text x="375" y="146" font-family="ui-monospace,Menlo,monospace" font-size="11">mktemp, printf</text>
+<text x="580" y="126" font-weight="600">jq --rawfile q</text>
+<text x="580" y="146" font-size="11.5">writes the JSON body</text>
+<text x="785" y="126" font-weight="600">Body file</text>
+<text x="785" y="146" font-family="ui-monospace,Menlo,monospace" font-size="11">mktemp</text>
+<text x="990" y="40" font-size="11" font-style="italic">«external system»</text>
+<text x="990" y="58" font-weight="600">Management API</text>
+<text x="990" y="74" font-family="ui-monospace,Menlo,monospace" font-size="11">/database/query</text>
+<text x="990" y="226" font-weight="600">Database</text>
+<text x="990" y="244" font-size="11.5">CERT or PROD</text>
+</g>
+<g stroke="var(--accent,#12467e)" stroke-width="1.6" fill="none" marker-end="url(#fa)">
+<path d="M250,51 H580 V100"/>
+<path d="M250,133 H298"/>
+<path d="M250,215 C275,215 275,133 298,133"/>
+<path d="M450,133 H498"/>
+<path d="M660,133 H708"/>
+<path d="M860,133 C875,133 875,51 888,51"/>
+<path d="M990,82 V176"/>
+</g>
+<g fill="var(--muted,#414b59)" font-size="11.5">
+<text x="415" y="44" text-anchor="middle">the path of the file: no copy</text>
+<text x="474" y="124" text-anchor="middle">path</text>
+<text x="684" y="124" text-anchor="middle">writes</text>
+<text x="785" y="184" text-anchor="middle" font-family="ui-monospace,Menlo,monospace" font-size="11">curl --data-binary @body</text>
+<text x="998" y="134">writes the SQL</text>
+</g>
+<rect x="300" y="262" width="560" height="34" rx="6" fill="var(--good-soft,#d8eede)" stroke="var(--good,#0f5f37)"/>
+<text x="580" y="284" font-size="12" text-anchor="middle" fill="var(--good,#0f5f37)">trap on EXIT: remove the SQL file and the body file (after a success or an error)</text>
+<g stroke="var(--good,#0f5f37)" stroke-dasharray="3 3"><line x1="375" y1="164" x2="375" y2="262"/><line x1="785" y1="192" x2="785" y2="262"/></g>
+<text x="10" y="336" fill="var(--danger,#9e2418)" font-size="12" font-weight="600">THE OLD PATH: THIS FIX REMOVES IT</text>
+<g stroke="var(--danger,#9e2418)" stroke-width="1.5" fill="var(--danger-soft,#f7ddd9)">
+<rect x="10" y="346" width="240" height="62" rx="6" stroke-dasharray="6 4"/>
+<rect x="300" y="346" width="280" height="62" rx="6" stroke-dasharray="6 4"/>
+<rect x="630" y="346" width="260" height="62" rx="6" stroke-dasharray="6 4"/>
+</g>
+<g fill="var(--danger,#9e2418)" text-anchor="middle">
+<text x="130" y="370" font-weight="600">shell variable</text>
+<text x="130" y="390" font-family="ui-monospace,Menlo,monospace" font-size="11">SQL_CONTENT=$(cat file)</text>
+<text x="440" y="370" font-weight="600">jq --arg q "$SQL_CONTENT"</text>
+<text x="440" y="390" font-size="11.5">the SQL is ONE argument of jq</text>
+<text x="760" y="370" font-weight="600">curl -d "$(jq …)"</text>
+<text x="760" y="390" font-size="11.5">the body is ONE argument of curl</text>
+<text x="550" y="440">Linux limit: 128 KB in one argument. The migration has 614 KB: "jq: Argument list too long", then HTTP 400.</text>
+</g>
+<g stroke="var(--danger,#9e2418)" stroke-width="1.5" fill="none" marker-end="url(#fd)">
+<path d="M250,377 H298"/><path d="M580,377 H628"/>
+</g>
+</svg>
+
+      <figcaption>Flow diagram: where the SQL text goes. The red path is the path of today, and this fix removes it.</figcaption>
+    </figure>
+    <figure>
+<svg viewBox="0 0 1180 1162" role="img" aria-label="Sequence diagram: the deploy-cert job starts apply-migrations.sh. The script makes a body file. For each pending migration jq writes the JSON body into the file, curl sends the file to the Management API, and the API writes the migration in the CERT database. A trap removes the body file at the exit." style="width:100%;height:auto;color:var(--ink,#0f1319)">
+  <defs>
+    <marker id="sb-call" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="10" refX="10" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--accent,#12467e)"/></marker>
+    <marker id="sb-open" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M1,1 L10,6 L1,11" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6"/></marker>
+    <marker id="sb-call-r" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="10" refX="10" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--danger,#9e2418)"/></marker>
+    <marker id="sb-open-r" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M1,1 L10,6 L1,11" fill="none" stroke="var(--danger,#9e2418)" stroke-width="1.6"/></marker>
+  </defs>
+  <rect x="4" y="4" width="1172" height="1154" rx="6" fill="none" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4"/>
+  <path d="M4 4 h685 v15 l-8 8 H4 z" fill="var(--accent-soft,#dbe7f5)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4"/>
+  <text x="14" y="21" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="11.5" font-weight="700" fill="var(--accent,#12467e)">sd deploy-cert applies one large migration: the SQL goes in a file, never in an argument</text>
+  <rect x="11" y="36" width="698" height="1054" rx="10" fill="var(--accent-soft,#dbe7f5)" fill-opacity="0.45" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.2" stroke-dasharray="3 4"/>
+  <text x="360" y="52" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="10.5" font-weight="700" letter-spacing="1" fill="var(--accent,#12467e)">GITHUB ACTIONS</text>
+  <rect x="916" y="36" width="168" height="1054" rx="10" fill="var(--accent-soft,#dbe7f5)" fill-opacity="0.45" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.2" stroke-dasharray="3 4"/>
+  <text x="1000" y="52" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="10.5" font-weight="700" letter-spacing="1" fill="var(--accent,#12467e)">CERT</text>
+  <path d="M95 118 L95 1084" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <path d="M275 118 L275 1084" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <path d="M455 118 L455 1084" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <path d="M625 118 L625 1084" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <path d="M815 118 L815 1084" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <path d="M1000 138 L1000 1084" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <rect x="19" y="68" width="152" height="50" rx="8" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.6"/>
+  <text x="95" y="89" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">deploy-cert</text>
+  <text x="95" y="106" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">release.yml job</text>
+  <rect x="199" y="68" width="152" height="50" rx="8" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.6"/>
+  <text x="275" y="89" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">apply-migrations.sh</text>
+  <text x="275" y="106" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">the deploy script</text>
+  <rect x="379" y="68" width="152" height="50" rx="8" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.6"/>
+  <text x="455" y="89" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">jq</text>
+  <text x="455" y="106" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">JSON tool</text>
+  <rect x="549" y="68" width="152" height="50" rx="8" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.6"/>
+  <text x="625" y="89" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">curl</text>
+  <text x="625" y="106" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">HTTP tool</text>
+  <rect x="739" y="68" width="152" height="50" rx="2" fill="var(--bg,#fff)" stroke="var(--muted,#414b59)" stroke-width="1.5" stroke-dasharray="6 3"/>
+  <text x="815" y="81" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10" font-style="italic" fill="var(--muted,#414b59)">«external system»</text>
+  <text x="815" y="96" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">Management API</text>
+  <text x="815" y="111" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11" fill="var(--muted,#414b59)">/database/query</text>
+  <g fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.6"><path d="M974 71 v24 a26 7 0 0 0 52 0 v-24"/><ellipse cx="1000" cy="71" rx="26" ry="7"/></g>
+  <text x="1000" y="119" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">Database</text>
+  <text x="1000" y="134" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">CERT schema</text>
+  <rect x="270" y="194" width="10" height="878" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <rect x="450" y="340" width="10" height="48" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <rect x="620" y="436" width="10" height="248" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <rect x="810" y="484" width="10" height="166" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <rect x="995" y="532" width="10" height="34" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <rect x="16" y="698" width="691" height="162" rx="3" fill="none" stroke="var(--muted,#414b59)" stroke-width="1.2"/>
+  <path d="M16 698 h59 v12 l-7 7 H16 z" fill="var(--accent-soft,#dbe7f5)" stroke="var(--muted,#414b59)" stroke-width="1.2"/>
+  <text x="24" y="712" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="11" font-weight="700" fill="var(--accent,#12467e)">break</text>
+  <rect x="78" y="699" width="282" height="18" rx="3" fill="var(--surface,#fff)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1"/>
+  <text x="83" y="712" font-family="system-ui,sans-serif" font-size="11.5" font-style="italic" fill="currentColor">[HTTP code not 200 or 201, or an SQL error]</text>
+  <rect x="10" y="274" width="1078" height="606" rx="3" fill="none" stroke="var(--muted,#414b59)" stroke-width="1.2"/>
+  <path d="M10 274 h52 v12 l-7 7 H10 z" fill="var(--accent-soft,#dbe7f5)" stroke="var(--muted,#414b59)" stroke-width="1.2"/>
+  <text x="18" y="288" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="11" font-weight="700" fill="var(--accent,#12467e)">loop</text>
+  <rect x="65" y="275" width="162" height="18" rx="3" fill="var(--surface,#fff)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1"/>
+  <text x="70" y="288" font-family="system-ui,sans-serif" font-size="11.5" font-style="italic" fill="currentColor">[each pending migration]</text>
+  <path d="M95 194 L270 194" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#sb-call)"/>
+  <text x="185" y="174" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">1 · start: cert,</text>
+  <text x="185" y="188" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">LOCAL fingerprint</text>
+  <path d="M280 214 h30 v46 h-30" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#sb-call)"/>
+  <text x="320" y="226" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">2 · mktemp: the</text>
+  <text x="320" y="240" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">body file, and a</text>
+  <text x="320" y="254" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">trap to remove it</text>
+  <path d="M280 340 L450 340" fill="none" stroke="var(--accent,#12467e)" stroke-width="2.2" marker-end="url(#sb-call)"/>
+  <text x="365" y="320" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" font-weight="700" fill="var(--accent,#12467e)">3 · jq --rawfile q</text>
+  <text x="365" y="334" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" font-weight="700" fill="var(--accent,#12467e)">&lt;migration file&gt;</text>
+  <path d="M450 388 L280 388" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#sb-open)"/>
+  <text x="365" y="368" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">write the JSON body</text>
+  <text x="365" y="382" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">into the body file</text>
+  <path d="M280 436 L620 436" fill="none" stroke="var(--accent,#12467e)" stroke-width="2.2" marker-end="url(#sb-call)"/>
+  <text x="365" y="416" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" font-weight="700" fill="var(--accent,#12467e)">4 · curl --data-binary</text>
+  <text x="365" y="430" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" font-weight="700" fill="var(--accent,#12467e)">@&lt;body file&gt;</text>
+  <path d="M630 484 L810 484" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#sb-call)"/>
+  <text x="720" y="464" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">5 · POST: the body</text>
+  <text x="720" y="478" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">read from the file</text>
+  <path d="M820 532 L995 532" fill="none" stroke="var(--accent,#12467e)" stroke-width="2.2" marker-end="url(#sb-call)"/>
+  <text x="908" y="512" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" font-weight="700" fill="var(--accent,#12467e)">6 · WRITE the</text>
+  <text x="908" y="526" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" font-weight="700" fill="var(--accent,#12467e)">migration</text>
+  <path d="M995 566 L820 566" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#sb-open)"/>
+  <text x="908" y="560" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">done, or SQL error</text>
+  <path d="M1016 582 h97 l10 10 v30 h-107 z" fill="var(--warn-soft,#f4e6c8)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.1"/>
+  <text x="1026" y="598" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">CERT has the</text>
+  <text x="1026" y="612" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">migration now</text>
+  <path d="M810 650 L630 650" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#sb-open)"/>
+  <text x="720" y="644" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">HTTP code and body</text>
+  <path d="M620 684 L280 684" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#sb-open)"/>
+  <text x="540" y="678" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">the answer</text>
+  <path d="M280 736 h30 v46 h-30" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#sb-call)"/>
+  <text x="320" y="748" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">7 · at exit, the</text>
+  <text x="320" y="762" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">trap removes</text>
+  <text x="320" y="776" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">the body file</text>
+  <path d="M270 844 L95 844" fill="none" stroke="var(--danger,#9e2418)" stroke-width="2.2" stroke-dasharray="6 4" marker-end="url(#sb-open-r)"/>
+  <text x="185" y="810" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" font-weight="700" fill="var(--danger,#9e2418)">8 · exit 1: the error,</text>
+  <text x="185" y="824" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" font-weight="700" fill="var(--danger,#9e2418)">the migrations that</text>
+  <text x="185" y="838" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" font-weight="700" fill="var(--danger,#9e2418)">the script applied</text>
+  <path d="M280 904 h30 v46 h-30" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#sb-call)"/>
+  <text x="320" y="916" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">9 · the cloud</text>
+  <text x="320" y="930" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">fingerprint equal</text>
+  <text x="320" y="944" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">to LOCAL?</text>
+  <path d="M280 970 h30 v46 h-30" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#sb-call)"/>
+  <text x="320" y="982" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">10 · at exit, the</text>
+  <text x="320" y="996" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">trap removes</text>
+  <text x="320" y="1010" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">the body file</text>
+  <path d="M270 1064 L95 1064" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#sb-open)"/>
+  <text x="185" y="1044" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">11 · exit 0:</text>
+  <text x="185" y="1058" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">applied_migrations</text>
+  <path d="M12 1094 H1168" stroke="var(--line-strong,#b3bdcc)" stroke-width="1" fill="none"/>
+  <path d="M20 1114 H52" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#sb-call)"/>
+  <text x="60" y="1118" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">call: the sender waits</text>
+  <path d="M220 1114 H252" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#sb-open)"/>
+  <text x="260" y="1118" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">message: the sender does not wait</text>
+  <path d="M489 1114 H521" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#sb-open)"/>
+  <text x="529" y="1118" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">answer</text>
+  <rect x="600" y="1106" width="9" height="16" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <text x="628" y="1118" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">a participant at work</text>
+  <rect x="784" y="1107" width="28" height="14" rx="3" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.4"/>
+  <text x="822" y="1118" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">part of our system</text>
+  <g fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"><path d="M963 1109 v9 a10 3 0 0 0 20 0 v-9"/><ellipse cx="973" cy="1109" rx="10" ry="3"/></g>
+  <text x="997" y="1118" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">data store</text>
+  <rect x="22" y="1131" width="28" height="14" rx="1" fill="var(--bg,#fff)" stroke="var(--muted,#414b59)" stroke-width="1.3" stroke-dasharray="5 3"/>
+  <text x="60" y="1142" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">system of a different party</text>
+  <rect x="253" y="1131" width="28" height="14" rx="4" fill="var(--accent-soft,#dbe7f5)" fill-opacity="0.6" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.2" stroke-dasharray="3 4"/>
+  <text x="291" y="1142" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">environment or platform</text>
+</svg>
+
+      <figcaption>Sequence diagram: deploy-cert applies the pending migrations with the fix. Steps 3 and 4 are the changed steps. Steps 7 and 10: the trap removes the body file at each exit.</figcaption>
+    </figure>
+  </section>
+
+  <section>
+    <p class="kicker">Tests first · RED before GREEN</p>
+    <h2>Tests SQLBODY.01 to 08: no real request</h2>
+    <p>A new file <code>python/tests/test_management_api_body.py</code> uses the method of <code>python/tests/test_cloud_run_script.py</code>: a stub <code>curl</code> on the front of the <code>PATH</code>. The stub writes each argument into a file, copies the file that <code>--data-binary @…</code> names, and gives a fixed answer. A stub <code>jq</code> writes its arguments into a file and then starts the real jq. Each test runs a copy of the scripts in a temporary folder, with its own <code>supabase/migrations/</code>, <code>deployed_migrations.json</code> and <code>TMPDIR</code>. No test reads the real token, and no test sends a request.</p>
+    <p>The large SQL of the tests has 1,300,000 bytes. This is above the Linux limit of one argument (128 KB) and above the macOS limit of all arguments (1 MiB). Thus the old scripts fail on this Mac and in CI. The SQL holds Polish letters, quotes, backslashes, <code>$</code> and line breaks, and a marker line that occurs only once.</p>
+    <div class="tablewrap"><table>
+      <thead><tr><th>ID</th><th>Script</th><th>The test proves</th></tr></thead>
+      <tbody>
+        <tr><td>SQLBODY.01</td><td><code>apply-migrations.sh</code></td><td>With a migration of 1,300,000 bytes, the body that curl sends is JSON, and its <code>query</code> is equal to the migration file, byte for byte. The script exits 0 and prints the migration in <code>applied_migrations</code>.</td></tr>
+        <tr><td>SQLBODY.02</td><td><code>apply-migrations.sh</code></td><td>No argument of curl and no argument of jq holds the marker line. curl gets <code>--data-binary @&lt;file&gt;</code>.</td></tr>
+        <tr><td>SQLBODY.03</td><td><code>apply-migrations.sh</code></td><td>The body file that curl names is in <code>TMPDIR</code>, and it does not exist after the run. This is true after exit 0 and after exit 1 (the stub answers HTTP 400). After exit 1 the script names the migrations that it applied before.</td></tr>
+        <tr><td>SQLBODY.04</td><td><code>cloud-sql.sh</code></td><td>With 1,300,000 bytes of SQL on stdin, the body <code>query</code> is equal to the SQL. No argument holds the marker line, and <code>TMPDIR</code> is empty after the run.</td></tr>
+        <tr><td>SQLBODY.05</td><td><code>cloud-sql.sh</code></td><td>With a short SQL in <code>$2</code>: the body <code>query</code> is equal to the SQL, and curl gets <code>--data-binary</code>. A statement that is not a SELECT still stops at the confirmation gate (exit 2), and curl does not start.</td></tr>
+        <tr><td>SQLBODY.06</td><td><code>seed-remote.sh</code></td><td>With a seed file of 1,300,000 bytes, the second body (after the TRUNCATE) is equal to the seed file, byte for byte. No argument holds the marker line.</td></tr>
+        <tr><td>SQLBODY.07</td><td><code>schema-fingerprint.sh</code> cloud, <code>check-security-posture.sh</code></td><td>Each body holds the fixed SQL of the script, and curl gets <code>--data-binary</code>. With the fixed answer, the fingerprint script prints the fingerprint, and the posture script prints "Security posture OK".</td></tr>
+        <tr><td>SQLBODY.08</td><td>each file in <code>scripts/</code></td><td>A static check: no script that names <code>database/query</code> has <code>--arg q</code>, <code>-d "$</code> or <code>--data "$</code>. A new script with the old pattern fails this test.</td></tr>
+      </tbody>
+    </table></div>
+    <div class="note accent">
+      <p class="lede">What the tests do not prove</p>
+      <p>The tests prove what the scripts send. They do not prove that the Management API accepts a body of 614 KB. The risk section below gives the plan for that case.</p>
+    </div>
+  </section>
+
+  <section>
+    <p class="kicker">Risk</p>
+    <h2>The API can refuse a large body</h2>
+    <ul>
+      <li>The Supabase reference of <code>POST /v1/projects/{ref}/database/query</code> gives no limit for the body. It gives the answers 201, 401, 403, 429 and 500. The endpoint is "Beta". Nothing proves that it accepts 614 KB, and the skill <code>cloud-db-ops</code> forbids a test request by hand.</li>
+      <li>The first real proof is the Release after the merge, in deploy-cert. If the API refuses the body, the script stops with the HTTP code and the answer of the API. Then deploy-prod does not start, and Telegram sends the failure alert. PROD does not change.</li>
+      <li>Then option B of the incident follows (decided as the fallback of D1): the club tool writes the clubs as several data migrations below 100 KB each. That is a new plan.</li>
+      <li>CERT must be clean before that Release (decision D2 A, the task of the review session). If not, the Release fails at migration 1 again (<code>CREATE TABLE tbl_fencing_club</code>), for a different cause.</li>
+    </ul>
+  </section>
+
+  <section>
+    <p class="kicker">Decide this first</p>
+    <h2>Decisions</h2>
+    <div class="tablewrap"><table>
+      <thead><tr><th>#</th><th>Question</th><th>Options</th><th>Recommendation</th></tr></thead>
+      <tbody>
+        <tr><td>E1</td><td>Which scripts does this fix change?</td><td><b>A</b> all 5 scripts of the table, and the static check SQLBODY.08.<br><b>B</b> the 3 scripts that send SQL of a variable size: <code>apply-migrations.sh</code>, <code>cloud-sql.sh</code>, <code>seed-remote.sh</code>. The other 2 become an open item.<br><b>C</b> only the 2 scripts that the incident names.</td><td><b>A.</b> The change is the same 3 lines in each script. <code>seed-remote.sh</code> fails today with a 2.8 MB seed file. The 2 scripts with fixed SQL do not meet the limit today. But without them, the static check cannot stop the pattern in a new script.</td></tr>
+        <tr><td>E2</td><td>Where is the rule written?</td><td><b>A</b> no new ADR. The handbook page <code>doc/handbook/operations/ci-cd-pipeline.html</code> gets one sentence: a script sends SQL to the Management API in a body file, never in a command-line argument. The RTM gets the rows SQLBODY.01 to 08.<br><b>B</b> a new ADR for the rule.</td><td><b>A.</b> The incident page records the decision and the alternative (D1 A, fallback B). The fix makes no new architecture, and the handbook holds the facts of the current system.</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section>
+    <p class="kicker">Order of work, after your signature</p>
+    <h2>Steps</h2>
+    <ol class="steps">
+      <li>I rename the branch to <code>claude/deploy-sends-sql-in-a-file</code>, so that its name says what the fix is.</li>
+      <li>I write the tests SQLBODY.01 to 08 and run them before any change of a script. I write the RED log to <code>/Users/aleks/coding/SPWS-reviews/logs/claude-deploy-sends-sql-in-a-file-red.log</code>.</li>
+      <li>I change the 5 scripts (or the scripts of the option that you sign for E1). The tests become GREEN.</li>
+      <li>I write the RTM rows, the handbook sentence and the test counts that a gate requires. I run <code>scripts/refresh_knowledge.py</code> for the graph and the RAG.</li>
+      <li>I give you the command for the branch description (skill <code>git-command-to-copy</code>). You run it.</li>
+      <li>I commit on the branch. I run <code>scripts/preflight.sh</code> and write its log to <code>/Users/aleks/coding/SPWS-reviews/logs/claude-deploy-sends-sql-in-a-file-&lt;sha&gt;.log</code>. The last line must be "All gates passed."</li>
+      <li>I push the branch and open a draft pull request with <code>gh pr create --draft</code>, so that CI runs on the SHA.</li>
+      <li>I tell you: "SHA &lt;x&gt; is ready for the merge review". I do not push main. I do not change CERT or PROD.</li>
+    </ol>
+    <div class="note warn">
+      <p class="lede">What this plan does not do</p>
+      <p>No SQL file, no migration and no workflow file changes. No <code>postgrestools</code> check is necessary, because no <code>.sql</code> file changes. The clean-up of CERT (D2 A), the merge and the push of main are tasks of the review session, on your word.</p>
+    </div>
+  </section>
+
+  <section>
+    <p class="kicker">Build notes · 20 Dec 2026</p>
+    <h2>Three changes that the tests required</h2>
+    <p>The tests SQLBODY.01 to 08 were RED before the change: 10 of 10 failed (log <code>/Users/aleks/coding/SPWS-reviews/logs/claude-deploy-sends-sql-in-a-file-red.log</code>). After the change, the tests found three more errors. Each change keeps the signed decisions.</p>
+    <ol class="steps">
+      <li><b>macOS <code>mktemp</code> ignores <code>TMPDIR</code></b> when it gets no template. Each script now uses <code>mktemp "${TMPDIR:-/tmp}/spws-body.XXXXXX"</code> (and <code>spws-sql.XXXXXX</code>). This works the same on macOS and on Linux.</li>
+      <li><b>The empty check of <code>cloud-sql.sh</code>.</b> <code>"${SQL// /}"</code> needs minutes in bash 3.2 (macOS) for a SQL of 1 MB. SQLBODY.04 stopped at its time limit of 120 seconds. The script now uses the builtin regex <code>[[ $SQL =~ [^[:space:]] ]]</code>. A SQL of only blanks, tabs and line breaks is now empty too.</li>
+      <li><b>The first word of <code>cloud-sql.sh</code>.</b> <code>head -1</code> closed the pipe early, and with <code>pipefail</code> a large SQL ended the script with SIGPIPE (exit 141). The script now uses <code>sed -n 1p</code>, which reads all of its input.</li>
+    </ol>
+  </section>
+
+  <p class="foot">Fix plan · deploy script · 20 Dec 2026 · incident page: /Users/aleks/coding/SPWS-reviews/incident-cert-deploy-large-migration-2026-12-20.html</p>
+</div>
+
+</body>
+</html>
