@@ -95,4 +95,3 @@ describe('LPOST.06 — register.html has fixed preview data', () => {
     expect(og('type')).toBe('website')
   })
 })
-

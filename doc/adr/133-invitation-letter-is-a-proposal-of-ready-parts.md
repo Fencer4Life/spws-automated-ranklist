@@ -138,4 +138,4 @@ The amendment changes the schedule sentence of section 5 and adds section 10. Th
 ## Open items
 
 - **O1 · The organizer changes text, logos and sponsors on our page.** A second plan, after organizers use this release (decision P10 A). The counts of the forms `letter` and `letter-parts` show which parts organizers take. The picture card of the research page needs this plan too. Recommendation: plan it when the counts of one event exist.
-- **O2 · A preview card with the data of one event.** A link in a post shows the same card for each event, because `register.html` is one page for each event and the reader of Facebook runs no script. A card with the name and the dates of one event needs a page that the server makes for each event. Recommendation: plan it with open item O1, where the picture card is.
+- **O2 · A preview card with the data of one event.** A link in a post shows the same card for each event. `register.html` is one page for each event, and the reader of Facebook runs no script. A card with the name and the dates of one event needs a page that the server makes for each event. Recommendation: plan it with open item O1, where the picture card is.
