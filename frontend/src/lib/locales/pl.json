@@ -1023,6 +1023,7 @@
   "parts_own_strong": "Masz własny komunikat?",
   "parts_own": "Wyślij go do SPWS jak zwykle. Kalendarz pokaże Twój plik.",
   "parts_error": "Ta przeglądarka nie pozwoliła na tę operację. Użyj „Pobierz PNG” albo zaznacz tekst ręcznie.",
+  "letter_page_title": "Informacje o zawodach",
   "letter_title": "Komunikat organizatora",
   "letter_own": "Komunikat organizatora",
   "letter_add_calendar": "Dodaj do kalendarza",

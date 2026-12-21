@@ -8,7 +8,7 @@
 <div class="le-page" {@attach telemetry('letter')}>
   <article class="le-card">
     <header class="le-head">
-      <div class="le-bar"><span class="le-kicker">{t('letter_title')}</span><LangToggle /></div>
+      <div class="le-bar"><span class="le-kicker">{t('letter_page_title')}</span><LangToggle /></div>
       <h1 data-field="letter-name">{name}</h1>
       <p class="le-code" data-field="letter-code">{event.txt_code}</p>
       <p class="le-weapons">

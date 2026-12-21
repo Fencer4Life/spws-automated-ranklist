@@ -47,7 +47,7 @@ The two pages need no account and no input. They show only data that the calenda
 
 A link in `url_invitation` is the own letter of the organizer. The calendar button opens it, and the Letter page shows its button first. The system never replaces it. An SPWS event with no own letter has no letter button in the calendar. The calendar never opens a page of the system in the place of an own letter.
 
-An admin or an organizer can share the link of the Letter page. The Letter page has no link to the Parts page.
+An admin or an organizer can share the link of the Letter page. The Letter page has no link to the Parts page. Its head says „Informacje o zawodach”, because the organizer did not write the page (the user, 2026-12-21).
 
 ### 5 · The system stores no content of the organizer
 
@@ -116,7 +116,7 @@ A post of social media takes only plain text, and one paste cannot carry a text 
 - Changed files: `frontend/register.html` (two more values of `view`), `frontend/src/lib/qrCode.ts` (`qrPngBytes`, the kind `map` of a file name), `frontend/src/components/EventManager.svelte` (the block „Komunikat organizatora” with the controls of the key), `frontend/src/lib/api.ts` (three functions of the key), `frontend/src/lib/telemetry/registry.ts` (the forms `letter` and `letter-parts`). The calendar files `EventCard.svelte` and `CalendarView.svelte` do not change.
 - The telemetry name `letter-parts-link` left the code before its first release. The Form registry keeps it in the list `retired` of the form `letter`.
 - One new dependency of the frontend: `docx` 9.18.0. It is in its own file of the build (79 kB compressed), and the main file grows by 9 kB compressed.
-- Tests of plan rev 4: LCONT.06 (changed), LCONT.13, LDOCX.06, LPOST.01–08. Test of the QR page: LDOCX.07. Test of the two bullet links in the entries part of the Word file: LDOCX.08. Tests of the link rules: LCONT.07, LPARTS.06, LPOST.04 and LPOST.09. Test of the copy button of a link: LPARTS.17, with the telemetry name `parts-link-copy`. New telemetry names of the form `letter-parts`: `parts-copy-post`, `parts-post-qr-copy`, `parts-post-qr-png`.
+- Tests of plan rev 4: LCONT.06 (changed), LCONT.13, LDOCX.06, LPOST.01–08. Test of the QR page: LDOCX.07. Test of the two bullet links in the entries part of the Word file: LDOCX.08. Tests of the link rules: LCONT.07, LPARTS.06, LPOST.04 and LPOST.09. Test of the head of the Letter page: LPAGE.11. Test of the copy button of a link: LPARTS.17, with the telemetry name `parts-link-copy`. New telemetry names of the form `letter-parts`: `parts-copy-post`, `parts-post-qr-copy`, `parts-post-qr-png`.
 - Tests: EVNAME.01–04, LCONT.01–11, LDOCX.01–05, LPARTS.01–16, LPAGE.01–09, EMLET.01–08, ECLET.03, LKAPI.01–03, LKEY.01–10 (pgTAP) and SEEDKEY.01 (the PROD seed file holds no key table). ECLET.01–02 went away with the calendar button.
 - The plan gave the tests of the token file the names ENVTOKEN.07–09. Those names existed. The tests have the names ENVTOKEN.12–14 ([ADR-036](036-prod-export-local-mirror.md), amendment of 2026-12-21).
 - Defect found and not corrected here: on PROD, 5 of the 6 SPWS events of season 2026-2027 have a name equal to the code. The pages of this record show the full name. The calendar shows the stored name until an administrator types it.

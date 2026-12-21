@@ -2,7 +2,7 @@
 // doc/plans/invitation-letter-ready-parts-plan-2026-12-21.html, rev 2, signed
 // 21 Dec 2026). Each event in this file is invented.
 import { describe, it, expect, beforeEach } from 'vitest'
-import { render } from '@testing-library/svelte'
+import { render, waitFor } from '@testing-library/svelte'
 import LetterPage from '../src/components/LetterPage.svelte'
 import type { LetterEvent } from '../src/lib/letterContent'
 import { setLocale } from '../src/lib/locale.svelte'
@@ -111,5 +111,18 @@ describe('LPAGE — the Letter page', () => {
     expect(container.querySelector('[data-tm="letter-parts-link"]')).toBeNull()
     expect(container.innerHTML).not.toContain('view=parts')
     expect(container.textContent).not.toContain('Dla organizatora')
+  })
+
+  // The user, 21 Dec 2026 (sheet question W2 = A): the organizer did not write this
+  // page, so its head does not say „Komunikat organizatora”.
+  it('LPAGE.11: the head of the Letter page says „Informacje o zawodach”, in Polish and in English', async () => {
+    setLocale('pl')
+    const { container } = page()
+    const head = container.querySelector('.le-kicker')!
+    expect(head.textContent).toBe('Informacje o zawodach')
+    expect(container.textContent).not.toContain('Komunikat organizatora')
+    setLocale('en')
+    await waitFor(() => expect(head.textContent).toBe('Event information'))
+    setLocale('pl')
   })
 })

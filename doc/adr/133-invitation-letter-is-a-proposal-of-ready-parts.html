@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="adr-source" content="133-invitation-letter-is-a-proposal-of-ready-parts.md">
-<meta name="adr-source-sha256" content="7db9e86038fb9df0e132bb2d6c8437008b0716dfd4994952b4f9f9ecf8eed07d">
+<meta name="adr-source-sha256" content="a6375679ee0e5cefa5135f9207f81ba1825244aa86f50cffa08b724834792e79">
 <title>ADR-133 · The Invitation Letter Is a Proposal of Ready Parts</title>
 <link rel="stylesheet" href="assets/adr.css">
 </head>
@@ -50,7 +50,7 @@
 <p><code>letterContent.ts</code> makes the list of parts from one row of <code>vw_calendar</code>. The Letter page, the Parts page and the Word file read the same list. A part with no data is not in the list.</p>
 <h3 id="4-the-own-letter-has-priority">4 · The own letter has priority</h3>
 <p>A link in <code>url_invitation</code> is the own letter of the organizer. The calendar button opens it, and the Letter page shows its button first. The system never replaces it. An SPWS event with no own letter has no letter button in the calendar. The calendar never opens a page of the system in the place of an own letter.</p>
-<p>An admin or an organizer can share the link of the Letter page. The Letter page has no link to the Parts page.</p>
+<p>An admin or an organizer can share the link of the Letter page. The Letter page has no link to the Parts page. Its head says „Informacje o zawodach”, because the organizer did not write the page (the user, 2026-12-21).</p>
 <h3 id="5-the-system-stores-no-content-of-the-organizer">5 · The system stores no content of the organizer</h3>
 <p>The system stores no text, no logo and no file of the organizer. The one stored thing of this record is the letter key of section 9. The Word file has places for the logo of the organizer, the start times, the contact and the sponsors. The schedule is a proposal in the Word file and on the Parts page only.</p>
 <p>An event of two days with three weapons gets three rows (amendment of plan rev 4). Epee is on the first day with no start time. Sabre is on the second day at 9:00, and foil is on the second day at 12:00. Each other event gets its rows with no start times. The public Letter page shows no schedule.</p>
@@ -106,7 +106,7 @@
 <li>Changed files: <code>frontend/register.html</code> (two more values of <code>view</code>), <code>frontend/src/lib/qrCode.ts</code> (<code>qrPngBytes</code>, the kind <code>map</code> of a file name), <code>frontend/src/components/EventManager.svelte</code> (the block „Komunikat organizatora” with the controls of the key), <code>frontend/src/lib/api.ts</code> (three functions of the key), <code>frontend/src/lib/telemetry/registry.ts</code> (the forms <code>letter</code> and <code>letter-parts</code>). The calendar files <code>EventCard.svelte</code> and <code>CalendarView.svelte</code> do not change.</li>
 <li>The telemetry name <code>letter-parts-link</code> left the code before its first release. The Form registry keeps it in the list <code>retired</code> of the form <code>letter</code>.</li>
 <li>One new dependency of the frontend: <code>docx</code> 9.18.0. It is in its own file of the build (79 kB compressed), and the main file grows by 9 kB compressed.</li>
-<li>Tests of plan rev 4: LCONT.06 (changed), LCONT.13, LDOCX.06, LPOST.01–08. Test of the QR page: LDOCX.07. Test of the two bullet links in the entries part of the Word file: LDOCX.08. Tests of the link rules: LCONT.07, LPARTS.06, LPOST.04 and LPOST.09. Test of the copy button of a link: LPARTS.17, with the telemetry name <code>parts-link-copy</code>. New telemetry names of the form <code>letter-parts</code>: <code>parts-copy-post</code>, <code>parts-post-qr-copy</code>, <code>parts-post-qr-png</code>.</li>
+<li>Tests of plan rev 4: LCONT.06 (changed), LCONT.13, LDOCX.06, LPOST.01–08. Test of the QR page: LDOCX.07. Test of the two bullet links in the entries part of the Word file: LDOCX.08. Tests of the link rules: LCONT.07, LPARTS.06, LPOST.04 and LPOST.09. Test of the head of the Letter page: LPAGE.11. Test of the copy button of a link: LPARTS.17, with the telemetry name <code>parts-link-copy</code>. New telemetry names of the form <code>letter-parts</code>: <code>parts-copy-post</code>, <code>parts-post-qr-copy</code>, <code>parts-post-qr-png</code>.</li>
 <li>Tests: EVNAME.01–04, LCONT.01–11, LDOCX.01–05, LPARTS.01–16, LPAGE.01–09, EMLET.01–08, ECLET.03, LKAPI.01–03, LKEY.01–10 (pgTAP) and SEEDKEY.01 (the PROD seed file holds no key table). ECLET.01–02 went away with the calendar button.</li>
 <li>The plan gave the tests of the token file the names ENVTOKEN.07–09. Those names existed. The tests have the names ENVTOKEN.12–14 (<a href="036-prod-export-local-mirror.html">ADR-036</a>, amendment of 2026-12-21).</li>
 <li>Defect found and not corrected here: on PROD, 5 of the 6 SPWS events of season 2026-2027 have a name equal to the code. The pages of this record show the full name. The calendar shows the stored name until an administrator types it.</li>
@@ -132,5 +132,5 @@
 </section></main>
 </div>
 <nav class="pager" aria-label="ADR navigation"><a class="previous" href="132-review-session-reviews-plans-and-merges.html">← ADR-132: A Review Session Reviews Each Plan and Each Merge, and It Alone Integrates</a><a class="registry" href="index.html">ADR registry</a><span class="next"></span></nav>
-<footer class="foot">Generated from <code>133-invitation-letter-is-a-proposal-of-ready-parts.md</code> · source SHA-256 <code>7db9e86038fb9df0e132bb2d6c8437008b0716dfd4994952b4f9f9ecf8eed07d</code></footer>
+<footer class="foot">Generated from <code>133-invitation-letter-is-a-proposal-of-ready-parts.md</code> · source SHA-256 <code>a6375679ee0e5cefa5135f9207f81ba1825244aa86f50cffa08b724834792e79</code></footer>
 </div></body></html>
