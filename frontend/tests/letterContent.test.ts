@@ -12,6 +12,7 @@ import {
   partsPageLink,
   organizerMessage,
   letterPost,
+  postLinks,
   type LetterEvent,
 } from '../src/lib/letterContent'
 
@@ -44,7 +45,7 @@ function ev(partial: Partial<LetterEvent> = {}): LetterEvent {
 }
 
 const part = (e: LetterEvent, id: string, locale: 'pl' | 'en' = 'pl') => {
-  const links = letterLinks(e, { env: 'CERT', shortLinks: false, registerPage: PAGE })
+  const links = letterLinks(e)
   return letterParts(e, links, locale).find((p) => p.id === id)
 }
 
@@ -75,7 +76,7 @@ describe('EVNAME — the full name of an event', () => {
 describe('LCONT — the parts of the letter', () => {
   it('LCONT.01: the list has the nine parts of the Parts page, in its sequence', () => {
     const e = ev()
-    const links = letterLinks(e, { env: 'CERT', shortLinks: false, registerPage: PAGE })
+    const links = letterLinks(e)
     expect(letterParts(e, links, 'pl').map((p) => p.id)).toEqual([
       'qr-reg', 'qr-lst', 'qr-map', 'when-where', 'fee', 'entries', 'payment', 'schedule', 'rules',
     ])
@@ -112,7 +113,7 @@ describe('LCONT — the parts of the letter', () => {
 
   it('LCONT.05: an event with no entry list link has no entry list part', () => {
     const e = ev({ url_entry_list: null })
-    const links = letterLinks(e, { env: 'CERT', shortLinks: false, registerPage: PAGE })
+    const links = letterLinks(e)
     const ids = letterParts(e, links, 'pl').map((p) => p.id)
     expect(ids).not.toContain('qr-lst')
     expect(part(e, 'entries')!.text).not.toContain('Lista zgłoszonych')
@@ -158,23 +159,28 @@ describe('LCONT — the parts of the letter', () => {
     expect(part(ev({ dt_end: '2032-01-31' }), 'schedule')!.text).not.toMatch(/9:00|12:00/)
   })
 
-  it('LCONT.07: PROD with the switch on gets the short links; CERT and a switch that is off get the stored links', () => {
+  // The user, 21 Dec 2026: "use LONG urls in the Word file and Parts page. In case
+  // weteraniszermieki.pl is down, we would count on github high availability
+  // reputation". And for the post: "always use short urls on PROD, assume the switch is on".
+  it('LCONT.07: the links of the letter are the stored links in each environment; the links of the post are short on PROD', () => {
     const e = ev()
-    const short = letterLinks(e, { env: 'PROD', shortLinks: true, registerPage: PAGE })
-    expect(short.registration).toBe('https://weteraniszermierki.pl/reg/?evt=87')
-    expect(short.entryList).toBe('https://weteraniszermierki.pl/lst/?evt=87')
-    expect(short.short).toBe(true)
-    for (const opts of [{ env: 'CERT' as const, shortLinks: true }, { env: 'PROD' as const, shortLinks: false }]) {
-      const long = letterLinks(e, { ...opts, registerPage: PAGE })
-      expect(long.registration).toBe(e.url_registration)
-      expect(long.entryList).toBe(e.url_entry_list)
-      expect(long.short).toBe(false)
-    }
+    const long = letterLinks(e)
+    expect(long.registration).toBe(e.url_registration)
+    expect(long.entryList).toBe(e.url_entry_list)
+    expect(JSON.stringify(long)).not.toContain('weteraniszermierki.pl')
+    const post = postLinks(e, 'PROD')
+    expect(post.registration).toBe('https://weteraniszermierki.pl/reg/?evt=87')
+    expect(post.entryList).toBe('https://weteraniszermierki.pl/lst/?evt=87')
+    expect(post.map).toBe(long.map)
+    // a short link holds the PROD event ID: CERT keeps the stored links
+    expect(postLinks(e, 'CERT')).toEqual(long)
+    // no entry list link gives no short entry list link
+    expect(postLinks(ev({ url_entry_list: null }), 'PROD').entryList).toBe('')
   })
 
   it('LCONT.08: an event without our registration keeps the link of the organizer, also on PROD', () => {
     const e = ev({ bool_use_spws_registration: false, url_registration: 'https://organizer.example/zapisy', url_entry_list: null })
-    const links = letterLinks(e, { env: 'PROD', shortLinks: true, registerPage: PAGE })
+    const links = postLinks(e, 'PROD')
     expect(links.registration).toBe('https://organizer.example/zapisy')
     expect(links.entryList).toBe('')
   })
@@ -212,8 +218,8 @@ describe('LCONT — the parts of the letter', () => {
 
 // LPOST.01–04 — the ready post for Facebook (FR-206; plan rev 4, F1 to F3 = A).
 describe('LPOST — the ready post for Facebook', () => {
-  const post = (e: LetterEvent, locale: 'pl' | 'en' = 'pl', env: 'CERT' | 'PROD' = 'CERT', shortLinks = false) =>
-    letterPost(e, letterLinks(e, { env, shortLinks, registerPage: PAGE }), locale)
+  const post = (e: LetterEvent, locale: 'pl' | 'en' = 'pl', env: 'CERT' | 'PROD' = 'CERT') =>
+    letterPost(e, postLinks(e, env), locale)
 
   it('LPOST.01: the post has the name, the weapons, the dates, the place, the fee, the last day and the two links, in this sequence', () => {
     expect(post(ev()).split('\n')).toEqual([
@@ -224,8 +230,11 @@ describe('LPOST — the ready post for Facebook', () => {
       '📍 Miastowo, ul. Testowa 15',
       '💶 1 broń: 250 zł · 2 bronie: 350 zł · 3 bronie: 400 zł',
       '',
-      `✍️ Zgłoszenia do 25 stycznia: ${PAGE}?event=PPW3-2031-2032`,
-      `📋 Lista zgłoszonych: ${PAGE}?event=PPW3-2031-2032&view=list`,
+      // each link stands on its own line (the user, 21 Dec 2026)
+      '✍️ Zgłoszenia do 25 stycznia:',
+      `${PAGE}?event=PPW3-2031-2032`,
+      '📋 Lista zgłoszonych:',
+      `${PAGE}?event=PPW3-2031-2032&view=list`,
       '',
       'Aktualny termin zgłoszeń: zawsze pod linkiem.',
     ])
@@ -248,7 +257,7 @@ describe('LPOST — the ready post for Facebook', () => {
     expect(text).not.toContain('💶')
     expect(text).not.toContain('📋')
     expect(text).not.toContain('📍')
-    expect(text).toContain(`✍️ Zgłoszenia: ${PAGE}?event=PPW3-2031-2032`)
+    expect(text).toContain(`✍️ Zgłoszenia:\n${PAGE}?event=PPW3-2031-2032`)
     expect(text).not.toMatch(/\n\n\n/)
     const none = post(ev({ url_registration: null, url_entry_list: null, bool_use_spws_registration: false }))
     expect(none).not.toContain('✍️')
@@ -256,11 +265,11 @@ describe('LPOST — the ready post for Facebook', () => {
     expect(none.endsWith('\n')).toBe(false)
   })
 
-  it('LPOST.04: PROD with the switch on gives the short links; the post has an English form', () => {
-    const short = post(ev(), 'pl', 'PROD', true)
-    expect(short).toContain('https://weteraniszermierki.pl/reg/?evt=87')
-    expect(short).toContain('https://weteraniszermierki.pl/lst/?evt=87')
-    expect(post(ev(), 'pl', 'PROD', false)).toContain(`${PAGE}?event=PPW3-2031-2032`)
+  it('LPOST.04: PROD gives the short links, CERT the stored links; the post has an English form', () => {
+    const short = post(ev(), 'pl', 'PROD')
+    expect(short.split('\n')).toContain('https://weteraniszermierki.pl/reg/?evt=87')
+    expect(short.split('\n')).toContain('https://weteraniszermierki.pl/lst/?evt=87')
+    expect(post(ev(), 'pl', 'CERT')).toContain(`${PAGE}?event=PPW3-2031-2032`)
     const en = post(ev(), 'en')
     expect(en).toContain('épée · foil · sabre')
     expect(en).toContain('Entries until 25 January')

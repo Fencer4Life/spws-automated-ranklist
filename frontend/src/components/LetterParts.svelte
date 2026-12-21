@@ -33,9 +33,6 @@
       {/if}
     </div>
     <p class="lp-post-hint" data-field="parts-post-hint">{t('parts_post_hint')}</p>
-    {#if env !== 'PROD'}
-      <p class="lp-cert" data-field="parts-cert-line">{t('parts_cert_line')}</p>
-    {/if}
     {#if error}
       <p class="lp-error" data-field="parts-error">{error}</p>
     {/if}
@@ -119,21 +116,18 @@
   import { t, getLocale } from '../lib/locale.svelte'
   import { assetUrl } from '../lib/assetBase'
   import {
-    dateRange, eventFullName, letterFullText, letterLinks, letterParts, letterPost, letterWeapons, weaponName,
+    dateRange, eventFullName, letterFullText, letterLinks, letterParts, letterPost, letterWeapons, postLinks, weaponName,
     type LetterEnv, type LetterEvent, type LetterPart,
   } from '../lib/letterContent'
 
   let {
     event,
     env,
-    shortLinks,
     registerPage,
   }: {
     event: LetterEvent
-    /** The environment of the page: a short link holds the PROD event ID. */
+    /** The environment of the page: the post uses the short links only on PROD. */
     env: LetterEnv
-    /** The switch of the event „Krótkie linki i kody QR” (FR-200). */
-    shortLinks: boolean
     /** The address of register.html. */
     registerPage: string
   } = $props()
@@ -147,7 +141,9 @@
   const name = $derived(eventFullName(event.txt_code, event.txt_name, locale))
   const dates = $derived(dateRange(event.dt_start, event.dt_end, locale))
   const weapons = $derived(letterWeapons(event).map((w) => weaponName(w, locale)).join(' · '))
-  const links = $derived(letterLinks(event, { env, shortLinks, registerPage }))
+  // The parts and the Word file use the stored links. The post uses the short links on PROD.
+  const links = $derived(letterLinks(event))
+  const linksOfPost = $derived(postLinks(event, env))
   const parts = $derived(letterParts(event, links, locale))
 
   let qrImages = $state<Record<string, string>>({})
@@ -200,15 +196,15 @@
   // picture is a second copy: one paste cannot carry the text and the picture.
   const postCodes = $derived(
     [
-      { label: t('letter_docx_qr_reg'), link: links.registration },
-      { label: t('letter_docx_qr_lst'), link: links.entryList },
+      { label: t('letter_docx_qr_reg'), link: linksOfPost.registration },
+      { label: t('letter_docx_qr_lst'), link: linksOfPost.entryList },
     ].filter((c) => c.link !== ''),
   )
 
   async function copyPost() {
     error = ''
     try {
-      await navigator.clipboard.writeText(letterPost(event, links, locale))
+      await navigator.clipboard.writeText(letterPost(event, linksOfPost, locale))
       said('post')
     } catch (e) {
       fail(e)
@@ -390,7 +386,7 @@
     padding: 11px 8px;
     font-weight: 800;
   }
-  .lp-cert, .lp-error { margin: 10px 20px 0; font-size: 14px; color: var(--lp-muted); }
+  .lp-error { margin: 10px 20px 0; font-size: 14px; color: var(--lp-muted); }
   .lp-post { display: grid; grid-template-columns: 1fr; gap: 10px; margin: 10px 20px 0; }
   @media (min-width: 720px) { .lp-post { grid-template-columns: 2fr 2fr 1fr; } }
   .lp-post-hint { margin: 8px 20px 0; font-size: 14px; color: var(--lp-muted); }

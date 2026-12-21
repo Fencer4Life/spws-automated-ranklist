@@ -36,7 +36,7 @@ function ev(partial: Partial<LetterEvent> = {}): LetterEvent {
 }
 
 function page(partial: Partial<LetterEvent> = {}, today = '2032-01-10') {
-  return render(LetterPage, { props: { event: ev(partial), env: 'CERT', shortLinks: false, registerPage: PAGE, today } })
+  return render(LetterPage, { props: { event: ev(partial), registerPage: PAGE, today } })
 }
 
 describe('LPAGE — the Letter page', () => {

@@ -1022,7 +1022,6 @@
   "parts_tip": "Termin zgłoszeń może się zmienić. Kod QR zawsze prowadzi do aktualnego terminu.",
   "parts_own_strong": "Masz własny komunikat?",
   "parts_own": "Wyślij go do SPWS jak zwykle. Kalendarz pokaże Twój plik.",
-  "parts_cert_line": "Krótkie linki i kody QR: tylko PROD",
   "parts_error": "Ta przeglądarka nie pozwoliła na tę operację. Użyj „Pobierz PNG” albo zaznacz tekst ręcznie.",
   "letter_title": "Komunikat organizatora",
   "letter_own": "Komunikat organizatora",

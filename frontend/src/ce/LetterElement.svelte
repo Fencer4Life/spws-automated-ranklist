@@ -3,16 +3,16 @@
 <svelte:options customElement={{ tag: 'spws-event-letter', props: { demo: { type: 'Boolean' } } }} />
 
 {#if info}
-  <LetterPage event={info} {env} {shortLinks} {registerPage} />
+  <LetterPage event={info} {registerPage} />
 {:else if missing}
   <p class="letter-not-found">{t('reg_event_not_found')}</p>
 {/if}
 
 <script lang="ts">
   import LetterPage from '../components/LetterPage.svelte'
-  import { initClient, fetchEventForRegistration, fetchEventShortLinks } from '../lib/api'
+  import { initClient, fetchEventForRegistration } from '../lib/api'
   import { t } from '../lib/locale.svelte'
-  import { DEMO_LETTER_EVENT, type LetterEnv, type LetterEvent } from '../lib/letterContent'
+  import { DEMO_LETTER_EVENT, type LetterEvent } from '../lib/letterContent'
 
   let {
     'supabase-cert-url': supabaseCertUrl = '',
@@ -31,15 +31,11 @@
   } = $props()
 
   // The page reads one database: the cert pair for LOCAL and CERT, the prod pair for
-  // PROD (register.html). A short link holds the PROD event ID, so only PROD reads
-  // the switch of the event (FR-200).
-  // svelte-ignore state_referenced_locally
-  const env: LetterEnv = supabaseCertUrl ? 'CERT' : 'PROD'
+  // PROD (register.html). The Letter page uses the stored links of the event.
   const registerPage = `${window.location.origin}${window.location.pathname}`
 
   // svelte-ignore state_referenced_locally
   let info = $state<LetterEvent | null>(demo ? DEMO_LETTER_EVENT : null)
-  let shortLinks = $state(false)
   let missing = $state(false)
 
   // initClient runs synchronously (module init), as in RegistrationElement.
@@ -60,9 +56,6 @@
         missing = true
         return
       }
-      const on = env === 'PROD' ? await fetchEventShortLinks(found.id_event) : false
-      if (!live) return
-      shortLinks = on
       info = found
     })()
     return () => {

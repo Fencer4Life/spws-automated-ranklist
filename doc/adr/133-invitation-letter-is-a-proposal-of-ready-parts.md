@@ -59,7 +59,9 @@ An event of two days with three weapons gets three rows (amendment of plan rev 4
 
 The last day for entries changes frequently. A QR code and a link do not change when the date changes. Thus the Parts page and the Word file say that the current date is behind the QR code.
 
-A short link holds the PROD event ID, and each event has its own switch (FR-200). Only a PROD page of an event with our registration and the switch on uses the short links. Each other case keeps the stored links.
+The Word file, the Parts page and the Letter page use the stored links of the event, in each environment. The user gave the reason on 2026-12-21: "In case weteraniszermieki.pl is down, we would count on github high availability reputation". The Word file shows no address as text.
+
+Only the post for Facebook uses the short links (section 10). A short link holds the PROD event ID. Thus the post of a PROD page uses the short links, for an event with our registration. The switch of the event (FR-200) has no effect on the post. The user: "always use short urls on PROD, assume the switch is on". Each other case keeps the stored links.
 
 ### 7 · The Word file comes from the browser
 
@@ -87,7 +89,7 @@ The key closes the page. It does not make the event data secret: the calendar sh
 
 A post of social media takes only plain text, and one paste cannot carry a text and a picture. Thus the Parts page gives two things for a post.
 
-- „Kopiuj FB post” copies a short plain text. Each fact is one line with one emoji. The facts are the full name, the weapons, the dates, the place and the fee. Then come the last day with the registration link, and the entry list link. A fact with no data has no line.
+- „Kopiuj FB post” copies a short plain text. Each fact is one line with one emoji. The facts are the full name, the weapons, the dates, the place and the fee. Then come the last day with the registration link, and the entry list link. Each link stands on its own line. A fact with no data has no line.
 - The post leaves out the payment account, the rules and the proposed schedule. They are behind the link.
 - „Kopiuj obraz QR” and „Pobierz PNG” give one picture. It holds the event name, the QR code of the entries and the QR code of the entry list, each with its label. An event with no entry list link gets one QR code.
 - The head of `register.html` holds preview data (`og:title`, `og:description`, `og:image`). The data is the same for each event. A preview card with the data of one event needs a page that the server makes (open item O2).
@@ -114,7 +116,7 @@ A post of social media takes only plain text, and one paste cannot carry a text 
 - Changed files: `frontend/register.html` (two more values of `view`), `frontend/src/lib/qrCode.ts` (`qrPngBytes`, the kind `map` of a file name), `frontend/src/components/EventManager.svelte` (the block „Komunikat organizatora” with the controls of the key), `frontend/src/lib/api.ts` (three functions of the key), `frontend/src/lib/telemetry/registry.ts` (the forms `letter` and `letter-parts`). The calendar files `EventCard.svelte` and `CalendarView.svelte` do not change.
 - The telemetry name `letter-parts-link` left the code before its first release. The Form registry keeps it in the list `retired` of the form `letter`.
 - One new dependency of the frontend: `docx` 9.18.0. It is in its own file of the build (79 kB compressed), and the main file grows by 9 kB compressed.
-- Tests of plan rev 4: LCONT.06 (changed), LCONT.13, LDOCX.06, LPOST.01–08. Test of the QR page: LDOCX.07. Test of the two bullet links in the entries part of the Word file: LDOCX.08. Test of the copy button of a link: LPARTS.17, with the telemetry name `parts-link-copy`. New telemetry names of the form `letter-parts`: `parts-copy-post`, `parts-post-qr-copy`, `parts-post-qr-png`.
+- Tests of plan rev 4: LCONT.06 (changed), LCONT.13, LDOCX.06, LPOST.01–08. Test of the QR page: LDOCX.07. Test of the two bullet links in the entries part of the Word file: LDOCX.08. Tests of the link rules: LCONT.07, LPARTS.06, LPOST.04 and LPOST.09. Test of the copy button of a link: LPARTS.17, with the telemetry name `parts-link-copy`. New telemetry names of the form `letter-parts`: `parts-copy-post`, `parts-post-qr-copy`, `parts-post-qr-png`.
 - Tests: EVNAME.01–04, LCONT.01–11, LDOCX.01–05, LPARTS.01–16, LPAGE.01–09, EMLET.01–08, ECLET.03, LKAPI.01–03, LKEY.01–10 (pgTAP) and SEEDKEY.01 (the PROD seed file holds no key table). ECLET.01–02 went away with the calendar button.
 - The plan gave the tests of the token file the names ENVTOKEN.07–09. Those names existed. The tests have the names ENVTOKEN.12–14 ([ADR-036](036-prod-export-local-mirror.md), amendment of 2026-12-21).
 - Defect found and not corrected here: on PROD, 5 of the 6 SPWS events of season 2026-2027 have a name equal to the code. The pages of this record show the full name. The calendar shows the stored name until an administrator types it.

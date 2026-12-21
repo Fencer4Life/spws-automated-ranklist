@@ -1022,7 +1022,6 @@
   "parts_tip": "The entry deadline can change. The QR code always leads to the current deadline.",
   "parts_own_strong": "Do you have your own letter?",
   "parts_own": "Send it to SPWS as before. The calendar shows your file.",
-  "parts_cert_line": "Short links and QR codes: PROD only",
   "parts_error": "This browser did not permit the operation. Use “Download PNG” or select the text by hand.",
   "letter_title": "Organizer's invitation letter",
   "letter_own": "Organizer's invitation letter",

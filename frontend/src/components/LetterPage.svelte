@@ -87,19 +87,15 @@
   import {
     dateRange, dayMonth, eventFullName, eventIcs, feeLines, isLetterPageLink, letterLinks, letterPageLink,
     letterParts, letterWeapons, placeLine, weaponName, weekdayRange,
-    type LetterEnv, type LetterEvent,
+    type LetterEvent,
   } from '../lib/letterContent'
 
   let {
     event,
-    env,
-    shortLinks,
     registerPage,
     today = todayIso(),
   }: {
     event: LetterEvent
-    env: LetterEnv
-    shortLinks: boolean
     registerPage: string
     today?: string
   } = $props()
@@ -110,7 +106,7 @@
   const dates = $derived(dateRange(event.dt_start, event.dt_end, locale))
   const days = $derived(weekdayRange(event.dt_start, event.dt_end, locale))
   const place = $derived(placeLine(event.txt_location, event.txt_venue_address))
-  const links = $derived(letterLinks(event, { env, shortLinks, registerPage }))
+  const links = $derived(letterLinks(event))
   const fees = $derived(feeLines(event, locale))
   // The blocks that a fencer opens with one tap. The schedule is not one of them.
   const blocks = $derived(letterParts(event, links, locale).filter((p) => p.id === 'payment' || p.id === 'rules'))

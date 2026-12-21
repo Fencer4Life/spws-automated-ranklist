@@ -47,8 +47,6 @@ export interface LetterLinks {
   entryList: string
   /** The Google Maps link of the place, or '' when the event has no place. */
   map: string
-  /** True when the two links are short links (PROD, with the switch of the event on). */
-  short: boolean
 }
 
 export type PartId =
@@ -168,21 +166,33 @@ export function mapLink(city: string | null | undefined, address: string | null 
 }
 
 /**
- * The links of the letter. A short link holds the PROD event ID, and each event has
- * its own switch (FR-200). Thus only a PROD page of an event with our registration
- * and the switch on gets the short links. Each other case keeps the stored links.
+ * The links of the letter: the stored links of the event, in each environment. The
+ * Word file, the Parts page and the Letter page use them (the user, 21 Dec 2026:
+ * "use LONG urls in the Word file and Parts page. In case weteraniszermieki.pl is
+ * down, we would count on github high availability reputation").
  */
-export function letterLinks(
-  event: LetterEvent,
-  opts: { env: LetterEnv; shortLinks: boolean; registerPage: string },
-): LetterLinks {
-  const short = opts.env === 'PROD' && opts.shortLinks && event.bool_use_spws_registration === true
-  const entryList = event.url_entry_list ?? ''
+export function letterLinks(event: LetterEvent): LetterLinks {
   return {
-    registration: short ? shortRegistrationLink(event.id_event) : (event.url_registration ?? ''),
-    entryList: short && entryList ? shortEntryListLink(event.id_event) : entryList,
+    registration: event.url_registration ?? '',
+    entryList: event.url_entry_list ?? '',
     map: mapLink(event.txt_location, event.txt_venue_address),
-    short,
+  }
+}
+
+/**
+ * The links of the post for Facebook. On PROD they are the short links of an event
+ * with our registration, with no look at the switch of the event (the user, 21 Dec
+ * 2026: "always use short urls on PROD, assume the switch is on"). A short link
+ * holds the PROD event ID, so each other environment keeps the stored links. An
+ * event with the registration of the organizer keeps the link of the organizer.
+ */
+export function postLinks(event: LetterEvent, env: LetterEnv): LetterLinks {
+  const links = letterLinks(event)
+  if (env !== 'PROD' || event.bool_use_spws_registration !== true) return links
+  return {
+    ...links,
+    registration: shortRegistrationLink(event.id_event),
+    entryList: links.entryList ? shortEntryListLink(event.id_event) : '',
   }
 }
 
@@ -449,10 +459,11 @@ export function letterPost(event: LetterEvent, links: LetterLinks, locale: Local
       fees.length > 0 ? `💶 ${fees.map((f) => `${f.label}: ${f.amount}`).join(' · ')}` : '',
     ],
     [
+      // Each link stands on its own line, so that no line of the post breaks a link.
       links.registration
-        ? `✍️ ${deadline ? tr('letter_post_entries_until', { date: deadline }) : tr('letter_post_entries')}: ${links.registration}`
+        ? `✍️ ${deadline ? tr('letter_post_entries_until', { date: deadline }) : tr('letter_post_entries')}:\n${links.registration}`
         : '',
-      links.entryList ? `📋 ${tr('letter_post_list')}: ${links.entryList}` : '',
+      links.entryList ? `📋 ${tr('letter_post_list')}:\n${links.entryList}` : '',
     ],
     [links.registration ? tr('letter_post_current') : ''],
   ]

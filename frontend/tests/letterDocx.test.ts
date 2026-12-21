@@ -38,7 +38,7 @@ const EVENT: LetterEvent = {
 const PNG = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]
 
 async function archive(event: LetterEvent = EVENT) {
-  const links = letterLinks(event, { env: 'CERT', shortLinks: false, registerPage: PAGE })
+  const links = letterLinks(event)
   const bytes = await buildLetterDocx(event, links, 'pl')
   return unzipSync(bytes)
 }
@@ -171,4 +171,3 @@ describe('LDOCX — the Word file', () => {
     expect(one).not.toContain('link do listy zgłoszonych')
   })
 })
-

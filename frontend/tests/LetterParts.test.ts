@@ -35,8 +35,8 @@ function ev(partial: Partial<LetterEvent> = {}): LetterEvent {
   }
 }
 
-function page(partial: Partial<LetterEvent> = {}, env: 'PROD' | 'CERT' = 'PROD', shortLinks = true) {
-  return render(LetterParts, { props: { event: ev(partial), env, shortLinks, registerPage: PAGE } })
+function page(partial: Partial<LetterEvent> = {}, env: 'PROD' | 'CERT' = 'PROD') {
+  return render(LetterParts, { props: { event: ev(partial), env, registerPage: PAGE } })
 }
 
 class FakeItem {
@@ -112,14 +112,16 @@ describe('LPARTS — the Parts page', () => {
     }
   })
 
-  it('LPARTS.06: PROD with the switch on shows the short links; CERT shows its line and the long links', async () => {
-    const prod = page()
-    expect(prod.container.querySelector('[data-part="qr-reg"]')!.textContent).toContain('weteraniszermierki.pl/reg/?evt=87')
-    expect(prod.container.querySelector('[data-field="parts-cert-line"]')).toBeNull()
-    prod.unmount()
-    const cert = page({}, 'CERT', false)
-    expect(cert.container.querySelector('[data-field="parts-cert-line"]')!.textContent).toContain('Krótkie linki i kody QR: tylko PROD')
-    expect(cert.container.querySelector('[data-part="qr-reg"]')!.textContent).toContain('example.org/register.html?event=PPW3-2031-2032')
+  it('LPARTS.06: the parts show the stored links on PROD and on CERT, and no line about short links', async () => {
+    for (const env of ['PROD', 'CERT'] as const) {
+      const r = page({}, env)
+      expect(r.container.querySelector('[data-part="qr-reg"]')!.textContent).toContain('example.org/register.html?event=PPW3-2031-2032')
+      expect(r.container.querySelector('[data-part="qr-lst"]')!.textContent).toContain('view=list')
+      expect(r.container.querySelector('[data-part="qr-reg"]')!.textContent).not.toContain('weteraniszermierki.pl')
+      expect(r.container.querySelector('[data-field="parts-cert-line"]')).toBeNull()
+      expect(r.container.textContent).not.toContain('tylko PROD')
+      r.unmount()
+    }
   })
 
   it('LPARTS.07: a part with no data does not show', () => {
@@ -148,7 +150,7 @@ describe('LPARTS — the Parts page', () => {
     await waitFor(() => expect(writeText).toHaveBeenCalledTimes(1))
     const text = String(writeText.mock.calls[0][0])
     expect(text).toContain('⚔️ 3 Puchar Polski Weteranów')
-    expect(text).toContain('✍️ Zgłoszenia do 25 stycznia: https://weteraniszermierki.pl/reg/?evt=87')
+    expect(text).toContain('✍️ Zgłoszenia do 25 stycznia:\nhttps://weteraniszermierki.pl/reg/?evt=87')
     expect(text).not.toContain('<')
     expect(written).toHaveLength(0)
     await waitFor(() => expect(button.textContent).toContain('Skopiowano'))
@@ -206,8 +208,8 @@ describe('LPARTS — the Parts page', () => {
     const { container } = page()
     const writeText = vi.mocked(navigator.clipboard.writeText)
     const expected: Record<string, string> = {
-      'qr-reg': 'https://weteraniszermierki.pl/reg/?evt=87',
-      'qr-lst': 'https://weteraniszermierki.pl/lst/?evt=87',
+      'qr-reg': `${PAGE}?event=PPW3-2031-2032`,
+      'qr-lst': `${PAGE}?event=PPW3-2031-2032&view=list`,
     }
     for (const [id, link] of Object.entries(expected)) {
       const button = container.querySelector(`[data-part="${id}"] .lp-summary [data-tm="parts-link-copy"]`) as HTMLButtonElement
@@ -226,5 +228,30 @@ describe('LPARTS — the Parts page', () => {
     expect(container.querySelector('[data-part="fee"] [data-tm="parts-link-copy"]')).toBeNull()
     expect(container.querySelector('[data-part="qr-reg"] [data-tm="parts-qr-copy"]')).not.toBeNull()
     expect(written).toHaveLength(0)
+  })
+
+  // The user, 21 Dec 2026: "always use short urls on PROD, assume the switch is on".
+  it('LPOST.09: on PROD the post uses the short links and the parts use the stored links; CERT keeps the stored links', async () => {
+    const writeText = vi.mocked(navigator.clipboard.writeText)
+    const prod = page({}, 'PROD')
+    await fireEvent.click(prod.container.querySelector('[data-tm="parts-copy-post"]')!)
+    await waitFor(() => expect(writeText).toHaveBeenCalledTimes(1))
+    const lines = String(writeText.mock.calls[0][0]).split('\n')
+    expect(lines).toContain('https://weteraniszermierki.pl/reg/?evt=87')
+    expect(lines).toContain('https://weteraniszermierki.pl/lst/?evt=87')
+    // the parts of the page keep the stored links
+    expect(prod.container.querySelector('[data-part="qr-reg"]')!.textContent).toContain('example.org/register.html')
+    prod.unmount()
+    // an event with the registration of the organizer keeps the link of the organizer
+    const own = page({ bool_use_spws_registration: false, url_registration: 'https://organizer.example/zapisy' }, 'PROD')
+    await fireEvent.click(own.container.querySelector('[data-tm="parts-copy-post"]')!)
+    await waitFor(() => expect(writeText).toHaveBeenCalledTimes(2))
+    expect(String(writeText.mock.calls[1][0]).split('\n')).toContain('https://organizer.example/zapisy')
+    own.unmount()
+    const cert = page({}, 'CERT')
+    await fireEvent.click(cert.container.querySelector('[data-tm="parts-copy-post"]')!)
+    await waitFor(() => expect(writeText).toHaveBeenCalledTimes(3))
+    expect(String(writeText.mock.calls[2][0])).toContain(`${PAGE}?event=PPW3-2031-2032`)
+    expect(String(writeText.mock.calls[2][0])).not.toContain('weteraniszermierki.pl')
   })
 })
