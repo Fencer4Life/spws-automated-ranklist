@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="doc-source" content="requirements-traceability-matrix.md">
-<meta name="doc-source-sha256" content="25b764d424da4749b2e44e197a1635094a4726436fa5fd3a957386e6df8b5664">
+<meta name="doc-source-sha256" content="99309364b1c42a72464c5109e55532b71e68956cc38640f2986ad8c3424003aa">
 <title>Requirements Traceability Matrix (RTM) · SPWS</title>
 <link rel="stylesheet" href="adr/assets/adr.css">
 </head>
@@ -11908,8 +11908,8 @@
 <p>Acceptance IDs of plan <code>doc/plans/shorter-registration-links-and-qr-codes-plan-2026-12-20.html</code>. The user signed rev 4 on 2026-12-20 (&quot;Sign rev 4&quot;) and rev 5, the switch of the event, the same day (&quot;Sign rev 5, E = A&quot;). ADR-079 amendment of 2026-12-20, signed on 2026-12-21 (&quot;Approve and sign&quot;), with sheet rev 2. Each event ID, event code and token of a test is invented.</p>
 <p>The review session released the change to CERT and PROD on 2026-12-21 (PR 33 merged as 2bd26184, main 2bd26184, CI run 50748072711, Release run 50748458449). The review session read CERT and PROD on 2026-12-21. On each, the column <code>tbl_event.bool_short_links</code> is on for 0 of 109 events, and the schema fingerprint is 2bbea39b. github.io serves build 2bd26184 and <code>assets/short-link.js</code>.</p>
 <p>The user made and published the four Short pages by hand on 21 Dec 2026. The protection page of the WordPress server answers each request of <code>scripts/wp_publish_page.py</code> (I4). Thus the user pasted the text of each reference copy, with the PROD anon key, into the tab „Kod” of the classic editor. The user opened <code>https://weteraniszermierki.pl/reg/?evt=87</code>, and the browser moved on to <code>register.html?event=PPW3-2026-2027</code>.</p>
-<p>A local run in Chromium and WebKit passed 12 of 12 cases with the real file host and the real PROD database. <code>/reg/</code> and <code>/lst/</code> with ID 87 move on, and <code>&amp;lang=en</code> stays. A wrong ID, a value of letters and no ID each show the line and the calendar link. The WordPress page of that run came from the reference copy, because the protection page also stops each test request from this side. The user then opened <code>/lst/</code>, <code>/xml/</code> and <code>/rev/</code> on the live site on 2026-12-21, and each of them worked. With the firewall plugin of the site on, <code>/reg/?evt=87</code> and <code>/xml/?k=abc</code> also worked.</p>
-<p>The user turned on the switch „Krótkie linki i kody QR” of an event in the PROD Event form on 2026-12-21. The user clicked „Kod QR” and „Pobierz PNG”, and the PNG file was correct.</p>
+<p>A local run in Chromium and WebKit passed 12 of 12 cases with the real file host and the real PROD database. <code>/reg/</code> and <code>/lst/</code> with ID 87 move on, and <code>&amp;lang=en</code> stays. A wrong ID, a value of letters and no ID each show the line and the calendar link. The WordPress page of that run came from the reference copy, because the protection page also stops each test request from this side. The user then opened <code>/lst/</code>, <code>/xml/</code> and <code>/rev/</code> on the live site on 2026-12-21, and each of them worked. With the firewall plugin of the site on, <code>/reg/?evt=87</code> opened the registration form, and <code>/xml/?k=abc</code> showed the line for a link that is not complete.</p>
+<p>The user turned on the switch „Krótkie linki i kody QR” of an event in the PROD Event form on 2026-12-21. The user clicked „Kod QR” and „Pobierz PNG”, and the PNG file was correct. A read of PROD at 09:15 UTC on 2026-12-21 showed the switch on for 0 of 109 events. Thus the switch of that event is off again on PROD.</p>
 <div class="tablewrap"><table>
 <thead>
 <tr>
@@ -12123,5 +12123,5 @@
 </section></main>
 </div>
 <nav class="pager" aria-label="Documentation navigation"><a class="registry" href="handbook/index.html">← Current handbook</a><a class="next" href="adr/index.html">ADR registry →</a></nav>
-<footer class="foot">Generated from <code>requirements-traceability-matrix.md</code> · source SHA-256 <code>25b764d424da4749b2e44e197a1635094a4726436fa5fd3a957386e6df8b5664</code></footer>
+<footer class="foot">Generated from <code>requirements-traceability-matrix.md</code> · source SHA-256 <code>99309364b1c42a72464c5109e55532b71e68956cc38640f2986ad8c3424003aa</code></footer>
 </div></body></html>
