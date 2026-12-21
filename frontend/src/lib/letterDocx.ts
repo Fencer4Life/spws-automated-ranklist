@@ -43,8 +43,9 @@ function lines(texts: string[]): Paragraph[] {
   return texts.filter((l) => l !== '').map((l) => new Paragraph({ children: [new TextRun(l)] }))
 }
 
-function link(label: string, url: string): Paragraph {
+function link(label: string, url: string, bullet = false): Paragraph {
   return new Paragraph({
+    ...(bullet ? { bullet: { level: 0 } } : {}),
     children: [new ExternalHyperlink({ link: url, children: [new TextRun({ text: label, style: 'Hyperlink' })] })],
   })
 }
@@ -138,10 +139,10 @@ export async function buildLetterDocx(
     if (event.dt_registration_deadline) {
       children.push(new Paragraph({ children: [new TextRun({ text: deadline, bold: true })] }))
     }
-    if (links.registration) children.push(link(links.registration.replace(/^https?:\/\//, ''), links.registration))
-    if (links.entryList) {
-      children.push(link(`${tr('letter_docx_qr_lst')}: ${links.entryList.replace(/^https?:\/\//, '')}`, links.entryList))
-    }
+    // Two bullets with a link text each. The address is not text of the letter: it
+    // is too long (the user, 21 Dec 2026). The QR codes carry it on paper.
+    if (links.registration) children.push(link(tr('letter_docx_link_reg'), links.registration, true))
+    if (links.entryList) children.push(link(tr('letter_docx_link_lst'), links.entryList, true))
     if (links.registration) children.push(new Paragraph({ children: [new TextRun(tr('letter_entries_current'))] }))
   }
 

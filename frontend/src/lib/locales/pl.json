@@ -1052,6 +1052,8 @@
   "letter_docx_ideas_list": "[nagrody] · [noclegi] · [dojazd i parking] · [wyżywienie] · [kolacja po zawodach] · [ubezpieczenie NNW] · [zniżka dla członków SPWS] · [opieka medyczna]",
   "letter_docx_sponsors": "[logo sponsora]     [logo sponsora]     [logo sponsora]",
   "letter_docx_schedule_note": "Propozycja, do potwierdzenia przez organizatora.",
+  "letter_docx_link_reg": "link do rejestracji",
+  "letter_docx_link_lst": "link do listy zgłoszonych",
   "letter_docx_qr_reg": "Zgłoszenia",
   "letter_docx_qr_lst": "Lista zgłoszonych",
   "letter_docx_qr_map": "Dojazd"

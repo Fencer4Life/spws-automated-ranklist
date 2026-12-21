@@ -1052,6 +1052,8 @@
   "letter_docx_ideas_list": "[prizes] · [hotels] · [how to get there and parking] · [food] · [dinner after the event] · [accident insurance] · [discount for SPWS members] · [medical care]",
   "letter_docx_sponsors": "[sponsor logo]     [sponsor logo]     [sponsor logo]",
   "letter_docx_schedule_note": "A proposal. The organizer confirms it.",
+  "letter_docx_link_reg": "registration link",
+  "letter_docx_link_lst": "entry list link",
   "letter_docx_qr_reg": "Registration",
   "letter_docx_qr_lst": "Entry list",
   "letter_docx_qr_map": "Directions"

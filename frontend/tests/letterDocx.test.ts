@@ -137,4 +137,38 @@ describe('LDOCX — the Word file', () => {
     const before = (x: string) => Number(/<w:pageBreakBefore\/>[\s\S]*?w:before="(\d+)"|w:before="(\d+)"[^>]*\/>\s*<w:pageBreakBefore\/>/.exec(x)?.slice(1).find(Boolean) ?? 0)
     expect(before(two)).toBeGreaterThan(before(xml))
   })
+
+  // The user, 21 Dec 2026, about the part „Zgłoszenia” of the Word file: "do not give
+  // the URLs as tekst. IT IS TOO FUCKING LONG instead add the urls as links to the
+  // following bullet point text: link do rejestracji, link do listy zgłoszonych".
+  it('LDOCX.08: the entries part has two bullets with link texts, and no address as text', async () => {
+    const files = await archive()
+    const xml = strFromU8(files['word/document.xml'])
+    const rels = strFromU8(files['word/_rels/document.xml.rels'])
+    const shown = (xml.match(/<w:t[^>]*>[^<]*<\/w:t>/g) ?? []).map((t) => t.replace(/<[^>]+>/g, ''))
+    // no address stands in the text of the document
+    expect(shown.filter((t) => /register\.html|https?:\/\/|example\.org/.test(t))).toEqual([])
+    const paragraphs = xml.match(/<w:p>[\s\S]*?<\/w:p>|<w:p [\s\S]*?<\/w:p>/g) ?? []
+    const target = (id: string) => new RegExp(`Id="${id}"[^>]*Target="([^"]+)"|Target="([^"]+)"[^>]*Id="${id}"`).exec(rels)?.slice(1).find(Boolean)
+    const cases: [string, string][] = [
+      ['link do rejestracji', `${PAGE}?event=PPW3-2031-2032`],
+      ['link do listy zgłoszonych', `${PAGE}?event=PPW3-2031-2032&amp;view=list`],
+    ]
+    for (const [text, address] of cases) {
+      const para = paragraphs.find((p) => p.includes(`>${text}</w:t>`))
+      expect(para, text).toBeDefined()
+      // a bullet point, and the text is a link to the address
+      expect(para).toContain('<w:numPr>')
+      const id = /<w:hyperlink [^>]*r:id="([^"]+)"/.exec(para!)?.[1]
+      expect(target(id!), text).toBe(address)
+    }
+    // the last day and the line about the current date stay
+    expect(xml).toContain('25 stycznia 2032')
+    expect(xml).toContain('Aktualny termin: zawsze pod kodem QR lub linkiem.')
+    // an event with no entry list has one bullet
+    const one = strFromU8((await archive({ ...EVENT, url_entry_list: null }))['word/document.xml'])
+    expect(one).toContain('>link do rejestracji</w:t>')
+    expect(one).not.toContain('link do listy zgłoszonych')
+  })
 })
+
