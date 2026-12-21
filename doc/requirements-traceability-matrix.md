@@ -2114,7 +2114,7 @@ The review session released the change to CERT and PROD on 2026-12-21 (PR 33 mer
 
 The user made and published the four Short pages by hand on 21 Dec 2026. The protection page of the WordPress server answers each request of `scripts/wp_publish_page.py` (I4). Thus the user pasted the text of each reference copy, with the PROD anon key, into the tab „Kod” of the classic editor. The user opened `https://weteraniszermierki.pl/reg/?evt=87`, and the browser moved on to `register.html?event=PPW3-2026-2027`.
 
-A local run in Chromium and WebKit passed 12 of 12 cases with the real file host and the real PROD database. `/reg/` and `/lst/` with ID 87 move on, and `&lang=en` stays. A wrong ID, a value of letters and no ID each show the line and the calendar link. The WordPress page of that run came from the reference copy, because the protection page also stops each test request from this side. Nobody opened `/lst/`, `/xml/` and `/rev/` on the live site from this side.
+A local run in Chromium and WebKit passed 12 of 12 cases with the real file host and the real PROD database. `/reg/` and `/lst/` with ID 87 move on, and `&lang=en` stays. A wrong ID, a value of letters and no ID each show the line and the calendar link. The WordPress page of that run came from the reference copy, because the protection page also stops each test request from this side. The user then opened `/lst/`, `/xml/` and `/rev/` on the live site on 2026-12-21, and each of them worked.
 
 | Acceptance IDs | Contract | Layer | File | Status |
 |----------------|----------|-------|------|--------|
