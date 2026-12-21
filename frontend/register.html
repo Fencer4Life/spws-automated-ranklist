@@ -4,6 +4,13 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>SPWS — Rejestracja na zawody</title>
+  <!-- FR-206: the preview card of a link in a post of social media. The reader of
+       such a site runs no script, so these values are fixed and the same for each
+       event. The picture is the SPWS logo that the build puts next to this page. -->
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="SPWS — zawody szermiercze weteranów">
+  <meta property="og:description" content="Informacje o zawodach, zgłoszenia i lista zgłoszonych.">
+  <meta property="og:image" content="SPWS-logo.png">
   <style>
     /* Page-shell treatment matching doc/mockups/registration_*.html — without
        this the reg-card/el-card floats on a bare white background instead of
@@ -55,6 +62,8 @@
         view === 'list' ? 'spws-entry-list'
         : view === 'export' ? 'spws-ftl-export'
         : view === 'revenue' ? 'spws-revenue-report'
+        : view === 'letter' ? 'spws-event-letter'
+        : view === 'parts' ? 'spws-letter-parts'
         : 'spws-registration';
       var el = document.createElement(tag);
       el.setAttribute('event', eventCode);
@@ -73,6 +82,22 @@
         el.setAttribute('k', params.get('k') || '');
         // The report is a light document (plan Q1 = A): the page around it is
         // its own light grey, not the dark frame of the other views.
+        document.body.style.background = '#eef1f5';
+        document.body.style.padding = '0';
+      }
+      if (tag === 'spws-letter-parts') {
+        // The Parts page is for the organizer only (FR-205). ?k=<uuid> is the letter
+        // key of the event, which the database checks. Search engines get the mark
+        // "do not index", so a link that a person posts stays out of the results.
+        el.setAttribute('k', params.get('k') || '');
+        var robots = document.createElement('meta');
+        robots.setAttribute('name', 'robots');
+        robots.setAttribute('content', 'noindex, nofollow');
+        document.head.appendChild(robots);
+      }
+      if (tag === 'spws-event-letter' || tag === 'spws-letter-parts') {
+        // view=letter is the Letter page for a fencer (FR-202); view=parts gives the
+        // organizer the ready parts of the letter (FR-203). Light pages, as the report.
         document.body.style.background = '#eef1f5';
         document.body.style.padding = '0';
       }

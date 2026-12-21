@@ -15,11 +15,15 @@ vi.mock('../src/lib/api', () => ({
   // FR-176: no report key by default.
   fetchEventReportToken: vi.fn(() => Promise.resolve(null)),
   issueEventReportToken: vi.fn(),
+  fetchEventLetterToken: vi.fn(() => Promise.resolve(null)),
+  issueEventLetterToken: vi.fn(),
 }))
-import { requestDispatch, setEventSourceOverride, fetchEventShowSeed, fetchEventShortLinks, fetchEventReportToken, issueEventReportToken } from '../src/lib/api'
+import { requestDispatch, setEventSourceOverride, fetchEventShowSeed, fetchEventShortLinks, fetchEventReportToken, issueEventReportToken, fetchEventLetterToken, issueEventLetterToken } from '../src/lib/api'
 const mockFetchShortLinks = vi.mocked(fetchEventShortLinks)
 const mockFetchReportToken = vi.mocked(fetchEventReportToken)
 const mockIssueReportToken = vi.mocked(issueEventReportToken)
+const mockFetchLetterToken = vi.mocked(fetchEventLetterToken)
+const mockIssueLetterToken = vi.mocked(issueEventLetterToken)
 const mockRequestDispatch = vi.mocked(requestDispatch)
 const mockSetSourceOverride = vi.mocked(setEventSourceOverride)
 const mockFetchShowSeed = vi.mocked(fetchEventShowSeed)
@@ -2028,5 +2032,129 @@ describe('EventManager — the short links and the QR codes (plan rev 4, FR-200,
     mockFetchReportToken.mockResolvedValue(KEY)
     const c = await open(true, 'CERT')
     expect((q(c, 'form-revenue-url') as HTMLInputElement).value).toContain('register.html?event=PPW-WRO-2025-01&view=revenue&k=' + KEY)
+  })
+
+  // EMLET.01–08 — the block „Komunikat organizatora” of the Event form (FR-204,
+  // FR-205; plan doc/plans/invitation-letter-ready-parts-plan-2026-12-21.html, rev 3:
+  // the link of the Parts page holds the letter key, K2 A). The keys are invented.
+  const LETTER_KEY = '11111111-2222-4333-8444-555555555555'
+  const LETTER_KEY_B = '99999999-2222-4333-8444-555555555555'
+  async function openSpws(registrationOn: boolean, activeEnv: 'CERT' | 'PROD', organizer = 'SPWS', key: string | null = LETTER_KEY) {
+    mockFetchLetterToken.mockResolvedValue(key)
+    mockIssueLetterToken.mockReset()
+    const props = shortProps(registrationOn, activeEnv)
+    props.events = props.events.map((e, i) => (i === 0 ? { ...e, txt_organizer_code: organizer } : e))
+    const r = render(EventManager, { props })
+    await fireEvent.click(r.container.querySelector('[data-field="edit-btn"]')!)
+    await settle()
+    return r.container
+  }
+
+  it('EMLET.01: the block shows the link of the Letter page and the link of the Parts page with the key', async () => {
+    const c = await openSpws(true, 'PROD')
+    const block = q(c, 'form-letter')!
+    expect(block.textContent).toContain('Komunikat organizatora')
+    expect((q(c, 'form-letter-page-url') as HTMLInputElement).value).toContain('register.html?event=PPW-WRO-2025-01&view=letter')
+    expect((q(c, 'form-letter-page-url') as HTMLInputElement).value).not.toContain('k=')
+    expect((q(c, 'form-letter-parts-url') as HTMLInputElement).value).toContain(`register.html?event=PPW-WRO-2025-01&view=parts&k=${LETTER_KEY}`)
+    expect((q(c, 'form-letter-parts-url') as HTMLInputElement).readOnly).toBe(true)
+    expect((q(c, 'form-letter-page-open') as HTMLAnchorElement).getAttribute('href')).toContain('view=letter')
+    expect((q(c, 'form-letter-parts-open') as HTMLAnchorElement).getAttribute('href')).toContain(`k=${LETTER_KEY}`)
+    expect(mockFetchLetterToken).toHaveBeenCalledWith(MOCK_EVENTS[0].id_event)
+  })
+
+  it('EMLET.02: the message for the organizer has the event name and the link of the Parts page with the key', async () => {
+    const c = await openSpws(true, 'PROD')
+    const message = q(c, 'form-letter-message')!.textContent!
+    expect(message).toContain(MOCK_EVENTS[0].txt_name)
+    expect(message).toContain(`register.html?event=PPW-WRO-2025-01&view=parts&k=${LETTER_KEY}`)
+  })
+
+  it('EMLET.03: „Kopiuj wiadomość dla organizatora” copies the message and says so', async () => {
+    const writeText = vi.fn(() => Promise.resolve())
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true })
+    const c = await openSpws(true, 'PROD')
+    const button = q(c, 'form-letter-message-copy')!
+    await fireEvent.click(button)
+    await settle()
+    expect(writeText).toHaveBeenCalledTimes(1)
+    expect(String(writeText.mock.calls[0])).toContain(`view=parts&k=${LETTER_KEY}`)
+    expect(button.textContent).toContain('Skopiowano')
+  })
+
+  it('EMLET.04: the block shows with our registration off too, says that an own letter has priority, and only for SPWS', async () => {
+    const c = await openSpws(false, 'PROD')
+    expect(q(c, 'form-letter')).not.toBeNull()
+    expect(q(c, 'form-letter-parts-url')).not.toBeNull()
+    expect(q(c, 'form-letter-hint')!.textContent).toContain('Własny komunikat organizatora ma pierwszeństwo')
+    const evf = await openSpws(true, 'PROD', 'EVF')
+    expect(q(evf, 'form-letter')).toBeNull()
+  })
+
+  it('EMLET.05: with no key the row of the Parts page shows „Utwórz link”, and the message button is off', async () => {
+    const c = await openSpws(true, 'PROD', 'SPWS', null)
+    expect(q(c, 'form-letter-page-url')).not.toBeNull()
+    expect(q(c, 'form-letter-parts-url')).toBeNull()
+    expect(q(c, 'form-letter-parts-create')!.textContent).toContain('Utwórz link')
+    expect(q(c, 'form-letter-message')).toBeNull()
+    expect((q(c, 'form-letter-message-copy') as HTMLButtonElement).disabled).toBe(true)
+    expect(q(c, 'form-letter')!.textContent).not.toContain('view=parts')
+  })
+
+  it('EMLET.06: „Utwórz link” makes the key and shows the link with the key', async () => {
+    const c = await openSpws(true, 'PROD', 'SPWS', null)
+    mockIssueLetterToken.mockResolvedValue(LETTER_KEY)
+    await fireEvent.click(q(c, 'form-letter-parts-create')!)
+    await settle()
+    expect(mockIssueLetterToken).toHaveBeenCalledWith(MOCK_EVENTS[0].id_event)
+    expect((q(c, 'form-letter-parts-url') as HTMLInputElement).value).toContain(`view=parts&k=${LETTER_KEY}`)
+    expect(q(c, 'form-letter-message')!.textContent).toContain(`k=${LETTER_KEY}`)
+    expect((q(c, 'form-letter-message-copy') as HTMLButtonElement).disabled).toBe(false)
+  })
+
+  it('EMLET.07: „Nowy link” asks first, then shows a different link', async () => {
+    const c = await openSpws(true, 'PROD')
+    mockIssueLetterToken.mockResolvedValue(LETTER_KEY_B)
+    vi.mocked(confirm).mockReturnValueOnce(false)
+    await fireEvent.click(q(c, 'form-letter-parts-new')!)
+    await settle()
+    expect(mockIssueLetterToken).not.toHaveBeenCalled()
+    vi.mocked(confirm).mockReturnValueOnce(true)
+    await fireEvent.click(q(c, 'form-letter-parts-new')!)
+    await settle()
+    expect(mockIssueLetterToken).toHaveBeenCalledTimes(1)
+    const link = (q(c, 'form-letter-parts-url') as HTMLInputElement).value
+    expect(link).toContain(`k=${LETTER_KEY_B}`)
+    expect(link).not.toContain(LETTER_KEY)
+  })
+
+  it('EMLET.08: a refusal of the database shows an error text and no link', async () => {
+    const c = await openSpws(true, 'PROD', 'SPWS', null)
+    mockIssueLetterToken.mockRejectedValue(new Error('REPORT_TOKEN_ADMIN_ONLY'))
+    await fireEvent.click(q(c, 'form-letter-parts-create')!)
+    await settle()
+    expect(q(c, 'form-letter-error')!.textContent).toContain('REPORT_TOKEN_ADMIN_ONLY')
+    expect(q(c, 'form-letter-parts-url')).toBeNull()
+  })
+
+  // Merge review of PR 37, finding C1: the deployed register.html reads PROD, so a
+  // letter key of the CERT database opens nothing. The CERT Event form makes no key.
+  it('EMLET.09: on CERT the block has no Parts link, no key control and no message, and says that they are in the PROD panel', async () => {
+    mockFetchLetterToken.mockClear()
+    const c = await openSpws(true, 'CERT')
+    expect(q(c, 'form-letter')).not.toBeNull()
+    // the Letter page needs no key: its row stays
+    expect((q(c, 'form-letter-page-url') as HTMLInputElement).value).toContain('view=letter')
+    expect(q(c, 'form-letter-parts-url')).toBeNull()
+    expect(q(c, 'form-letter-parts-create')).toBeNull()
+    expect(q(c, 'form-letter-parts-new')).toBeNull()
+    expect(q(c, 'form-letter-message')).toBeNull()
+    expect(q(c, 'form-letter-message-copy')).toBeNull()
+    expect(q(c, 'form-letter-key-hint')).toBeNull()
+    expect(q(c, 'form-letter-cert')!.textContent).toContain('panel PROD')
+    expect(q(c, 'form-letter')!.textContent).not.toContain('view=parts')
+    // the CERT form reads no key and makes no key
+    expect(mockFetchLetterToken).not.toHaveBeenCalled()
+    expect(mockIssueLetterToken).not.toHaveBeenCalled()
   })
 })

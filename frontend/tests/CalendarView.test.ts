@@ -53,6 +53,8 @@ vi.mock('../src/lib/api', () => ({
   // FR-176: the revenue forecast pill's key (none by default).
   fetchEventReportToken: vi.fn(() => Promise.resolve(null)),
   issueEventReportToken: vi.fn(),
+  fetchEventLetterToken: vi.fn(() => Promise.resolve(null)),
+  issueEventLetterToken: vi.fn(),
 }))
 import { fetchEventForRegistration, fetchEntryList, fetchEventReportToken, issueEventReportToken } from '../src/lib/api'
 

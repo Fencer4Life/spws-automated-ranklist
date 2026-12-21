@@ -54,7 +54,10 @@ if ! [[ $SQL =~ $NOT_BLANK ]]; then
 fi
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-ENV_FILE="$REPO_ROOT/.env"
+# The token and the project references come from one file: the checkout's .env,
+# or in a worktree with none the primary checkout's (supabase_env_file).
+source "$REPO_ROOT/scripts/supabase-token.sh"
+ENV_FILE="$(supabase_env_file)"
 
 # Pull a single key out of .env without sourcing the whole file (which would
 # also drag in FTL and Telegram credentials this script has no business
@@ -70,7 +73,6 @@ env_lookup() {
 # HTTP 401 — indistinguishable from an expired token, and it cost a long
 # debugging detour on 2026-08-17. Every reader now keeps this rule through
 # supabase-token.sh (CLOUD_SQL_TOKEN_FROM_ENV=1 still inverts it).
-source "$REPO_ROOT/scripts/supabase-token.sh"
 TOKEN="$(supabase_access_token "$ENV_FILE")"
 if [ -z "$TOKEN" ]; then
   echo "ERROR: SUPABASE_ACCESS_TOKEN not found in .env or environment" >&2

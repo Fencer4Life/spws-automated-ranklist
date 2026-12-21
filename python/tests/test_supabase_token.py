@@ -5,7 +5,7 @@ A stale SUPABASE_ACCESS_TOKEN in a session's environment shadowed the good value
 reader and six other shell scripts took the environment's value, so the Management
 API answered 401 (1 Nov 2026: python/tests/test_prod_mirror.py failed on it in
 preflight). python/supabase_token.py and scripts/supabase-token.sh now keep the one
-rule, and one table of cases runs through both. ENVTOKEN.01–08.
+rule, and one table of cases runs through both. ENVTOKEN.01–08 and ENVTOKEN.12–14.
 """
 
 from __future__ import annotations
@@ -256,3 +256,111 @@ def test_ENVTOKEN_08_the_mirror_check_sends_the_env_file_token(
     # A boolean, so a failure never prints the token that was sent instead.
     sent_the_files = sent.get("Authorization") == "Bearer from-file"
     assert sent_the_files
+
+
+def _worktree_pair(tmp_path: Path, *, own_env: bool) -> tuple[Path, Path]:
+    """A primary checkout with a .env, and a worktree of it. A worktree's `.git` is a
+    file that names `<primary>/.git/worktrees/<name>`, as `git worktree add` writes it."""
+    primary = tmp_path / "primary"
+    worktree = tmp_path / "elsewhere" / "wt"
+    for checkout in (primary, worktree):
+        (checkout / "python").mkdir(parents=True)
+        (checkout / "scripts").mkdir()
+        shutil.copy(MODULE, checkout / "python" / MODULE.name)
+        shutil.copy(HELPER, checkout / "scripts" / HELPER.name)
+    gitdir = primary / ".git" / "worktrees" / "wt"
+    gitdir.mkdir(parents=True)
+    (worktree / ".git").write_text(f"gitdir: {gitdir}\n", encoding="utf-8")
+    (primary / ".env").write_text(
+        f"{NAME}=from-primary\nSUPABASE_PROD_REF=primaryref\n", encoding="utf-8"
+    )
+    if own_env:
+        (worktree / ".env").write_text(f"{NAME}=from-worktree\n", encoding="utf-8")
+    return primary, worktree
+
+
+def _python_reader(checkout: Path, env: dict[str, str]) -> str:
+    run = subprocess.run(
+        [
+            sys.executable,
+            "-I",
+            "-c",
+            "import runpy, sys; "
+            "print(runpy.run_path(sys.argv[1])['supabase_access_token'](), end='')",
+            str(checkout / "python" / MODULE.name),
+        ],
+        env=env,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert run.returncode == 0, run.stderr
+    return run.stdout
+
+
+@pytest.mark.parametrize(
+    ("own_env", "expected"), [(False, "from-primary"), (True, "from-worktree")]
+)
+def test_ENVTOKEN_12_shell_helper_in_a_worktree_reads_the_primary_checkouts_env(
+    own_env: bool, expected: str, tmp_path: Path
+) -> None:
+    """ENVTOKEN.12 scripts/supabase-token.sh in a worktree with no .env gives the
+    token of the primary checkout's .env, not the environment's (21 Dec 2026: a
+    worktree with no .env sent the stale environment token and got HTTP 401). A
+    worktree's own .env still comes first, and a checkout that is no worktree keeps
+    the environment as its second source."""
+    primary, worktree = _worktree_pair(tmp_path, own_env=own_env)
+    env = _environment("from-env", False)
+    read = 'source "$1"; supabase_access_token'
+    assert _shell(read, str(worktree / "scripts" / HELPER.name), env=env) == expected
+    (primary / ".env").unlink()
+    if not own_env:
+        assert _shell(read, str(worktree / "scripts" / HELPER.name), env=env) == "from-env"
+
+
+@pytest.mark.parametrize(
+    ("own_env", "expected"), [(False, "from-primary"), (True, "from-worktree")]
+)
+def test_ENVTOKEN_13_python_reader_in_a_worktree_reads_the_primary_checkouts_env(
+    own_env: bool, expected: str, tmp_path: Path
+) -> None:
+    """ENVTOKEN.13 python/supabase_token.py keeps the rule of ENVTOKEN.12."""
+    primary, worktree = _worktree_pair(tmp_path, own_env=own_env)
+    env = _environment("from-env", False)
+    assert _python_reader(worktree, env) == expected
+    (primary / ".env").unlink()
+    if not own_env:
+        assert _python_reader(worktree, env) == "from-env"
+
+
+def test_ENVTOKEN_14_cloud_sql_reads_the_project_reference_from_the_same_file(
+    tmp_path: Path,
+) -> None:
+    """ENVTOKEN.14 scripts/cloud-sql.sh in a worktree with no .env takes the token and
+    the project reference from the primary checkout's .env."""
+    _primary, worktree = _worktree_pair(tmp_path, own_env=False)
+    shutil.copy(ROOT / "scripts" / "cloud-sql.sh", worktree / "scripts" / "cloud-sql.sh")
+    stubs = tmp_path / "stubs"
+    stubs.mkdir()
+    seen = tmp_path / "curl-args.txt"
+    curl = stubs / "curl"
+    curl.write_text(f"#!/bin/bash\nprintf '%s\\n' \"$@\" > \"{seen}\"\nprintf '[]\\n200'\n")
+    curl.chmod(0o755)
+    env = _environment("from-env", False)
+    env.pop("SUPABASE_PROD_REF", None)
+    env["PATH"] = f"{stubs}{os.pathsep}{env['PATH']}"
+    bash = shutil.which("bash")
+    assert bash
+    run = subprocess.run(
+        [bash, str(worktree / "scripts" / "cloud-sql.sh"), "prod", "SELECT 1"],
+        env=env,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert run.returncode == 0, run.stderr
+    sent = seen.read_text(encoding="utf-8")
+    assert "/projects/primaryref/" in sent
+    # A boolean, so a failure never prints the token that was sent instead.
+    sent_the_primarys = "Authorization: Bearer from-primary" in sent
+    assert sent_the_primarys

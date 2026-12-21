@@ -9,9 +9,10 @@
 #                                         # that reads it itself (supabase CLI)
 #
 # The rule is python/supabase_token.py's, and python/tests/test_supabase_token.py
-# runs one table of cases through both (ENVTOKEN.01–08):
-#   1. the first SUPABASE_ACCESS_TOKEN= line of the checkout's .env, without
-#      quotes or carriage returns;
+# runs one table of cases through both (ENVTOKEN.01–08, 12–14):
+#   1. the first SUPABASE_ACCESS_TOKEN= line of the .env file (supabase_env_file:
+#      the checkout's, or in a worktree with none the primary checkout's),
+#      without quotes or carriage returns;
 #   2. otherwise the process environment's value.
 # CLOUD_SQL_TOKEN_FROM_ENV=1 swaps 1 and 2. SUPABASE_TOKEN_ENV_FILE names a file
 # to read instead of .env; python/tests/conftest.py points it at one that does
@@ -52,9 +53,37 @@ _supabase_token_from_file() {
   printf '%s' "$value"
 }
 
+# The .env file that the readers use when a call names none:
+#   1. the file that SUPABASE_TOKEN_ENV_FILE names;
+#   2. the checkout's own .env;
+#   3. in a worktree with no .env of its own, the .env of the primary checkout.
+#      A worktree's .git is a file "gitdir: <primary>/.git/worktrees/<name>".
+# On 21 Dec 2026 a worktree with no .env sent the stale token of the environment
+# and got HTTP 401 (ENVTOKEN.12-14). Bash builtins only, as the rest of this file.
+supabase_env_file() {
+  local own="$_supabase_token_root/.env" line="" primary
+  if [ -n "${SUPABASE_TOKEN_ENV_FILE:-}" ]; then
+    printf '%s' "$SUPABASE_TOKEN_ENV_FILE"
+    return 0
+  fi
+  if [ ! -f "$own" ] && [ -f "$_supabase_token_root/.git" ]; then
+    IFS= read -r line < "$_supabase_token_root/.git" || true
+    line="${line//$'\r'/}"
+    if [[ "$line" == "gitdir: "*"/.git/worktrees/"* ]]; then
+      primary="${line#gitdir: }"
+      primary="${primary%/.git/worktrees/*}"
+      if [ -f "$primary/.env" ]; then
+        printf '%s' "$primary/.env"
+        return 0
+      fi
+    fi
+  fi
+  printf '%s' "$own"
+}
+
 # The token, or "" when neither the .env file nor the environment holds one.
 supabase_access_token() {
-  local env_file="${1:-${SUPABASE_TOKEN_ENV_FILE:-$_supabase_token_root/.env}}"
+  local env_file="${1:-$(supabase_env_file)}"
   local from_file from_env="${SUPABASE_ACCESS_TOKEN:-}"
   from_file="$(_supabase_token_from_file "$env_file")"
   if [ "${CLOUD_SQL_TOKEN_FROM_ENV:-}" = "1" ]; then

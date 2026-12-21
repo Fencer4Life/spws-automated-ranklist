@@ -38,6 +38,9 @@ import {
   fetchParticipationMarks,
   fetchEventReportToken,
   issueEventReportToken,
+  fetchEventLetterToken,
+  issueEventLetterToken,
+  checkEventLetterKey,
 } from '../src/lib/api'
 
 beforeEach(() => {
@@ -613,5 +616,48 @@ describe('fetchEventReportToken / issueEventReportToken (FR-176, REVFC.12)', () 
     expect(mockRpc).toHaveBeenCalledWith('fn_issue_event_report_token', { p_id_event: 9 })
     mockRpc.mockResolvedValue({ data: null, error: { message: 'REPORT_NEEDS_SPWS_REGISTRATION' } })
     await expect(issueEventReportToken(9)).rejects.toMatchObject({ message: 'REPORT_NEEDS_SPWS_REGISTRATION' })
+  })
+})
+
+// LKAPI.01–03 — the letter key of an event (FR-205; plan
+// doc/plans/invitation-letter-ready-parts-plan-2026-12-21.html, rev 3). The key is invented.
+describe('the letter key of an event (FR-205, LKAPI.01–03)', () => {
+  const KEY = '11111111-2222-4333-8444-555555555555'
+
+  it('LKAPI.01: reads the live key of the event; none or an error gives null', async () => {
+    const maybeSingle = vi.fn().mockResolvedValue({ data: { uuid_token: KEY }, error: null })
+    const is = vi.fn().mockReturnValue({ maybeSingle })
+    const eq = vi.fn().mockReturnValue({ is })
+    const select = vi.fn().mockReturnValue({ eq })
+    mockFrom.mockReturnValue({ select })
+    expect(await fetchEventLetterToken(9)).toBe(KEY)
+    expect(mockFrom).toHaveBeenCalledWith('tbl_event_letter_token')
+    expect(select).toHaveBeenCalledWith('uuid_token')
+    expect(eq).toHaveBeenCalledWith('id_event', 9)
+    expect(is).toHaveBeenCalledWith('ts_revoked', null)
+    maybeSingle.mockResolvedValue({ data: null, error: null })
+    expect(await fetchEventLetterToken(9)).toBeNull()
+    maybeSingle.mockResolvedValue({ data: null, error: { message: 'boom' } })
+    expect(await fetchEventLetterToken(9)).toBeNull()
+  })
+
+  it('LKAPI.02: makes or replaces the key, and throws when the database refuses', async () => {
+    mockRpc.mockResolvedValue({ data: KEY, error: null })
+    expect(await issueEventLetterToken(9)).toBe(KEY)
+    expect(mockRpc).toHaveBeenCalledWith('fn_issue_event_letter_token', { p_id_event: 9 })
+    mockRpc.mockResolvedValue({ data: null, error: { message: 'permission denied' } })
+    await expect(issueEventLetterToken(9)).rejects.toMatchObject({ message: 'permission denied' })
+  })
+
+  it('LKAPI.03: asks if the key is live; only the answer true is true', async () => {
+    mockRpc.mockResolvedValue({ data: true, error: null })
+    expect(await checkEventLetterKey(9, KEY)).toBe(true)
+    expect(mockRpc).toHaveBeenCalledWith('fn_event_letter_key_ok', { p_id_event: 9, p_token: KEY })
+    mockRpc.mockResolvedValue({ data: false, error: null })
+    expect(await checkEventLetterKey(9, KEY)).toBe(false)
+    mockRpc.mockResolvedValue({ data: null, error: null })
+    expect(await checkEventLetterKey(9, KEY)).toBe(false)
+    mockRpc.mockResolvedValue({ data: true, error: { message: 'boom' } })
+    expect(await checkEventLetterKey(9, KEY)).toBe(false)
   })
 })

@@ -119,7 +119,8 @@ describe('the tab strip (mock rev 4: one strip, two lines, the selected tab in v
     const health = healthTabs().filter((t) => t.kind === 'health').length
     const forms = healthTabs().filter((t) => t.kind === 'form').length
     expect(seps).toEqual([health, health + 1 + forms])
-    expect(forms).toBe(7)
+    // 21 Dec 2026: the Letter page and the Parts page of the invitation letter (FR-202, FR-203)
+    expect(forms).toBe(9)
     // jsdom has no layout: the strip fits, so the two arrows are hidden
     expect([...container.querySelectorAll('.tnav')].map((b) => b.classList.contains('hide'))).toEqual([true, true])
     expect(container.querySelector('.tnav.l')?.getAttribute('aria-label')).toBe('Earlier tabs')
@@ -446,7 +447,7 @@ describe('the shell and the admin view', () => {
       const text = () => container.textContent ?? ''
       expect([...container.querySelectorAll('[role="tab"]')].map((b) => b.textContent)).toEqual([
         'Systemstan', 'Baza danychlimity', 'Rankingformatka', 'Kartawyników', 'Kalendarzformatka', 'Formularzzgłoszenia', 'Listazgłoszonych',
-        'EksportFTL', 'Raportwpływów', 'Kalkulatorpunktów', 'Tabelapunktacji', 'Regułysezonu',
+        'EksportFTL', 'Raportwpływów', 'Stronakomunikatu', 'Elementykomunikatu', 'Kalkulatorpunktów', 'Tabelapunktacji', 'Regułysezonu',
       ])
       expect(container.querySelector('.where')?.textContent).toBe(`Karta 1 z ${healthTabs().length}: System stan`)
       expect([...container.querySelectorAll('.filters .lbl')].map((x) => x.textContent)).toEqual(['Okres', 'Od', 'Do', 'Grupuj', 'Dni', 'Godziny', 'Urządzenie'])

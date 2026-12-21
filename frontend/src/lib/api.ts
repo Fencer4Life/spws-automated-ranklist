@@ -892,6 +892,34 @@ export async function issueEventReportToken(eventId: number): Promise<string> {
   return data as string
 }
 
+// FR-205 — the letter key of an event opens the Parts page of the invitation
+// letter. A signed-in administrator reads the live key (the one policy of the
+// table). None or an error: null.
+export async function fetchEventLetterToken(eventId: number): Promise<string | null> {
+  const { data, error } = await getClient()
+    .from('tbl_event_letter_token')
+    .select('uuid_token')
+    .eq('id_event', eventId)
+    .is('ts_revoked', null)
+    .maybeSingle()
+  if (error || !data) return null
+  return (data as { uuid_token: string }).uuid_token
+}
+
+// Makes the letter key of the event, or replaces it (the old one stops).
+export async function issueEventLetterToken(eventId: number): Promise<string> {
+  const { data, error } = await getClient().rpc('fn_issue_event_letter_token', { p_id_event: eventId })
+  if (error) throw error
+  return data as string
+}
+
+// What the Parts page asks. Only the answer TRUE opens the page: an error, no
+// answer and FALSE are all "no".
+export async function checkEventLetterKey(eventId: number, key: string): Promise<boolean> {
+  const { data, error } = await getClient().rpc('fn_event_letter_key_ok', { p_id_event: eventId, p_token: key })
+  return !error && data === true
+}
+
 // FR-166 — an administrator removes one entry from the entry list. The table's
 // one policy lets a signed-in administrator delete and refuses everyone else
 // (pgTAP REGDEL.01–02). A delete that row security filters out does not raise:

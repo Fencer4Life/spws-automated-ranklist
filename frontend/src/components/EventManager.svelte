@@ -202,6 +202,54 @@
                   {/if}
                 </div>
                 {/if}
+                <!-- FR-204: the invitation letter as a proposal. The two links and
+                     one ready message for the organizer. The field „URL komunikatu”
+                     keeps the own letter of the organizer, which has priority. -->
+                {#if isSpwsEvent(event)}
+                <div class="revenue-link letter-links" data-field="form-letter">
+                  <span class="revenue-link-label">{t('event_letter_title')}</span>
+                  {#each letterRows(event) as row (row.kind)}
+                    <div class="short-row">
+                      <span class="short-row-label">{row.label}</span>
+                      {#if row.link}
+                        <input data-field="form-letter-{row.kind}-url" type="text" value={row.link} readonly />
+                        <div class="revenue-buttons">
+                          <button type="button" data-field="form-letter-{row.kind}-copy" onclick={() => copyLetter(row.kind, row.link)}>
+                            {letterCopied === row.kind ? t('rev_link_copied') : t('rev_link_copy')}
+                          </button>
+                          <a data-field="form-letter-{row.kind}-open" href={row.link} target="_blank" rel="noopener noreferrer">{t('event_letter_open')}</a>
+                          {#if row.kind === 'parts'}
+                            <button type="button" data-field="form-letter-parts-new" disabled={letterBusy} onclick={replaceLetterKey}>{t('rev_link_new')}</button>
+                          {/if}
+                        </div>
+                      {:else}
+                        <div class="revenue-buttons">
+                          <button type="button" data-field="form-letter-parts-create" disabled={letterBusy} onclick={issueLetterKey}>{t('rev_link_create')}</button>
+                        </div>
+                      {/if}
+                    </div>
+                  {/each}
+                  {#if activeEnv === 'PROD'}
+                    {#if letterToken}
+                      <p class="letter-message" data-field="form-letter-message">{letterMessage(event)}</p>
+                    {/if}
+                    <div class="revenue-buttons">
+                      <button type="button" data-field="form-letter-message-copy" disabled={!letterToken} onclick={() => copyLetter('message', letterMessage(event))}>
+                        {letterCopied === 'message' ? t('rev_link_copied') : t('event_letter_message_copy')}
+                      </button>
+                    </div>
+                    <p class="revenue-hint" data-field="form-letter-key-hint">{t('event_letter_key_hint')}</p>
+                  {:else}
+                    <!-- The deployed register.html reads only PROD, so a letter key of the
+                         CERT database opens nothing. Only the PROD panel makes the key. -->
+                    <p class="revenue-hint" data-field="form-letter-cert">{t('event_letter_cert')}</p>
+                  {/if}
+                  <p class="revenue-hint" data-field="form-letter-hint">{t('event_letter_hint')}</p>
+                  {#if letterError}
+                    <p class="field-error" data-field="form-letter-error">{letterError}</p>
+                  {/if}
+                </div>
+                {/if}
                 <!-- Payment override. Leaving these empty is the normal case and
                      must not read as an error: the event then shows its
                      organizer's default account. -->
@@ -506,10 +554,11 @@
 
 <script lang="ts">
   import type { CalendarEvent, Season, Organizer, WeaponType, Tournament, TournamentType, GenderType, AgeCategory } from '../lib/types'
-  import { t } from '../lib/locale.svelte'
+  import { t, getLocale } from '../lib/locale.svelte'
+  import { letterPageLink, partsPageLink, organizerMessage, type LetterEvent } from '../lib/letterContent'
   import { isBlank, isValidIban } from '../lib/iban'
   import { getEventDisplayStatus } from '../lib/eventStatus'
-  import { requestDispatch, setEventSourceOverride, fetchEventShowSeed, fetchEventShortLinks, fetchEventReportToken, issueEventReportToken } from '../lib/api'
+  import { requestDispatch, setEventSourceOverride, fetchEventShowSeed, fetchEventShortLinks, fetchEventReportToken, issueEventReportToken, fetchEventLetterToken, issueEventLetterToken } from '../lib/api'
   import { reportUrl } from '../lib/revenueReport'
   import { shortRegistrationLink, shortEntryListLink, shortRevenueLink } from '../lib/shortLink'
   import { assetUrl } from '../lib/assetBase'
@@ -922,6 +971,76 @@
     void issueRevenueLink()
   }
 
+  // FR-204, FR-205 — the invitation letter as a proposal (plan
+  // doc/plans/invitation-letter-ready-parts-plan-2026-12-21.html, rev 3). The block
+  // gives the link of the Letter page, the link of the Parts page and one ready
+  // message for the organizer. Only an event with SPWS as its organizer has it.
+  // The Parts page is for the organizer only: its link holds the letter key of the
+  // event, which an admin makes and replaces here (as the revenue forecast key).
+  type LetterKind = 'page' | 'parts' | 'message'
+  let letterCopied = $state<LetterKind | null>(null)
+  let letterError = $state('')
+  let letterToken = $state<string | null>(null)
+  let letterBusy = $state(false)
+  let letterCopiedTimer: ReturnType<typeof setTimeout> | undefined
+  const registerPageBase = () => new URL(assetUrl('register.html'), window.location.href).href
+
+  function isSpwsEvent(e: CalendarEvent): boolean {
+    const code = e.txt_organizer_code ?? organizers.find((o) => o.id_organizer === e.id_organizer)?.txt_code
+    return code === 'SPWS'
+  }
+
+  function letterRows(e: CalendarEvent) {
+    return [
+      { kind: 'page' as const, label: t('event_letter_page'), link: letterPageLink(registerPageBase(), e.txt_code) },
+      // Only the PROD panel has the row of the Parts page (see the block above).
+      ...(activeEnv === 'PROD'
+        ? [{
+            kind: 'parts' as const,
+            label: t('event_letter_parts'),
+            link: letterToken ? partsPageLink(registerPageBase(), e.txt_code, letterToken) : '',
+          }]
+        : []),
+    ]
+  }
+
+  function letterMessage(e: CalendarEvent): string {
+    if (!letterToken) return ''
+    return organizerMessage(e as unknown as LetterEvent, partsPageLink(registerPageBase(), e.txt_code, letterToken), getLocale())
+  }
+
+  async function issueLetterKey() {
+    if (editingId == null) return
+    const id = editingId
+    letterBusy = true
+    letterError = ''
+    try {
+      const token = await issueEventLetterToken(id)
+      if (editingId === id) letterToken = token
+    } catch (e) {
+      if (editingId === id) letterError = e instanceof Error ? e.message : String(e)
+    } finally {
+      letterBusy = false
+    }
+  }
+
+  function replaceLetterKey() {
+    if (!confirm(t('rev_link_replace_confirm'))) return
+    void issueLetterKey()
+  }
+
+  async function copyLetter(kind: LetterKind, text: string) {
+    letterError = ''
+    try {
+      await navigator.clipboard.writeText(text)
+      letterCopied = kind
+      clearTimeout(letterCopiedTimer)
+      letterCopiedTimer = setTimeout(() => (letterCopied = null), 2000)
+    } catch (e) {
+      letterError = e instanceof Error ? e.message : String(e)
+    }
+  }
+
   async function copyRevenueLink() {
     revenueError = ''
     try {
@@ -1214,6 +1333,16 @@
         revenueToken = token
       })
     }
+    // FR-205: a form opened on another event starts with no letter key.
+    letterToken = null
+    letterCopied = null
+    letterError = ''
+    if (activeEnv === 'PROD' && isSpwsEvent(event)) {
+      void fetchEventLetterToken(openedId).then((token) => {
+        if (editingId !== openedId) return
+        letterToken = token
+      })
+    }
     draftEntryFee2w = event.num_entry_fee_2w ?? null
     draftEntryFee3w = event.num_entry_fee_3w ?? null
     draftUrlEvent = event.url_event ?? ''
@@ -1370,6 +1499,7 @@
     background: rgba(251, 191, 36, 0.10);
     border-radius: 4px;
   }
+  .letter-message { margin: 6px 0; padding: 8px 10px; border: 1px dashed var(--border, #b9c1cc); border-radius: 8px; font-size: 0.85rem; overflow-wrap: anywhere; }
   /* P2.8 (ADR-079/080) — "Rejestracja SPWS" section. */
   .spws-registration-section {
     display: flex;

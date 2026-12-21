@@ -401,6 +401,67 @@ export const TELEMETRY_NAMES: Record<string, Record<string, string[]>> = {
       "components/RevenueReport.svelte:13"
     ]
   },
+  "letter": {
+    "lang-toggle": [
+      "components/LangToggle.svelte:3"
+    ],
+    "letter-block": [
+      "components/LetterPage.svelte:69"
+    ],
+    "letter-calendar": [
+      "components/LetterPage.svelte:28"
+    ],
+    "letter-contact": [
+      "components/LetterPage.svelte:63"
+    ],
+    "letter-entry-list": [
+      "components/LetterPage.svelte:60"
+    ],
+    "letter-map": [
+      "components/LetterPage.svelte:37"
+    ],
+    "letter-own": [
+      "components/LetterPage.svelte:20"
+    ],
+    "letter-register": [
+      "components/LetterPage.svelte:52"
+    ]
+  },
+  "letter-parts": {
+    "lang-toggle": [
+      "components/LangToggle.svelte:3"
+    ],
+    "parts-copy": [
+      "components/LetterParts.svelte:81"
+    ],
+    "parts-copy-all": [
+      "components/LetterParts.svelte:19"
+    ],
+    "parts-copy-post": [
+      "components/LetterParts.svelte:25"
+    ],
+    "parts-link-copy": [
+      "components/LetterParts.svelte:57"
+    ],
+    "parts-pdf": [
+      "components/LetterParts.svelte:18"
+    ],
+    "parts-post-qr-copy": [
+      "components/LetterParts.svelte:29"
+    ],
+    "parts-post-qr-png": [
+      "components/LetterParts.svelte:32"
+    ],
+    "parts-qr-copy": [
+      "components/LetterParts.svelte:76"
+    ],
+    "parts-qr-png": [
+      "components/LetterParts.svelte:79"
+    ],
+    "parts-word": [
+      "components/LetterParts.svelte:16"
+    ]
+  },
   "calculator": {
     "fold-in-short": [
       "kalkulator-punktow.html"

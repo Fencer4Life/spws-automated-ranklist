@@ -1,0 +1,592 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Invitation letter template · research and 5 mockups · rev 1</title>
+<style>
+  :root{
+    --bg:#e8ecf3; --surface:#ffffff; --surface-2:#dce2ec;
+    --ink:#0f1319; --muted:#414b59; --faint:#6b7482;
+    --line:#c9d1dc; --line-strong:#b3bdcc;
+    --accent:#12467e; --accent-ink:#0d3763; --accent-soft:#dbe7f5;
+    --danger:#9e2418; --danger-soft:#f7ddd9;
+    --good:#0f5f37; --good-soft:#d8eede;
+    --warn:#7a4d02; --warn-soft:#f4e6c8;
+    --serif:"Iowan Old Style","Charter","Palatino Linotype",Palatino,Georgia,serif;
+    --sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,"Cascadia Code",Consolas,monospace;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --bg:#12151b; --surface:#1b2029; --surface-2:#232935;
+      --ink:#f1f4f8; --muted:#aeb8c6; --faint:#7c8797;
+      --line:#2c333f; --line-strong:#3c4552;
+      --accent:#8cbdec; --accent-ink:#a9d0f5; --accent-soft:#1a2a3c;
+      --danger:#f59a90; --danger-soft:#331d1a;
+      --good:#6cdc98; --good-soft:#15271b;
+      --warn:#e6bd6f; --warn-soft:#282011;
+    }
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:20px;line-height:1.62;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:60rem;margin:0 auto;padding:60px 30px 110px}
+  code,.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+  code{background:var(--surface-2);color:var(--ink);padding:.1em .4em;border-radius:5px;font-size:.82em;font-weight:600;border:1px solid var(--line)}
+  a{color:var(--accent)}
+  .eyebrow{font-family:var(--mono);font-size:14px;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);margin:0 0 16px;font-weight:700}
+  h1{font-family:var(--serif);font-weight:700;font-size:clamp(38px,6vw,56px);line-height:1.06;letter-spacing:-.015em;margin:0 0 20px;text-wrap:balance;max-width:19ch;color:var(--ink)}
+  .dek{font-size:23px;line-height:1.5;color:var(--muted);margin:0 0 28px;max-width:56ch}
+  .dek b{color:var(--ink);font-weight:700}
+  .meta{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 8px}
+  .pill{display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);font-size:14px;letter-spacing:.02em;font-weight:600;padding:7px 13px;border-radius:7px;border:1px solid var(--line-strong);background:var(--surface);color:var(--muted)}
+  .pill .dot{width:8px;height:8px;border-radius:50%;background:var(--accent)}
+  .pill.warn .dot{background:var(--warn)}
+  section{margin-top:52px}
+  .kicker{font-family:var(--mono);font-size:14px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:700;margin:0 0 10px}
+  h2{font-family:var(--serif);font-weight:700;font-size:33px;line-height:1.14;letter-spacing:-.012em;margin:0 0 18px;text-wrap:balance;color:var(--ink)}
+  h3{font-size:20px;font-weight:800;margin:26px 0 10px;letter-spacing:.005em;color:var(--ink)}
+  p{margin:0 0 16px;max-width:64ch}
+  ul,ol{margin:0 0 16px;padding-left:1.4em;max-width:64ch}
+  li{margin:9px 0}
+  li::marker{color:var(--accent)}
+  strong{font-weight:700;color:var(--ink)}
+  .note{border:1px solid var(--line);border-left-width:5px;border-radius:10px;background:var(--surface);padding:18px 22px;margin:20px 0;max-width:none}
+  .note>:last-child{margin-bottom:0}
+  .note .lede{font-weight:800;font-size:19px;margin:0 0 8px}
+  .note.good{border-left-color:var(--good);background:var(--good-soft)}
+  .note.good .lede{color:var(--good)}
+  .note.warn{border-left-color:var(--warn);background:var(--warn-soft)}
+  .note.warn .lede{color:var(--warn)}
+  .note.accent{border-left-color:var(--accent);background:var(--accent-soft)}
+  .note.accent .lede{color:var(--accent-ink)}
+  .tablewrap{overflow-x:auto;margin:18px 0;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+  table{border-collapse:collapse;width:100%;font-size:17px;min-width:560px}
+  th,td{text-align:left;vertical-align:top;padding:12px 15px;border-bottom:1px solid var(--line)}
+  tr:last-child td{border-bottom:0}
+  thead th{background:var(--surface-2);font-family:var(--mono);font-size:13px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:700}
+  td code{background:transparent;border:0;padding:0;font-size:.9em;color:var(--muted)}
+  .chip{font-family:var(--mono);font-size:13px;font-weight:800;letter-spacing:.03em;padding:3px 9px;border-radius:6px;white-space:nowrap}
+  .chip.good{color:var(--good);background:var(--good-soft)}
+  .chip.warn{color:var(--warn);background:var(--warn-soft)}
+  .chip.over{color:var(--danger);background:var(--danger-soft)}
+  .chip.plain{color:var(--muted);background:var(--surface-2);border:1px solid var(--line)}
+  .rec{font-family:var(--mono);font-size:13px;font-weight:800;color:var(--good);background:var(--good-soft);padding:2px 8px;border-radius:6px;white-space:nowrap}
+  .foot{margin-top:60px;padding-top:24px;border-top:2px solid var(--line);font-size:15px;color:var(--faint);font-family:var(--mono)}
+  .num{text-align:right;font-family:var(--mono)}
+
+  /* ---------- mockups: fixed paper colours, the same in light and dark ---------- */
+  .mk{margin:26px 0 44px}
+  .mk-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:12px;margin:0 0 6px}
+  .mk-head b{font-family:var(--serif);font-size:26px}
+  .mk-row{display:flex;flex-wrap:wrap;gap:28px;align-items:flex-start;margin-top:16px}
+  .mk-side{flex:1 1 260px;font-size:17px}
+  .mk-side ul{padding-left:1.2em}
+  .paper,.phone,.card{--p-ink:#161b24;--p-mut:#55606f;--p-line:#d5dae2;--p-acc:#12467e;--p-red:#b3261e;--p-soft:#eef3f9;color:var(--p-ink);background:#fff;font-family:var(--sans);line-height:1.4;text-align:left}
+  .paper{flex:0 1 560px;min-width:300px;border:1px solid #c9cfd8;box-shadow:0 6px 22px rgba(0,0,0,.16);padding:26px 30px 18px;font-size:12.5px;aspect-ratio:210/297;display:flex;flex-direction:column}
+  .phone{flex:0 0 320px;border:9px solid #1d222b;border-radius:34px;box-shadow:0 6px 22px rgba(0,0,0,.2);overflow:hidden;font-size:14px}
+  .phone .scr{padding:0 0 14px}
+  .card{flex:0 0 400px;max-width:100%;aspect-ratio:1/1;box-shadow:0 6px 22px rgba(0,0,0,.2);display:flex;flex-direction:column;font-size:14px;overflow:hidden}
+  .lg{display:flex;align-items:center;justify-content:center;border:1.5px dashed #9aa4b2;color:#6b7482;font-family:var(--mono);font-size:9px;font-weight:700;letter-spacing:.05em;text-align:center;border-radius:6px;background:#f6f8fb;line-height:1.2}
+  .lg.org{width:74px;height:74px;flex:0 0 auto}
+  .lg.sp{width:62px;height:30px}
+  .spws{height:34px;width:auto;background:#fff;border-radius:4px}
+  .qr{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10px;font-weight:700;text-align:center;color:var(--p-ink)}
+  .qr svg{width:74px;height:74px;display:block}
+  .qr small{font-weight:500;color:var(--p-mut);font-family:var(--mono);font-size:8.5px}
+  .p-code{font-family:var(--mono);font-size:10px;color:var(--p-mut);letter-spacing:.04em}
+  .p-h{font-family:var(--serif);font-weight:700;font-size:21px;line-height:1.12;margin:2px 0 3px}
+  .p-k{font-family:var(--mono);font-size:9px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--p-acc);margin:11px 0 2px}
+  .p-foot{margin-top:auto;border-top:1px solid var(--p-line);padding-top:9px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .p-foot span{font-size:9px;color:var(--p-mut)}
+  .wp{display:inline-block;font-size:10px;font-weight:700;border:1px solid var(--p-acc);color:var(--p-acc);border-radius:20px;padding:1px 8px;margin-right:3px}
+  .lnk{color:var(--p-acc);text-decoration:underline;font-weight:600}
+  .paper p,.phone p,.card p{margin:0 0 5px;max-width:none}
+  .paper table,.phone table,.card table{min-width:0;font-size:inherit;width:100%}
+  .paper td,.phone td,.card td{padding:3px 6px 3px 0;border-bottom:1px solid var(--p-line)}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:4px 22px}
+  .tiles{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+  .tile{background:var(--p-soft);border-radius:8px;padding:8px 10px}
+  .tile b{display:block;font-size:15px;line-height:1.2}
+  .tile i{font-style:normal;font-family:var(--mono);font-size:9px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--p-acc)}
+  .hero{background:linear-gradient(160deg,#0f2f57,#12467e);color:#fff;padding:16px 16px 14px}
+  .hero .p-code{color:#bcd2ea}
+  .hero .p-h{font-size:22px}
+  .hero .wp{border-color:#fff;color:#fff}
+  .btn{display:block;text-align:center;font-weight:800;border-radius:11px;padding:11px 10px;margin:8px 14px 0;font-size:15px}
+  .btn.pri{background:var(--p-red);color:#fff}
+  .btn.sec{background:#fff;color:var(--p-acc);border:2px solid var(--p-acc)}
+  .btnrow{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 14px 0}
+  .btnrow .btn{margin:0;font-size:13px;padding:9px 6px}
+  .row{display:flex;gap:10px;align-items:flex-start;padding:10px 14px;border-bottom:1px solid var(--p-line)}
+  .row .ic{flex:0 0 30px;height:30px;border-radius:8px;background:var(--p-soft);display:flex;align-items:center;justify-content:center;font-size:15px}
+  .row b{display:block}
+  .row small{color:var(--p-mut)}
+  .acc{padding:10px 14px;border-bottom:1px solid var(--p-line);display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-weight:700}
+  .acc span{color:var(--p-mut);font-weight:400;font-size:11px;text-align:right}
+  .step{display:flex;gap:10px;padding:9px 14px 4px}
+  .step .n{position:relative;z-index:1;flex:0 0 26px;height:26px;border-radius:50%;background:var(--p-acc);color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;font-size:13px}
+  .step .b{flex:1;border-left:2px solid var(--p-line);margin-left:-23px;padding:0 0 8px 34px}
+  .step .b b{display:block;font-size:15px}
+  .step .b small{color:var(--p-mut);display:block}
+  .step .b .lnk{display:inline-block;margin-top:2px}
+  .inv{font-family:var(--mono);font-size:8.5px;color:#8a5a00;background:#fbefcf;border-radius:4px;padding:0 4px;white-space:nowrap}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="qr" viewBox="0 0 21 21">
+    <rect width="21" height="21" fill="#fff"/>
+    <g fill="#111">
+      <path d="M0 0h7v7H0zM1 1v5h5V1zM2 2h3v3H2zM14 0h7v7h-7zM15 1v5h5V1zM16 2h3v3h-3zM0 14h7v7H0zM1 15v5h5v-5zM2 16h3v3H2z" fill-rule="evenodd"/>
+      <path d="M8 0h1v2H8zM10 1h2v1h-2zM9 3h1v2H9zM11 3h2v1h-2zM8 6h2v1H8zM12 5h1v3h-1zM0 8h2v1H0zM3 9h2v1H3zM6 8h1v2H6zM8 8h3v1H8zM9 10h2v2H9zM12 9h2v1h-2zM15 8h1v2h-1zM17 9h3v1h-3zM20 11h1v2h-1zM0 11h1v2H0zM2 11h3v1H2zM6 12h2v1H6zM12 11h1v3h-1zM14 12h3v1h-3zM18 12h1v2h-1zM8 14h2v1H8zM10 15h1v3h-1zM12 15h3v1h-3zM16 14h1v3h-1zM18 16h3v1h-3zM8 17h1v3H8zM12 18h2v2h-2zM15 18h2v1h-2zM18 19h2v2h-2zM14 20h2v1h-2z"/>
+    </g>
+  </symbol>
+</svg>
+<div class="wrap">
+
+<p class="eyebrow">Brainstorm · research report · rev 1 · 21 Dec 2026</p>
+<h1>Invitation letter template: research and 5 mockups</h1>
+<p class="dek">I read the invitation letters that the database links to. This page gives the <b>common content</b> as separate blocks, the <b>format analysis</b>, <b>5 mockups</b> and <b>10 decisions</b> for you. No plan and no code come before your answers.</p>
+<div class="meta">
+  <span class="pill"><span class="dot"></span>50 links in the database, 50 reachable</span>
+  <span class="pill"><span class="dot"></span>37 letters read as text</span>
+  <span class="pill warn"><span class="dot"></span>not a plan: nothing is built</span>
+</div>
+
+<section>
+<p class="kicker">00 · Names</p>
+<h2>The names on this page</h2>
+<div class="tablewrap"><table>
+<thead><tr><th>Name</th><th>Definition</th><th>Source</th></tr></thead>
+<tbody>
+<tr><td>invitation letter</td><td>The document of the organizer about one SPWS event. The Polish name is „komunikat organizatora”. The database keeps its link in <code>tbl_event.url_invitation</code>.</td><td>the user, 21 Dec 2026, and ADR-087 §7</td></tr>
+<tr><td>SPWS event</td><td>One entry of the Event database table (<code>tbl_event</code>).</td><td>the user, 28 Nov 2026</td></tr>
+<tr><td>organizer</td><td>The person or the club that runs the SPWS event. You name the organizer as the main stakeholder of the template.</td><td>the user, 21 Dec 2026</td></tr>
+<tr><td>registration link</td><td>The link to the form of one event: <code>tbl_event.url_registration</code>.</td><td>ADR-079 §7</td></tr>
+<tr><td>entry list link</td><td>The link to the list of the registered fencers: <code>tbl_event.url_entry_list</code>.</td><td>ADR-079 §7</td></tr>
+<tr><td>short link</td><td>The shorter form of the two links, <code>/reg/?evt=&lt;ID&gt;</code> and <code>/lst/?evt=&lt;ID&gt;</code>.</td><td>FR-200, ADR-079 amendment of 20 Dec 2026</td></tr>
+<tr><td>QR code</td><td>A square picture that holds one link. A phone camera reads it and opens the link.</td><td>FR-201</td></tr>
+<tr><td>content block</td><td>One separate part of the invitation letter, for example the fee. A mockup puts the content blocks in a sequence.</td><td>the user, 21 Dec 2026: “Keep the distinct parts of a content separate”</td></tr>
+</tbody></table></div>
+</section>
+
+<section>
+<p class="kicker">01 · Research</p>
+<h2>What I read</h2>
+<p>PROD holds 109 events. 50 of them have a link in <code>url_invitation</code>. I opened each of the 50 links on 21 Dec 2026, and each link answered.</p>
+<div class="tablewrap"><table>
+<thead><tr><th>Organizer</th><th class="num">Events</th><th class="num">With a link</th><th>What the links hold</th><th class="num">Read as text</th></tr></thead>
+<tbody>
+<tr><td>SPWS</td><td class="num">28</td><td class="num">13</td><td>6 full letters as a web post. 2 short posts with links. 2 posts that are only pictures. 3 PDF files.</td><td class="num">8</td></tr>
+<tr><td>EVF</td><td class="num">68</td><td class="num">30</td><td>22 PDF letters. 1 PDF that is a scanned picture. 7 event pages of the EVF site with no letter.</td><td class="num">22</td></tr>
+<tr><td>PZSz</td><td class="num">11</td><td class="num">6</td><td>6 PDF letters.</td><td class="num">6</td></tr>
+<tr><td>FIE</td><td class="num">2</td><td class="num">1</td><td>1 PDF letter of 16 pages.</td><td class="num">1</td></tr>
+</tbody></table></div>
+<p>Two more letters gave text of low value: the Skopje schedule page and the Cognac poster. I counted them with the EVF letters.</p>
+
+<h3>Four facts that shape the template</h3>
+<ul>
+<li><strong>The SPWS letter has a stable sequence already.</strong> Five of the 6 full letters use the same headings in the same sequence. The common content in section 02 follows that sequence.</li>
+<li><strong>Organizers use four formats today.</strong> They publish a web post, a PDF file, a poster picture and photographs of a paper page from a phone.</li>
+<li><strong>The letter repeats the event data by hand.</strong> The Opole 2026 letter gives 20 September as the last day for entries. PROD holds 25 September for the same event (issue I3).</li>
+<li><strong>No letter of an SPWS event has a QR code.</strong> Each link is text that the reader must tap or type.</li>
+</ul>
+
+<h3>How frequently each topic occurs</h3>
+<p>For the SPWS letters I counted the 6 full letters by hand. For the other letters, a script searched the text for words of each topic in four languages. Thus those numbers are approximate.</p>
+<div class="tablewrap"><table>
+<thead><tr><th>Topic</th><th class="num">SPWS, of 6</th><th class="num">EVF and FIE, of 23</th><th class="num">PZSz, of 6</th><th>Block in section 02</th></tr></thead>
+<tbody>
+<tr><td>Organizer named</td><td class="num">6</td><td class="num">21</td><td class="num">6</td><td>B2</td></tr>
+<tr><td>Venue address</td><td class="num">6</td><td class="num">20</td><td class="num">6</td><td>A3</td></tr>
+<tr><td>Map link</td><td class="num">5</td><td class="num">7</td><td class="num">0</td><td>A3</td></tr>
+<tr><td>Schedule with start times</td><td class="num">6</td><td class="num">21</td><td class="num">5</td><td>B3</td></tr>
+<tr><td>Entry fee</td><td class="num">6</td><td class="num">21</td><td class="num">6</td><td>A4</td></tr>
+<tr><td>Last day for entries</td><td class="num">6</td><td class="num">21</td><td class="num">5</td><td>A5</td></tr>
+<tr><td>Registration link or system</td><td class="num">6</td><td class="num">21</td><td class="num">6</td><td>A5</td></tr>
+<tr><td>Entry list link</td><td class="num">4</td><td class="num">2</td><td class="num">0</td><td>A6</td></tr>
+<tr><td>Contact e-mail or phone</td><td class="num">6</td><td class="num">21</td><td class="num">5</td><td>A7</td></tr>
+<tr><td>Rules and who can take part</td><td class="num">6</td><td class="num">21</td><td class="num">6</td><td>B4</td></tr>
+<tr><td>Confirmation of presence before the start</td><td class="num">6</td><td class="num">12</td><td class="num">2</td><td>B5</td></tr>
+<tr><td>Bank account for the fee</td><td class="num">6</td><td class="num">8</td><td class="num">1</td><td>B6</td></tr>
+<tr><td>Discount for SPWS members</td><td class="num">5</td><td class="num">0</td><td class="num">0</td><td>B7</td></tr>
+<tr><td>Accident insurance (NNW)</td><td class="num">5</td><td class="num">2</td><td class="num">0</td><td>B8</td></tr>
+<tr><td>Greeting paragraph</td><td class="num">5</td><td class="num">not counted</td><td class="num">not counted</td><td>B1</td></tr>
+<tr><td>Partners, patrons or sponsors</td><td class="num">3</td><td class="num">8</td><td class="num">6</td><td>B2, A8</td></tr>
+<tr><td>Prizes and medals</td><td class="num">2</td><td class="num">16</td><td class="num">5</td><td>C1</td></tr>
+<tr><td>Hotels</td><td class="num">1</td><td class="num">17</td><td class="num">6</td><td>C3</td></tr>
+<tr><td>How to get there, airport, parking</td><td class="num">1</td><td class="num">18</td><td class="num">0</td><td>C4</td></tr>
+<tr><td>Food at the venue</td><td class="num">1</td><td class="num">17</td><td class="num">1</td><td>C5</td></tr>
+<tr><td>Equipment rules</td><td class="num">0</td><td class="num">19</td><td class="num">1</td><td>C8</td></tr>
+<tr><td>Medical care</td><td class="num">0</td><td class="num">12</td><td class="num">5</td><td>C9</td></tr>
+<tr><td>Referees</td><td class="num">0</td><td class="num">20</td><td class="num">6</td><td>C10</td></tr>
+<tr><td>Fee for a late entry</td><td class="num">1</td><td class="num">6</td><td class="num">0</td><td>C2</td></tr>
+<tr><td>Dinner or social meeting</td><td class="num">1</td><td class="num">2</td><td class="num">0</td><td>C6</td></tr>
+</tbody></table></div>
+</section>
+
+<section>
+<p class="kicker">02 · Common content</p>
+<h2>The content blocks</h2>
+<p>The content has three groups. Group A comes from the event data, and the organizer writes nothing. Group B is standard text that the organizer can change. Group C is a list of ideas, and the organizer turns each idea on or off.</p>
+
+<h3>Group A: filled from the SPWS event</h3>
+<div class="tablewrap"><table>
+<thead><tr><th>Block</th><th>Content</th><th>Source in <code>tbl_event</code></th><th>Data today</th></tr></thead>
+<tbody>
+<tr><td>A1 Header</td><td>Organizer logo. Event name. Event code in a smaller font. Weapons.</td><td><code>txt_name</code>, <code>txt_code</code>, <code>arr_weapons</code></td><td><span class="chip good">exists</span> The logo has no field (new).</td></tr>
+<tr><td>A2 Dates</td><td>Start date and end date, with the day of the week.</td><td><code>dt_start</code>, <code>dt_end</code></td><td><span class="chip good">exists</span></td></tr>
+<tr><td>A3 Place</td><td>City, venue address, a link that opens the address in Google Maps.</td><td><code>txt_location</code>, <code>txt_country</code>, <code>txt_venue_address</code></td><td><span class="chip good">exists</span> The function makes the map link from the address. It needs no key and no account.</td></tr>
+<tr><td>A4 Fee</td><td>Fee for one, two and three weapons, with the currency.</td><td><code>num_entry_fee</code>, <code>num_entry_fee_2w</code>, <code>num_entry_fee_3w</code>, <code>txt_entry_fee_currency</code></td><td><span class="chip good">exists</span></td></tr>
+<tr><td>A5 Registration</td><td>Last day for entries. Registration link. QR code of the link.</td><td><code>dt_registration_deadline</code>, <code>url_registration</code></td><td><span class="chip good">exists</span> <span class="chip warn">QR built, not released</span></td></tr>
+<tr><td>A6 Entry list</td><td>Entry list link. QR code of the link.</td><td><code>url_entry_list</code></td><td><span class="chip good">exists</span> <span class="chip warn">QR built, not released</span></td></tr>
+<tr><td>A7 Contact</td><td>Name, e-mail and phone of the organizer.</td><td><code>txt_organizer_email</code></td><td><span class="chip warn">e-mail field exists, empty</span> Name and phone have no field (new).</td></tr>
+<tr><td>A8 Footer</td><td>SPWS logo. Sponsor logos. The date of the last change.</td><td><code>ts_updated</code></td><td><span class="chip good">SPWS logo in the repository</span> Sponsor logos have no field (new).</td></tr>
+</tbody></table></div>
+
+<h3>Group B: standard text that the organizer can change</h3>
+<div class="tablewrap"><table>
+<thead><tr><th>Block</th><th>Content</th><th>Default</th></tr></thead>
+<tbody>
+<tr><td>B1 Greeting</td><td>Two or three sentences of welcome.</td><td>A neutral text with the city and the event name. The organizer can replace it.</td></tr>
+<tr><td>B2 Organizers and partners</td><td>The list of organizers, patrons and partners, each with an optional link.</td><td>„SPWS – Stowarzyszenie Polskich Weteranów Szermierki”.</td></tr>
+<tr><td>B3 Schedule</td><td>One line for each weapon: day, start time, end of the finals.</td><td>For two days and three weapons: epee on Saturday, foil and sabre on Sunday. See decision D5.</td></tr>
+<tr><td>B4 Rules</td><td>The rules of the event and who can take part.</td><td>The three sentences that 4 of 6 letters repeat: SPWS rules, fencers of other countries, age of 30 in the season.</td></tr>
+<tr><td>B5 Confirmation of presence</td><td>How long before the start a fencer confirms the presence.</td><td>45 minutes before the start of each weapon (6 of 6 letters).</td></tr>
+<tr><td>B6 Payment</td><td>Payee, bank, account number, title of the transfer.</td><td><code>txt_payee</code> and <code>txt_iban</code> of the event, else of the organizer entry. Title: name, weapon, age category.</td></tr>
+<tr><td>B7 Member discount</td><td>The discount for SPWS members who paid the membership fee.</td><td>Off. The organizer turns it on and gives the percent.</td></tr>
+<tr><td>B8 Insurance</td><td>The cost of the accident insurance (NNW) at the venue.</td><td>Off. The organizer turns it on and gives the amount.</td></tr>
+</tbody></table></div>
+
+<h3>Group C: ideas for the organizer</h3>
+<p>Each idea comes from one or more letters that I read. The form shows the ideas as a list of switches. An idea that is off takes no space in the letter.</p>
+<div class="tablewrap"><table>
+<thead><tr><th>Block</th><th>Idea</th><th>Seen in</th></tr></thead>
+<tbody>
+<tr><td>C1</td><td>Prizes: medals, cups, diplomas, a return of the fee for the podium.</td><td>Łomianki 2025, Pabianice 2025, 16 EVF letters</td></tr>
+<tr><td>C2</td><td>A late entry: the extra fee, and the extra fee for cash at the venue.</td><td>Łomianki 2025, 6 EVF letters</td></tr>
+<tr><td>C3</td><td>Hotels near the venue, with a price or a booking code.</td><td>Pabianice 2025, 17 EVF letters, 6 PZSz letters</td></tr>
+<tr><td>C4</td><td>How to get there: car park, train, airport, distance from the centre.</td><td>Opole 2025, 18 EVF letters</td></tr>
+<tr><td>C5</td><td>Food at the venue: restaurant, buffet, prices.</td><td>Opole 2025, 17 EVF letters</td></tr>
+<tr><td>C6</td><td>A dinner or a social meeting after the fencing, with the place and the hour.</td><td>Gdańsk 2026</td></tr>
+<tr><td>C7</td><td>The venue: changing rooms, showers, number of pistes, places to rest.</td><td>Opole 2025, 5 PZSz letters</td></tr>
+<tr><td>C8</td><td>Equipment rules and the weapon control.</td><td>19 EVF letters</td></tr>
+<tr><td>C9</td><td>Medical care at the venue.</td><td>12 EVF letters, 5 PZSz letters</td></tr>
+<tr><td>C10</td><td>Referees.</td><td>20 EVF letters, 6 PZSz letters</td></tr>
+<tr><td>C11</td><td>A T-shirt or a gift, and the size that the fencer gives.</td><td>Łomianki 2025 and 2026</td></tr>
+<tr><td>C12</td><td>A second tournament at the same place, for example for amateurs.</td><td>Łomianki 2025 and 2026</td></tr>
+<tr><td>C13</td><td>A memorial or a patron of the event in its name.</td><td>PPW4 2025, Łomianki</td></tr>
+<tr><td>C14</td><td>The website and the social media of the organizer.</td><td>Łomianki 2025, 16 EVF letters</td></tr>
+<tr><td>C15</td><td>How a fencer cancels an entry, and the return of the fee.</td><td>7 EVF letters</td></tr>
+<tr><td>C16</td><td>A note that the start times can move.</td><td>Gdańsk 2026, Łomianki 2026</td></tr>
+<tr><td>C17</td><td>What to see in the city.</td><td>9 EVF letters</td></tr>
+<tr><td>C18</td><td>Photographs and personal data at the event.</td><td>3 EVF letters, 1 PZSz letter</td></tr>
+<tr><td>C19</td><td>A free block: a heading and a text of the organizer.</td><td>each letter has one or more parts that fit no other block</td></tr>
+</tbody></table></div>
+
+<h3>My additions as the owner of the code</h3>
+<ul>
+<li><strong>The letter follows the event.</strong> When an admin changes the fee or the last day, the letter shows the new value at once. The date of the last change is in the footer.</li>
+<li><strong>The letter changes with time.</strong> After the last day for entries, the red button says „Zgłoszenia zamknięte”. After the event, the letter shows the results link.</li>
+<li><strong>A button adds the event to the calendar of the phone.</strong> The button gives a standard calendar file with the dates and the address.</li>
+<li><strong>The text is large.</strong> Many readers are 60 or older. The phone page uses a body text of 17 px or more and a strong contrast.</li>
+<li><strong>Each control of the public page gets a <code>data-tm</code> name.</strong> ADR-126 asks for it. You then see how many fencers tap the registration button and the map link.</li>
+</ul>
+</section>
+
+<section>
+<p class="kicker">03 · Format</p>
+<h2>Which format is the best</h2>
+<p>You named an editable document and a PDF file. I compared six formats against the goal: modern, good on a phone, and easy for an organizer who is not technical.</p>
+<div class="tablewrap"><table>
+<thead><tr><th>Format</th><th>On a phone</th><th>For the organizer</th><th>Stays equal to the event data</th><th>Verdict</th></tr></thead>
+<tbody>
+<tr><td>Web page of the letter</td><td><span class="chip good">best</span> One tap for the form, the map and the phone call.</td><td>Fills a short form. No program to install.</td><td><span class="chip good">always</span></td><td><span class="rec">recommended, main</span></td></tr>
+<tr><td>PDF, A4</td><td><span class="chip warn">zoom is necessary</span> Links work.</td><td>One button. Good for e-mail, print and the notice board of a club.</td><td><span class="chip warn">a copy of one moment</span></td><td><span class="rec">recommended, second</span></td></tr>
+<tr><td>Picture card with a QR code</td><td><span class="chip good">good</span> for Facebook and WhatsApp.</td><td>One button. Today organizers publish pictures already.</td><td><span class="chip warn">a copy of one moment</span></td><td><span class="rec">recommended, third</span></td></tr>
+<tr><td>Word or OpenOffice document</td><td><span class="chip over">poor</span> The reader needs an app, and the layout moves.</td><td>Known tool. Free change of each word.</td><td><span class="chip over">never</span> A change by hand does not go back to the event.</td><td>Only as an extra download, see D1.</td></tr>
+<tr><td>Google Docs</td><td><span class="chip warn">medium</span></td><td>Needs a Google account.</td><td><span class="chip over">never</span></td><td>No.</td></tr>
+<tr><td>Plain text for e-mail</td><td><span class="chip good">good</span></td><td>Copy and paste.</td><td><span class="chip warn">a copy of one moment</span></td><td>A small extra: a „Kopiuj tekst” button.</td></tr>
+</tbody></table></div>
+<div class="note good">
+<p class="lede">Recommendation: one content, three views</p>
+<p>The organizer fills one short form on a phone or a computer. The function then gives three views of the same content blocks: the web page, the PDF file and the picture card. The QR code on the PDF file and on the picture card opens the web page. Thus a printed letter always leads to the current data.</p>
+</div>
+<p>An editable document has one real advantage: the organizer can change each word. The form gives the same freedom in a safer way. Each block of group B is editable text, and block C19 takes free text.</p>
+</section>
+
+<section>
+<p class="kicker">04 · Mockups</p>
+<h2>Five mockups</h2>
+<p>Each mockup uses the same content blocks in a different sequence. The sample is the planned event <code>PPW3-2026-2027</code> with its data on PROD of 21 Dec 2026.</p>
+<div class="note warn">
+<p class="lede">Invented values in the mockups</p>
+<p>Some values in the mockups are invented, and each has the mark <span class="inv" style="font-size:14px">inv.</span>. They are the start times, the contact data, the account number and the sponsors. The event name is an example, because the name on PROD equals the code (issue I1). The QR pictures are drawings, not real QR codes.</p>
+</div>
+
+<!-- ================= M1 ================= -->
+<div class="mk">
+<div class="mk-head"><b>M1 · Classic letter</b><span class="chip plain">PDF, A4</span><span class="chip plain">sequence of the letters of today</span></div>
+<div class="mk-row">
+<div class="paper verbatim">
+  <div style="display:flex;gap:14px;align-items:center;border-bottom:2px solid var(--p-acc);padding-bottom:10px">
+    <div class="lg org">LOGO<br>ORGANIZATORA</div>
+    <div>
+      <div class="p-k" style="margin:0">Komunikat organizatora</div>
+      <div class="p-h">III Puchar Polski Weteranów w Szermierce</div>
+      <div class="p-code">PPW3-2026-2027 &nbsp;·&nbsp; szpada · floret · szabla</div>
+    </div>
+  </div>
+  <p style="margin-top:9px"><b>Szanowni Państwo,</b> serdecznie zapraszamy do Poznania na III Puchar Polski Weteranów w Szermierce.</p>
+  <div class="two">
+    <div>
+      <div class="p-k">Organizatorzy</div>
+      <p>SPWS – Stowarzyszenie Polskich Weteranów Szermierki<br>Klub organizatora <span class="inv">inv.</span></p>
+      <div class="p-k">Termin i miejsce</div>
+      <p><b>30–31 stycznia 2027</b> (sobota–niedziela)<br>Poznań, ul. Młyńska 15<br><span class="lnk">Pokaż na mapie Google</span></p>
+      <div class="p-k">Program <span class="inv">godziny inv.</span></div>
+      <table><tr><td>sob. 30.01</td><td>10:00</td><td><b>szpada</b> K i M</td></tr><tr><td>niedz. 31.01</td><td>9:00</td><td><b>floret</b> K i M</td></tr><tr><td>niedz. 31.01</td><td>13:00</td><td><b>szabla</b> K i M</td></tr></table>
+      <div class="p-k">Zasady</div>
+      <p>Zawody zgodnie z Regulaminem SPWS. Mogą startować weterani i amatorzy, którzy w sezonie 2026/2027 kończą 30 lat, także z innych krajów.</p>
+    </div>
+    <div>
+      <div class="p-k">Zgłoszenia</div>
+      <p>do <b>25 stycznia 2027</b><br><span class="lnk">weteraniszermierki.pl/reg/?evt=…</span><br>Lista zgłoszonych: <span class="lnk">…/lst/?evt=…</span></p>
+      <div class="p-k">Opłata startowa</div>
+      <table><tr><td>1 broń</td><td><b>250 zł</b></td></tr><tr><td>2 bronie</td><td><b>350 zł</b></td></tr><tr><td>3 bronie</td><td><b>400 zł</b></td></tr></table>
+      <div class="p-k">Płatność</div>
+      <p>Odbiorca i numer konta <span class="inv">inv.</span><br>PL00 0000 0000 0000 0000 0000 0000<br>Tytuł: imię, nazwisko, broń, kategoria</p>
+      <div class="p-k">Potwierdzenie obecności</div>
+      <p>najpóźniej 45 minut przed startem danej broni</p>
+      <div class="p-k">Kontakt <span class="inv">inv.</span></div>
+      <p>Jan Przykładowy · tel. 000 000 000<br>organizator@example.org</p>
+    </div>
+  </div>
+  <div style="display:flex;gap:26px;justify-content:center;margin:8px 0 6px">
+    <div class="qr"><svg><use href="#qr"/></svg>Zgłoszenia</div>
+    <div class="qr"><svg><use href="#qr"/></svg>Lista zgłoszonych</div>
+  </div>
+  <div class="p-foot"><img class="spws" src="../assets/SPWS-logo.png" alt="SPWS"><div class="lg sp">SPONSOR</div><div class="lg sp">SPONSOR</div><div class="lg sp">SPONSOR</div><span style="margin-left:auto">stan na 21.12.2026</span></div>
+</div>
+<div class="mk-side">
+<p><strong>Idea.</strong> The letter that fencers know, made clean. The sequence of the blocks is the sequence of the Opole and Gdańsk letters.</p>
+<ul>
+<li>Good: familiar for each organizer and each fencer. One page. Prints well.</li>
+<li>Good: room for many blocks of group C on a second page.</li>
+<li>Weak: on a phone the reader must zoom.</li>
+<li>Weak: the two QR codes come last on the page.</li>
+</ul>
+</div>
+</div>
+</div>
+
+<!-- ================= M2 ================= -->
+<div class="mk">
+<div class="mk-head"><b>M2 · Phone page, action first</b><span class="chip plain">web page</span><span class="chip plain">buttons before text</span></div>
+<div class="mk-row">
+<div class="phone verbatim"><div class="scr">
+  <div class="hero">
+    <div style="display:flex;gap:10px;align-items:center">
+      <div class="lg org" style="width:52px;height:52px;background:#fff">LOGO</div>
+      <div><div class="p-h">III Puchar Polski Weteranów w Szermierce</div><div class="p-code">PPW3-2026-2027</div></div>
+    </div>
+    <div style="margin-top:9px"><span class="wp">szpada</span><span class="wp">floret</span><span class="wp">szabla</span></div>
+  </div>
+  <div class="row"><div class="ic">📅</div><div><b>30–31 stycznia 2027</b><small>sobota–niedziela · Dodaj do kalendarza</small></div></div>
+  <div class="row"><div class="ic">📍</div><div><b>Poznań, ul. Młyńska 15</b><small class="lnk">Otwórz w Mapach Google</small></div></div>
+  <div class="row"><div class="ic">💳</div><div><b>250 zł · 350 zł · 400 zł</b><small>1 broń · 2 bronie · 3 bronie</small></div></div>
+  <div class="btn pri">Zgłoś się do 25 stycznia</div>
+  <div class="btnrow"><div class="btn sec">Lista zgłoszonych</div><div class="btn sec">Zadzwoń do organizatora</div></div>
+  <div style="height:10px"></div>
+  <div class="acc">Program <span>sob. szpada · niedz. floret, szabla ▾</span></div>
+  <div class="acc">Płatność <span>▾</span></div>
+  <div class="acc">Zasady i potwierdzenie obecności <span>▾</span></div>
+  <div class="acc">Nagrody <span>▾</span></div>
+  <div class="acc">Dojazd i parking <span>▾</span></div>
+  <div class="acc">Kolacja po zawodach <span>▾</span></div>
+  <div style="padding:10px 14px 0;display:flex;gap:8px;align-items:center;flex-wrap:wrap"><img class="spws" src="../assets/SPWS-logo.png" alt="SPWS" style="height:26px"><div class="lg sp">SPONSOR</div><div class="lg sp">SPONSOR</div></div>
+  <div style="padding:6px 14px 0;font-size:10px;color:var(--p-mut)">Pobierz PDF · Pobierz grafikę · stan na 21.12.2026</div>
+</div></div>
+<div class="mk-side">
+<p><strong>Idea.</strong> The four facts that each fencer needs come first: when, where, how much, the last day. The red button opens the form. The other blocks open with one tap.</p>
+<ul>
+<li>Good: the best view on a phone. No zoom. One tap for the form, the map and the phone call.</li>
+<li>Good: a long letter stays short, because each block of group C is closed at first.</li>
+<li>Good: no QR code on this view, because the reader is on the phone already.</li>
+<li>Weak: it is not a document to print. The PDF view covers that.</li>
+</ul>
+</div>
+</div>
+</div>
+
+<!-- ================= M3 ================= -->
+<div class="mk">
+<div class="mk-head"><b>M3 · Fact sheet</b><span class="chip plain">PDF, A4</span><span class="chip plain">tiles and a QR column</span></div>
+<div class="mk-row">
+<div class="paper verbatim">
+  <div style="display:flex;gap:14px;align-items:center">
+    <div class="lg org">LOGO<br>ORGANIZATORA</div>
+    <div style="flex:1">
+      <div class="p-h" style="font-size:25px">III Puchar Polski Weteranów w Szermierce</div>
+      <div class="p-code">PPW3-2026-2027</div>
+      <div style="margin-top:4px"><span class="wp">szpada</span><span class="wp">floret</span><span class="wp">szabla</span></div>
+    </div>
+  </div>
+  <div style="display:grid;grid-template-columns:1fr 108px;gap:16px;margin-top:6px;flex:1">
+    <div>
+      <div class="tiles">
+        <div class="tile"><i>Kiedy</i><b>30–31 stycznia 2027</b>sobota–niedziela</div>
+        <div class="tile"><i>Gdzie</i><b>Poznań</b>ul. Młyńska 15 · <span class="lnk">mapa</span></div>
+        <div class="tile"><i>Opłata startowa</i><b>250 · 350 · 400 zł</b>1 · 2 · 3 bronie</div>
+        <div class="tile" style="background:#fbe9e7"><i style="color:var(--p-red)">Zgłoszenia do</i><b>25 stycznia 2027</b>online, kod QR obok</div>
+      </div>
+      <div class="p-k">Program <span class="inv">godziny inv.</span></div>
+      <table><tr><td><b>Sobota 30.01</b></td><td>10:00 szpada</td><td>finały ok. 17:00</td></tr><tr><td><b>Niedziela 31.01</b></td><td>9:00 floret</td><td>finały ok. 12:00</td></tr><tr><td></td><td>13:00 szabla</td><td>finały ok. 16:00</td></tr></table>
+      <div class="two" style="margin-top:2px">
+        <div><div class="p-k">Płatność <span class="inv">inv.</span></div><p>Odbiorca, PL00 0000 0000 …<br>Tytuł: imię, nazwisko, broń, kategoria</p></div>
+        <div><div class="p-k">Warto wiedzieć</div><p>Potwierdzenie obecności 45 min przed startem. Zawody zgodnie z Regulaminem SPWS.</p></div>
+        <div><div class="p-k">Nagrody</div><p>Medale i dyplomy za miejsca 1–3.</p></div>
+        <div><div class="p-k">Kontakt <span class="inv">inv.</span></div><p>Jan Przykładowy · 000 000 000<br>organizator@example.org</p></div>
+      </div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:14px;align-items:center;background:var(--p-soft);border-radius:10px;padding:12px 8px">
+      <div class="qr"><svg><use href="#qr"/></svg>Zgłoś się<small>/reg/?evt=…</small></div>
+      <div class="qr"><svg><use href="#qr"/></svg>Lista zgłoszonych<small>/lst/?evt=…</small></div>
+      <div class="qr"><svg><use href="#qr"/></svg>Dojazd<small>Mapy Google</small></div>
+    </div>
+  </div>
+  <div class="p-foot"><img class="spws" src="../assets/SPWS-logo.png" alt="SPWS"><span>Partnerzy:</span><div class="lg sp">SPONSOR</div><div class="lg sp">SPONSOR</div><div class="lg sp">SPONSOR</div><span style="margin-left:auto">stan na 21.12.2026</span></div>
+</div>
+<div class="mk-side">
+<p><strong>Idea.</strong> A sheet for the notice board of a club and for an e-mail. The reader gets the four facts in two seconds, and the QR column is always in view.</p>
+<ul>
+<li>Good: the fastest read on paper. Three QR codes: the form, the entry list and the map.</li>
+<li>Good: the schedule has its own table, thus a two-day event is clear.</li>
+<li>Weak: less room for long text. A long greeting does not fit.</li>
+</ul>
+</div>
+</div>
+</div>
+
+<!-- ================= M4 ================= -->
+<div class="mk">
+<div class="mk-head"><b>M4 · Step by step</b><span class="chip plain">web page</span><span class="chip plain">the path of the fencer</span></div>
+<div class="mk-row">
+<div class="phone verbatim"><div class="scr">
+  <div style="padding:14px 14px 8px;display:flex;gap:10px;align-items:center;border-bottom:3px solid var(--p-red)">
+    <div class="lg org" style="width:46px;height:46px">LOGO</div>
+    <div><div class="p-h" style="font-size:18px">III Puchar Polski Weteranów w Szermierce</div><div class="p-code">PPW3-2026-2027 · szpada · floret · szabla</div></div>
+  </div>
+  <div style="height:6px"></div>
+  <div class="step"><div class="n">1</div><div class="b"><b>Zgłoś się do 25 stycznia</b><small>Formularz zajmuje 2 minuty.</small><span class="lnk">Otwórz formularz</span> · <span class="lnk">Lista zgłoszonych</span></div></div>
+  <div class="step"><div class="n">2</div><div class="b"><b>Opłać start</b><small>250 zł · 350 zł · 400 zł (1 · 2 · 3 bronie)</small><small>Konto <span class="inv">inv.</span> PL00 0000 … · <span class="lnk">Kopiuj numer</span></small></div></div>
+  <div class="step"><div class="n">3</div><div class="b"><b>Przyjedź do Poznania</b><small>ul. Młyńska 15</small><span class="lnk">Otwórz w Mapach Google</span><small>Parking i noclegi ▾</small></div></div>
+  <div class="step"><div class="n">4</div><div class="b"><b>Potwierdź obecność</b><small>45 minut przed startem swojej broni</small></div></div>
+  <div class="step"><div class="n">5</div><div class="b"><b>Walcz</b><small>sob. 30.01 · 10:00 szpada <span class="inv">inv.</span></small><small>niedz. 31.01 · 9:00 floret · 13:00 szabla <span class="inv">inv.</span></small><small>Regulamin SPWS ▾</small></div></div>
+  <div class="step"><div class="n">6</div><div class="b" style="border-left-color:transparent"><b>Zostań z nami</b><small>Dekoracja, nagrody, wspólna kolacja ▾</small></div></div>
+  <div class="row" style="border-top:1px solid var(--p-line)"><div class="ic">☎</div><div><b>Jan Przykładowy <span class="inv">inv.</span></b><small>000 000 000 · organizator@example.org</small></div></div>
+  <div style="padding:10px 14px 0;display:flex;gap:8px;align-items:center;flex-wrap:wrap"><img class="spws" src="../assets/SPWS-logo.png" alt="SPWS" style="height:26px"><div class="lg sp">SPONSOR</div><div class="lg sp">SPONSOR</div></div>
+</div></div>
+<div class="mk-side">
+<p><strong>Idea.</strong> The blocks follow the sequence of what the fencer does: enter, pay, travel, confirm, fence, stay. Each block of group C has a natural place in one step.</p>
+<ul>
+<li>Good: a new fencer or an amateur knows what to do next. No block is without context.</li>
+<li>Good: the same sequence works as a numbered list in the PDF file.</li>
+<li>Weak: the date of the event is not the first thing that the reader sees.</li>
+<li>Weak: an experienced fencer reads more text than in M2.</li>
+</ul>
+</div>
+</div>
+</div>
+
+<!-- ================= M5 ================= -->
+<div class="mk">
+<div class="mk-head"><b>M5 · Picture card</b><span class="chip plain">PNG picture, square</span><span class="chip plain">Facebook, WhatsApp, a news post</span></div>
+<div class="mk-row">
+<div class="card verbatim">
+  <div class="hero" style="flex:1;display:flex;flex-direction:column;padding:20px">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start">
+      <div class="lg org" style="background:#fff;width:66px;height:66px">LOGO</div>
+      <div class="p-code" style="text-align:right">PPW3-2026-2027</div>
+    </div>
+    <div class="p-h" style="font-size:29px;margin-top:14px">III Puchar Polski Weteranów w Szermierce</div>
+    <div><span class="wp">szpada</span><span class="wp">floret</span><span class="wp">szabla</span></div>
+    <div style="display:flex;justify-content:space-between;align-items:flex-end;margin-top:auto;gap:12px">
+      <div style="font-size:17px;line-height:1.35"><b style="font-size:23px">30–31 stycznia 2027</b><br>Poznań, ul. Młyńska 15<br><span style="background:var(--p-red);padding:1px 8px;border-radius:5px;font-weight:800;font-size:14px">zgłoszenia do 25 stycznia</span></div>
+      <div class="qr" style="background:#fff;padding:6px;border-radius:8px"><svg style="width:92px;height:92px"><use href="#qr"/></svg>Komunikat i zgłoszenia</div>
+    </div>
+  </div>
+  <div style="display:flex;gap:10px;align-items:center;padding:8px 20px;background:#fff"><img class="spws" src="../assets/SPWS-logo.png" alt="SPWS" style="height:28px"><div class="lg sp">SPONSOR</div><div class="lg sp">SPONSOR</div><div class="lg sp">SPONSOR</div><span style="margin-left:auto;font-size:10px;color:var(--p-mut)">opłata od 250 zł</span></div>
+</div>
+<div class="mk-side">
+<p><strong>Idea.</strong> A picture that the organizer shares in a group chat or puts in a news post. It holds only group A. One QR code opens the full letter on the phone.</p>
+<ul>
+<li>Good: it fits how organizers publish today. Two letters of 13 are only pictures.</li>
+<li>Good: the picture never holds old details for long, because the details are behind the QR code.</li>
+<li>Weak: it is not a full letter. It needs the web page (M2 or M4).</li>
+</ul>
+</div>
+</div>
+</div>
+
+<div class="note accent">
+<p class="lede">How the five mockups fit together</p>
+<p>M2 and M4 are two options for the web page. M1 and M3 are two options for the PDF file. M5 is the picture card. My recommendation is M2 for the web page, M3 for the PDF file and M5 for the picture.</p>
+</div>
+</section>
+
+<section>
+<p class="kicker">05 · Decide this first</p>
+<h2>Ten decisions for you</h2>
+<p>Option A is my recommendation in each line. Answer in chat, for example “D1 A, D3 M2 + M3 + M5”.</p>
+<div class="tablewrap"><table>
+<thead><tr><th>No.</th><th>Question</th><th>A <span class="rec">recommended</span></th><th>B</th><th>C</th></tr></thead>
+<tbody>
+<tr><td>D1</td><td>Which formats does the function give?</td><td>Web page, PDF file, picture card.</td><td>A, and a Word document as an extra download.</td><td>Only a Word document and a PDF file.</td></tr>
+<tr><td>D2</td><td>Who fills the parts of the organizer?</td><td>The organizer, from a private link with a token. An admin can do it too.</td><td>Only an admin, in the Event form.</td><td>The organizer signs in with an account.</td></tr>
+<tr><td>D3</td><td>Which mockups go forward?</td><td>M2 for the web page, M3 for the PDF file, M5 for the picture.</td><td>M4 for the web page, M1 for the PDF file, M5 for the picture.</td><td>Your own mix.</td></tr>
+<tr><td>D4</td><td>Which languages?</td><td>Polish and English, with a switch. The standard text exists in the two languages.</td><td>Polish only.</td><td></td></tr>
+<tr><td>D5</td><td>What does the default schedule of a two-day event hold?</td><td>Epee on Saturday, foil and sabre on Sunday, with the start times 10:00, 9:00 and 13:00. The organizer changes them.</td><td>The same days, with empty start times.</td><td></td></tr>
+<tr><td>D6</td><td>For which events?</td><td>Each event with SPWS as the organizer (PPW, MPW). The blocks permit an EVF event in Poland later.</td><td>Also the EVF event in Poland from the start, with the EVF format text in English.</td><td></td></tr>
+<tr><td>D7</td><td>Does the letter of the function go into <code>url_invitation</code>?</td><td>Yes, when the organizer publishes the letter. The calendar button „Komunikat” then opens the web page.</td><td>No. An admin sets the link by hand, as today.</td><td></td></tr>
+<tr><td>D8</td><td>Where do the sponsor logos come from?</td><td>Two rows. The organizer adds the partners of the event. An admin sets the partners of SPWS one time for the season.</td><td>Only the organizer adds logos.</td><td></td></tr>
+<tr><td>D9</td><td>Does the public letter show the bank account?</td><td>Yes, as each letter of today does, with a „Kopiuj numer” button.</td><td>No. The fencer gets the account after the entry.</td><td></td></tr>
+<tr><td>D10</td><td>What occurs when the organizer changes a published letter?</td><td>The letter shows „stan na” with the date and a short list of what changed.</td><td>The letter shows only the date.</td><td></td></tr>
+</tbody></table></div>
+<p>Decision D8 touches your page about UI themes and sponsor logos of 8 Dec 2026, which is not signed. The plan of this function must use the same sponsor data, not a second copy.</p>
+</section>
+
+<section>
+<p class="kicker">06 · Issues</p>
+<h2>Issues that the research found</h2>
+<div class="tablewrap"><table>
+<thead><tr><th>No.</th><th>Issue</th><th>Effect on this work</th></tr></thead>
+<tbody>
+<tr><td>I1</td><td>On PROD the name of <code>PPW3-2026-2027</code> is equal to its code.</td><td>The letter header shows the code two times. An admin must write the name.</td></tr>
+<tr><td>I2</td><td>The address of <code>PPW3-2026-2027</code> is „Młyńska 15”, with no venue name and no city.</td><td>The function adds the city from <code>txt_location</code> to the map link.</td></tr>
+<tr><td>I3</td><td>The Opole 2026 letter says that entries end on 20 September 2026. PROD holds 25 September 2026 for <code>PPW1-2026-2027</code>. I do not know which date is correct.</td><td>It shows why the letter must read the event data.</td></tr>
+<tr><td>I4</td><td>The two SPWS events of this season have no organizer e-mail, no payee and no account number on PROD.</td><td>Blocks A7 and B6 are empty until a person fills the fields.</td></tr>
+<tr><td>I5</td><td>The short links and the QR codes (FR-200, FR-201) are built and not released.</td><td>Blocks A5 and A6 need them. This function comes after that release, or it uses the long links first.</td></tr>
+<tr><td>I6</td><td>I did not read 3 PDF letters and 2 picture letters of the association site as text. The site shows a visitor check to my reader, and the browser pane showed an empty page for the PDF file.</td><td>The 3 letters are Szczecin 2025, Poznań 2025 and Gdańsk of April 2026. Send me the files if you want them in the count.</td></tr>
+<tr><td>I7</td><td><code>scripts/cloud-sql.sh</code> in a new worktree finds no <code>.env</code> file. It then uses the token of the environment and gets HTTP 401. I ran the script of the primary checkout for the read-only queries.</td><td>A small fix for a later plan: the script reads the <code>.env</code> file of the primary checkout.</td></tr>
+<tr><td>I8</td><td>A new worktree has no code graph, and <code>scripts/refresh-graph.sh</code> refuses to make the first one. The primary checkout is 248 commits behind <code>origin/main</code>.</td><td>This page uses the database schema and the documentation index, not the graph. The plan needs the graph first.</td></tr>
+</tbody></table></div>
+</section>
+
+<section>
+<p class="kicker">07 · Next</p>
+<h2>What comes after your answers</h2>
+<ol>
+<li>You answer D1 to D10 in chat.</li>
+<li>I correct the content blocks and the selected mockups from your remarks.</li>
+<li>You tell me to plan.</li>
+<li>I write the plan page with a flow diagram and a sequence diagram of the function.</li>
+</ol>
+</section>
+
+<p class="foot">Sources: PROD read-only queries of 21 Dec 2026 (<code>tbl_event</code>, <code>tbl_organizer</code>) · the 50 links of <code>url_invitation</code> · ADR-079, ADR-084, ADR-087, ADR-118, ADR-126 · plan page shorter-registration-links-and-qr-codes-plan-2026-12-20.html</p>
+</div>
+</body>
+</html>

@@ -57,6 +57,10 @@ const COLORS: Record<string, string> = {
   // The drilldown modal (9 Dec 2026): it passes its own palette checks and makes no
   // pair of the nine colours worse (issue M4 of the drilldown plan).
   drilldown: '#b5179e',
+  // The two pages of the invitation letter (21 Dec 2026, FR-202, FR-203): each passes its
+  // own palette checks, and the worst pair of the list does not change.
+  letter: '#0f8fa3',
+  'letter-parts': '#8c6d1f',
 }
 
 /** A form with no colour here (a new entry of the registry) gets the neutral colour. */
