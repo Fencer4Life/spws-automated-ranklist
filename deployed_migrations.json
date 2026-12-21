@@ -292,8 +292,8 @@
     "schema_fingerprint": "2bbea39b54fe4bfd774bb75dfba76a13"
   },
   "prod": {
-    "last_updated": "2026-12-20T19:25:15Z",
-    "last_sha": "a8d5f49acd88a84cfaffed55dbd71e82d5b00ef8",
+    "last_updated": "2026-12-21T07:25:08Z",
+    "last_sha": "2bd26184b170a2854fafc906ccad94e6b6407ba9",
     "applied": [
       "20250301000001_enums_tables_indexes.sql",
       "20250301000002_rls_policies.sql",
@@ -577,8 +577,10 @@
       "20261226000002_fencing_club_data.sql",
       "20261226000003_registration_club_link.sql",
       "20261226000004_registration_club_functions.sql",
-      "20261226000005_connect_old_club_texts.sql"
+      "20261226000005_connect_old_club_texts.sql",
+      "20261227000001_event_short_links.sql",
+      "20261227000002_event_short_links_comment.sql"
     ],
-    "schema_fingerprint": "9a8e6a2d3a387b6d7b7cf6cea65a7ad9"
+    "schema_fingerprint": "2bbea39b54fe4bfd774bb75dfba76a13"
   }
 }
