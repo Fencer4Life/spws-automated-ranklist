@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Invitation letter as a proposal of ready parts · plan · rev 3</title>
+<title>Invitation letter as a proposal of ready parts · plan · rev 4</title>
 <style>
   :root{
     --bg:#e8ecf3; --surface:#ffffff; --surface-2:#dce2ec;
@@ -171,15 +171,16 @@
 </svg>
 <div class="wrap">
 
-<p class="eyebrow">Plan · rev 3 · 21 Dec 2026 · rev 2 signed and built · rev 3 signed on 21 Dec 2026, K1 to K4 = A</p>
+<p class="eyebrow">Plan · rev 4 · 21 Dec 2026 · rev 2 and rev 3 signed and built · rev 4 signed on 21 Dec 2026, T1 to T3 = A, F1 to F6 = A</p>
 <h1>The invitation letter is a proposal that the organizer can take, cut or refuse</h1>
 <p class="dek">This plan answers your question about the liberty of the organizer. The organizer owes us <b>no work</b>. We give ready parts, and the organizer takes all of them, some of them or none.</p>
 <div class="meta">
   <span class="pill"><span class="dot"></span>rev 2: signed and built</span>
-  <span class="pill"><span class="dot"></span>E1 to E4 answered on 21 Dec 2026</span>
   <span class="pill"><span class="dot"></span>rev 3 signed: K1 to K4 = A</span>
+  <span class="pill"><span class="dot"></span>rev 4 signed: T1 to T3 = A, F1 to F6 = A</span>
 </div>
-<p><b>Rev 3: read section 00 first.</b> It holds each change of this revision. A line that starts with „Rev 3” in a later section shows where rev 3 replaces the text of rev 2.</p>
+<p><b>Rev 4: read section „Revision 4” first.</b> It is the only open part of this page.</p>
+<p><b>Rev 3: read section 00.</b> It holds each change of this revision. A line that starts with „Rev 3” in a later section shows where rev 3 replaces the text of rev 2.</p>
 <p>Read order of rev 2: 01 your answers, 02 the answer to your question, 03 the UI mocks, 04 the diagrams, 05 the locked decisions. Sections 06 to 11 are the build details. The research page of this morning stays as it is: <code>doc/plans/invitation-letter-template-research-and-mockups-2026-12-21.html</code>.</p>
 
 <section>
@@ -197,6 +198,141 @@
 <tr><td>Word file</td><td>A <code>.docx</code> file with the full proposal of the letter. The organizer can change each word.</td><td>the user, 21 Dec 2026</td></tr>
 <tr><td>Event form</td><td>The admin form of one event, section „Rejestracja SPWS”.</td><td><code>frontend/src/components/EventManager.svelte</code></td></tr>
 <tr><td>short link, QR code</td><td>As FR-200 and FR-201 define them. They are on <code>main</code> since 21 Dec 2026.</td><td><code>frontend/src/lib/shortLink.ts</code>, <code>frontend/src/lib/qrCode.ts</code></td></tr>
+</tbody></table></div>
+</section>
+
+<section>
+<p class="kicker">Revision 4 · signed 21 Dec 2026</p>
+<h2>The proposed schedule: sabre at 9:00 and foil at 12:00, each in its own row</h2>
+<p>You looked at the Word file and wrote:</p>
+<blockquote class="verbatim">in the Word document template lets separate foil and sabre. make sabre start at 9 AM foil start at 12</blockquote>
+
+<h3>Before and after</h3>
+<div class="tablewrap"><table>
+<thead><tr><th>Before (built)</th><th>After (rev 4)</th></tr></thead>
+<tbody>
+<tr><td>sobota 30.01 · [godz.] · <b>szpada</b><br>niedziela 31.01 · [godz.] · <b>floret, szabla</b></td><td>sobota 30.01 · [godz.] · <b>szpada</b><br>niedziela 31.01 · 9:00 · <b>szabla</b><br>niedziela 31.01 · 12:00 · <b>floret</b></td></tr>
+</tbody></table></div>
+<p>The dates in this table are an example. The line „Propozycja, do potwierdzenia przez organizatora” stays above the table. The organizer can change each time in Word.</p>
+
+<h3>Decide this first: T1 to T3</h3>
+<div class="tablewrap"><table>
+<thead><tr><th>No.</th><th>Question</th><th>A (my recommendation)</th><th>B</th></tr></thead>
+<tbody>
+<tr><td>T1</td><td>The start time of epee on the first day. You gave no time for it.</td><td><span class="rec">recommended</span> It stays „[godz.]”. I do not invent a time.</td><td>A time that you give, for example 10:00.</td></tr>
+<tr><td>T2</td><td>The part „Program (propozycja)” of the Parts page. The same function makes it and the table of the Word file.</td><td><span class="rec">recommended</span> The two change together. The organizer who copies one part gets the same schedule as the Word file.</td><td>Only the Word file changes. This needs a second schedule function.</td></tr>
+<tr><td>T3</td><td>Which events get the two rows with the times?</td><td><span class="rec">recommended</span> Only an event of two days with epee, foil and sabre. That is your default: epee on Saturday, foil and sabre on Sunday. Each other event keeps its rows with „[godz.]”.</td><td>Also an event of one day with foil and sabre: sabre at 9:00 and foil at 12:00. Each other weapon gets its own row with „[godz.]”.</td></tr>
+</tbody></table></div>
+
+<h3>What the build changes</h3>
+<div class="tablewrap"><table>
+<thead><tr><th>File</th><th>Change</th></tr></thead>
+<tbody>
+<tr><td><code>frontend/src/lib/letterContent.ts</code></td><td><code>scheduleProposal</code> gives three lines for the case of T3. Epee is on day 1 with no time. Sabre is on day 2 at 9:00, and foil is on day 2 at 12:00. A line can hold a start time. The schedule part shows the time of a line, or „[godz.]” for a line with no time.</td></tr>
+<tr><td><code>frontend/src/lib/letterDocx.ts</code></td><td>The table of the Word file shows the time of a line in black, and „[godz.]” in grey as today.</td></tr>
+<tr><td>ADR-133 section 5, FR-203, RTM, handbook</td><td>One sentence each: the proposal gives sabre at 9:00 and foil at 12:00 on the second day.</td></tr>
+</tbody></table></div>
+<p>The change adds no table, no migration, no control and no telemetry name. The Letter page shows no schedule, as today. The parts call each other as before, thus this revision needs no new diagram.</p>
+
+<h3>Tests, written before the code</h3>
+<div class="tablewrap"><table>
+<thead><tr><th>ID</th><th>The test proves</th></tr></thead>
+<tbody>
+<tr><td>LCONT.06 (changed)</td><td>Two days and three weapons give three lines in this sequence. Epee is on day 1 with no time. Sabre is on day 2 at 9:00, and foil is on day 2 at 12:00. One day gives one line with no time. Two days and two weapons give one weapon each day with no time.</td></tr>
+<tr><td>LCONT.13 (new)</td><td>The schedule part of the Parts page has the rows „9:00 · szabla” and „12:00 · floret”, and „[godz.]” for epee, in Polish and in English.</td></tr>
+<tr><td>LDOCX.06 (new)</td><td>The Word file has three schedule rows. Sabre has 9:00, foil has 12:00, and no row holds two weapons.</td></tr>
+</tbody></table></div>
+
+<h3>Steps</h3>
+<ol class="steps">
+<li>You answer T1 to T3 and F1 to F6, and you sign rev 4 in chat.</li>
+<li>I write the tests, and I record the red result.</li>
+<li>I write the code and the four document sentences.</li>
+<li>I make a new picture of the Word file for the screens sheet.</li>
+<li>You make one Facebook post with the text and the picture, on a computer and on a phone.</li>
+<li>I run the preflight with its log.</li>
+</ol>
+<p>The change is small and touches no database object. I ask the review session for a plan review only if you tell me to. The merge review of the branch covers the change.</p>
+</section>
+
+<section>
+<p class="kicker">Revision 4 · part 2 · signed 21 Dec 2026</p>
+<h2>A ready post for Facebook</h2>
+<p>You asked:</p>
+<blockquote class="verbatim">also how do we support facebook post friendly copy paste?</blockquote>
+
+<h3>What we have today, and why it is not sufficient</h3>
+<ul>
+<li>The Parts page has „Kopiuj cały tekst”. It copies each text part as formatted text and as plain text.</li>
+<li>A Facebook post takes only plain text. It drops bold text, headings and tables. The fee table and the schedule table then become loose lines.</li>
+<li>The full text is long. It holds the payment account, the rules and the proposed schedule. A post needs the five facts and one link.</li>
+<li>Facebook makes a preview card from the first link of a post. Its reader runs no script. <code>register.html</code> has no preview data, thus the card shows only „SPWS — Rejestracja na zawody”.</li>
+<li>A post with a picture gets more readers. The Parts page gives the QR codes as PNG files, and no other picture.</li>
+</ul>
+
+<h3>The proposal: one more button, „Kopiuj FB post”</h3>
+<p>You gave the name of the button on 21 Dec 2026: „Kopiuj FB post”. The English text is “Copy FB post”.</p>
+<p>The button copies a short plain text. Line breaks and empty lines give the structure, because Facebook keeps them. The organizer pastes it and can change each word. This is the post for the invented demo event:</p>
+<div class="paper verbatim" style="aspect-ratio:auto;white-space:pre-line;font-size:16px">⚔️ 9 Puchar Polski Weteranów
+szpada · floret · szabla
+
+📅 30–31 stycznia 2100 (sobota–niedziela)
+📍 Miastowo, Hala Przykładowa, ul. Testowa 15
+💶 250 zł · 350 zł · 400 zł (1, 2, 3 bronie)
+
+✍️ Zgłoszenia do 25 stycznia: example.org/reg/?evt=…
+📋 Lista zgłoszonych: example.org/lst/?evt=…
+
+Aktualny termin zgłoszeń: zawsze pod linkiem.</div>
+<p>Each value in the box is invented.</p>
+
+<h3>The QR codes in the post</h3>
+<p>You asked on 21 Dec 2026:</p>
+<blockquote class="verbatim">can we add the QR codes to the FB post?</blockquote>
+<ul>
+<li>The text of a Facebook post cannot hold a picture. A picture is an attachment of the post.</li>
+<li>One copy cannot give the text and the picture together in a way that Facebook takes. Facebook takes the text or the picture of a paste, not the two.</li>
+<li>The share menu of a phone can give a picture to the Facebook app. The app then drops the text that comes with it.</li>
+<li>Thus the safe way has two steps: paste the text, then paste or attach one picture.</li>
+</ul>
+<p>Decision F6 below makes the second step one tap: one ready picture with the QR codes. I did not test a paste in Facebook, because I do not sign in there. You test one post before the release (step 5 of this revision).</p>
+
+<h3>Decide this first: F1 to F6</h3>
+<div class="tablewrap"><table>
+<thead><tr><th>No.</th><th>Question</th><th>A (my recommendation)</th><th>B</th></tr></thead>
+<tbody>
+<tr><td>F1</td><td>A button „Kopiuj FB post” on the Parts page, next to „Kopiuj cały tekst”.</td><td><span class="rec">recommended</span> Yes. It copies the short plain text of the box above. A fact with no data has no line.</td><td>No button. The organizer uses „Kopiuj cały tekst” and cuts.</td></tr>
+<tr><td>F2</td><td>The marks at the start of the lines.</td><td><span class="rec">recommended</span> One emoji for each line, as in the box. A post has no bold text and no list, and the emoji help the eye on a phone.</td><td>No emoji. Plain lines only.</td></tr>
+<tr><td>F3</td><td>What does the post leave out?</td><td><span class="rec">recommended</span> The payment account, the rules and the proposed schedule. They are behind the link. An account number in a public post is a risk of a wrong transfer after a change.</td><td>The post holds each text part.</td></tr>
+<tr><td>F4</td><td>The preview card of the link in Facebook.</td><td><span class="rec">recommended</span> Now: fixed preview data in <code>register.html</code>: a title, one sentence and the SPWS logo. The card is then the same for each event, but it looks correct. A card with the name and the date of one event needs a page that the server makes. That is a second plan.</td><td>No change now.</td></tr>
+<tr><td>F5</td><td>A picture for the post.</td><td><span class="rec">recommended</span> Now: the hint below the button says „Dodaj obraz, np. kod QR zgłoszeń”. The ready picture card (mockup M5) stays in the second plan of decision P10.</td><td>Plan the picture card now.</td></tr>
+<tr><td>F6</td><td>The QR codes for the post.</td><td><span class="rec">recommended</span> A second button next to „Kopiuj FB post”: „Kopiuj obraz QR”, with „Pobierz PNG” for a phone. It gives one picture: the event name, the QR code „Zgłoszenia” and the QR code „Lista zgłoszonych”, each with its label. The organizer pastes the text, then pastes the picture. With this decision the hint of F5 names this button.</td><td>No new picture. The organizer uses the buttons of the single QR codes, which the page has today, and attaches two pictures.</td></tr>
+</tbody></table></div>
+
+<h3>What the build changes</h3>
+<div class="tablewrap"><table>
+<thead><tr><th>File</th><th>Change</th></tr></thead>
+<tbody>
+<tr><td><code>frontend/src/lib/letterContent.ts</code></td><td>A new function <code>letterPost</code> makes the plain text from the same event data and the same links as the parts.</td></tr>
+<tr><td><code>frontend/src/components/LetterParts.svelte</code></td><td>The button „Kopiuj FB post” and its hint. The button says „Skopiowano” after the copy.</td></tr>
+<tr><td><code>frontend/src/lib/qrCode.ts</code></td><td>A new function makes the one picture of F6 in the browser. It is a white PNG with the event name and the QR codes with their labels. An event with no entry list link gets one QR code.</td></tr>
+<tr><td><code>frontend/register.html</code></td><td>The fixed preview data of F4 (<code>og:title</code>, <code>og:description</code>, <code>og:image</code>).</td></tr>
+<tr><td><code>frontend/src/lib/telemetry/registry.ts</code>, locale files</td><td>One new telemetry name and the new texts in Polish and English.</td></tr>
+</tbody></table></div>
+<p>The new control gets the telemetry name <code>parts-copy-post</code> in the form <code>letter-parts</code> (ADR-126). With F6 A, the two picture controls get the names <code>parts-post-qr-copy</code> and <code>parts-post-qr-png</code>. Your signature of rev 4 signs these names. Its count shows how many organizers take the post.</p>
+
+<h3>Tests, written before the code</h3>
+<div class="tablewrap"><table>
+<thead><tr><th>ID</th><th>The test proves</th></tr></thead>
+<tbody>
+<tr><td>LPOST.01</td><td>The post has the full name, the weapons, the dates, the place, the fee, the last day and the two links, in this sequence.</td></tr>
+<tr><td>LPOST.02</td><td>The post is plain text: no tag, no table. It holds no account number, no rules and no schedule.</td></tr>
+<tr><td>LPOST.03</td><td>A fact with no data has no line: no fee, no entry list link, no place.</td></tr>
+<tr><td>LPOST.04</td><td>PROD with the switch on gives the short links. Each other case gives the stored links.</td></tr>
+<tr><td>LPOST.05</td><td>„Kopiuj FB post” puts the text on the clipboard as plain text and says „Skopiowano”. The post has an English form.</td></tr>
+<tr><td>LPOST.07–08</td><td>„Kopiuj obraz QR” puts one PNG picture on the clipboard, and „Pobierz PNG” gives the same picture as a file. The picture holds two QR codes, or one for an event with no entry list link.</td></tr>
+<tr><td>LPOST.06</td><td><code>register.html</code> has the three preview values of F4.</td></tr>
+<tr><td>TMGATE</td><td>The gate of the Form registry passes with the new name.</td></tr>
 </tbody></table></div>
 </section>
 

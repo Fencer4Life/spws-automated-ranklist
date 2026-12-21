@@ -1,6 +1,6 @@
 # ADR-133: The Invitation Letter Is a Proposal of Ready Parts
 
-**Status:** Accepted (the user signed the draft with plan `doc/plans/invitation-letter-ready-parts-plan-2026-12-21.html` rev 2 on 2026-12-21: "Sign, proceed with the build". Built 2026-12-21, not released.) Amended 2026-12-21 (the user signed plan rev 3 with the draft amendment: "Sign, K1-K4 = A").
+**Status:** Accepted (the user signed the draft with plan `doc/plans/invitation-letter-ready-parts-plan-2026-12-21.html` rev 2 on 2026-12-21: "Sign, proceed with the build". Built 2026-12-21, not released.) Amended 2026-12-21 (the user signed plan rev 3 with the draft amendment: "Sign, K1-K4 = A"). Amended again 2026-12-21 with plan rev 4 ("Sign, T1-T3 = A, F1-F6 = A").
 **Date:** 2026-12-21
 **Relates to:** [ADR-079](079-event-self-registration-identity.md) (the registration link, the entry list link, the short links and the QR codes of an event), [ADR-084](084-calendar-quarter-barrel-event-card.md) (the calendar card and its button „Komunikat organizatora”), [ADR-087](087-pzsz-senior-calendar-source.md) and [ADR-118](118-event-details-cert-to-prod-scraper-contract.md) (the link of an invitation letter in `tbl_event.url_invitation`), [ADR-126](126-telemetry-anonymous-counts-form-registry-health-dashboard.md) (the two new forms of the Form registry).
 **Source:** `frontend/src/lib/letterContent.ts`, `frontend/src/lib/letterDocx.ts`, `frontend/src/components/LetterPage.svelte`, `frontend/src/components/LetterParts.svelte`, `supabase/migrations/20261228000001_event_letter_token.sql`, `doc/plans/invitation-letter-template-research-and-mockups-2026-12-21.html`
@@ -51,7 +51,9 @@ An admin or an organizer can share the link of the Letter page. The Letter page 
 
 ### 5 · The system stores no content of the organizer
 
-The system stores no text, no logo and no file of the organizer. The one stored thing of this record is the letter key of section 9. The Word file has places for the logo of the organizer, the start times, the contact and the sponsors. The schedule is a proposal in the Word file and on the Parts page only. It gives epee on the first day, and foil and sabre on the second day, with no start times. The public Letter page shows no schedule.
+The system stores no text, no logo and no file of the organizer. The one stored thing of this record is the letter key of section 9. The Word file has places for the logo of the organizer, the start times, the contact and the sponsors. The schedule is a proposal in the Word file and on the Parts page only.
+
+An event of two days with three weapons gets three rows (amendment of plan rev 4). Epee is on the first day with no start time. Sabre is on the second day at 9:00, and foil is on the second day at 12:00. Each other event gets its rows with no start times. The public Letter page shows no schedule.
 
 ### 6 · Each thing that changes stays behind a link
 
@@ -81,6 +83,15 @@ The owner targets the ready parts at the organizer. A fencer must not reach them
 
 The key closes the page. It does not make the event data secret: the calendar shows the same data. A person who gets the full link from the organizer can open the page until an administrator replaces the key.
 
+### 10 · A ready post for Facebook
+
+A post of social media takes only plain text, and one paste cannot carry a text and a picture. Thus the Parts page gives two things for a post.
+
+- „Kopiuj FB post” copies a short plain text. Each fact is one line with one emoji. The facts are the full name, the weapons, the dates, the place and the fee. Then come the last day with the registration link, and the entry list link. A fact with no data has no line.
+- The post leaves out the payment account, the rules and the proposed schedule. They are behind the link.
+- „Kopiuj obraz QR” and „Pobierz PNG” give one picture. It holds the event name, the QR code of the entries and the QR code of the entry list, each with its label. An event with no entry list link gets one QR code.
+- The head of `register.html` holds preview data (`og:title`, `og:description`, `og:image`). The data is the same for each event. A preview card with the data of one event needs a page that the server makes (open item O2).
+
 ## Alternatives considered
 
 1. **A form where the organizer writes the letter in the system.** Refused for this release. It asks for work before a reward. An organizer with a Word document of the year before does not do that work. Open item O1 keeps it for a later plan.
@@ -103,6 +114,7 @@ The key closes the page. It does not make the event data secret: the calendar sh
 - Changed files: `frontend/register.html` (two more values of `view`), `frontend/src/lib/qrCode.ts` (`qrPngBytes`, the kind `map` of a file name), `frontend/src/components/EventManager.svelte` (the block „Komunikat organizatora” with the controls of the key), `frontend/src/lib/api.ts` (three functions of the key), `frontend/src/lib/telemetry/registry.ts` (the forms `letter` and `letter-parts`). The calendar files `EventCard.svelte` and `CalendarView.svelte` do not change.
 - The telemetry name `letter-parts-link` left the code before its first release. The Form registry keeps it in the list `retired` of the form `letter`.
 - One new dependency of the frontend: `docx` 9.18.0. It is in its own file of the build (79 kB compressed), and the main file grows by 9 kB compressed.
+- Tests of plan rev 4: LCONT.06 (changed), LCONT.13, LDOCX.06, LPOST.01–08. New telemetry names of the form `letter-parts`: `parts-copy-post`, `parts-post-qr-copy`, `parts-post-qr-png`.
 - Tests: EVNAME.01–04, LCONT.01–11, LDOCX.01–05, LPARTS.01–16, LPAGE.01–09, EMLET.01–08, ECLET.03, LKAPI.01–03, LKEY.01–10 (pgTAP) and SEEDKEY.01 (the PROD seed file holds no key table). ECLET.01–02 went away with the calendar button.
 - The plan gave the tests of the token file the names ENVTOKEN.07–09. Those names existed. The tests have the names ENVTOKEN.12–14 ([ADR-036](036-prod-export-local-mirror.md), amendment of 2026-12-21).
 - Defect found and not corrected here: on PROD, 5 of the 6 SPWS events of season 2026-2027 have a name equal to the code. The pages of this record show the full name. The calendar shows the stored name until an administrator types it.
@@ -117,6 +129,13 @@ The user then answered four options: "remove the calendar button and the footer 
 
 The amendment changes sections 2, 4 and 5 of the decision, adds section 9, and adds alternatives 7 to 10. The decision diagram is redrawn. The first text of section 5 said that the release adds no table. That does not hold: the release adds one table and two functions.
 
+## Amendment of 2026-12-21 · the schedule gets two start times, and the Parts page gets a post for Facebook
+
+The user looked at the Word file and wrote: "lets separate foil and sabre. make sabre start at 9 AM foil start at 12". The user also asked: "how do we support facebook post friendly copy paste?". The user named the button „Kopiuj FB post” and asked for the QR codes in the post. Plan rev 4 holds the decisions T1 to T3 and F1 to F6, and the user signed it: "Sign, T1-T3 = A, F1-F6 = A".
+
+The amendment changes the schedule sentence of section 5 and adds section 10. The decision diagram does not change: the three ways of the organizer and the question about the own letter stay as they are.
+
 ## Open items
 
 - **O1 · The organizer changes text, logos and sponsors on our page.** A second plan, after organizers use this release (decision P10 A). The counts of the forms `letter` and `letter-parts` show which parts organizers take. The picture card of the research page needs this plan too. Recommendation: plan it when the counts of one event exist.
+- **O2 · A preview card with the data of one event.** A link in a post shows the same card for each event, because `register.html` is one page for each event and the reader of Facebook runs no script. A card with the name and the dates of one event needs a page that the server makes for each event. Recommendation: plan it with open item O1, where the picture card is.

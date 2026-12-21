@@ -136,4 +136,67 @@ describe('LPARTS — the Parts page', () => {
     expect(container.querySelector('[data-field="parts-own"]')!.textContent).toContain('Masz własny komunikat?')
     expect(container.querySelector('[data-tm="parts-pdf"]')).not.toBeNull()
   })
+
+  // LPOST.05, LPOST.07–08 — plan rev 4, F1 = A and F6 = A. The user named the button
+  // on 21 Dec 2026: „Kopiuj FB post”.
+  it('LPOST.05: „Kopiuj FB post” puts the post on the clipboard as plain text and says „Skopiowano”', async () => {
+    const { container } = page()
+    const button = container.querySelector('[data-tm="parts-copy-post"]') as HTMLButtonElement
+    expect(button.textContent).toContain('Kopiuj FB post')
+    await fireEvent.click(button)
+    const writeText = vi.mocked(navigator.clipboard.writeText)
+    await waitFor(() => expect(writeText).toHaveBeenCalledTimes(1))
+    const text = String(writeText.mock.calls[0][0])
+    expect(text).toContain('⚔️ 3 Puchar Polski Weteranów')
+    expect(text).toContain('✍️ Zgłoszenia do 25 stycznia: https://weteraniszermierki.pl/reg/?evt=87')
+    expect(text).not.toContain('<')
+    expect(written).toHaveLength(0)
+    await waitFor(() => expect(button.textContent).toContain('Skopiowano'))
+    expect(container.querySelector('[data-field="parts-post-hint"]')!.textContent).toContain('Kopiuj obraz QR')
+    setLocale('en')
+    await waitFor(() => expect(button.textContent).toContain('Copy FB post'), { timeout: 4000 })
+  })
+
+  function fakeCanvas() {
+    const drawn: string[] = []
+    const ctx = {
+      fillRect: vi.fn(), fillText: vi.fn((s: string) => { drawn.push(s) }),
+      measureText: (s: string) => ({ width: s.length * 10 }),
+      fillStyle: '', font: '', textAlign: '', textBaseline: '',
+    }
+    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(ctx as never)
+    vi.spyOn(HTMLCanvasElement.prototype, 'toBlob').mockImplementation(function (cb: BlobCallback) {
+      cb(new Blob(['png'], { type: 'image/png' }))
+    })
+    return drawn
+  }
+
+  it('LPOST.07: „Kopiuj obraz QR” puts one PNG picture with the event name and the two QR codes on the clipboard', async () => {
+    const drawn = fakeCanvas()
+    const { container } = page()
+    const button = container.querySelector('[data-tm="parts-post-qr-copy"]') as HTMLButtonElement
+    expect(button.textContent).toContain('Kopiuj obraz QR')
+    await fireEvent.click(button)
+    await waitFor(() => expect(written).toHaveLength(1))
+    expect(Object.keys(written[0].items)).toEqual(['image/png'])
+    expect(drawn).toEqual(['3 Puchar Polski Weteranów', 'Zgłoszenia', 'Lista zgłoszonych'])
+    vi.restoreAllMocks()
+  })
+
+  it('LPOST.08: „Pobierz PNG” gives the same picture as a file; an event with no entry list link gets one QR code', async () => {
+    const drawn = fakeCanvas()
+    const saved: string[] = []
+    const createObjectURL = vi.fn(() => 'blob:post')
+    vi.stubGlobal('URL', Object.assign(URL, { createObjectURL, revokeObjectURL: vi.fn() }))
+    const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (this: HTMLAnchorElement) {
+      saved.push(this.download)
+    })
+    const { container } = page({ url_entry_list: null, bool_use_spws_registration: false })
+    await fireEvent.click(container.querySelector('[data-tm="parts-post-qr-png"]')!)
+    await waitFor(() => expect(saved).toEqual(['PPW3-2031-2032-post.png']))
+    expect(createObjectURL).toHaveBeenCalledTimes(1)
+    expect(drawn).toEqual(['3 Puchar Polski Weteranów', 'Zgłoszenia'])
+    click.mockRestore()
+    vi.restoreAllMocks()
+  })
 })

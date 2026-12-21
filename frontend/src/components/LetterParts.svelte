@@ -20,6 +20,19 @@
         {copied === 'all' ? t('parts_copied') : t('parts_copy_all')}
       </button>
     </div>
+    <!-- FR-206: the ready post for Facebook, and one picture with the QR codes. -->
+    <div class="lp-post" data-field="parts-post">
+      <button data-tm="parts-copy-post" type="button" class="lp-secondary" onclick={copyPost}>
+        {copied === 'post' ? t('parts_copied') : t('parts_copy_post')}
+      </button>
+      {#if postCodes.length > 0}
+        <button data-tm="parts-post-qr-copy" type="button" class="lp-secondary" onclick={copyPostPicture}>
+          {copied === 'post-qr' ? t('parts_copied') : t('parts_post_qr_copy')}
+        </button>
+        <button data-tm="parts-post-qr-png" type="button" class="lp-secondary" onclick={downloadPostPicture}>{t('parts_qr_png')}</button>
+      {/if}
+    </div>
+    <p class="lp-post-hint" data-field="parts-post-hint">{t('parts_post_hint')}</p>
     {#if env !== 'PROD'}
       <p class="lp-cert" data-field="parts-cert-line">{t('parts_cert_line')}</p>
     {/if}
@@ -86,7 +99,7 @@
   import { t, getLocale } from '../lib/locale.svelte'
   import { assetUrl } from '../lib/assetBase'
   import {
-    dateRange, eventFullName, letterFullText, letterLinks, letterParts, letterWeapons, weaponName,
+    dateRange, eventFullName, letterFullText, letterLinks, letterParts, letterPost, letterWeapons, weaponName,
     type LetterEnv, type LetterEvent, type LetterPart,
   } from '../lib/letterContent'
 
@@ -160,6 +173,51 @@
       } catch (e) {
         fail(e)
       }
+    }
+  }
+
+  // FR-206 — a Facebook post takes plain text only, so the copy is plain text. The
+  // picture is a second copy: one paste cannot carry the text and the picture.
+  const postCodes = $derived(
+    [
+      { label: t('letter_docx_qr_reg'), link: links.registration },
+      { label: t('letter_docx_qr_lst'), link: links.entryList },
+    ].filter((c) => c.link !== ''),
+  )
+
+  async function copyPost() {
+    error = ''
+    try {
+      await navigator.clipboard.writeText(letterPost(event, links, locale))
+      said('post')
+    } catch (e) {
+      fail(e)
+    }
+  }
+
+  async function postPicture(): Promise<Blob> {
+    const { postQrPngBlob } = await loadQr()
+    return postQrPngBlob(name, postCodes)
+  }
+
+  async function copyPostPicture() {
+    error = ''
+    try {
+      const blob = await postPicture()
+      await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })])
+      said('post-qr')
+    } catch (e) {
+      fail(e)
+    }
+  }
+
+  async function downloadPostPicture() {
+    error = ''
+    try {
+      const { postPictureFileName } = await loadQr()
+      saveFile(await postPicture(), postPictureFileName(event.txt_code))
+    } catch (e) {
+      fail(e)
     }
   }
 
@@ -303,6 +361,9 @@
     font-weight: 800;
   }
   .lp-cert, .lp-error { margin: 10px 20px 0; font-size: 14px; color: var(--lp-muted); }
+  .lp-post { display: grid; grid-template-columns: 1fr; gap: 10px; margin: 10px 20px 0; }
+  @media (min-width: 720px) { .lp-post { grid-template-columns: 2fr 2fr 1fr; } }
+  .lp-post-hint { margin: 8px 20px 0; font-size: 14px; color: var(--lp-muted); }
   .lp-error { color: var(--lp-red); }
   .lp-section { margin: 22px 20px 0; }
   .lp-grid { display: grid; grid-template-columns: 1fr; gap: 10px; margin: 10px 20px 0; }

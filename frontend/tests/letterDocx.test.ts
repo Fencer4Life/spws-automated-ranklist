@@ -97,4 +97,15 @@ describe('LDOCX — the Word file', () => {
       .map((f) => relative(SRC, f))
     expect(offenders).toEqual([])
   })
+
+  // Plan rev 4, T1 to T3 = A.
+  it('LDOCX.06: the schedule table has three rows: sabre at 9:00, foil at 12:00, and no row with two weapons', async () => {
+    const xml = strFromU8((await archive())['word/document.xml'])
+    const text = xml.replace(/<\/w:tc>/g, '|').replace(/<\/w:tr>/g, '\n').replace(/<[^>]+>/g, '')
+    expect(text).toContain('sobota 31.01|[godz.]|szpada|')
+    expect(text).toContain('niedziela 1.02|9:00|szabla|')
+    expect(text).toContain('niedziela 1.02|12:00|floret|')
+    expect(text).not.toContain('floret, szabla')
+    expect(xml).toContain('Propozycja, do potwierdzenia')
+  })
 })

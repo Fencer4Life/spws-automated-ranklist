@@ -82,3 +82,17 @@ describe('LPAGE.08, LPARTS.09 — register.html mounts the two pages of the invi
     document.head.querySelectorAll('meta[name="robots"]').forEach((m) => m.remove())
   })
 })
+
+// LPOST.06 — plan rev 4, F4 = A: the preview card of a link in a Facebook post.
+// The reader of Facebook runs no script, so the values are fixed text of the page.
+describe('LPOST.06 — register.html has fixed preview data', () => {
+  it('LPOST.06: og:title, og:description and og:image are in the head', () => {
+    const head = /<head>([\s\S]*?)<\/head>/.exec(page)![1]
+    const og = (name: string) => new RegExp(`<meta property="og:${name}" content="([^"]+)"`).exec(head)?.[1]
+    expect(og('title')).toBe('SPWS — zawody szermiercze weteranów')
+    expect(og('description')).toBe('Informacje o zawodach, zgłoszenia i lista zgłoszonych.')
+    expect(og('image')).toMatch(/SPWS-logo\.png$/)
+    expect(og('type')).toBe('website')
+  })
+})
+

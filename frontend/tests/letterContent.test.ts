@@ -11,6 +11,7 @@ import {
   letterPageLink,
   partsPageLink,
   organizerMessage,
+  letterPost,
   type LetterEvent,
 } from '../src/lib/letterContent'
 
@@ -117,10 +118,13 @@ describe('LCONT — the parts of the letter', () => {
     expect(part(e, 'entries')!.text).not.toContain('Lista zgłoszonych')
   })
 
-  it('LCONT.06: the schedule proposal: epee on day 1, foil and sabre on day 2; one line for one day', () => {
+  // Plan rev 4, T1 to T3 = A (the user, 21 Dec 2026): "lets separate foil and sabre.
+  // make sabre start at 9 AM foil start at 12".
+  it('LCONT.06: the schedule proposal: epee on day 1, sabre at 9:00 and foil at 12:00 on day 2; each other event has no time', () => {
     expect(scheduleProposal(ev())).toEqual([
       { date: '2032-01-31', weapons: ['EPEE'] },
-      { date: '2032-02-01', weapons: ['FOIL', 'SABRE'] },
+      { date: '2032-02-01', weapons: ['SABRE'], time: '9:00' },
+      { date: '2032-02-01', weapons: ['FOIL'], time: '12:00' },
     ])
     expect(scheduleProposal(ev({ dt_end: '2032-01-31' }))).toEqual([
       { date: '2032-01-31', weapons: ['EPEE', 'FOIL', 'SABRE'] },
@@ -134,10 +138,24 @@ describe('LCONT — the parts of the letter', () => {
     ])
     // An event with no weapons has all weapons.
     expect(scheduleProposal(ev({ arr_weapons: [] }))[0].weapons).toEqual(['EPEE'])
+  })
+
+  it('LCONT.13: the schedule part has one row for each weapon, with 9:00 for sabre, 12:00 for foil and „[godz.]” for epee', () => {
     const p = part(ev(), 'schedule')!
-    expect(p.text).toContain('sobota 31.01: szpada')
-    expect(p.text).toContain('niedziela 1.02: floret, szabla')
-    expect(p.text).toContain('[godz.]')
+    expect(p.text.split('\n').slice(1)).toEqual([
+      'sobota 31.01: szpada, [godz.]',
+      'niedziela 1.02: szabla, 9:00',
+      'niedziela 1.02: floret, 12:00',
+    ])
+    expect(p.text).not.toContain('floret, szabla')
+    expect(p.html).toContain('<td>9:00</td><td><strong>szabla</strong></td>')
+    expect(p.html).toContain('<td>12:00</td><td><strong>floret</strong></td>')
+    expect(p.html).toContain('<td>[godz.]</td><td><strong>szpada</strong></td>')
+    const en = part(ev(), 'schedule', 'en')!
+    expect(en.text).toContain('sabre, 9:00')
+    expect(en.text).toContain('foil, 12:00')
+    // one day: one row with no time
+    expect(part(ev({ dt_end: '2032-01-31' }), 'schedule')!.text).not.toMatch(/9:00|12:00/)
   })
 
   it('LCONT.07: PROD with the switch on gets the short links; CERT and a switch that is off get the stored links', () => {
@@ -189,5 +207,63 @@ describe('LCONT — the parts of the letter', () => {
     expect(msg).toContain('3 Puchar Polski Weteranów')
     expect(msg).toContain(`${PAGE}?event=PPW3-2031-2032&view=parts`)
     expect(msg).not.toContain('PPW3-2031-2032 ')
+  })
+})
+
+// LPOST.01–04 — the ready post for Facebook (FR-206; plan rev 4, F1 to F3 = A).
+describe('LPOST — the ready post for Facebook', () => {
+  const post = (e: LetterEvent, locale: 'pl' | 'en' = 'pl', env: 'CERT' | 'PROD' = 'CERT', shortLinks = false) =>
+    letterPost(e, letterLinks(e, { env, shortLinks, registerPage: PAGE }), locale)
+
+  it('LPOST.01: the post has the name, the weapons, the dates, the place, the fee, the last day and the two links, in this sequence', () => {
+    expect(post(ev()).split('\n')).toEqual([
+      '⚔️ 3 Puchar Polski Weteranów',
+      'szpada · floret · szabla',
+      '',
+      '📅 31 stycznia – 1 lutego 2032 (sobota–niedziela)',
+      '📍 Miastowo, ul. Testowa 15',
+      '💶 1 broń: 250 zł · 2 bronie: 350 zł · 3 bronie: 400 zł',
+      '',
+      `✍️ Zgłoszenia do 25 stycznia: ${PAGE}?event=PPW3-2031-2032`,
+      `📋 Lista zgłoszonych: ${PAGE}?event=PPW3-2031-2032&view=list`,
+      '',
+      'Aktualny termin zgłoszeń: zawsze pod linkiem.',
+    ])
+  })
+
+  it('LPOST.02: the post is plain text with no account number, no rules and no schedule', () => {
+    const text = post(ev())
+    expect(text).not.toMatch(/<[a-z/]/i)
+    expect(text).not.toContain('PL00 0000')
+    expect(text).not.toContain('Klub Testowy')
+    expect(text).not.toContain('45 minut')
+    expect(text).not.toContain('[godz.]')
+    expect(text).not.toContain('9:00')
+    // the post gives the full name, not the code as a line of its own
+    expect(text.split('\n')).not.toContain('PPW3-2031-2032')
+  })
+
+  it('LPOST.03: a fact with no data has no line', () => {
+    const text = post(ev({ num_entry_fee: null, url_entry_list: null, txt_location: null, txt_venue_address: null, dt_registration_deadline: null }))
+    expect(text).not.toContain('💶')
+    expect(text).not.toContain('📋')
+    expect(text).not.toContain('📍')
+    expect(text).toContain(`✍️ Zgłoszenia: ${PAGE}?event=PPW3-2031-2032`)
+    expect(text).not.toMatch(/\n\n\n/)
+    const none = post(ev({ url_registration: null, url_entry_list: null, bool_use_spws_registration: false }))
+    expect(none).not.toContain('✍️')
+    expect(none).not.toContain('Aktualny termin')
+    expect(none.endsWith('\n')).toBe(false)
+  })
+
+  it('LPOST.04: PROD with the switch on gives the short links; the post has an English form', () => {
+    const short = post(ev(), 'pl', 'PROD', true)
+    expect(short).toContain('https://weteraniszermierki.pl/reg/?evt=87')
+    expect(short).toContain('https://weteraniszermierki.pl/lst/?evt=87')
+    expect(post(ev(), 'pl', 'PROD', false)).toContain(`${PAGE}?event=PPW3-2031-2032`)
+    const en = post(ev(), 'en')
+    expect(en).toContain('épée · foil · sabre')
+    expect(en).toContain('Entries until 25 January')
+    expect(en).toContain('Entry list:')
   })
 })

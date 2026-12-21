@@ -16,7 +16,7 @@ import {
 } from 'docx'
 import { tIn, type Locale } from './locale.svelte'
 import {
-  eventFullName, feeLines, letterParts, letterWeapons, scheduleProposal, weaponName,
+  eventFullName, feeLines, letterParts, letterWeapons, scheduleRows, weaponName,
   type LetterEvent, type LetterLinks, type LetterPart,
 } from './letterContent'
 import { qrPngBytes } from './qrCode'
@@ -109,16 +109,18 @@ export async function buildLetterDocx(
     if (links.map) children.push(link(tr('letter_map_show'), links.map))
   }
 
-  const schedule = scheduleProposal(event)
+  // One row for each line of the proposal. A proposed start time is black text; the
+  // place „[godz.]” is grey, as each other place that the organizer fills.
+  const schedule = scheduleRows(event, locale)
   const schedulePart = part('schedule')
   if (schedulePart && schedule.length > 0) {
     children.push(heading(schedulePart.title))
     children.push(new Paragraph({ children: [grey(tr('letter_docx_schedule_note'))] }))
-    const rows = body(schedulePart).map((line) => {
-      const [day, rest] = [line.slice(0, line.indexOf(':')), line.slice(line.indexOf(':') + 2)]
-      const time = tr('letter_schedule_time')
-      return [day, grey(time), new TextRun({ text: rest.replace(`, ${time}`, ''), bold: true })]
-    })
+    const rows = schedule.map((row) => [
+      row.day,
+      row.fixed ? new TextRun(row.time) : grey(row.time),
+      new TextRun({ text: row.weapons, bold: true }),
+    ])
     children.push(table(rows, [2600, 1400, 5000]))
   }
 

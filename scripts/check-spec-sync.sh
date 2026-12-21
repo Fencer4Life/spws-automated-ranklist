@@ -189,8 +189,9 @@ if [ -f "$RTM" ]; then
   # page with the Word file, the Event form block and the calendar button of
   # the invitation letter; plan invitation-letter-ready-parts-plan-2026-12-21).
   # 202 since 2026-12-21: +FR-205 (the letter key of an event opens the Parts
-  # page; the same plan, rev 3).
-  EXPECTED=202
+  # page; the same plan, rev 3). 203: +FR-206 (the post for Facebook and the
+  # start times of the proposed schedule; the same plan, rev 4).
+  EXPECTED=203
   if [ "$RTM_FR_COUNT" -eq "$EXPECTED" ]; then
     echo "  PASS: $RTM_FR_COUNT FR rows in RTM (matches expected $EXPECTED)"
   else

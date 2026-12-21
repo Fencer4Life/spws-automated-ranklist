@@ -72,6 +72,8 @@ export interface LetterPart {
 export interface ScheduleLine {
   date: string
   weapons: WeaponType[]
+  /** A proposed start time, for example '9:00'. A line with no time shows „[godz.]”. */
+  time?: string
 }
 
 const WEAPON_ORDER: WeaponType[] = ['EPEE', 'FOIL', 'SABRE']
@@ -201,8 +203,11 @@ export function isLetterPageLink(link: string | null | undefined, code: string):
 
 /**
  * The proposed schedule (the user, 21 Dec 2026: "epee on Saturday, foil and sabre on
- * Sunday"). Two days and three weapons: epee on day 1, foil and sabre on day 2. Two
- * days and two weapons: one weapon each day. Each other case: one line.
+ * Sunday"). Two days and three weapons: epee on day 1, sabre at 9:00 and foil at
+ * 12:00 on day 2, each in its own line (the user, 21 Dec 2026: "lets separate foil
+ * and sabre. make sabre start at 9 AM foil start at 12"; plan rev 4, T1 to T3 = A).
+ * Two days and two weapons: one weapon each day. Each other case: one line. Only
+ * the two lines of day 2 have a time.
  */
 export function scheduleProposal(event: Pick<LetterEvent, 'dt_start' | 'dt_end' | 'arr_weapons'>): ScheduleLine[] {
   if (!event.dt_start) return []
@@ -211,12 +216,40 @@ export function scheduleProposal(event: Pick<LetterEvent, 'dt_start' | 'dt_end' 
   const days = Math.round((utcDate(end).getTime() - utcDate(start).getTime()) / DAY_MS) + 1
   const weapons = letterWeapons(event)
   if (days === 2 && weapons.length === 3) {
-    return [{ date: start, weapons: [weapons[0]] }, { date: end, weapons: [weapons[1], weapons[2]] }]
+    return [
+      { date: start, weapons: ['EPEE'] },
+      { date: end, weapons: ['SABRE'], time: '9:00' },
+      { date: end, weapons: ['FOIL'], time: '12:00' },
+    ]
   }
   if (days === 2 && weapons.length === 2) {
     return [{ date: start, weapons: [weapons[0]] }, { date: end, weapons: [weapons[1]] }]
   }
   return [{ date: start, weapons }]
+}
+
+/** One row of the schedule table. `fixed` is false when the time is the place „[godz.]”. */
+export interface ScheduleRow {
+  day: string
+  time: string
+  weapons: string
+  fixed: boolean
+}
+
+/** The rows of the proposed schedule as text, for the Parts page and the Word file. */
+export function scheduleRows(
+  event: Pick<LetterEvent, 'dt_start' | 'dt_end' | 'arr_weapons'>,
+  locale: Locale,
+): ScheduleRow[] {
+  return scheduleProposal(event).map((line) => {
+    const d = utcDate(line.date)
+    return {
+      day: `${weekday(line.date, locale)} ${d.getUTCDate()}.${String(d.getUTCMonth() + 1).padStart(2, '0')}`,
+      time: line.time ?? tIn(locale, 'letter_schedule_time'),
+      weapons: line.weapons.map((w) => weaponName(w, locale)).join(', '),
+      fixed: line.time != null,
+    }
+  })
 }
 
 function money(value: number, currency: string | null, locale: Locale): string {
@@ -346,24 +379,18 @@ export function letterParts(event: LetterEvent, links: LetterLinks, locale: Loca
     })
   }
 
-  const schedule = scheduleProposal(event)
-  if (schedule.length > 0) {
+  const rows = scheduleRows(event, locale)
+  if (rows.length > 0) {
     const title = tr('letter_part_schedule')
-    const rows = schedule.map((line) => {
-      const d = utcDate(line.date)
-      const day = `${weekday(line.date, locale)} ${d.getUTCDate()}.${String(d.getUTCMonth() + 1).padStart(2, '0')}`
-      return { day, weapons: line.weapons.map((w) => weaponName(w, locale)).join(', ') }
-    })
-    const time = tr('letter_schedule_time')
     parts.push({
       id: 'schedule',
       kind: 'text',
       title,
-      summary: rows.map((r) => `${r.day}: ${r.weapons}`).join(' · '),
-      text: [title, ...rows.map((r) => `${r.day}: ${r.weapons}, ${time}`)].join('\n'),
+      summary: rows.map((r) => `${r.day}: ${r.weapons}${r.fixed ? ` ${r.time}` : ''}`).join(' · '),
+      text: [title, ...rows.map((r) => `${r.day}: ${r.weapons}, ${r.time}`)].join('\n'),
       html: heading(title) +
         `<table border="1" cellspacing="0" cellpadding="6" style="border-collapse:collapse">${rows
-          .map((r) => `<tr><td>${esc(r.day)}</td><td>${esc(time)}</td><td><strong>${esc(r.weapons)}</strong></td></tr>`)
+          .map((r) => `<tr><td>${esc(r.day)}</td><td>${esc(r.time)}</td><td><strong>${esc(r.weapons)}</strong></td></tr>`)
           .join('')}</table>`,
     })
   }
@@ -397,6 +424,42 @@ export function letterFullText(event: LetterEvent, parts: LetterPart[], locale: 
     text: [`${name}\n${event.txt_code}`, ...texts.map((p) => p.text)].join('\n\n'),
     html: `<h2>${esc(name)}</h2><p>${esc(event.txt_code)}</p>` + texts.map((p) => p.html).join(''),
   }
+}
+
+/**
+ * The ready post for Facebook (FR-206; plan rev 4, F1 to F3 = A). A post takes only
+ * plain text: no bold text and no table, but it keeps line breaks. So each fact is
+ * one line with one mark. The post leaves out the payment account, the rules and
+ * the proposed schedule: they are behind the link. A fact with no data has no line.
+ */
+export function letterPost(event: LetterEvent, links: LetterLinks, locale: Locale): string {
+  const tr = (key: string, vars?: Record<string, string>) => tIn(locale, key, vars)
+  const dates = dateRange(event.dt_start, event.dt_end, locale)
+  const place = placeLine(event.txt_location, event.txt_venue_address)
+  const fees = feeLines(event, locale)
+  const deadline = event.dt_registration_deadline ? dayMonth(event.dt_registration_deadline, locale) : ''
+  const blocks: string[][] = [
+    [
+      `⚔️ ${eventFullName(event.txt_code, event.txt_name, locale)}`,
+      letterWeapons(event).map((w) => weaponName(w, locale)).join(' · '),
+    ],
+    [
+      dates ? `📅 ${dates} (${weekdayRange(event.dt_start, event.dt_end, locale)})` : '',
+      place ? `📍 ${place}` : '',
+      fees.length > 0 ? `💶 ${fees.map((f) => `${f.label}: ${f.amount}`).join(' · ')}` : '',
+    ],
+    [
+      links.registration
+        ? `✍️ ${deadline ? tr('letter_post_entries_until', { date: deadline }) : tr('letter_post_entries')}: ${links.registration}`
+        : '',
+      links.entryList ? `📋 ${tr('letter_post_list')}: ${links.entryList}` : '',
+    ],
+    [links.registration ? tr('letter_post_current') : ''],
+  ]
+  return blocks
+    .map((block) => block.filter((line) => line !== '').join('\n'))
+    .filter((block) => block !== '')
+    .join('\n\n')
 }
 
 /** The ready message that an admin sends to the organizer, with the link of the Parts page. */

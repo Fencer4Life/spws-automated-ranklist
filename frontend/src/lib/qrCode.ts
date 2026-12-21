@@ -78,6 +78,58 @@ export async function qrPngBlob(text: string, caption: string[]): Promise<Blob> 
   })
 }
 
+/** The file name of the picture for a post: <event code>-post.png. */
+export function postPictureFileName(code: string): string {
+  return `${code}-post.png`
+}
+
+/**
+ * One picture for a post in social media (FR-206; plan rev 4, F6 = A): the event
+ * name, then the QR codes next to each other, each with its label below. White
+ * ground, so it prints too. Needs a canvas (a browser, not jsdom).
+ */
+export async function postQrPngBlob(title: string, codes: { label: string; link: string }[]): Promise<Blob> {
+  const scale = 10
+  const gap = 60
+  const pad = 50
+  const matrices = codes.map((c) => qrMatrix(c.link))
+  const sides = matrices.map((m) => (m.length + 2 * QUIET_ZONE) * scale)
+  const side = Math.max(...sides, 0)
+  const canvas = document.createElement('canvas')
+  canvas.width = Math.max(2 * pad + codes.length * side + (codes.length - 1) * gap, 900)
+  const top = pad + 80
+  canvas.height = top + side + 70 + pad
+  const ctx = canvas.getContext('2d')
+  if (!ctx) throw new Error('This browser cannot draw a PNG file.')
+  ctx.fillStyle = '#fff'
+  ctx.fillRect(0, 0, canvas.width, canvas.height)
+  ctx.fillStyle = '#000'
+  ctx.textAlign = 'center'
+  ctx.textBaseline = 'top'
+  const fit = (text: string, width: number) => {
+    let shown = text
+    while (shown.length > 1 && ctx.measureText(shown).width > width) shown = shown.slice(0, -2) + '…'
+    return shown
+  }
+  const sans = 'system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif'
+  ctx.font = `bold 44px ${sans}`
+  ctx.fillText(fit(title, canvas.width - 2 * pad), canvas.width / 2, pad)
+  const row = codes.length * side + (codes.length - 1) * gap
+  const drawn: [number, string][] = []
+  matrices.forEach((m, i) => {
+    const left = (canvas.width - row) / 2 + i * (side + gap) + (side - sides[i]) / 2
+    m.forEach((line, r) => line.forEach((dark, c) => {
+      if (dark) ctx.fillRect(left + (c + QUIET_ZONE) * scale, top + (r + QUIET_ZONE) * scale, scale, scale)
+    }))
+    drawn.push([left + sides[i] / 2, codes[i].label])
+  })
+  ctx.font = `bold 32px ${sans}`
+  for (const [x, label] of drawn) ctx.fillText(fit(label, side + gap - 10), x, top + side + 14)
+  return new Promise((resolve, reject) => {
+    canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error('This browser cannot draw a PNG file.'))), 'image/png')
+  })
+}
+
 const CRC_TABLE = (() => {
   const table = new Uint32Array(256)
   for (let n = 0; n < 256; n++) {
