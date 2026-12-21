@@ -3,7 +3,7 @@
 Every Python reader of SUPABASE_ACCESS_TOKEN calls ``supabase_access_token``, and
 every shell script sources scripts/supabase-token.sh, which keeps the same rule.
 python/tests/test_supabase_token.py runs one table of cases through both, and fails
-on a reader that goes round them (ENVTOKEN.01–08).
+on a reader that goes round them (ENVTOKEN.01–08, 12–14).
 
 The checkout's .env wins over the process environment, the opposite of the usual
 convention and deliberate. A stale SUPABASE_ACCESS_TOKEN in the environment shadowed
@@ -14,7 +14,8 @@ person edits when the token is rotated, so its value is the one that takes effec
 
 CI ships no .env and injects the secret as an environment variable, so there the
 environment's value is used. CLOUD_SQL_TOKEN_FROM_ENV=1 makes the environment win
-anywhere. SUPABASE_TOKEN_ENV_FILE names a file to read instead of the checkout's
+anywhere. A worktree with no .env of its own reads the primary checkout's .env
+(``env_file_path``). SUPABASE_TOKEN_ENV_FILE names a file to read instead of the checkout's
 .env; python/tests/conftest.py points it at one that does not exist, so no test is
 handed the real token. The value is returned, never printed.
 """
@@ -43,9 +44,36 @@ def _from_file(env_file: Path) -> str:
     return ""
 
 
+_WORKTREE_MARK = "/.git/worktrees/"
+
+
+def env_file_path() -> Path:
+    """The .env file that a call with no argument reads, as scripts/supabase-token.sh's
+    ``supabase_env_file`` finds it: the file SUPABASE_TOKEN_ENV_FILE names, else the
+    checkout's own .env, else, in a worktree with no .env of its own, the .env of the
+    primary checkout. A worktree's ``.git`` is a file
+    ``gitdir: <primary>/.git/worktrees/<name>`` (ENVTOKEN.12-14)."""
+    named = os.environ.get("SUPABASE_TOKEN_ENV_FILE")
+    if named:
+        return Path(named)
+    git_file = ENV_FILE.parent / ".git"
+    if not ENV_FILE.is_file() and git_file.is_file():
+        try:
+            first = git_file.read_text(encoding="utf-8", errors="replace").split("\n")[0]
+        except OSError:
+            first = ""
+        first = first.replace("\r", "")
+        if first.startswith("gitdir: ") and _WORKTREE_MARK in first:
+            primary = first.removeprefix("gitdir: ").rsplit(_WORKTREE_MARK, 1)[0]
+            candidate = Path(primary) / ".env"
+            if candidate.is_file():
+                return candidate
+    return ENV_FILE
+
+
 def supabase_access_token(env_file: Path | None = None) -> str:
     """The token, or "" when neither the .env file nor the environment holds one."""
-    path = env_file or Path(os.environ.get("SUPABASE_TOKEN_ENV_FILE") or ENV_FILE)
+    path = env_file or env_file_path()
     from_file = _from_file(path)
     from_env = os.environ.get(NAME, "")
     if os.environ.get("CLOUD_SQL_TOKEN_FROM_ENV") == "1":

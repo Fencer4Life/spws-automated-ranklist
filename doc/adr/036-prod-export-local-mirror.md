@@ -338,3 +338,17 @@ The mirror's new step 7 runs `python -m python.tools.mirror_evf_ranking`:
 4. It refuses a writable PROD transport and a read-only LOCAL transport, as `mirror_start_lists` does.
 
 The rows go only into LOCAL's database, never into a file. The tool also runs alone, so LOCAL gets the EVF places with no reset. Its first run on LOCAL waits for the user's word. Tests EVFMIRROR.01–05 (`python/tests/test_mirror_evf_ranking.py`).
+
+## Amendment (2026-12-21) — a worktree with no `.env` reads the `.env` of the primary checkout
+
+**Status:** Accepted (the user signed plan `doc/plans/invitation-letter-ready-parts-plan-2026-12-21.html` rev 2, section 09 and decision P11 A, in chat on 2026-12-21: "Sign, proceed with the build"; built 2026-12-21, not released).
+
+On 2026-12-21 a session made a worktree that had no `.env` file. `scripts/cloud-sql.sh` then took the token of the environment, which was old, and the Management API answered HTTP 401. The session start protocol links the `.env` file into the worktree that it makes. A worktree that a different tool makes has no link.
+
+The two token readers now find the file in this sequence:
+
+1. The file that `SUPABASE_TOKEN_ENV_FILE` names.
+2. The `.env` file of the checkout.
+3. In a worktree with no `.env` file, the `.env` file of the primary checkout. The `.git` file of a worktree names it (`gitdir: <primary>/.git/worktrees/<name>`).
+
+The environment stays the source where no file has the token, as CI needs. `scripts/cloud-sql.sh` reads the project references from the same file as the token (`supabase_env_file`). The shell reader uses Bash builtins only, as before. Tests ENVTOKEN.12–14 (`python/tests/test_supabase_token.py`).
