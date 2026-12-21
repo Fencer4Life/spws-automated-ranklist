@@ -1040,6 +1040,7 @@
   "event_letter_open": "Otwórz",
   "event_letter_message_copy": "Kopiuj wiadomość dla organizatora",
   "event_letter_key_hint": "Link elementów jest tylko dla organizatora. „Nowy link” unieważnia poprzedni.",
+  "event_letter_cert": "Link elementów i wiadomość dla organizatora: panel PROD",
   "event_letter_hint": "Własny komunikat organizatora ma pierwszeństwo: wpisz jego adres w polu „URL komunikatu” jak dotąd.",
   "letter_docx_logo": "[logo organizatora]",
   "letter_docx_greeting": "Szanowni Państwo, serdecznie zapraszamy na zawody: {name}.",

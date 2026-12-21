@@ -2064,7 +2064,7 @@ describe('EventManager — the short links and the QR codes (plan rev 4, FR-200,
   })
 
   it('EMLET.02: the message for the organizer has the event name and the link of the Parts page with the key', async () => {
-    const c = await openSpws(true, 'CERT')
+    const c = await openSpws(true, 'PROD')
     const message = q(c, 'form-letter-message')!.textContent!
     expect(message).toContain(MOCK_EVENTS[0].txt_name)
     expect(message).toContain(`register.html?event=PPW-WRO-2025-01&view=parts&k=${LETTER_KEY}`)
@@ -2135,5 +2135,26 @@ describe('EventManager — the short links and the QR codes (plan rev 4, FR-200,
     await settle()
     expect(q(c, 'form-letter-error')!.textContent).toContain('REPORT_TOKEN_ADMIN_ONLY')
     expect(q(c, 'form-letter-parts-url')).toBeNull()
+  })
+
+  // Merge review of PR 37, finding C1: the deployed register.html reads PROD, so a
+  // letter key of the CERT database opens nothing. The CERT Event form makes no key.
+  it('EMLET.09: on CERT the block has no Parts link, no key control and no message, and says that they are in the PROD panel', async () => {
+    mockFetchLetterToken.mockClear()
+    const c = await openSpws(true, 'CERT')
+    expect(q(c, 'form-letter')).not.toBeNull()
+    // the Letter page needs no key: its row stays
+    expect((q(c, 'form-letter-page-url') as HTMLInputElement).value).toContain('view=letter')
+    expect(q(c, 'form-letter-parts-url')).toBeNull()
+    expect(q(c, 'form-letter-parts-create')).toBeNull()
+    expect(q(c, 'form-letter-parts-new')).toBeNull()
+    expect(q(c, 'form-letter-message')).toBeNull()
+    expect(q(c, 'form-letter-message-copy')).toBeNull()
+    expect(q(c, 'form-letter-key-hint')).toBeNull()
+    expect(q(c, 'form-letter-cert')!.textContent).toContain('panel PROD')
+    expect(q(c, 'form-letter')!.textContent).not.toContain('view=parts')
+    // the CERT form reads no key and makes no key
+    expect(mockFetchLetterToken).not.toHaveBeenCalled()
+    expect(mockIssueLetterToken).not.toHaveBeenCalled()
   })
 })

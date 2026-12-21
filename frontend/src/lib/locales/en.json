@@ -1040,6 +1040,7 @@
   "event_letter_open": "Open",
   "event_letter_message_copy": "Copy the message for the organizer",
   "event_letter_key_hint": "The link of the parts is for the organizer only. “New link” cancels the previous one.",
+  "event_letter_cert": "Parts link and message for the organizer: PROD panel",
   "event_letter_hint": "The organizer's own letter has priority: put its address in the letter field as before.",
   "letter_docx_logo": "[organizer logo]",
   "letter_docx_greeting": "Dear fencers, we invite you to the event: {name}.",

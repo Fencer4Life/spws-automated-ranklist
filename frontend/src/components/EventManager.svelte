@@ -229,15 +229,21 @@
                       {/if}
                     </div>
                   {/each}
-                  {#if letterToken}
-                    <p class="letter-message" data-field="form-letter-message">{letterMessage(event)}</p>
+                  {#if activeEnv === 'PROD'}
+                    {#if letterToken}
+                      <p class="letter-message" data-field="form-letter-message">{letterMessage(event)}</p>
+                    {/if}
+                    <div class="revenue-buttons">
+                      <button type="button" data-field="form-letter-message-copy" disabled={!letterToken} onclick={() => copyLetter('message', letterMessage(event))}>
+                        {letterCopied === 'message' ? t('rev_link_copied') : t('event_letter_message_copy')}
+                      </button>
+                    </div>
+                    <p class="revenue-hint" data-field="form-letter-key-hint">{t('event_letter_key_hint')}</p>
+                  {:else}
+                    <!-- The deployed register.html reads only PROD, so a letter key of the
+                         CERT database opens nothing. Only the PROD panel makes the key. -->
+                    <p class="revenue-hint" data-field="form-letter-cert">{t('event_letter_cert')}</p>
                   {/if}
-                  <div class="revenue-buttons">
-                    <button type="button" data-field="form-letter-message-copy" disabled={!letterToken} onclick={() => copyLetter('message', letterMessage(event))}>
-                      {letterCopied === 'message' ? t('rev_link_copied') : t('event_letter_message_copy')}
-                    </button>
-                  </div>
-                  <p class="revenue-hint" data-field="form-letter-key-hint">{t('event_letter_key_hint')}</p>
                   <p class="revenue-hint" data-field="form-letter-hint">{t('event_letter_hint')}</p>
                   {#if letterError}
                     <p class="field-error" data-field="form-letter-error">{letterError}</p>
@@ -987,11 +993,14 @@
   function letterRows(e: CalendarEvent) {
     return [
       { kind: 'page' as const, label: t('event_letter_page'), link: letterPageLink(registerPageBase(), e.txt_code) },
-      {
-        kind: 'parts' as const,
-        label: t('event_letter_parts'),
-        link: letterToken ? partsPageLink(registerPageBase(), e.txt_code, letterToken) : '',
-      },
+      // Only the PROD panel has the row of the Parts page (see the block above).
+      ...(activeEnv === 'PROD'
+        ? [{
+            kind: 'parts' as const,
+            label: t('event_letter_parts'),
+            link: letterToken ? partsPageLink(registerPageBase(), e.txt_code, letterToken) : '',
+          }]
+        : []),
     ]
   }
 
@@ -1328,7 +1337,7 @@
     letterToken = null
     letterCopied = null
     letterError = ''
-    if (isSpwsEvent(event)) {
+    if (activeEnv === 'PROD' && isSpwsEvent(event)) {
       void fetchEventLetterToken(openedId).then((token) => {
         if (editingId !== openedId) return
         letterToken = token

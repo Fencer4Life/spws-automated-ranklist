@@ -216,16 +216,7 @@
     return postQrPngBlob(name, postCodes)
   }
 
-  async function copyPostPicture() {
-    error = ''
-    try {
-      const blob = await postPicture()
-      await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })])
-      said('post-qr')
-    } catch (e) {
-      fail(e)
-    }
-  }
+  const copyPostPicture = () => writePicture('post-qr', postPicture())
 
   async function downloadPostPicture() {
     error = ''
@@ -259,16 +250,21 @@
     return new Blob([qrPngBytes(part.link ?? '', 12) as BlobPart], { type: 'image/png' })
   }
 
-  async function copyQr(part: LetterPart) {
+  // A picture goes to the clipboard in the tap itself: Safari and iOS refuse a
+  // write that comes after a wait. So the picture is a promise inside the item,
+  // and the browser waits for it.
+  function writePicture(id: string, picture: Promise<Blob>) {
     error = ''
     try {
-      const blob = await pngBlob(part)
-      await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })])
-      said(part.id)
+      navigator.clipboard.write([new ClipboardItem({ 'image/png': picture })]).then(() => said(id), fail)
     } catch (e) {
+      // a browser with no ClipboardItem
+      picture.catch(() => {})
       fail(e)
     }
   }
+
+  const copyQr = (part: LetterPart) => writePicture(part.id, pngBlob(part))
 
   function saveFile(blob: Blob, fileName: string) {
     const url = URL.createObjectURL(blob)

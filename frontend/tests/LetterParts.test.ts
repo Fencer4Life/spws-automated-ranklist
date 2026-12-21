@@ -40,7 +40,7 @@ function page(partial: Partial<LetterEvent> = {}, env: 'PROD' | 'CERT' = 'PROD')
 }
 
 class FakeItem {
-  constructor(public items: Record<string, Blob>) {}
+  constructor(public items: Record<string, Blob | Promise<Blob>>) {}
 }
 
 describe('LPARTS — the Parts page', () => {
@@ -89,8 +89,8 @@ describe('LPARTS — the Parts page', () => {
     await waitFor(() => expect(button.textContent).toContain('Skopiowano'))
     expect(written).toHaveLength(1)
     expect(Object.keys(written[0].items).sort()).toEqual(['text/html', 'text/plain'])
-    expect(await written[0].items['text/plain'].text()).toContain('2 bronie: 350 zł')
-    expect(await written[0].items['text/html'].text()).toContain('<table')
+    expect(await (await written[0].items['text/plain']).text()).toContain('2 bronie: 350 zł')
+    expect(await (await written[0].items['text/html']).text()).toContain('<table')
   })
 
   it('LPARTS.04: „Kopiuj obraz” puts a PNG picture of the QR code on the clipboard', async () => {
@@ -99,14 +99,14 @@ describe('LPARTS — the Parts page', () => {
     await fireEvent.click(container.querySelector('[data-part="qr-reg"] [data-tm="parts-qr-copy"]')!)
     await waitFor(() => expect(written).toHaveLength(1))
     expect(Object.keys(written[0].items)).toEqual(['image/png'])
-    expect(written[0].items['image/png'].type).toBe('image/png')
+    expect((await written[0].items['image/png']).type).toBe('image/png')
   })
 
   it('LPARTS.05: „Kopiuj cały tekst” copies each text part', async () => {
     const { container } = page()
     await fireEvent.click(container.querySelector('[data-tm="parts-copy-all"]')!)
     await waitFor(() => expect(written).toHaveLength(1))
-    const text = await written[0].items['text/plain'].text()
+    const text = await (await written[0].items['text/plain']).text()
     for (const piece of ['3 Puchar Polski Weteranów', 'Termin i miejsce', 'Opłata startowa', 'Zgłoszenia', 'Płatność', 'Program', 'Zasady']) {
       expect(text, piece).toContain(piece)
     }
@@ -181,6 +181,8 @@ describe('LPARTS — the Parts page', () => {
     await fireEvent.click(button)
     await waitFor(() => expect(written).toHaveLength(1))
     expect(Object.keys(written[0].items)).toEqual(['image/png'])
+    // the picture is a promise inside the item (LPARTS.18): wait for it
+    expect((await written[0].items['image/png']).type).toBe('image/png')
     expect(drawn).toEqual(['3 Puchar Polski Weteranów', 'Zgłoszenia', 'Lista zgłoszonych'])
     vi.restoreAllMocks()
   })
@@ -253,5 +255,33 @@ describe('LPARTS — the Parts page', () => {
     await waitFor(() => expect(writeText).toHaveBeenCalledTimes(3))
     expect(String(writeText.mock.calls[2][0])).toContain(`${PAGE}?event=PPW3-2031-2032`)
     expect(String(writeText.mock.calls[2][0])).not.toContain('weteraniszermierki.pl')
+  })
+
+  // Merge review of PR 37, finding C2: Safari and iOS refuse a clipboard write that
+  // comes after a wait. The write must start in the tap itself, and the picture
+  // goes into it as a promise.
+  it('LPARTS.18: „Kopiuj obraz” and „Kopiuj obraz QR” start the clipboard write in the tap itself, with the picture as a promise', async () => {
+    const drawn = fakeCanvas()
+    const { container } = page()
+    await waitFor(() => expect(container.querySelector('[data-part="qr-reg"] svg')).not.toBeNull())
+    const write = vi.mocked(navigator.clipboard.write)
+    // a native click, and no wait before the check
+    ;(container.querySelector('[data-part="qr-reg"] [data-tm="parts-qr-copy"]') as HTMLButtonElement).click()
+    expect(write).toHaveBeenCalledTimes(1)
+    const first = (write.mock.calls[0][0] as unknown as FakeItem[])[0]
+    expect(first.items['image/png']).toBeInstanceOf(Promise)
+    expect((await first.items['image/png']).type).toBe('image/png')
+    ;(container.querySelector('[data-tm="parts-post-qr-copy"]') as HTMLButtonElement).click()
+    expect(write).toHaveBeenCalledTimes(2)
+    const second = (write.mock.calls[1][0] as unknown as FakeItem[])[0]
+    expect(second.items['image/png']).toBeInstanceOf(Promise)
+    expect((await second.items['image/png']).type).toBe('image/png')
+    expect(drawn.length).toBeGreaterThan(0)
+    await waitFor(() => expect(container.querySelector('[data-tm="parts-post-qr-copy"]')!.textContent).toContain('Skopiowano'))
+    // a browser that refuses the write gets the error line, not a silent failure
+    write.mockRejectedValueOnce(new Error('NotAllowedError'))
+    ;(container.querySelector('[data-part="qr-lst"] [data-tm="parts-qr-copy"]') as HTMLButtonElement).click()
+    await waitFor(() => expect(container.querySelector('[data-field="parts-error"]')!.textContent).toContain('NotAllowedError'))
+    vi.restoreAllMocks()
   })
 })
