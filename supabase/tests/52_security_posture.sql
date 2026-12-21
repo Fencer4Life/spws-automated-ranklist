@@ -240,6 +240,14 @@ SELECT set_eq(
     -- edit token or fencer id (ACTREV.12); STABLE, writes nothing.
     -- fn_entry_participation_marks is not on this list (ACTREV.13).
     'fn_event_actual_revenue_report',
+    -- FR-205 (2026-12-21). fn_event_letter_key_ok is SECURITY DEFINER and
+    -- answers one Boolean: TRUE only if the key is the live letter key of the
+    -- event (LKEY.06–08). The Parts page of the invitation letter asks it before
+    -- it shows a part, because the organizer has no account. It gives no row,
+    -- no event data and no key; STABLE, writes nothing.
+    -- fn_issue_event_letter_token is not on this list: a visitor cannot call
+    -- it (LKEY.03).
+    'fn_event_letter_key_ok',
     -- fn_confirm_registration_identity is the one genuinely new capability on
     -- this surface: it is SECURITY DEFINER and it can write tbl_fencer, which
     -- deliberately reverses ADR-079's read-only-birth-year invariant. It is

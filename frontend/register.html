@@ -78,6 +78,16 @@
         document.body.style.background = '#eef1f5';
         document.body.style.padding = '0';
       }
+      if (tag === 'spws-letter-parts') {
+        // The Parts page is for the organizer only (FR-205). ?k=<uuid> is the letter
+        // key of the event, which the database checks. Search engines get the mark
+        // "do not index", so a link that a person posts stays out of the results.
+        el.setAttribute('k', params.get('k') || '');
+        var robots = document.createElement('meta');
+        robots.setAttribute('name', 'robots');
+        robots.setAttribute('content', 'noindex, nofollow');
+        document.head.appendChild(robots);
+      }
       if (tag === 'spws-event-letter' || tag === 'spws-letter-parts') {
         // view=letter is the Letter page for a fencer (FR-202); view=parts gives the
         // organizer the ready parts of the letter (FR-203). Light pages, as the report.

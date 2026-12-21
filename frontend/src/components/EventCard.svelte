@@ -158,7 +158,6 @@
   import { getEventDisplayStatus } from '../lib/eventStatus'
   import { assetUrl } from '../lib/assetBase'
   import { t } from '../lib/locale.svelte'
-  import { letterPageLink } from '../lib/letterContent'
   import CountryFlag from './CountryFlag.svelte'
   import {
     allowsFeeTier,
@@ -197,7 +196,6 @@
     onopenentrylist,
     isAdmin = false,
     onopenrevenue,
-    registerPage = '',
   }: {
     event: CalendarEvent
     isNextUpcoming?: boolean
@@ -209,8 +207,6 @@
     isAdmin?: boolean
     /** FR-176 — open the event's revenue forecast (CalendarView finds the key). */
     onopenrevenue?: (event: CalendarEvent) => void
-    /** FR-204 — the address of register.html, for the link of the Letter page. */
-    registerPage?: string
   } = $props()
 
   let copied = $state(false)
@@ -391,18 +387,11 @@
       })
     }
 
-    // FR-204: the own letter of the organizer has priority. An SPWS event with no
-    // own letter, which has not ended, opens the Letter page (decision P4 A).
-    const letterHref =
-      event.url_invitation ||
-      (registerPage && event.txt_organizer_code === 'SPWS' && today <= (event.dt_end ?? event.dt_start ?? '')
-        ? letterPageLink(registerPage, event.txt_code)
-        : '')
-    if (letterHref) {
+    if (event.url_invitation) {
       out.push({
         kind: 'invitation-link',
         label: t('organizer_announcement'),
-        href: letterHref,
+        href: event.url_invitation,
       })
     }
 

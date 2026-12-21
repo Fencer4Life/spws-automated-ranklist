@@ -1,11 +1,11 @@
 # ADR-133: The Invitation Letter Is a Proposal of Ready Parts
 
-**Status:** Accepted (the user signed the draft with plan `doc/plans/invitation-letter-ready-parts-plan-2026-12-21.html` rev 2 on 2026-12-21: "Sign, proceed with the build". Built 2026-12-21, not released.)
+**Status:** Accepted (the user signed the draft with plan `doc/plans/invitation-letter-ready-parts-plan-2026-12-21.html` rev 2 on 2026-12-21: "Sign, proceed with the build". Built 2026-12-21, not released.) Amended 2026-12-21 (the user signed plan rev 3 with the draft amendment: "Sign, K1-K4 = A").
 **Date:** 2026-12-21
 **Relates to:** [ADR-079](079-event-self-registration-identity.md) (the registration link, the entry list link, the short links and the QR codes of an event), [ADR-084](084-calendar-quarter-barrel-event-card.md) (the calendar card and its button „Komunikat organizatora”), [ADR-087](087-pzsz-senior-calendar-source.md) and [ADR-118](118-event-details-cert-to-prod-scraper-contract.md) (the link of an invitation letter in `tbl_event.url_invitation`), [ADR-126](126-telemetry-anonymous-counts-form-registry-health-dashboard.md) (the two new forms of the Form registry).
-**Source:** `frontend/src/lib/letterContent.ts`, `frontend/src/lib/letterDocx.ts`, `frontend/src/components/LetterPage.svelte`, `frontend/src/components/LetterParts.svelte`, `doc/plans/invitation-letter-template-research-and-mockups-2026-12-21.html`
+**Source:** `frontend/src/lib/letterContent.ts`, `frontend/src/lib/letterDocx.ts`, `frontend/src/components/LetterPage.svelte`, `frontend/src/components/LetterParts.svelte`, `supabase/migrations/20261228000001_event_letter_token.sql`, `doc/plans/invitation-letter-template-research-and-mockups-2026-12-21.html`
 
-The user signed the plan in chat on 2026-12-21. The decisions P1 to P12 have the answer "P6 B P7 B the rest as recommended".
+The user signed the plan in chat on 2026-12-21. The decisions P1 to P12 have the answer "P6 B P7 B the rest as recommended". The amendment of 2026-12-21 changes sections 2, 4 and 5, and it adds section 9.
 
 ## Context
 
@@ -26,7 +26,7 @@ The user also said that the last day for entries changes frequently. A page alwa
 
 ## Decision
 
-![Decision diagram of ADR-133: an SPWS event needs an invitation letter. The system makes the Letter page and the Parts page from the event data, with no work of a person. The organizer selects one way. Take nothing: the organizer does no work. Take parts: the organizer pastes single parts, for example the QR codes and the fee table, into the own letter. Take all: the organizer downloads the Word file and changes each word. Then one question: does the event have an own letter of the organizer? Yes: the calendar button opens the own letter, and the Letter page shows its button first. No: the calendar button opens the Letter page. The system stores no content of the organizer.](../assets/diagrams/invitation-letter-decision.svg)
+![Decision diagram of ADR-133: an SPWS event needs an invitation letter. The system makes the Letter page and the Parts page from the event data, with no work of a person. The organizer selects one way. Take nothing: the organizer does no work. Take parts: the organizer pastes single parts, for example the QR codes and the fee table, into the own letter. Take all: the organizer downloads the Word file and changes each word. The Parts page opens only with the letter key, which an admin sends to the organizer. Then one question: does the event have an own letter of the organizer? Yes: the calendar button opens the own letter, and the Letter page shows its button first. No: the calendar shows no letter button, and it never opens a page of the system in the place of an own letter. The system stores no content of the organizer.](../assets/diagrams/invitation-letter-decision.svg)
 
 ### 1 · The organizer owes the system no work
 
@@ -35,9 +35,9 @@ Each thing that the system gives is optional. The organizer takes the Word file,
 ### 2 · Two pages from the event data alone
 
 - The Letter page („Strona komunikatu”, `register.html?event=<code>&view=letter`) gives a fencer the facts of the event. The facts are the full name, the dates, the place with a map link and the fee. The page also has the registration button with the last day for entries, and the entry list.
-- The Parts page („Elementy do komunikatu”, `register.html?event=<code>&view=parts`) gives the organizer each part with its own copy button and the QR codes as pictures. It also gives the Word file and a print view for a PDF file.
+- The Parts page („Elementy do komunikatu”, `register.html?event=<code>&view=parts&k=<key>`) gives the organizer each part with its own copy button and the QR codes as pictures. It also gives the Word file and a print view for a PDF file.
 
-The two pages need no account, no private link and no input. They show only data that the calendar shows.
+The two pages need no account and no input. They show only data that the calendar shows. The Letter page needs no key. The Parts page needs the letter key of the event (section 9).
 
 ### 3 · One module makes the parts
 
@@ -45,11 +45,13 @@ The two pages need no account, no private link and no input. They show only data
 
 ### 4 · The own letter has priority
 
-A link in `url_invitation` is the own letter of the organizer. The calendar button opens it, and the Letter page shows its button first. The system never replaces it. An SPWS event with no own letter gets the calendar button with the link of the Letter page, until the last day of the event.
+A link in `url_invitation` is the own letter of the organizer. The calendar button opens it, and the Letter page shows its button first. The system never replaces it. An SPWS event with no own letter has no letter button in the calendar. The calendar never opens a page of the system in the place of an own letter.
+
+An admin or an organizer can share the link of the Letter page. The Letter page has no link to the Parts page.
 
 ### 5 · The system stores no content of the organizer
 
-This release adds no table, no column and no stored file. The Word file has places for the logo of the organizer, the start times, the contact and the sponsors. The schedule is a proposal in the Word file and on the Parts page only. It gives epee on the first day, and foil and sabre on the second day, with no start times. The public Letter page shows no schedule.
+The system stores no text, no logo and no file of the organizer. The one stored thing of this record is the letter key of section 9. The Word file has places for the logo of the organizer, the start times, the contact and the sponsors. The schedule is a proposal in the Word file and on the Parts page only. It gives epee on the first day, and foil and sabre on the second day, with no start times. The public Letter page shows no schedule.
 
 ### 6 · Each thing that changes stays behind a link
 
@@ -65,6 +67,20 @@ The library `docx` (MIT) makes the file in the browser of the organizer, at the 
 
 One function gives the name. A stored name that differs from the code stays. A name that is empty or equal to the code gives „3 Puchar Polski Weteranów” or „Mistrzostwa Polski Weteranów” from the code.
 
+### 9 · The Parts page is for the organizer only
+
+The owner targets the ready parts at the organizer. A fencer must not reach them from the public site. Thus the Parts page opens only with the live letter key of the event in its link.
+
+- `tbl_event_letter_token` holds one live key for each event. A replaced key gets a time stamp and stays in the table. A visitor has no access to the table.
+- Only a signed-in administrator makes or replaces a key (`fn_issue_event_letter_token`). The block „Komunikat organizatora” of the Event form has the four controls of the revenue forecast block: „Utwórz link”, „Kopiuj”, „Otwórz”, „Nowy link”.
+- The Parts page asks `fn_event_letter_key_ok`, which answers one Boolean. The page shows the parts only after the answer TRUE. Each other case shows one line: „Ten link jest nieaktualny. Poproś SPWS o nowy link.” That case shows no event name, no part and no button.
+- The message for the organizer holds the link with the key. Its copy button is off until the key exists.
+- `register.html` gives the Parts page the mark "do not index" for search engines.
+- A key belongs to one environment and has no end date. „Nowy link” ends the old link.
+- The attribute `demo` of the element shows an invented event with no key check and no request. The Health dashboard uses it.
+
+The key closes the page. It does not make the event data secret: the calendar shows the same data. A person who gets the full link from the organizer can open the page until an administrator replaces the key.
+
 ## Alternatives considered
 
 1. **A form where the organizer writes the letter in the system.** Refused for this release. It asks for work before a reward. An organizer with a Word document of the year before does not do that work. Open item O1 keeps it for a later plan.
@@ -73,17 +89,33 @@ One function gives the name. A stored name that differs from the code stays. A n
 4. **A short link `/kom/?evt=<ID>` for the Letter page.** Refused by the user (decision P7 B). The Letter page keeps the long link.
 5. **A data migration for the 5 events with a name equal to the code.** Refused by the user (decision P6 B). An administrator types the 5 names in the Event form.
 6. **A PDF library in the browser.** Refused (decision P9 A). The print view of the browser gives the PDF file.
+7. **A calendar button „Komunikat organizatora” that opens the Letter page of an SPWS event with no own letter.** Built with plan rev 2 (decision P4 A), then removed by the user (decision E1 A of plan rev 3). The label gives a page of the system the voice of the organizer. The calendar card shows the same facts.
+8. **A footer link from the Letter page to the Parts page.** Built with plan rev 2, then removed by the user (decision E2 A). Each fencer who opens the Letter page gets the page of the organizer.
+9. **The Parts page with no key, and only the mark "do not index".** Refused by the user (decision E4 B). A person with the address opens the page.
+10. **The revenue forecast key (`tbl_event_report_token`) for the Parts page too.** Refused (decision K1 A). That link opens the money page. An event with the registration of the organizer gets no such key. One replaced key ends two links.
 
 ## Consequences
 
 - Each planned SPWS event has a correct public page with no work of a person.
 - The system cannot show a schedule, a logo or a sponsor of the organizer on its own pages before the plan of open item O1.
-- New files: `frontend/src/lib/letterContent.ts`, `frontend/src/lib/letterDocx.ts`, `frontend/src/components/LetterPage.svelte`, `frontend/src/components/LetterParts.svelte`, `frontend/src/ce/LetterElement.svelte`, `frontend/src/ce/LetterPartsElement.svelte`.
-- Changed files: `frontend/register.html` (two more values of `view`), `frontend/src/lib/qrCode.ts` (`qrPngBytes`, the kind `map` of a file name), `frontend/src/components/EventManager.svelte` (the block „Komunikat organizatora”), `frontend/src/components/EventCard.svelte` and `CalendarView.svelte` (the calendar button), `frontend/src/lib/telemetry/registry.ts` (the forms `letter` and `letter-parts`).
+- New database objects (amendment): the table `tbl_event_letter_token` and the functions `fn_issue_event_letter_token` and `fn_event_letter_key_ok`. The second function is on the two lists of functions that a visitor can run.
+- New files: `supabase/migrations/20261228000001_event_letter_token.sql`, `frontend/src/lib/letterContent.ts`, `frontend/src/lib/letterDocx.ts`, `frontend/src/components/LetterPage.svelte`, `frontend/src/components/LetterParts.svelte`, `frontend/src/ce/LetterElement.svelte`, `frontend/src/ce/LetterPartsElement.svelte`.
+- Changed files: `frontend/register.html` (two more values of `view`), `frontend/src/lib/qrCode.ts` (`qrPngBytes`, the kind `map` of a file name), `frontend/src/components/EventManager.svelte` (the block „Komunikat organizatora” with the controls of the key), `frontend/src/lib/api.ts` (three functions of the key), `frontend/src/lib/telemetry/registry.ts` (the forms `letter` and `letter-parts`). The calendar files `EventCard.svelte` and `CalendarView.svelte` do not change.
+- The telemetry name `letter-parts-link` left the code before its first release. The Form registry keeps it in the list `retired` of the form `letter`.
 - One new dependency of the frontend: `docx` 9.18.0. It is in its own file of the build (79 kB compressed), and the main file grows by 9 kB compressed.
-- Tests: EVNAME.01–04, LCONT.01–11, LDOCX.01–05, LPARTS.01–09, LPAGE.01–08, EMLET.01–04, ECLET.01–02.
+- Tests: EVNAME.01–04, LCONT.01–11, LDOCX.01–05, LPARTS.01–16, LPAGE.01–09, EMLET.01–08, ECLET.03, LKAPI.01–03, LKEY.01–10 (pgTAP) and SEEDKEY.01 (the PROD seed file holds no key table). ECLET.01–02 went away with the calendar button.
 - The plan gave the tests of the token file the names ENVTOKEN.07–09. Those names existed. The tests have the names ENVTOKEN.12–14 ([ADR-036](036-prod-export-local-mirror.md), amendment of 2026-12-21).
 - Defect found and not corrected here: on PROD, 5 of the 6 SPWS events of season 2026-2027 have a name equal to the code. The pages of this record show the full name. The calendar shows the stored name until an administrator types it.
+
+## Amendment of 2026-12-21 · the Parts page gets a key, the calendar gets no new button
+
+After the build of plan rev 2 the user asked about the calendar button and wrote:
+
+> I do not want all fencers to see the communication, which we target to the organizer only..
+
+The user then answered four options: "remove the calendar button and the footer link / E4 B / all othe E as recommended.. adjust the plan". Plan rev 3 holds the decisions E1 to E4 and K1 to K4. The review session reviewed rev 3 (two corrections, three notes), and the user signed it: "Sign, K1-K4 = A".
+
+The amendment changes sections 2, 4 and 5 of the decision, adds section 9, and adds alternatives 7 to 10. The decision diagram is redrawn. The first text of section 5 said that the release adds no table. That does not hold: the release adds one table and two functions.
 
 ## Open items
 

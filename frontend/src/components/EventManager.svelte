@@ -211,21 +211,33 @@
                   {#each letterRows(event) as row (row.kind)}
                     <div class="short-row">
                       <span class="short-row-label">{row.label}</span>
-                      <input data-field="form-letter-{row.kind}-url" type="text" value={row.link} readonly />
-                      <div class="revenue-buttons">
-                        <button type="button" data-field="form-letter-{row.kind}-copy" onclick={() => copyLetter(row.kind, row.link)}>
-                          {letterCopied === row.kind ? t('rev_link_copied') : t('rev_link_copy')}
-                        </button>
-                        <a data-field="form-letter-{row.kind}-open" href={row.link} target="_blank" rel="noopener noreferrer">{t('event_letter_open')}</a>
-                      </div>
+                      {#if row.link}
+                        <input data-field="form-letter-{row.kind}-url" type="text" value={row.link} readonly />
+                        <div class="revenue-buttons">
+                          <button type="button" data-field="form-letter-{row.kind}-copy" onclick={() => copyLetter(row.kind, row.link)}>
+                            {letterCopied === row.kind ? t('rev_link_copied') : t('rev_link_copy')}
+                          </button>
+                          <a data-field="form-letter-{row.kind}-open" href={row.link} target="_blank" rel="noopener noreferrer">{t('event_letter_open')}</a>
+                          {#if row.kind === 'parts'}
+                            <button type="button" data-field="form-letter-parts-new" disabled={letterBusy} onclick={replaceLetterKey}>{t('rev_link_new')}</button>
+                          {/if}
+                        </div>
+                      {:else}
+                        <div class="revenue-buttons">
+                          <button type="button" data-field="form-letter-parts-create" disabled={letterBusy} onclick={issueLetterKey}>{t('rev_link_create')}</button>
+                        </div>
+                      {/if}
                     </div>
                   {/each}
-                  <p class="letter-message" data-field="form-letter-message">{letterMessage(event)}</p>
+                  {#if letterToken}
+                    <p class="letter-message" data-field="form-letter-message">{letterMessage(event)}</p>
+                  {/if}
                   <div class="revenue-buttons">
-                    <button type="button" data-field="form-letter-message-copy" onclick={() => copyLetter('message', letterMessage(event))}>
+                    <button type="button" data-field="form-letter-message-copy" disabled={!letterToken} onclick={() => copyLetter('message', letterMessage(event))}>
                       {letterCopied === 'message' ? t('rev_link_copied') : t('event_letter_message_copy')}
                     </button>
                   </div>
+                  <p class="revenue-hint" data-field="form-letter-key-hint">{t('event_letter_key_hint')}</p>
                   <p class="revenue-hint" data-field="form-letter-hint">{t('event_letter_hint')}</p>
                   {#if letterError}
                     <p class="field-error" data-field="form-letter-error">{letterError}</p>
@@ -540,7 +552,7 @@
   import { letterPageLink, partsPageLink, organizerMessage, type LetterEvent } from '../lib/letterContent'
   import { isBlank, isValidIban } from '../lib/iban'
   import { getEventDisplayStatus } from '../lib/eventStatus'
-  import { requestDispatch, setEventSourceOverride, fetchEventShowSeed, fetchEventShortLinks, fetchEventReportToken, issueEventReportToken } from '../lib/api'
+  import { requestDispatch, setEventSourceOverride, fetchEventShowSeed, fetchEventShortLinks, fetchEventReportToken, issueEventReportToken, fetchEventLetterToken, issueEventLetterToken } from '../lib/api'
   import { reportUrl } from '../lib/revenueReport'
   import { shortRegistrationLink, shortEntryListLink, shortRevenueLink } from '../lib/shortLink'
   import { assetUrl } from '../lib/assetBase'
@@ -953,13 +965,17 @@
     void issueRevenueLink()
   }
 
-  // FR-204 — the invitation letter as a proposal (plan
-  // doc/plans/invitation-letter-ready-parts-plan-2026-12-21.html, rev 2). The block
+  // FR-204, FR-205 — the invitation letter as a proposal (plan
+  // doc/plans/invitation-letter-ready-parts-plan-2026-12-21.html, rev 3). The block
   // gives the link of the Letter page, the link of the Parts page and one ready
   // message for the organizer. Only an event with SPWS as its organizer has it.
+  // The Parts page is for the organizer only: its link holds the letter key of the
+  // event, which an admin makes and replaces here (as the revenue forecast key).
   type LetterKind = 'page' | 'parts' | 'message'
   let letterCopied = $state<LetterKind | null>(null)
   let letterError = $state('')
+  let letterToken = $state<string | null>(null)
+  let letterBusy = $state(false)
   let letterCopiedTimer: ReturnType<typeof setTimeout> | undefined
   const registerPageBase = () => new URL(assetUrl('register.html'), window.location.href).href
 
@@ -971,12 +987,37 @@
   function letterRows(e: CalendarEvent) {
     return [
       { kind: 'page' as const, label: t('event_letter_page'), link: letterPageLink(registerPageBase(), e.txt_code) },
-      { kind: 'parts' as const, label: t('event_letter_parts'), link: partsPageLink(registerPageBase(), e.txt_code) },
+      {
+        kind: 'parts' as const,
+        label: t('event_letter_parts'),
+        link: letterToken ? partsPageLink(registerPageBase(), e.txt_code, letterToken) : '',
+      },
     ]
   }
 
   function letterMessage(e: CalendarEvent): string {
-    return organizerMessage(e as unknown as LetterEvent, partsPageLink(registerPageBase(), e.txt_code), getLocale())
+    if (!letterToken) return ''
+    return organizerMessage(e as unknown as LetterEvent, partsPageLink(registerPageBase(), e.txt_code, letterToken), getLocale())
+  }
+
+  async function issueLetterKey() {
+    if (editingId == null) return
+    const id = editingId
+    letterBusy = true
+    letterError = ''
+    try {
+      const token = await issueEventLetterToken(id)
+      if (editingId === id) letterToken = token
+    } catch (e) {
+      if (editingId === id) letterError = e instanceof Error ? e.message : String(e)
+    } finally {
+      letterBusy = false
+    }
+  }
+
+  function replaceLetterKey() {
+    if (!confirm(t('rev_link_replace_confirm'))) return
+    void issueLetterKey()
   }
 
   async function copyLetter(kind: LetterKind, text: string) {
@@ -1281,6 +1322,16 @@
       void fetchEventReportToken(openedId).then((token) => {
         if (editingId !== openedId) return
         revenueToken = token
+      })
+    }
+    // FR-205: a form opened on another event starts with no letter key.
+    letterToken = null
+    letterCopied = null
+    letterError = ''
+    if (isSpwsEvent(event)) {
+      void fetchEventLetterToken(openedId).then((token) => {
+        if (editingId !== openedId) return
+        letterToken = token
       })
     }
     draftEntryFee2w = event.num_entry_fee_2w ?? null

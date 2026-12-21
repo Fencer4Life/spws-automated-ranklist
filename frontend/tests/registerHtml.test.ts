@@ -67,4 +67,18 @@ describe('LPAGE.08, LPARTS.09 — register.html mounts the two pages of the invi
     expect(el.getAttribute('supabase-cert-key')).toBe('anon-cert')
     expect(document.body.style.background).toBe('rgb(238, 241, 245)')
   })
+  // Rev 3, E4 B and K4 A.
+  it('LPARTS.14: view=parts gives the letter key of ?k= to the element', () => {
+    const el = mount(`?event=PPW3-2031-2032&view=parts&k=${KEY}`)
+    expect(el.getAttribute('k')).toBe(KEY)
+    expect(mount('?event=PPW3-2031-2032&view=letter').hasAttribute('k')).toBe(false)
+  })
+  it('LPARTS.15: view=parts gets the mark „do not index”; view=letter does not', () => {
+    document.head.querySelectorAll('meta[name="robots"]').forEach((m) => m.remove())
+    mount('?event=PPW3-2031-2032&view=letter')
+    expect(document.head.querySelector('meta[name="robots"]')).toBeNull()
+    mount(`?event=PPW3-2031-2032&view=parts&k=${KEY}`)
+    expect(document.head.querySelector('meta[name="robots"]')!.getAttribute('content')).toBe('noindex, nofollow')
+    document.head.querySelectorAll('meta[name="robots"]').forEach((m) => m.remove())
+  })
 })

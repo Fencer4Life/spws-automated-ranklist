@@ -73,7 +73,6 @@
 
     <footer class="le-foot">
       <img src={assetUrl('SPWS-logo.png')} alt="SPWS" />
-      <a data-tm="letter-parts-link" href={partsPageLink(registerPage, event.txt_code)}>{t('letter_for_organizer')}</a>
     </footer>
   </article>
 </div>
@@ -87,7 +86,7 @@
   import { todayIso } from '../lib/calendarMonths'
   import {
     dateRange, dayMonth, eventFullName, eventIcs, feeLines, isLetterPageLink, letterLinks, letterPageLink,
-    letterParts, letterWeapons, partsPageLink, placeLine, weaponName, weekdayRange,
+    letterParts, letterWeapons, placeLine, weaponName, weekdayRange,
     type LetterEnv, type LetterEvent,
   } from '../lib/letterContent'
 
@@ -202,5 +201,4 @@
   .le-block p { margin: 0 0 14px; white-space: pre-line; color: var(--le-ink); font-size: 17px; overflow-wrap: anywhere; }
   .le-foot { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; padding: 14px 20px 8px; border-top: 1px solid var(--le-line); }
   .le-foot img { height: 30px; width: auto; }
-  .le-foot a { font-size: 14px; color: var(--le-muted); }
 </style>

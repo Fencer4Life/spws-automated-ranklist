@@ -137,6 +137,9 @@ export const FORMS: FormEntry[] = [
     components: ['components/LetterPage.svelte', 'components/LangToggle.svelte'],
     places: ['page'],
     example: 'demo',
+    // Plan rev 3, E2 A (the user, 21 Dec 2026): the Letter page has no link to the
+    // Parts page. The name left the code before its first release.
+    retired: ['letter-parts-link'],
   },
   {
     id: 'letter-parts',

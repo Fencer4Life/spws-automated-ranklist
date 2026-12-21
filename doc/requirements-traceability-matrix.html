@@ -4,17 +4,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="doc-source" content="requirements-traceability-matrix.md">
-<meta name="doc-source-sha256" content="cabb3a00c40e65a1c9595142fffe49b8bab20369e1441baebb8ad602179a826c">
+<meta name="doc-source-sha256" content="bb3428903a9295553eb2af54df86fafd5bbba9bdb8619b8a29d0950ab4f70ac7">
 <title>Requirements Traceability Matrix (RTM) · SPWS</title>
 <link rel="stylesheet" href="adr/assets/adr.css">
 </head>
 <body><div class="page">
 <header class="mast">
   <div><p class="eyebrow">SPWS · Project Documentation</p><h1>Requirements Traceability Matrix (RTM)</h1><p class="dek">Project documentation for the SPWS Automated Ranklist System — generated from the retained Markdown source.</p></div>
-  <aside class="facts" aria-label="Document metadata"><dl><div><dt>Source</dt><dd><code>requirements-traceability-matrix.md</code></dd></div><div><dt>Length</dt><dd>2207 lines</dd></div><div><dt>Kind</dt><dd>Project documentation</dd></div></dl></aside>
+  <aside class="facts" aria-label="Document metadata"><dl><div><dt>Source</dt><dd><code>requirements-traceability-matrix.md</code></dd></div><div><dt>Length</dt><dd>2235 lines</dd></div><div><dt>Kind</dt><dd>Project documentation</dd></div></dl></aside>
 </header>
 <div class="layout">
-  <nav class="toc" aria-label="Contents"><p class="kicker">On this page</p><ol><li class="depth-2"><a href="#functional-requirements">Functional Requirements</a></li><li class="depth-2"><a href="#non-functional-requirements">Non-Functional Requirements</a></li><li class="depth-2"><a href="#coverage-summary">Coverage Summary</a></li><li class="depth-2"><a href="#rebuild-infrastructure-phase-2b-adr-050-adr-055">Rebuild Infrastructure (Phase 2b — ADR-050 / ADR-055)</a></li><li class="depth-2"><a href="#versioned-season-scoring-and-pzsz-ranking-ss26">Versioned season scoring and PZSz ranking (SS26.*)</a></li><li class="depth-3"><a href="#migration-preflight-over-existing-constants-and-data">Migration preflight over existing constants and data</a></li><li class="depth-2"><a href="#2026-2027-scoring-engine-se27">2026/2027 scoring engine (SE27.*)</a></li><li class="depth-2"><a href="#admin-ranking-buckets-and-the-season-edit-card-adm27">Admin ranking buckets and the season edit card (ADM27.*)</a></li><li class="depth-2"><a href="#international-field-size-and-recompute-provenance-intl-recomp-prov">International field size and recompute provenance (INTL.*, RECOMP.PROV.*)</a></li><li class="depth-2"><a href="#international-admission-and-nationality-per-season-adm-id-nat">International admission and nationality per season (ADM.ID.*, NAT.*)</a></li><li class="depth-2"><a href="#each-result-printed-pol-gets-a-fencer-adm-pol">Each result printed POL gets a fencer (ADM.POL.*)</a></li><li class="depth-2"><a href="#wordpress-site-navigation-and-the-environment-split-wp-ce-demo">WordPress site navigation and the environment split (WP.*, CE.DEMO.*)</a></li><li class="depth-2"><a href="#calendar-drum-step-buttons-and-translation-completeness-cm-cb-tr-title">Calendar drum, step buttons and translation completeness (CM.*, CB.*, TR.*, TITLE.*)</a></li><li class="depth-2"><a href="#active-season-computed-on-read-as">Active season computed on read (AS.*)</a></li><li class="depth-2"><a href="#pzsz-results-by-surname-first-name-and-birth-year-pzsz-adm-pzsz-sl-pzsz-route-pzsz-js-pzsz-cal-pzsz-date-pzsz-cap-pzsz-store-pzsz-let-pzsz-prov-pzsz-mirror">PZSz results by surname, first name and birth year (PZSZ.ADM.*, PZSZ.SL.*, PZSZ.ROUTE.*, PZSZ.JS.*, PZSZ.CAL.*, PZSZ.DATE.*, PZSZ.CAP.*, PZSZ.STORE.*, PZSZ.LET.*, PZSZ.PROV.*, PZSZ.MIRROR.*)</a></li><li class="depth-2"><a href="#ingest-and-promote-for-every-organizer-route">Ingest and promote for every organizer (ROUTE.*)</a></li><li class="depth-2"><a href="#ranklist-points-display-rt-round">Ranklist points display (RT.ROUND.*)</a></li><li class="depth-2"><a href="#equal-totals-share-a-place-rank-tie">Equal totals share a place (RANK.TIE.*)</a></li><li class="depth-2"><a href="#github-actions-workflows-and-the-repository-wf-repo-fetool">GitHub Actions workflows and the repository (WF*, REPO.*, FETOOL.*)</a></li><li class="depth-2"><a href="#results-links-set-in-admin-only-calurl">Results links set in Admin only (CALURL.*)</a></li><li class="depth-2"><a href="#first-names-in-capitals-and-local-s-start-lists-namecase-localsl">First names in capitals and LOCAL&#x27;s start lists (NAMECASE.*, LOCALSL.*)</a></li><li class="depth-2"><a href="#event-details-from-cert-to-prod-one-contract-for-every-calendar-scraper-calsync">Event details from CERT to PROD, one contract for every calendar scraper (CALSYNC.*)</a></li><li class="depth-2"><a href="#branch-merge-and-release-names-naming">Branch, merge and release names (NAMING.*)</a></li><li class="depth-2"><a href="#release-notes-on-every-release-run-relnotes">Release notes on every Release run (RELNOTES.*)</a></li><li class="depth-2"><a href="#ci-test-summaries-cisum">CI test summaries (CISUM.*)</a></li><li class="depth-2"><a href="#final-brackets-the-organizer-registry-and-run-names-final-engine-route-org-runname">Final brackets, the organizer registry and run names (FINAL.*, ENGINE.*, ROUTE.ORG.*, RUNNAME.*)</a></li><li class="depth-2"><a href="#one-apply-on-both-sides-and-the-promote-ledger-certapply-apply-replace-apply-reserve-ledger-run-prior">One apply on both sides and the promote ledger (CERTAPPLY.*, APPLY.REPLACE.*, APPLY.RESERVE.*, LEDGER.*, RUN.PRIOR.*)</a></li><li class="depth-2"><a href="#the-hourly-results-sync-sync">The hourly results sync (SYNC.*)</a></li><li class="depth-2"><a href="#stuck-competitions-and-repeated-name-cells-stuck-name-cells">Stuck competitions and repeated name cells (STUCK.*, NAME.CELLS.*)</a></li><li class="depth-2"><a href="#override-drift-linked-rows-and-an-event-s-weapons-ovr-drift-excluded-weapon-event">Override drift, linked rows and an event&#x27;s weapons (OVR.DRIFT.*, EXCLUDED.*, WEAPON.EVENT.*)</a></li><li class="depth-2"><a href="#source-consistency-and-the-source-re-read-src-cons-src-regr">Source consistency and the source re-read (SRC.CONS.*, SRC.REGR.*)</a></li><li class="depth-2"><a href="#each-fencer-once-and-refusals-that-say-what-they-mean-identity-once-refusal-say">Each fencer once, and refusals that say what they mean (IDENTITY.ONCE.*, REFUSAL.SAY.*)</a></li><li class="depth-2"><a href="#a-run-that-writes-nothing-says-so-plan-line">A run that writes nothing says so (PLAN.LINE.*)</a></li><li class="depth-2"><a href="#a-past-season-s-open-event-4fence-s-second-bronze-every-known-combined-bracket-a-refused-ftl-sign-in-promo-life-18-fourfence-bronze-03-07-src-regr-05-ftl-refused-01-04">A past season&#x27;s open event, 4fence&#x27;s second bronze, every known combined bracket, a refused FTL sign-in (PROMO.LIFE.18, FOURFENCE.BRONZE.03–07, SRC.REGR.05, FTL.REFUSED.01–04)</a></li><li class="depth-2"><a href="#fencingtimelive-read-under-a-daily-cap-with-one-reused-session-and-a-name-ftl-sync-ftl-01-sync-sel-06-09-sync-cycle-10-16-src-regr-10-13">FencingTimeLive read under a daily cap, with one reused session and a name (FTL.*, SYNC.FTL.01, SYNC.SEL.06–09, SYNC.CYCLE.10–16, SRC.REGR.10–13)</a></li><li class="depth-2"><a href="#the-closing-plan-of-4-november-2026-past-season-events-closed-pool-rounds-known-by-content-the-second-ftl-block-close-past-01-05-event-past-ftl-de-01-05-intl-sched-03-04-and-06-07-ftl-off-01-02-ftl-403-01-ftl-budget-10-ftl-wf-02-src-regr-14">The closing plan of 4 November 2026: past-season events closed, pool rounds known by content, the second FTL block (CLOSE.PAST.01–05, EVENT.PAST, FTL.DE.01–05, INTL.SCHED.03–04 and 06–07, FTL.OFF.01–02, FTL.403.01, FTL.BUDGET.10, FTL.WF.02, SRC.REGR.14)</a></li><li class="depth-2"><a href="#when-the-daily-close-looks-at-past-seasons-4-november-2026-close-win-01-02-close-seed-01-02-life-season-01-07">When the daily close looks at past seasons, 4 November 2026 (CLOSE.WIN.01–02, CLOSE.SEED.01–02, LIFE.SEASON.01–07)</a></li><li class="depth-2"><a href="#the-entry-list-s-tiles-show-the-selection-fold-elsel">The entry list&#x27;s tiles show the selection (FOLD.*, ELSEL.*)</a></li><li class="depth-2"><a href="#an-administrator-removes-an-entry-regdel-elrem">An administrator removes an entry (REGDEL.*, ELREM.*)</a></li><li class="depth-2"><a href="#registration-names-one-form-titles-apart-reversed-fields-caught-rfname">Registration names: one form, titles apart, reversed fields caught (RFNAME.*)</a></li><li class="depth-2"><a href="#registration-birth-year-a-decade-grid-inside-the-season-s-range-rfyear">Registration birth year: a decade grid inside the season&#x27;s range (RFYEAR.*)</a></li><li class="depth-2"><a href="#registration-country-a-pick-list-a-flag-and-a-filter-rfctry">Registration country: a pick-list, a flag and a filter (RFCTRY.*)</a></li><li class="depth-2"><a href="#the-evf-ranking-s-countries-fill-entries-without-one-evfctry">The EVF ranking&#x27;s countries fill entries without one (EVFCTRY.*)</a></li><li class="depth-2"><a href="#the-roster-s-nationality-one-spelling-kept-to-the-evf-ranking-rnat">The roster&#x27;s nationality: one spelling, kept to the EVF ranking (RNAT.*)</a></li><li class="depth-2"><a href="#an-administrator-edits-an-entry-rfadm">An administrator edits an entry (RFADM.*)</a></li><li class="depth-2"><a href="#the-name-list-under-surname-rfac-01-30-rfac-34-35">The name list under SURNAME (RFAC.01–30, RFAC.34–35)</a></li><li class="depth-2"><a href="#name-folding-repaired-every-accented-letter-folds-to-its-base-i27-rfac-31-33">Name folding repaired: every accented letter folds to its base (I27, RFAC.31–33)</a></li><li class="depth-2"><a href="#seeding-by-the-organiser-s-ranking-evfseed">Seeding by the organiser&#x27;s ranking (EVFSEED.*)</a></li><li class="depth-2"><a href="#the-entry-list-shows-the-ranking-place-elrank">The entry list shows the ranking place (ELRANK.*)</a></li><li class="depth-2"><a href="#event-revenue-forecast-revfc">Event revenue forecast (REVFC.*)</a></li><li class="depth-2"><a href="#preflight-s-whitespace-gate-sees-uncommitted-and-new-files-wsgate">Preflight&#x27;s whitespace gate sees uncommitted and new files (WSGATE.*)</a></li><li class="depth-2"><a href="#the-api-test-of-fencing-time-s-final-results-api-ftlchk">The API test of Fencing Time&#x27;s Final Results API (FTLCHK.*)</a></li><li class="depth-2"><a href="#fencingtimelive-read-through-the-final-results-api-and-a-weapon-in-the-results-joins-the-event-adr-121">FencingTimeLive read through the Final Results API, and a weapon in the results joins the event (ADR-121)</a></li><li class="depth-2"><a href="#a-listing-that-the-final-results-api-does-not-give-from-a-local-file-adr-122">A listing that the Final Results API does not give, from a local file (ADR-122)</a></li><li class="depth-2"><a href="#a-renamed-event-the-gate-the-apply-the-dry-run-of-the-mirror-and-its-report-adr-121-adr-108-adr-081-amendments-of-2026-11-29">A renamed event: the gate, the apply, the dry run of the mirror and its report (ADR-121, ADR-108, ADR-081 amendments of 2026-11-29)</a></li><li class="depth-2"><a href="#planned-completed-in-one-write-i139-adr-077-and-adr-108-amendments-of-2026-11-29">PLANNED → COMPLETED in one write (I139, ADR-077 and ADR-108 amendments of 2026-11-29)</a></li><li class="depth-2"><a href="#evf-seed-files-for-an-evf-event-evffile-evfpick-evffill-evfmirror">EVF seed files for an EVF event (EVFFILE.*, EVFPICK.*, EVFFILL.*, EVFMIRROR.*)</a></li><li class="depth-2"><a href="#pools-mixed-only-for-ppw-and-mpw-events-mixorg-ftlsum">POOLS-MIXED only for PPW and MPW events (MIXORG.*, FTLSUM.*)</a></li><li class="depth-2"><a href="#the-age-category-of-each-de-file-ftage">The age category of each DE file (FTAGE.*)</a></li><li class="depth-2"><a href="#a-fencer-s-birth-year-range-and-the-recompute-move-report-byrange-rord">A fencer&#x27;s birth year range and the recompute move report (BYRANGE.*, RORD.*)</a></li><li class="depth-2"><a href="#hourly-results-sync-cycles-only-on-a-day-with-an-event-sync-day-fr-186">Hourly results-sync cycles only on a day with an event (SYNC.DAY.*, FR-186)</a></li><li class="depth-2"><a href="#the-results-sync-reads-an-engine-with-a-delay-after-the-delay-delay-readers-01-fr-187">The results sync reads an engine with a delay after the delay (DELAY.*, READERS.01, FR-187)</a></li><li class="depth-2"><a href="#reports-the-ophardt-reader-and-the-tools-of-the-international-route-stg-popurl-oph-oph-row-oph-evt-05-07-final-wpn-13-14-gate-local-01-planchk">Reports, the Ophardt reader and the tools of the international route (STG.*, POPURL.OPH.*, OPH.ROW.*, OPH.EVT.05–07, FINAL.WPN.13–14, GATE.LOCAL.01, PLANCHK.*)</a></li><li class="depth-2"><a href="#the-audit-log-stays-small-and-a-check-measures-the-size-audsz-fr-188">The audit log stays small, and a check measures the size (AUDSZ.*, FR-188)</a></li><li class="depth-2"><a href="#health-snapshot-telemetry-counts-and-the-health-dashboard-health-telem-tm-tmgate-tmperf-tmarch-hdash-fr-189-fr-190-fr-191-fr-192">Health snapshot, telemetry counts and the Health dashboard (HEALTH.*, TELEM.*, TM.*, TMGATE.*, TMPERF.*, TMARCH.*, HDASH.*, FR-189, FR-190, FR-191, FR-192)</a></li><li class="depth-2"><a href="#the-graph-and-the-rag-before-a-commit-and-a-push-know-nfr-19">The graph and the RAG before a commit and a push (KNOW.*, NFR-19)</a></li><li class="depth-2"><a href="#each-page-runs-one-whole-release-verstamp-verguard-nfr-20">Each page runs one whole release (VERSTAMP.*, VERGUARD.*, NFR-20)</a></li><li class="depth-2"><a href="#browser-tests-in-ci-and-the-live-check-after-a-release-pwci-cisum-09-n1-n3-live-nfr-21">Browser tests in CI and the live check after a release (PWCI.*, CISUM.09, N1–N3, LIVE.*, NFR-21)</a></li><li class="depth-2"><a href="#the-content-of-a-source-decides-what-an-entry-is-cv-intl-cv-dom-cv-run-cv-gate-cv-promote-cv-evfchk-12-18-ftlauth-end-fr-193-fr-194-nfr-22">The content of a source decides what an entry is (CV.*, INTL.CV, DOM.CV, RUN.CV, GATE.CV, PROMOTE.CV, EVFCHK.12–18, FTLAUTH.END, FR-193, FR-194, NFR-22)</a></li><li class="depth-2"><a href="#the-entry-list-of-a-started-event-for-the-administrator-pastel-fr-195">The entry list of a started event, for the administrator (PASTEL.*, FR-195)</a></li><li class="depth-2"><a href="#the-ingest-writes-the-fencer-into-the-entry-entlink-fr-198">The ingest writes the fencer into the entry (ENTLINK.*, FR-198)</a></li><li class="depth-2"><a href="#the-club-of-an-entry-is-a-club-of-the-club-table-club-fr-199">The club of an entry is a club of the club table (CLUB.*, FR-199)</a></li><li class="depth-2"><a href="#the-participation-list-of-an-event-plist-fr-196">The participation list of an event (PLIST.*, FR-196)</a></li><li class="depth-2"><a href="#the-actual-revenue-report-actrev-fr-197">The actual revenue report (ACTREV.*, FR-197)</a></li><li class="depth-2"><a href="#the-review-session-rev-nfr-23">The review session (REV.*, NFR-23)</a></li><li class="depth-2"><a href="#cross-references">Cross-references</a></li><li class="depth-2"><a href="#short-links-and-qr-codes-slink-xlink-qrc-fr-200-fr-201">Short links and QR codes (SLINK.*, XLINK.*, QRC.*, FR-200, FR-201)</a></li><li class="depth-2"><a href="#invitation-letter-as-ready-parts-evname-lcont-ldocx-lparts-lpage-emlet-eclet-fr-202-fr-203-fr-204">Invitation letter as ready parts (EVNAME.*, LCONT.*, LDOCX.*, LPARTS.*, LPAGE.*, EMLET.*, ECLET.*, FR-202, FR-203, FR-204)</a></li></ol></nav>
+  <nav class="toc" aria-label="Contents"><p class="kicker">On this page</p><ol><li class="depth-2"><a href="#functional-requirements">Functional Requirements</a></li><li class="depth-2"><a href="#non-functional-requirements">Non-Functional Requirements</a></li><li class="depth-2"><a href="#coverage-summary">Coverage Summary</a></li><li class="depth-2"><a href="#rebuild-infrastructure-phase-2b-adr-050-adr-055">Rebuild Infrastructure (Phase 2b — ADR-050 / ADR-055)</a></li><li class="depth-2"><a href="#versioned-season-scoring-and-pzsz-ranking-ss26">Versioned season scoring and PZSz ranking (SS26.*)</a></li><li class="depth-3"><a href="#migration-preflight-over-existing-constants-and-data">Migration preflight over existing constants and data</a></li><li class="depth-2"><a href="#2026-2027-scoring-engine-se27">2026/2027 scoring engine (SE27.*)</a></li><li class="depth-2"><a href="#admin-ranking-buckets-and-the-season-edit-card-adm27">Admin ranking buckets and the season edit card (ADM27.*)</a></li><li class="depth-2"><a href="#international-field-size-and-recompute-provenance-intl-recomp-prov">International field size and recompute provenance (INTL.*, RECOMP.PROV.*)</a></li><li class="depth-2"><a href="#international-admission-and-nationality-per-season-adm-id-nat">International admission and nationality per season (ADM.ID.*, NAT.*)</a></li><li class="depth-2"><a href="#each-result-printed-pol-gets-a-fencer-adm-pol">Each result printed POL gets a fencer (ADM.POL.*)</a></li><li class="depth-2"><a href="#wordpress-site-navigation-and-the-environment-split-wp-ce-demo">WordPress site navigation and the environment split (WP.*, CE.DEMO.*)</a></li><li class="depth-2"><a href="#calendar-drum-step-buttons-and-translation-completeness-cm-cb-tr-title">Calendar drum, step buttons and translation completeness (CM.*, CB.*, TR.*, TITLE.*)</a></li><li class="depth-2"><a href="#active-season-computed-on-read-as">Active season computed on read (AS.*)</a></li><li class="depth-2"><a href="#pzsz-results-by-surname-first-name-and-birth-year-pzsz-adm-pzsz-sl-pzsz-route-pzsz-js-pzsz-cal-pzsz-date-pzsz-cap-pzsz-store-pzsz-let-pzsz-prov-pzsz-mirror">PZSz results by surname, first name and birth year (PZSZ.ADM.*, PZSZ.SL.*, PZSZ.ROUTE.*, PZSZ.JS.*, PZSZ.CAL.*, PZSZ.DATE.*, PZSZ.CAP.*, PZSZ.STORE.*, PZSZ.LET.*, PZSZ.PROV.*, PZSZ.MIRROR.*)</a></li><li class="depth-2"><a href="#ingest-and-promote-for-every-organizer-route">Ingest and promote for every organizer (ROUTE.*)</a></li><li class="depth-2"><a href="#ranklist-points-display-rt-round">Ranklist points display (RT.ROUND.*)</a></li><li class="depth-2"><a href="#equal-totals-share-a-place-rank-tie">Equal totals share a place (RANK.TIE.*)</a></li><li class="depth-2"><a href="#github-actions-workflows-and-the-repository-wf-repo-fetool">GitHub Actions workflows and the repository (WF*, REPO.*, FETOOL.*)</a></li><li class="depth-2"><a href="#results-links-set-in-admin-only-calurl">Results links set in Admin only (CALURL.*)</a></li><li class="depth-2"><a href="#first-names-in-capitals-and-local-s-start-lists-namecase-localsl">First names in capitals and LOCAL&#x27;s start lists (NAMECASE.*, LOCALSL.*)</a></li><li class="depth-2"><a href="#event-details-from-cert-to-prod-one-contract-for-every-calendar-scraper-calsync">Event details from CERT to PROD, one contract for every calendar scraper (CALSYNC.*)</a></li><li class="depth-2"><a href="#branch-merge-and-release-names-naming">Branch, merge and release names (NAMING.*)</a></li><li class="depth-2"><a href="#release-notes-on-every-release-run-relnotes">Release notes on every Release run (RELNOTES.*)</a></li><li class="depth-2"><a href="#ci-test-summaries-cisum">CI test summaries (CISUM.*)</a></li><li class="depth-2"><a href="#final-brackets-the-organizer-registry-and-run-names-final-engine-route-org-runname">Final brackets, the organizer registry and run names (FINAL.*, ENGINE.*, ROUTE.ORG.*, RUNNAME.*)</a></li><li class="depth-2"><a href="#one-apply-on-both-sides-and-the-promote-ledger-certapply-apply-replace-apply-reserve-ledger-run-prior">One apply on both sides and the promote ledger (CERTAPPLY.*, APPLY.REPLACE.*, APPLY.RESERVE.*, LEDGER.*, RUN.PRIOR.*)</a></li><li class="depth-2"><a href="#the-hourly-results-sync-sync">The hourly results sync (SYNC.*)</a></li><li class="depth-2"><a href="#stuck-competitions-and-repeated-name-cells-stuck-name-cells">Stuck competitions and repeated name cells (STUCK.*, NAME.CELLS.*)</a></li><li class="depth-2"><a href="#override-drift-linked-rows-and-an-event-s-weapons-ovr-drift-excluded-weapon-event">Override drift, linked rows and an event&#x27;s weapons (OVR.DRIFT.*, EXCLUDED.*, WEAPON.EVENT.*)</a></li><li class="depth-2"><a href="#source-consistency-and-the-source-re-read-src-cons-src-regr">Source consistency and the source re-read (SRC.CONS.*, SRC.REGR.*)</a></li><li class="depth-2"><a href="#each-fencer-once-and-refusals-that-say-what-they-mean-identity-once-refusal-say">Each fencer once, and refusals that say what they mean (IDENTITY.ONCE.*, REFUSAL.SAY.*)</a></li><li class="depth-2"><a href="#a-run-that-writes-nothing-says-so-plan-line">A run that writes nothing says so (PLAN.LINE.*)</a></li><li class="depth-2"><a href="#a-past-season-s-open-event-4fence-s-second-bronze-every-known-combined-bracket-a-refused-ftl-sign-in-promo-life-18-fourfence-bronze-03-07-src-regr-05-ftl-refused-01-04">A past season&#x27;s open event, 4fence&#x27;s second bronze, every known combined bracket, a refused FTL sign-in (PROMO.LIFE.18, FOURFENCE.BRONZE.03–07, SRC.REGR.05, FTL.REFUSED.01–04)</a></li><li class="depth-2"><a href="#fencingtimelive-read-under-a-daily-cap-with-one-reused-session-and-a-name-ftl-sync-ftl-01-sync-sel-06-09-sync-cycle-10-16-src-regr-10-13">FencingTimeLive read under a daily cap, with one reused session and a name (FTL.*, SYNC.FTL.01, SYNC.SEL.06–09, SYNC.CYCLE.10–16, SRC.REGR.10–13)</a></li><li class="depth-2"><a href="#the-closing-plan-of-4-november-2026-past-season-events-closed-pool-rounds-known-by-content-the-second-ftl-block-close-past-01-05-event-past-ftl-de-01-05-intl-sched-03-04-and-06-07-ftl-off-01-02-ftl-403-01-ftl-budget-10-ftl-wf-02-src-regr-14">The closing plan of 4 November 2026: past-season events closed, pool rounds known by content, the second FTL block (CLOSE.PAST.01–05, EVENT.PAST, FTL.DE.01–05, INTL.SCHED.03–04 and 06–07, FTL.OFF.01–02, FTL.403.01, FTL.BUDGET.10, FTL.WF.02, SRC.REGR.14)</a></li><li class="depth-2"><a href="#when-the-daily-close-looks-at-past-seasons-4-november-2026-close-win-01-02-close-seed-01-02-life-season-01-07">When the daily close looks at past seasons, 4 November 2026 (CLOSE.WIN.01–02, CLOSE.SEED.01–02, LIFE.SEASON.01–07)</a></li><li class="depth-2"><a href="#the-entry-list-s-tiles-show-the-selection-fold-elsel">The entry list&#x27;s tiles show the selection (FOLD.*, ELSEL.*)</a></li><li class="depth-2"><a href="#an-administrator-removes-an-entry-regdel-elrem">An administrator removes an entry (REGDEL.*, ELREM.*)</a></li><li class="depth-2"><a href="#registration-names-one-form-titles-apart-reversed-fields-caught-rfname">Registration names: one form, titles apart, reversed fields caught (RFNAME.*)</a></li><li class="depth-2"><a href="#registration-birth-year-a-decade-grid-inside-the-season-s-range-rfyear">Registration birth year: a decade grid inside the season&#x27;s range (RFYEAR.*)</a></li><li class="depth-2"><a href="#registration-country-a-pick-list-a-flag-and-a-filter-rfctry">Registration country: a pick-list, a flag and a filter (RFCTRY.*)</a></li><li class="depth-2"><a href="#the-evf-ranking-s-countries-fill-entries-without-one-evfctry">The EVF ranking&#x27;s countries fill entries without one (EVFCTRY.*)</a></li><li class="depth-2"><a href="#the-roster-s-nationality-one-spelling-kept-to-the-evf-ranking-rnat">The roster&#x27;s nationality: one spelling, kept to the EVF ranking (RNAT.*)</a></li><li class="depth-2"><a href="#an-administrator-edits-an-entry-rfadm">An administrator edits an entry (RFADM.*)</a></li><li class="depth-2"><a href="#the-name-list-under-surname-rfac-01-30-rfac-34-35">The name list under SURNAME (RFAC.01–30, RFAC.34–35)</a></li><li class="depth-2"><a href="#name-folding-repaired-every-accented-letter-folds-to-its-base-i27-rfac-31-33">Name folding repaired: every accented letter folds to its base (I27, RFAC.31–33)</a></li><li class="depth-2"><a href="#seeding-by-the-organiser-s-ranking-evfseed">Seeding by the organiser&#x27;s ranking (EVFSEED.*)</a></li><li class="depth-2"><a href="#the-entry-list-shows-the-ranking-place-elrank">The entry list shows the ranking place (ELRANK.*)</a></li><li class="depth-2"><a href="#event-revenue-forecast-revfc">Event revenue forecast (REVFC.*)</a></li><li class="depth-2"><a href="#preflight-s-whitespace-gate-sees-uncommitted-and-new-files-wsgate">Preflight&#x27;s whitespace gate sees uncommitted and new files (WSGATE.*)</a></li><li class="depth-2"><a href="#the-api-test-of-fencing-time-s-final-results-api-ftlchk">The API test of Fencing Time&#x27;s Final Results API (FTLCHK.*)</a></li><li class="depth-2"><a href="#fencingtimelive-read-through-the-final-results-api-and-a-weapon-in-the-results-joins-the-event-adr-121">FencingTimeLive read through the Final Results API, and a weapon in the results joins the event (ADR-121)</a></li><li class="depth-2"><a href="#a-listing-that-the-final-results-api-does-not-give-from-a-local-file-adr-122">A listing that the Final Results API does not give, from a local file (ADR-122)</a></li><li class="depth-2"><a href="#a-renamed-event-the-gate-the-apply-the-dry-run-of-the-mirror-and-its-report-adr-121-adr-108-adr-081-amendments-of-2026-11-29">A renamed event: the gate, the apply, the dry run of the mirror and its report (ADR-121, ADR-108, ADR-081 amendments of 2026-11-29)</a></li><li class="depth-2"><a href="#planned-completed-in-one-write-i139-adr-077-and-adr-108-amendments-of-2026-11-29">PLANNED → COMPLETED in one write (I139, ADR-077 and ADR-108 amendments of 2026-11-29)</a></li><li class="depth-2"><a href="#evf-seed-files-for-an-evf-event-evffile-evfpick-evffill-evfmirror">EVF seed files for an EVF event (EVFFILE.*, EVFPICK.*, EVFFILL.*, EVFMIRROR.*)</a></li><li class="depth-2"><a href="#pools-mixed-only-for-ppw-and-mpw-events-mixorg-ftlsum">POOLS-MIXED only for PPW and MPW events (MIXORG.*, FTLSUM.*)</a></li><li class="depth-2"><a href="#the-age-category-of-each-de-file-ftage">The age category of each DE file (FTAGE.*)</a></li><li class="depth-2"><a href="#a-fencer-s-birth-year-range-and-the-recompute-move-report-byrange-rord">A fencer&#x27;s birth year range and the recompute move report (BYRANGE.*, RORD.*)</a></li><li class="depth-2"><a href="#hourly-results-sync-cycles-only-on-a-day-with-an-event-sync-day-fr-186">Hourly results-sync cycles only on a day with an event (SYNC.DAY.*, FR-186)</a></li><li class="depth-2"><a href="#the-results-sync-reads-an-engine-with-a-delay-after-the-delay-delay-readers-01-fr-187">The results sync reads an engine with a delay after the delay (DELAY.*, READERS.01, FR-187)</a></li><li class="depth-2"><a href="#reports-the-ophardt-reader-and-the-tools-of-the-international-route-stg-popurl-oph-oph-row-oph-evt-05-07-final-wpn-13-14-gate-local-01-planchk">Reports, the Ophardt reader and the tools of the international route (STG.*, POPURL.OPH.*, OPH.ROW.*, OPH.EVT.05–07, FINAL.WPN.13–14, GATE.LOCAL.01, PLANCHK.*)</a></li><li class="depth-2"><a href="#the-audit-log-stays-small-and-a-check-measures-the-size-audsz-fr-188">The audit log stays small, and a check measures the size (AUDSZ.*, FR-188)</a></li><li class="depth-2"><a href="#health-snapshot-telemetry-counts-and-the-health-dashboard-health-telem-tm-tmgate-tmperf-tmarch-hdash-fr-189-fr-190-fr-191-fr-192">Health snapshot, telemetry counts and the Health dashboard (HEALTH.*, TELEM.*, TM.*, TMGATE.*, TMPERF.*, TMARCH.*, HDASH.*, FR-189, FR-190, FR-191, FR-192)</a></li><li class="depth-2"><a href="#the-graph-and-the-rag-before-a-commit-and-a-push-know-nfr-19">The graph and the RAG before a commit and a push (KNOW.*, NFR-19)</a></li><li class="depth-2"><a href="#each-page-runs-one-whole-release-verstamp-verguard-nfr-20">Each page runs one whole release (VERSTAMP.*, VERGUARD.*, NFR-20)</a></li><li class="depth-2"><a href="#browser-tests-in-ci-and-the-live-check-after-a-release-pwci-cisum-09-n1-n3-live-nfr-21">Browser tests in CI and the live check after a release (PWCI.*, CISUM.09, N1–N3, LIVE.*, NFR-21)</a></li><li class="depth-2"><a href="#the-content-of-a-source-decides-what-an-entry-is-cv-intl-cv-dom-cv-run-cv-gate-cv-promote-cv-evfchk-12-18-ftlauth-end-fr-193-fr-194-nfr-22">The content of a source decides what an entry is (CV.*, INTL.CV, DOM.CV, RUN.CV, GATE.CV, PROMOTE.CV, EVFCHK.12–18, FTLAUTH.END, FR-193, FR-194, NFR-22)</a></li><li class="depth-2"><a href="#the-entry-list-of-a-started-event-for-the-administrator-pastel-fr-195">The entry list of a started event, for the administrator (PASTEL.*, FR-195)</a></li><li class="depth-2"><a href="#the-ingest-writes-the-fencer-into-the-entry-entlink-fr-198">The ingest writes the fencer into the entry (ENTLINK.*, FR-198)</a></li><li class="depth-2"><a href="#the-club-of-an-entry-is-a-club-of-the-club-table-club-fr-199">The club of an entry is a club of the club table (CLUB.*, FR-199)</a></li><li class="depth-2"><a href="#the-participation-list-of-an-event-plist-fr-196">The participation list of an event (PLIST.*, FR-196)</a></li><li class="depth-2"><a href="#the-actual-revenue-report-actrev-fr-197">The actual revenue report (ACTREV.*, FR-197)</a></li><li class="depth-2"><a href="#the-review-session-rev-nfr-23">The review session (REV.*, NFR-23)</a></li><li class="depth-2"><a href="#cross-references">Cross-references</a></li><li class="depth-2"><a href="#short-links-and-qr-codes-slink-xlink-qrc-fr-200-fr-201">Short links and QR codes (SLINK.*, XLINK.*, QRC.*, FR-200, FR-201)</a></li><li class="depth-2"><a href="#invitation-letter-as-ready-parts-evname-lcont-ldocx-lparts-lpage-emlet-eclet-lkey-lkapi-seedkey-fr-202-fr-203-fr-204-fr-205">Invitation letter as ready parts (EVNAME.*, LCONT.*, LDOCX.*, LPARTS.*, LPAGE.*, EMLET.*, ECLET.*, LKEY.*, LKAPI.*, SEEDKEY.*, FR-202, FR-203, FR-204, FR-205)</a></li></ol></nav>
   <main><section class="section-card detail"><p><em>Externalized from Project Specification Appendix C in Phase 0.5 (2026-05-01). The spec retains Appendix C as the Architecture Decision registry only.</em></p>
 <p>Every functional and non-functional requirement is listed below with its source section and verifying test(s). Test IDs reference the development plan test numbering; test files are in <code>supabase/tests/</code>, <code>python/tests/</code>, and <code>frontend/tests/</code>.</p>
 <p>For ADR-to-FR cross-references, see Project Specification Appendix C — Architecture Decisions.</p>
@@ -1368,15 +1368,22 @@
 </tr>
 <tr>
 <td>FR-203</td>
-<td><strong>The Parts page of an event, „Elementy do komunikatu”, and the Word file.</strong> <code>register.html?event=&lt;code&gt;&amp;view=parts</code> mounts <code>&lt;spws-letter-parts&gt;</code>. Each part has its own button: a QR code (registration, entry list, place) copies as a PNG picture and downloads as a PNG file, and a text part (date and place, fee, entries, payment, proposed schedule, rules) copies as formatted text and as plain text. „Pobierz gotowy komunikat (Word)” gives a <code>.docx</code> file with each part, three QR pictures and places for the organizer, made in the browser by the library <code>docx</code> at the tap. „Pobierz PDF” opens the print view. A part with no data does not show. PROD with the switch of the event on uses the short links; CERT and each other case use the stored links. The page stores nothing. Plan and ADR as FR-202.</td>
+<td><strong>The Parts page of an event, „Elementy do komunikatu”, and the Word file.</strong> <code>register.html?event=&lt;code&gt;&amp;view=parts&amp;k=&lt;key&gt;</code> mounts <code>&lt;spws-letter-parts&gt;</code>. The page is for the organizer only and opens only with the letter key (FR-205). Each part has its own button: a QR code (registration, entry list, place) copies as a PNG picture and downloads as a PNG file, and a text part (date and place, fee, entries, payment, proposed schedule, rules) copies as formatted text and as plain text. „Pobierz gotowy komunikat (Word)” gives a <code>.docx</code> file with each part, three QR pictures and places for the organizer, made in the browser by the library <code>docx</code> at the tap. „Pobierz PDF” opens the print view. A part with no data does not show. PROD with the switch of the event on uses the short links; CERT and each other case use the stored links. The page stores nothing. Plan and ADR as FR-202.</td>
 <td>LCONT.01–11, LDOCX.01–05, LPARTS.01–09</td>
 <td><strong>Built</strong> (2026-12-21, branch <code>claude/organizer-invitation-letter-template</code>, not released).</td>
 <td></td>
 </tr>
 <tr>
 <td>FR-204</td>
-<td><strong>The Event form and the calendar give the invitation letter.</strong> The Event form of an event with SPWS as its organizer has the block „Komunikat organizatora”: the link of the Letter page, the link of the Parts page, and one ready message for the organizer with „Kopiuj wiadomość dla organizatora”. The calendar button „Komunikat organizatora” opens the own letter of the organizer; an SPWS event with no own letter, which has not ended, opens the Letter page. Plan and ADR as FR-202.</td>
-<td>EMLET.01–04, ECLET.01–02</td>
+<td><strong>The Event form gives the invitation letter, and the calendar opens only an own letter.</strong> The Event form of an event with SPWS as its organizer has the block „Komunikat organizatora”: the link of the Letter page, the link of the Parts page with the letter key (FR-205), and one ready message for the organizer with „Kopiuj wiadomość dla organizatora”. The calendar button „Komunikat organizatora” opens only the own letter of the organizer: an SPWS event with no own letter has no button (plan rev 3, E1 A). The Letter page has no link to the Parts page (E2 A). Plan and ADR as FR-202.</td>
+<td>EMLET.01–04, ECLET.03, LPAGE.09</td>
+<td><strong>Built</strong> (2026-12-21, branch <code>claude/organizer-invitation-letter-template</code>, not released).</td>
+<td></td>
+</tr>
+<tr>
+<td>FR-205</td>
+<td><strong>The letter key of an event opens the Parts page.</strong> <code>tbl_event_letter_token</code> holds one live key for each event; a replaced key gets <code>ts_revoked</code> and stays; a visitor cannot read the table. Only a signed-in administrator makes or replaces a key (<code>fn_issue_event_letter_token</code>), with „Utwórz link” and „Nowy link” in the block „Komunikat organizatora”; the key needs no registration of ours. <code>fn_event_letter_key_ok(p_id_event, p_token)</code> answers one Boolean to a visitor. <code>&lt;spws-letter-parts&gt;</code> shows the parts only after the answer TRUE; no key, a wrong key, a replaced key, an unknown event and a database error show one line, „Ten link jest nieaktualny. Poproś SPWS o nowy link.”, with no event name and no part. The attribute <code>demo</code> shows an invented event with no request. <code>register.html</code> gives <code>view=parts</code> the mark &quot;do not index&quot;. The PROD seed file holds no key table. Plan <code>doc/plans/invitation-letter-ready-parts-plan-2026-12-21.html</code> rev 3 (E4 B, K1–K4 A), signed 2026-12-21: &quot;Sign, K1-K4 = A&quot;. ADR-133 section 9.</td>
+<td>LKEY.01–10, LKAPI.01–03, LPARTS.10–16, EMLET.05–08, SEEDKEY.01</td>
 <td><strong>Built</strong> (2026-12-21, branch <code>claude/organizer-invitation-letter-template</code>, not released).</td>
 <td></td>
 </tr>
@@ -12142,8 +12149,9 @@
 </table></div>
 <p>XLINK.04 of the plan (the old XML link with the UUID still shows the events) is SLINK.10 and XLINK.02 together: the XML page is not changed, and <code>/xml/</code> opens it with the same UUID.</p>
 </section>
-<section class="section-card detail"><h2 id="invitation-letter-as-ready-parts-evname-lcont-ldocx-lparts-lpage-emlet-eclet-fr-202-fr-203-fr-204">Invitation letter as ready parts (EVNAME.<em>, LCONT.</em>, LDOCX.<em>, LPARTS.</em>, LPAGE.<em>, EMLET.</em>, ECLET.*, FR-202, FR-203, FR-204)</h2>
+<section class="section-card detail"><h2 id="invitation-letter-as-ready-parts-evname-lcont-ldocx-lparts-lpage-emlet-eclet-lkey-lkapi-seedkey-fr-202-fr-203-fr-204-fr-205">Invitation letter as ready parts (EVNAME.<em>, LCONT.</em>, LDOCX.<em>, LPARTS.</em>, LPAGE.<em>, EMLET.</em>, ECLET.<em>, LKEY.</em>, LKAPI.<em>, SEEDKEY.</em>, FR-202, FR-203, FR-204, FR-205)</h2>
 <p>Acceptance IDs of plan <code>doc/plans/invitation-letter-ready-parts-plan-2026-12-21.html</code>. The user signed rev 2 on 2026-12-21 (&quot;Sign, proceed with the build&quot;), with the decisions &quot;P6 B P7 B the rest as recommended&quot;. ADR-133. The plan had no plan review report: the user signed directly.</p>
+<p>The user signed rev 3 on 2026-12-21 (&quot;Sign, K1-K4 = A&quot;), after the plan review of the review session (<code>/Users/aleks/coding/SPWS-reviews/review-invitation-letter-rev-3-plan-2026-12-21.html</code>). Rev 3 removes the calendar button (ECLET.01–02 go away, ECLET.03 replaces them) and the footer link of the Letter page (LPAGE.09), and it adds the letter key (FR-205). The plan named two tests that the build does not have as own tests: LCONT.12 is a part of LCONT.11, and LPAGE.10 is LPAGE.04, which existed.</p>
 <p>The plan named the tests of the token file ENVTOKEN.07–09. Those names existed, so the tests are ENVTOKEN.12–14 (NFR-18, ADR-036 amendment of 2026-12-21). Decision P7 B removed the short link of the Letter page and its tests SLINK.18–19.</p>
 <div class="tablewrap"><table>
 <thead>
@@ -12235,7 +12243,7 @@
 </tr>
 <tr>
 <td>LCONT.11</td>
-<td>The links of the two pages, and the message for the organizer with the full name.</td>
+<td>The links of the two pages, and the message for the organizer with the full name. The link of the Parts page holds the letter key (rev 3).</td>
 <td>Vitest</td>
 <td><code>frontend/tests/letterContent.test.ts</code></td>
 <td><strong>Built</strong> (2026-12-21, not released)</td>
@@ -12382,7 +12390,7 @@
 </tr>
 <tr>
 <td>LPAGE.07</td>
-<td>The entry list button, the closed blocks, „Dodaj do kalendarza” and the link to the Parts page.</td>
+<td>The entry list button, the closed blocks and „Dodaj do kalendarza”.</td>
 <td>Vitest</td>
 <td><code>frontend/tests/LetterPage.test.ts</code></td>
 <td><strong>Built</strong> (2026-12-21, not released)</td>
@@ -12396,14 +12404,14 @@
 </tr>
 <tr>
 <td>EMLET.01</td>
-<td>The block „Komunikat organizatora” shows the link of the Letter page and the link of the Parts page.</td>
+<td>The block „Komunikat organizatora” shows the link of the Letter page and the link of the Parts page with the letter key.</td>
 <td>Vitest</td>
 <td><code>frontend/tests/EventManager.test.ts</code></td>
 <td><strong>Built</strong> (2026-12-21, not released)</td>
 </tr>
 <tr>
 <td>EMLET.02</td>
-<td>The message for the organizer has the event name and the link of the Parts page.</td>
+<td>The message for the organizer has the event name and the link of the Parts page with the letter key.</td>
 <td>Vitest</td>
 <td><code>frontend/tests/EventManager.test.ts</code></td>
 <td><strong>Built</strong> (2026-12-21, not released)</td>
@@ -12423,17 +12431,192 @@
 <td><strong>Built</strong> (2026-12-21, not released)</td>
 </tr>
 <tr>
-<td>ECLET.01</td>
-<td>The calendar button of an SPWS event with an own letter opens the own letter.</td>
+<td>ECLET.03</td>
+<td>An SPWS event with no own letter has no „Komunikat” button; an own letter keeps its button. Replaces ECLET.01–02 (plan rev 3, E1 A).</td>
 <td>Vitest</td>
 <td><code>frontend/tests/EventCard.test.ts</code></td>
 <td><strong>Built</strong> (2026-12-21, not released)</td>
 </tr>
 <tr>
-<td>ECLET.02</td>
-<td>An SPWS event with no own letter opens the Letter page; a different organizer, a card with no register page and an event that ended have no button.</td>
+<td>LPAGE.09</td>
+<td>The Letter page has no link to the Parts page (plan rev 3, E2 A).</td>
 <td>Vitest</td>
-<td><code>frontend/tests/EventCard.test.ts</code></td>
+<td><code>frontend/tests/LetterPage.test.ts</code></td>
+<td><strong>Built</strong> (2026-12-21, not released)</td>
+</tr>
+<tr>
+<td>EMLET.05</td>
+<td>With no key the row of the Parts page shows „Utwórz link”, the block shows no message, and the message button is off.</td>
+<td>Vitest</td>
+<td><code>frontend/tests/EventManager.test.ts</code></td>
+<td><strong>Built</strong> (2026-12-21, not released)</td>
+</tr>
+<tr>
+<td>EMLET.06</td>
+<td>„Utwórz link” makes the key and shows the link and the message with the key.</td>
+<td>Vitest</td>
+<td><code>frontend/tests/EventManager.test.ts</code></td>
+<td><strong>Built</strong> (2026-12-21, not released)</td>
+</tr>
+<tr>
+<td>EMLET.07</td>
+<td>„Nowy link” asks first, then shows a different link.</td>
+<td>Vitest</td>
+<td><code>frontend/tests/EventManager.test.ts</code></td>
+<td><strong>Built</strong> (2026-12-21, not released)</td>
+</tr>
+<tr>
+<td>EMLET.08</td>
+<td>A refusal of the database shows an error text and no link.</td>
+<td>Vitest</td>
+<td><code>frontend/tests/EventManager.test.ts</code></td>
+<td><strong>Built</strong> (2026-12-21, not released)</td>
+</tr>
+<tr>
+<td>LPARTS.10</td>
+<td>A live key shows the parts; the key comes from the attribute <code>k</code> or from <code>?k=</code>.</td>
+<td>Vitest</td>
+<td><code>frontend/tests/LetterPartsElement.test.ts</code></td>
+<td><strong>Built</strong> (2026-12-21, not released)</td>
+</tr>
+<tr>
+<td>LPARTS.11</td>
+<td>No key shows one line, no event name, no part and no button, and sends no check.</td>
+<td>Vitest</td>
+<td><code>frontend/tests/LetterPartsElement.test.ts</code></td>
+<td><strong>Built</strong> (2026-12-21, not released)</td>
+</tr>
+<tr>
+<td>LPARTS.12</td>
+<td>A replaced key shows the line and no part.</td>
+<td>Vitest</td>
+<td><code>frontend/tests/LetterPartsElement.test.ts</code></td>
+<td><strong>Built</strong> (2026-12-21, not released)</td>
+</tr>
+<tr>
+<td>LPARTS.13</td>
+<td>A database error and an unknown event show the line.</td>
+<td>Vitest</td>
+<td><code>frontend/tests/LetterPartsElement.test.ts</code></td>
+<td><strong>Built</strong> (2026-12-21, not released)</td>
+</tr>
+<tr>
+<td>LPARTS.14</td>
+<td><code>register.html?view=parts</code> gives the letter key of <code>?k=</code> to the element; <code>view=letter</code> gets no key.</td>
+<td>Vitest</td>
+<td><code>frontend/tests/registerHtml.test.ts</code></td>
+<td><strong>Built</strong> (2026-12-21, not released)</td>
+</tr>
+<tr>
+<td>LPARTS.15</td>
+<td><code>view=parts</code> gets the mark &quot;do not index&quot;; <code>view=letter</code> does not.</td>
+<td>Vitest</td>
+<td><code>frontend/tests/registerHtml.test.ts</code></td>
+<td><strong>Built</strong> (2026-12-21, not released)</td>
+</tr>
+<tr>
+<td>LPARTS.16</td>
+<td>The attribute <code>demo</code> shows the demo parts with no request and no key.</td>
+<td>Vitest</td>
+<td><code>frontend/tests/LetterPartsElement.test.ts</code></td>
+<td><strong>Built</strong> (2026-12-21, not released)</td>
+</tr>
+<tr>
+<td>LKAPI.01</td>
+<td><code>fetchEventLetterToken</code> reads the live key of the event; none or an error gives null.</td>
+<td>Vitest</td>
+<td><code>frontend/tests/api.registration.test.ts</code></td>
+<td><strong>Built</strong> (2026-12-21, not released)</td>
+</tr>
+<tr>
+<td>LKAPI.02</td>
+<td><code>issueEventLetterToken</code> makes or replaces the key, and throws when the database refuses.</td>
+<td>Vitest</td>
+<td><code>frontend/tests/api.registration.test.ts</code></td>
+<td><strong>Built</strong> (2026-12-21, not released)</td>
+</tr>
+<tr>
+<td>LKAPI.03</td>
+<td><code>checkEventLetterKey</code> asks if the key is live; only the answer TRUE is true.</td>
+<td>Vitest</td>
+<td><code>frontend/tests/api.registration.test.ts</code></td>
+<td><strong>Built</strong> (2026-12-21, not released)</td>
+</tr>
+<tr>
+<td>LKEY.01</td>
+<td>The key table has its four columns and row level security.</td>
+<td>pgTAP</td>
+<td><code>supabase/tests/171_event_letter_token.sql</code></td>
+<td><strong>Built</strong> (2026-12-21, not released)</td>
+</tr>
+<tr>
+<td>LKEY.02</td>
+<td>A visitor cannot read the key table.</td>
+<td>pgTAP</td>
+<td><code>supabase/tests/171_event_letter_token.sql</code></td>
+<td><strong>Built</strong> (2026-12-21, not released)</td>
+</tr>
+<tr>
+<td>LKEY.03</td>
+<td>A visitor cannot make a key, and has no right on that function.</td>
+<td>pgTAP</td>
+<td><code>supabase/tests/171_event_letter_token.sql</code></td>
+<td><strong>Built</strong> (2026-12-21, not released)</td>
+</tr>
+<tr>
+<td>LKEY.04</td>
+<td>An administrator reads the table and makes a key, also with our registration off; no direct insert, update or delete; an unknown event gets no key.</td>
+<td>pgTAP</td>
+<td><code>supabase/tests/171_event_letter_token.sql</code></td>
+<td><strong>Built</strong> (2026-12-21, not released)</td>
+</tr>
+<tr>
+<td>LKEY.05</td>
+<td>A second key is a different key; the first gets its stamp and stays; the event has one live key.</td>
+<td>pgTAP</td>
+<td><code>supabase/tests/171_event_letter_token.sql</code></td>
+<td><strong>Built</strong> (2026-12-21, not released)</td>
+</tr>
+<tr>
+<td>LKEY.06</td>
+<td>The check gives TRUE for the live key of the event.</td>
+<td>pgTAP</td>
+<td><code>supabase/tests/171_event_letter_token.sql</code></td>
+<td><strong>Built</strong> (2026-12-21, not released)</td>
+</tr>
+<tr>
+<td>LKEY.07</td>
+<td>The check gives FALSE for a replaced key.</td>
+<td>pgTAP</td>
+<td><code>supabase/tests/171_event_letter_token.sql</code></td>
+<td><strong>Built</strong> (2026-12-21, not released)</td>
+</tr>
+<tr>
+<td>LKEY.08</td>
+<td>The check gives FALSE for the key of a different event, for no key, for an event with no key and for no event.</td>
+<td>pgTAP</td>
+<td><code>supabase/tests/171_event_letter_token.sql</code></td>
+<td><strong>Built</strong> (2026-12-21, not released)</td>
+</tr>
+<tr>
+<td>LKEY.09</td>
+<td>A visitor can run the check; the check is STABLE and gives only a Boolean.</td>
+<td>pgTAP</td>
+<td><code>supabase/tests/171_event_letter_token.sql</code></td>
+<td><strong>Built</strong> (2026-12-21, not released)</td>
+</tr>
+<tr>
+<td>LKEY.10</td>
+<td>The keys of a deleted event go with it.</td>
+<td>pgTAP</td>
+<td><code>supabase/tests/171_event_letter_token.sql</code></td>
+<td><strong>Built</strong> (2026-12-21, not released)</td>
+</tr>
+<tr>
+<td>SEEDKEY.01</td>
+<td>The export of the PROD seed file names neither <code>tbl_event_report_token</code> nor <code>tbl_event_letter_token</code>.</td>
+<td>pytest</td>
+<td><code>python/tests/test_seed_export_no_key_tables.py</code></td>
 <td><strong>Built</strong> (2026-12-21, not released)</td>
 </tr>
 <tr>
@@ -12462,5 +12645,5 @@
 </section></main>
 </div>
 <nav class="pager" aria-label="Documentation navigation"><a class="registry" href="handbook/index.html">← Current handbook</a><a class="next" href="adr/index.html">ADR registry →</a></nav>
-<footer class="foot">Generated from <code>requirements-traceability-matrix.md</code> · source SHA-256 <code>cabb3a00c40e65a1c9595142fffe49b8bab20369e1441baebb8ad602179a826c</code></footer>
+<footer class="foot">Generated from <code>requirements-traceability-matrix.md</code> · source SHA-256 <code>bb3428903a9295553eb2af54df86fafd5bbba9bdb8619b8a29d0950ab4f70ac7</code></footer>
 </div></body></html>

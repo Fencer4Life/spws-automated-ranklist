@@ -181,8 +181,11 @@ describe('LCONT — the parts of the letter', () => {
 
   it('LCONT.11: the page links and the message for the organizer', () => {
     expect(letterPageLink(PAGE, 'PPW3-2031-2032')).toBe(`${PAGE}?event=PPW3-2031-2032&view=letter`)
-    expect(partsPageLink(PAGE, 'PPW3-2031-2032')).toBe(`${PAGE}?event=PPW3-2031-2032&view=parts`)
-    const msg = organizerMessage(ev(), partsPageLink(PAGE, 'PPW3-2031-2032'), 'pl')
+    // LCONT.11–12 (rev 3, E4 B): the link of the Parts page holds the letter key.
+    const KEY = '11111111-2222-4333-8444-555555555555'
+    expect(partsPageLink(PAGE, 'PPW3-2031-2032', KEY)).toBe(`${PAGE}?event=PPW3-2031-2032&view=parts&k=${KEY}`)
+    const msg = organizerMessage(ev(), partsPageLink(PAGE, 'PPW3-2031-2032', KEY), 'pl')
+    expect(msg).toContain(`view=parts&k=${KEY}`)
     expect(msg).toContain('3 Puchar Polski Weteranów')
     expect(msg).toContain(`${PAGE}?event=PPW3-2031-2032&view=parts`)
     expect(msg).not.toContain('PPW3-2031-2032 ')

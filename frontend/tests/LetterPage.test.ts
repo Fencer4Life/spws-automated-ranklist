@@ -97,13 +97,19 @@ describe('LPAGE — the Letter page', () => {
     expect(contact.href).toBe('mailto:organizator@example.org')
   })
 
-  it('LPAGE.07: the entry list button, the closed blocks and the link to the Parts page', () => {
+  it('LPAGE.07: the entry list button and the closed blocks', () => {
     const { container } = page()
     const list = container.querySelector('[data-tm="letter-entry-list"]') as HTMLAnchorElement
     expect(list.href).toBe(`${PAGE}?event=PPW3-2031-2032&view=list`)
     expect(container.querySelectorAll('[data-tm="letter-block"]').length).toBeGreaterThanOrEqual(2)
-    const parts = container.querySelector('[data-tm="letter-parts-link"]') as HTMLAnchorElement
-    expect(parts.href).toBe(`${PAGE}?event=PPW3-2031-2032&view=parts`)
     expect(container.querySelector('[data-tm="letter-calendar"]')).not.toBeNull()
+  })
+
+  // Rev 3, E2 A: the Parts page is for the organizer only.
+  it('LPAGE.09: the Letter page has no link to the Parts page', () => {
+    const { container } = page()
+    expect(container.querySelector('[data-tm="letter-parts-link"]')).toBeNull()
+    expect(container.innerHTML).not.toContain('view=parts')
+    expect(container.textContent).not.toContain('Dla organizatora')
   })
 })

@@ -130,13 +130,13 @@ export const TELEMETRY_NAMES: Record<string, Record<string, string[]>> = {
       "components/EventCard.svelte:64"
     ],
     "filter-all-events": [
-      "components/CalendarView.svelte:65"
+      "components/CalendarView.svelte:64"
     ],
     "filter-ppw": [
-      "components/CalendarView.svelte:60"
+      "components/CalendarView.svelte:59"
     ],
     "filter-weapon": [
-      "components/CalendarView.svelte:47"
+      "components/CalendarView.svelte:46"
     ],
     "home-link": [
       "App.svelte:70",
@@ -422,9 +422,6 @@ export const TELEMETRY_NAMES: Record<string, Record<string, string[]>> = {
     ],
     "letter-own": [
       "components/LetterPage.svelte:20"
-    ],
-    "letter-parts-link": [
-      "components/LetterPage.svelte:76"
     ],
     "letter-register": [
       "components/LetterPage.svelte:52"

@@ -188,8 +188,9 @@ export function letterPageLink(registerPage: string, code: string): string {
   return `${registerPage}?event=${encodeURIComponent(code)}&view=letter`
 }
 
-export function partsPageLink(registerPage: string, code: string): string {
-  return `${registerPage}?event=${encodeURIComponent(code)}&view=parts`
+/** The link of the Parts page. It holds the letter key of the event (FR-205). */
+export function partsPageLink(registerPage: string, code: string, key: string): string {
+  return `${registerPage}?event=${encodeURIComponent(code)}&view=parts&k=${encodeURIComponent(key)}`
 }
 
 /** True when the link is the Letter page of this event, in its long form. */

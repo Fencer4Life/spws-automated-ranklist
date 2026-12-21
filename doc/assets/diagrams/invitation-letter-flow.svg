@@ -1,9 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- FR-202 to FR-204 (2026-12-21): the parts of the invitation letter as the code has them. Redraw it when the code changes. -->
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 446" role="img" aria-label="Flow diagram: the event data goes through the Letter content module to the Parts page and the Letter page, the organizer pastes ready parts into the own letter, and the calendar card opens the own letter or the Letter page" style="width:100%;height:auto;background:var(--surface,#fff);border:1px solid var(--line,#c9d1dc);border-radius:10px">
-<defs><marker id="fl-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--accent,#12467e)"/></marker></defs>
+<!-- FR-202 to FR-205 (2026-12-21, plan rev 3): the parts of the invitation letter as the code has them. Redraw it when the code changes. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 446" role="img" aria-label="Flow diagram: the Event form writes the letter key; the event data goes through the Letter content module to the Parts page and the Letter page; the Parts page shows the ready parts only with a live key; the organizer pastes ready parts into the own letter; the calendar card opens only the own letter; a fencer gets the link of the Letter page from a person" style="width:100%;height:auto;background:var(--surface,#fff);border:1px solid var(--line,#c9d1dc);border-radius:10px">
+<defs><marker id="fl3-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--accent,#12467e)"/></marker></defs>
 <g font-family="system-ui,sans-serif" fill="var(--ink,#0f1319)">
 <g fill="var(--accent-soft,#dbe7f5)" stroke="var(--accent,#12467e)" stroke-width="1.5">
+<rect x="20" y="30" width="190" height="64" rx="8"/><rect x="255" y="30" width="190" height="64" rx="8"/>
 <rect x="20" y="140" width="190" height="64" rx="8"/><rect x="255" y="140" width="190" height="64" rx="8"/>
 <rect x="490" y="30" width="190" height="64" rx="8"/><rect x="745" y="30" width="195" height="64" rx="8"/>
 <rect x="490" y="250" width="190" height="64" rx="8"/><rect x="745" y="250" width="195" height="64" rx="8"/>
@@ -12,25 +13,26 @@
 <rect x="745" y="140" width="195" height="64" rx="8"/><rect x="490" y="360" width="190" height="64" rx="8"/>
 </g>
 <g font-size="15" font-weight="700" text-anchor="middle">
+<text x="115" y="58">Event form</text><text x="350" y="58">Letter key</text>
 <text x="115" y="168">Event data</text><text x="350" y="168">Letter content</text>
 <text x="585" y="58">Parts page</text><text x="842" y="58">Ready parts</text>
 <text x="842" y="168">Own letter</text><text x="842" y="278">Calendar card</text>
 <text x="585" y="278">Letter page</text><text x="585" y="388">Fencer</text>
 </g>
 <g font-size="12" text-anchor="middle" fill="var(--muted,#414b59)">
-<text x="115" y="188">tbl_event, vw_calendar</text><text x="350" y="188">letterContent.ts (new)</text>
-<text x="585" y="78">view=parts (new)</text><text x="842" y="78">Word file, text, QR pictures</text>
-<text x="842" y="188">of the organizer, in Word</text><text x="842" y="298">button „Komunikat”</text>
-<text x="585" y="298">view=letter (new)</text><text x="585" y="408">reads on a phone</text>
-<text x="842" y="336">opens the Letter page when</text><text x="842" y="351">no own letter exists</text>
+<text x="115" y="78">the admin makes the key</text><text x="350" y="78">tbl_event_letter_token</text>
+<text x="115" y="188">tbl_event, vw_calendar</text><text x="350" y="188">letterContent.ts</text>
+<text x="585" y="78">view=parts, only with a live key</text><text x="842" y="78">Word file, text, QR pictures</text>
+<text x="842" y="188">of the organizer, in Word</text><text x="842" y="298">button only for an own letter</text>
+<text x="585" y="298">view=letter, no calendar link</text><text x="585" y="408">gets the link from a person</text>
 </g>
 <g font-size="12" text-anchor="end" fill="var(--muted,#414b59)">
 <text x="832" y="121">the organizer pastes</text><text x="832" y="231">its link</text>
 </g>
-<g fill="none" stroke="var(--accent,#12467e)" stroke-width="2" marker-end="url(#fl-a)">
-<path d="M210 172H253"/><path d="M445 160C470 160 465 62 488 62"/><path d="M445 184C470 184 465 282 488 282"/>
+<g fill="none" stroke="var(--accent,#12467e)" stroke-width="2" marker-end="url(#fl3-a)">
+<path d="M210 62H253"/><path d="M445 50H488"/>
+<path d="M210 172H253"/><path d="M445 160C472 160 462 80 488 80"/><path d="M445 184C470 184 465 282 488 282"/>
 <path d="M680 62H743"/><path d="M842 94V138"/><path d="M842 204V248"/><path d="M585 314V358"/>
-<path d="M745 282H682" stroke-dasharray="6 4"/>
 </g>
 <text x="20" y="436" font-size="12" fill="var(--muted,#414b59)">Solid box: part of our system. Dashed box: a person or a document outside our system.</text>
 </g></svg>
