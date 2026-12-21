@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Invitation letter as a proposal of ready parts · plan · rev 5</title>
+<title>Invitation letter as a proposal of ready parts · plan · rev 6</title>
 <style>
   :root{
     --bg:#e8ecf3; --surface:#ffffff; --surface-2:#dce2ec;
@@ -171,12 +171,12 @@
 </svg>
 <div class="wrap">
 
-<p class="eyebrow">Plan · rev 5 · 21 Dec 2026 · one current text · signed and built</p>
+<p class="eyebrow">Plan · rev 6 · 21 Dec 2026 · one current text · signed and built</p>
 <h1>The invitation letter is a proposal that the organizer can take, cut or refuse</h1>
 <p class="dek">The organizer owes us <b>no work</b>. The system gives ready parts of the invitation letter from the event data. The organizer takes all of them, some of them or none.</p>
 <div class="meta">
   <span class="pill"><span class="dot"></span>each decision is signed</span>
-  <span class="pill"><span class="dot"></span>built: the code at cd1d2e7e</span>
+  <span class="pill"><span class="dot"></span>built: the code at 2f8dd8b0</span>
   <span class="pill warn"><span class="dot"></span>not pushed, not released</span>
 </div>
 <p>Rev 5 changes no signed decision. It adds the link rules U1 to U4, which you gave after the rewrite. The text of revisions 2, 3 and 4 stood one above the other. This page is one description of the solution as it is now. Section 12 has the record of each signature.</p>
@@ -320,8 +320,9 @@ Aktualny termin zgłoszeń: zawsze pod linkiem.</pre>
 <li>„Nowy link” asks first, then ends the old link.</li>
 <li>Below is one ready message for the organizer with the link, and „Kopiuj wiadomość dla organizatora”. The button is off until the key exists.</li>
 <li>The field „URL komunikatu” of the own letter does not change.</li>
+<li>Only the PROD panel shows row 2, its controls and the message. The CERT panel shows row 1 and the line „Link elementów i wiadomość dla organizatora: panel PROD”. See difference B17.</li>
 </ul>
-<p>This block has no picture, because the admin page of LOCAL needs a second factor. Tests EMLET.01–08 prove it.</p>
+<p>This block has no picture, because the admin page of LOCAL needs a second factor. Tests EMLET.01–09 prove it.</p>
 
 <h3>3.6 · Calendar</h3>
 <p>The calendar does not change. Its button „Komunikat organizatora” shows only for an event with an own letter, and it opens the own letter.</p>
@@ -526,7 +527,7 @@ Aktualny termin zgłoszeń: zawsze pod linkiem.</pre>
 <tr><td>U3</td><td>The links of the post.</td><td>The short links on PROD, with no look at the switch of the event. Each link on its own line.</td></tr>
 <tr><td>U4</td><td>The links of the Letter page.</td><td>The long links, as the Parts page has.</td></tr>
 <tr><td>W2</td><td>The head of the Letter page.</td><td>„Informacje o zawodach”, not „Komunikat organizatora”.</td></tr>
-<tr><td>W3</td><td>The test post in Facebook.</td><td>You make it after the release to CERT, with a real link of CERT.</td></tr>
+<tr><td>W3</td><td>The test post in Facebook.</td><td>You approved: after the release to CERT, with a real link of CERT. The merge review found that a link of CERT cannot work (difference B17). Corrected: you make the post after the release, with a link that the PROD panel makes.</td></tr>
 <tr><td>V1–V11</td><td>The built screens of the screens sheet.</td><td>Approved on 21 Dec 2026. The approval of V11 signs the telemetry name <code>parts-link-copy</code>. The approval of V8 accepts the differences B11 and B12.</td></tr>
 </tbody></table></div>
 </section>
@@ -541,7 +542,7 @@ Aktualny termin zgłoszeń: zawsze pod linkiem.</pre>
 <tr><td>S2</td><td>The organizer has no document.</td><td>The organizer taps the red button and gets the Word file. The organizer writes the start times and the contact, and sends the file to SPWS.</td></tr>
 <tr><td>S3</td><td>The organizer never opens the link.</td><td>The calendar card shows the event data as today, with no „Komunikat” button. An admin can share the link of the Letter page.</td></tr>
 <tr><td>S4</td><td>The last day for entries moves after the letter went out.</td><td>An admin changes the date in the Event form. The QR codes and the links of the own letter stay correct. The printed date in the own letter is old. The line „Aktualny termin: zawsze pod kodem QR lub linkiem” covers it.</td></tr>
-<tr><td>S5</td><td>An admin opens the Parts page on CERT.</td><td>The page works as on PROD. Only the post differs: it has the stored links, because a short link holds the PROD event ID.</td></tr>
+<tr><td>S5</td><td>An admin opens the Event form on the CERT panel.</td><td>The block shows the link of the Letter page and the line that names the PROD panel. The CERT panel makes no key, because the deployed page reads only PROD.</td></tr>
 <tr><td>S6</td><td>The event uses the registration of the organizer.</td><td>The registration part uses the link of the organizer. The entry list part shows only if <code>url_entry_list</code> has a value. The admin makes the letter key as for each other SPWS event.</td></tr>
 <tr><td>S7</td><td>The event has one day and one weapon.</td><td>The fee part has one line. The schedule has one row with „[godz.]”.</td></tr>
 <tr><td>S8</td><td>A fencer gets the address of the Parts page with no key.</td><td>The page shows the one line. The fencer sees no part.</td></tr>
@@ -612,6 +613,8 @@ Aktualny termin zgłoszeń: zawsze pod linkiem.</pre>
 <tr><td>LPAGE.01–09, LPAGE.11</td><td>Vitest</td><td>The Letter page, with no link to the Parts page, and its head.</td></tr>
 <tr><td>LPOST.01–09</td><td>Vitest</td><td>The FB post, its button, the picture, the preview data, the short links on PROD.</td></tr>
 <tr><td>EMLET.01–08</td><td>Vitest</td><td>The Event form block and the controls of the key.</td></tr>
+<tr><td>EMLET.09</td><td>Vitest</td><td>The CERT panel shows no Parts row, no control of the key and no message (correction C1).</td></tr>
+<tr><td>LPARTS.18</td><td>Vitest</td><td>A picture goes to the clipboard in the tap itself (correction C2).</td></tr>
 <tr><td>ECLET.03</td><td>Vitest</td><td>An event with no own letter has no calendar button.</td></tr>
 <tr><td>LKAPI.01–03</td><td>Vitest</td><td>The three functions of the key in <code>api.ts</code>.</td></tr>
 <tr><td>LKEY.01–10</td><td>pgTAP</td><td>The key table, the two functions and their rights.</td></tr>
@@ -619,7 +622,7 @@ Aktualny termin zgłoszeń: zawsze pod linkiem.</pre>
 <tr><td>ENVTOKEN.12–14</td><td>pytest</td><td>The token file in a worktree.</td></tr>
 <tr><td>TMGATE</td><td>Vitest</td><td>The gate of the Form registry.</td></tr>
 </tbody></table></div>
-<p>Results at <code>cd1d2e7e</code>: Vitest 2,140 pass, pytest 3,953 pass, pgTAP 2,467 pass, Playwright 154 pass. The full preflight passes 25 of 26 gates. The one failure is the branch description, which you set.</p>
+<p>Results at <code>2f8dd8b0</code>: Vitest 2,142 pass. The full preflight passed 26 of 26 gates at <code>596248c8</code>: pytest 3,953, pgTAP 2,467, Playwright 154. Commit <code>2f8dd8b0</code> changes no Python file and no SQL file. The full preflight runs again on the commit that holds this page, and its log goes to the review session.</p>
 </section>
 
 <section>
@@ -635,6 +638,8 @@ Aktualny termin zgłoszeń: zawsze pod linkiem.</pre>
 <tr><td>B11</td><td>The fee line of the post in rev 4: „250 zł · 350 zł · 400 zł (1, 2, 3 bronie)”.</td><td>„1 broń: 250 zł · 2 bronie: 350 zł · 3 bronie: 400 zł”.</td><td>The line uses the fee labels of the page. It is correct for one weapon and in English.</td></tr>
 <tr><td>B12</td><td>The links of the post in rev 4, with no „https://”.</td><td>The full links, with „https://”, each on its own line.</td><td>Facebook makes a link from a full address in each case.</td></tr>
 <tr><td>B16</td><td>Rev 2: PROD with the switch of the event on uses the short links. This was the rule for the Parts page, the Word file and the Letter page.</td><td>The parts, the Word file and the Letter page never use the short links. The line „Krótkie linki i kody QR: tylko PROD” is gone.</td><td>Your rule U1 of 21 Dec 2026.</td></tr>
+<tr><td>B17</td><td>Decision W3 as you approved it: the test post after the release to CERT, with a real link of CERT. The CERT panel made a key too.</td><td>Only the PROD panel shows the Parts row, the controls of the key and the message (test EMLET.09). The test post uses a link of the PROD panel.</td><td>The merge review of PR 37, correction C1: the deployed <code>register.html</code> reads only PROD, thus a key of the CERT database opens nothing. You did not decide this change. Tell me if you want a different rule.</td></tr>
+<tr><td>B18</td><td>The two buttons that copy a picture made the picture first, then wrote to the clipboard.</td><td>The buttons write to the clipboard in the tap itself, with the picture as a promise (test LPARTS.18).</td><td>The merge review of PR 37, correction C2: Safari and iOS refuse a write that comes after a wait.</td></tr>
 </tbody></table></div>
 <p>Section 3.3 shows the post as the build makes it. Your approval of V8 on the screens sheet accepts B11 and B12, or you give your changes there.</p>
 </section>
@@ -691,12 +696,12 @@ Aktualny termin zgłoszeń: zawsze pod linkiem.</pre>
 <div class="tablewrap"><table>
 <thead><tr><th>No.</th><th>Open point</th><th>Who</th></tr></thead>
 <tbody>
-<tr><td>O3</td><td>One test post in Facebook with the text and the picture, on a computer and on a phone, after the release to CERT (W3). It also shows if the preview card has its picture.</td><td>You</td></tr>
+<tr><td>O3</td><td>One test post in Facebook with the text and the picture, on a computer and on a phone (W3). You make it after the release, with a link of the PROD panel. It also shows if the preview card has its picture.</td><td>You</td></tr>
 <tr><td>O4</td><td>The branch description has a title of 100 characters, and the limit is 72. I gave you a title that was too long. With a correct title I push the branch, open a draft PR and ask for the merge review.</td><td>You, then I</td></tr>
 <tr><td>O5</td><td>An admin types the 5 full event names in the Event form (P6).</td><td>An admin</td></tr>
 <tr><td>O6</td><td>No person opened the Word file in Microsoft Word. I looked at it in LibreOffice.</td><td>You</td></tr>
 <tr><td>O7</td><td>Steps 19 and 21 of the telemetry procedure: the proof on LOCAL and the pictures of the dashboard tabs.</td><td>I</td></tr>
-<tr><td>O8</td><td>The Event form block has no picture (section 3.5).</td><td>I, after the release to CERT</td></tr>
+<tr><td>O8</td><td>The Event form block has no picture (section 3.5).</td><td>You look at it on the PROD panel after the release</td></tr>
 <tr><td>O11</td><td>You said that the switch „Krótkie linki i kody QR” is on for PPW3. The PROD query of 21 Dec 2026 gives „off”. The post does not need the switch. The Event form needs it for its short links.</td><td>You or an admin</td></tr>
 <tr><td>O9</td><td>Later plan: the organizer changes text, logos and sponsors on our page, the picture card, and a preview card with the data of one event.</td><td>A second plan</td></tr>
 </tbody></table></div>
@@ -713,12 +718,13 @@ Aktualny termin zgłoszeń: zawsze pod linkiem.</pre>
 <tr><td>Rev 4</td><td>The schedule with 9:00 and 12:00, and the post for Facebook. Decisions T1 to T3 and F1 to F6. No plan review.</td><td>„Sign, T1-T3 = A, F1-F6 = A”</td></tr>
 <tr><td>Sheet answers</td><td>The page of the QR codes in the Word file, and the copy button of a link. Built from your answers, with no plan page and no plan review.</td><td>„lets make the QR codes on SINGLE ROW EACH […]”, „lets add small inline UI copy button for the URLs […]”</td></tr>
 <tr><td>Link rules</td><td>Decisions U1 to U4, the approvals V1 to V11, and W2 and W3. Built from your words, with no plan page and no plan review.</td><td><q>Approve V1-V11, W2 = A, W3 = A</q><br><q>in the word document, do not give the URLs as tekst […] add the urls as links to the following bullet point text</q><br><q>Keep long links</q> (the Letter page, U4)<br><q>use the SHORT urls, make sure the url is on 1 line</q><br><q>always use short urls on PROD, assume the switch is on</q><br><q>use LONG urls in the Word file and Parts page. In case weteraniszermieki.pl is down, we would count on github high availability reputation</q></td></tr>
+<tr><td>Rev 6</td><td>No decision of yours. Two corrections of the merge review of PR 37: differences B17 and B18. B17 changes W3, which you approved.</td><td>None. You did not sign this change.</td></tr>
 <tr><td>Rev 5</td><td>No decision. One current text in the place of the layers of revisions 2 to 4. The review session reviewed it and gave two corrections, which are in this text.</td><td>„I want you to rewrite this plan from scratch.”</td></tr>
 </tbody></table></div>
 <p>The old text of revisions 2 to 4 is in the git history of this file, up to commit <code>f1e0d625</code>. The review report of rev 5 is <code>/Users/aleks/coding/SPWS-reviews/review-invitation-letter-rev-5-plan-and-sheet-2026-12-21.html</code>.</p>
 </section>
 
-<p class="foot">Sources: PROD read-only queries of 21 Dec 2026. The built code of branch <code>claude/organizer-invitation-letter-template</code> at <code>cd1d2e7e</code>. Decisions: ADR-036, ADR-079, ADR-126, ADR-132, ADR-133. Pictures: headless Chromium on the built code with LOCAL data, and LibreOffice for the Word file.</p>
+<p class="foot">Sources: PROD read-only queries of 21 Dec 2026. The built code of branch <code>claude/organizer-invitation-letter-template</code> at <code>2f8dd8b0</code>. Decisions: ADR-036, ADR-079, ADR-126, ADR-132, ADR-133. Pictures: headless Chromium on the built code with LOCAL data, and LibreOffice for the Word file.</p>
 </div>
 
 </body>

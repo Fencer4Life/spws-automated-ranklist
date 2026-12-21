@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Invitation letter · built screens · sheet rev 5</title>
+<title>Invitation letter · built screens · sheet rev 6</title>
 <style>
   :root{
     --bg:#e8ecf3; --surface:#ffffff; --surface-2:#dce2ec;
@@ -166,10 +166,10 @@
 </head>
 <body>
 <div class="wrap">
-<p class="eyebrow">Screen sheet · rev 5 · 21 Dec 2026 · one current text · approved</p>
+<p class="eyebrow">Screen sheet · rev 6 · 21 Dec 2026 · one current text · approved</p>
 <h1>Invitation letter: the built screens</h1>
-<p class="dek">Each picture comes from the built code of branch <code>claude/organizer-invitation-letter-template</code> at commit <code>cd1d2e7e</code>. The screens are new, thus they have no picture of before.</p>
-<div class="meta"><span class="pill"><span class="dot"></span>plan rev 5: each decision is signed</span><span class="pill"><span class="dot"></span>V1 to V11 approved, 21 Dec 2026</span><span class="pill warn"><span class="dot"></span>committed, not pushed, not released</span></div>
+<p class="dek">Each picture comes from the built code of branch <code>claude/organizer-invitation-letter-template</code> at commit <code>cd1d2e7e</code>. The newer commit <code>2f8dd8b0</code> changes no screen that has a picture. The screens are new, thus they have no picture of before.</p>
+<div class="meta"><span class="pill"><span class="dot"></span>plan rev 6: W3 and V4 changed after your approval</span><span class="pill"><span class="dot"></span>V1 to V11 approved, 21 Dec 2026</span><span class="pill warn"><span class="dot"></span>pushed for the merge review, not released</span></div>
 <p>Rev 5 of this sheet replaces the layers of revisions 1 to 4 with one text. Section 08b of the plan page lists where the build differs from the signed text.</p>
 <p> The plan page is <code>doc/plans/invitation-letter-ready-parts-plan-2026-12-21.html</code>. The pictures use the event PPW3-2026-2027 of the LOCAL copy. The Parts page and the Word file use the long links in each environment. Only the post uses the short links, and only on PROD.</p>
 
@@ -191,9 +191,9 @@
 <tr><td>V8</td><td>The text of the Facebook post (section 04).</td><td>Approved, with the fee line and the full links of the build.</td></tr>
 <tr><td>V9</td><td>The picture for the Facebook post (section 04).</td><td>Approved.</td></tr>
 <tr><td>V2</td><td>Letter page (section 05).</td><td>Approved.</td></tr>
-<tr><td>V4</td><td>Event form block „Komunikat organizatora” (section 06). It has no picture.</td><td>Approved from tests EMLET.01–08. You look at the block on CERT after the release.</td></tr>
+<tr><td>V4</td><td>Event form block „Komunikat organizatora” (section 06). It has no picture.</td><td>Approved from tests EMLET.01–08. Changed after your approval by the merge review (correction C1, test EMLET.09): only the PROD panel shows the Parts row and the message. You look at the block on the PROD panel after the release.</td></tr>
 <tr><td>W2</td><td>The head of the Letter page.</td><td>A: the head is „Informacje o zawodach”. It is built, and the picture of section 05 shows it.</td></tr>
-<tr><td>W3</td><td>One test post in Facebook with the text and the picture, on a computer and on a phone.</td><td>A: you do it after the release to CERT, with a real link of CERT.</td></tr>
+<tr><td>W3</td><td>One test post in Facebook with the text and the picture, on a computer and on a phone.</td><td>A, corrected after your approval by the merge review (correction C1): a link of CERT cannot work. You do it after the release, with a link that the PROD panel makes.</td></tr>
 </tbody></table></div>
 <p>The numbers are the numbers of the earlier revisions of this sheet, so that the plan page and this sheet use the same names.</p>
 </section>
@@ -293,7 +293,7 @@ Aktualny termin zgłoszeń: zawsze pod linkiem.</pre>
 <section>
 <p class="kicker">06 · Event form block</p>
 <h2>V4 · Block „Komunikat organizatora” of the Event form</h2>
-<p>I have no picture of this block. The admin page of LOCAL needs a second factor, and I do not have it. Tests EMLET.01–08 prove the block:</p>
+<p>I have no picture of this block. The admin page of LOCAL needs a second factor, and I do not have it. Tests EMLET.01–09 prove the block:</p>
 <ul>
 <li>The block shows only for an event with SPWS as its organizer.</li>
 <li>Row 1 has the link of the Letter page, with „Kopiuj” and „Otwórz”.</li>
@@ -302,6 +302,7 @@ Aktualny termin zgłoszeń: zawsze pod linkiem.</pre>
 <li>„Nowy link” asks first, then shows a different link.</li>
 <li>The message for the organizer holds the link with the key. Its copy button is off until the key exists.</li>
 <li>A refusal of the database shows an error text.</li>
+<li>Only the PROD panel shows row 2, its controls and the message. The CERT panel shows row 1 and the line „Link elementów i wiadomość dla organizatora: panel PROD”. The deployed page reads only PROD, thus a key of CERT opens nothing.</li>
 </ul>
 <p>The block uses the style classes of the revenue forecast block, thus it has the same look.</p>
 </section>
@@ -330,7 +331,7 @@ Aktualny termin zgłoszeń: zawsze pod linkiem.</pre>
 <div class="tablewrap"><table>
 <thead><tr><th>No.</th><th>Point</th><th>Why</th></tr></thead>
 <tbody>
-<tr><td>N1</td><td>A real post in Facebook.</td><td>I do not sign in to Facebook. You make the post after the release to CERT (W3).</td></tr>
+<tr><td>N1</td><td>A real post in Facebook.</td><td>I do not sign in to Facebook. You make the post after the release, with a link of the PROD panel (W3).</td></tr>
 <tr><td>N2</td><td>The picture of the preview card of a link.</td><td><code>og:image</code> names the logo file with no site address, because the page is on more than one site. I do not know if Facebook takes it. If the card has no picture, a build step must write the full address.</td></tr>
 <tr><td>N3</td><td>The Word file in Microsoft Word.</td><td>I looked at it only in LibreOffice.</td></tr>
 <tr><td>N4</td><td>The look of the Event form block.</td><td>It has no picture. See V4.</td></tr>
