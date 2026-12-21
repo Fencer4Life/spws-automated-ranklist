@@ -816,6 +816,27 @@ export async function updateEventShowSeed(id: number, show: boolean): Promise<vo
   if (error) throw error
 }
 
+// FR-200 rev 5 — the switch of the event for short links, read and written like
+// FR-175's switch: the table's own policy lets only a signed-in administrator
+// write (SLINK.16). Per environment; the Short pages never read it (E4 A).
+export async function fetchEventShortLinks(id: number): Promise<boolean> {
+  const { data, error } = await getClient()
+    .from('tbl_event')
+    .select('bool_short_links')
+    .eq('id_event', id)
+    .maybeSingle()
+  if (error || !data) return false
+  return (data as { bool_short_links: boolean }).bool_short_links === true
+}
+
+export async function updateEventShortLinks(id: number, on: boolean): Promise<void> {
+  const { error } = await getClient()
+    .from('tbl_event')
+    .update({ bool_short_links: on })
+    .eq('id_event', id)
+  if (error) throw error
+}
+
 // FR-176 — the event revenue forecast. The report is answered only to the
 // holder of the event's live key, checked inside fn_event_revenue_report (the
 // bundle is public, so a check here would be decoration). NULL, an error, or a

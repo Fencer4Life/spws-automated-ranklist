@@ -10,19 +10,30 @@ vi.mock('../src/lib/api', () => ({
   setEventSourceOverride: vi.fn(() => Promise.resolve()),
   reingestEvent: vi.fn(() => Promise.resolve({ ok: true })),
   fetchEventShowSeed: vi.fn(() => Promise.resolve(false)),
+  // FR-200 rev 5: the switch of the event for short links, off by default.
+  fetchEventShortLinks: vi.fn(() => Promise.resolve(false)),
   // FR-176: no report key by default.
   fetchEventReportToken: vi.fn(() => Promise.resolve(null)),
   issueEventReportToken: vi.fn(),
 }))
-import { requestDispatch, setEventSourceOverride, fetchEventShowSeed, fetchEventReportToken, issueEventReportToken } from '../src/lib/api'
+import { requestDispatch, setEventSourceOverride, fetchEventShowSeed, fetchEventShortLinks, fetchEventReportToken, issueEventReportToken } from '../src/lib/api'
+const mockFetchShortLinks = vi.mocked(fetchEventShortLinks)
 const mockFetchReportToken = vi.mocked(fetchEventReportToken)
 const mockIssueReportToken = vi.mocked(issueEventReportToken)
 const mockRequestDispatch = vi.mocked(requestDispatch)
 const mockSetSourceOverride = vi.mocked(setEventSourceOverride)
 const mockFetchShowSeed = vi.mocked(fetchEventShowSeed)
 
+// Plan rev 4 of the short links: the PNG drawing needs a canvas, which jsdom does
+// not have. The test replaces only that one function; the QR maker itself is real.
+vi.mock('../src/lib/qrCode', async (importOriginal) => {
+  const real = await importOriginal<typeof import('../src/lib/qrCode')>()
+  return { ...real, qrPngBlob: vi.fn(async () => new Blob(['png'], { type: 'image/png' })) }
+})
+import { qrPngBlob } from '../src/lib/qrCode'
 import EventManager from '../src/components/EventManager.svelte'
 import { setAssetBase } from '../src/lib/assetBase'
+import { setLocale } from '../src/lib/locale.svelte'
 
 // Mock window.confirm for delete confirmation dialogs
 vi.stubGlobal('confirm', vi.fn(() => true))
@@ -1782,5 +1793,240 @@ describe('EventManager — the revenue forecast link (FR-176)', () => {
     expect(JSON.stringify(onupdate.mock.calls[0])).not.toContain(KEY_A)
     expect(JSON.stringify(onupdate.mock.calls[0])).not.toContain('view=revenue')
     expect(mockIssueReportToken).not.toHaveBeenCalled()
+  })
+})
+
+
+describe('EventManager — the short links and the QR codes (plan rev 4, FR-200, FR-201)', () => {
+  // The first mock event (id 10, PPW-WRO-2025-01) with our registration stored on or off.
+  // The ID 10 stands for a PROD event ID here. The key is invented.
+  const KEY = '11111111-2222-4333-8444-555555555555'
+  function shortProps(registrationOn: boolean, activeEnv: 'CERT' | 'PROD', extra: Record<string, unknown> = {}) {
+    return {
+      events: MOCK_EVENTS.map((e, i) => (i === 0 ? { ...e, bool_use_spws_registration: registrationOn } : e)),
+      seasons: MOCK_SEASONS,
+      organizers: MOCK_ORGANIZERS,
+      tournaments: MOCK_TOURNAMENTS,
+      selectedSeasonId: 1,
+      isAdmin: true,
+      activeEnv,
+      oncreate: vi.fn(),
+      onupdate: vi.fn(),
+      onupdatestatus: vi.fn(),
+      ...extra,
+    }
+  }
+  const settle = () => new Promise((r) => setTimeout(r, 0))
+  const q = (c: HTMLElement, f: string) => c.querySelector(`[data-field="${f}"]`) as HTMLElement | null
+  async function open(registrationOn: boolean, activeEnv: 'CERT' | 'PROD') {
+    const r = render(EventManager, { props: shortProps(registrationOn, activeEnv) })
+    await fireEvent.click(r.container.querySelector('[data-field="edit-btn"]')!)
+    await settle()
+    return r.container
+  }
+  let downloads: { name: string; href: string }[] = []
+
+  beforeEach(() => {
+    mockFetchReportToken.mockReset()
+    mockFetchReportToken.mockResolvedValue(null)
+    // SLINK.13 (rev 5): the tests of rev 4 run with the switch of the event on.
+    mockFetchShortLinks.mockReset()
+    mockFetchShortLinks.mockResolvedValue(true)
+    vi.mocked(qrPngBlob).mockClear()
+    downloads = []
+    URL.createObjectURL = vi.fn(() => 'blob:stub')
+    URL.revokeObjectURL = vi.fn()
+    vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (this: HTMLAnchorElement) {
+      downloads.push({ name: this.download, href: this.getAttribute('href') ?? '' })
+    })
+  })
+
+  it('SLINK.04: the PROD form shows the two short links of the stored event ID', async () => {
+    const c = await open(true, 'PROD')
+    const block = q(c, 'form-short-links')!
+    expect(block).not.toBeNull()
+    expect((q(c, 'form-short-reg-url') as HTMLInputElement).value).toBe('https://weteraniszermierki.pl/reg/?evt=10')
+    expect((q(c, 'form-short-lst-url') as HTMLInputElement).value).toBe('https://weteraniszermierki.pl/lst/?evt=10')
+    expect((q(c, 'form-short-reg-url') as HTMLInputElement).readOnly).toBe(true)
+    // the block comes after the revenue forecast block (REVFC.26 keeps its place)
+    expect(q(c, 'form-revenue-link')!.nextElementSibling).toBe(block)
+  })
+
+  it('SLINK.04: with our registration not stored on, the block shows a line and no link', async () => {
+    const c = await open(false, 'PROD')
+    expect(q(c, 'form-short-links')!.textContent).toContain('Dostępne po włączeniu i zapisaniu rejestracji SPWS.')
+    expect(q(c, 'form-short-reg-url')).toBeNull()
+    expect(q(c, 'form-short-reg-qr')).toBeNull()
+  })
+
+  it('SLINK.04: the stored links of the event do not change', async () => {
+    const onupdate = vi.fn()
+    const r = render(EventManager, { props: shortProps(true, 'PROD', { onupdate }) })
+    await fireEvent.click(r.container.querySelector('[data-field="edit-btn"]')!)
+    await settle()
+    await fireEvent.click(q(r.container, 'form-save-btn')!)
+    expect(JSON.stringify(onupdate.mock.calls[0])).not.toContain('/reg/?evt=')
+    expect(JSON.stringify(onupdate.mock.calls[0])).not.toContain('/lst/?evt=')
+  })
+
+  it('SLINK.09: the CERT form shows no short link and no QR button, and shows the line', async () => {
+    const c = await open(true, 'CERT')
+    expect(q(c, 'form-short-reg-url')).toBeNull()
+    expect(q(c, 'form-short-lst-url')).toBeNull()
+    expect(q(c, 'form-short-reg-qr')).toBeNull()
+    expect(q(c, 'form-short-links-cert')!.textContent).toContain('Krótki link i kod QR: panel PROD')
+  })
+
+  it('SLINK.04: „Kopiuj” copies the short link and says so', async () => {
+    const writeText = vi.fn(() => Promise.resolve())
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true })
+    const c = await open(true, 'PROD')
+    await fireEvent.click(q(c, 'form-short-lst-copy')!)
+    await settle()
+    expect(writeText).toHaveBeenCalledWith('https://weteraniszermierki.pl/lst/?evt=10')
+    expect(q(c, 'form-short-lst-copy')!.textContent?.trim()).toBe('Skopiowano')
+  })
+
+  it('QRC.04: „Kod QR” shows the QR code, and „Pobierz PNG” gives the file with the three lines', async () => {
+    const c = await open(true, 'PROD')
+    expect(q(c, 'form-short-reg-qr-image')).toBeNull()
+    await fireEvent.click(q(c, 'form-short-reg-qr')!)
+    await settle()
+    const image = q(c, 'form-short-reg-qr-image')!
+    expect(image.querySelector('svg')).not.toBeNull()
+    await fireEvent.click(q(c, 'form-short-reg-png')!)
+    await settle()
+    expect(qrPngBlob).toHaveBeenCalledWith('https://weteraniszermierki.pl/reg/?evt=10',
+      ['PPW-WRO-2025-01', 'PPW Wrocław Szpada', 'weteraniszermierki.pl/reg/?evt=10'])
+    expect(downloads).toEqual([{ name: 'PPW-WRO-2025-01-reg.png', href: 'blob:stub' }])
+  })
+
+  it('QRC.05: „Pobierz SVG” gives the SVG file of the entry list link', async () => {
+    const c = await open(true, 'PROD')
+    await fireEvent.click(q(c, 'form-short-lst-qr')!)
+    await settle()
+    await fireEvent.click(q(c, 'form-short-lst-svg')!)
+    await settle()
+    expect(downloads).toEqual([{ name: 'PPW-WRO-2025-01-lst.svg', href: 'blob:stub' }])
+  })
+
+  it('QRC.06: the texts of the block in English', async () => {
+    setLocale('en')
+    try {
+      const c = await open(true, 'PROD')
+      const text = q(c, 'form-short-links')!.textContent!
+      expect(text).toContain('Short links and QR codes')
+      expect(text).toContain('Registration')
+      expect(text).toContain('Entry list')
+      expect(q(c, 'form-short-reg-qr')!.textContent?.trim()).toBe('QR code')
+      const cert = await open(true, 'CERT')
+      expect(q(cert, 'form-short-links-cert')!.textContent).toContain('Short link and QR code: PROD panel')
+    } finally {
+      setLocale('pl')
+    }
+  })
+
+  it('QRC.06: the texts of the block in Polish', async () => {
+    const c = await open(true, 'PROD')
+    const text = q(c, 'form-short-links')!.textContent!
+    expect(text).toContain('Krótkie linki i kody QR')
+    expect(text).toContain('Zapisy')
+    expect(text).toContain('Lista zgłoszonych')
+    expect(q(c, 'form-short-reg-qr')!.textContent?.trim()).toBe('Kod QR')
+    await fireEvent.click(q(c, 'form-short-reg-qr')!)
+    await settle()
+    expect(q(c, 'form-short-reg-png')!.textContent?.trim()).toBe('Pobierz PNG')
+    expect(q(c, 'form-short-reg-svg')!.textContent?.trim()).toBe('Pobierz SVG')
+  })
+
+  it('XLINK.05: the PROD form shows the short revenue forecast link, with no QR button', async () => {
+    mockFetchReportToken.mockResolvedValue(KEY)
+    const c = await open(true, 'PROD')
+    const url = (q(c, 'form-revenue-url') as HTMLInputElement).value
+    expect(url).toMatch(/^https:\/\/weteraniszermierki\.pl\/rev\/\?evt=10&k=[A-Za-z0-9_-]{22}$/)
+    expect(q(c, 'form-revenue-open')!.getAttribute('href')).toBe(url)
+    expect(q(c, 'form-revenue-link')!.querySelector('[data-field$="-qr"]')).toBeNull()
+  })
+
+  // ── Rev 5: the switch of the event (E1–E5, signed 2026-12-20) ──────────────
+  const box = (c: HTMLElement) => q(c, 'form-short-links-on') as HTMLInputElement | null
+
+  it('SLINK.12: on PROD with the switch off, no block of short links and the long revenue link, as today', async () => {
+    mockFetchShortLinks.mockResolvedValue(false)
+    mockFetchReportToken.mockResolvedValue(KEY)
+    const c = await open(true, 'PROD')
+    expect(mockFetchShortLinks).toHaveBeenCalledWith(10)
+    expect(box(c)!.checked).toBe(false)
+    expect(q(c, 'form-short-links')).toBeNull()
+    expect((q(c, 'form-revenue-url') as HTMLInputElement).value).toContain('register.html?event=PPW-WRO-2025-01&view=revenue&k=' + KEY)
+  })
+
+  it('SLINK.13: on PROD with the switch on, the box has its tick, the block and the short revenue link show', async () => {
+    mockFetchReportToken.mockResolvedValue(KEY)
+    const c = await open(true, 'PROD')
+    expect(box(c)!.checked).toBe(true)
+    expect(q(c, 'form-short-links')).not.toBeNull()
+    expect((q(c, 'form-revenue-url') as HTMLInputElement).value).toContain('/rev/?evt=10&k=')
+  })
+
+  it('SLINK.14: the box sits under „Pokaż miejsce w rankingu” and has its texts', async () => {
+    const c = await open(true, 'PROD')
+    const label = box(c)!.closest('label')!
+    expect(label.textContent).toContain('Krótkie linki i kody QR (weteraniszermierki.pl)')
+    const seedHint = q(c, 'form-show-seed-hint')!
+    expect(seedHint.nextElementSibling).toBe(label)
+    expect(q(c, 'form-short-links-hint')!.textContent).toContain('Oba rodzaje linków działają zawsze')
+  })
+
+  it('SLINK.14: the box can change only with „Włącz rejestrację SPWS” ticked', async () => {
+    mockFetchShortLinks.mockResolvedValue(false)
+    const c = await open(true, 'PROD')
+    expect(box(c)!.disabled).toBe(false)
+    await fireEvent.click(q(c, 'form-use-spws-registration')!)
+    expect(box(c)!.disabled).toBe(true)
+  })
+
+  it('SLINK.14: a tick shows the block at once; „Zapisz” writes the switch only when it changed', async () => {
+    mockFetchShortLinks.mockResolvedValue(false)
+    const onupdateshortlinks = vi.fn()
+    const r = render(EventManager, { props: shortProps(true, 'PROD', { onupdateshortlinks }) })
+    await fireEvent.click(q(r.container, 'edit-btn')!)
+    await settle()
+    expect(q(r.container, 'form-short-links')).toBeNull()
+    await fireEvent.click(box(r.container)!)
+    expect(q(r.container, 'form-short-links')).not.toBeNull()
+    await fireEvent.click(q(r.container, 'form-save-btn')!)
+    expect(onupdateshortlinks).toHaveBeenCalledWith(10, true)
+  })
+
+  it('SLINK.14: „Zapisz” with no change of the switch writes nothing about it', async () => {
+    const onupdateshortlinks = vi.fn()
+    const r = render(EventManager, { props: shortProps(true, 'PROD', { onupdateshortlinks }) })
+    await fireEvent.click(q(r.container, 'edit-btn')!)
+    await settle()
+    await fireEvent.click(q(r.container, 'form-save-btn')!)
+    expect(onupdateshortlinks).not.toHaveBeenCalled()
+  })
+
+  it('SLINK.14: switching our registration off also switches the short links off at „Zapisz”', async () => {
+    const onupdateshortlinks = vi.fn()
+    const r = render(EventManager, { props: shortProps(true, 'PROD', { onupdateshortlinks }) })
+    await fireEvent.click(q(r.container, 'edit-btn')!)
+    await settle()
+    await fireEvent.click(q(r.container, 'form-use-spws-registration')!)
+    await fireEvent.click(q(r.container, 'form-save-btn')!)
+    expect(onupdateshortlinks).toHaveBeenCalledWith(10, false)
+  })
+
+  it('SLINK.15: the CERT form has no switch and does not read it', async () => {
+    const c = await open(true, 'CERT')
+    expect(box(c)).toBeNull()
+    expect(mockFetchShortLinks).not.toHaveBeenCalled()
+  })
+
+  it('XLINK.05: the CERT form keeps the long revenue forecast link (a CERT ID is not a PROD ID)', async () => {
+    mockFetchReportToken.mockResolvedValue(KEY)
+    const c = await open(true, 'CERT')
+    expect((q(c, 'form-revenue-url') as HTMLInputElement).value).toContain('register.html?event=PPW-WRO-2025-01&view=revenue&k=' + KEY)
   })
 })

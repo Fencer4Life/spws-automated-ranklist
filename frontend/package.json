@@ -20,6 +20,7 @@
     "circle-flags": "^2.8.3",
     "esbuild": "^0.28.2",
     "jsdom": "^29.1.1",
+    "jsqr": "1.4.0",
     "svelte": "^5.0",
     "svelte-check": "4.7.7",
     "vite": "^8.3.5",
@@ -28,6 +29,7 @@
   "dependencies": {
     "@supabase/supabase-js": "^2.98.0",
     "fflate": "0.8.2",
+    "qrcode-generator": "2.0.4",
     "xlsx": "https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz"
   },
   "allowScripts": {

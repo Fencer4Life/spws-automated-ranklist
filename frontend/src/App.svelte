@@ -204,6 +204,7 @@
       onupdate={handleUpdateEvent}
       onupdatestatus={handleUpdateEventStatus}
       onupdateshowseed={handleUpdateEventShowSeed}
+      onupdateshortlinks={handleUpdateEventShortLinks}
       ondelete={handleDeleteEvent}
       ondeletetournament={handleDeleteTournament}
       onedittournament={handleEditTournament}
@@ -350,6 +351,7 @@
     updateEvent,
     updateEventStatus,
     updateEventShowSeed,
+    updateEventShortLinks,
     deleteEventCascade,
     fetchScoringConfig,
     fetchScoringEngines,
@@ -1687,6 +1689,15 @@
 
   // FR-175 — the "show the ranking place" switch. It is not in vw_calendar, so
   // the calendar needs no reload; a refusal is reported as any other save is.
+  // FR-200 rev 5: the switch of the event for short links, written as FR-175's.
+  async function handleUpdateEventShortLinks(id: number, on: boolean) {
+    try {
+      await updateEventShortLinks(id, on)
+    } catch (e: unknown) {
+      error = e instanceof Error ? e.message : String(e)
+    }
+  }
+
   async function handleUpdateEventShowSeed(id: number, show: boolean) {
     try {
       await updateEventShowSeed(id, show)

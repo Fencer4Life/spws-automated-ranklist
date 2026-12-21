@@ -81,7 +81,14 @@ old row destroys the evidence of which organizer's link just went bad.
    surface (`FtlExportElement.svelte`'s `accessToken` derivation falls back
    to `?k=` in the URL); rotating it changes only these DB rows.
 
-7. **Re-send the new link(s)** to whoever held the old one:
+7. **Re-send the new link(s)** to whoever held the old one. Send the short
+   link first (FR-200, ADR-079 amendment of 2026-12-20), once the Short page
+   `/xml/` is published on the WordPress server:
+   `https://weteraniszermierki.pl/xml/?k=<new-uuid in 22 characters>`.
+   The 22 characters are the same token in base64url, not a new token. Make
+   them with one command (prints the short link only, never another token):
+   `python3 -c "import base64,sys,uuid; print('https://weteraniszermierki.pl/xml/?k='+base64.urlsafe_b64encode(uuid.UUID(sys.argv[1]).bytes).rstrip(b'=').decode())" <new-uuid>`
+   The long links still work:
    `https://weteraniszermierki.pl/pliki-zasilajace-xml-ftl/?k=<new-uuid>`
    and/or `register.html?view=export&k=<new-uuid>` (`&lang=en` as needed).
    Tell them the old link now reads as an empty event list, not an error.

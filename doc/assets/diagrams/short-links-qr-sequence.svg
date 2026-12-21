@@ -1,0 +1,111 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 1076" role="img" aria-label="Sequence diagram: the admin opens the event on the PROD admin page. The event form reads the switch of the event from the database. If the switch is on, the form gets the two short links and shows them with Kopiuj and Kod QR, makes the QR code at a click and draws the PNG file. If the switch is off, the form shows the long links, as today. When the admin ticks the switch and saves, the form writes the switch of the event; CERT never copies it." style="width:100%;height:auto;color:var(--ink,#0f1319)">
+  <defs>
+    <marker id="sqa-call" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="10" refX="10" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--accent,#12467e)"/></marker>
+    <marker id="sqa-open" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M1,1 L10,6 L1,11" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6"/></marker>
+    <marker id="sqa-call-r" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="10" refX="10" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--danger,#9e2418)"/></marker>
+    <marker id="sqa-open-r" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M1,1 L10,6 L1,11" fill="none" stroke="var(--danger,#9e2418)" stroke-width="1.6"/></marker>
+  </defs>
+  <rect x="4" y="4" width="1092" height="1068" rx="6" fill="none" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4"/>
+  <path d="M4 4 h459 v15 l-8 8 H4 z" fill="var(--accent-soft,#dbe7f5)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4"/>
+  <text x="14" y="21" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="11.5" font-weight="700" fill="var(--accent,#12467e)">sd The admin and the switch of the event (PROD event form)</text>
+  <rect x="206" y="36" width="588" height="968" rx="10" fill="var(--accent-soft,#dbe7f5)" fill-opacity="0.45" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.2" stroke-dasharray="3 4"/>
+  <text x="500" y="52" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="10.5" font-weight="700" letter-spacing="1" fill="var(--accent,#12467e)">ADMIN'S BROWSER</text>
+  <rect x="866" y="36" width="168" height="968" rx="10" fill="var(--accent-soft,#dbe7f5)" fill-opacity="0.45" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.2" stroke-dasharray="3 4"/>
+  <text x="950" y="52" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="10.5" font-weight="700" letter-spacing="1" fill="var(--accent,#12467e)">PROD</text>
+  <path d="M65 138 L65 998" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <path d="M290 118 L290 998" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <path d="M500 118 L500 998" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <path d="M710 118 L710 998" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <path d="M950 138 L950 998" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="65" cy="70" r="6.5" fill="var(--surface,#fff)"/><path d="M65 76.5 V90 M54 81 H76 M65 90 L56 102 M65 90 L74 102"/></g>
+  <text x="65" y="119" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">Admin</text>
+  <text x="65" y="134" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">a person</text>
+  <rect x="214" y="68" width="152" height="50" rx="8" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.6"/>
+  <text x="290" y="89" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">Event form</text>
+  <text x="290" y="106" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">EventManager.svelte</text>
+  <rect x="424" y="68" width="152" height="50" rx="8" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.6"/>
+  <text x="500" y="89" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">Short link builder</text>
+  <text x="500" y="106" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">lib/shortLink.ts</text>
+  <rect x="634" y="68" width="152" height="50" rx="8" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.6"/>
+  <text x="710" y="89" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">QR maker</text>
+  <text x="710" y="106" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">qrcode-generator</text>
+  <g fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.6"><path d="M924 71 v24 a26 7 0 0 0 52 0 v-24"/><ellipse cx="950" cy="71" rx="26" ry="7"/></g>
+  <text x="950" y="119" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">Database</text>
+  <text x="950" y="134" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">tbl_event</text>
+  <rect x="285" y="194" width="10" height="742" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <rect x="945" y="242" width="10" height="34" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <rect x="495" y="342" width="10" height="34" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <rect x="705" y="492" width="10" height="34" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <rect x="945" y="894" width="10" height="34" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <rect x="10" y="290" width="1028" height="464" rx="3" fill="none" stroke="var(--muted,#414b59)" stroke-width="1.2"/>
+  <path d="M10 290 h44 v12 l-7 7 H10 z" fill="var(--accent-soft,#dbe7f5)" stroke="var(--muted,#414b59)" stroke-width="1.2"/>
+  <text x="18" y="304" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="11" font-weight="700" fill="var(--accent,#12467e)">alt</text>
+  <rect x="57" y="291" width="125" height="18" rx="3" fill="var(--surface,#fff)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1"/>
+  <text x="62" y="304" font-family="system-ui,sans-serif" font-size="11.5" font-style="italic" fill="currentColor">[the switch is on]</text>
+  <path d="M10 676 H1038" stroke="var(--muted,#414b59)" stroke-width="1.2" stroke-dasharray="7 4" fill="none"/>
+  <rect x="15" y="679" width="131" height="18" rx="3" fill="var(--surface,#fff)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1"/>
+  <text x="20" y="692" font-family="system-ui,sans-serif" font-size="11.5" font-style="italic" fill="currentColor">[the switch is off]</text>
+  <path d="M65 194 L285 194" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#sqa-open)"/>
+  <text x="178" y="174" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">1 open the event</text>
+  <text x="178" y="188" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">on /ranking/?admin=1</text>
+  <path d="M295 242 L945 242" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#sqa-call)"/>
+  <text x="395" y="222" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">2 read the switch</text>
+  <text x="395" y="236" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">of the event</text>
+  <path d="M945 276 L295 276" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#sqa-open)"/>
+  <text x="830" y="270" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">3 on or off</text>
+  <path d="M295 342 L495 342" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#sqa-call)"/>
+  <text x="395" y="336" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">4 short links of the ID</text>
+  <path d="M495 376 L295 376" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#sqa-open)"/>
+  <text x="395" y="370" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">5 two short links</text>
+  <path d="M285 424 L65 424" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#sqa-open)"/>
+  <text x="178" y="404" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">6 short links with</text>
+  <text x="178" y="418" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">Kopiuj and Kod QR</text>
+  <path d="M65 458 L285 458" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#sqa-open)"/>
+  <text x="178" y="452" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">7 click Kod QR</text>
+  <path d="M295 492 L705 492" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#sqa-call)"/>
+  <text x="395" y="486" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">8 make the QR of the link</text>
+  <path d="M705 526 L295 526" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#sqa-open)"/>
+  <text x="605" y="520" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">9 the QR as SVG</text>
+  <path d="M65 560 L285 560" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#sqa-open)"/>
+  <text x="178" y="554" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">10 click Pobierz PNG</text>
+  <path d="M295 580 h30 v32 h-30" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#sqa-call)"/>
+  <text x="335" y="592" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">11 draw the PNG with</text>
+  <text x="335" y="606" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">the link text under it</text>
+  <path d="M285 660 L65 660" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#sqa-open)"/>
+  <text x="178" y="640" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">12 the file</text>
+  <text x="178" y="654" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">PPW3-2026-2027-reg.png</text>
+  <path d="M285 738 L65 738" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#sqa-open)"/>
+  <text x="178" y="718" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">13 the long links,</text>
+  <text x="178" y="732" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">as today</text>
+  <path d="M12 784 H1088 M12 788 H1088" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.2" fill="none"/>
+  <rect x="412" y="775" width="276" height="22" rx="4" fill="var(--surface,#fff)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.2"/>
+  <text x="550" y="790" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="12" font-weight="700" letter-spacing="1.5" fill="var(--accent,#12467e)">THE ADMIN CHANGES THE SWITCH</text>
+  <path d="M65 846 L285 846" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#sqa-open)"/>
+  <text x="178" y="826" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">14 tick the switch,</text>
+  <text x="178" y="840" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">click Zapisz</text>
+  <path d="M295 894 L945 894" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#sqa-call)"/>
+  <text x="395" y="874" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">15 write the switch</text>
+  <text x="395" y="888" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">of the event</text>
+  <path d="M945 928 L295 928" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#sqa-open)"/>
+  <text x="830" y="922" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">16 saved</text>
+  <path d="M726 944 h169 l10 10 v30 h-179 z" fill="var(--warn-soft,#f4e6c8)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.1"/>
+  <text x="736" y="960" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">PROD has the switch now.</text>
+  <text x="736" y="974" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">CERT never copies it.</text>
+  <path d="M12 1008 H1088" stroke="var(--line-strong,#b3bdcc)" stroke-width="1" fill="none"/>
+  <path d="M20 1028 H52" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#sqa-call)"/>
+  <text x="60" y="1032" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">call: the sender waits</text>
+  <path d="M220 1028 H252" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#sqa-open)"/>
+  <text x="260" y="1032" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">message: the sender does not wait</text>
+  <path d="M489 1028 H521" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#sqa-open)"/>
+  <text x="529" y="1032" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">answer</text>
+  <rect x="600" y="1020" width="9" height="16" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <text x="628" y="1032" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">a participant at work</text>
+  <g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="798" cy="1022" r="3.2"/><path d="M798 1025.2 V1031 M793 1027.5 H803 M798 1031 L794 1036 M798 1031 L802 1036"/></g>
+  <text x="822" y="1032" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">person</text>
+  <rect x="884" y="1021" width="28" height="14" rx="3" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.4"/>
+  <text x="922" y="1032" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">part of our system</text>
+  <g fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"><path d="M26 1047 v9 a10 3 0 0 0 20 0 v-9"/><ellipse cx="36" cy="1047" rx="10" ry="3"/></g>
+  <text x="60" y="1056" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">data store</text>
+  <rect x="147" y="1045" width="28" height="14" rx="4" fill="var(--accent-soft,#dbe7f5)" fill-opacity="0.6" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.2" stroke-dasharray="3 4"/>
+  <text x="185" y="1056" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">environment or platform</text>
+</svg>

@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- ADR-079 amendment 2026-12-20 (FR-200, FR-201, rev 5): the flow of the short links and the QR codes, as built. -->
+<svg viewBox="0 0 1050 470" role="img" aria-label="Flow diagram: the PROD event ID in the event form goes to the short link builder when the switch of the event is on, which gives two short links to the event form. The event form gives a short link to the QR maker, which gives a QR file. The QR file goes on a poster or into a message. The fencer's phone opens the short page, which reads the event code of the ID from the database and sends the browser on to the registration page, which reads the database. Old long links go to the registration page as today." xmlns="http://www.w3.org/2000/svg" style="max-width:100%;height:auto;font-family:system-ui,sans-serif">
+  <defs>
+    <marker id="fl-arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--accent,#12467e)"/></marker>
+    <marker id="fl-arr-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--muted,#414b59)"/></marker>
+  </defs>
+  <text x="20" y="24" font-size="13" font-weight="700" fill="var(--accent,#12467e)" style="letter-spacing:.12em">IN THE ADMIN'S BROWSER · NO OUTSIDE SERVICE</text>
+  <rect x="10" y="34" width="1030" height="112" rx="10" fill="var(--accent-soft,#dbe7f5)" stroke="var(--line-strong,#b3bdcc)" stroke-dasharray="5 4"/>
+  <g font-size="15">
+    <rect x="22" y="58" width="160" height="64" rx="8" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.6"/>
+    <text x="102" y="85" text-anchor="middle" font-weight="700" fill="var(--ink,#0f1319)">Event ID</text>
+    <text x="102" y="106" text-anchor="middle" font-size="13" fill="var(--muted,#414b59)">PROD id_event</text>
+    <rect x="232" y="58" width="180" height="64" rx="8" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="2.4"/>
+    <text x="322" y="85" text-anchor="middle" font-weight="700" fill="var(--ink,#0f1319)">Short link builder</text>
+    <text x="322" y="106" text-anchor="middle" font-size="13" fill="var(--good,#0f5f37)">new · lib/shortLink.ts</text>
+    <rect x="462" y="58" width="160" height="64" rx="8" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.6"/>
+    <text x="542" y="85" text-anchor="middle" font-weight="700" fill="var(--ink,#0f1319)">Event form</text>
+    <text x="542" y="106" text-anchor="middle" font-size="13" fill="var(--muted,#414b59)">switch of the event</text>
+    <rect x="672" y="58" width="150" height="64" rx="8" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="2.4"/>
+    <text x="747" y="85" text-anchor="middle" font-weight="700" fill="var(--ink,#0f1319)">QR maker</text>
+    <text x="747" y="106" text-anchor="middle" font-size="13" fill="var(--good,#0f5f37)">new · library</text>
+    <rect x="872" y="58" width="155" height="64" rx="8" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.6"/>
+    <text x="949" y="85" text-anchor="middle" font-weight="700" fill="var(--ink,#0f1319)">QR file</text>
+    <text x="949" y="106" text-anchor="middle" font-size="13" fill="var(--muted,#414b59)">PNG and SVG</text>
+  </g>
+  <g stroke="var(--accent,#12467e)" stroke-width="1.8" fill="none">
+    <line x1="182" y1="90" x2="230" y2="90" marker-end="url(#fl-arr)"/>
+    <line x1="412" y1="90" x2="460" y2="90" marker-end="url(#fl-arr)"/>
+    <line x1="622" y1="90" x2="670" y2="90" marker-end="url(#fl-arr)"/>
+    <line x1="822" y1="90" x2="870" y2="90" marker-end="url(#fl-arr)"/>
+    <line x1="949" y1="122" x2="949" y2="236" marker-end="url(#fl-arr)"/>
+  </g>
+  <g font-size="12" fill="var(--muted,#414b59)">
+    <rect x="955" y="168" width="80" height="18" fill="var(--bg,#fff)"/>
+    <text x="960" y="181">print, send</text>
+  </g>
+  <text x="20" y="172" font-size="13" fill="var(--muted,#414b59)">The Event form gives the short links only when the switch of the event is on (rev 5). Long and short links always both work.</text>
+  <text x="20" y="200" font-size="13" font-weight="700" fill="var(--accent,#12467e)" style="letter-spacing:.12em">WHEN A FENCER SCANS THE QR CODE</text>
+  <g font-size="15">
+    <rect x="872" y="238" width="155" height="64" rx="8" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.6"/>
+    <text x="949" y="265" text-anchor="middle" font-weight="700" fill="var(--ink,#0f1319)">Poster, message</text>
+    <text x="949" y="286" text-anchor="middle" font-size="13" fill="var(--muted,#414b59)">QR and link text</text>
+    <rect x="672" y="238" width="150" height="64" rx="8" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.6"/>
+    <text x="747" y="265" text-anchor="middle" font-weight="700" fill="var(--ink,#0f1319)">Fencer</text>
+    <text x="747" y="286" text-anchor="middle" font-size="13" fill="var(--muted,#414b59)">phone camera</text>
+    <rect x="462" y="238" width="160" height="64" rx="8" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="2.4"/>
+    <text x="542" y="265" text-anchor="middle" font-weight="700" fill="var(--ink,#0f1319)">Short page</text>
+    <text x="542" y="286" text-anchor="middle" font-size="13" fill="var(--good,#0f5f37)">new · WordPress</text>
+    <rect x="232" y="238" width="180" height="64" rx="8" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.6"/>
+    <text x="322" y="265" text-anchor="middle" font-weight="700" fill="var(--ink,#0f1319)">Registration page</text>
+    <text x="322" y="286" text-anchor="middle" font-size="13" fill="var(--muted,#414b59)">register.html, as today</text>
+    <rect x="22" y="238" width="160" height="64" rx="8" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.6"/>
+    <text x="102" y="265" text-anchor="middle" font-weight="700" fill="var(--ink,#0f1319)">Database</text>
+    <text x="102" y="286" text-anchor="middle" font-size="13" fill="var(--muted,#414b59)">PROD</text>
+    <rect x="232" y="380" width="180" height="64" rx="8" fill="var(--surface,#fff)" stroke="var(--muted,#414b59)" stroke-dasharray="5 4" stroke-width="1.6"/>
+    <text x="322" y="407" text-anchor="middle" font-weight="700" fill="var(--ink,#0f1319)">Old long link</text>
+    <text x="322" y="428" text-anchor="middle" font-size="13" fill="var(--muted,#414b59)">calendar, old posters</text>
+  </g>
+  <g stroke="var(--accent,#12467e)" stroke-width="1.8" fill="none">
+    <line x1="872" y1="270" x2="824" y2="270" marker-end="url(#fl-arr)"/>
+    <line x1="672" y1="270" x2="624" y2="270" marker-end="url(#fl-arr)"/>
+    <line x1="462" y1="270" x2="414" y2="270" marker-end="url(#fl-arr)"/>
+    <line x1="232" y1="270" x2="184" y2="270" marker-end="url(#fl-arr)"/>
+  </g>
+  <line x1="322" y1="380" x2="322" y2="304" stroke="var(--muted,#414b59)" stroke-width="1.8" stroke-dasharray="6 4" marker-end="url(#fl-arr-m)"/>
+  <g font-size="12" fill="var(--muted,#414b59)">
+    <text x="848" y="330" text-anchor="middle">scan</text>
+    <text x="648" y="330" text-anchor="middle">short link</text>
+    <text x="438" y="330" text-anchor="middle">send on</text>
+    <text x="208" y="330" text-anchor="middle">read event</text>
+    <text x="332" y="350">works as today</text>
+  </g>
+  <path d="M542 238 V222 H102 V236" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.8" marker-end="url(#fl-arr)"/>
+  <rect x="236" y="214" width="196" height="16" fill="var(--bg,#fff)"/>
+  <text x="334" y="226" text-anchor="middle" font-size="12" fill="var(--muted,#414b59)">read the code of the ID</text>
+</svg>

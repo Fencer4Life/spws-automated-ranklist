@@ -228,3 +228,55 @@ def test_wp_page_02_a_body_without_the_placeholder_is_posted_unchanged(
     content.write_text(body, encoding="utf-8")
     wp.cmd_update(SimpleNamespace(page_id=1, title=None, content_file=str(content), status=None))
     assert _posted_content(wp.calls) == body
+
+
+# ── SLINK.10 — the four Short pages (plan shorter-registration-links-and-qr-codes rev 4) ──
+#
+# A Short page sends the browser on. It loads one small script from the file host,
+# short-link.js, not the bundle. The pages that read the event code of an ID hold
+# the PROD URL and the key placeholder. The page /xml/ reads nothing, so it holds
+# no key at all.
+SHORT_SCRIPT = (
+    '<script type="module" '
+    'src="https://fencer4life.github.io/spws-automated-ranklist/assets/short-link.js"></script>'
+)
+REGISTER_PAGE = (
+    'data-register-page="https://fencer4life.github.io/spws-automated-ranklist/register.html"'
+)
+PROD_URL = 'data-supabase-url="https://ywgymtgcyturldazcpmw.supabase.co"'
+SHORT_PAGES = {"reg.html": "reg", "lst.html": "lst", "xml.html": "xml", "rev.html": "rev"}
+SHORT_DB_PAGES = ("reg.html", "lst.html", "rev.html")
+
+
+@pytest.mark.parametrize("name", sorted(SHORT_PAGES))
+def test_slink_10_short_page_loads_only_the_short_script(name: str) -> None:
+    """SLINK.10 — each Short page loads short-link.js and its own kind, never the bundle."""
+    body = _body(name)
+    assert SHORT_SCRIPT in body
+    assert "main.ce.js" not in body
+    assert f'<div id="spws-short" data-kind="{SHORT_PAGES[name]}"' in body
+    assert REGISTER_PAGE in body
+    assert "<style>" in body and "header.header" in body and "footer.footer" in body
+
+
+@pytest.mark.parametrize("name", sorted(SHORT_PAGES))
+def test_slink_10_short_page_shows_a_line_and_the_calendar_without_script(name: str) -> None:
+    """SLINK.10 — a browser with no script sees the line and a link to the calendar."""
+    body = _body(name)
+    assert 'data-short="wait"' in body
+    assert 'data-short="none" hidden' in body
+    assert '<a data-short="calendar" href="/znajdz-zawody/">' in body
+    assert "<noscript>" in body
+
+
+@pytest.mark.parametrize("name", sorted(SHORT_PAGES))
+def test_slink_10_short_page_holds_the_placeholder_or_no_key(name: str) -> None:
+    """SLINK.10 — the reading pages hold the placeholder; /xml/ holds no key."""
+    body = _body(name)
+    assert KEY_SHAPE.search(body) is None, f"{name} holds something shaped like a key"
+    if name in SHORT_DB_PAGES:
+        assert PROD_URL in body
+        assert f'data-supabase-key="{PLACEHOLDER}"' in body
+    else:
+        assert "data-supabase-key" not in body
+        assert PLACEHOLDER not in body

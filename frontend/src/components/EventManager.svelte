@@ -111,6 +111,18 @@
                   {t('event_show_seed_label')}
                 </label>
                 <p class="show-seed-hint" data-field="form-show-seed-hint">{t('event_show_seed_hint')}</p>
+                <!-- FR-200 rev 5: the switch of the event for short links. Only on
+                     PROD (the short link holds the PROD event ID, E3 A); only with
+                     our registration, as the switch above. -->
+                {#if activeEnv === 'PROD'}
+                  <label class="toggle-label">
+                    <input data-field="form-short-links-on" type="checkbox"
+                      bind:checked={draftShortLinks}
+                      disabled={!draftUseSpwsRegistration} />
+                    {t('event_short_links_label')}
+                  </label>
+                  <p class="show-seed-hint" data-field="form-short-links-hint">{t('event_short_links_hint')}</p>
+                {/if}
                 <label>{t('event_entry_fee_2w_label')}
                   <input data-field="form-entry-fee-2w" type="number" bind:value={draftEntryFee2w} />
                 </label>
@@ -150,6 +162,46 @@
                     <p class="field-error" data-field="form-revenue-error">{revenueError}</p>
                   {/if}
                 </div>
+                <!-- FR-200 / FR-201: the short links and their QR codes. Only on
+                     PROD (the link holds the PROD event ID), only with our
+                     registration stored on. The QR code is made in this browser. -->
+                {#if activeEnv !== 'PROD' || draftShortLinks}
+                <div class="revenue-link short-links" data-field="form-short-links">
+                  <span class="revenue-link-label">{t('short_links_title')}</span>
+                  {#if activeEnv !== 'PROD'}
+                    <p class="revenue-hint" data-field="form-short-links-cert">{t('short_links_cert')}</p>
+                  {:else if !event.bool_use_spws_registration}
+                    <p class="revenue-hint">{t('rev_link_inactive')}</p>
+                  {:else}
+                    {#each shortRows(event.id_event) as row (row.kind)}
+                      <div class="short-row">
+                        <span class="short-row-label">{row.label}</span>
+                        <input data-field="form-short-{row.kind}-url" type="text" value={row.link} readonly />
+                        <div class="revenue-buttons">
+                          <button type="button" data-field="form-short-{row.kind}-copy" onclick={() => copyShortLink(row.kind, row.link)}>
+                            {shortCopied === row.kind ? t('rev_link_copied') : t('rev_link_copy')}
+                          </button>
+                          <button type="button" data-field="form-short-{row.kind}-qr" onclick={() => toggleQr(row.kind, row.link)}>
+                            {shortQrOpen[row.kind] ? t('short_links_qr_hide') : t('short_links_qr')}
+                          </button>
+                        </div>
+                        {#if shortQrOpen[row.kind]}
+                          <!-- qrSvg draws only squares from our own link text: no outside markup. -->
+                          <div class="short-qr" data-field="form-short-{row.kind}-qr-image">{@html shortQrSvg[row.kind]}</div>
+                          <div class="revenue-buttons">
+                            <button type="button" data-field="form-short-{row.kind}-png" onclick={() => downloadQrPng(row.kind, event, row.link)}>{t('short_links_png')}</button>
+                            <button type="button" data-field="form-short-{row.kind}-svg" onclick={() => downloadQrSvg(row.kind, event, row.link)}>{t('short_links_svg')}</button>
+                          </div>
+                        {/if}
+                      </div>
+                    {/each}
+                    <p class="revenue-hint">{t('short_links_hint')}</p>
+                  {/if}
+                  {#if shortError}
+                    <p class="field-error" data-field="form-short-error">{shortError}</p>
+                  {/if}
+                </div>
+                {/if}
                 <!-- Payment override. Leaving these empty is the normal case and
                      must not read as an error: the event then shows its
                      organizer's default account. -->
@@ -457,8 +509,9 @@
   import { t } from '../lib/locale.svelte'
   import { isBlank, isValidIban } from '../lib/iban'
   import { getEventDisplayStatus } from '../lib/eventStatus'
-  import { requestDispatch, setEventSourceOverride, fetchEventShowSeed, fetchEventReportToken, issueEventReportToken } from '../lib/api'
+  import { requestDispatch, setEventSourceOverride, fetchEventShowSeed, fetchEventShortLinks, fetchEventReportToken, issueEventReportToken } from '../lib/api'
   import { reportUrl } from '../lib/revenueReport'
+  import { shortRegistrationLink, shortEntryListLink, shortRevenueLink } from '../lib/shortLink'
   import { assetUrl } from '../lib/assetBase'
 
   // ADR-041: Per-event dispatch status, rendered inline below each event-row.
@@ -647,6 +700,9 @@
     // FR-175: the event's "show the ranking place" switch, written apart from
     // the event's fields as its status is.
     onupdateshowseed = (_id: number, _show: boolean) => {},
+    // FR-200 rev 5: the switch of the event for short links, written apart from
+    // the event's fields as FR-175's switch is.
+    onupdateshortlinks = (_id: number, _on: boolean) => {},
     ondelete = (_id: number) => {},
     ondeletetournament = (_id: number) => {},
     onedittournament = (_id: number, _params: Record<string, unknown>) => {},
@@ -673,6 +729,7 @@
     onupdate?: (id: number, evt: Record<string, unknown>) => void
     onupdatestatus?: (id: number, status: string) => void
     onupdateshowseed?: (id: number, show: boolean) => void
+    onupdateshortlinks?: (id: number, on: boolean) => void
     ondelete?: (id: number) => void
     ondeletetournament?: (id: number) => void
     onedittournament?: (id: number, params: Record<string, unknown>) => void
@@ -706,6 +763,11 @@
   // (per environment, never synced), so the form reads it when it opens.
   let draftShowSeed = $state(false)
   let storedShowSeed = false
+  // FR-200 rev 5 — the switch „Krótkie linki i kody QR” (tbl_event.bool_short_links).
+  // Per environment and shown only on PROD (E3 A); the form reads it when it opens
+  // and writes it at „Zapisz” only when it changed (E5 A).
+  let draftShortLinks = $state(false)
+  let storedShortLinks = false
   // ADR-079 amend — entry-list URL, derived alongside draftRegistration when the
   // SPWS-registration toggle is on (see onToggleSpwsRegistration).
   let draftUrlEntryList = $state('')
@@ -738,6 +800,8 @@
       draftUrlEntryList = ''
       // FR-175: the ranking place goes with our registration.
       draftShowSeed = false
+      // FR-200 rev 5: so do the short links.
+      draftShortLinks = false
     }
   }
   // FR-176 — the revenue forecast link. The key lives in tbl_event_report_token,
@@ -749,11 +813,94 @@
   let revenueCopied = $state(false)
   let revenueError = $state('')
   let revenueCopiedTimer: ReturnType<typeof setTimeout> | undefined
+  // FR-200 (X4): on PROD the block shows the short link /rev/?evt=<ID>&k=<22>.
+  // On CERT it keeps the long link: a CERT event ID is not a PROD event ID (D9).
   const revenueUrl = $derived(
     revenueToken
-      ? reportUrl(new URL(assetUrl('register.html'), window.location.href).href, revenueCode, revenueToken)
+      ? activeEnv === 'PROD' && draftShortLinks && editingId != null
+        ? shortRevenueLink(editingId, revenueToken)
+        : reportUrl(new URL(assetUrl('register.html'), window.location.href).href, revenueCode, revenueToken)
       : '',
   )
+
+  // FR-200 / FR-201 — the short links of the form and of the entry list, and
+  // their QR codes (plan doc/plans/shorter-registration-links-and-qr-codes-plan-2026-12-20.html,
+  // rev 4). Built from the STORED event ID, only on PROD (D9). The stored links
+  // url_registration / url_entry_list do not change (D4).
+  //
+  // The QR module (with qrcode-generator) is a dynamic import: only an admin who
+  // clicks „Kod QR” downloads it, and main.ce.js does not grow (SLINK.11).
+  type ShortKind = 'reg' | 'lst'
+  const loadQr = () => import('../lib/qrCode')
+  let shortQrOpen = $state<Record<ShortKind, boolean>>({ reg: false, lst: false })
+  let shortQrSvg = $state<Record<ShortKind, string>>({ reg: '', lst: '' })
+  let shortCopied = $state<ShortKind | null>(null)
+  let shortError = $state('')
+  let shortCopiedTimer: ReturnType<typeof setTimeout> | undefined
+
+  function shortRows(id: number) {
+    return [
+      { kind: 'reg' as const, label: t('short_links_reg'), link: shortRegistrationLink(id) },
+      { kind: 'lst' as const, label: t('short_links_lst'), link: shortEntryListLink(id) },
+    ]
+  }
+
+  async function copyShortLink(kind: ShortKind, link: string) {
+    shortError = ''
+    try {
+      await navigator.clipboard.writeText(link)
+      shortCopied = kind
+      clearTimeout(shortCopiedTimer)
+      shortCopiedTimer = setTimeout(() => (shortCopied = null), 2000)
+    } catch (e) {
+      shortError = e instanceof Error ? e.message : String(e)
+    }
+  }
+
+  function saveFile(blob: Blob, name: string) {
+    const url = URL.createObjectURL(blob)
+    const a = document.createElement('a')
+    a.href = url
+    a.download = name
+    a.click()
+    setTimeout(() => URL.revokeObjectURL(url), 1000)
+  }
+
+  async function toggleQr(kind: ShortKind, link: string) {
+    shortError = ''
+    if (shortQrOpen[kind]) {
+      shortQrOpen = { ...shortQrOpen, [kind]: false }
+      return
+    }
+    try {
+      const { qrSvg } = await loadQr()
+      shortQrSvg = { ...shortQrSvg, [kind]: qrSvg(link) }
+      shortQrOpen = { ...shortQrOpen, [kind]: true }
+    } catch (e) {
+      shortError = e instanceof Error ? e.message : String(e)
+    }
+  }
+
+  async function downloadQrPng(kind: ShortKind, ev: CalendarEvent, link: string) {
+    shortError = ''
+    try {
+      const { qrPngBlob, pngCaption, qrFileName } = await loadQr()
+      const blob = await qrPngBlob(link, pngCaption(ev.txt_code, ev.txt_name ?? '', link))
+      saveFile(blob, qrFileName(ev.txt_code, kind, 'png'))
+    } catch (e) {
+      shortError = e instanceof Error ? e.message : String(e)
+    }
+  }
+
+  async function downloadQrSvg(kind: ShortKind, ev: CalendarEvent, link: string) {
+    shortError = ''
+    try {
+      const { qrSvg, qrFileName } = await loadQr()
+      saveFile(new Blob([qrSvg(link)], { type: 'image/svg+xml' }), qrFileName(ev.txt_code, kind, 'svg'))
+    } catch (e) {
+      shortError = e instanceof Error ? e.message : String(e)
+    }
+  }
 
   async function issueRevenueLink() {
     if (editingId == null) return
@@ -995,6 +1142,8 @@
     draftUseSpwsRegistration = false
     draftShowSeed = false
     storedShowSeed = false
+    draftShortLinks = false
+    storedShortLinks = false
     draftEntryFee2w = null
     draftEntryFee3w = null
     draftUrlEvent = ''
@@ -1031,6 +1180,8 @@
     draftUseSpwsRegistration = event.bool_use_spws_registration ?? false
     draftShowSeed = false
     storedShowSeed = false
+    draftShortLinks = false
+    storedShortLinks = false
     // The answer may come after the form moved to another event: keep it only
     // while this event's form is still the open one.
     const openedId = event.id_event
@@ -1039,10 +1190,22 @@
       draftShowSeed = show
       storedShowSeed = show
     })
+    if (activeEnv === 'PROD') {
+      void fetchEventShortLinks(openedId).then((on) => {
+        if (editingId !== openedId) return
+        draftShortLinks = on
+        storedShortLinks = on
+      })
+    }
     // FR-176: the event's report key, with the same guard against a form that
     // has moved on to another event.
     revenueToken = null
     revenueCode = event.txt_code
+    // FR-200: a form opened on another event starts with its QR codes closed.
+    shortQrOpen = { reg: false, lst: false }
+    shortQrSvg = { reg: '', lst: '' }
+    shortCopied = null
+    shortError = ''
     revenueCopied = false
     revenueError = ''
     if (event.bool_use_spws_registration) {
@@ -1153,6 +1316,13 @@
       const showSeed = draftUseSpwsRegistration && draftShowSeed
       if (showSeed !== storedShowSeed) {
         onupdateshowseed(editingId, showSeed)
+      }
+      // FR-200 rev 5: the same rule for the switch of the short links, on PROD only.
+      if (activeEnv === 'PROD') {
+        const shortLinks = draftUseSpwsRegistration && draftShortLinks
+        if (shortLinks !== storedShortLinks) {
+          onupdateshortlinks(editingId, shortLinks)
+        }
       }
     } else {
       oncreate(params)
@@ -1278,6 +1448,26 @@
   .revenue-buttons button:disabled {
     opacity: 0.6;
     cursor: progress;
+  }
+  .short-row {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+  }
+  .short-row-label {
+    font-size: 12px;
+    line-height: 16px;
+    color: #444;
+  }
+  .short-qr {
+    width: 160px;
+    height: 160px;
+  }
+  .short-qr :global(svg) {
+    display: block;
+    width: 100%;
+    height: 100%;
   }
   .revenue-hint {
     margin: 0;

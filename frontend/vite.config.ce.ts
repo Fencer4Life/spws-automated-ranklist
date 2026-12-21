@@ -59,7 +59,11 @@ export default defineConfig({
       // document head instead — invisible inside <spws-registration>'s shadow
       // DOM, rendering completely unstyled ("bare html"). Verified empirically
       // (A/B build test) before reverting the earlier main-build attempt.
-      input: ['index.ce.html', 'register.html'],
+      // FR-200: src/short-link.ts is the script of the WordPress Short pages
+      // (/reg/, /lst/, /xml/, /rev/). It gets the stable name assets/short-link.js
+      // from entryFileNames, and it imports nothing, so it shares no chunk with
+      // main.ce.js and stays small for a phone (SLINK.11).
+      input: ['index.ce.html', 'register.html', 'src/short-link.ts'],
     },
   },
 })

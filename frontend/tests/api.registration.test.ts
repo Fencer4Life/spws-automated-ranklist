@@ -31,6 +31,8 @@ import {
   fetchEntryRanks,
   fetchEventShowSeed,
   updateEventShowSeed,
+  fetchEventShortLinks,
+  updateEventShortLinks,
   fetchRevenueReport,
   fetchActualRevenueReport,
   fetchParticipationMarks,
@@ -484,6 +486,44 @@ describe('fetchEventShowSeed / updateEventShowSeed (FR-175, ELRANK.08)', () => {
 
     eq.mockResolvedValue({ error: { message: 'permission denied' } })
     await expect(updateEventShowSeed(9, false)).rejects.toMatchObject({ message: 'permission denied' })
+  })
+})
+
+describe('fetchEventShortLinks / updateEventShortLinks (FR-200 rev 5, SLINK.14)', () => {
+  function readChain(result: { data: unknown; error: unknown }) {
+    const maybeSingle = vi.fn().mockResolvedValue(result)
+    const eq = vi.fn().mockReturnValue({ maybeSingle })
+    const select = vi.fn().mockReturnValue({ eq })
+    mockFrom.mockReturnValue({ select })
+    return { select, eq }
+  }
+
+  it('SLINK.14: reads the switch of the event', async () => {
+    const c = readChain({ data: { bool_short_links: true }, error: null })
+    expect(await fetchEventShortLinks(9)).toBe(true)
+    expect(mockFrom).toHaveBeenCalledWith('tbl_event')
+    expect(c.select).toHaveBeenCalledWith('bool_short_links')
+    expect(c.eq).toHaveBeenCalledWith('id_event', 9)
+  })
+
+  it('SLINK.14: reads an error or a missing event as off', async () => {
+    readChain({ data: null, error: { message: 'boom' } })
+    expect(await fetchEventShortLinks(9)).toBe(false)
+    readChain({ data: null, error: null })
+    expect(await fetchEventShortLinks(9)).toBe(false)
+  })
+
+  it('SLINK.14: writes the switch, and throws when the database refuses', async () => {
+    const eq = vi.fn().mockResolvedValue({ error: null })
+    const update = vi.fn().mockReturnValue({ eq })
+    mockFrom.mockReturnValue({ update })
+    await updateEventShortLinks(9, true)
+    expect(mockFrom).toHaveBeenCalledWith('tbl_event')
+    expect(update).toHaveBeenCalledWith({ bool_short_links: true })
+    expect(eq).toHaveBeenCalledWith('id_event', 9)
+
+    eq.mockResolvedValue({ error: { message: 'permission denied' } })
+    await expect(updateEventShortLinks(9, false)).rejects.toMatchObject({ message: 'permission denied' })
   })
 })
 

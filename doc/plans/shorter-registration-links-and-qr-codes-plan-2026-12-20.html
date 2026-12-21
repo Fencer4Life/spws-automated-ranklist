@@ -1,0 +1,878 @@
+<!DOCTYPE html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shorter links and QR codes · plan rev 5</title>
+<style>
+  :root{
+    --bg:#e8ecf3; --surface:#ffffff; --surface-2:#dce2ec;
+    --ink:#0f1319; --muted:#414b59; --faint:#6b7482;
+    --line:#c9d1dc; --line-strong:#b3bdcc;
+    --accent:#12467e; --accent-ink:#0d3763; --accent-soft:#dbe7f5;
+    --danger:#9e2418; --danger-soft:#f7ddd9;
+    --good:#0f5f37; --good-soft:#d8eede;
+    --warn:#7a4d02; --warn-soft:#f4e6c8;
+    --serif:"Iowan Old Style","Charter","Palatino Linotype",Palatino,Georgia,serif;
+    --sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,"Cascadia Code",Consolas,monospace;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --bg:#12151b; --surface:#1b2029; --surface-2:#232935;
+      --ink:#f1f4f8; --muted:#aeb8c6; --faint:#7c8797;
+      --line:#2c333f; --line-strong:#3c4552;
+      --accent:#8cbdec; --accent-ink:#a9d0f5; --accent-soft:#1a2a3c;
+      --danger:#f59a90; --danger-soft:#331d1a;
+      --good:#6cdc98; --good-soft:#15271b;
+      --warn:#e6bd6f; --warn-soft:#282011;
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#12151b; --surface:#1b2029; --surface-2:#232935;
+    --ink:#f1f4f8; --muted:#aeb8c6; --faint:#7c8797;
+    --line:#2c333f; --line-strong:#3c4552;
+    --accent:#8cbdec; --accent-ink:#a9d0f5; --accent-soft:#1a2a3c;
+    --danger:#f59a90; --danger-soft:#331d1a;
+    --good:#6cdc98; --good-soft:#15271b;
+    --warn:#e6bd6f; --warn-soft:#282011;
+  }
+  :root[data-theme="light"]{
+    --bg:#e8ecf3; --surface:#ffffff; --surface-2:#dce2ec;
+    --ink:#0f1319; --muted:#414b59; --faint:#6b7482;
+    --line:#c9d1dc; --line-strong:#b3bdcc;
+    --accent:#12467e; --accent-ink:#0d3763; --accent-soft:#dbe7f5;
+    --danger:#9e2418; --danger-soft:#f7ddd9;
+    --good:#0f5f37; --good-soft:#d8eede;
+    --warn:#7a4d02; --warn-soft:#f4e6c8;
+  }
+
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:20px;line-height:1.62;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:56rem;margin:0 auto;padding:60px 30px 110px}
+  code,.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+  code{background:var(--surface-2);color:var(--ink);padding:.1em .4em;border-radius:5px;font-size:.82em;font-weight:600;border:1px solid var(--line)}
+  a{color:var(--accent)}
+  a:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:2px}
+
+  .eyebrow{font-family:var(--mono);font-size:14px;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);margin:0 0 16px;font-weight:700}
+  h1{font-family:var(--serif);font-weight:700;font-size:clamp(38px,6vw,56px);line-height:1.06;letter-spacing:-.015em;margin:0 0 20px;text-wrap:balance;max-width:19ch;color:var(--ink)}
+  .dek{font-size:23px;line-height:1.5;color:var(--muted);margin:0 0 28px;max-width:56ch}
+  .dek b{color:var(--ink);font-weight:700}
+  .meta{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 8px}
+  .pill{display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);font-size:14px;letter-spacing:.02em;font-weight:600;padding:7px 13px;border-radius:7px;border:1px solid var(--line-strong);background:var(--surface);color:var(--muted)}
+  .pill .dot{width:8px;height:8px;border-radius:50%;background:var(--accent)}
+  .pill.warn .dot{background:var(--warn)}
+  .pill.danger .dot{background:var(--danger)}
+
+  .rule{height:2px;background:var(--line);border:0;margin:48px 0}
+  section{margin-top:52px}
+  .kicker{font-family:var(--mono);font-size:14px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:700;margin:0 0 10px}
+  h2{font-family:var(--serif);font-weight:700;font-size:33px;line-height:1.14;letter-spacing:-.012em;margin:0 0 18px;text-wrap:balance;color:var(--ink)}
+  h3{font-size:20px;font-weight:800;margin:26px 0 10px;letter-spacing:.005em;color:var(--ink)}
+  p{margin:0 0 16px;max-width:64ch}
+  ul,ol{margin:0 0 16px;padding-left:1.4em;max-width:64ch}
+  li{margin:9px 0}
+  li::marker{color:var(--accent)}
+  strong{font-weight:700;color:var(--ink)}
+  em{font-style:italic;color:var(--ink)}
+
+  .note{border:1px solid var(--line);border-left-width:5px;border-radius:10px;background:var(--surface);padding:18px 22px;margin:20px 0;max-width:none}
+  .note>:last-child{margin-bottom:0}
+  .note .lede{font-weight:800;font-size:19px;margin:0 0 8px;display:flex;align-items:center;gap:11px}
+  .note p{max-width:62ch}
+  .note.danger{border-left-color:var(--danger);background:var(--danger-soft)}
+  .note.danger .lede{color:var(--danger)}
+  .note.good{border-left-color:var(--good);background:var(--good-soft)}
+  .note.good .lede{color:var(--good)}
+  .note.warn{border-left-color:var(--warn);background:var(--warn-soft)}
+  .note.warn .lede{color:var(--warn)}
+  .note.accent{border-left-color:var(--accent);background:var(--accent-soft)}
+  .note.accent .lede{color:var(--accent-ink)}
+  .tick{font-family:var(--mono);font-weight:800;font-size:17px}
+
+  .op{margin:22px 0}
+  .op-tag{display:inline-block;font-family:var(--mono);font-size:14px;font-weight:800;letter-spacing:.09em;padding:5px 12px;border-radius:6px;margin-bottom:2px;background:var(--surface-2);border:1px solid var(--line);color:var(--muted)}
+  .op-tag.c{color:var(--good);background:var(--good-soft);border-color:transparent}
+  .op-tag.u{color:var(--accent);background:var(--accent-soft);border-color:transparent}
+  .op-tag.d{color:var(--danger);background:var(--danger-soft);border-color:transparent}
+  .op .set{font-family:var(--mono);font-size:16px;color:var(--faint);margin-left:10px}
+
+  .tablewrap{overflow-x:auto;margin:18px 0;border:1px solid var(--line);border-radius:10px}
+  table{border-collapse:collapse;width:100%;font-size:17px;min-width:560px}
+  th,td{text-align:left;vertical-align:top;padding:13px 16px;border-bottom:1px solid var(--line)}
+  tr:last-child td{border-bottom:0}
+  thead th{background:var(--surface-2);font-family:var(--mono);font-size:13px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:700}
+  tbody tr:hover{background:var(--surface-2)}
+  td code{background:transparent;border:0;padding:0;font-size:.9em;color:var(--muted)}
+  .chip{font-family:var(--mono);font-size:13px;font-weight:800;letter-spacing:.03em;padding:3px 9px;border-radius:6px;white-space:nowrap}
+  .chip.over{color:var(--danger);background:var(--danger-soft)}
+  .chip.fill{color:var(--accent);background:var(--accent-soft)}
+  .chip.never{color:var(--good);background:var(--good-soft)}
+  .chip.warn{color:var(--warn);background:var(--warn-soft)}
+  .chip.plain{color:var(--muted);background:var(--surface-2);border:1px solid var(--line)}
+  .strike{text-decoration:line-through;color:var(--faint)}
+
+  pre.trace{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-left:5px solid var(--warn);border-radius:10px;padding:16px 20px;margin:18px 0;font-family:var(--mono);font-size:15px;line-height:1.7;color:var(--ink)}
+  pre.trace b{color:var(--danger)}
+
+  ol.steps{counter-reset:step;list-style:none;padding-left:0;max-width:64ch}
+  ol.steps>li{position:relative;padding-left:48px;margin:15px 0;min-height:32px}
+  ol.steps>li::before{counter-increment:step;content:counter(step);position:absolute;left:0;top:-2px;width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:16px;font-weight:800;background:var(--accent);color:#fff;border:0}
+  .foot{margin-top:60px;padding-top:24px;border-top:2px solid var(--line);font-size:15px;color:var(--faint);font-family:var(--mono)}
+  .pair{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start;margin:18px 0}
+  .pair figure{margin:0}
+  figure img{display:block;max-width:100%;height:auto;border:1px solid var(--line);border-radius:8px;background:#fff}
+  figcaption{font-size:15px;color:var(--muted);margin-top:6px}
+  @media (max-width:760px){.pair{grid-template-columns:1fr}}
+</style>
+<div class="wrap">
+  <p class="eyebrow">Registration · WordPress · Admin event form · Plan rev 5</p>
+  <h1>Shorter links and QR codes</h1>
+  <p class="dek">Each event with our registration has two links: <b>the form</b> and <b>the entry list</b>. Today they have 88 and 98 characters. This plan gives each link a <b>short form of 41 characters</b> on the association's own domain. The link holds the <b>PROD event ID</b>, not the event code. It also gives each link a <b>QR code</b>, which the admin makes in the Event form. The QR code costs nothing and uses no outside service.</p>
+  <div class="meta">
+    <span class="pill"><span class="dot"></span>Plan rev 5 · SIGNED 20 Dec 2026 (“Sign rev 5, E = A”)</span>
+    <span class="pill">rev 4 · signed and built</span>
+    <span class="pill">18 decisions</span>
+    <span class="pill">1 open check · O1</span>
+    <span class="pill"><span class="dot"></span>rev 5: one new column</span>
+  </div>
+  <p class="dek">On 21 Dec 2026 the user signed the ADR-079 amendment and approved the sheet rev 2 („Approve and sign”).</p>
+
+  <div class="note accent">
+    <p class="lede">What rev 2 changes</p>
+    <p>You asked on 20 Dec 2026: “use the event ID instead of the event code”, with the example <code>?event=357</code>. Rev 2 adds this as D8 and D9, with the facts from CERT and PROD below. The ID of PPW3-2026-2027 on PROD is <b>87</b>. No event has the ID 357 on CERT or on PROD.</p>
+  </div>
+  <div class="note accent">
+    <p class="lede">What rev 3 changes</p>
+    <p>You asked on 20 Dec 2026: <q>what about the XML download link. can we put it in scope for shortening aswell?</q> Rev 3 adds the XML download link as X1 to X3. The revenue forecast link has the same structure, so rev 3 also adds it, as X4.</p>
+  </div>
+  <div class="note accent">
+    <p class="lede">What rev 4 changes</p>
+    <p>You asked on 20 Dec 2026: <q>lets shorten more</q>, with the links <code>https://weteraniszermierki.pl/reg/?evt=87</code> and <code>https://weteraniszermierki.pl/lst/?evt=87</code>. Rev 4 uses these names: D2 is now your choice. I propose the same style for the revenue forecast link: <code>/rev/?evt=87&amp;k=…</code> (X4).</p>
+  </div>
+
+  <div class="note accent">
+    <p class="lede">What rev 5 changes</p>
+    <p>You asked on 20 Dec 2026: <q>lets keep both long and short links created. lets add another toggle on the event level when off, we get the long links, like they work now. when toggled on, we get the short links, as planned. more both long and short URLs should work at the same time and point to the same artefacts.</q> Rev 5 adds the switch of the event (section 02b, decisions E1–E5). I built rev 4. Rev 5 changes it as section 09 says.</p>
+  </div>
+  <div class="note good">
+    <p class="lede">Build notes (20 Dec 2026, after the signature)</p>
+    <p><b>B1.</b> The bundle <code>main.ce.js</code> was already above its budget of 1,300 kB before this change (1,457 kB at HEAD). The QR library would add 22 kB more. Thus the Event form loads the QR module only at the first click on „Kod QR” (a dynamic import, as for the Health dashboard). The bundle grows by 5.5 kB only. The test SLINK.11 keeps this.</p>
+    <p><b>B2.</b> The script of the Short pages is <code>src/short-link.ts</code>. The element build gives it the stable name <code>assets/short-link.js</code> (1.9 kB). It imports nothing.</p>
+    <p><b>B3.</b> On PROD, the revenue block shows the short link in its input. On CERT it keeps the long link.</p>
+    <p><b>B4 (rev 5).</b> The column comes in two migrations, <code>20261227000001</code> (the column) and <code>20261227000002</code> (its comment), so that the first one holds its lock alone, as FR-199 did. LOCAL has both. The telemetry list <code>names.generated.ts</code> moved four line numbers of <code>App.svelte</code>, with no name change. The pictures of section 02b now come from the built code, and they agree with the mock that you signed.</p>
+  </div>
+
+  <hr class="rule">
+
+  <section>
+    <p class="kicker">Terms</p>
+    <h2>The names on this page</h2>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Name</th><th>Definition</th><th>Source</th></tr></thead>
+      <tbody>
+        <tr><td>registration link</td><td>The link to the form of one event: <code>register.html?event=&lt;code&gt;</code>. The database keeps it in <code>tbl_event.url_registration</code>.</td><td>ADR-079 §7, <code>EventManager.svelte</code></td></tr>
+        <tr><td>entry list link</td><td>The same link with <code>&amp;view=list</code>. The database keeps it in <code>tbl_event.url_entry_list</code>.</td><td>ADR-079 §7</td></tr>
+        <tr><td>event ID</td><td><code>tbl_event.id_event</code> of the event on PROD. The database gives it when it writes the row.</td><td>database schema</td></tr>
+        <tr><td>short link</td><td>The new, shorter form of one of the two links. This plan adds it.</td><td>the user, 20 Dec 2026: “the registration links shorter”</td></tr>
+        <tr><td>XML download link</td><td>The link to the page of the FTL seed files of the organizers: <code>/pliki-zasilajace-xml-ftl/?k=&lt;token&gt;</code>.</td><td>the user, 20 Dec 2026, <code>FtlExportElement.svelte</code></td></tr>
+        <tr><td>token</td><td>The value of <code>k</code>: a UUID in <code>tbl_ftl_export_token</code> (XML) or in <code>tbl_event_report_token</code> (revenue). The database checks it.</td><td>migration <code>20260912000004</code>, skill <code>ftl-token-rotate</code></td></tr>
+        <tr><td>XML page</td><td>The WordPress page <code>/pliki-zasilajace-xml-ftl/</code>, with the element <code>spws-ftl-export</code>.</td><td><code>doc/wordpress/pliki-zasilajace-xml-ftl.html</code></td></tr>
+        <tr><td>revenue forecast link</td><td><code>register.html?event=&lt;code&gt;&amp;view=revenue&amp;k=&lt;token&gt;</code>, made by <code>reportUrl()</code>.</td><td>FR-176, <code>revenueReport.ts</code></td></tr>
+        <tr><td>switch of the event</td><td>The new switch „Krótkie linki i kody QR (weteraniszermierki.pl)” of one event: <code>tbl_event.bool_short_links</code>, off by default.</td><td>the user, 20 Dec 2026 (“another toggle on the event level”), rev 5</td></tr>
+        <tr><td>Short page</td><td>A new WordPress page that opens from a short link and sends the browser on to <code>register.html</code>.</td><td>this plan, D1 and D3</td></tr>
+        <tr><td>Registration page</td><td><code>register.html</code> on the file host. It shows the form or the entry list.</td><td>ADR-109 §3</td></tr>
+        <tr><td>QR code</td><td>A square picture that holds one link. A phone camera reads it and opens the link.</td><td>the user, 20 Dec 2026: “free and safe QRs”</td></tr>
+        <tr><td>Event form</td><td>The admin form of one event, section „Rejestracja SPWS”.</td><td><code>EventManager.svelte</code></td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section>
+    <p class="kicker">01 · Today</p>
+    <h2>Facts from the code and the records</h2>
+    <ul>
+      <li><code>onToggleSpwsRegistration()</code> (<code>EventManager.svelte</code> line 730) makes the two links when the admin ticks „Rejestracja SPWS”. It writes them into <code>url_registration</code> and <code>url_entry_list</code>.</li>
+      <li>The two links of PPW3-2026-2027 have 88 and 98 characters. The part <code>fencer4life.github.io/spws-automated-ranklist/</code> has 47 characters. The name of the GitHub repository sets this part.</li>
+      <li>ADR-109 §3: <code>register.html</code> stays on the file host for PROD, because “fencers already hold links to it”. Thus each old link must continue to work.</li>
+      <li>ADR-109 §2: <code>weteraniszermierki.pl</code> is PROD. Our script <code>scripts/wp_publish_page.py</code> publishes its pages. Each page has a reference copy in <code>doc/wordpress/</code>. Each of the 5 copies holds a <code>&lt;script&gt;</code> element.</li>
+      <li>Read on 20 Dec 2026 on CERT and on PROD: each has 109 events. <b>45 events have a different ID on CERT and on PROD.</b> For 31 of them, the PROD ID belongs to a different event on CERT. Example: PEW5efs-2026-2027 is 125 on PROD and 127 on CERT. PPW3-2026-2027 is 87 on both.</li>
+      <li>„Rejestracja SPWS” is a switch of each environment. PPW3-2026-2027 has it on PROD, and not on CERT.</li>
+      <li>The role <code>anon</code> can read <code>vw_calendar</code> on PROD, and the view has <code>id_event</code> and <code>txt_code</code>. <code>register.html</code> reads the event by its code (<code>fetchEventForRegistration</code>, <code>api.ts</code>).</li>
+      <li>An entry (<code>tbl_registration</code>) refers to the event ID with <code>ON DELETE CASCADE</code>. PPW3-2026-2027 has 2 entries on PROD.</li>
+      <li>The XML download link has 94 characters: <code>https://weteraniszermierki.pl/pliki-zasilajace-xml-ftl/?k=</code> and a UUID of 36 characters. A second form, <code>register.html?view=export&amp;k=…</code>, has 118. PROD has 1 active XML token. The skill <code>ftl-token-rotate</code> makes a new token and gives the link to the organizer. No admin form shows it.</li>
+      <li>A UUID holds 16 bytes. The hyphens and the hexadecimal digits make 36 characters. The same 16 bytes in base64url need 22 characters, and the token is as strong as before.</li>
+      <li>The revenue forecast link of PPW3-2026-2027 has 140 characters. PROD has 1 revenue token. The Event form shows the link (<code>revenueUrl</code>).</li>
+      <li>The app has no QR code today. The frontend has 3 dependencies, and none of them makes a QR code.</li>
+      <li>The Event form has no <code>data-tm</code> names (ADR-126 is for public forms). The new buttons need none.</li>
+    </ul>
+  </section>
+
+  <section>
+    <p class="kicker">02 · The result</p>
+    <h2>The links before and after</h2>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Variant</th><th>Form link</th><th>Entry list link</th></tr></thead>
+      <tbody>
+        <tr><td>Today</td><td><code>https://fencer4life.github.io/spws-automated-ranklist/register.html?event=PPW3-2026-2027</code> <span class="chip plain">88</span></td><td><code>…/register.html?event=PPW3-2026-2027&amp;view=list</code> <span class="chip plain">98</span></td></tr>
+        <tr><td>Rev 1: event code</td><td><code>https://weteraniszermierki.pl/zapisy/?event=PPW3-2026-2027</code> <span class="chip plain">58</span></td><td><code>https://weteraniszermierki.pl/lista/?event=PPW3-2026-2027</code> <span class="chip plain">57</span></td></tr>
+        <tr><td>Rev 2: PROD event ID</td><td><code>https://weteraniszermierki.pl/zapisy/?event=87</code> <span class="chip plain">46</span></td><td><code>https://weteraniszermierki.pl/lista/?event=87</code> <span class="chip plain">45</span></td></tr>
+        <tr><td><b>Rev 4: your names</b></td><td><code>https://weteraniszermierki.pl/reg/?evt=87</code> <span class="chip never">41</span></td><td><code>https://weteraniszermierki.pl/lst/?evt=87</code> <span class="chip never">41</span></td></tr>
+      </tbody>
+    </table></div>
+    <h3>The links with a token</h3>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Link</th><th>Today</th><th>Rev 4 (X1 A, X2 A, X4 A)</th></tr></thead>
+      <tbody>
+        <tr><td>XML download</td><td><code>https://weteraniszermierki.pl/pliki-zasilajace-xml-ftl/?k=&lt;36&gt;</code> <span class="chip plain">94</span></td><td><code>https://weteraniszermierki.pl/xml/?k=&lt;22&gt;</code> <span class="chip never">59</span></td></tr>
+        <tr><td>Revenue forecast</td><td><code>…/register.html?event=PPW3-2026-2027&amp;view=revenue&amp;k=&lt;36&gt;</code> <span class="chip plain">140</span></td><td><code>https://weteraniszermierki.pl/rev/?evt=87&amp;k=&lt;22&gt;</code> <span class="chip never">66</span></td></tr>
+      </tbody>
+    </table></div>
+    <p>On a poster or in a message, the text can start at <code>weteraniszermierki.pl/…</code>, without <code>https://</code>. Then the form link has 33 characters. The QR code always holds the full link.</p>
+    <p>With rev 2, the QR code does not get smaller. At the error correction level M, a QR code of version 3 holds a maximum of 42 characters, and version 4 holds 62. Thus the links of 46 and of 58 characters both give a QR code of version 4 (33 × 33 squares). <b>The links of rev 4 have 41 characters, so they give a QR code of version 3 (29 × 29 squares).</b> Each square is larger on the same print, and a phone reads it more easily from a distance.</p>
+    <p>A link of the form <code>weteraniszermierki.pl/reg/87</code> needs a rewrite rule on the WordPress server. Our script publishes page content only, so this plan keeps a parameter: <code>?evt=</code>. The Short page reads <code>evt</code>. <code>register.html</code> keeps its parameter <code>event</code>.</p>
+  </section>
+
+  <section>
+    <p class="kicker">02b · Rev 5 · The admin screens</p>
+    <h2>The switch of the event in the Event form</h2>
+    <p>The switch sits in the section „Rejestracja SPWS”, under „Pokaż miejsce w rankingu”, with one line of help. It is off for each event at the start, so each event stays as it is today. The pictures come from the built code of rev 5 (build note B4), with invented data (event ID 87, TEST3-2026-2027).</p>
+    <h3>PROD, the switch off: the long links, as today</h3>
+    <div class="pair">
+      <figure><img src="shorter-links-sheet/images/before__desktop__prod.png" alt="Today: the section Rejestracja SPWS on PROD with the long links."><figcaption>Today (main) · desktop · PROD</figcaption></figure>
+      <figure><img src="shorter-links-sheet/images/after5__desktop__prod-off.png" alt="Rev 5, the switch off: the same section with one more switch, Krótkie linki i kody QR (weteraniszermierki.pl), not ticked, and its line of help. The links are the long links of today. No block of short links."><figcaption>Rev 5 · switch off · desktop · PROD</figcaption></figure>
+    </div>
+    <h3>PROD, the switch on: the short links, as planned</h3>
+    <div class="pair">
+      <figure><img src="shorter-links-sheet/images/after5__desktop__prod-on.png" alt="Rev 5, the switch on: the switch is ticked; the revenue forecast link is short; the block Krótkie linki i kody QR shows the links Zapisy and Lista zgłoszonych with Kopiuj and Kod QR."><figcaption>Rev 5 · switch on · desktop · PROD</figcaption></figure>
+      <figure><img src="shorter-links-sheet/images/after5__desktop__prod-on-qr.png" alt="Rev 5, the switch on, after a click on Kod QR: the QR code of the link Zapisy with Pobierz PNG and Pobierz SVG."><figcaption>Rev 5 · switch on · QR code open · desktop · PROD</figcaption></figure>
+    </div>
+    <div class="pair">
+      <figure><img src="shorter-links-sheet/images/after5__phone__prod-on-qr.png" alt="Rev 5, the switch on, QR code open, at the phone width of 375 pixels with no horizontal scroll."><figcaption>Rev 5 · switch on · QR code open · phone 375 px · PROD</figcaption></figure>
+      <figure><img src="shorter-links-sheet/images/after5__desktop__cert.png" alt="Rev 5 on CERT: no switch; the line Krótki link i kod QR: panel PROD; the long revenue forecast link."><figcaption>Rev 5 · desktop · CERT (no switch, E3)</figcaption></figure>
+    </div>
+    <h3>What the switch changes</h3>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Place</th><th>Switch off</th><th>Switch on</th></tr></thead>
+      <tbody>
+        <tr><td>„URL rejestracji”, „URL listy zgłoszeń (auto)” (stored)</td><td>long links</td><td>long links (E2 A)</td></tr>
+        <tr><td>„Link do prognozy przychodu”</td><td>long link</td><td>short link <code>/rev/?evt=87&amp;k=…</code></td></tr>
+        <tr><td>Block „Krótkie linki i kody QR”</td><td>not shown</td><td>shown: <code>/reg/</code>, <code>/lst/</code>, „Kopiuj”, „Kod QR”, PNG, SVG</td></tr>
+        <tr><td>Calendar cards</td><td>long links</td><td>long links (E2 A)</td></tr>
+        <tr><td>Short pages <code>/reg/</code>, <code>/lst/</code>, <code>/rev/</code> for this event</td><td>work (E4 A)</td><td>work</td></tr>
+        <tr><td>Old long links, <code>register.html</code></td><td>work</td><td>work</td></tr>
+      </tbody>
+    </table></div>
+    <p>In each case the long link and the short link open the same page with the same event. The Short page reads the code of the ID and opens <code>register.html?event=&lt;code&gt;</code>.</p>
+  </section>
+
+  <section>
+    <p class="kicker">03 · Structure</p>
+    <h2>Flow diagram: where each link goes</h2>
+    <p>The diagram shows which part gives its output to which part. The new parts have a thick border.</p>
+<svg viewBox="0 0 1050 470" role="img" aria-label="Flow diagram: the PROD event ID in the event form goes to the short link builder when the switch of the event is on, which gives two short links to the event form. The event form gives a short link to the QR maker, which gives a QR file. The QR file goes on a poster or into a message. The fencer's phone opens the short page, which reads the event code of the ID from the database and sends the browser on to the registration page, which reads the database. Old long links go to the registration page as today." xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto;font-family:system-ui,sans-serif">
+  <defs>
+    <marker id="fl-arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--accent,#12467e)"/></marker>
+    <marker id="fl-arr-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--muted,#414b59)"/></marker>
+  </defs>
+  <text x="20" y="24" font-size="13" font-weight="700" fill="var(--accent,#12467e)" style="letter-spacing:.12em">IN THE ADMIN'S BROWSER · NO OUTSIDE SERVICE</text>
+  <rect x="10" y="34" width="1030" height="112" rx="10" fill="var(--accent-soft,#dbe7f5)" stroke="var(--line-strong,#b3bdcc)" stroke-dasharray="5 4"/>
+  <g font-size="15">
+    <rect x="22" y="58" width="160" height="64" rx="8" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.6"/>
+    <text x="102" y="85" text-anchor="middle" font-weight="700" fill="var(--ink,#0f1319)">Event ID</text>
+    <text x="102" y="106" text-anchor="middle" font-size="13" fill="var(--muted,#414b59)">PROD id_event</text>
+    <rect x="232" y="58" width="180" height="64" rx="8" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="2.4"/>
+    <text x="322" y="85" text-anchor="middle" font-weight="700" fill="var(--ink,#0f1319)">Short link builder</text>
+    <text x="322" y="106" text-anchor="middle" font-size="13" fill="var(--good,#0f5f37)">new · lib/shortLink.ts</text>
+    <rect x="462" y="58" width="160" height="64" rx="8" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.6"/>
+    <text x="542" y="85" text-anchor="middle" font-weight="700" fill="var(--ink,#0f1319)">Event form</text>
+    <text x="542" y="106" text-anchor="middle" font-size="13" fill="var(--muted,#414b59)">switch of the event</text>
+    <rect x="672" y="58" width="150" height="64" rx="8" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="2.4"/>
+    <text x="747" y="85" text-anchor="middle" font-weight="700" fill="var(--ink,#0f1319)">QR maker</text>
+    <text x="747" y="106" text-anchor="middle" font-size="13" fill="var(--good,#0f5f37)">new · library</text>
+    <rect x="872" y="58" width="155" height="64" rx="8" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.6"/>
+    <text x="949" y="85" text-anchor="middle" font-weight="700" fill="var(--ink,#0f1319)">QR file</text>
+    <text x="949" y="106" text-anchor="middle" font-size="13" fill="var(--muted,#414b59)">PNG and SVG</text>
+  </g>
+  <g stroke="var(--accent,#12467e)" stroke-width="1.8" fill="none">
+    <line x1="182" y1="90" x2="230" y2="90" marker-end="url(#fl-arr)"/>
+    <line x1="412" y1="90" x2="460" y2="90" marker-end="url(#fl-arr)"/>
+    <line x1="622" y1="90" x2="670" y2="90" marker-end="url(#fl-arr)"/>
+    <line x1="822" y1="90" x2="870" y2="90" marker-end="url(#fl-arr)"/>
+    <line x1="949" y1="122" x2="949" y2="236" marker-end="url(#fl-arr)"/>
+  </g>
+  <g font-size="12" fill="var(--muted,#414b59)">
+    <rect x="955" y="168" width="80" height="18" fill="var(--bg,#fff)"/>
+    <text x="960" y="181">print, send</text>
+  </g>
+  <text x="20" y="172" font-size="13" fill="var(--muted,#414b59)">The Event form gives the short links only when the switch of the event is on (rev 5). Long and short links always both work.</text>
+  <text x="20" y="200" font-size="13" font-weight="700" fill="var(--accent,#12467e)" style="letter-spacing:.12em">WHEN A FENCER SCANS THE QR CODE</text>
+  <g font-size="15">
+    <rect x="872" y="238" width="155" height="64" rx="8" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.6"/>
+    <text x="949" y="265" text-anchor="middle" font-weight="700" fill="var(--ink,#0f1319)">Poster, message</text>
+    <text x="949" y="286" text-anchor="middle" font-size="13" fill="var(--muted,#414b59)">QR and link text</text>
+    <rect x="672" y="238" width="150" height="64" rx="8" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.6"/>
+    <text x="747" y="265" text-anchor="middle" font-weight="700" fill="var(--ink,#0f1319)">Fencer</text>
+    <text x="747" y="286" text-anchor="middle" font-size="13" fill="var(--muted,#414b59)">phone camera</text>
+    <rect x="462" y="238" width="160" height="64" rx="8" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="2.4"/>
+    <text x="542" y="265" text-anchor="middle" font-weight="700" fill="var(--ink,#0f1319)">Short page</text>
+    <text x="542" y="286" text-anchor="middle" font-size="13" fill="var(--good,#0f5f37)">new · WordPress</text>
+    <rect x="232" y="238" width="180" height="64" rx="8" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.6"/>
+    <text x="322" y="265" text-anchor="middle" font-weight="700" fill="var(--ink,#0f1319)">Registration page</text>
+    <text x="322" y="286" text-anchor="middle" font-size="13" fill="var(--muted,#414b59)">register.html, as today</text>
+    <rect x="22" y="238" width="160" height="64" rx="8" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.6"/>
+    <text x="102" y="265" text-anchor="middle" font-weight="700" fill="var(--ink,#0f1319)">Database</text>
+    <text x="102" y="286" text-anchor="middle" font-size="13" fill="var(--muted,#414b59)">PROD</text>
+    <rect x="232" y="380" width="180" height="64" rx="8" fill="var(--surface,#fff)" stroke="var(--muted,#414b59)" stroke-dasharray="5 4" stroke-width="1.6"/>
+    <text x="322" y="407" text-anchor="middle" font-weight="700" fill="var(--ink,#0f1319)">Old long link</text>
+    <text x="322" y="428" text-anchor="middle" font-size="13" fill="var(--muted,#414b59)">calendar, old posters</text>
+  </g>
+  <g stroke="var(--accent,#12467e)" stroke-width="1.8" fill="none">
+    <line x1="872" y1="270" x2="824" y2="270" marker-end="url(#fl-arr)"/>
+    <line x1="672" y1="270" x2="624" y2="270" marker-end="url(#fl-arr)"/>
+    <line x1="462" y1="270" x2="414" y2="270" marker-end="url(#fl-arr)"/>
+    <line x1="232" y1="270" x2="184" y2="270" marker-end="url(#fl-arr)"/>
+  </g>
+  <line x1="322" y1="380" x2="322" y2="304" stroke="var(--muted,#414b59)" stroke-width="1.8" stroke-dasharray="6 4" marker-end="url(#fl-arr-m)"/>
+  <g font-size="12" fill="var(--muted,#414b59)">
+    <text x="848" y="330" text-anchor="middle">scan</text>
+    <text x="648" y="330" text-anchor="middle">short link</text>
+    <text x="438" y="330" text-anchor="middle">send on</text>
+    <text x="208" y="330" text-anchor="middle">read event</text>
+    <text x="332" y="350">works as today</text>
+  </g>
+  <path d="M542 238 V222 H102 V236" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.8" marker-end="url(#fl-arr)"/>
+  <rect x="236" y="214" width="196" height="16" fill="var(--bg,#fff)"/>
+  <text x="334" y="226" text-anchor="middle" font-size="12" fill="var(--muted,#414b59)">read the code of the ID</text>
+</svg>
+
+  </section>
+
+  <section>
+    <p class="kicker">04 · Behaviour</p>
+    <h2>Sequence diagram 1: a fencer opens the short link</h2>
+    <p>The Short page accepts only an ID of digits (step 2). It reads the event code of that ID from the PROD database (steps 3 and 4). Then it sends the browser to our <code>register.html</code> with the code from the database. It never takes an address from the link, so nobody can use it to send a person to a different site. <code>register.html</code> does not change.</p>
+<svg viewBox="0 0 1050 692" role="img" aria-label="Sequence diagram: a fencer opens the short link from a QR code. The short page checks that the event ID has digits only, reads the event code of that ID from the PROD database, and sends the browser on to the registration page, which reads the event" style="width:100%;height:auto;color:var(--ink,#0f1319)">
+  <defs>
+    <marker id="sqf-call" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="10" refX="10" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--accent,#12467e)"/></marker>
+    <marker id="sqf-open" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M1,1 L10,6 L1,11" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6"/></marker>
+    <marker id="sqf-call-r" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="10" refX="10" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--danger,#9e2418)"/></marker>
+    <marker id="sqf-open-r" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M1,1 L10,6 L1,11" fill="none" stroke="var(--danger,#9e2418)" stroke-width="1.6"/></marker>
+  </defs>
+  <rect x="4" y="4" width="1042" height="684" rx="6" fill="none" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4"/>
+  <path d="M4 4 h263 v15 l-8 8 H4 z" fill="var(--accent-soft,#dbe7f5)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4"/>
+  <text x="14" y="21" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="11.5" font-weight="700" fill="var(--accent,#12467e)">sd A fencer opens the short link</text>
+  <rect x="216" y="36" width="168" height="584" rx="10" fill="var(--accent-soft,#dbe7f5)" fill-opacity="0.45" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.2" stroke-dasharray="3 4"/>
+  <text x="300" y="52" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="10.5" font-weight="700" letter-spacing="1" fill="var(--accent,#12467e)">WORDPRESS SERVER</text>
+  <rect x="506" y="36" width="168" height="584" rx="10" fill="var(--accent-soft,#dbe7f5)" fill-opacity="0.45" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.2" stroke-dasharray="3 4"/>
+  <text x="590" y="52" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="10.5" font-weight="700" letter-spacing="1" fill="var(--accent,#12467e)">FILE HOST</text>
+  <rect x="816" y="36" width="168" height="584" rx="10" fill="var(--accent-soft,#dbe7f5)" fill-opacity="0.45" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.2" stroke-dasharray="3 4"/>
+  <text x="900" y="52" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="10.5" font-weight="700" letter-spacing="1" fill="var(--accent,#12467e)">PROD</text>
+  <path d="M70 138 L70 614" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <path d="M300 118 L300 614" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <path d="M590 118 L590 614" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <path d="M900 138 L900 614" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="70" cy="70" r="6.5" fill="var(--surface,#fff)"/><path d="M70 76.5 V90 M59 81 H81 M70 90 L61 102 M70 90 L79 102"/></g>
+  <text x="70" y="119" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">Fencer</text>
+  <text x="70" y="134" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">phone camera</text>
+  <rect x="224" y="68" width="152" height="50" rx="8" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.6"/>
+  <text x="300" y="89" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">Short page</text>
+  <text x="300" y="106" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">/reg/ or /lst/</text>
+  <rect x="514" y="68" width="152" height="50" rx="8" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.6"/>
+  <text x="590" y="89" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">Registration page</text>
+  <text x="590" y="106" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">register.html</text>
+  <g fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.6"><path d="M874 71 v24 a26 7 0 0 0 52 0 v-24"/><ellipse cx="900" cy="71" rx="26" ry="7"/></g>
+  <text x="900" y="119" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">Database</text>
+  <text x="900" y="134" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">vw_calendar</text>
+  <rect x="295" y="194" width="10" height="208" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <rect x="585" y="394" width="10" height="102" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <rect x="895" y="428" width="10" height="34" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <rect x="10" y="328" width="978" height="262" rx="3" fill="none" stroke="var(--muted,#414b59)" stroke-width="1.2"/>
+  <path d="M10 328 h44 v12 l-7 7 H10 z" fill="var(--accent-soft,#dbe7f5)" stroke="var(--muted,#414b59)" stroke-width="1.2"/>
+  <text x="18" y="342" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="11" font-weight="700" fill="var(--accent,#12467e)">alt</text>
+  <rect x="57" y="329" width="150" height="18" rx="3" fill="var(--surface,#fff)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1"/>
+  <text x="62" y="342" font-family="system-ui,sans-serif" font-size="11.5" font-style="italic" fill="currentColor">[an event has this ID]</text>
+  <path d="M10 512 H988" stroke="var(--muted,#414b59)" stroke-width="1.2" stroke-dasharray="7 4" fill="none"/>
+  <rect x="15" y="515" width="307" height="18" rx="3" fill="var(--surface,#fff)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1"/>
+  <text x="20" y="528" font-family="system-ui,sans-serif" font-size="11.5" font-style="italic" fill="currentColor">[no event has this ID, or the ID is not digits]</text>
+  <path d="M70 194 L295 194" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#sqf-open)"/>
+  <text x="185" y="174" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">1 open the short link</text>
+  <text x="185" y="188" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">?evt=87</text>
+  <path d="M305 214 h30 v32 h-30" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#sqf-call)"/>
+  <text x="345" y="226" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">2 check the ID:</text>
+  <text x="345" y="240" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">digits only</text>
+  <path d="M305 280 L900 280" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#sqf-call)"/>
+  <text x="445" y="274" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">3 read the code of event 87</text>
+  <path d="M900 314 L305 314" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#sqf-open)"/>
+  <text x="745" y="308" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">4 PPW3-2026-2027, or no row</text>
+  <path d="M305 394 L585 394" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#sqf-open)"/>
+  <text x="445" y="374" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">5 send the browser on</text>
+  <text x="445" y="388" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">register.html?event=PPW3-…</text>
+  <path d="M595 428 L895 428" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#sqf-call)"/>
+  <text x="745" y="422" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">6 read the event</text>
+  <path d="M895 462 L595 462" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#sqf-open)"/>
+  <text x="745" y="456" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">7 the event and its dates</text>
+  <path d="M585 496 L70 496" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#sqf-open)"/>
+  <text x="445" y="490" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">8 the form (or the list)</text>
+  <path d="M300 574 L70 574" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#sqf-open)"/>
+  <text x="185" y="554" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">9 one line and a link</text>
+  <text x="185" y="568" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">to the calendar</text>
+  <path d="M12 624 H1038" stroke="var(--line-strong,#b3bdcc)" stroke-width="1" fill="none"/>
+  <path d="M20 644 H52" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#sqf-call)"/>
+  <text x="60" y="648" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">call: the sender waits</text>
+  <path d="M220 644 H252" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#sqf-open)"/>
+  <text x="260" y="648" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">message: the sender does not wait</text>
+  <path d="M489 644 H521" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#sqf-open)"/>
+  <text x="529" y="648" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">answer</text>
+  <rect x="600" y="636" width="9" height="16" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <text x="628" y="648" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">a participant at work</text>
+  <g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="798" cy="638" r="3.2"/><path d="M798 641.2 V647 M793 643.5 H803 M798 647 L794 652 M798 647 L802 652"/></g>
+  <text x="822" y="648" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">person</text>
+  <rect x="22" y="661" width="28" height="14" rx="3" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.4"/>
+  <text x="60" y="672" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">part of our system</text>
+  <g fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"><path d="M201 663 v9 a10 3 0 0 0 20 0 v-9"/><ellipse cx="211" cy="663" rx="10" ry="3"/></g>
+  <text x="235" y="672" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">data store</text>
+  <rect x="321" y="661" width="28" height="14" rx="4" fill="var(--accent-soft,#dbe7f5)" fill-opacity="0.6" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.2" stroke-dasharray="3 4"/>
+  <text x="359" y="672" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">environment or platform</text>
+</svg>
+
+    <h2 style="margin-top:40px">Sequence diagram 2: the admin makes a QR code</h2>
+    <p>The admin uses the PROD Event form, on <code>/ranking/?admin=1</code>, because the link must hold the PROD ID (D9). All steps occur in the admin's browser. The QR maker is a library inside our bundle. No step sends a request to an outside service.</p>
+<svg viewBox="0 0 1100 1076" role="img" aria-label="Sequence diagram: the admin opens the event on the PROD admin page. The event form reads the switch of the event from the database. If the switch is on, the form gets the two short links and shows them with Kopiuj and Kod QR, makes the QR code at a click and draws the PNG file. If the switch is off, the form shows the long links, as today. When the admin ticks the switch and saves, the form writes the switch of the event; CERT never copies it." style="width:100%;height:auto;color:var(--ink,#0f1319)">
+  <defs>
+    <marker id="sqa-call" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="10" refX="10" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--accent,#12467e)"/></marker>
+    <marker id="sqa-open" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M1,1 L10,6 L1,11" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6"/></marker>
+    <marker id="sqa-call-r" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="10" refX="10" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--danger,#9e2418)"/></marker>
+    <marker id="sqa-open-r" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M1,1 L10,6 L1,11" fill="none" stroke="var(--danger,#9e2418)" stroke-width="1.6"/></marker>
+  </defs>
+  <rect x="4" y="4" width="1092" height="1068" rx="6" fill="none" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4"/>
+  <path d="M4 4 h459 v15 l-8 8 H4 z" fill="var(--accent-soft,#dbe7f5)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4"/>
+  <text x="14" y="21" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="11.5" font-weight="700" fill="var(--accent,#12467e)">sd The admin and the switch of the event (PROD event form)</text>
+  <rect x="206" y="36" width="588" height="968" rx="10" fill="var(--accent-soft,#dbe7f5)" fill-opacity="0.45" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.2" stroke-dasharray="3 4"/>
+  <text x="500" y="52" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="10.5" font-weight="700" letter-spacing="1" fill="var(--accent,#12467e)">ADMIN'S BROWSER</text>
+  <rect x="866" y="36" width="168" height="968" rx="10" fill="var(--accent-soft,#dbe7f5)" fill-opacity="0.45" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.2" stroke-dasharray="3 4"/>
+  <text x="950" y="52" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="10.5" font-weight="700" letter-spacing="1" fill="var(--accent,#12467e)">PROD</text>
+  <path d="M65 138 L65 998" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <path d="M290 118 L290 998" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <path d="M500 118 L500 998" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <path d="M710 118 L710 998" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <path d="M950 138 L950 998" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="65" cy="70" r="6.5" fill="var(--surface,#fff)"/><path d="M65 76.5 V90 M54 81 H76 M65 90 L56 102 M65 90 L74 102"/></g>
+  <text x="65" y="119" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">Admin</text>
+  <text x="65" y="134" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">a person</text>
+  <rect x="214" y="68" width="152" height="50" rx="8" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.6"/>
+  <text x="290" y="89" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">Event form</text>
+  <text x="290" y="106" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">EventManager.svelte</text>
+  <rect x="424" y="68" width="152" height="50" rx="8" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.6"/>
+  <text x="500" y="89" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">Short link builder</text>
+  <text x="500" y="106" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">lib/shortLink.ts</text>
+  <rect x="634" y="68" width="152" height="50" rx="8" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.6"/>
+  <text x="710" y="89" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">QR maker</text>
+  <text x="710" y="106" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">qrcode-generator</text>
+  <g fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.6"><path d="M924 71 v24 a26 7 0 0 0 52 0 v-24"/><ellipse cx="950" cy="71" rx="26" ry="7"/></g>
+  <text x="950" y="119" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">Database</text>
+  <text x="950" y="134" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">tbl_event</text>
+  <rect x="285" y="194" width="10" height="742" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <rect x="945" y="242" width="10" height="34" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <rect x="495" y="342" width="10" height="34" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <rect x="705" y="492" width="10" height="34" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <rect x="945" y="894" width="10" height="34" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <rect x="10" y="290" width="1028" height="464" rx="3" fill="none" stroke="var(--muted,#414b59)" stroke-width="1.2"/>
+  <path d="M10 290 h44 v12 l-7 7 H10 z" fill="var(--accent-soft,#dbe7f5)" stroke="var(--muted,#414b59)" stroke-width="1.2"/>
+  <text x="18" y="304" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="11" font-weight="700" fill="var(--accent,#12467e)">alt</text>
+  <rect x="57" y="291" width="125" height="18" rx="3" fill="var(--surface,#fff)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1"/>
+  <text x="62" y="304" font-family="system-ui,sans-serif" font-size="11.5" font-style="italic" fill="currentColor">[the switch is on]</text>
+  <path d="M10 676 H1038" stroke="var(--muted,#414b59)" stroke-width="1.2" stroke-dasharray="7 4" fill="none"/>
+  <rect x="15" y="679" width="131" height="18" rx="3" fill="var(--surface,#fff)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1"/>
+  <text x="20" y="692" font-family="system-ui,sans-serif" font-size="11.5" font-style="italic" fill="currentColor">[the switch is off]</text>
+  <path d="M65 194 L285 194" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#sqa-open)"/>
+  <text x="178" y="174" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">1 open the event</text>
+  <text x="178" y="188" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">on /ranking/?admin=1</text>
+  <path d="M295 242 L945 242" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#sqa-call)"/>
+  <text x="395" y="222" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">2 read the switch</text>
+  <text x="395" y="236" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">of the event</text>
+  <path d="M945 276 L295 276" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#sqa-open)"/>
+  <text x="830" y="270" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">3 on or off</text>
+  <path d="M295 342 L495 342" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#sqa-call)"/>
+  <text x="395" y="336" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">4 short links of the ID</text>
+  <path d="M495 376 L295 376" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#sqa-open)"/>
+  <text x="395" y="370" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">5 two short links</text>
+  <path d="M285 424 L65 424" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#sqa-open)"/>
+  <text x="178" y="404" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">6 short links with</text>
+  <text x="178" y="418" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">Kopiuj and Kod QR</text>
+  <path d="M65 458 L285 458" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#sqa-open)"/>
+  <text x="178" y="452" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">7 click Kod QR</text>
+  <path d="M295 492 L705 492" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#sqa-call)"/>
+  <text x="395" y="486" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">8 make the QR of the link</text>
+  <path d="M705 526 L295 526" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#sqa-open)"/>
+  <text x="605" y="520" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">9 the QR as SVG</text>
+  <path d="M65 560 L285 560" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#sqa-open)"/>
+  <text x="178" y="554" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">10 click Pobierz PNG</text>
+  <path d="M295 580 h30 v32 h-30" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#sqa-call)"/>
+  <text x="335" y="592" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">11 draw the PNG with</text>
+  <text x="335" y="606" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">the link text under it</text>
+  <path d="M285 660 L65 660" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#sqa-open)"/>
+  <text x="178" y="640" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">12 the file</text>
+  <text x="178" y="654" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">PPW3-2026-2027-reg.png</text>
+  <path d="M285 738 L65 738" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#sqa-open)"/>
+  <text x="178" y="718" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">13 the long links,</text>
+  <text x="178" y="732" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">as today</text>
+  <path d="M12 784 H1088 M12 788 H1088" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.2" fill="none"/>
+  <rect x="412" y="775" width="276" height="22" rx="4" fill="var(--surface,#fff)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.2"/>
+  <text x="550" y="790" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="12" font-weight="700" letter-spacing="1.5" fill="var(--accent,#12467e)">THE ADMIN CHANGES THE SWITCH</text>
+  <path d="M65 846 L285 846" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#sqa-open)"/>
+  <text x="178" y="826" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">14 tick the switch,</text>
+  <text x="178" y="840" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">click Zapisz</text>
+  <path d="M295 894 L945 894" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#sqa-call)"/>
+  <text x="395" y="874" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">15 write the switch</text>
+  <text x="395" y="888" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">of the event</text>
+  <path d="M945 928 L295 928" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#sqa-open)"/>
+  <text x="830" y="922" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">16 saved</text>
+  <path d="M726 944 h169 l10 10 v30 h-179 z" fill="var(--warn-soft,#f4e6c8)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.1"/>
+  <text x="736" y="960" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">PROD has the switch now.</text>
+  <text x="736" y="974" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">CERT never copies it.</text>
+  <path d="M12 1008 H1088" stroke="var(--line-strong,#b3bdcc)" stroke-width="1" fill="none"/>
+  <path d="M20 1028 H52" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#sqa-call)"/>
+  <text x="60" y="1032" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">call: the sender waits</text>
+  <path d="M220 1028 H252" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#sqa-open)"/>
+  <text x="260" y="1032" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">message: the sender does not wait</text>
+  <path d="M489 1028 H521" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#sqa-open)"/>
+  <text x="529" y="1032" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">answer</text>
+  <rect x="600" y="1020" width="9" height="16" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <text x="628" y="1032" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">a participant at work</text>
+  <g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="798" cy="1022" r="3.2"/><path d="M798 1025.2 V1031 M793 1027.5 H803 M798 1031 L794 1036 M798 1031 L802 1036"/></g>
+  <text x="822" y="1032" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">person</text>
+  <rect x="884" y="1021" width="28" height="14" rx="3" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.4"/>
+  <text x="922" y="1032" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">part of our system</text>
+  <g fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"><path d="M26 1047 v9 a10 3 0 0 0 20 0 v-9"/><ellipse cx="36" cy="1047" rx="10" ry="3"/></g>
+  <text x="60" y="1056" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">data store</text>
+  <rect x="147" y="1045" width="28" height="14" rx="4" fill="var(--accent-soft,#dbe7f5)" fill-opacity="0.6" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.2" stroke-dasharray="3 4"/>
+  <text x="185" y="1056" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">environment or platform</text>
+</svg>
+
+  </section>
+
+  <section>
+    <p class="kicker">04b · Behaviour</p>
+    <h2>Sequence diagram 3: an organizer opens the short XML download link</h2>
+    <p>The Short page <code>/xml/</code> does not read the database. It checks the form of the token, writes the same 16 bytes as a UUID, and sends the browser to the XML page. The database checks the token, as today. The revenue forecast link (X4) works in the same way, with the event ID of sequence diagram 1.</p>
+<svg viewBox="0 0 1050 726" role="img" aria-label="Sequence diagram: an organizer opens the short XML download link. The short page checks the form of the token, writes it back as a UUID and sends the browser on to the XML page. The XML page sends the token to the database, which checks it" style="width:100%;height:auto;color:var(--ink,#0f1319)">
+  <defs>
+    <marker id="sqx-call" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="10" refX="10" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--accent,#12467e)"/></marker>
+    <marker id="sqx-open" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M1,1 L10,6 L1,11" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6"/></marker>
+    <marker id="sqx-call-r" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="10" refX="10" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--danger,#9e2418)"/></marker>
+    <marker id="sqx-open-r" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M1,1 L10,6 L1,11" fill="none" stroke="var(--danger,#9e2418)" stroke-width="1.6"/></marker>
+  </defs>
+  <rect x="4" y="4" width="1042" height="718" rx="6" fill="none" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4"/>
+  <path d="M4 4 h391 v15 l-8 8 H4 z" fill="var(--accent-soft,#dbe7f5)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4"/>
+  <text x="14" y="21" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="11.5" font-weight="700" fill="var(--accent,#12467e)">sd An organizer opens the short XML download link</text>
+  <rect x="206" y="36" width="438" height="618" rx="10" fill="var(--accent-soft,#dbe7f5)" fill-opacity="0.45" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.2" stroke-dasharray="3 4"/>
+  <text x="425" y="52" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="10.5" font-weight="700" letter-spacing="1" fill="var(--accent,#12467e)">WORDPRESS SERVER</text>
+  <rect x="816" y="36" width="168" height="618" rx="10" fill="var(--accent-soft,#dbe7f5)" fill-opacity="0.45" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.2" stroke-dasharray="3 4"/>
+  <text x="900" y="52" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="10.5" font-weight="700" letter-spacing="1" fill="var(--accent,#12467e)">PROD</text>
+  <path d="M70 138 L70 648" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <path d="M290 118 L290 648" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <path d="M560 118 L560 648" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <path d="M900 138 L900 648" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="70" cy="70" r="6.5" fill="var(--surface,#fff)"/><path d="M70 76.5 V90 M59 81 H81 M70 90 L61 102 M70 90 L79 102"/></g>
+  <text x="70" y="119" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">Organizer</text>
+  <text x="70" y="134" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">a person</text>
+  <rect x="214" y="68" width="152" height="50" rx="8" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.6"/>
+  <text x="290" y="89" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">Short page</text>
+  <text x="290" y="106" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">/xml/</text>
+  <rect x="484" y="68" width="152" height="50" rx="8" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.6"/>
+  <text x="560" y="89" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">XML page</text>
+  <text x="560" y="106" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">/pliki-zasilajace-xml-ftl/</text>
+  <g fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.6"><path d="M874 71 v24 a26 7 0 0 0 52 0 v-24"/><ellipse cx="900" cy="71" rx="26" ry="7"/></g>
+  <text x="900" y="119" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">Database</text>
+  <text x="900" y="134" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">tbl_ftl_export_token</text>
+  <rect x="285" y="194" width="10" height="192" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <rect x="555" y="378" width="10" height="116" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <rect x="895" y="412" width="10" height="48" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <rect x="10" y="260" width="978" height="314" rx="3" fill="none" stroke="var(--muted,#414b59)" stroke-width="1.2"/>
+  <path d="M10 260 h44 v12 l-7 7 H10 z" fill="var(--accent-soft,#dbe7f5)" stroke="var(--muted,#414b59)" stroke-width="1.2"/>
+  <text x="18" y="274" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="11" font-weight="700" fill="var(--accent,#12467e)">alt</text>
+  <rect x="57" y="261" width="144" height="18" rx="3" fill="var(--surface,#fff)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1"/>
+  <text x="62" y="274" font-family="system-ui,sans-serif" font-size="11.5" font-style="italic" fill="currentColor">[the form is correct]</text>
+  <path d="M10 510 H988" stroke="var(--muted,#414b59)" stroke-width="1.2" stroke-dasharray="7 4" fill="none"/>
+  <rect x="15" y="513" width="169" height="18" rx="3" fill="var(--surface,#fff)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1"/>
+  <text x="20" y="526" font-family="system-ui,sans-serif" font-size="11.5" font-style="italic" fill="currentColor">[the form is not correct]</text>
+  <path d="M70 194 L285 194" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#sqx-open)"/>
+  <text x="180" y="174" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">1 open the short link</text>
+  <text x="180" y="188" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">?k=&lt;22 characters&gt;</text>
+  <path d="M295 214 h30 v32 h-30" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#sqx-call)"/>
+  <text x="335" y="226" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">2 check the form: 22 characters,</text>
+  <text x="335" y="240" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">A–Z a–z 0–9 - _</text>
+  <path d="M295 298 h30 v32 h-30" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#sqx-call)"/>
+  <text x="335" y="310" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">3 write the same 16 bytes</text>
+  <text x="335" y="324" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">as a UUID of 36 characters</text>
+  <path d="M295 378 L555 378" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#sqx-open)"/>
+  <text x="425" y="358" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">4 send the browser on</text>
+  <text x="425" y="372" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">?k=&lt;UUID&gt;</text>
+  <path d="M565 412 L895 412" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#sqx-call)"/>
+  <text x="730" y="406" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">5 the events of this token</text>
+  <path d="M895 460 L565 460" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#sqx-open)"/>
+  <text x="730" y="440" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">6 the events, only if</text>
+  <text x="730" y="454" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">the token is valid</text>
+  <path d="M555 494 L70 494" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#sqx-open)"/>
+  <text x="425" y="488" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">7 the events and the XML files</text>
+  <path d="M290 558 L70 558" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#sqx-open)"/>
+  <text x="180" y="552" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">8 one line, no send on</text>
+  <path d="M576 594 h234 l10 10 v30 h-244 z" fill="var(--warn-soft,#f4e6c8)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.1"/>
+  <text x="586" y="610" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">The Short page does not check</text>
+  <text x="586" y="624" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">the token. Only the database does.</text>
+  <path d="M12 658 H1038" stroke="var(--line-strong,#b3bdcc)" stroke-width="1" fill="none"/>
+  <path d="M20 678 H52" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#sqx-call)"/>
+  <text x="60" y="682" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">call: the sender waits</text>
+  <path d="M220 678 H252" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#sqx-open)"/>
+  <text x="260" y="682" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">message: the sender does not wait</text>
+  <path d="M489 678 H521" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#sqx-open)"/>
+  <text x="529" y="682" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">answer</text>
+  <rect x="600" y="670" width="9" height="16" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <text x="628" y="682" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">a participant at work</text>
+  <g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="798" cy="672" r="3.2"/><path d="M798 675.2 V681 M793 677.5 H803 M798 681 L794 686 M798 681 L802 686"/></g>
+  <text x="822" y="682" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">person</text>
+  <rect x="22" y="695" width="28" height="14" rx="3" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.4"/>
+  <text x="60" y="706" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">part of our system</text>
+  <g fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"><path d="M201 697 v9 a10 3 0 0 0 20 0 v-9"/><ellipse cx="211" cy="697" rx="10" ry="3"/></g>
+  <text x="235" y="706" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">data store</text>
+  <rect x="321" y="695" width="28" height="14" rx="4" fill="var(--accent-soft,#dbe7f5)" fill-opacity="0.6" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.2" stroke-dasharray="3 4"/>
+  <text x="359" y="706" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">environment or platform</text>
+</svg>
+
+  </section>
+
+  <section>
+    <p class="kicker">05 · Safety</p>
+    <h2>Why the QR code is free and safe</h2>
+    <ol class="steps">
+      <li><b>No outside service.</b> The admin's browser makes the QR code. There is no account, no cost and no limit. A test proves that the QR maker sends no request. The browser loads only our own QR module from our file host, at the first click on „Kod QR” (build note B1).</li>
+      <li><b>A static QR code.</b> The QR code holds the short link itself. Many free QR sites give a “dynamic” code: it holds a link to their own server. Such a server can count each scan, show an advertisement, change the target or stop the link. This plan uses none of them.</li>
+      <li><b>The association's own domain.</b> A phone camera shows the domain before it opens the link. The fencer sees <code>weteraniszermierki.pl</code>.</li>
+      <li><b>A printed QR code stays correct.</b> If the file host changes one day, only the Short page changes. Each poster stays correct.</li>
+      <li><b>No open redirect.</b> The Short page accepts only digits. It sends the browser only to our <code>register.html</code>, with the code that the database gives.</li>
+      <li><b>A small library.</b> The library has the MIT licence, no dependencies and no install script. The lock file holds its exact version.</li>
+      <li><b>No QR code for a link with a token.</b> A token link is for one organizer. A QR code on a poster gives the token to each person who sees it (X3).</li>
+      <li><b>The token keeps its strength.</b> The short form holds the same 16 bytes as the UUID. No bit of the token goes away.</li>
+      <li><b>The event under the QR code.</b> An ID does not tell a person which event it is. Thus the PNG file shows the event code, the event name and the short link under the QR code.</li>
+    </ol>
+  </section>
+
+  <section>
+    <p class="kicker">06 · Decide this first</p>
+    <h2>Eighteen decisions</h2>
+
+    <h3>D1 · Where does the short link go?</h3>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Option</th><th>Result</th><th></th></tr></thead>
+      <tbody>
+        <tr><td><b>A</b> · Two new WordPress pages on <code>weteraniszermierki.pl</code></td><td>41 characters with the names of rev 4. The association's name. A printed QR code survives a change of the file host. Needs two new public pages (your word before the publish).</td><td><span class="chip never">recommended</span></td></tr>
+        <tr><td><b>B</b> · Two short folders on the file host: <code>…/spws-automated-ranklist/reg/?evt=…</code></td><td>82 characters with the code. No WordPress work. With the ID, <code>register.html</code> must change, because it reads the event by its code. The address still shows github.io.</td><td><span class="chip plain">possible</span></td></tr>
+        <tr><td><b>C</b> · Our own domain for GitHub Pages</td><td>It moves the whole Pages site, CERT github.io too, and it needs a DNS change by the domain owner.</td><td><span class="chip over">not recommended</span></td></tr>
+        <tr><td><b>D</b> · An outside link shortener</td><td>A different party holds the link. It can count each click, change the target or stop the link. It needs an account.</td><td><span class="chip over">not recommended</span></td></tr>
+      </tbody>
+    </table></div>
+
+    <h3>D2 · The names of the two Short pages</h3>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Option</th><th>Form · entry list</th><th>Source of the words</th><th></th></tr></thead>
+      <tbody>
+        <tr><td><b>C</b></td><td><code>/reg/?evt=</code> (41) · <code>/lst/?evt=</code> (41)</td><td>the user, 20 Dec 2026</td><td><span class="chip never">your choice</span></td></tr>
+        <tr><td><b>A</b></td><td><code>/zapisy/?event=</code> (46) · <code>/lista/?event=</code> (45)</td><td>„Zapisy zamknięte” (FR-130 text), „Lista zgłoszonych” (event card)</td><td><span class="chip plain">rev 3</span></td></tr>
+        <tr><td><b>B</b></td><td><code>/rejestracja/?event=</code> (51) · <code>/lista-zgloszonych/?event=</code> (57)</td><td>the two labels of the event card</td><td><span class="chip plain">possible</span></td></tr>
+      </tbody>
+    </table></div>
+
+    <h3>D3 · What does a Short page do?</h3>
+    <ul>
+      <li><b>A (recommended).</b> It reads the code of the ID, then it sends the browser on to <code>register.html</code>. The form stays on one page, as ADR-109 §3 says. The Short page has a visible link too, for a browser with no script.</li>
+      <li><b>B.</b> It holds the registration element itself. The address bar keeps the short link, but PROD then has two pages with the form. Each later change of the form needs a test on both.</li>
+    </ul>
+
+    <h3>D4 · The stored links</h3>
+    <ul>
+      <li><b>A (recommended).</b> <code>url_registration</code> and <code>url_entry_list</code> stay as they are. The Short link builder makes the short links from the PROD event ID, and the Event form shows them. The calendar keeps its links. No data changes.</li>
+      <li><b>B.</b> A new tick of „Rejestracja SPWS” writes the short links into the two columns. Then the calendar copies the short link too. Old events keep the long link. With the ID, the CERT form must not write a CERT ID into a link (D9).</li>
+    </ul>
+
+    <h3>D5 · The QR library</h3>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Option</th><th>Facts from the npm registry, 20 Dec 2026</th><th></th></tr></thead>
+      <tbody>
+        <tr><td><b>A</b> · <code>qrcode-generator</code> 2.0.4</td><td>MIT, no dependencies, no install script, version 2</td><td><span class="chip never">recommended</span></td></tr>
+        <tr><td><b>B</b> · <code>uqr</code> 0.1.3</td><td>MIT, no dependencies, no install script, version 0</td><td><span class="chip plain">possible</span></td></tr>
+        <tr><td><b>C</b> · <code>qrcode</code> 1.5.4</td><td>MIT, 3 dependencies</td><td><span class="chip over">not recommended</span></td></tr>
+      </tbody>
+    </table></div>
+    <p>The tests also add <code>jsqr</code> 1.4.0 (Apache-2.0) as a development dependency. It reads each QR code back and compares it with the link. It does not go into the bundle.</p>
+
+    <h3>D6 · The QR file</h3>
+    <ul>
+      <li><b>A (recommended).</b> Two buttons: „Pobierz PNG” and „Pobierz SVG”. The PNG has the event code, the event name and the short link under the QR code. The SVG has the QR code only, for a printer. The file name is <code>&lt;code&gt;-reg.png</code> or <code>&lt;code&gt;-lst.png</code>.</li>
+      <li><b>B.</b> The PNG only, with the QR code only.</li>
+    </ul>
+
+    <h3>D7 · Where are the QR buttons?</h3>
+    <ul>
+      <li><b>A (recommended).</b> In the Event form only, under each short link: „Kopiuj”, „Kod QR”. The section shows them only when „Rejestracja SPWS” is on.</li>
+      <li><b>B.</b> Also on the admin's event card in the calendar.</li>
+    </ul>
+
+    <h3>D8 · The event ID or the event code in the link?</h3>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Option</th><th>For</th><th>Against</th><th></th></tr></thead>
+      <tbody>
+        <tr><td><b>A</b> · the PROD event ID: <code>?evt=87</code></td><td>12 characters shorter. Easy to type. The ID of an event on PROD does not change while the row is there.</td><td>A person cannot see which event it is. The Short page needs one read of the database. A CERT ID gives a wrong event (D9).</td><td><span class="chip never">recommended</span></td></tr>
+        <tr><td><b>B</b> · the event code: <code>?event=PPW3-2026-2027</code></td><td>A person can read the event in the link. No read of the database on the Short page. The same in each environment.</td><td>12 characters longer.</td><td><span class="chip plain">possible</span></td></tr>
+      </tbody>
+    </table></div>
+    <p>I recommend A, because you asked for it. Each of the three risks has a guard: the event name under the QR code (D6), one read of a public view, and D9.</p>
+
+    <h3>D9 · Which Event form makes the short link?</h3>
+    <ul>
+      <li><b>A (recommended).</b> Only the PROD Event form, on <code>/ranking/?admin=1</code>. There the ID is the PROD ID. The CERT Event form on github.io shows one line in place of the short link: „Krótki link i kod QR: panel PROD”. Reason: 45 of 109 events have a different ID on CERT, and „Rejestracja SPWS” is on for PPW3-2026-2027 on PROD only.</li>
+      <li><b>B.</b> The CERT Event form reads the PROD ID of the code with the PROD anon key, which <code>index.html</code> keeps for the promotion state. This adds one more use of that anon key.</li>
+    </ul>
+
+    <h3>X1 · The page of the short XML download link</h3>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Option</th><th>Short link</th><th></th></tr></thead>
+      <tbody>
+        <tr><td><b>A</b> · a new Short page <code>/xml/</code> that sends the browser on to the XML page</td><td><code>https://weteraniszermierki.pl/xml/?k=&lt;22&gt;</code> (59)</td><td><span class="chip never">recommended</span></td></tr>
+        <tr><td><b>B</b> · a new Short page <code>/pliki-xml/</code></td><td><code>https://weteraniszermierki.pl/pliki-xml/?k=&lt;22&gt;</code> (65)</td><td><span class="chip plain">possible</span></td></tr>
+        <tr><td><b>C</b> · no new page: the XML page accepts the token of 22 characters too</td><td><code>…/pliki-zasilajace-xml-ftl/?k=&lt;22&gt;</code> (80)</td><td><span class="chip plain">possible</span></td></tr>
+      </tbody>
+    </table></div>
+    <p>The word <q>xml</q> comes from the name of the XML page. The old link with the UUID continues to work with each option.</p>
+
+    <h3>X2 · The form of the token in the short link</h3>
+    <ul>
+      <li><b>A (recommended).</b> The same token in 22 characters (base64url). It is as strong as the UUID. The token in the database does not change, and the old link continues to work.</li>
+      <li><b>B.</b> The UUID of 36 characters, as today. The short link then has 73 characters.</li>
+      <li><b>C (not recommended).</b> A new, shorter random token. Fewer bits make the token easier to guess, and each holder needs a new link.</li>
+    </ul>
+
+    <h3>X3 · A QR code for a link with a token?</h3>
+    <ul>
+      <li><b>A (recommended).</b> No. A token link goes to one organizer, by message. The skill <code>ftl-token-rotate</code> gives the short link, and the Event form shows the short revenue forecast link with „Kopiuj” only.</li>
+      <li><b>B.</b> Yes, with the same QR maker. A printed QR code gives the token to each person who sees it.</li>
+    </ul>
+
+    <h3>X4 · The revenue forecast link too?</h3>
+    <ul>
+      <li><b>A (recommended).</b> Yes. A Short page <code>/rev/</code> has a name in the style of your names (the code calls the report <code>rev</code>: <code>rev_title</code>). It reads the code of the event ID, writes the token as a UUID, and sends the browser to <code>register.html?event=…&amp;view=revenue&amp;k=…</code>. 66 characters in place of 140.</li>
+      <li><b>B.</b> No. The revenue forecast link stays as it is.</li>
+    </ul>
+
+    <h3>E1 · The switch: place, name, start value (rev 5)</h3>
+    <ul>
+      <li><b>A (recommended).</b> In „Rejestracja SPWS”, under „Pokaż miejsce w rankingu”, with the text „Krótkie linki i kody QR (weteraniszermierki.pl)” and one line of help (pictures in 02b). The admin can change the switch only when „Włącz rejestrację SPWS” has a tick, as for „Pokaż miejsce w rankingu”. It is off for each event at the start. The column is <code>tbl_event.bool_short_links</code>.</li>
+      <li><b>B.</b> The same switch, on for each new event at the start.</li>
+    </ul>
+
+    <h3>E2 · What „on” changes</h3>
+    <ul>
+      <li><b>A (recommended).</b> As planned in rev 4: the Event form shows the block of short links with the QR codes, and the revenue forecast link is short. The stored links and the calendar keep the long links. This writes no link text into the database.</li>
+      <li><b>B.</b> Also the stored <code>url_registration</code> and <code>url_entry_list</code> get the short links when the switch goes on, and the long links again when it goes off. Then the calendar card gives the short link too. Before B, I must check whether the copy CERT → PROD of the event details (ADR-118) writes these two columns. If it does, a CERT run can put the long link back on PROD.</li>
+    </ul>
+
+    <h3>E3 · The switch and the environments</h3>
+    <ul>
+      <li><b>A (recommended).</b> The switch is a value of each environment, as „Pokaż miejsce w rankingu” (FR-175): the mirror CERT → PROD does not copy it. Only the PROD Event form shows it. The CERT form shows „Krótki link i kod QR: panel PROD”, as in rev 4 (D9).</li>
+      <li><b>B.</b> The CERT form shows the switch too, and the mirror copies it to PROD.</li>
+    </ul>
+
+    <h3>E4 · A Short page of an event with the switch off</h3>
+    <ul>
+      <li><b>A (recommended).</b> It works. Long and short links work at the same time for each event, as you asked. A QR code that somebody printed stays correct if an admin puts the switch off later. The Short page does not read the switch.</li>
+      <li><b>B.</b> It shows the line „Ten link jest niepełny…” for an event with the switch off. The Short page must then read the switch, and a printed QR code stops to work when the switch goes off.</li>
+    </ul>
+
+    <h3>E5 · How the form writes the switch</h3>
+    <ul>
+      <li><b>A (recommended).</b> As „Pokaż miejsce w rankingu”: the form reads the switch when it opens and writes it at „Zapisz” only when it changed (its own update of <code>tbl_event</code>, signed-in admin only). A tick without „Zapisz” changes only the screen.</li>
+      <li><b>B.</b> The switch writes at once, on the click.</li>
+    </ul>
+  </section>
+
+  <section>
+    <p class="kicker">07 · Open checks</p>
+    <h2>One check that I could not do today</h2>
+    <div class="note warn">
+      <p class="lede"><span class="tick">O1</span> Are the page names free on the WordPress server?</p>
+      <p>My read with <code>wp_publish_page.py get --slug zapisy</code> got an answer that was not XML. Before the build, I read the 4 names again (<code>reg</code>, <code>lst</code>, <code>xml</code>, <code>rev</code>). If a name has a page, I write it on this page with a new name to decide.</p>
+    </div>
+    <div class="note good">
+      <p class="lede"><span class="tick">O2</span> Closed: the stored links and the IDs</p>
+      <p>The read from the primary checkout worked on 20 Dec 2026 (the worktree has no <code>.env</code>). The facts are in section 01.</p>
+    </div>
+  </section>
+
+  <section>
+    <p class="kicker">08 · Tests first</p>
+    <h2>New tests, RED before GREEN</h2>
+    <div class="tablewrap"><table>
+      <thead><tr><th>ID</th><th>What the test proves</th><th>File</th></tr></thead>
+      <tbody>
+        <tr><td><code>SLINK.01</code></td><td>The builder gives <code>https://weteraniszermierki.pl/reg/?evt=87</code> for an invented event with the ID 87.</td><td><code>frontend/tests/shortLink.test.ts</code></td></tr>
+        <tr><td><code>SLINK.02</code></td><td>The builder gives the <code>/lst/?evt=</code> link for the entry list.</td><td>same</td></tr>
+        <tr><td><code>SLINK.03</code></td><td>An event with no ID (a new form, not saved) gives no link.</td><td>same</td></tr>
+        <tr><td><code>SLINK.04</code></td><td>The Event form shows the two short links when „Rejestracja SPWS” is on, and none when it is off.</td><td><code>frontend/tests/EventManager.test.ts</code></td></tr>
+        <tr><td><code>SLINK.05</code></td><td>The Short page with an ID reads the code of that ID and sends the browser to <code>register.html?event=&lt;code&gt;</code> (and <code>&amp;view=list</code> for <code>/lst/</code>).</td><td><code>python/tests/test_wp_pages.py</code>, browser test</td></tr>
+        <tr><td><code>SLINK.06</code></td><td>The Short page with a value that is not digits (for example an address or a <code>&lt;script&gt;</code>) reads nothing and does not send the browser on. It shows one line and a link to the calendar.</td><td>same</td></tr>
+        <tr><td><code>SLINK.07</code></td><td>An old long link still opens the form (ADR-109 §3).</td><td><code>frontend/tests/</code> browser test</td></tr>
+        <tr><td><code>SLINK.08</code></td><td>The Short page with an ID that has no event shows one line and a link to the calendar.</td><td><code>python/tests/test_wp_pages.py</code>, browser test</td></tr>
+        <tr><td><code>SLINK.09</code></td><td>The CERT Event form shows no short link and no QR button, and shows the line of D9.</td><td><code>frontend/tests/EventManager.test.ts</code></td></tr>
+        <tr><td><code>XLINK.01</code></td><td>A UUID written in 22 characters and back gives the same UUID, for 1,000 random UUIDs.</td><td><code>frontend/tests/shortLink.test.ts</code></td></tr>
+        <tr><td><code>XLINK.02</code></td><td>The Short page <code>/xml/</code> with a correct token of 22 characters sends the browser to <code>/pliki-zasilajace-xml-ftl/?k=&lt;UUID&gt;</code> (and keeps <code>lang</code>).</td><td><code>python/tests/test_wp_pages.py</code>, browser test</td></tr>
+        <tr><td><code>XLINK.03</code></td><td>The Short page <code>/xml/</code> with a value of a wrong form does not send the browser on.</td><td>same</td></tr>
+        <tr><td><code>XLINK.04</code></td><td>The old XML download link with the UUID still shows the events.</td><td>browser test</td></tr>
+        <tr><td><code>XLINK.05</code></td><td>The Event form shows the short revenue forecast link with „Kopiuj”, and no QR button.</td><td><code>frontend/tests/EventManager.test.ts</code></td></tr>
+        <tr><td><code>XLINK.06</code></td><td>The Short page <code>/rev/</code> sends the browser to the revenue forecast of the event of that ID, with the UUID.</td><td><code>python/tests/test_wp_pages.py</code>, browser test</td></tr>
+        <tr><td><code>SLINK.12</code></td><td>Rev 5: on PROD with the switch off, the form shows no block of short links and the long revenue link, as today.</td><td><code>frontend/tests/EventManager.test.ts</code></td></tr>
+        <tr><td><code>SLINK.13</code></td><td>Rev 5: on PROD with the switch on, the form shows the block and the short revenue link (SLINK.04 and XLINK.05 run with the switch on).</td><td>same</td></tr>
+        <tr><td><code>SLINK.14</code></td><td>Rev 5: the switch can change only with „Włącz rejestrację SPWS” ticked. A tick shows the block at once. „Zapisz” writes the switch only when it changed.</td><td>same</td></tr>
+        <tr><td><code>SLINK.15</code></td><td>Rev 5: the CERT form has no switch.</td><td>same</td></tr>
+        <tr><td><code>SLINK.16</code></td><td>Rev 5: the column is off by default. A visitor cannot change it. The mirror CERT → PROD does not name it.</td><td><code>supabase/tests/170_event_short_links.sql</code> (pgTAP)</td></tr>
+        <tr><td><code>SLINK.17</code></td><td>Rev 5: a Short page opens the event whatever the switch is (E4 A): the script does not read the switch.</td><td><code>frontend/tests/shortLink.test.ts</code></td></tr>
+        <tr><td><code>QRC.01</code></td><td><code>jsqr</code> reads the QR code of the form, and the result is the short link.</td><td><code>frontend/tests/qrCode.test.ts</code></td></tr>
+        <tr><td><code>QRC.02</code></td><td>The same for the entry list.</td><td>same</td></tr>
+        <tr><td><code>QRC.03</code></td><td>The QR maker sends no network request.</td><td>same</td></tr>
+        <tr><td><code>QRC.04</code></td><td>„Pobierz PNG” gives <code>&lt;code&gt;-reg.png</code> with the event code, the event name and the link text under the QR code.</td><td><code>frontend/tests/EventManager.test.ts</code></td></tr>
+        <tr><td><code>QRC.05</code></td><td>„Pobierz SVG” gives a file that <code>jsqr</code> reads as the short link.</td><td>same</td></tr>
+        <tr><td><code>QRC.06</code></td><td>The new texts are in Polish and English.</td><td>same</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section>
+    <p class="kicker">09 · Steps</p>
+    <h2>The work, after your signature</h2>
+    <ol class="steps">
+      <li>Do the check O1 again, for the four page names.</li>
+      <li>Write the tests of section 08. Run them and see them fail.</li>
+      <li>Add the library of D5 with its exact version.</li>
+      <li>Write <code>frontend/src/lib/shortLink.ts</code>.</li>
+      <li>Add the short links and the QR buttons to the Event form, with the texts in the two locale files.</li>
+      <li>Write the reference copies <code>doc/wordpress/reg.html</code>, <code>lst.html</code>, <code>xml.html</code> and <code>rev.html</code>.</li>
+      <li>Add the short XML download link to the skill <code>ftl-token-rotate</code>, step 7.</li>
+      <li>Run the tests and see them pass. Run <code>npm run check</code>, svelte-check, vitest and pytest.</li>
+      <li>Write the ADR-079 amendment with its decision diagram. You sign it.</li>
+      <li>Rev 5: write the tests SLINK.12–17 and see them fail.</li>
+      <li>Rev 5: write the migration of <code>tbl_event.bool_short_links</code> and the read and write of the switch in <code>api.ts</code> and <code>App.svelte</code>.</li>
+      <li>Rev 5: add the switch to the Event form, with its texts in the two locale files.</li>
+      <li>Rev 5: run the gates, then correct the ADR-079 amendment, its decision diagram, the RTM, the handbook and the sheet.</li>
+      <li>Write FR-200 (short links, the token links too) and FR-201 (QR code) in the specification and the RTM. Add the handbook text and diagrams to „How a fencer reaches the form”.</li>
+      <li>Make a before-and-after sheet of the Event form. You approve it.</li>
+      <li>Publish the four Short pages as drafts on the WordPress server, after your word. Check them.</li>
+      <li>Publish the four Short pages, after your word.</li>
+      <li>Release the Event form change to CERT and PROD, after your word. Check a short link and a QR code on both.</li>
+    </ol>
+    <p>The Short pages go first, because the Event form shows links to them. A new link that opens no page is not correct.</p>
+  </section>
+
+  <p class="foot">Plan rev 5 · 20 Dec 2026 · branch <code>worktree-shorter-registration-links</code> from origin/main 1ac2d57b · no code before your signature</p>
+</div>
+
+</html>

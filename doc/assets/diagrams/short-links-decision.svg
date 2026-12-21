@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- ADR-079 amendment 2026-12-20 (FR-200, FR-201): the decision in words (no code names). Redraw or delete it with each amendment that makes it wrong. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 690" role="img" aria-label="Decision diagram of the ADR-079 amendment of 20 Dec 2026. A link of an event goes out. First question: is the switch of the event on? No: the form gives the long links, as before; the short links still work. Yes: second question, does the link hold a token? No, it is the form or the entry list: the short link is on the association's site and holds the PROD event ID; the admin makes a QR code in the browser, with no outside service; only the PROD event form shows it. Yes, it is the XML files or the revenue forecast: the short link holds the same token in 22 characters; there is no QR code. In each case a short page checks the form of the value and sends the browser on to the page of today; it takes no address from the link; only the database checks a token; each old long link keeps working." style="max-width:100%;height:auto;font-family:Inter,system-ui,sans-serif">
+  <defs>
+    <marker id="sldec-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--accent,#12467e)"/></marker>
+  </defs>
+  <rect x="330" y="16" width="340" height="52" rx="10" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.8"/>
+  <text x="500" y="48" text-anchor="middle" font-size="17" font-weight="700" fill="var(--ink,#0f1319)">A link of an event goes out</text>
+  <line x1="500" y1="68" x2="500" y2="88" stroke="var(--accent,#12467e)" stroke-width="1.8" marker-end="url(#sldec-a)"/>
+  <polygon points="500,88 700,128 500,168 300,128" fill="var(--accent-soft,#dbe7f5)" stroke="var(--accent,#12467e)" stroke-width="1.8"/>
+  <text x="500" y="134" text-anchor="middle" font-size="16" font-weight="700" fill="var(--ink,#0f1319)">Is the switch of the event on?</text>
+  <path d="M700 128 H760" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.8" marker-end="url(#sldec-a)"/>
+  <text x="730" y="118" text-anchor="middle" font-size="14" fill="var(--muted,#414b59)">No</text>
+  <rect x="762" y="96" width="228" height="64" rx="10" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.6"/>
+  <text x="876" y="122" text-anchor="middle" font-size="15" fill="var(--ink,#0f1319)">The form gives the long</text>
+  <text x="876" y="146" text-anchor="middle" font-size="15" fill="var(--ink,#0f1319)">links, as before.</text>
+  <line x1="500" y1="166" x2="500" y2="228" stroke="var(--accent,#12467e)" stroke-width="1.8" marker-end="url(#sldec-a)"/>
+  <text x="515" y="200" font-size="14" fill="var(--muted,#414b59)">Yes</text>
+  <polygon points="500,230 640,270 500,310 360,270" fill="var(--accent-soft,#dbe7f5)" stroke="var(--accent,#12467e)" stroke-width="1.8"/>
+  <text x="500" y="276" text-anchor="middle" font-size="16" font-weight="700" fill="var(--ink,#0f1319)">Does it hold a token?</text>
+  <path d="M360 270 H190 V336" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.8" marker-end="url(#sldec-a)"/>
+  <path d="M640 270 H810 V336" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.8" marker-end="url(#sldec-a)"/>
+  <text x="270" y="260" text-anchor="middle" font-size="14" fill="var(--muted,#414b59)">No: form, entry list</text>
+  <text x="730" y="260" text-anchor="middle" font-size="14" fill="var(--muted,#414b59)">Yes: XML files, revenue</text>
+  <rect x="30" y="338" width="420" height="150" rx="10" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.6"/>
+  <g font-size="15" fill="var(--ink,#0f1319)">
+    <text x="50" y="370">The short link is on the association's site.</text>
+    <text x="50" y="396">It holds the PROD event ID.</text>
+    <text x="50" y="422">The admin makes a QR code in the browser,</text>
+    <text x="50" y="446">with no outside service.</text>
+    <text x="50" y="472">Only the PROD event form shows them.</text>
+  </g>
+  <rect x="550" y="338" width="420" height="150" rx="10" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.6"/>
+  <g font-size="15" fill="var(--ink,#0f1319)">
+    <text x="570" y="370">The short link is on the association's site.</text>
+    <text x="570" y="396">It holds the same token in 22 characters,</text>
+    <text x="570" y="420">as strong as before.</text>
+    <text x="570" y="446">No QR code: a token goes to one person.</text>
+  </g>
+  <path d="M240 488 V550 H498" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.8"/>
+  <path d="M760 488 V550 H502" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.8"/>
+  <line x1="500" y1="550" x2="500" y2="574" stroke="var(--accent,#12467e)" stroke-width="1.8" marker-end="url(#sldec-a)"/>
+  <rect x="70" y="576" width="860" height="100" rx="10" fill="var(--good-soft,#d8eede)" stroke="var(--good,#0f5f37)" stroke-width="1.6"/>
+  <g font-size="15" fill="var(--ink,#0f1319)" text-anchor="middle">
+    <text x="500" y="606">A short page checks the form of the value and sends the browser on to the page of today.</text>
+    <text x="500" y="632">It takes no address from the link. Only the database checks a token.</text>
+    <text x="500" y="658">Each old long link keeps working: long and short links always both work.</text>
+  </g>
+</svg>
