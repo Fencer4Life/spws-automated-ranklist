@@ -1,9 +1,11 @@
 <!-- Reference copy of WordPress page /lst/, a Short page (FR-200; plan
      doc/plans/shorter-registration-links-and-qr-codes-plan-2026-12-20.html, rev 4).
-     It sends the browser on to the entry list. Not published yet: publish it only after
-     the user's word, first as a draft:
-       WP_PUBLISH_CONFIRM=yes scripts/wp_publish_page.py create --slug lst \
-         --title "Lista zgłoszonych" --content-file doc/wordpress/lst.html --status draft
+     It sends the browser on to the entry list. Published by hand by the user on 21 Dec 2026 (wp-admin, classic
+     editor, tab „Kod”; the tab „Wizualny” adds <br /> and <p> and breaks the page),
+     because the protection page of the WordPress server blocks the script (I4).
+     After I4, read the page ID with: scripts/wp_publish_page.py get --slug lst
+     and change the page with: WP_PUBLISH_CONFIRM=yes scripts/wp_publish_page.py update \
+         --page-id <ID> --content-file doc/wordpress/lst.html
      The script drops this note, fills @@SUPABASE_PROD_KEY@@ from SUPABASE_PROD_ANON_KEY
      and never prints a key. -->
 <style>
