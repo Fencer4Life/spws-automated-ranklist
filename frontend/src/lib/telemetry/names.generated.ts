@@ -432,13 +432,16 @@ export const TELEMETRY_NAMES: Record<string, Record<string, string[]>> = {
       "components/LangToggle.svelte:3"
     ],
     "parts-copy": [
-      "components/LetterParts.svelte:64"
+      "components/LetterParts.svelte:84"
     ],
     "parts-copy-all": [
       "components/LetterParts.svelte:19"
     ],
     "parts-copy-post": [
       "components/LetterParts.svelte:25"
+    ],
+    "parts-link-copy": [
+      "components/LetterParts.svelte:60"
     ],
     "parts-pdf": [
       "components/LetterParts.svelte:18"
@@ -450,10 +453,10 @@ export const TELEMETRY_NAMES: Record<string, Record<string, string[]>> = {
       "components/LetterParts.svelte:32"
     ],
     "parts-qr-copy": [
-      "components/LetterParts.svelte:59"
+      "components/LetterParts.svelte:79"
     ],
     "parts-qr-png": [
-      "components/LetterParts.svelte:62"
+      "components/LetterParts.svelte:82"
     ],
     "parts-word": [
       "components/LetterParts.svelte:16"

@@ -53,7 +53,27 @@
           {/if}
           <div class="lp-body">
             <h3>{part.title}</h3>
-            <p class="lp-summary">{part.summary}</p>
+            <p class="lp-summary">
+              <span>{part.summary}</span>
+              {#if part.kind === 'qr' && part.link}
+                <!-- A small button next to the link: the organizer need not select the long text. -->
+                <button
+                  data-tm="parts-link-copy"
+                  type="button"
+                  class="lp-link-copy"
+                  class:done={copied === `${part.id}-link`}
+                  aria-label={copied === `${part.id}-link` ? t('parts_copied') : t('parts_link_copy')}
+                  title={copied === `${part.id}-link` ? t('parts_copied') : t('parts_link_copy')}
+                  onclick={() => copyLink(part)}
+                >
+                  {#if copied === `${part.id}-link`}
+                    <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3.2 3.2L13 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  {:else}
+                    <svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.6" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10.5 3.2V3A1.5 1.5 0 0 0 9 1.5H4A1.5 1.5 0 0 0 2.5 3v5A1.5 1.5 0 0 0 4 9.5h.2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+                  {/if}
+                </button>
+              {/if}
+            </p>
             <div class="lp-buttons">
               {#if part.kind === 'qr'}
                 <button data-tm="parts-qr-copy" type="button" onclick={() => copyQr(part)}>
@@ -221,6 +241,16 @@
     }
   }
 
+  async function copyLink(part: LetterPart) {
+    error = ''
+    try {
+      await navigator.clipboard.writeText(part.link ?? '')
+      said(`${part.id}-link`)
+    } catch (e) {
+      fail(e)
+    }
+  }
+
   const copyPart = (part: LetterPart) => writeBoth(part.id, part.text, part.html)
 
   function copyAll() {
@@ -381,6 +411,14 @@
   .lp-body { flex: 1; min-width: 0; }
   h3 { margin: 0; font-size: 17px; }
   .lp-summary { margin: 2px 0 0; font-size: 14px; color: var(--lp-muted); white-space: pre-line; overflow-wrap: anywhere; }
+  .lp-link-copy {
+    display: inline-flex; align-items: center; justify-content: center; vertical-align: middle;
+    width: 30px; height: 30px; margin: -4px 0 -4px 4px; padding: 0;
+    background: #fff; color: var(--lp-accent); border: 1.5px solid var(--lp-line); border-radius: 8px; cursor: pointer;
+  }
+  .lp-link-copy:hover, .lp-link-copy:focus-visible { border-color: var(--lp-accent); }
+  .lp-link-copy.done { color: #1c6b3a; border-color: #1c6b3a; }
+  .lp-link-copy svg { width: 16px; height: 16px; display: block; }
   .lp-buttons { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
   .lp-buttons button {
     background: #fff;

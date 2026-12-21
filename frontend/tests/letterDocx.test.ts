@@ -138,4 +138,3 @@ describe('LDOCX — the Word file', () => {
     expect(before(two)).toBeGreaterThan(before(xml))
   })
 })
-

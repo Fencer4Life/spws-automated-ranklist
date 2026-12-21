@@ -199,4 +199,32 @@ describe('LPARTS — the Parts page', () => {
     click.mockRestore()
     vi.restoreAllMocks()
   })
+
+  // The user, 21 Dec 2026, on the sheet (V1, V7): "lets add small inline UI copy
+  // button for the URLs, so the user does not need to select the long strings".
+  it('LPARTS.17: each link has a small copy button next to it, which copies the full link', async () => {
+    const { container } = page()
+    const writeText = vi.mocked(navigator.clipboard.writeText)
+    const expected: Record<string, string> = {
+      'qr-reg': 'https://weteraniszermierki.pl/reg/?evt=87',
+      'qr-lst': 'https://weteraniszermierki.pl/lst/?evt=87',
+    }
+    for (const [id, link] of Object.entries(expected)) {
+      const button = container.querySelector(`[data-part="${id}"] .lp-summary [data-tm="parts-link-copy"]`) as HTMLButtonElement
+      expect(button, id).not.toBeNull()
+      expect(button.getAttribute('aria-label')).toBe('Kopiuj link')
+      expect(button.querySelector('svg')).not.toBeNull()
+      await fireEvent.click(button)
+      await waitFor(() => expect(writeText).toHaveBeenLastCalledWith(link))
+      await waitFor(() => expect(button.getAttribute('aria-label')).toBe('Skopiowano'))
+    }
+    // the map link is long: its button copies the Google Maps link
+    const map = container.querySelector('[data-part="qr-map"] [data-tm="parts-link-copy"]') as HTMLButtonElement
+    await fireEvent.click(map)
+    await waitFor(() => expect(String(writeText.mock.lastCall![0])).toContain('google.com/maps'))
+    // a text part has no link button, and the picture buttons stay
+    expect(container.querySelector('[data-part="fee"] [data-tm="parts-link-copy"]')).toBeNull()
+    expect(container.querySelector('[data-part="qr-reg"] [data-tm="parts-qr-copy"]')).not.toBeNull()
+    expect(written).toHaveLength(0)
+  })
 })
