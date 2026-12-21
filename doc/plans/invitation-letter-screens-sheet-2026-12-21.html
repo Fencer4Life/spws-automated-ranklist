@@ -175,7 +175,7 @@
 
 <section>
 <p class="kicker">00 · Decide</p>
-<h2>Eleven approvals and two questions</h2>
+<h2>Eleven approvals and three questions</h2>
 <div class="tablewrap"><table>
 <thead><tr><th>No.</th><th>Screen</th><th>A <span class="rec">recommended</span></th><th>B</th></tr></thead>
 <tbody>
@@ -191,6 +191,7 @@
 <tr><td>V2</td><td>Letter page (section 05).</td><td>Approve as shown.</td><td>Your changes.</td></tr>
 <tr><td>V4</td><td>Event form block „Komunikat organizatora” (section 06). It has no picture.</td><td>Approve from tests EMLET.01–08. You look at the block on CERT after the release.</td><td>You want a picture first. Then I need a way into the admin page of LOCAL.</td></tr>
 <tr><td>W2</td><td>The head of the Letter page says „Komunikat organizatora”, but the organizer did not write the page (section 05).</td><td>Change the head to „Informacje o zawodach”.</td><td>Keep „Komunikat organizatora”.</td></tr>
+<tr><td>W4</td><td>The Letter page uses the long links now, as the Parts page does (section 05). Your rule names only the Word file and the Parts page.</td><td>Keep the long links on the Letter page.</td><td>The Letter page gets the short links on PROD.</td></tr>
 <tr><td>W3</td><td>One test post in Facebook with the text and the picture, on a computer and on a phone. I cannot do it, because I do not sign in to Facebook.</td><td>You do it after the release to CERT, with a real link of CERT.</td><td>Before the push. Then I need a way to give you the page of LOCAL.</td></tr>
 </tbody></table></div>
 <p>The numbers are the numbers of the earlier revisions of this sheet, so that the plan page and this sheet use the same names.</p>
@@ -259,7 +260,8 @@
 <p>You gave three rules for this text on 21 Dec 2026:</p>
 <blockquote class="verbatim">in the FB post text use the SHORT urls, make sure the url is on 1 line, so start the url from a new line</blockquote>
 <blockquote class="verbatim">always use short urls on PROD, assume the switch is on, and it is on for PPW3</blockquote>
-<p>The box shows the PROD form of the post. The built function made it from the event PPW3-2026-2027 of the LOCAL copy, and 91 is the event ID of the LOCAL copy. On LOCAL and CERT the post has the stored links, because a short link holds the PROD event ID.</p>
+<p>A read-only query of PROD on 21 Dec 2026 gave three facts. PPW3-2026-2027 has the event ID 87. Its switch „Krótkie linki i kody QR” is off. No event of the 109 events has the switch on. With your rule the post is correct with the switch off. The PROD Event form shows the long links for PPW3 until an admin turns the switch on.</p>
+<p>The box shows the PROD form of the post. The built function made it from the data of PPW3-2026-2027, with the PROD event ID 87. On LOCAL and CERT the post has the stored links, because a short link holds the PROD event ID.</p>
 <p>The text differs from the box of plan rev 4 in two points. The fee line names each number of weapons. The links are full links with „https://”. Section 08b of the plan page gives the reasons (B11, B12). Your approval of V8 accepts the two points.</p>
 <pre style="white-space:pre-wrap;overflow-wrap:anywhere;border:1px solid var(--line);border-radius:10px;padding:16px;background:var(--surface);font-size:16px">⚔️ 3 Puchar Polski Weteranów
 szpada · floret · szabla
@@ -269,9 +271,9 @@ szpada · floret · szabla
 💶 1 broń: 250 zł · 2 bronie: 350 zł · 3 bronie: 400 zł
 
 ✍️ Zgłoszenia do 25 stycznia:
-https://weteraniszermierki.pl/reg/?evt=91
+https://weteraniszermierki.pl/reg/?evt=87
 📋 Lista zgłoszonych:
-https://weteraniszermierki.pl/lst/?evt=91
+https://weteraniszermierki.pl/lst/?evt=87
 
 Aktualny termin zgłoszeń: zawsze pod linkiem.</pre>
 <h3>V9 · The picture that „Kopiuj obraz QR” and „Pobierz PNG” give</h3>
