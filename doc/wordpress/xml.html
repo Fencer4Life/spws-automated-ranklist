@@ -1,9 +1,11 @@
 <!-- Reference copy of WordPress page /xml/, a Short page (FR-200; plan
      doc/plans/shorter-registration-links-and-qr-codes-plan-2026-12-20.html, rev 4).
-     It sends the browser on to the XML download page /pliki-zasilajace-xml-ftl/. Not published yet: publish it only after
-     the user's word, first as a draft:
-       WP_PUBLISH_CONFIRM=yes scripts/wp_publish_page.py create --slug xml \
-         --title "Pliki XML" --content-file doc/wordpress/xml.html --status draft
+     It sends the browser on to the XML download page /pliki-zasilajace-xml-ftl/. Published by hand by the user on 21 Dec 2026 (wp-admin, classic
+     editor, tab „Kod”; the tab „Wizualny” adds <br /> and <p> and breaks the page),
+     because the protection page of the WordPress server blocks the script (I4).
+     After I4, read the page ID with: scripts/wp_publish_page.py get --slug xml
+     and change the page with: WP_PUBLISH_CONFIRM=yes scripts/wp_publish_page.py update \
+         --page-id <ID> --content-file doc/wordpress/xml.html
      The script drops this note
      and never prints a key. This page reads no database, so it holds no key. -->
 <style>
