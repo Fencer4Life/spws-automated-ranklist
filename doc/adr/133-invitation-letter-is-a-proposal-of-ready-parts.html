@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="adr-source" content="133-invitation-letter-is-a-proposal-of-ready-parts.md">
-<meta name="adr-source-sha256" content="3fa7c59bfbaca623b6afdf4726cc3432fe1a462101227b7a3fd274c64dfb1eb2">
+<meta name="adr-source-sha256" content="348ae0b0eb2412e32e8035052b646c6460002c0c9936a2ebaefcb2d868a26fa5">
 <title>ADR-133 · The Invitation Letter Is a Proposal of Ready Parts</title>
 <link rel="stylesheet" href="assets/adr.css">
 </head>
@@ -58,7 +58,7 @@
 <p>The last day for entries changes frequently. A QR code and a link do not change when the date changes. Thus the Parts page and the Word file say that the current date is behind the QR code.</p>
 <p>A short link holds the PROD event ID, and each event has its own switch (FR-200). Only a PROD page of an event with our registration and the switch on uses the short links. Each other case keeps the stored links.</p>
 <h3 id="7-the-word-file-comes-from-the-browser">7 · The Word file comes from the browser</h3>
-<p>The library <code>docx</code> (MIT) makes the file in the browser of the organizer, at the tap on the Word button. No visitor of a different page downloads the library. The QR pictures are PNG files that the browser makes with no canvas.</p>
+<p>The library <code>docx</code> (MIT) makes the file in the browser of the organizer, at the tap on the Word button. No visitor of a different page downloads the library. The QR pictures are PNG files that the browser makes with no canvas. They are on the last page of the file: one large code in each row, each with a large label (the user, 2026-12-21).</p>
 <h3 id="8-the-full-name-of-an-event">8 · The full name of an event</h3>
 <p>One function gives the name. A stored name that differs from the code stays. A name that is empty or equal to the code gives „3 Puchar Polski Weteranów” or „Mistrzostwa Polski Weteranów” from the code.</p>
 <h3 id="9-the-parts-page-is-for-the-organizer-only">9 · The Parts page is for the organizer only</h3>
@@ -105,7 +105,7 @@
 <li>Changed files: <code>frontend/register.html</code> (two more values of <code>view</code>), <code>frontend/src/lib/qrCode.ts</code> (<code>qrPngBytes</code>, the kind <code>map</code> of a file name), <code>frontend/src/components/EventManager.svelte</code> (the block „Komunikat organizatora” with the controls of the key), <code>frontend/src/lib/api.ts</code> (three functions of the key), <code>frontend/src/lib/telemetry/registry.ts</code> (the forms <code>letter</code> and <code>letter-parts</code>). The calendar files <code>EventCard.svelte</code> and <code>CalendarView.svelte</code> do not change.</li>
 <li>The telemetry name <code>letter-parts-link</code> left the code before its first release. The Form registry keeps it in the list <code>retired</code> of the form <code>letter</code>.</li>
 <li>One new dependency of the frontend: <code>docx</code> 9.18.0. It is in its own file of the build (79 kB compressed), and the main file grows by 9 kB compressed.</li>
-<li>Tests of plan rev 4: LCONT.06 (changed), LCONT.13, LDOCX.06, LPOST.01–08. New telemetry names of the form <code>letter-parts</code>: <code>parts-copy-post</code>, <code>parts-post-qr-copy</code>, <code>parts-post-qr-png</code>.</li>
+<li>Tests of plan rev 4: LCONT.06 (changed), LCONT.13, LDOCX.06, LPOST.01–08. Test of the QR page: LDOCX.07. New telemetry names of the form <code>letter-parts</code>: <code>parts-copy-post</code>, <code>parts-post-qr-copy</code>, <code>parts-post-qr-png</code>.</li>
 <li>Tests: EVNAME.01–04, LCONT.01–11, LDOCX.01–05, LPARTS.01–16, LPAGE.01–09, EMLET.01–08, ECLET.03, LKAPI.01–03, LKEY.01–10 (pgTAP) and SEEDKEY.01 (the PROD seed file holds no key table). ECLET.01–02 went away with the calendar button.</li>
 <li>The plan gave the tests of the token file the names ENVTOKEN.07–09. Those names existed. The tests have the names ENVTOKEN.12–14 (<a href="036-prod-export-local-mirror.html">ADR-036</a>, amendment of 2026-12-21).</li>
 <li>Defect found and not corrected here: on PROD, 5 of the 6 SPWS events of season 2026-2027 have a name equal to the code. The pages of this record show the full name. The calendar shows the stored name until an administrator types it.</li>
@@ -131,5 +131,5 @@
 </section></main>
 </div>
 <nav class="pager" aria-label="ADR navigation"><a class="previous" href="132-review-session-reviews-plans-and-merges.html">← ADR-132: A Review Session Reviews Each Plan and Each Merge, and It Alone Integrates</a><a class="registry" href="index.html">ADR registry</a><span class="next"></span></nav>
-<footer class="foot">Generated from <code>133-invitation-letter-is-a-proposal-of-ready-parts.md</code> · source SHA-256 <code>3fa7c59bfbaca623b6afdf4726cc3432fe1a462101227b7a3fd274c64dfb1eb2</code></footer>
+<footer class="foot">Generated from <code>133-invitation-letter-is-a-proposal-of-ready-parts.md</code> · source SHA-256 <code>348ae0b0eb2412e32e8035052b646c6460002c0c9936a2ebaefcb2d868a26fa5</code></footer>
 </div></body></html>

@@ -108,4 +108,34 @@ describe('LDOCX — the Word file', () => {
     expect(text).not.toContain('floret, szabla')
     expect(xml).toContain('Propozycja, do potwierdzenia')
   })
+
+  // The user, 21 Dec 2026, on the sheet (W1): "lets make the QR codes on SINGLE ROW
+  // EACH, spread them vertically on the page and make the font of the description
+  // bigger, as well as the QR images can be bigger".
+  it('LDOCX.07: the QR codes are on their own page, one in each row, large, with a large label', async () => {
+    const xml = strFromU8((await archive())['word/document.xml'])
+    const paragraphs = xml.match(/<w:p>[\s\S]*?<\/w:p>|<w:p [\s\S]*?<\/w:p>/g) ?? []
+    const withCode = paragraphs.filter((p) => p.includes('<w:drawing>'))
+    expect(withCode).toHaveLength(3)
+    // one QR code in each paragraph, and no QR code in a table
+    for (const p of withCode) expect(p.match(/<w:drawing>/g)).toHaveLength(1)
+    for (const t of xml.match(/<w:tbl>[\s\S]*?<\/w:tbl>/g) ?? []) expect(t).not.toContain('<w:drawing>')
+    // the first QR code starts a new page; the two others do not
+    expect(withCode.map((p) => p.includes('<w:pageBreakBefore/>'))).toEqual([true, false, false])
+    // 220 pixels a side (58 mm), twice the first size
+    for (const p of withCode) expect(p).toContain('cx="2095500" cy="2095500"')
+    // the labels: 18 pt, bold, centred, each after its QR code
+    for (const label of ['Zgłoszenia', 'Lista zgłoszonych', 'Dojazd']) {
+      const para = paragraphs.find((p) => p.includes(`>${label}</w:t>`) && p.includes('<w:sz w:val="36"/>'))
+      expect(para, label).toBeDefined()
+      expect(para).toContain('<w:jc w:val="center"/>')
+    }
+    // the codes spread over the page: space above each one
+    for (const p of withCode) expect(Number(/<w:spacing[^>]*w:before="(\d+)"/.exec(p)?.[1] ?? 0)).toBeGreaterThan(200)
+    // two codes get more space than three
+    const two = strFromU8((await archive({ ...EVENT, url_entry_list: null }))['word/document.xml'])
+    const before = (x: string) => Number(/<w:pageBreakBefore\/>[\s\S]*?w:before="(\d+)"|w:before="(\d+)"[^>]*\/>\s*<w:pageBreakBefore\/>/.exec(x)?.slice(1).find(Boolean) ?? 0)
+    expect(before(two)).toBeGreaterThan(before(xml))
+  })
 })
+

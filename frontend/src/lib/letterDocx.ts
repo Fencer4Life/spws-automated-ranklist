@@ -23,7 +23,12 @@ import { qrPngBytes } from './qrCode'
 
 const ACCENT = '12467E'
 const GREY = '8A93A0'
-const QR_SIDE = 110
+/** The side of a QR code in the Word file, in pixels: 220 pixels are 58 mm on paper. */
+const QR_SIDE = 220
+/** The height of a label line of 18 pt with its space, in twentieths of a point. */
+const QR_LABEL_HEIGHT = 620
+/** The height of an A4 page that the QR codes can use, in twentieths of a point. */
+const QR_PAGE_HEIGHT = 13000
 
 const grey = (text: string) => new TextRun({ text, color: GREY })
 
@@ -46,7 +51,6 @@ function link(label: string, url: string): Paragraph {
 
 const BORDER = { style: BorderStyle.SINGLE, size: 4, color: 'D5DAE2' }
 const BORDERS = { top: BORDER, bottom: BORDER, left: BORDER, right: BORDER }
-const NO_BORDER = { style: BorderStyle.NONE, size: 0, color: 'FFFFFF' }
 
 function table(rows: (string | TextRun)[][], widths: number[]): Table {
   return new Table({
@@ -163,26 +167,24 @@ export async function buildLetterDocx(
     ['letter_docx_qr_lst', links.entryList],
     ['letter_docx_qr_map', links.map],
   ] as const).filter(([, url]) => url !== '')
+  // The QR codes have their own page: one code in each row, large, with a large
+  // label, and the same space above each one (the user, 21 Dec 2026: "SINGLE ROW
+  // EACH, spread them vertically on the page"). The organizer can cut the page.
   if (codes.length > 0) {
-    children.push(new Paragraph({ spacing: { before: 240 }, children: [] }))
-    children.push(new Table({
-      width: { size: codes.length * 2600, type: WidthType.DXA },
-      columnWidths: codes.map(() => 2600),
-      borders: { top: NO_BORDER, bottom: NO_BORDER, left: NO_BORDER, right: NO_BORDER, insideHorizontal: NO_BORDER, insideVertical: NO_BORDER },
-      rows: [new TableRow({
-        children: codes.map(([key, url]) => new TableCell({
-          width: { size: 2600, type: WidthType.DXA },
-          borders: { top: NO_BORDER, bottom: NO_BORDER, left: NO_BORDER, right: NO_BORDER },
-          children: [
-            new Paragraph({
-              alignment: AlignmentType.CENTER,
-              children: [new ImageRun({ type: 'png', data: qrPngBytes(url, 8), transformation: { width: QR_SIDE, height: QR_SIDE } })],
-            }),
-            new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: tr(key), bold: true, size: 18 })] }),
-          ],
-        })),
-      })],
-    }))
+    const block = QR_SIDE * 15 + QR_LABEL_HEIGHT
+    const space = Math.max(240, Math.floor((QR_PAGE_HEIGHT - codes.length * block) / (codes.length + 1)))
+    codes.forEach(([key, url], i) => {
+      children.push(
+        new Paragraph({
+          alignment: AlignmentType.CENTER,
+          pageBreakBefore: i === 0,
+          keepNext: true,
+          spacing: { before: space, after: 80 },
+          children: [new ImageRun({ type: 'png', data: qrPngBytes(url, 12), transformation: { width: QR_SIDE, height: QR_SIDE } })],
+        }),
+        new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: tr(key), bold: true, size: 36 })] }),
+      )
+    })
   }
 
   const footer = new Footer({
