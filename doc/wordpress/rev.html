@@ -1,0 +1,40 @@
+<!-- Reference copy of WordPress page /rev/, a Short page (FR-200; plan
+     doc/plans/shorter-registration-links-and-qr-codes-plan-2026-12-20.html, rev 4).
+     It sends the browser on to the revenue forecast. Not published yet: publish it only after
+     the user's word, first as a draft:
+       WP_PUBLISH_CONFIRM=yes scripts/wp_publish_page.py create --slug rev \
+         --title "Prognoza przychodu" --content-file doc/wordpress/rev.html --status draft
+     The script drops this note, fills @@SUPABASE_PROD_KEY@@ from SUPABASE_PROD_ANON_KEY
+     and never prints a key. -->
+<style>
+/* A Short page (FR-200): the theme's chrome is removed on THIS page only, with
+   the selectors of /znajdz-zawody/ (ADR-090 §7). The page shows one line while
+   short-link.js reads the link, then the browser moves on. */
+header.header,
+section.page-image,
+.entry-header,
+.entry-title,
+#slideout,
+#facebook,
+.footer-image,
+footer.footer,
+.footer-bottom {
+  display: none !important;
+}
+
+html, body { margin: 0 !important; padding: 0 !important; }
+#content.site-content,
+#primary.content,
+#primary.content > .content-area,
+.entry-content {
+  margin: 0 !important;
+  padding: 0 !important;
+  max-width: none !important;
+  width: 100% !important;
+}
+.spws-embed { margin: 0; padding: 24px 16px; font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; font-size: 18px; line-height: 1.5; text-align: center; }
+.spws-embed p { margin: 0 0 12px; }
+/* Guard: if wpautop ever reintroduces a <br> here, it costs no height. */
+.spws-embed br { display: none !important; }
+</style>
+<div class="spws-embed"><div id="spws-short" data-kind="rev" data-register-page="https://fencer4life.github.io/spws-automated-ranklist/register.html" data-supabase-url="https://ywgymtgcyturldazcpmw.supabase.co" data-supabase-key="@@SUPABASE_PROD_KEY@@"><p data-short="wait">Chwileczkę… / One moment…</p><p data-short="none" hidden>Ten link jest niepełny albo nie prowadzi do żadnych zawodów. / This link is incomplete or leads to no event.</p><noscript><p>Ta strona potrzebuje JavaScriptu. / This page needs JavaScript.</p></noscript><a data-short="calendar" href="/znajdz-zawody/">Kalendarz zawodów / Calendar of events</a></div><script type="module" src="https://fencer4life.github.io/spws-automated-ranklist/assets/short-link.js"></script></div>

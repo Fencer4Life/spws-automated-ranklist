@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1050 726" role="img" aria-label="Sequence diagram: an organizer opens the short XML download link. The short page checks the form of the token, writes it back as a UUID and sends the browser on to the XML page. The XML page sends the token to the database, which checks it" style="width:100%;height:auto;color:var(--ink,#0f1319)">
+  <defs>
+    <marker id="sqx-call" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="10" refX="10" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--accent,#12467e)"/></marker>
+    <marker id="sqx-open" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M1,1 L10,6 L1,11" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6"/></marker>
+    <marker id="sqx-call-r" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="10" refX="10" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--danger,#9e2418)"/></marker>
+    <marker id="sqx-open-r" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M1,1 L10,6 L1,11" fill="none" stroke="var(--danger,#9e2418)" stroke-width="1.6"/></marker>
+  </defs>
+  <rect x="4" y="4" width="1042" height="718" rx="6" fill="none" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4"/>
+  <path d="M4 4 h391 v15 l-8 8 H4 z" fill="var(--accent-soft,#dbe7f5)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4"/>
+  <text x="14" y="21" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="11.5" font-weight="700" fill="var(--accent,#12467e)">sd An organizer opens the short XML download link</text>
+  <rect x="206" y="36" width="438" height="618" rx="10" fill="var(--accent-soft,#dbe7f5)" fill-opacity="0.45" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.2" stroke-dasharray="3 4"/>
+  <text x="425" y="52" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="10.5" font-weight="700" letter-spacing="1" fill="var(--accent,#12467e)">WORDPRESS SERVER</text>
+  <rect x="816" y="36" width="168" height="618" rx="10" fill="var(--accent-soft,#dbe7f5)" fill-opacity="0.45" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.2" stroke-dasharray="3 4"/>
+  <text x="900" y="52" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="10.5" font-weight="700" letter-spacing="1" fill="var(--accent,#12467e)">PROD</text>
+  <path d="M70 138 L70 648" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <path d="M290 118 L290 648" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <path d="M560 118 L560 648" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <path d="M900 138 L900 648" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="70" cy="70" r="6.5" fill="var(--surface,#fff)"/><path d="M70 76.5 V90 M59 81 H81 M70 90 L61 102 M70 90 L79 102"/></g>
+  <text x="70" y="119" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">Organizer</text>
+  <text x="70" y="134" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">a person</text>
+  <rect x="214" y="68" width="152" height="50" rx="8" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.6"/>
+  <text x="290" y="89" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">Short page</text>
+  <text x="290" y="106" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">/xml/</text>
+  <rect x="484" y="68" width="152" height="50" rx="8" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.6"/>
+  <text x="560" y="89" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">XML page</text>
+  <text x="560" y="106" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">/pliki-zasilajace-xml-ftl/</text>
+  <g fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.6"><path d="M874 71 v24 a26 7 0 0 0 52 0 v-24"/><ellipse cx="900" cy="71" rx="26" ry="7"/></g>
+  <text x="900" y="119" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">Database</text>
+  <text x="900" y="134" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">tbl_ftl_export_token</text>
+  <rect x="285" y="194" width="10" height="192" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <rect x="555" y="378" width="10" height="116" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <rect x="895" y="412" width="10" height="48" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <rect x="10" y="260" width="978" height="314" rx="3" fill="none" stroke="var(--muted,#414b59)" stroke-width="1.2"/>
+  <path d="M10 260 h44 v12 l-7 7 H10 z" fill="var(--accent-soft,#dbe7f5)" stroke="var(--muted,#414b59)" stroke-width="1.2"/>
+  <text x="18" y="274" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="11" font-weight="700" fill="var(--accent,#12467e)">alt</text>
+  <rect x="57" y="261" width="144" height="18" rx="3" fill="var(--surface,#fff)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1"/>
+  <text x="62" y="274" font-family="system-ui,sans-serif" font-size="11.5" font-style="italic" fill="currentColor">[the form is correct]</text>
+  <path d="M10 510 H988" stroke="var(--muted,#414b59)" stroke-width="1.2" stroke-dasharray="7 4" fill="none"/>
+  <rect x="15" y="513" width="169" height="18" rx="3" fill="var(--surface,#fff)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1"/>
+  <text x="20" y="526" font-family="system-ui,sans-serif" font-size="11.5" font-style="italic" fill="currentColor">[the form is not correct]</text>
+  <path d="M70 194 L285 194" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#sqx-open)"/>
+  <text x="180" y="174" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">1 open the short link</text>
+  <text x="180" y="188" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">?k=&lt;22 characters&gt;</text>
+  <path d="M295 214 h30 v32 h-30" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#sqx-call)"/>
+  <text x="335" y="226" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">2 check the form: 22 characters,</text>
+  <text x="335" y="240" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">A–Z a–z 0–9 - _</text>
+  <path d="M295 298 h30 v32 h-30" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#sqx-call)"/>
+  <text x="335" y="310" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">3 write the same 16 bytes</text>
+  <text x="335" y="324" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">as a UUID of 36 characters</text>
+  <path d="M295 378 L555 378" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#sqx-open)"/>
+  <text x="425" y="358" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">4 send the browser on</text>
+  <text x="425" y="372" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">?k=&lt;UUID&gt;</text>
+  <path d="M565 412 L895 412" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#sqx-call)"/>
+  <text x="730" y="406" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">5 the events of this token</text>
+  <path d="M895 460 L565 460" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#sqx-open)"/>
+  <text x="730" y="440" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">6 the events, only if</text>
+  <text x="730" y="454" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">the token is valid</text>
+  <path d="M555 494 L70 494" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#sqx-open)"/>
+  <text x="425" y="488" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">7 the events and the XML files</text>
+  <path d="M290 558 L70 558" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#sqx-open)"/>
+  <text x="180" y="552" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">8 one line, no send on</text>
+  <path d="M576 594 h234 l10 10 v30 h-244 z" fill="var(--warn-soft,#f4e6c8)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.1"/>
+  <text x="586" y="610" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">The Short page does not check</text>
+  <text x="586" y="624" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">the token. Only the database does.</text>
+  <path d="M12 658 H1038" stroke="var(--line-strong,#b3bdcc)" stroke-width="1" fill="none"/>
+  <path d="M20 678 H52" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#sqx-call)"/>
+  <text x="60" y="682" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">call: the sender waits</text>
+  <path d="M220 678 H252" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#sqx-open)"/>
+  <text x="260" y="682" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">message: the sender does not wait</text>
+  <path d="M489 678 H521" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#sqx-open)"/>
+  <text x="529" y="682" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">answer</text>
+  <rect x="600" y="670" width="9" height="16" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <text x="628" y="682" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">a participant at work</text>
+  <g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="798" cy="672" r="3.2"/><path d="M798 675.2 V681 M793 677.5 H803 M798 681 L794 686 M798 681 L802 686"/></g>
+  <text x="822" y="682" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">person</text>
+  <rect x="22" y="695" width="28" height="14" rx="3" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.4"/>
+  <text x="60" y="706" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">part of our system</text>
+  <g fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"><path d="M201 697 v9 a10 3 0 0 0 20 0 v-9"/><ellipse cx="211" cy="697" rx="10" ry="3"/></g>
+  <text x="235" y="706" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">data store</text>
+  <rect x="321" y="695" width="28" height="14" rx="4" fill="var(--accent-soft,#dbe7f5)" fill-opacity="0.6" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.2" stroke-dasharray="3 4"/>
+  <text x="359" y="706" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">environment or platform</text>
+</svg>

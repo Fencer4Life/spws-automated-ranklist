@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Short links and QR codes · screens · sheet rev 2</title>
+<style>
+  :root{
+    --bg:#e8ecf3; --surface:#ffffff; --surface-2:#dce2ec;
+    --ink:#0f1319; --muted:#414b59; --faint:#6b7482;
+    --line:#c9d1dc; --line-strong:#b3bdcc;
+    --accent:#12467e; --accent-ink:#0d3763; --accent-soft:#dbe7f5;
+    --danger:#9e2418; --danger-soft:#f7ddd9;
+    --good:#0f5f37; --good-soft:#d8eede;
+    --warn:#7a4d02; --warn-soft:#f4e6c8;
+    --serif:"Iowan Old Style","Charter","Palatino Linotype",Palatino,Georgia,serif;
+    --sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,"Cascadia Code",Consolas,monospace;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --bg:#12151b; --surface:#1b2029; --surface-2:#232935;
+      --ink:#f1f4f8; --muted:#aeb8c6; --faint:#7c8797;
+      --line:#2c333f; --line-strong:#3c4552;
+      --accent:#8cbdec; --accent-ink:#a9d0f5; --accent-soft:#1a2a3c;
+      --danger:#f59a90; --danger-soft:#331d1a;
+      --good:#6cdc98; --good-soft:#15271b;
+      --warn:#e6bd6f; --warn-soft:#282011;
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#12151b; --surface:#1b2029; --surface-2:#232935;
+    --ink:#f1f4f8; --muted:#aeb8c6; --faint:#7c8797;
+    --line:#2c333f; --line-strong:#3c4552;
+    --accent:#8cbdec; --accent-ink:#a9d0f5; --accent-soft:#1a2a3c;
+    --danger:#f59a90; --danger-soft:#331d1a;
+    --good:#6cdc98; --good-soft:#15271b;
+    --warn:#e6bd6f; --warn-soft:#282011;
+  }
+  :root[data-theme="light"]{
+    --bg:#e8ecf3; --surface:#ffffff; --surface-2:#dce2ec;
+    --ink:#0f1319; --muted:#414b59; --faint:#6b7482;
+    --line:#c9d1dc; --line-strong:#b3bdcc;
+    --accent:#12467e; --accent-ink:#0d3763; --accent-soft:#dbe7f5;
+    --danger:#9e2418; --danger-soft:#f7ddd9;
+    --good:#0f5f37; --good-soft:#d8eede;
+    --warn:#7a4d02; --warn-soft:#f4e6c8;
+  }
+
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:20px;line-height:1.62;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:56rem;margin:0 auto;padding:60px 30px 110px}
+  code,.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+  code{background:var(--surface-2);color:var(--ink);padding:.1em .4em;border-radius:5px;font-size:.82em;font-weight:600;border:1px solid var(--line)}
+  a{color:var(--accent)}
+  a:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:2px}
+
+  .eyebrow{font-family:var(--mono);font-size:14px;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);margin:0 0 16px;font-weight:700}
+  h1{font-family:var(--serif);font-weight:700;font-size:clamp(38px,6vw,56px);line-height:1.06;letter-spacing:-.015em;margin:0 0 20px;text-wrap:balance;max-width:19ch;color:var(--ink)}
+  .dek{font-size:23px;line-height:1.5;color:var(--muted);margin:0 0 28px;max-width:56ch}
+  .dek b{color:var(--ink);font-weight:700}
+  .meta{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 8px}
+  .pill{display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);font-size:14px;letter-spacing:.02em;font-weight:600;padding:7px 13px;border-radius:7px;border:1px solid var(--line-strong);background:var(--surface);color:var(--muted)}
+  .pill .dot{width:8px;height:8px;border-radius:50%;background:var(--accent)}
+  .pill.warn .dot{background:var(--warn)}
+  .pill.danger .dot{background:var(--danger)}
+
+  .rule{height:2px;background:var(--line);border:0;margin:48px 0}
+  section{margin-top:52px}
+  .kicker{font-family:var(--mono);font-size:14px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:700;margin:0 0 10px}
+  h2{font-family:var(--serif);font-weight:700;font-size:33px;line-height:1.14;letter-spacing:-.012em;margin:0 0 18px;text-wrap:balance;color:var(--ink)}
+  h3{font-size:20px;font-weight:800;margin:26px 0 10px;letter-spacing:.005em;color:var(--ink)}
+  p{margin:0 0 16px;max-width:64ch}
+  ul,ol{margin:0 0 16px;padding-left:1.4em;max-width:64ch}
+  li{margin:9px 0}
+  li::marker{color:var(--accent)}
+  strong{font-weight:700;color:var(--ink)}
+  em{font-style:italic;color:var(--ink)}
+
+  .note{border:1px solid var(--line);border-left-width:5px;border-radius:10px;background:var(--surface);padding:18px 22px;margin:20px 0;max-width:none}
+  .note>:last-child{margin-bottom:0}
+  .note .lede{font-weight:800;font-size:19px;margin:0 0 8px;display:flex;align-items:center;gap:11px}
+  .note p{max-width:62ch}
+  .note.danger{border-left-color:var(--danger);background:var(--danger-soft)}
+  .note.danger .lede{color:var(--danger)}
+  .note.good{border-left-color:var(--good);background:var(--good-soft)}
+  .note.good .lede{color:var(--good)}
+  .note.warn{border-left-color:var(--warn);background:var(--warn-soft)}
+  .note.warn .lede{color:var(--warn)}
+  .note.accent{border-left-color:var(--accent);background:var(--accent-soft)}
+  .note.accent .lede{color:var(--accent-ink)}
+  .tick{font-family:var(--mono);font-weight:800;font-size:17px}
+
+  .op{margin:22px 0}
+  .op-tag{display:inline-block;font-family:var(--mono);font-size:14px;font-weight:800;letter-spacing:.09em;padding:5px 12px;border-radius:6px;margin-bottom:2px;background:var(--surface-2);border:1px solid var(--line);color:var(--muted)}
+  .op-tag.c{color:var(--good);background:var(--good-soft);border-color:transparent}
+  .op-tag.u{color:var(--accent);background:var(--accent-soft);border-color:transparent}
+  .op-tag.d{color:var(--danger);background:var(--danger-soft);border-color:transparent}
+  .op .set{font-family:var(--mono);font-size:16px;color:var(--faint);margin-left:10px}
+
+  .tablewrap{overflow-x:auto;margin:18px 0;border:1px solid var(--line);border-radius:10px}
+  table{border-collapse:collapse;width:100%;font-size:17px;min-width:560px}
+  th,td{text-align:left;vertical-align:top;padding:13px 16px;border-bottom:1px solid var(--line)}
+  tr:last-child td{border-bottom:0}
+  thead th{background:var(--surface-2);font-family:var(--mono);font-size:13px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:700}
+  tbody tr:hover{background:var(--surface-2)}
+  td code{background:transparent;border:0;padding:0;font-size:.9em;color:var(--muted)}
+  .chip{font-family:var(--mono);font-size:13px;font-weight:800;letter-spacing:.03em;padding:3px 9px;border-radius:6px;white-space:nowrap}
+  .chip.over{color:var(--danger);background:var(--danger-soft)}
+  .chip.fill{color:var(--accent);background:var(--accent-soft)}
+  .chip.never{color:var(--good);background:var(--good-soft)}
+  .chip.warn{color:var(--warn);background:var(--warn-soft)}
+  .chip.plain{color:var(--muted);background:var(--surface-2);border:1px solid var(--line)}
+  .strike{text-decoration:line-through;color:var(--faint)}
+
+  pre.trace{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-left:5px solid var(--warn);border-radius:10px;padding:16px 20px;margin:18px 0;font-family:var(--mono);font-size:15px;line-height:1.7;color:var(--ink)}
+  pre.trace b{color:var(--danger)}
+
+  ol.steps{counter-reset:step;list-style:none;padding-left:0;max-width:64ch}
+  ol.steps>li{position:relative;padding-left:48px;margin:15px 0;min-height:32px}
+  ol.steps>li::before{counter-increment:step;content:counter(step);position:absolute;left:0;top:-2px;width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:16px;font-weight:800;background:var(--accent);color:#fff;border:0}
+  .foot{margin-top:60px;padding-top:24px;border-top:2px solid var(--line);font-size:15px;color:var(--faint);font-family:var(--mono)}
+  .pair{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start;margin:18px 0}
+  .pair figure,.one figure{margin:0}
+  figure img{display:block;max-width:100%;height:auto;border:1px solid var(--line);border-radius:8px;background:#fff}
+  figcaption{font-size:15px;color:var(--muted);margin-top:6px}
+  @media (max-width:760px){.pair{grid-template-columns:1fr}}
+</style>
+<div class="wrap">
+  <p class="eyebrow">Event form · WordPress Short pages · before and after sheet</p>
+  <h1>Short links and QR codes: the screens</h1>
+  <p class="dek">The Event form on PROD gets the switch <b>„Krótkie linki i kody QR (weteraniszermierki.pl)”</b>. Off, the form is as today. On, it shows the block <b>„Krótkie linki i kody QR”</b> after the revenue block. The four Short pages show one line when a link is not correct. Approve the screens and the texts <b>S1–S3</b> before a push. Rev 2 has the switch of plan rev 5, with pictures of the built code.</p>
+  <div class="meta">
+    <span class="pill"><span class="dot"></span>Sheet rev 2 · APPROVED 21 Dec 2026 (“Approve and sign”)</span>
+    <span class="pill">plan rev 5 · signed 20 Dec 2026</span>
+    <span class="pill">invented events and tokens</span>
+  </div>
+  <hr class="rule">
+
+  <section>
+    <p class="kicker">01 · Event form on PROD</p>
+    <h2>The section „Rejestracja SPWS”: today, switch off, switch on</h2>
+    <p>The pictures come from main (today) and from the branch <code>claude/shorter-links-and-qr-codes</code> (rev 5, built), with the same invented event (ID 87, TEST3-2026-2027). With the switch off, the only change is the switch and its line of help. With the switch on, the revenue link is short and the block of short links comes after it.</p>
+    <div class="pair">
+      <figure><img src="shorter-links-sheet/images/before__desktop__prod.png" alt="Today: the section Rejestracja SPWS on PROD with the long links."><figcaption>Today (main) · desktop · PROD</figcaption></figure>
+      <figure><img src="shorter-links-sheet/images/after5__desktop__prod-off.png" alt="Rev 5, the switch off: the switch Krótkie linki i kody QR (weteraniszermierki.pl) without a tick and its line of help; the long links as today; no block of short links."><figcaption>Rev 5 · switch off · desktop · PROD</figcaption></figure>
+    </div>
+    <div class="pair">
+      <figure><img src="shorter-links-sheet/images/after5__desktop__prod-on.png" alt="Rev 5, the switch on: the short revenue link and the block Krótkie linki i kody QR with Zapisy and Lista zgłoszonych, each with Kopiuj and Kod QR."><figcaption>Rev 5 · switch on · desktop · PROD</figcaption></figure>
+      <figure><img src="shorter-links-sheet/images/after5__desktop__prod-on-qr.png" alt="Rev 5, the switch on, after a click on Kod QR: the QR code of the link Zapisy with Pobierz PNG and Pobierz SVG; the button text is Ukryj kod QR."><figcaption>Rev 5 · switch on · QR code open · desktop · PROD</figcaption></figure>
+    </div>
+    <div class="pair">
+      <figure><img src="shorter-links-sheet/images/after5__phone__prod-on-qr.png" alt="Rev 5, the switch on, QR code open, at the phone width of 375 pixels with no horizontal scroll."><figcaption>Rev 5 · switch on · QR code open · phone 375 px · PROD</figcaption></figure>
+      <figure><img src="shorter-links-sheet/images/after5__desktop__cert.png" alt="Rev 5 on CERT: no switch; the line Krótki link i kod QR: panel PROD; the long revenue link."><figcaption>Rev 5 · desktop · CERT (no switch)</figcaption></figure>
+    </div>
+    <p>A tick shows the block at once. „Zapisz” writes the switch, only when it changed. When an admin removes the tick of „Włącz rejestrację SPWS”, the switch goes off with it.</p>
+  </section>
+
+  <section>
+    <p class="kicker">02 · Event form on CERT</p>
+    <h2>CERT shows a line in place of the links (D9, E3)</h2>
+    <p>A CERT event ID is not a PROD event ID. Thus the CERT form has no switch, shows „Krótki link i kod QR: panel PROD” and keeps the long revenue link (picture above, right).</p>
+    <div class="pair">
+      <figure><img src="shorter-links-sheet/images/before__desktop__cert.png" alt="Today: the section on CERT."><figcaption>Today (main) · desktop · CERT</figcaption></figure>
+      <figure><img src="shorter-links-sheet/images/after5__desktop__cert.png" alt="Rev 5 on CERT: the line Krótki link i kod QR: panel PROD."><figcaption>Rev 5 · desktop · CERT</figcaption></figure>
+    </div>
+  </section>
+
+  <section>
+    <p class="kicker">03 · Short pages</p>
+    <h2>A link that is not correct</h2>
+    <p>A correct link moves the browser on at once, so the page shows „Chwileczkę… / One moment…” for a moment only. A wrong link shows one line and the calendar link. The texts are in Polish and English, because organizers of EVF events read the XML link. The pictures show the reference copy without the theme of the site.</p>
+    <div class="pair">
+      <figure><img src="shorter-links-sheet/images/short__phone__reg-wrong.png" alt="The Short page /reg/ with a wrong link: Ten link jest niepełny albo nie prowadzi do żadnych zawodów. / This link is incomplete or leads to no event. Below it the link Kalendarz zawodów / Calendar of events."><figcaption>/reg/ · /lst/ · /rev/ · phone</figcaption></figure>
+      <figure><img src="shorter-links-sheet/images/short__phone__xml-wrong.png" alt="The Short page /xml/ with a wrong link: Ten link jest niepełny. / This link is incomplete. Below it the calendar link."><figcaption>/xml/ · phone</figcaption></figure>
+    </div>
+    <p>I checked the built script in Chromium and WebKit, with fakes of the database and of the file host. Each engine ran 7 cases, and 14 of 14 were correct. The cases are:</p>
+    <ul><li>the correct link of each of the four pages</li><li>an ID with no event</li><li>an address in place of an ID</li><li>a token of a wrong form</li></ul>
+  </section>
+
+  <section>
+    <p class="kicker">04 · Approve this</p>
+    <h2>Three points</h2>
+    <h3>S1 · The texts of the Event form block</h3>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Key</th><th>Polish</th><th>English</th></tr></thead>
+      <tbody><tr><td><code>event_short_links_label</code></td><td>Krótkie linki i kody QR (weteraniszermierki.pl)</td><td>Short links and QR codes (weteraniszermierki.pl)</td></tr><tr><td><code>event_short_links_hint</code></td><td>Włączone: formularz podaje krótkie linki i kody QR. Wyłączone: długie linki, jak dotąd. Oba rodzaje linków działają zawsze i prowadzą do tych samych stron.</td><td>On: the form gives the short links and the QR codes. Off: the long links, as before. Both kinds of links always work and open the same pages.</td></tr><tr><td><code>short_links_title</code></td><td>Krótkie linki i kody QR</td><td>Short links and QR codes</td></tr><tr><td><code>short_links_reg</code></td><td>Zapisy</td><td>Registration</td></tr><tr><td><code>short_links_lst</code></td><td>Lista zgłoszonych</td><td>Entry list</td></tr><tr><td><code>short_links_qr</code></td><td>Kod QR</td><td>QR code</td></tr><tr><td><code>short_links_qr_hide</code></td><td>Ukryj kod QR</td><td>Hide the QR code</td></tr><tr><td><code>short_links_png</code></td><td>Pobierz PNG</td><td>Download PNG</td></tr><tr><td><code>short_links_svg</code></td><td>Pobierz SVG</td><td>Download SVG</td></tr><tr><td><code>short_links_cert</code></td><td>Krótki link i kod QR: panel PROD</td><td>Short link and QR code: PROD panel</td></tr><tr><td><code>short_links_hint</code></td><td>Kod QR robi ta przeglądarka, bez zewnętrznej usługi. Kod zawiera sam link i nie wygasa.</td><td>This browser makes the QR code, with no outside service. The code holds the link itself and does not expire.</td></tr><tr><td><code>rev_link_copy</code> · <code>rev_link_copied</code> · <code>rev_link_inactive</code></td><td>Kopiuj · Skopiowano · Dostępne po włączeniu i zapisaniu rejestracji SPWS.</td><td>reused, not changed</td></tr></tbody>
+    </table></div>
+    <h3>S2 · The texts of the Short pages</h3>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Where</th><th>Text</th></tr></thead>
+      <tbody>
+        <tr><td>while the page reads</td><td>Chwileczkę… / One moment…</td></tr>
+        <tr><td>wrong link: /reg/, /lst/, /rev/</td><td>Ten link jest niepełny albo nie prowadzi do żadnych zawodów. / This link is incomplete or leads to no event.</td></tr>
+        <tr><td>wrong link: /xml/</td><td>Ten link jest niepełny. / This link is incomplete.</td></tr>
+        <tr><td>no JavaScript</td><td>Ta strona potrzebuje JavaScriptu. / This page needs JavaScript.</td></tr>
+        <tr><td>link</td><td>Kalendarz zawodów / Calendar of events → <code>/znajdz-zawody/</code></td></tr>
+        <tr><td>page titles</td><td>Zapisy · Lista zgłoszonych · Pliki XML · Prognoza przychodu</td></tr>
+      </tbody>
+    </table></div>
+    <h3>S3 · The PNG file</h3>
+    <p>The PNG file has 12 pixels a square and a quiet zone of 4 squares. Three lines go under the QR code: the event code in bold, the event name and the link without <code>https://</code>. The name of the file is <code>&lt;code&gt;-reg.png</code> or <code>&lt;code&gt;-lst.png</code>. jsdom has no canvas, so the tests check the lines and the file name. I check the PNG file in a browser after the release.</p>
+  </section>
+
+  <section>
+    <p class="kicker">05 · Found on the way</p>
+    <h2>Issues, numbered</h2>
+    <ul>
+      <li><b>I1 (old).</b> <code>main.ce.js</code> is above its size budget: 1,457 kB at HEAD against 1,300 kB. This change adds 5.5 kB, and the QR module is a separate file (build note B1). I did not change the budget.</li>
+      <li><b>I2 (old, environment).</b> <code>test_prod_mirror.py</code> errors in this worktree with HTTP 401: the worktree has no <code>.env</code>, so it reads the invalid token of the environment.</li>
+      <li><b>I3 (old).</b> The line „Konto do wpłat brak — rejestracji nie można włączyć” goes past the right edge of the section at the desktop width (pictures above, before and after). This change does not touch it.</li>
+      <li><b>I4 (blocker for the publish).</b> The WordPress server answers each automated request with a protection page („One moment, please…”), the publish script too. Check O1 (are the four names free) and the publish wait for it.</li>
+    </ul>
+  </section>
+
+  <p class="foot">Sheet rev 2 · 20 Dec 2026 · tools <code>doc/plans/shorter-links-sheet/tools/</code> (harness, capture.cjs) · invented events and tokens only</p>
+</div>
+</html>
