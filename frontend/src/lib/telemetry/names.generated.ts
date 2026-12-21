@@ -130,13 +130,13 @@ export const TELEMETRY_NAMES: Record<string, Record<string, string[]>> = {
       "components/EventCard.svelte:64"
     ],
     "filter-all-events": [
-      "components/CalendarView.svelte:64"
+      "components/CalendarView.svelte:65"
     ],
     "filter-ppw": [
-      "components/CalendarView.svelte:59"
+      "components/CalendarView.svelte:60"
     ],
     "filter-weapon": [
-      "components/CalendarView.svelte:46"
+      "components/CalendarView.svelte:47"
     ],
     "home-link": [
       "App.svelte:70",
@@ -399,6 +399,58 @@ export const TELEMETRY_NAMES: Record<string, Record<string, string[]>> = {
     ],
     "view-forecast": [
       "components/RevenueReport.svelte:13"
+    ]
+  },
+  "letter": {
+    "lang-toggle": [
+      "components/LangToggle.svelte:3"
+    ],
+    "letter-block": [
+      "components/LetterPage.svelte:69"
+    ],
+    "letter-calendar": [
+      "components/LetterPage.svelte:28"
+    ],
+    "letter-contact": [
+      "components/LetterPage.svelte:63"
+    ],
+    "letter-entry-list": [
+      "components/LetterPage.svelte:60"
+    ],
+    "letter-map": [
+      "components/LetterPage.svelte:37"
+    ],
+    "letter-own": [
+      "components/LetterPage.svelte:20"
+    ],
+    "letter-parts-link": [
+      "components/LetterPage.svelte:76"
+    ],
+    "letter-register": [
+      "components/LetterPage.svelte:52"
+    ]
+  },
+  "letter-parts": {
+    "lang-toggle": [
+      "components/LangToggle.svelte:3"
+    ],
+    "parts-copy": [
+      "components/LetterParts.svelte:51"
+    ],
+    "parts-copy-all": [
+      "components/LetterParts.svelte:19"
+    ],
+    "parts-pdf": [
+      "components/LetterParts.svelte:18"
+    ],
+    "parts-qr-copy": [
+      "components/LetterParts.svelte:46"
+    ],
+    "parts-qr-png": [
+      "components/LetterParts.svelte:49"
+    ],
+    "parts-word": [
+      "components/LetterParts.svelte:16"
     ]
   },
   "calculator": {

@@ -22,7 +22,7 @@ function rng(seed) {
 // The forms of the Form registry, with the views of an average day and the phone share.
 const FORMS = [
   ['ranklist', 46, 0.62], ['drilldown', 17, 0.64], ['calendar', 31, 0.66], ['registration', 9, 0.7], ['entrylist', 12, 0.58], ['ftl', 1.2, 0.1],
-  ['revenue', 0.8, 0.2], ['calculator', 6, 0.5], ['table', 4, 0.45], ['rules', 3, 0.55],
+  ['revenue', 0.8, 0.2], ['letter', 5, 0.75], ['letter-parts', 0.6, 0.35], ['calculator', 6, 0.5], ['table', 4, 0.45], ['rules', 3, 0.55],
 ]
 // A new form of the Form registry needs its line above: the guide of doc/claude/ui-telemetry.md.
 const NO_LINE = REGISTRY.map((f) => f.id).filter((id) => !FORMS.some(([form]) => form === id))

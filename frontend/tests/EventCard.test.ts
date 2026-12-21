@@ -730,3 +730,31 @@ describe('EventCard — the revenue forecast pill (REVFC.28)', () => {
     expect(card({ ...spws, bool_use_spws_registration: false }, { isAdmin: true }).querySelector('.revenue-link')).toBeNull()
   })
 })
+
+// ECLET.01–02 — the button „Komunikat” opens the own letter, else the Letter page
+// (FR-204; plan doc/plans/invitation-letter-ready-parts-plan-2026-12-21.html, P4 A).
+describe('ECLET — the invitation letter button of an SPWS event', () => {
+  const PAGE = 'https://example.org/register.html'
+  const spwsEvent = { txt_code: 'PPW3-2031-2032', txt_organizer_code: 'SPWS' }
+
+  it('ECLET.01: an SPWS event with an own letter opens the own letter', () => {
+    const c = card({ ...spwsEvent, url_invitation: 'https://host/komunikat.pdf' }, { registerPage: PAGE })
+    const link = c.querySelector('.invitation-link') as HTMLAnchorElement
+    expect(link.getAttribute('href')).toBe('https://host/komunikat.pdf')
+  })
+
+  it('ECLET.02: an SPWS event with no own letter opens the Letter page; a different organizer has no button', () => {
+    const c = card({ ...spwsEvent, url_invitation: null }, { registerPage: PAGE })
+    const link = c.querySelector('.invitation-link') as HTMLAnchorElement
+    expect(link).not.toBeNull()
+    expect(link.getAttribute('href')).toBe(`${PAGE}?event=PPW3-2031-2032&view=letter`)
+    expect(link.textContent!.trim()).toBe('Komunikat organizatora →')
+    const evf = card({ txt_code: 'PEW3efs-2031-2032', txt_organizer_code: 'EVF', url_invitation: null }, { registerPage: PAGE })
+    expect(evf.querySelector('.invitation-link')).toBeNull()
+    const noPage = card({ ...spwsEvent, url_invitation: null })
+    expect(noPage.querySelector('.invitation-link')).toBeNull()
+    // an event that ended has no button
+    const ended = card({ ...spwsEvent, url_invitation: null, dt_start: '2026-08-01', dt_end: '2026-08-02' }, { registerPage: PAGE })
+    expect(ended.querySelector('.invitation-link')).toBeNull()
+  })
+})

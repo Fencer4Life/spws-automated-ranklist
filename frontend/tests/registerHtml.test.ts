@@ -49,3 +49,22 @@ describe('REVFC.30 — register.html mounts the element the view names', () => {
     expect(document.body.style.background).toBe('')
   })
 })
+
+describe('LPAGE.08, LPARTS.09 — register.html mounts the two pages of the invitation letter', () => {
+  it('LPAGE.08: view=letter mounts spws-event-letter with the event and the database', () => {
+    const el = mount('?event=PPW3-2031-2032&view=letter')
+    expect(el.tagName.toLowerCase()).toBe('spws-event-letter')
+    expect(el.getAttribute('event')).toBe('PPW3-2031-2032')
+    expect(el.getAttribute('supabase-cert-url')).toBe('https://cert.test')
+    expect(el.hasAttribute('payee')).toBe(false)
+    // a light page, as the revenue report
+    expect(document.body.style.background).toBe('rgb(238, 241, 245)')
+  })
+  it('LPARTS.09: view=parts mounts spws-letter-parts with the event and the database', () => {
+    const el = mount('?event=PPW3-2031-2032&view=parts')
+    expect(el.tagName.toLowerCase()).toBe('spws-letter-parts')
+    expect(el.getAttribute('event')).toBe('PPW3-2031-2032')
+    expect(el.getAttribute('supabase-cert-key')).toBe('anon-cert')
+    expect(document.body.style.background).toBe('rgb(238, 241, 245)')
+  })
+})

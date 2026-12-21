@@ -132,6 +132,9 @@ describe('TR.02 — every key family built at runtime is complete', () => {
     { shape: 'rev_w_*', keys: unionOf('lib/types.ts', 'WeaponType').map((w) => `rev_w_${w}`), why: 'revenue forecast weapons' },
     // ADR-129 release 3 (R10) — the weapon of a result in the row of a new fencer that waits.
     { shape: 'fencer_new_weapon_*', keys: unionOf('lib/types.ts', 'WeaponType').map((w) => `fencer_new_weapon_${w}`), why: 'new fencer row, weapon of the result' },
+    // FR-202, FR-203 — the invitation letter: the weapon names and the fee lines of one, two and three weapons.
+    { shape: 'letter_weapon_*', keys: unionOf('lib/types.ts', 'WeaponType').map((w) => `letter_weapon_${w.toLowerCase()}`), why: 'invitation letter weapons' },
+    { shape: 'letter_fee_*', keys: range(1, 3).map((n) => `letter_fee_${n}`), why: 'invitation letter, fee by number of weapons' },
     { shape: 'rev_g_*', keys: unionOf('lib/types.ts', 'GenderType').map((g) => `rev_g_${g}`), why: 'revenue forecast gender letter' },
   ]
 

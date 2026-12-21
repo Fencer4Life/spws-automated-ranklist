@@ -1,0 +1,750 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Invitation letter as a proposal of ready parts · plan · rev 2</title>
+<style>
+  :root{
+    --bg:#e8ecf3; --surface:#ffffff; --surface-2:#dce2ec;
+    --ink:#0f1319; --muted:#414b59; --faint:#6b7482;
+    --line:#c9d1dc; --line-strong:#b3bdcc;
+    --accent:#12467e; --accent-ink:#0d3763; --accent-soft:#dbe7f5;
+    --danger:#9e2418; --danger-soft:#f7ddd9;
+    --good:#0f5f37; --good-soft:#d8eede;
+    --warn:#7a4d02; --warn-soft:#f4e6c8;
+    --serif:"Iowan Old Style","Charter","Palatino Linotype",Palatino,Georgia,serif;
+    --sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,"Cascadia Code",Consolas,monospace;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --bg:#12151b; --surface:#1b2029; --surface-2:#232935;
+      --ink:#f1f4f8; --muted:#aeb8c6; --faint:#7c8797;
+      --line:#2c333f; --line-strong:#3c4552;
+      --accent:#8cbdec; --accent-ink:#a9d0f5; --accent-soft:#1a2a3c;
+      --danger:#f59a90; --danger-soft:#331d1a;
+      --good:#6cdc98; --good-soft:#15271b;
+      --warn:#e6bd6f; --warn-soft:#282011;
+    }
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:20px;line-height:1.62;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:60rem;margin:0 auto;padding:60px 30px 110px}
+  code,.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+  code{background:var(--surface-2);color:var(--ink);padding:.1em .4em;border-radius:5px;font-size:.82em;font-weight:600;border:1px solid var(--line)}
+  a{color:var(--accent)}
+  .eyebrow{font-family:var(--mono);font-size:14px;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);margin:0 0 16px;font-weight:700}
+  h1{font-family:var(--serif);font-weight:700;font-size:clamp(38px,6vw,56px);line-height:1.06;letter-spacing:-.015em;margin:0 0 20px;text-wrap:balance;max-width:19ch;color:var(--ink)}
+  .dek{font-size:23px;line-height:1.5;color:var(--muted);margin:0 0 28px;max-width:56ch}
+  .dek b{color:var(--ink);font-weight:700}
+  .meta{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 8px}
+  .pill{display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);font-size:14px;letter-spacing:.02em;font-weight:600;padding:7px 13px;border-radius:7px;border:1px solid var(--line-strong);background:var(--surface);color:var(--muted)}
+  .pill .dot{width:8px;height:8px;border-radius:50%;background:var(--accent)}
+  .pill.warn .dot{background:var(--warn)}
+  section{margin-top:52px}
+  .kicker{font-family:var(--mono);font-size:14px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:700;margin:0 0 10px}
+  h2{font-family:var(--serif);font-weight:700;font-size:33px;line-height:1.14;letter-spacing:-.012em;margin:0 0 18px;text-wrap:balance;color:var(--ink)}
+  h3{font-size:20px;font-weight:800;margin:26px 0 10px;letter-spacing:.005em;color:var(--ink)}
+  p{margin:0 0 16px;max-width:64ch}
+  ul,ol{margin:0 0 16px;padding-left:1.4em;max-width:64ch}
+  li{margin:9px 0}
+  li::marker{color:var(--accent)}
+  strong{font-weight:700;color:var(--ink)}
+  .note{border:1px solid var(--line);border-left-width:5px;border-radius:10px;background:var(--surface);padding:18px 22px;margin:20px 0;max-width:none}
+  .note>:last-child{margin-bottom:0}
+  .note .lede{font-weight:800;font-size:19px;margin:0 0 8px}
+  .note.good{border-left-color:var(--good);background:var(--good-soft)}
+  .note.good .lede{color:var(--good)}
+  .note.warn{border-left-color:var(--warn);background:var(--warn-soft)}
+  .note.warn .lede{color:var(--warn)}
+  .note.accent{border-left-color:var(--accent);background:var(--accent-soft)}
+  .note.accent .lede{color:var(--accent-ink)}
+  .tablewrap{overflow-x:auto;margin:18px 0;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+  table{border-collapse:collapse;width:100%;font-size:17px;min-width:560px}
+  th,td{text-align:left;vertical-align:top;padding:12px 15px;border-bottom:1px solid var(--line)}
+  tr:last-child td{border-bottom:0}
+  thead th{background:var(--surface-2);font-family:var(--mono);font-size:13px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:700}
+  td code{background:transparent;border:0;padding:0;font-size:.9em;color:var(--muted)}
+  .chip{font-family:var(--mono);font-size:13px;font-weight:800;letter-spacing:.03em;padding:3px 9px;border-radius:6px;white-space:nowrap}
+  .chip.good{color:var(--good);background:var(--good-soft)}
+  .chip.warn{color:var(--warn);background:var(--warn-soft)}
+  .chip.over{color:var(--danger);background:var(--danger-soft)}
+  .chip.plain{color:var(--muted);background:var(--surface-2);border:1px solid var(--line)}
+  .rec{font-family:var(--mono);font-size:13px;font-weight:800;color:var(--good);background:var(--good-soft);padding:2px 8px;border-radius:6px;white-space:nowrap}
+  .foot{margin-top:60px;padding-top:24px;border-top:2px solid var(--line);font-size:15px;color:var(--faint);font-family:var(--mono)}
+  .num{text-align:right;font-family:var(--mono)}
+
+  /* ---------- mockups: fixed paper colours, the same in light and dark ---------- */
+  .mk{margin:26px 0 44px}
+  .mk-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:12px;margin:0 0 6px}
+  .mk-head b{font-family:var(--serif);font-size:26px}
+  .mk-row{display:flex;flex-wrap:wrap;gap:28px;align-items:flex-start;margin-top:16px}
+  .mk-side{flex:1 1 260px;font-size:17px}
+  .mk-side ul{padding-left:1.2em}
+  .paper,.phone,.card{--p-ink:#161b24;--p-mut:#55606f;--p-line:#d5dae2;--p-acc:#12467e;--p-red:#b3261e;--p-soft:#eef3f9;color:var(--p-ink);background:#fff;font-family:var(--sans);line-height:1.4;text-align:left}
+  .paper{flex:0 1 560px;min-width:300px;border:1px solid #c9cfd8;box-shadow:0 6px 22px rgba(0,0,0,.16);padding:26px 30px 18px;font-size:12.5px;aspect-ratio:210/297;display:flex;flex-direction:column}
+  .phone{flex:0 0 320px;border:9px solid #1d222b;border-radius:34px;box-shadow:0 6px 22px rgba(0,0,0,.2);overflow:hidden;font-size:14px}
+  .phone .scr{padding:0 0 14px}
+  .card{flex:0 0 400px;max-width:100%;aspect-ratio:1/1;box-shadow:0 6px 22px rgba(0,0,0,.2);display:flex;flex-direction:column;font-size:14px;overflow:hidden}
+  .lg{display:flex;align-items:center;justify-content:center;border:1.5px dashed #9aa4b2;color:#6b7482;font-family:var(--mono);font-size:9px;font-weight:700;letter-spacing:.05em;text-align:center;border-radius:6px;background:#f6f8fb;line-height:1.2}
+  .lg.org{width:74px;height:74px;flex:0 0 auto}
+  .lg.sp{width:62px;height:30px}
+  .spws{height:34px;width:auto;background:#fff;border-radius:4px}
+  .qr{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10px;font-weight:700;text-align:center;color:var(--p-ink)}
+  .qr svg{width:74px;height:74px;display:block}
+  .qr small{font-weight:500;color:var(--p-mut);font-family:var(--mono);font-size:8.5px}
+  .p-code{font-family:var(--mono);font-size:10px;color:var(--p-mut);letter-spacing:.04em}
+  .p-h{font-family:var(--serif);font-weight:700;font-size:21px;line-height:1.12;margin:2px 0 3px}
+  .p-k{font-family:var(--mono);font-size:9px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--p-acc);margin:11px 0 2px}
+  .p-foot{margin-top:auto;border-top:1px solid var(--p-line);padding-top:9px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .p-foot span{font-size:9px;color:var(--p-mut)}
+  .wp{display:inline-block;font-size:10px;font-weight:700;border:1px solid var(--p-acc);color:var(--p-acc);border-radius:20px;padding:1px 8px;margin-right:3px}
+  .lnk{color:var(--p-acc);text-decoration:underline;font-weight:600}
+  .paper p,.phone p,.card p{margin:0 0 5px;max-width:none}
+  .paper table,.phone table,.card table{min-width:0;font-size:inherit;width:100%}
+  .paper td,.phone td,.card td{padding:3px 6px 3px 0;border-bottom:1px solid var(--p-line)}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:4px 22px}
+  .tiles{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+  .tile{background:var(--p-soft);border-radius:8px;padding:8px 10px}
+  .tile b{display:block;font-size:15px;line-height:1.2}
+  .tile i{font-style:normal;font-family:var(--mono);font-size:9px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--p-acc)}
+  .hero{background:linear-gradient(160deg,#0f2f57,#12467e);color:#fff;padding:16px 16px 14px}
+  .hero .p-code{color:#bcd2ea}
+  .hero .p-h{font-size:22px}
+  .hero .wp{border-color:#fff;color:#fff}
+  .btn{display:block;text-align:center;font-weight:800;border-radius:11px;padding:11px 10px;margin:8px 14px 0;font-size:15px}
+  .btn.pri{background:var(--p-red);color:#fff}
+  .btn.sec{background:#fff;color:var(--p-acc);border:2px solid var(--p-acc)}
+  .btnrow{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 14px 0}
+  .btnrow .btn{margin:0;font-size:13px;padding:9px 6px}
+  .row{display:flex;gap:10px;align-items:flex-start;padding:10px 14px;border-bottom:1px solid var(--p-line)}
+  .row .ic{flex:0 0 30px;height:30px;border-radius:8px;background:var(--p-soft);display:flex;align-items:center;justify-content:center;font-size:15px}
+  .row b{display:block}
+  .row small{color:var(--p-mut)}
+  .acc{padding:10px 14px;border-bottom:1px solid var(--p-line);display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-weight:700}
+  .acc span{color:var(--p-mut);font-weight:400;font-size:11px;text-align:right}
+  .step{display:flex;gap:10px;padding:9px 14px 4px}
+  .step .n{position:relative;z-index:1;flex:0 0 26px;height:26px;border-radius:50%;background:var(--p-acc);color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;font-size:13px}
+  .step .b{flex:1;border-left:2px solid var(--p-line);margin-left:-23px;padding:0 0 8px 34px}
+  .step .b b{display:block;font-size:15px}
+  .step .b small{color:var(--p-mut);display:block}
+  .step .b .lnk{display:inline-block;margin-top:2px}
+  .inv{font-family:var(--mono);font-size:8.5px;color:#8a5a00;background:#fbefcf;border-radius:4px;padding:0 4px;white-space:nowrap}
+
+  q{font-style:italic}
+  ol.steps{counter-reset:step;list-style:none;padding-left:0;max-width:64ch}
+  ol.steps>li{position:relative;padding-left:48px;margin:15px 0;min-height:32px}
+  ol.steps>li::before{counter-increment:step;content:counter(step);position:absolute;left:0;top:-2px;width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:16px;font-weight:800;background:var(--accent);color:#fff}
+  .part{display:flex;gap:10px;align-items:center;margin:8px 14px 0;border:1px solid var(--p-line);border-radius:10px;padding:8px 10px}
+  .part svg{width:54px;height:54px;flex:0 0 auto}
+  .part b{display:block;font-size:13.5px}
+  .part small{display:block;color:var(--p-mut);font-size:11px;line-height:1.3}
+  .mini{display:flex;gap:6px;margin-top:5px}
+  .mini span{font-size:11px;font-weight:800;color:var(--p-acc);border:1.5px solid var(--p-acc);border-radius:7px;padding:2px 8px}
+  .tipbox{margin:8px 14px 0;background:#fbefcf;color:#5c3d00;border-radius:8px;padding:7px 10px;font-size:11.5px}
+  .ph{color:#8a93a0}
+  .pasted{position:relative;border:2px dashed #1f8a4c;background:#eefaf2;border-radius:8px;padding:10px 12px;margin:6px 0 10px}
+  .pasted .tag{position:absolute;top:-10px;right:10px;background:#1f8a4c;color:#fff;font-family:var(--sans);font-size:10px;font-weight:800;border-radius:10px;padding:1px 8px}
+  .adminbox{flex:0 1 560px;min-width:300px;background:#f4f6f9;color:#161b24;border:1px solid #c9cfd8;border-radius:10px;padding:14px 16px;font-size:13px;box-shadow:0 6px 22px rgba(0,0,0,.14);--p-acc:#12467e}
+  .ab-t{font-weight:800;font-size:14px;margin-bottom:8px}
+  .ab-r{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:8px}
+  .ab-r label{flex:0 0 100%;font-size:11px;color:#55606f}
+  .ab-r input{flex:1 1 220px;font:inherit;font-size:12px;padding:5px 8px;border:1px solid #b9c1cc;border-radius:6px;background:#fff;color:#161b24;min-width:0}
+  .ab-b{display:inline-block;font-weight:700;font-size:12px;border:1px solid #12467e;color:#12467e;border-radius:6px;padding:4px 10px;background:#fff}
+  .ab-b.pri{background:#12467e;color:#fff}
+  .ab-msg{background:#fff;border:1px dashed #b9c1cc;border-radius:8px;padding:8px 10px;margin:4px 0 8px;font-size:12px;color:#2b3442}
+  .ab-h{font-size:11px;color:#55606f;margin-top:8px}
+  .diagram-wrap{overflow-x:auto;margin:14px 0 18px}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="qr" viewBox="0 0 21 21">
+    <rect width="21" height="21" fill="#fff"/>
+    <g fill="#111">
+      <path d="M0 0h7v7H0zM1 1v5h5V1zM2 2h3v3H2zM14 0h7v7h-7zM15 1v5h5V1zM16 2h3v3h-3zM0 14h7v7H0zM1 15v5h5v-5zM2 16h3v3H2z" fill-rule="evenodd"/>
+      <path d="M8 0h1v2H8zM10 1h2v1h-2zM9 3h1v2H9zM11 3h2v1h-2zM8 6h2v1H8zM12 5h1v3h-1zM0 8h2v1H0zM3 9h2v1H3zM6 8h1v2H6zM8 8h3v1H8zM9 10h2v2H9zM12 9h2v1h-2zM15 8h1v2h-1zM17 9h3v1h-3zM20 11h1v2h-1zM0 11h1v2H0zM2 11h3v1H2zM6 12h2v1H6zM12 11h1v3h-1zM14 12h3v1h-3zM18 12h1v2h-1zM8 14h2v1H8zM10 15h1v3h-1zM12 15h3v1h-3zM16 14h1v3h-1zM18 16h3v1h-3zM8 17h1v3H8zM12 18h2v2h-2zM15 18h2v1h-2zM18 19h2v2h-2zM14 20h2v1h-2z"/>
+    </g>
+  </symbol>
+</svg>
+<div class="wrap">
+
+<p class="eyebrow">Plan · rev 2 · 21 Dec 2026 · decisions answered · not signed</p>
+<h1>The invitation letter is a proposal that the organizer can take, cut or refuse</h1>
+<p class="dek">This plan answers your question about the liberty of the organizer. The organizer owes us <b>no work</b>. We give ready parts, and the organizer takes all of them, some of them or none.</p>
+<div class="meta">
+  <span class="pill"><span class="dot"></span>release 1: no new table, no account, no form to fill</span>
+  <span class="pill"><span class="dot"></span>P1 to P12 answered on 21 Dec 2026</span>
+  <span class="pill warn"><span class="dot"></span>waits for the plan review</span>
+</div>
+<p>Read order: 01 your answers, 02 the answer to your question, 03 the UI mocks, 04 the diagrams, 05 the locked decisions. Sections 06 to 11 are the build details. The research page of this morning stays as it is: <code>doc/plans/invitation-letter-template-research-and-mockups-2026-12-21.html</code>.</p>
+
+<section>
+<p class="kicker">00 · Names</p>
+<h2>The names on this page</h2>
+<div class="tablewrap"><table>
+<thead><tr><th>Name</th><th>Definition</th><th>Source</th></tr></thead>
+<tbody>
+<tr><td>invitation letter</td><td>The document of the organizer about one SPWS event, „komunikat organizatora”. The database keeps its link in <code>tbl_event.url_invitation</code>.</td><td>the user, 21 Dec 2026, and ADR-087 §7</td></tr>
+<tr><td>own letter</td><td>The invitation letter that the organizer writes, for example the Word document of last year.</td><td>the user, 21 Dec 2026: “their own, last year, template, usually a word document”</td></tr>
+<tr><td>SPWS event</td><td>One entry of the Event database table (<code>tbl_event</code>).</td><td>the user, 28 Nov 2026</td></tr>
+<tr><td>part</td><td>One separate piece of content that the organizer can take alone, for example the fee table or one QR code.</td><td>the user, 21 Dec 2026: “take what they need from us and paste it to their own”</td></tr>
+<tr><td>Parts page</td><td>A new page for the organizer. It shows each part with a copy button, and it gives the Word file. Polish name: „Elementy do komunikatu”. Decision P1 A.</td><td>this plan, signed name of 21 Dec 2026</td></tr>
+<tr><td>Letter page</td><td>A new public page for the fencer. It shows the facts of the event from the event data. Polish name: „Strona komunikatu”. Decision P1 A.</td><td>this plan, mockup M2 of the research page</td></tr>
+<tr><td>Word file</td><td>A <code>.docx</code> file with the full proposal of the letter. The organizer can change each word.</td><td>the user, 21 Dec 2026</td></tr>
+<tr><td>Event form</td><td>The admin form of one event, section „Rejestracja SPWS”.</td><td><code>frontend/src/components/EventManager.svelte</code></td></tr>
+<tr><td>short link, QR code</td><td>As FR-200 and FR-201 define them. They are on <code>main</code> since 21 Dec 2026.</td><td><code>frontend/src/lib/shortLink.ts</code>, <code>frontend/src/lib/qrCode.ts</code></td></tr>
+</tbody></table></div>
+</section>
+
+<section>
+<p class="kicker">01 · Your answers</p>
+<h2>What you told me, and what I did with it</h2>
+<div class="tablewrap"><table>
+<thead><tr><th>No.</th><th>Your words</th><th>Result in this plan</th></tr></thead>
+<tbody>
+<tr><td>I1</td><td><q>always give full names no code repeat</q></td><td>The header shows „3 Puchar Polski Weteranów” or „Mistrzostwa Polski Weteranów”. The code stays below it in a smaller font. On PROD, 5 of the 6 SPWS events of season 2026-2027 have a name equal to the code. One function makes the name (P5 A). An admin types the 5 names in the Event form (P6 B).</td></tr>
+<tr><td>I2</td><td><q>read the fucking city it is Poznań</q></td><td>The city comes from <code>txt_location</code>. The venue name is optional. The map link uses the city and the address.</td></tr>
+<tr><td>I3</td><td><q>the registration end date is being changed frequently</q></td><td>This is the strongest reason for the QR codes. A QR code and a link do not change when the date changes. See rule L6.</td></tr>
+<tr><td>I5</td><td><q>we are releasing them now as we speak</q></td><td>The plan uses <code>shortLink.ts</code> and <code>qrCode.ts</code> of <code>main</code>. It builds no second QR code.</td></tr>
+<tr><td>I6</td><td><q>skip those</q></td><td>Closed.</td></tr>
+<tr><td>I7</td><td><q>read the .env file of the primary checkout</q></td><td>Section 09 has the permanent correction, with tests. It also says what went wrong this morning.</td></tr>
+<tr><td>I8</td><td><q>get a proper work directory</q></td><td>Done. I work in the session worktree, on branch <code>claude/organizer-invitation-letter-template</code>, equal to <code>origin/main</code>. The code graph has 25,751 nodes, and the documentation index is current.</td></tr>
+</tbody></table></div>
+<p>The ten decisions D1 to D10 of the research page are closed. Decisions P1 to P12 of this page replace them. Your answer of 21 Dec 2026: <q>P6 B P7 B the rest as recommended</q>.</p>
+</section>
+
+<section>
+<p class="kicker">02 · The answer to your question</p>
+<h2>How we give the organizer the maximum liberty</h2>
+<p>The principle is one sentence: <strong>the organizer owes us no work, and each thing that we give is optional.</strong> The research page had this wrong. It asked the organizer to fill a form of ours. A person who has a Word document of last year does not do that.</p>
+
+<h3>Four ways, and the organizer selects one</h3>
+<div class="tablewrap"><table>
+<thead><tr><th>Way</th><th>What the organizer does</th><th>What the organizer gets from us</th><th class="num">Work</th></tr></thead>
+<tbody>
+<tr><td><strong>0 · Nothing</strong></td><td>Nothing. The organizer does not open our pages.</td><td>The Letter page exists for the fencers from the day that an admin plans the event. The own letter goes out as before.</td><td class="num">0 taps</td></tr>
+<tr><td><strong>1 · Take parts</strong></td><td>Opens last year's Word document. Opens the Parts page. Copies the parts that are useful, for example the two QR codes and the fee table.</td><td>Correct links, QR codes, a map link, the fee table and the payment text. Each part pastes into Word with its format.</td><td class="num">1 tap for each part</td></tr>
+<tr><td><strong>2 · Take all</strong></td><td>Taps „Pobierz gotowy komunikat (Word)”. Changes the text in Word, or changes nothing.</td><td>A full letter as a Word file, with the event data, the QR codes, places for the logos and a proposed schedule.</td><td class="num">1 tap</td></tr>
+<tr><td><strong>3 · Refuse</strong></td><td>Sends the own letter to SPWS, as today.</td><td>The calendar button „Komunikat” opens the own letter. Our Letter page puts a button to the own letter at its top.</td><td class="num">as today</td></tr>
+</tbody></table></div>
+<p>The organizer can change the way at each moment. No way closes a different way. A later release can add a fifth way, where the organizer changes the text on our page. This plan does not build it (P10 A).</p>
+
+<h3>Eight rules that keep it easy for a lazy organizer</h3>
+<div class="tablewrap"><table>
+<thead><tr><th>Rule</th><th>Text</th><th>Why</th></tr></thead>
+<tbody>
+<tr><td>L1</td><td>The Parts page needs no account, no password and no private link.</td><td>The page shows only public event data. Each barrier loses organizers.</td></tr>
+<tr><td>L2</td><td>No download waits for an answer of the organizer. Each field has a value or stays out.</td><td>A form before the result is work before the reward.</td></tr>
+<tr><td>L3</td><td>The Word file is the first button.</td><td>Your words: the own template is usually a Word document.</td></tr>
+<tr><td>L4</td><td>Each part has its own „Kopiuj” button. A paste into Word keeps the table, the bold text and the links. A QR code copies as a picture and downloads as a PNG file.</td><td>The organizer takes one part and ignores the others.</td></tr>
+<tr><td>L5</td><td>The Parts page comes to the organizer. The Event form gives the admin a ready message with the link, for WhatsApp or e-mail.</td><td>The organizer does not look for the page.</td></tr>
+<tr><td>L6</td><td>Each thing that changes stays behind a QR code. The Parts page says: „Termin może się zmienić. Kod QR zawsze prowadzi do aktualnego terminu.”</td><td>The last day for entries changes frequently (I3). The own letter stays correct with no new edition.</td></tr>
+<tr><td>L7</td><td>The own letter has priority. We never replace the link of an own letter.</td><td>The organizer keeps full control of the official document.</td></tr>
+<tr><td>L8</td><td>Next year needs no work. The Parts page of the new event is ready on the day that an admin plans the event.</td><td>The value does not depend on a habit of the organizer.</td></tr>
+</tbody></table></div>
+
+<div class="note good">
+<p class="lede">Why this value lasts</p>
+<p>Release 1 stores no text of the organizer. Thus there is nothing that the organizer must keep current on our side. The organizer gets the benefit each year for one tap. SPWS gets a correct public page for each event, with or without the organizer.</p>
+</div>
+</section>
+
+<section>
+<p class="kicker">03 · UI changes</p>
+<h2>Four places change, with mocks</h2>
+<div class="note warn">
+<p class="lede">Invented values in the mocks</p>
+<p>Some values in the mocks are invented, and each has the mark <span class="inv" style="font-size:14px">inv.</span>. They are the start times, the contact data, the account number and the text of the own letter. The QR pictures are drawings, not real QR codes. The event data is <code>PPW3-2026-2027</code> on PROD of 21 Dec 2026.</p>
+</div>
+
+<!-- ============ U1 ============ -->
+<div class="mk">
+<div class="mk-head"><b>U1 · Parts page</b><span class="chip plain">new page, for the organizer</span><span class="chip plain">register.html?event=…&amp;view=parts</span></div>
+<div class="mk-row">
+<div class="phone verbatim"><div class="scr">
+  <div class="hero">
+    <div class="p-k" style="color:#bcd2ea;margin:0">Elementy do komunikatu</div>
+    <div class="p-h">3 Puchar Polski Weteranów</div>
+    <div class="p-code">PPW3-2026-2027 · Poznań · 30–31 stycznia 2027</div>
+  </div>
+  <p style="padding:10px 14px 0;font-size:14px"><b>Weź to, czego potrzebujesz.</b> Nic nie musisz wypełniać.</p>
+  <div class="btn pri">Pobierz gotowy komunikat (Word)</div>
+  <div class="btnrow"><div class="btn sec">Pobierz PDF</div><div class="btn sec">Kopiuj cały tekst</div></div>
+  <div class="p-k" style="padding:6px 14px 0">Albo wklej pojedyncze elementy do swojego komunikatu</div>
+  <div class="part"><svg><use href="#qr"/></svg><div><b>Kod QR: zgłoszenia</b><small>weteraniszermierki.pl/reg/?evt=…</small><div class="mini"><span>Kopiuj obraz</span><span>Pobierz PNG</span></div></div></div>
+  <div class="part"><svg><use href="#qr"/></svg><div><b>Kod QR: lista zgłoszonych</b><small>weteraniszermierki.pl/lst/?evt=…</small><div class="mini"><span>Kopiuj obraz</span><span>Pobierz PNG</span></div></div></div>
+  <div class="part"><svg><use href="#qr"/></svg><div><b>Kod QR: dojazd</b><small>Mapy Google · Poznań, ul. Młyńska 15</small><div class="mini"><span>Kopiuj obraz</span><span>Pobierz PNG</span></div></div></div>
+  <div class="tipbox">Termin zgłoszeń może się zmienić. Kod QR zawsze prowadzi do aktualnego terminu.</div>
+  <div class="part txt"><div><b>Termin i miejsce</b><small>30–31 stycznia 2027 (sobota–niedziela)<br>Poznań, ul. Młyńska 15</small><div class="mini"><span>Kopiuj</span></div></div></div>
+  <div class="part txt"><div><b>Opłata startowa</b><small>1 broń 250 zł · 2 bronie 350 zł · 3 bronie 400 zł (tabela)</small><div class="mini"><span>Kopiuj</span></div></div></div>
+  <div class="part txt"><div><b>Zgłoszenia</b><small>do 25 stycznia 2027 · link do formularza · link do listy</small><div class="mini"><span>Kopiuj</span></div></div></div>
+  <div class="part txt"><div><b>Płatność</b><small>odbiorca, numer konta, tytuł przelewu</small><div class="mini"><span>Kopiuj</span></div></div></div>
+  <div class="part txt"><div><b>Program (propozycja)</b><small>sobota: szpada · niedziela: floret, szabla</small><div class="mini"><span>Kopiuj</span></div></div></div>
+  <div class="part txt"><div><b>Zasady i potwierdzenie obecności</b><small>Regulamin SPWS · 45 minut przed startem</small><div class="mini"><span>Kopiuj</span></div></div></div>
+  <div style="padding:10px 14px 0;font-size:12px;color:var(--p-mut)"><b style="color:var(--p-ink)">Masz własny komunikat?</b> Wyślij go do SPWS jak zwykle. Kalendarz pokaże Twój plik.</div>
+</div></div>
+<div class="mk-side">
+<p><strong>For whom.</strong> The organizer, on a phone or a computer. This page is the answer to “take what they need from us”.</p>
+<ul>
+<li>The red button gives the full Word file with one tap.</li>
+<li>Each part is one card: a short view of the content and its buttons.</li>
+<li>„Kopiuj” puts the part on the clipboard in two forms: formatted text for Word, and plain text for WhatsApp.</li>
+<li>„Kopiuj obraz” puts the QR code on the clipboard as a picture. „Pobierz PNG” is the safe second way for an old browser.</li>
+<li>After a tap, the button says „Skopiowano” for 2 seconds.</li>
+<li>On a computer the cards stand in two columns. The content is the same.</li>
+<li>A part with no data does not show. An event with one weapon has one fee line and no schedule proposal.</li>
+</ul>
+</div>
+</div>
+</div>
+
+<!-- ============ U2 ============ -->
+<div class="mk">
+<div class="mk-head"><b>U2 · Word file</b><span class="chip plain">.docx download</span><span class="chip plain">each word is editable</span></div>
+<div class="mk-row">
+<div class="paper verbatim">
+  <div style="display:flex;gap:14px;align-items:center;border-bottom:2px solid var(--p-acc);padding-bottom:10px">
+    <div class="lg org">[LOGO<br>ORGANIZATORA]</div>
+    <div>
+      <div class="p-k" style="margin:0">Komunikat organizatora</div>
+      <div class="p-h">3 Puchar Polski Weteranów</div>
+      <div class="p-code">PPW3-2026-2027 &nbsp;·&nbsp; szpada · floret · szabla</div>
+    </div>
+  </div>
+  <p style="margin-top:9px"><b>Szanowni Państwo,</b> serdecznie zapraszamy do Poznania na 3 Puchar Polski Weteranów.</p>
+  <div class="two">
+    <div>
+      <div class="p-k">Organizatorzy</div>
+      <p>SPWS – Stowarzyszenie Polskich Weteranów Szermierki<br><span class="ph">[klub organizatora]</span></p>
+      <div class="p-k">Termin i miejsce</div>
+      <p><b>30–31 stycznia 2027</b> (sobota–niedziela)<br>Poznań, ul. Młyńska 15<br><span class="lnk">Pokaż na mapie Google</span></p>
+      <div class="p-k">Program <span class="ph">propozycja, do potwierdzenia</span></div>
+      <table><tr><td>sob. 30.01</td><td class="ph">[godz.]</td><td><b>szpada</b> K i M</td></tr><tr><td>niedz. 31.01</td><td class="ph">[godz.]</td><td><b>floret</b> K i M</td></tr><tr><td>niedz. 31.01</td><td class="ph">[godz.]</td><td><b>szabla</b> K i M</td></tr></table>
+      <div class="p-k">Zasady</div>
+      <p>Zawody zgodnie z Regulaminem SPWS. Mogą startować weterani i amatorzy, którzy w sezonie 2026/2027 kończą 30 lat, także z innych krajów.</p>
+    </div>
+    <div>
+      <div class="p-k">Zgłoszenia</div>
+      <p>do <b>25 stycznia 2027</b><br><span class="lnk">weteraniszermierki.pl/reg/?evt=…</span><br>Lista zgłoszonych: <span class="lnk">…/lst/?evt=…</span><br>Aktualny termin: zawsze pod kodem QR.</p>
+      <div class="p-k">Opłata startowa</div>
+      <table><tr><td>1 broń</td><td><b>250 zł</b></td></tr><tr><td>2 bronie</td><td><b>350 zł</b></td></tr><tr><td>3 bronie</td><td><b>400 zł</b></td></tr></table>
+      <div class="p-k">Płatność</div>
+      <p>Odbiorca i numer konta z danych zawodów <span class="inv">inv.</span><br>PL00 0000 0000 0000 0000 0000 0000<br>Tytuł: imię, nazwisko, broń, kategoria</p>
+      <div class="p-k">Potwierdzenie obecności</div>
+      <p>najpóźniej 45 minut przed startem danej broni</p>
+      <div class="p-k">Kontakt</div>
+      <p class="ph">[imię i nazwisko, telefon, e-mail]</p>
+    </div>
+  </div>
+  <div class="p-k">Warto dopisać <span class="ph">usuń, czego nie potrzebujesz</span></div>
+  <p class="ph" style="font-size:11px">[nagrody] · [noclegi] · [dojazd i parking] · [wyżywienie] · [kolacja po zawodach] · [ubezpieczenie NNW] · [zniżka dla członków SPWS] · [opieka medyczna]</p>
+  <div style="display:flex;gap:26px;justify-content:center;margin:6px 0">
+    <div class="qr"><svg><use href="#qr"/></svg>Zgłoszenia</div>
+    <div class="qr"><svg><use href="#qr"/></svg>Lista zgłoszonych</div>
+    <div class="qr"><svg><use href="#qr"/></svg>Dojazd</div>
+  </div>
+  <div class="p-foot"><img class="spws" src="../assets/SPWS-logo.png" alt="SPWS"><div class="lg sp">[SPONSOR]</div><div class="lg sp">[SPONSOR]</div><div class="lg sp">[SPONSOR]</div></div>
+</div>
+<div class="mk-side">
+<p><strong>For whom.</strong> The organizer who takes all (way 2), and the organizer who copies from Word to Word.</p>
+<ul>
+<li>The file is a normal Word document: headings, paragraphs, two tables and three pictures. It has no text boxes and no columns that break in OpenOffice.</li>
+<li>A grey text in square brackets is a place for the organizer: the logo, the club, the start times, the contact, the sponsors.</li>
+<li>The schedule is a proposal: epee on Saturday, foil and sabre on Sunday. The start times are empty (decision P3).</li>
+<li>The line „Warto dopisać” gives the ideas of the research page as words that the organizer keeps or deletes.</li>
+<li>The SPWS logo is in the footer. The sponsor places stand next to it.</li>
+<li>The mock shows two columns to save space. The real file has one column.</li>
+</ul>
+</div>
+</div>
+</div>
+
+<!-- ============ U3 ============ -->
+<div class="mk">
+<div class="mk-head"><b>U3 · The own letter after a paste</b><span class="chip plain">not our screen</span><span class="chip plain">the result of way 1</span></div>
+<div class="mk-row">
+<div class="paper verbatim" style="font-family:'Times New Roman',Times,serif;font-size:13.5px;aspect-ratio:auto">
+  <p style="text-align:center;font-weight:700;font-size:16px;margin-bottom:2px">KOMUNIKAT ORGANIZACYJNY</p>
+  <p style="text-align:center;font-weight:700">III Puchar Polski Weteranów – Poznań 2027 <span class="inv">inv.</span></p>
+  <p>1. ORGANIZATOR: <span class="inv">inv.</span> klub organizatora</p>
+  <p>2. TERMIN I MIEJSCE: 30–31 stycznia 2027 r., Poznań, ul. Młyńska 15</p>
+  <p>3. PROGRAM: sobota godz. 10.00 szpada, niedziela godz. 9.00 floret, godz. 13.00 szabla <span class="inv">inv.</span></p>
+  <p>4. ZGŁOSZENIA I OPŁATY:</p>
+  <div class="pasted" style="display:flex;gap:16px;align-items:center">
+    <div style="flex:1;font-family:var(--sans);font-size:12px"><table><tr><td>1 broń</td><td><b>250 zł</b></td></tr><tr><td>2 bronie</td><td><b>350 zł</b></td></tr><tr><td>3 bronie</td><td><b>400 zł</b></td></tr></table></div>
+    <div class="qr"><svg><use href="#qr"/></svg>Zgłoszenia</div>
+    <div class="qr"><svg><use href="#qr"/></svg>Lista zgłoszonych</div>
+    <span class="tag">wklejone z SPWS</span>
+  </div>
+  <p>5. NAGRODY: medale i dyplomy za miejsca 1–3. <span class="inv">inv.</span></p>
+  <p>6. KONTAKT: <span class="inv">inv.</span> organizator@example.org</p>
+</div>
+<div class="mk-side">
+<p><strong>What it shows.</strong> The organizer keeps the own document, its font and its numbered points. Two pastes add the fee table and two QR codes.</p>
+<ul>
+<li>The letter stays the letter of the organizer.</li>
+<li>The fencer gets working QR codes, and the last day for entries behind them is always current.</li>
+<li>The total work is two taps on the Parts page and two pastes in Word.</li>
+</ul>
+</div>
+</div>
+</div>
+
+<!-- ============ U4 ============ -->
+<div class="mk">
+<div class="mk-head"><b>U4 · Letter page</b><span class="chip plain">new page, for the fencer</span><span class="chip plain">register.html?event=…&amp;view=letter</span></div>
+<div class="mk-row">
+<div class="phone verbatim"><div class="scr">
+  <div class="hero">
+    <div class="p-h">3 Puchar Polski Weteranów</div><div class="p-code">PPW3-2026-2027</div>
+    <div style="margin-top:9px"><span class="wp">szpada</span><span class="wp">floret</span><span class="wp">szabla</span></div>
+  </div>
+  <div class="btn sec" style="margin-top:12px">📄 Komunikat organizatora (PDF)</div>
+  <div style="padding:2px 14px 6px;font-size:10px;color:var(--p-mut);text-align:center">widoczny, gdy organizator ma własny komunikat</div>
+  <div class="row"><div class="ic">📅</div><div><b>30–31 stycznia 2027</b><small>sobota–niedziela · Dodaj do kalendarza</small></div></div>
+  <div class="row"><div class="ic">📍</div><div><b>Poznań, ul. Młyńska 15</b><small class="lnk">Otwórz w Mapach Google</small></div></div>
+  <div class="row"><div class="ic">💳</div><div><b>250 zł · 350 zł · 400 zł</b><small>1 broń · 2 bronie · 3 bronie</small></div></div>
+  <div class="btn pri">Zgłoś się do 25 stycznia</div>
+  <div class="btnrow"><div class="btn sec">Lista zgłoszonych</div><div class="btn sec">Napisz do organizatora</div></div>
+  <div style="height:10px"></div>
+  <div class="acc">Płatność <span>▾</span></div>
+  <div class="acc">Zasady i potwierdzenie obecności <span>▾</span></div>
+  <div style="padding:10px 14px 0;display:flex;gap:8px;align-items:center;flex-wrap:wrap"><img class="spws" src="../assets/SPWS-logo.png" alt="SPWS" style="height:26px"><span style="font-size:10px;color:var(--p-mut)">Dla organizatora: elementy do komunikatu</span></div>
+</div></div>
+<div class="mk-side">
+<p><strong>For whom.</strong> The fencer. This is mockup M2 of the research page with only the content that needs no organizer.</p>
+<ul>
+<li>It exists for each planned SPWS event, with no work of a person.</li>
+<li>When the organizer has an own letter, its button stands first (rule L7).</li>
+<li>It shows no schedule, because the event data has no start times (decision P3).</li>
+<li>After the last day for entries, the red button says „Zgłoszenia zamknięte”.</li>
+<li>„Napisz do organizatora” shows only when the event has an organizer e-mail.</li>
+<li>The small link at the bottom opens the Parts page.</li>
+</ul>
+</div>
+</div>
+</div>
+
+<!-- ============ U5 ============ -->
+<div class="mk">
+<div class="mk-head"><b>U5 · Event form</b><span class="chip plain">admin</span><span class="chip plain">one new block in „Rejestracja SPWS”</span></div>
+<div class="mk-row">
+<div class="adminbox verbatim">
+  <div class="ab-t">Komunikat organizatora</div>
+  <div class="ab-r"><label>Strona komunikatu</label><input readonly value="…/register.html?event=PPW3-2026-2027&amp;view=letter"><span class="ab-b">Kopiuj</span><span class="ab-b">Otwórz</span></div>
+  <div class="ab-r"><label>Elementy dla organizatora</label><input readonly value="…/register.html?event=PPW3-2026-2027&amp;view=parts"><span class="ab-b">Kopiuj</span><span class="ab-b">Otwórz</span></div>
+  <div class="ab-msg">Dzień dobry, przygotowaliśmy elementy do komunikatu 3 Pucharu Polski Weteranów: kody QR, linki, tabelę opłat i gotowy plik Word. Można wziąć całość albo tylko to, co się przyda: [link]</div>
+  <div><span class="ab-b pri">Kopiuj wiadomość dla organizatora</span></div>
+  <div class="ab-h">Własny komunikat organizatora ma pierwszeństwo: wpisz jego adres w polu „URL komunikatu” jak dotąd.</div>
+</div>
+<div class="mk-side">
+<p><strong>For whom.</strong> The admin. The block gives the two links and one ready message (rule L5).</p>
+<ul>
+<li>The block shows for each event with SPWS as the organizer.</li>
+<li>The existing field of the letter link does not change.</li>
+<li>No new switch. The admin has nothing to turn on.</li>
+</ul>
+</div>
+</div>
+</div>
+
+<h3>U6 · Calendar card</h3>
+<p>Today the calendar card shows the button „Komunikat” only when <code>url_invitation</code> has a value (<code>EventCard.svelte</code>, line 390). With P4 A, an SPWS event with no own letter shows the same button, and the button opens the Letter page. The look of the card does not change.</p>
+</section>
+
+<section>
+<p class="kicker">04 · Diagrams</p>
+<h2>The solution in two diagrams</h2>
+<p>The flow diagram shows which part gives its output to which part. The sequence diagram shows who does what when an organizer takes parts. The solution has no clock, thus it has no timeline diagram.</p>
+<h3>Flow diagram</h3>
+<div class="diagram-wrap"><svg viewBox="0 0 960 446" role="img" aria-label="Flow diagram: the event data goes through the Letter content module to the Parts page and the Letter page, the organizer pastes ready parts into the own letter, and the calendar card opens the own letter or the Letter page" style="width:100%;height:auto;background:var(--surface,#fff);border:1px solid var(--line,#c9d1dc);border-radius:10px">
+<defs><marker id="fl-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--accent,#12467e)"/></marker></defs>
+<g font-family="system-ui,sans-serif" fill="var(--ink,#0f1319)">
+<g fill="var(--accent-soft,#dbe7f5)" stroke="var(--accent,#12467e)" stroke-width="1.5">
+<rect x="20" y="140" width="190" height="64" rx="8"/><rect x="255" y="140" width="190" height="64" rx="8"/>
+<rect x="490" y="30" width="190" height="64" rx="8"/><rect x="745" y="30" width="195" height="64" rx="8"/>
+<rect x="490" y="250" width="190" height="64" rx="8"/><rect x="745" y="250" width="195" height="64" rx="8"/>
+</g>
+<g fill="var(--surface-2,#dce2ec)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.5" stroke-dasharray="5 4">
+<rect x="745" y="140" width="195" height="64" rx="8"/><rect x="490" y="360" width="190" height="64" rx="8"/>
+</g>
+<g font-size="15" font-weight="700" text-anchor="middle">
+<text x="115" y="168">Event data</text><text x="350" y="168">Letter content</text>
+<text x="585" y="58">Parts page</text><text x="842" y="58">Ready parts</text>
+<text x="842" y="168">Own letter</text><text x="842" y="278">Calendar card</text>
+<text x="585" y="278">Letter page</text><text x="585" y="388">Fencer</text>
+</g>
+<g font-size="12" text-anchor="middle" fill="var(--muted,#414b59)">
+<text x="115" y="188">tbl_event, vw_calendar</text><text x="350" y="188">letterContent.ts (new)</text>
+<text x="585" y="78">view=parts (new)</text><text x="842" y="78">Word file, text, QR pictures</text>
+<text x="842" y="188">of the organizer, in Word</text><text x="842" y="298">button „Komunikat”</text>
+<text x="585" y="298">view=letter (new)</text><text x="585" y="408">reads on a phone</text>
+<text x="842" y="336">opens the Letter page when</text><text x="842" y="351">no own letter exists</text>
+</g>
+<g font-size="12" text-anchor="end" fill="var(--muted,#414b59)">
+<text x="832" y="121">the organizer pastes</text><text x="832" y="231">its link</text>
+</g>
+<g fill="none" stroke="var(--accent,#12467e)" stroke-width="2" marker-end="url(#fl-a)">
+<path d="M210 172H253"/><path d="M445 160C470 160 465 62 488 62"/><path d="M445 184C470 184 465 282 488 282"/>
+<path d="M680 62H743"/><path d="M842 94V138"/><path d="M842 204V248"/><path d="M585 314V358"/>
+<path d="M745 282H682" stroke-dasharray="6 4"/>
+</g>
+<text x="20" y="436" font-size="12" fill="var(--muted,#414b59)">Solid box: part of our system. Dashed box: a person or a document outside our system.</text>
+</g></svg>
+
+</div>
+<p>„Letter content” is one new module. The Letter page, the Parts page and the Word file read the same output of it. Thus the three never disagree.</p>
+<h3>Sequence diagram</h3>
+<div class="diagram-wrap"><svg viewBox="0 0 1050 920" role="img" aria-label="Sequence diagram: the admin sends the link of the Parts page, the organizer opens it and takes the Word file or one part" style="width:100%;height:auto;color:var(--ink,#0f1319)">
+  <defs>
+    <marker id="il-call" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="10" refX="10" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--accent,#12467e)"/></marker>
+    <marker id="il-open" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M1,1 L10,6 L1,11" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6"/></marker>
+    <marker id="il-call-r" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="10" refX="10" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--danger,#9e2418)"/></marker>
+    <marker id="il-open-r" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M1,1 L10,6 L1,11" fill="none" stroke="var(--danger,#9e2418)" stroke-width="1.6"/></marker>
+  </defs>
+  <rect x="4" y="4" width="1042" height="912" rx="6" fill="none" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4"/>
+  <path d="M4 4 h421 v15 l-8 8 H4 z" fill="var(--accent-soft,#dbe7f5)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4"/>
+  <text x="14" y="21" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="11.5" font-weight="700" fill="var(--accent,#12467e)">sd The organizer takes ready parts for the own letter</text>
+  <path d="M60 120 L60 842" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <path d="M230 120 L230 842" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <path d="M420 100 L420 842" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <path d="M650 100 L650 842" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <path d="M900 120 L900 842" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="60" cy="52" r="6.5" fill="var(--surface,#fff)"/><path d="M60 58.5 V72 M49 63 H71 M60 72 L51 84 M60 72 L69 84"/></g>
+  <text x="60" y="101" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">Admin</text>
+  <text x="60" y="116" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">SPWS</text>
+  <g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="230" cy="52" r="6.5" fill="var(--surface,#fff)"/><path d="M230 58.5 V72 M219 63 H241 M230 72 L221 84 M230 72 L239 84"/></g>
+  <text x="230" y="101" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">Organizer</text>
+  <text x="230" y="116" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">no account</text>
+  <rect x="344" y="50" width="152" height="50" rx="8" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.6"/>
+  <text x="420" y="71" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">Event form</text>
+  <text x="420" y="88" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">EventManager.svelte</text>
+  <rect x="574" y="50" width="152" height="50" rx="8" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.6"/>
+  <text x="650" y="71" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">Parts page</text>
+  <text x="650" y="88" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">view=parts (new)</text>
+  <g fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.6"><path d="M874 53 v24 a26 7 0 0 0 52 0 v-24"/><ellipse cx="900" cy="53" rx="26" ry="7"/></g>
+  <text x="900" y="101" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">Database</text>
+  <text x="900" y="116" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">vw_calendar</text>
+  <rect x="415" y="162" width="10" height="188" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <rect x="645" y="418" width="10" height="412" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <rect x="142" y="552" width="846" height="146" rx="3" fill="none" stroke="var(--muted,#414b59)" stroke-width="1.2"/>
+  <path d="M142 552 h44 v12 l-7 7 H142 z" fill="var(--accent-soft,#dbe7f5)" stroke="var(--muted,#414b59)" stroke-width="1.2"/>
+  <text x="150" y="566" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="11" font-weight="700" fill="var(--accent,#12467e)">opt</text>
+  <rect x="189" y="553" width="231" height="18" rx="3" fill="var(--surface,#fff)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1"/>
+  <text x="194" y="566" font-family="system-ui,sans-serif" font-size="11.5" font-style="italic" fill="currentColor">[the organizer wants the Word file]</text>
+  <rect x="142" y="716" width="846" height="102" rx="3" fill="none" stroke="var(--muted,#414b59)" stroke-width="1.2"/>
+  <path d="M142 716 h44 v12 l-7 7 H142 z" fill="var(--accent-soft,#dbe7f5)" stroke="var(--muted,#414b59)" stroke-width="1.2"/>
+  <text x="150" y="730" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="11" font-weight="700" fill="var(--accent,#12467e)">opt</text>
+  <rect x="189" y="717" width="200" height="18" rx="3" fill="var(--surface,#fff)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1"/>
+  <text x="194" y="730" font-family="system-ui,sans-serif" font-size="11.5" font-style="italic" fill="currentColor">[the organizer wants one part]</text>
+  <path d="M60 162 L415 162" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#il-call)"/>
+  <text x="145" y="156" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">open the event</text>
+  <path d="M425 196 L900 196" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#il-call)"/>
+  <text x="535" y="190" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">read the event</text>
+  <path d="M900 230 L425 230" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#il-open)"/>
+  <text x="775" y="224" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">the event data</text>
+  <path d="M60 264 L415 264" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#il-call)"/>
+  <text x="145" y="258" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">„Kopiuj wiadomość”</text>
+  <path d="M425 284 h30 v32 h-30" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#il-call)"/>
+  <text x="465" y="296" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">make the message</text>
+  <text x="465" y="310" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">with the link</text>
+  <path d="M415 350 L60 350" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#il-open)"/>
+  <text x="325" y="344" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">the message</text>
+  <path d="M60 384 L230 384" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#il-open)"/>
+  <text x="145" y="378" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">send the message</text>
+  <path d="M230 418 L645 418" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#il-call)"/>
+  <text x="325" y="412" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">open the link</text>
+  <path d="M655 452 L900 452" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#il-call)"/>
+  <text x="775" y="446" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">read the event</text>
+  <path d="M900 486 L655 486" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#il-open)"/>
+  <text x="775" y="480" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">the event data</text>
+  <path d="M655 506 h30 v32 h-30" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#il-call)"/>
+  <text x="695" y="518" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">make the parts</text>
+  <text x="695" y="532" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">and the QR codes</text>
+  <path d="M230 604 L645 604" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#il-call)"/>
+  <text x="325" y="598" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">„Pobierz Word”</text>
+  <path d="M655 624 h30 v24 h-30" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#il-call)"/>
+  <text x="695" y="639" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">make the .docx file</text>
+  <path d="M645 682 L230 682" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#il-open)"/>
+  <text x="535" y="676" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">the Word file</text>
+  <path d="M230 768 L645 768" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#il-call)"/>
+  <text x="325" y="762" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">„Kopiuj” on one part</text>
+  <path d="M645 802 L230 802" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#il-open)"/>
+  <text x="535" y="796" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">the part in the clipboard</text>
+  <path d="M12 852 H1038" stroke="var(--line-strong,#b3bdcc)" stroke-width="1" fill="none"/>
+  <path d="M20 872 H52" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#il-call)"/>
+  <text x="60" y="876" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">call: the sender waits</text>
+  <path d="M220 872 H252" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#il-open)"/>
+  <text x="260" y="876" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">message: the sender does not wait</text>
+  <path d="M489 872 H521" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#il-open)"/>
+  <text x="529" y="876" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">answer</text>
+  <rect x="600" y="864" width="9" height="16" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <text x="628" y="876" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">a participant at work</text>
+  <g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="798" cy="866" r="3.2"/><path d="M798 869.2 V875 M793 871.5 H803 M798 875 L794 880 M798 875 L802 880"/></g>
+  <text x="822" y="876" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">person</text>
+  <rect x="22" y="889" width="28" height="14" rx="3" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.4"/>
+  <text x="60" y="900" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">part of our system</text>
+  <g fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"><path d="M201 891 v9 a10 3 0 0 0 20 0 v-9"/><ellipse cx="211" cy="891" rx="10" ry="3"/></g>
+  <text x="235" y="900" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">data store</text>
+</svg>
+</div>
+<p>The database is the database of the environment of the page. On PROD the links are short links. On CERT and LOCAL the links are the long links, because a short link holds the PROD event ID.</p>
+</section>
+
+<section>
+<p class="kicker">05 · Locked decisions</p>
+<h2>Twelve decisions, answered on 21 Dec 2026</h2>
+<p>You selected option B for P6 and P7, and option A for each other decision.</p>
+<div class="tablewrap"><table>
+<thead><tr><th>No.</th><th>Question</th><th>A</th><th>B</th></tr></thead>
+<tbody>
+<tr><td>P1</td><td>The Polish names of the two new pages.</td><td><span class="rec">selected</span> „Strona komunikatu” and „Elementy do komunikatu”.</td><td>Your names.</td></tr>
+<tr><td>P2</td><td>How does the browser make the Word file?</td><td><span class="rec">selected</span> With the open-source library <code>docx</code>, loaded at the first tap, as the QR module is. I check its licence and its size as the first build step.</td><td>A web page saved with a <code>.doc</code> ending, with no library. Word opens it, but the QR pictures can be lost.</td></tr>
+<tr><td>P3</td><td>Where does the proposed schedule show?</td><td><span class="rec">selected</span> Only in the Word file and on the Parts page, as a proposal with empty start times. Not on the public Letter page.</td><td>Also on the Letter page, with the note „do potwierdzenia”.</td></tr>
+<tr><td>P4</td><td>What does the calendar button „Komunikat” do for an SPWS event with no own letter?</td><td><span class="rec">selected</span> It opens the Letter page.</td><td>No button, as today.</td></tr>
+<tr><td>P5</td><td>How does a page get the full event name?</td><td><span class="rec">selected</span> One function. If <code>txt_name</code> is empty or equal to the code, it makes „3 Puchar Polski Weteranów” or „Mistrzostwa Polski Weteranów” from the code.</td><td>Only <code>txt_name</code>.</td></tr>
+<tr><td>P6</td><td>The 5 events of season 2026-2027 with a name equal to the code.</td><td>One data migration writes the 5 full names. Then the calendar shows them too.</td><td><span class="rec">selected</span> An admin types the 5 names in the Event form.</td></tr>
+<tr><td>P7</td><td>A short link for the Letter page.</td><td>Yes: <code>/kom/?evt=&lt;ID&gt;</code>, one more Short page of the same kind as <code>/reg/</code>.</td><td><span class="rec">selected</span> Only the long link.</td></tr>
+<tr><td>P8</td><td>Languages.</td><td><span class="rec">selected</span> Polish and English for the two pages and the Word file, with the language switch that the registration page has.</td><td>Polish only.</td></tr>
+<tr><td>P9</td><td>How does „Pobierz PDF” work?</td><td><span class="rec">selected</span> The print view of the browser, with a page style for A4. No library.</td><td>A PDF library in the browser.</td></tr>
+<tr><td>P10</td><td>The fifth way: the organizer changes text, logos and sponsors on our page, and we store them. The picture card (mockup M5) needs this too.</td><td><span class="rec">selected</span> A second plan, after organizers use release 1. We then know what they take.</td><td>Plan it now.</td></tr>
+<tr><td>P11</td><td>The correction of I7 (section 09).</td><td><span class="rec">selected</span> In this plan, as its own commit before the feature.</td><td>A separate plan.</td></tr>
+<tr><td>P12</td><td>The telemetry names of section 08.</td><td><span class="rec">selected</span> The names as listed.</td><td>Your changes.</td></tr>
+</tbody></table></div>
+</section>
+
+<section>
+<p class="kicker">06 · Scenarios</p>
+<h2>Walk-through of seven scenarios</h2>
+<div class="tablewrap"><table>
+<thead><tr><th>No.</th><th>Scenario</th><th>What occurs</th></tr></thead>
+<tbody>
+<tr><td>S1</td><td>The organizer has last year's Word document and wants only the QR codes.</td><td>The admin sends the message of U5. The organizer opens the link on the computer, taps „Kopiuj obraz” two times and pastes two times. Nothing more.</td></tr>
+<tr><td>S2</td><td>The organizer has no document.</td><td>The organizer taps the red button and gets the Word file. The organizer writes the start times and the contact, and sends the file to SPWS.</td></tr>
+<tr><td>S3</td><td>The organizer never opens the link.</td><td>The Letter page exists. The calendar button opens it (P4 A). The fencers have the date, the place, the fee and the form.</td></tr>
+<tr><td>S4</td><td>The last day for entries moves after the letter went out.</td><td>An admin changes the date in the Event form. The Letter page and the form show the new date. The QR codes of the own letter stay correct. The printed date in the own letter is old, and the line „Aktualny termin: zawsze pod kodem QR” covers it.</td></tr>
+<tr><td>S5</td><td>An admin opens the Parts page on CERT.</td><td>The page works with the long links. It shows one line: „Krótkie linki i kody QR: tylko PROD”. No QR code of a CERT link goes into a letter by mistake.</td></tr>
+<tr><td>S6</td><td>The event does not use our registration.</td><td>The registration part and its QR code use the link of the organizer from <code>url_registration</code>. The entry list part shows only if <code>url_entry_list</code> has a value.</td></tr>
+<tr><td>S7</td><td>The event has one day and one weapon.</td><td>The fee part has one line. The schedule proposal has one line. The Word file has no empty table rows.</td></tr>
+</tbody></table></div>
+</section>
+
+<section>
+<p class="kicker">07 · Build</p>
+<h2>What the build changes</h2>
+<div class="tablewrap"><table>
+<thead><tr><th>File</th><th>Change</th></tr></thead>
+<tbody>
+<tr><td><code>frontend/src/lib/letterContent.ts</code> (new)</td><td>Makes the list of parts from one event of <code>vw_calendar</code>: the title, the plain text, the formatted text and the links of each part. Holds the name function of P5 and the schedule proposal.</td></tr>
+<tr><td><code>frontend/src/lib/letterDocx.ts</code> (new)</td><td>Makes the Word file from the list of parts. Loads at the first tap.</td></tr>
+<tr><td><code>frontend/src/components/LetterPage.svelte</code>, <code>frontend/src/ce/LetterElement.svelte</code> (new)</td><td>The Letter page, U4.</td></tr>
+<tr><td><code>frontend/src/components/LetterParts.svelte</code>, <code>frontend/src/ce/LetterPartsElement.svelte</code> (new)</td><td>The Parts page, U1.</td></tr>
+<tr><td><code>frontend/register.html</code></td><td>Two more values of <code>view</code>: <code>letter</code> and <code>parts</code>, next to <code>list</code>, <code>export</code> and <code>revenue</code>.</td></tr>
+<tr><td><code>frontend/src/lib/qrCode.ts</code></td><td><code>qrFileName</code> accepts two more kinds: the map and the letter.</td></tr>
+<tr><td><code>frontend/src/components/EventManager.svelte</code></td><td>The block of U5.</td></tr>
+<tr><td><code>frontend/src/components/EventCard.svelte</code></td><td>The button „Komunikat” for an SPWS event with no own letter (P4 A).</td></tr>
+<tr><td><code>frontend/src/lib/telemetry/registry.ts</code></td><td>Two new entries of the Form registry (section 08).</td></tr>
+<tr><td><code>frontend/src/lib/locales/pl.json</code>, <code>en.json</code></td><td>The new texts.</td></tr>
+<tr><td><code>scripts/supabase-token.sh</code>, <code>python/supabase_token.py</code></td><td>The correction of I7 (section 09).</td></tr>
+</tbody></table></div>
+<p>Release 1 adds no migration, no table, no column, no stored file and no workflow. Thus LOCAL, CERT and PROD behave the same, except for the short links, which are for PROD only as today.</p>
+
+<h3>Tests, written before the code</h3>
+<div class="tablewrap"><table>
+<thead><tr><th>ID</th><th>The test proves</th></tr></thead>
+<tbody>
+<tr><td>EVNAME.01–04</td><td>The name function: a name that differs from the code stays. A name equal to the code gives „3 Puchar Polski Weteranów”. An MPW code gives „Mistrzostwa Polski Weteranów”. An unknown code gives the code.</td></tr>
+<tr><td>LCONT.01–10</td><td>The list has each part of U1. The map link has the city and the address. One weapon gives one fee line. No link gives no entry list part. The schedule proposal is correct for one day and for two days. PROD gets the short links, and CERT gets the long links.</td></tr>
+<tr><td>LDOCX.01–05</td><td>The Word file is valid. It holds each part and three pictures. It has one column. The module is not in the main bundle.</td></tr>
+<tr><td>LPARTS.01–08</td><td>Each part has its buttons. A copy gives formatted text and plain text. A QR code copies as a picture. The button says „Skopiowano”. CERT shows its line. A part with no data does not show.</td></tr>
+<tr><td>LPAGE.01–07</td><td>The page shows the four facts. The button of the own letter stands first. The red button closes after the last day. The page has no schedule. The page links to the Parts page.</td></tr>
+<tr><td>EMLET.01–04</td><td>The block of the Event form: the two links, the message text with the full name, only for an SPWS event.</td></tr>
+<tr><td>ECLET.01–02</td><td>The calendar card: the button opens the own letter when one exists, else the Letter page.</td></tr>
+<tr><td>TMGATE</td><td>The gate of the Form registry passes with the two new forms.</td></tr>
+<tr><td>ENVTOKEN.07–09</td><td>Section 09.</td></tr>
+</tbody></table></div>
+<p>The definition of done is one command: <code>scripts/preflight.sh</code> exits 0.</p>
+</section>
+
+<section>
+<p class="kicker">08 · Telemetry</p>
+<h2>The telemetry names (ADR-126)</h2>
+<p>The two pages are new forms of the public site. Each control gets a <code>data-tm</code> name, and you sign the names. You accepted the names on 21 Dec 2026 (P12 A).</p>
+<div class="tablewrap"><table>
+<thead><tr><th>Control</th><th>Form</th><th>Telemetry name</th><th>Change</th></tr></thead>
+<tbody>
+<tr><td>„Pobierz gotowy komunikat (Word)”</td><td><code>letter-parts</code></td><td><code>parts-word</code></td><td>new</td></tr>
+<tr><td>„Pobierz PDF”</td><td><code>letter-parts</code></td><td><code>parts-pdf</code></td><td>new</td></tr>
+<tr><td>„Kopiuj cały tekst”</td><td><code>letter-parts</code></td><td><code>parts-copy-all</code></td><td>new</td></tr>
+<tr><td>„Kopiuj obraz” of a QR code</td><td><code>letter-parts</code></td><td><code>parts-qr-copy</code></td><td>new</td></tr>
+<tr><td>„Pobierz PNG” of a QR code</td><td><code>letter-parts</code></td><td><code>parts-qr-png</code></td><td>new</td></tr>
+<tr><td>„Kopiuj” of a text part</td><td><code>letter-parts</code></td><td><code>parts-copy</code></td><td>new</td></tr>
+<tr><td>Button of the own letter</td><td><code>letter</code></td><td><code>letter-own</code></td><td>new</td></tr>
+<tr><td>„Dodaj do kalendarza”</td><td><code>letter</code></td><td><code>letter-calendar</code></td><td>new</td></tr>
+<tr><td>Map link</td><td><code>letter</code></td><td><code>letter-map</code></td><td>new</td></tr>
+<tr><td>Red registration button</td><td><code>letter</code></td><td><code>letter-register</code></td><td>new</td></tr>
+<tr><td>„Lista zgłoszonych”</td><td><code>letter</code></td><td><code>letter-entry-list</code></td><td>new</td></tr>
+<tr><td>„Napisz do organizatora”</td><td><code>letter</code></td><td><code>letter-contact</code></td><td>new</td></tr>
+<tr><td>A closed block, for example „Płatność”</td><td><code>letter</code></td><td><code>letter-block</code></td><td>new</td></tr>
+<tr><td>Link to the Parts page</td><td><code>letter</code></td><td><code>letter-parts-link</code></td><td>new</td></tr>
+<tr><td>Calendar button „Komunikat”</td><td>calendar</td><td>its name of today</td><td>kept</td></tr>
+</tbody></table></div>
+<p>The counts answer one business question each month: how many organizers take the Word file, and which parts they copy. Decision P10 uses these counts.</p>
+</section>
+
+<section>
+<p class="kicker">09 · I7</p>
+<h2>The token file in a worktree: cause and permanent correction</h2>
+<p><strong>What went wrong this morning.</strong> The session start hook made a worktree for this session, with a link from its <code>.env</code> to the <code>.env</code> file of the primary checkout. Its report did not reach me at the start. I made a second worktree with <code>EnterWorktree</code>. That worktree had no <code>.env</code> file. <code>scripts/cloud-sql.sh</code> then used the old token of the environment and got HTTP 401.</p>
+<p><strong>Why it comes back.</strong> The link is the only protection, and only one of the ways to make a worktree adds the link. The token readers do not know the primary checkout.</p>
+<p><strong>The correction.</strong> The two token readers look for the file in this sequence:</p>
+<ol>
+<li>The <code>.env</code> file of the checkout.</li>
+<li>The <code>.env</code> file of the primary checkout, which <code>git rev-parse --git-common-dir</code> gives.</li>
+<li>The environment, only where no file has the token, as CI needs.</li>
+</ol>
+<div class="tablewrap"><table>
+<thead><tr><th>ID</th><th>The test proves</th></tr></thead>
+<tbody>
+<tr><td>ENVTOKEN.07</td><td><code>scripts/supabase-token.sh</code> in a worktree with no <code>.env</code> file gives the token of the primary checkout, not the token of the environment.</td></tr>
+<tr><td>ENVTOKEN.08</td><td><code>python/supabase_token.py</code> does the same.</td></tr>
+<tr><td>ENVTOKEN.09</td><td><code>scripts/cloud-sql.sh</code> reads the project references from the same file as the token.</td></tr>
+</tbody></table></div>
+<p>The correction amends ADR-036, which holds the rule that the file has priority over the environment. Until the correction is on <code>main</code>, I run the script of a checkout that has the file. I do not report the 401 as an issue.</p>
+</section>
+
+<section>
+<p class="kicker">10 · Decision record and documents</p>
+<h2>ADR draft and documentation</h2>
+<div class="note accent">
+<p class="lede">Draft ADR-133 · The invitation letter is a proposal of ready parts · Status: Proposed</p>
+<p><strong>Context.</strong> Organizers publish the invitation letter in four formats, and most keep a Word document from the year before. The letter repeats event data by hand, and the last day for entries changes frequently.</p>
+<p><strong>Decision.</strong> The system gives a Letter page for the fencer and a Parts page for the organizer, from the event data alone. The organizer takes the Word file, single parts or nothing. The own letter has priority. Release 1 stores no content of the organizer.</p>
+<p><strong>Alternatives.</strong> A form where the organizer writes the letter in our system: refused for release 1, because it asks for work before a reward. A Word template file in the repository: refused, because it does not hold the event data.</p>
+<p><strong>Consequences.</strong> Each planned SPWS event has a correct public page with no work of a person. The system cannot show a schedule, a logo or a sponsor of the organizer on its own pages before the second plan (P10).</p>
+</div>
+<p>The build adds three requirements to the specification and the RTM: FR-202 (Letter page), FR-203 (Parts page and Word file) and FR-204 (Event form block and calendar button). It adds the ADR to Appendix C. It changes the handbook pages <code>doc/handbook/subsystems/events-and-registration.html</code> and <code>doc/handbook/reference/registration-lifecycle.html</code>. It changes the telemetry section of <code>doc/handbook/subsystems/frontend-and-automation.html</code>. The two diagrams of section 04 go into <code>doc/assets/diagrams/</code> with the release.</p>
+</section>
+
+<section>
+<p class="kicker">11 · Next</p>
+<h2>The steps to the signature</h2>
+<ol class="steps">
+<li>The review session reviews this page.</li>
+<li>You sign the page in chat.</li>
+<li>An admin types the 5 full names in the Event form (P6 B).</li>
+<li>I write the tests, and I record the red result.</li>
+<li>I write the correction of I7 as the first commit.</li>
+<li>I write the code of the feature.</li>
+<li>I show you the before and after sheet of each screen.</li>
+</ol>
+</section>
+
+<p class="foot">Sources: PROD read-only queries of 21 Dec 2026. Code graph of <code>origin/main</code> (25,751 nodes). Files: <code>frontend/register.html</code>, <code>frontend/src/lib/shortLink.ts</code>, <code>frontend/src/lib/qrCode.ts</code>, <code>frontend/src/short-link.ts</code>, <code>frontend/src/components/EventManager.svelte</code>, <code>frontend/src/components/EventCard.svelte</code>, <code>frontend/src/lib/telemetry/registry.ts</code>, <code>scripts/cloud-sql.sh</code>, <code>scripts/supabase-token.sh</code>. Decisions: ADR-036, ADR-079, ADR-126, ADR-132. Rules: <code>doc/claude/planning.md</code>.</p>
+</div>
+
+</body>
+</html>

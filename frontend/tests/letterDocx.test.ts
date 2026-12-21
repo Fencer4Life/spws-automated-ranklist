@@ -1,0 +1,100 @@
+// @vitest-environment node
+// LDOCX.01–05 — the Word file of the invitation letter (FR-203; plan
+// doc/plans/invitation-letter-ready-parts-plan-2026-12-21.html, rev 2, signed
+// 21 Dec 2026). The test opens the file as the zip archive that a .docx is.
+// Each event in this file is invented.
+import { describe, it, expect } from 'vitest'
+import { readFileSync, readdirSync, statSync } from 'node:fs'
+import { join, relative } from 'node:path'
+import { unzipSync, strFromU8 } from 'fflate'
+import { buildLetterDocx } from '../src/lib/letterDocx'
+import { letterLinks, type LetterEvent } from '../src/lib/letterContent'
+import { qrPngBytes } from '../src/lib/qrCode'
+
+const SRC = join(__dirname, '..', 'src')
+const PAGE = 'https://example.org/register.html'
+const EVENT: LetterEvent = {
+  id_event: 87,
+  txt_code: 'PPW3-2031-2032',
+  txt_name: 'PPW3-2031-2032',
+  txt_location: 'Miastowo',
+  txt_venue_address: 'ul. Testowa 15',
+  dt_start: '2032-01-31',
+  dt_end: '2032-02-01',
+  arr_weapons: ['EPEE', 'FOIL', 'SABRE'],
+  num_entry_fee: 250,
+  num_entry_fee_2w: 350,
+  num_entry_fee_3w: 400,
+  txt_entry_fee_currency: 'PLN',
+  dt_registration_deadline: '2032-01-25',
+  url_registration: `${PAGE}?event=PPW3-2031-2032`,
+  url_entry_list: `${PAGE}?event=PPW3-2031-2032&view=list`,
+  url_invitation: null,
+  bool_use_spws_registration: true,
+  txt_payee: 'Klub Testowy',
+  txt_iban: 'PL00 0000 0000 0000 0000 0000 0000',
+  txt_organizer_email: null,
+}
+const PNG = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]
+
+async function archive(event: LetterEvent = EVENT) {
+  const links = letterLinks(event, { env: 'CERT', shortLinks: false, registerPage: PAGE })
+  const bytes = await buildLetterDocx(event, links, 'pl')
+  return unzipSync(bytes)
+}
+
+describe('LDOCX — the Word file', () => {
+  it('LDOCX.01: the file is a zip archive with the parts of a Word document', async () => {
+    const files = await archive()
+    expect(Object.keys(files)).toEqual(expect.arrayContaining(['[Content_Types].xml', 'word/document.xml']))
+    expect(strFromU8(files['word/document.xml'])).toMatch(/^<\?xml/)
+  })
+
+  it('LDOCX.02: the document holds the full name, the code and each part', async () => {
+    const xml = strFromU8((await archive())['word/document.xml'])
+    for (const text of [
+      'Komunikat organizatora', '3 Puchar Polski Weteranów', 'PPW3-2031-2032',
+      'Termin i miejsce', 'Miastowo, ul. Testowa 15', 'Opłata startowa', '350 zł',
+      'Zgłoszenia', '25 stycznia 2032', 'Płatność', 'Klub Testowy', 'Program', '[godz.]',
+      'Zasady', '45 minut', 'Kontakt', 'Warto dopisać', '[logo organizatora]',
+    ]) expect(xml, text).toContain(text)
+  })
+
+  it('LDOCX.03: the document holds three QR pictures, and a PNG file has the PNG signature', async () => {
+    const files = await archive()
+    const media = Object.keys(files).filter((f) => /^word\/media\/.*\.png$/.test(f))
+    expect(media).toHaveLength(3)
+    for (const f of media) expect(Array.from(files[f].slice(0, 8))).toEqual(PNG)
+    const png = qrPngBytes('https://weteraniszermierki.pl/reg/?evt=87', 8)
+    expect(Array.from(png.slice(0, 8))).toEqual(PNG)
+    // IHDR: width = height = (29 squares + 2 × 4 of the quiet zone) × 8 pixels.
+    const view = new DataView(png.buffer, png.byteOffset)
+    expect(view.getUint32(16)).toBe(37 * 8)
+    expect(view.getUint32(20)).toBe(37 * 8)
+  })
+
+  it('LDOCX.04: the document has one column, and an event with no entry list has two QR pictures', async () => {
+    const xml = strFromU8((await archive())['word/document.xml'])
+    expect(xml).not.toMatch(/<w:cols[^>]*w:num="[2-9]"/)
+    const files = await archive({ ...EVENT, url_entry_list: null })
+    expect(Object.keys(files).filter((f) => /^word\/media\/.*\.png$/.test(f))).toHaveLength(2)
+  })
+
+  it('LDOCX.05: no file imports the Word module or its library statically', () => {
+    const files: string[] = []
+    const walk = (dir: string) => {
+      for (const f of readdirSync(dir)) {
+        const p = join(dir, f)
+        if (statSync(p).isDirectory()) walk(p)
+        else if (/\.(ts|svelte|js)$/.test(f)) files.push(p)
+      }
+    }
+    walk(SRC)
+    const staticImport = /^\s*import\s(?!type\s)[^;]*?from\s+['"][^'"]*(lib\/letterDocx|\.\/letterDocx|docx)['"]/m
+    const offenders = files
+      .filter((f) => !/[\\/]lib[\\/]letterDocx\.ts$/.test(f))
+      .filter((f) => staticImport.test(readFileSync(f, 'utf8')))
+      .map((f) => relative(SRC, f))
+    expect(offenders).toEqual([])
+  })
+})

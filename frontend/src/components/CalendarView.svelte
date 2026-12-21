@@ -14,6 +14,7 @@
         onopenentrylist={openEntryListModal}
         {isAdmin}
         onopenrevenue={openRevenueReport}
+        registerPage={new URL(assetUrl('register.html'), window.location.href).href}
       />
     {/if}
     {#if revenueError}

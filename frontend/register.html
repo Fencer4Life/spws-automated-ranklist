@@ -55,6 +55,8 @@
         view === 'list' ? 'spws-entry-list'
         : view === 'export' ? 'spws-ftl-export'
         : view === 'revenue' ? 'spws-revenue-report'
+        : view === 'letter' ? 'spws-event-letter'
+        : view === 'parts' ? 'spws-letter-parts'
         : 'spws-registration';
       var el = document.createElement(tag);
       el.setAttribute('event', eventCode);
@@ -73,6 +75,12 @@
         el.setAttribute('k', params.get('k') || '');
         // The report is a light document (plan Q1 = A): the page around it is
         // its own light grey, not the dark frame of the other views.
+        document.body.style.background = '#eef1f5';
+        document.body.style.padding = '0';
+      }
+      if (tag === 'spws-event-letter' || tag === 'spws-letter-parts') {
+        // view=letter is the Letter page for a fencer (FR-202); view=parts gives the
+        // organizer the ready parts of the letter (FR-203). Light pages, as the report.
         document.body.style.background = '#eef1f5';
         document.body.style.padding = '0';
       }

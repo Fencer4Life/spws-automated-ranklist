@@ -1,0 +1,139 @@
+// LPARTS.01–08 — the Parts page of the invitation letter, „Elementy do komunikatu”
+// (FR-203; plan doc/plans/invitation-letter-ready-parts-plan-2026-12-21.html, rev 2,
+// signed 21 Dec 2026). Each event in this file is invented.
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
+import { render, fireEvent, waitFor } from '@testing-library/svelte'
+import LetterParts from '../src/components/LetterParts.svelte'
+import type { LetterEvent } from '../src/lib/letterContent'
+import { setLocale } from '../src/lib/locale.svelte'
+
+const PAGE = 'https://example.org/register.html'
+
+function ev(partial: Partial<LetterEvent> = {}): LetterEvent {
+  return {
+    id_event: 87,
+    txt_code: 'PPW3-2031-2032',
+    txt_name: 'PPW3-2031-2032',
+    txt_location: 'Miastowo',
+    txt_venue_address: 'ul. Testowa 15',
+    dt_start: '2032-01-31',
+    dt_end: '2032-02-01',
+    arr_weapons: ['EPEE', 'FOIL', 'SABRE'],
+    num_entry_fee: 250,
+    num_entry_fee_2w: 350,
+    num_entry_fee_3w: 400,
+    txt_entry_fee_currency: 'PLN',
+    dt_registration_deadline: '2032-01-25',
+    url_registration: `${PAGE}?event=PPW3-2031-2032`,
+    url_entry_list: `${PAGE}?event=PPW3-2031-2032&view=list`,
+    url_invitation: null,
+    bool_use_spws_registration: true,
+    txt_payee: 'Klub Testowy',
+    txt_iban: 'PL00 0000 0000 0000 0000 0000 0000',
+    txt_organizer_email: null,
+    ...partial,
+  }
+}
+
+function page(partial: Partial<LetterEvent> = {}, env: 'PROD' | 'CERT' = 'PROD', shortLinks = true) {
+  return render(LetterParts, { props: { event: ev(partial), env, shortLinks, registerPage: PAGE } })
+}
+
+class FakeItem {
+  constructor(public items: Record<string, Blob>) {}
+}
+
+describe('LPARTS — the Parts page', () => {
+  let written: FakeItem[] = []
+  beforeEach(() => {
+    setLocale('pl')
+    written = []
+    vi.stubGlobal('ClipboardItem', FakeItem)
+    Object.defineProperty(navigator, 'clipboard', {
+      configurable: true,
+      value: { write: vi.fn(async (items: FakeItem[]) => { written.push(...items) }), writeText: vi.fn(async () => {}) },
+    })
+  })
+  afterEach(() => vi.unstubAllGlobals())
+
+  it('LPARTS.01: the head has the full name, the code, the city and the dates; the Word button is first', () => {
+    const { container } = page()
+    expect(container.querySelector('[data-field="parts-name"]')!.textContent).toBe('3 Puchar Polski Weteranów')
+    const sub = container.querySelector('[data-field="parts-sub"]')!.textContent!
+    expect(sub).toContain('PPW3-2031-2032')
+    expect(sub).toContain('Miastowo')
+    expect(sub).toContain('31 stycznia – 1 lutego 2032')
+    // the language switch is not an action of the page
+    const buttons = [...container.querySelectorAll('button')].filter((x) => !(x.getAttribute('data-tm') ?? '').startsWith('lang'))
+    expect(buttons[0].getAttribute('data-tm')).toBe('parts-word')
+    expect(buttons[0].textContent).toContain('Pobierz gotowy komunikat (Word)')
+  })
+
+  it('LPARTS.02: each QR part has „Kopiuj obraz” and „Pobierz PNG”; each text part has „Kopiuj”', async () => {
+    const { container } = page()
+    await waitFor(() => expect(container.querySelectorAll('[data-part^="qr-"] svg')).toHaveLength(3))
+    for (const id of ['qr-reg', 'qr-lst', 'qr-map']) {
+      const card = container.querySelector(`[data-part="${id}"]`)!
+      expect(card.querySelector('[data-tm="parts-qr-copy"]')).not.toBeNull()
+      expect(card.querySelector('[data-tm="parts-qr-png"]')).not.toBeNull()
+    }
+    for (const id of ['when-where', 'fee', 'entries', 'payment', 'schedule', 'rules']) {
+      expect(container.querySelector(`[data-part="${id}"] [data-tm="parts-copy"]`), id).not.toBeNull()
+    }
+  })
+
+  it('LPARTS.03: „Kopiuj” puts formatted text and plain text on the clipboard, and says „Skopiowano”', async () => {
+    const { container } = page()
+    const button = container.querySelector('[data-part="fee"] [data-tm="parts-copy"]') as HTMLButtonElement
+    await fireEvent.click(button)
+    await waitFor(() => expect(button.textContent).toContain('Skopiowano'))
+    expect(written).toHaveLength(1)
+    expect(Object.keys(written[0].items).sort()).toEqual(['text/html', 'text/plain'])
+    expect(await written[0].items['text/plain'].text()).toContain('2 bronie: 350 zł')
+    expect(await written[0].items['text/html'].text()).toContain('<table')
+  })
+
+  it('LPARTS.04: „Kopiuj obraz” puts a PNG picture of the QR code on the clipboard', async () => {
+    const { container } = page()
+    await waitFor(() => expect(container.querySelector('[data-part="qr-reg"] svg')).not.toBeNull())
+    await fireEvent.click(container.querySelector('[data-part="qr-reg"] [data-tm="parts-qr-copy"]')!)
+    await waitFor(() => expect(written).toHaveLength(1))
+    expect(Object.keys(written[0].items)).toEqual(['image/png'])
+    expect(written[0].items['image/png'].type).toBe('image/png')
+  })
+
+  it('LPARTS.05: „Kopiuj cały tekst” copies each text part', async () => {
+    const { container } = page()
+    await fireEvent.click(container.querySelector('[data-tm="parts-copy-all"]')!)
+    await waitFor(() => expect(written).toHaveLength(1))
+    const text = await written[0].items['text/plain'].text()
+    for (const piece of ['3 Puchar Polski Weteranów', 'Termin i miejsce', 'Opłata startowa', 'Zgłoszenia', 'Płatność', 'Program', 'Zasady']) {
+      expect(text, piece).toContain(piece)
+    }
+  })
+
+  it('LPARTS.06: PROD with the switch on shows the short links; CERT shows its line and the long links', async () => {
+    const prod = page()
+    expect(prod.container.querySelector('[data-part="qr-reg"]')!.textContent).toContain('weteraniszermierki.pl/reg/?evt=87')
+    expect(prod.container.querySelector('[data-field="parts-cert-line"]')).toBeNull()
+    prod.unmount()
+    const cert = page({}, 'CERT', false)
+    expect(cert.container.querySelector('[data-field="parts-cert-line"]')!.textContent).toContain('Krótkie linki i kody QR: tylko PROD')
+    expect(cert.container.querySelector('[data-part="qr-reg"]')!.textContent).toContain('example.org/register.html?event=PPW3-2031-2032')
+  })
+
+  it('LPARTS.07: a part with no data does not show', () => {
+    const { container } = page({ url_entry_list: null, txt_payee: null, txt_iban: null })
+    expect(container.querySelector('[data-part="qr-lst"]')).toBeNull()
+    expect(container.querySelector('[data-part="payment"]')).toBeNull()
+    expect(container.querySelector('[data-part="fee"]')).not.toBeNull()
+  })
+
+  it('LPARTS.08: the page says that the date can change and that an own letter goes to SPWS as before', () => {
+    const { container } = page()
+    expect(container.querySelector('[data-field="parts-tip"]')!.textContent)
+      .toContain('Kod QR zawsze prowadzi do aktualnego terminu')
+    expect(container.querySelector('[data-field="parts-own"]')!.textContent).toContain('Masz własny komunikat?')
+    expect(container.querySelector('[data-tm="parts-pdf"]')).not.toBeNull()
+  })
+})

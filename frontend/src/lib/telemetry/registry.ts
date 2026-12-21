@@ -126,6 +126,27 @@ export const FORMS: FormEntry[] = [
     places: ['page'],
     example: 'demo',
   },
+  // FR-202, FR-203 — the invitation letter as a proposal (ADR-133). The names: plan
+  // doc/plans/invitation-letter-ready-parts-plan-2026-12-21.html, section 08, which
+  // the user accepted on 21 Dec 2026 (P12 A).
+  {
+    id: 'letter',
+    label: ['Letter', 'page'],
+    kind: 'form',
+    root: 'components/LetterPage.svelte',
+    components: ['components/LetterPage.svelte', 'components/LangToggle.svelte'],
+    places: ['page'],
+    example: 'demo',
+  },
+  {
+    id: 'letter-parts',
+    label: ['Letter', 'parts'],
+    kind: 'form',
+    root: 'components/LetterParts.svelte',
+    components: ['components/LetterParts.svelte', 'components/LangToggle.svelte'],
+    places: ['page'],
+    example: 'demo',
+  },
   {
     id: 'calculator',
     label: ['Points', 'calculator'],
@@ -162,11 +183,13 @@ export const FORMS: FormEntry[] = [
 export const PUBLIC_COMPONENTS: string[] = [
   'App.svelte',
   'ce/CalendarElement.svelte', 'ce/DocumentElement.svelte', 'ce/EntryListElement.svelte', 'ce/FtlExportElement.svelte',
+  'ce/LetterElement.svelte', 'ce/LetterPartsElement.svelte',
   'ce/RanklistElement.svelte', 'ce/RegistrationElement.svelte', 'ce/RevenueReportElement.svelte',
   'components/CalendarBarrel.svelte', 'components/CalendarView.svelte', 'components/ClubSuggest.svelte',
   'components/CountryFlag.svelte', 'components/CountryPicker.svelte', 'components/DrilldownModal.svelte', 'components/EntryList.svelte',
   'components/EventCard.svelte', 'components/FilterBar.svelte', 'components/FtlExport.svelte',
-  'components/LangToggle.svelte', 'components/NameSuggest.svelte', 'components/OdsButton.svelte',
+  'components/LangToggle.svelte', 'components/LetterPage.svelte', 'components/LetterParts.svelte',
+  'components/NameSuggest.svelte', 'components/OdsButton.svelte',
   'components/RanklistTable.svelte', 'components/RegistrationForm.svelte', 'components/RegistrationModal.svelte',
   'components/RevenueReport.svelte', 'components/SeasonRulesModal.svelte', 'components/Sidebar.svelte',
   'components/SiteBar.svelte', 'components/SkeletonLoader.svelte', 'components/ViewSwitch.svelte',
@@ -209,5 +232,7 @@ export const ELEMENT_FORMS: Record<string, string[]> = {
   'spws-entry-list': ['entrylist'],
   'spws-ftl-export': ['ftl'],
   'spws-revenue-report': ['revenue'],
+  'spws-event-letter': ['letter'],
+  'spws-letter-parts': ['letter-parts'],
   'spws-document': ['calculator', 'table'],
 }

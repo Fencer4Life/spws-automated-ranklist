@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="adr-source" content="133-invitation-letter-is-a-proposal-of-ready-parts.md">
+<meta name="adr-source-sha256" content="1deb9c7cc3265c01700c0b6933506dd1aa57c9632cdbf3a81409e61a66aafaa7">
+<title>ADR-133 · The Invitation Letter Is a Proposal of Ready Parts</title>
+<link rel="stylesheet" href="assets/adr.css">
+</head>
+<body><div class="page">
+<header class="mast">
+  <div><p class="eyebrow">Architecture Decision Record · 133</p><h1>The Invitation Letter Is a Proposal of Ready Parts</h1><p class="dek">Official architecture decision record for the SPWS Automated Ranklist System.</p></div>
+  <aside class="facts" aria-label="Decision metadata"><dl><div><dt>Status</dt><dd class="accepted">Accepted (the user signed the draft with plan <code>doc/plans/invitation-letter-ready-parts-plan-2026-12-21.html</code> rev 2 on 2026-12-21: &quot;Sign, proceed with the build&quot;. Built 2026-12-21, not released.)</dd></div><div><dt>Date</dt><dd class="">2026-12-21 <strong>Relates to:</strong> <a href="079-event-self-registration-identity.html">ADR-079</a> (the registration link, the entry list link, the short links and the QR codes of an event), <a href="084-calendar-quarter-barrel-event-card.html">ADR-084</a> (the calendar card and its button „Komunikat organizatora”), <a href="087-pzsz-senior-calendar-source.html">ADR-087</a> and <a href="118-event-details-cert-to-prod-scraper-contract.html">ADR-118</a> (the link of an invitation letter in <code>tbl_event.url_invitation</code>), <a href="126-telemetry-anonymous-counts-form-registry-health-dashboard.html">ADR-126</a> (the two new forms of the Form registry).</dd></div><div><dt>Source</dt><dd class=""><code>133-invitation-letter-is-a-proposal-of-ready-parts.md</code></dd></div><div><dt>Length</dt><dd class="">90 lines</dd></div></dl></aside>
+  <div class="source-note"><p><strong>Status:</strong> Accepted (the user signed the draft with plan <code>doc/plans/invitation-letter-ready-parts-plan-2026-12-21.html</code> rev 2 on 2026-12-21: &quot;Sign, proceed with the build&quot;. Built 2026-12-21, not released.)
+<strong>Date:</strong> 2026-12-21
+<strong>Relates to:</strong> <a href="079-event-self-registration-identity.html">ADR-079</a> (the registration link, the entry list link, the short links and the QR codes of an event), <a href="084-calendar-quarter-barrel-event-card.html">ADR-084</a> (the calendar card and its button „Komunikat organizatora”), <a href="087-pzsz-senior-calendar-source.html">ADR-087</a> and <a href="118-event-details-cert-to-prod-scraper-contract.html">ADR-118</a> (the link of an invitation letter in <code>tbl_event.url_invitation</code>), <a href="126-telemetry-anonymous-counts-form-registry-health-dashboard.html">ADR-126</a> (the two new forms of the Form registry).
+<strong>Source:</strong> <code>frontend/src/lib/letterContent.ts</code>, <code>frontend/src/lib/letterDocx.ts</code>, <code>frontend/src/components/LetterPage.svelte</code>, <code>frontend/src/components/LetterParts.svelte</code>, <code>doc/plans/invitation-letter-template-research-and-mockups-2026-12-21.html</code></p>
+<p>The user signed the plan in chat on 2026-12-21. The decisions P1 to P12 have the answer &quot;P6 B P7 B the rest as recommended&quot;.</p>
+</div>
+</header>
+<div class="layout">
+  <nav class="toc" aria-label="Contents"><p class="kicker">On this record</p><ol><li class="depth-2"><a href="#context">Context</a></li><li class="depth-2"><a href="#decision">Decision</a></li><li class="depth-3"><a href="#1-the-organizer-owes-the-system-no-work">1 · The organizer owes the system no work</a></li><li class="depth-3"><a href="#2-two-pages-from-the-event-data-alone">2 · Two pages from the event data alone</a></li><li class="depth-3"><a href="#3-one-module-makes-the-parts">3 · One module makes the parts</a></li><li class="depth-3"><a href="#4-the-own-letter-has-priority">4 · The own letter has priority</a></li><li class="depth-3"><a href="#5-the-system-stores-no-content-of-the-organizer">5 · The system stores no content of the organizer</a></li><li class="depth-3"><a href="#6-each-thing-that-changes-stays-behind-a-link">6 · Each thing that changes stays behind a link</a></li><li class="depth-3"><a href="#7-the-word-file-comes-from-the-browser">7 · The Word file comes from the browser</a></li><li class="depth-3"><a href="#8-the-full-name-of-an-event">8 · The full name of an event</a></li><li class="depth-2"><a href="#alternatives-considered">Alternatives considered</a></li><li class="depth-2"><a href="#consequences">Consequences</a></li><li class="depth-2"><a href="#open-items">Open items</a></li></ol></nav>
+  <main><section class="section-card adr-section context"><p class="kicker">context</p><h2 id="context">Context</h2>
+<p>The invitation letter („komunikat organizatora”) is the document of the organizer about one SPWS event. <code>tbl_event.url_invitation</code> keeps its link.</p>
+<p>A read of PROD on 2026-12-21 found 50 events with a link, and each link answered. The research page counts 37 letters as text: 8 of SPWS events, 22 of EVF events, 6 of PZSz events and 1 of the FIE.</p>
+<ul>
+<li>Organizers publish in four formats: a web post, a PDF file, a poster picture and photographs of a paper page.</li>
+<li>Five of the 6 full letters of SPWS events use the same headings in the same sequence.</li>
+<li>No letter of an SPWS event has a QR code.</li>
+<li>The letter repeats event data by hand. The letter of one event gives a last day for entries that differs from the event data.</li>
+</ul>
+<p>The user gave the rule of the design on 2026-12-21:</p>
+<blockquote>
+<p>the template should be a proposal they can reject and reuse their last year invitation. they should be able to take what they need from us and paste it to their own, last year, template, usually a word document.. make sure our value proposition is sustainable for organizers who are lazy and reluctant to do thing out of their way.. it has to be easy for them</p>
+</blockquote>
+<p>The user also said that the last day for entries changes frequently. A page always gives the full name of an event, not its code.</p>
+</section>
+<section class="section-card adr-section decision"><p class="kicker">decision</p><h2 id="decision">Decision</h2>
+<p><img src="../assets/diagrams/invitation-letter-decision.svg" alt="Decision diagram of ADR-133: an SPWS event needs an invitation letter. The system makes the Letter page and the Parts page from the event data, with no work of a person. The organizer selects one way. Take nothing: the organizer does no work. Take parts: the organizer pastes single parts, for example the QR codes and the fee table, into the own letter. Take all: the organizer downloads the Word file and changes each word. Then one question: does the event have an own letter of the organizer? Yes: the calendar button opens the own letter, and the Letter page shows its button first. No: the calendar button opens the Letter page. The system stores no content of the organizer." /></p>
+<h3 id="1-the-organizer-owes-the-system-no-work">1 · The organizer owes the system no work</h3>
+<p>Each thing that the system gives is optional. The organizer takes the Word file, takes single parts, or takes nothing. The organizer can change the way at each moment.</p>
+<h3 id="2-two-pages-from-the-event-data-alone">2 · Two pages from the event data alone</h3>
+<ul>
+<li>The Letter page („Strona komunikatu”, <code>register.html?event=&lt;code&gt;&amp;view=letter</code>) gives a fencer the facts of the event. The facts are the full name, the dates, the place with a map link and the fee. The page also has the registration button with the last day for entries, and the entry list.</li>
+<li>The Parts page („Elementy do komunikatu”, <code>register.html?event=&lt;code&gt;&amp;view=parts</code>) gives the organizer each part with its own copy button and the QR codes as pictures. It also gives the Word file and a print view for a PDF file.</li>
+</ul>
+<p>The two pages need no account, no private link and no input. They show only data that the calendar shows.</p>
+<h3 id="3-one-module-makes-the-parts">3 · One module makes the parts</h3>
+<p><code>letterContent.ts</code> makes the list of parts from one row of <code>vw_calendar</code>. The Letter page, the Parts page and the Word file read the same list. A part with no data is not in the list.</p>
+<h3 id="4-the-own-letter-has-priority">4 · The own letter has priority</h3>
+<p>A link in <code>url_invitation</code> is the own letter of the organizer. The calendar button opens it, and the Letter page shows its button first. The system never replaces it. An SPWS event with no own letter gets the calendar button with the link of the Letter page, until the last day of the event.</p>
+<h3 id="5-the-system-stores-no-content-of-the-organizer">5 · The system stores no content of the organizer</h3>
+<p>This release adds no table, no column and no stored file. The Word file has places for the logo of the organizer, the start times, the contact and the sponsors. The schedule is a proposal in the Word file and on the Parts page only. It gives epee on the first day, and foil and sabre on the second day, with no start times. The public Letter page shows no schedule.</p>
+<h3 id="6-each-thing-that-changes-stays-behind-a-link">6 · Each thing that changes stays behind a link</h3>
+<p>The last day for entries changes frequently. A QR code and a link do not change when the date changes. Thus the Parts page and the Word file say that the current date is behind the QR code.</p>
+<p>A short link holds the PROD event ID, and each event has its own switch (FR-200). Only a PROD page of an event with our registration and the switch on uses the short links. Each other case keeps the stored links.</p>
+<h3 id="7-the-word-file-comes-from-the-browser">7 · The Word file comes from the browser</h3>
+<p>The library <code>docx</code> (MIT) makes the file in the browser of the organizer, at the tap on the Word button. No visitor of a different page downloads the library. The QR pictures are PNG files that the browser makes with no canvas.</p>
+<h3 id="8-the-full-name-of-an-event">8 · The full name of an event</h3>
+<p>One function gives the name. A stored name that differs from the code stays. A name that is empty or equal to the code gives „3 Puchar Polski Weteranów” or „Mistrzostwa Polski Weteranów” from the code.</p>
+</section>
+<section class="section-card adr-section alternatives"><p class="kicker">alternatives</p><h2 id="alternatives-considered">Alternatives considered</h2>
+<ol>
+<li><strong>A form where the organizer writes the letter in the system.</strong> Refused for this release. It asks for work before a reward. An organizer with a Word document of the year before does not do that work. Open item O1 keeps it for a later plan.</li>
+<li><strong>A Word template file in the repository.</strong> Refused. A file does not hold the event data, and each new event needs a person who fills it.</li>
+<li><strong>A web page saved with a <code>.doc</code> ending, with no library.</strong> Refused (decision P2 A). Word opens such a file, but Word can lose the QR pictures.</li>
+<li><strong>A short link <code>/kom/?evt=&lt;ID&gt;</code> for the Letter page.</strong> Refused by the user (decision P7 B). The Letter page keeps the long link.</li>
+<li><strong>A data migration for the 5 events with a name equal to the code.</strong> Refused by the user (decision P6 B). An administrator types the 5 names in the Event form.</li>
+<li><strong>A PDF library in the browser.</strong> Refused (decision P9 A). The print view of the browser gives the PDF file.</li>
+</ol>
+</section>
+<section class="section-card adr-section consequences"><p class="kicker">consequences</p><h2 id="consequences">Consequences</h2>
+<ul>
+<li>Each planned SPWS event has a correct public page with no work of a person.</li>
+<li>The system cannot show a schedule, a logo or a sponsor of the organizer on its own pages before the plan of open item O1.</li>
+<li>New files: <code>frontend/src/lib/letterContent.ts</code>, <code>frontend/src/lib/letterDocx.ts</code>, <code>frontend/src/components/LetterPage.svelte</code>, <code>frontend/src/components/LetterParts.svelte</code>, <code>frontend/src/ce/LetterElement.svelte</code>, <code>frontend/src/ce/LetterPartsElement.svelte</code>.</li>
+<li>Changed files: <code>frontend/register.html</code> (two more values of <code>view</code>), <code>frontend/src/lib/qrCode.ts</code> (<code>qrPngBytes</code>, the kind <code>map</code> of a file name), <code>frontend/src/components/EventManager.svelte</code> (the block „Komunikat organizatora”), <code>frontend/src/components/EventCard.svelte</code> and <code>CalendarView.svelte</code> (the calendar button), <code>frontend/src/lib/telemetry/registry.ts</code> (the forms <code>letter</code> and <code>letter-parts</code>).</li>
+<li>One new dependency of the frontend: <code>docx</code> 9.18.0. It is in its own file of the build (79 kB compressed), and the main file grows by 9 kB compressed.</li>
+<li>Tests: EVNAME.01–04, LCONT.01–11, LDOCX.01–05, LPARTS.01–09, LPAGE.01–08, EMLET.01–04, ECLET.01–02.</li>
+<li>The plan gave the tests of the token file the names ENVTOKEN.07–09. Those names existed. The tests have the names ENVTOKEN.12–14 (<a href="036-prod-export-local-mirror.html">ADR-036</a>, amendment of 2026-12-21).</li>
+<li>Defect found and not corrected here: on PROD, 5 of the 6 SPWS events of season 2026-2027 have a name equal to the code. The pages of this record show the full name. The calendar shows the stored name until an administrator types it.</li>
+</ul>
+</section>
+<section class="section-card adr-section detail"><p class="kicker">Decision record</p><h2 id="open-items">Open items</h2>
+<ul>
+<li><strong>O1 · The organizer changes text, logos and sponsors on our page.</strong> A second plan, after organizers use this release (decision P10 A). The counts of the forms <code>letter</code> and <code>letter-parts</code> show which parts organizers take. The picture card of the research page needs this plan too. Recommendation: plan it when the counts of one event exist.</li>
+</ul>
+</section></main>
+</div>
+<nav class="pager" aria-label="ADR navigation"><a class="previous" href="132-review-session-reviews-plans-and-merges.html">← ADR-132: A Review Session Reviews Each Plan and Each Merge, and It Alone Integrates</a><a class="registry" href="index.html">ADR registry</a><span class="next"></span></nav>
+<footer class="foot">Generated from <code>133-invitation-letter-is-a-proposal-of-ready-parts.md</code> · source SHA-256 <code>1deb9c7cc3265c01700c0b6933506dd1aa57c9632cdbf3a81409e61a66aafaa7</code></footer>
+</div></body></html>
