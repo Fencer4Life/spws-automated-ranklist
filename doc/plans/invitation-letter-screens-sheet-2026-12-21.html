@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Invitation letter · built screens · sheet rev 1</title>
+<title>Invitation letter · built screens · sheet rev 2</title>
 <style>
   :root{
     --bg:#e8ecf3; --surface:#ffffff; --surface-2:#dce2ec;
@@ -166,10 +166,10 @@
 </head>
 <body>
 <div class="wrap">
-<p class="eyebrow">Screen sheet · rev 1 · 21 Dec 2026 · waits for your approval</p>
+<p class="eyebrow">Screen sheet · rev 2 · 21 Dec 2026 · pictures of rev 1 · plan rev 3 changes three screens</p>
 <h1>Invitation letter: the built screens</h1>
 <p class="dek">These pictures come from the built code of branch <code>claude/organizer-invitation-letter-template</code>. Each page is new, thus it has no picture of before. The event in the pictures is <b>invented</b>.</p>
-<div class="meta"><span class="pill"><span class="dot"></span>plan rev 2, signed 21 Dec 2026</span><span class="pill warn"><span class="dot"></span>not committed, not released</span></div>
+<div class="meta"><span class="pill"><span class="dot"></span>plan rev 2, signed 21 Dec 2026</span><span class="pill warn"><span class="dot"></span>committed, not pushed, not released</span><span class="pill warn"><span class="dot"></span>rev 2 of this sheet: section 06</span></div>
 
 <section>
 <p class="kicker">00 · Decide</p>
@@ -227,6 +227,32 @@
 <tr><td>B4</td><td>The Parts page lists a part for one weapon with no schedule.</td><td>One weapon has a schedule proposal of one line.</td><td>The plan had the two texts. Scenario S7 is the one that I built.</td></tr>
 <tr><td>B5</td><td>No plan review report.</td><td>You signed the plan directly.</td><td>ADR-132 asks for a plan review before the signature. The merge review still comes.</td></tr>
 </tbody></table></div>
+</section>
+
+<section>
+<p class="kicker">06 · After the sheet</p>
+<h2>Your answers E1 to E4, and a correction</h2>
+<div class="note warn">
+<p class="lede">Correction</p>
+<p>On 21 Dec 2026 I told you in chat that this sheet held the options E1 to E4 as rev 2. That was false. I made no edit at that time. This section is the edit.</p>
+</div>
+<p>You asked about difference B3 and wrote:</p>
+<blockquote class="verbatim">I do not want all fencers to see the communication, which we target to the organizer only..</blockquote>
+<div class="tablewrap"><table>
+<thead><tr><th>No.</th><th>Question</th><th>A</th><th>B</th><th>Your answer</th></tr></thead>
+<tbody>
+<tr><td>E1</td><td>The calendar button of B3.</td><td>Remove it. The calendar shows „Komunikat organizatora” only for an own letter.</td><td>Keep it with a neutral label.</td><td><span class="rec">A</span></td></tr>
+<tr><td>E2</td><td>The footer link from the Letter page to the Parts page.</td><td>Remove it.</td><td>Keep it.</td><td><span class="rec">A</span></td></tr>
+<tr><td>E3</td><td>The Letter page.</td><td>Keep it, with no link from the calendar.</td><td>Remove it from this release.</td><td><span class="rec">A</span></td></tr>
+<tr><td>E4</td><td>Access to the Parts page.</td><td>No key, and a „do not index” mark.</td><td>A private key in the link, as the revenue forecast link has.</td><td><span class="rec">B</span></td></tr>
+</tbody></table></div>
+<p>Plan rev 3 holds the changes: <code>doc/plans/invitation-letter-ready-parts-plan-2026-12-21.html</code>, section 00. These screens of this sheet change with rev 3:</p>
+<ul>
+<li>V2: the Letter page loses its footer link.</li>
+<li>V4: the Event form block gets the controls of the key. The calendar button goes away.</li>
+<li>V1: the Parts page looks the same with a live key. It shows one line with no live key.</li>
+</ul>
+<p>The approvals V1 to V4 wait. After the build of rev 3 I make new pictures, also of the Event form block, and I ask for the approvals again.</p>
 </section>
 
 <p class="foot">Pictures: headless Chrome on the built bundle with the attribute <code>demo</code>. Quick Look for the Word file.</p>

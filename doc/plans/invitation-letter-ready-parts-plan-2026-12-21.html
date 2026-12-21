@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Invitation letter as a proposal of ready parts · plan · rev 2</title>
+<title>Invitation letter as a proposal of ready parts · plan · rev 3</title>
 <style>
   :root{
     --bg:#e8ecf3; --surface:#ffffff; --surface-2:#dce2ec;
@@ -171,15 +171,16 @@
 </svg>
 <div class="wrap">
 
-<p class="eyebrow">Plan · rev 2 · 21 Dec 2026 · decisions answered · not signed</p>
+<p class="eyebrow">Plan · rev 3 · 21 Dec 2026 · rev 2 signed and built · rev 3 signed on 21 Dec 2026, K1 to K4 = A</p>
 <h1>The invitation letter is a proposal that the organizer can take, cut or refuse</h1>
 <p class="dek">This plan answers your question about the liberty of the organizer. The organizer owes us <b>no work</b>. We give ready parts, and the organizer takes all of them, some of them or none.</p>
 <div class="meta">
-  <span class="pill"><span class="dot"></span>release 1: no new table, no account, no form to fill</span>
-  <span class="pill"><span class="dot"></span>P1 to P12 answered on 21 Dec 2026</span>
-  <span class="pill warn"><span class="dot"></span>waits for the plan review</span>
+  <span class="pill"><span class="dot"></span>rev 2: signed and built</span>
+  <span class="pill"><span class="dot"></span>E1 to E4 answered on 21 Dec 2026</span>
+  <span class="pill"><span class="dot"></span>rev 3 signed: K1 to K4 = A</span>
 </div>
-<p>Read order: 01 your answers, 02 the answer to your question, 03 the UI mocks, 04 the diagrams, 05 the locked decisions. Sections 06 to 11 are the build details. The research page of this morning stays as it is: <code>doc/plans/invitation-letter-template-research-and-mockups-2026-12-21.html</code>.</p>
+<p><b>Rev 3: read section 00 first.</b> It holds each change of this revision. A line that starts with „Rev 3” in a later section shows where rev 3 replaces the text of rev 2.</p>
+<p>Read order of rev 2: 01 your answers, 02 the answer to your question, 03 the UI mocks, 04 the diagrams, 05 the locked decisions. Sections 06 to 11 are the build details. The research page of this morning stays as it is: <code>doc/plans/invitation-letter-template-research-and-mockups-2026-12-21.html</code>.</p>
 
 <section>
 <p class="kicker">00 · Names</p>
@@ -197,6 +198,181 @@
 <tr><td>Event form</td><td>The admin form of one event, section „Rejestracja SPWS”.</td><td><code>frontend/src/components/EventManager.svelte</code></td></tr>
 <tr><td>short link, QR code</td><td>As FR-200 and FR-201 define them. They are on <code>main</code> since 21 Dec 2026.</td><td><code>frontend/src/lib/shortLink.ts</code>, <code>frontend/src/lib/qrCode.ts</code></td></tr>
 </tbody></table></div>
+</section>
+
+<section>
+<p class="kicker">00 · Revision 3</p>
+<h2>The page for the organizer gets a private key, and the calendar gets no new button</h2>
+<p>Rev 2 is signed and built. After the build you asked about the calendar button. You wrote:</p>
+<blockquote class="verbatim">I do not want all fencers to see the communication, which we target to the organizer only..</blockquote>
+<p>Then you answered four options:</p>
+<blockquote class="verbatim">remove the calendar button and the footer link / E4 B / all othe E as recommended.. adjust the plan</blockquote>
+
+<h3>Your four answers</h3>
+<div class="tablewrap"><table>
+<thead><tr><th>No.</th><th>Question</th><th>Your answer</th><th>What rev 3 does</th></tr></thead>
+<tbody>
+<tr><td>E1</td><td>The calendar button for an SPWS event with no own letter (P4 A, difference B3 of the sheet).</td><td><span class="rec">A</span> Remove it.</td><td>The calendar shows „Komunikat organizatora” only for an own letter, as before the build. The calendar code goes back to its text of <code>origin/main</code>.</td></tr>
+<tr><td>E2</td><td>The footer link from the Letter page to the Parts page.</td><td><span class="rec">A</span> Remove it.</td><td>The link, its text and its telemetry name <code>letter-parts-link</code> go away.</td></tr>
+<tr><td>E3</td><td>The Letter page.</td><td><span class="rec">A</span> Keep it, with no link from the calendar.</td><td>No change of the Letter page other than E2. Its link stays in the Event form. An admin or an organizer can share the link.</td></tr>
+<tr><td>E4</td><td>Access to the Parts page.</td><td><span class="rec">B</span> A private key in the link, as the revenue forecast link has.</td><td>A new table, two new database functions and one migration. The Parts page shows nothing without a live key. Decisions K1 to K4 below.</td></tr>
+</tbody></table></div>
+
+<h3>What I found in the code of the revenue forecast key</h3>
+<ul>
+<li>The key of the revenue forecast is one row of <code>tbl_event_report_token</code>. One event has one live key. A replaced key gets a time stamp and stays in the table.</li>
+<li>Only a signed-in admin makes a key, with <code>fn_issue_event_report_token</code>. The Event form has four controls for it: create, copy, open, replace.</li>
+<li>The function refuses an event that does not use our registration (<code>REPORT_NEEDS_SPWS_REGISTRATION</code>). The letter block shows for each SPWS event, also for one with the registration of the organizer (scenario S6).</li>
+<li>The same key opens the revenue forecast, which shows money.</li>
+</ul>
+
+<h3>Decide this first: K1 to K4</h3>
+<div class="tablewrap"><table>
+<thead><tr><th>No.</th><th>Question</th><th>A (my recommendation)</th><th>B</th></tr></thead>
+<tbody>
+<tr><td>K1</td><td>Which key opens the Parts page?</td><td><span class="rec">recommended</span> An own key: the new table <code>tbl_event_letter_token</code>, with the same rules as the revenue forecast key. It works for each SPWS event. An organizer can give the link to the person who writes the letter, and that person does not get the revenue forecast.</td><td>The revenue forecast key. No new table. But the link also opens the money page. An event with the registration of the organizer gets no key. A replaced key ends two links.</td></tr>
+<tr><td>K2</td><td>How does the admin make the key?</td><td><span class="rec">recommended</span> The same four controls as the revenue forecast block: „Utwórz link”, „Kopiuj”, „Otwórz”, „Nowy link”. The admin knows them. „Kopiuj wiadomość dla organizatora” works after the key exists.</td><td>No control. The form makes the key at the first tap on „Kopiuj”. One tap less, but a copy button then writes to the database.</td></tr>
+<tr><td>K3</td><td>What does the Parts page show with no key, a wrong key or a replaced key?</td><td><span class="rec">recommended</span> One line: „Ten link jest nieaktualny. Poproś SPWS o nowy link.” No event name, no part, no button.</td><td>The page sends the person to the Letter page of the event.</td></tr>
+<tr><td>K4</td><td>A „do not index” mark for search engines on the Parts page.</td><td><span class="rec">recommended</span> Yes. <code>register.html</code> adds the mark for <code>view=parts</code>. A link with a key that a person posts in public then stays out of search results.</td><td>No mark.</td></tr>
+</tbody></table></div>
+<div class="note warn">
+<p class="lede">The limit of the key</p>
+<p>The key closes the page. It does not make the event data secret: the date, the place, the fee and the links are public in the calendar. A person who gets the full link from the organizer can open the page. „Nowy link” ends that access.</p>
+</div>
+
+<h3>The key in the database</h3>
+<div class="tablewrap"><table>
+<thead><tr><th>Object</th><th>What it does</th><th>Who can use it</th></tr></thead>
+<tbody>
+<tr><td><code>tbl_event_letter_token</code> (new)</td><td>Columns <code>uuid_token</code>, <code>id_event</code>, <code>ts_created</code>, <code>ts_revoked</code>. One live row for each event. A replaced key gets <code>ts_revoked</code> and stays. Row level security is on.</td><td>A signed-in admin reads it. A visitor has no access to the table.</td></tr>
+<tr><td><code>fn_issue_event_letter_token(p_id_event)</code> (new)</td><td>Makes the key of the event, or replaces it. Gives the new key.</td><td>A signed-in admin only. A visitor gets error 42501.</td></tr>
+<tr><td><code>fn_event_letter_key_ok(p_id_event, p_token)</code> (new)</td><td>Answers true only if the key is the live key of this event. It gives no other data.</td><td>A visitor, because the organizer has no account. The function goes on the two lists of functions that a visitor can run.</td></tr>
+</tbody></table></div>
+<ul>
+<li>The key is a random UUID with 122 random bits. A person cannot find it by trial.</li>
+<li>A key belongs to one environment, as the revenue forecast key does. The admin makes the key in the admin page of PROD, and the link opens the page of PROD. A key of CERT works only on CERT.</li>
+<li>The migration is <code>supabase/migrations/20261228000001_event_letter_token.sql</code>. LOCAL, CERT and PROD get the same objects through the release.</li>
+<li>If the database refuses the check or does not answer, the Parts page shows the line of K3. The page never shows parts without the answer „true”.</li>
+</ul>
+
+<h3>The two screens that change</h3>
+<div class="tablewrap"><table>
+<thead><tr><th>Screen</th><th>Before (built in rev 2)</th><th>After (rev 3)</th></tr></thead>
+<tbody>
+<tr><td>Event form, block „Komunikat organizatora”</td><td>Two rows with a link each: the Letter page and the Parts page. Then the message and „Kopiuj wiadomość dla organizatora”.</td><td>The row of the Letter page does not change. The row of the Parts page shows „Utwórz link” when the event has no key. With a key it shows the link with <code>&amp;k=…</code>, „Kopiuj”, „Otwórz” and „Nowy link”. The message holds the link with the key. Its copy button is off until the key exists.</td></tr>
+<tr><td>Parts page with a live key</td><td>The parts.</td><td>The same parts. No change of the look.</td></tr>
+<tr><td>Parts page with no live key</td><td>The parts.</td><td>The line of K3, and nothing more.</td></tr>
+<tr><td>Letter page, footer</td><td>The link „Dla organizatora: elementy do komunikatu”.</td><td>No link.</td></tr>
+<tr><td>Calendar card of an SPWS event with no own letter</td><td>The button „Komunikat organizatora” opens the Letter page.</td><td>No button, as on <code>origin/main</code>.</td></tr>
+</tbody></table></div>
+<p>After the build I make rev 2 of the screens sheet with a picture of each of these screens. You approve the sheet before the push.</p>
+
+<h3>Scenarios of rev 3</h3>
+<div class="tablewrap"><table>
+<thead><tr><th>No.</th><th>Scenario</th><th>What occurs</th></tr></thead>
+<tbody>
+<tr><td>S3</td><td>The organizer never opens the link (replaces S3 of rev 2).</td><td>The calendar card shows the event data as today, with no „Komunikat” button. An admin can share the link of the Letter page.</td></tr>
+<tr><td>S8</td><td>A fencer gets the address of the Parts page with no key.</td><td>The page shows the line of K3. The fencer sees no part.</td></tr>
+<tr><td>S9</td><td>The link with the key goes to a wrong person.</td><td>The admin taps „Nowy link” and sends the new message to the organizer. The old link shows the line of K3.</td></tr>
+<tr><td>S10</td><td>The organizer opens the link a second time, one month later.</td><td>The link works. A key has no end date. Only „Nowy link” ends it.</td></tr>
+<tr><td>S11</td><td>The event uses the registration of the organizer.</td><td>The admin makes the key as for each other SPWS event (K1 A). With K1 B this event gets no key.</td></tr>
+<tr><td>S12</td><td>An admin deletes the event.</td><td>The database deletes its keys with it.</td></tr>
+</tbody></table></div>
+
+<h3>What the build of rev 3 changes</h3>
+<div class="tablewrap"><table>
+<thead><tr><th>File</th><th>Change</th></tr></thead>
+<tbody>
+<tr><td><code>supabase/migrations/20261228000001_event_letter_token.sql</code> (new)</td><td>The table and the two functions.</td></tr>
+<tr><td><code>supabase/tests/171_event_letter_token.sql</code> (new)</td><td>The pgTAP tests LKEY.01–10.</td></tr>
+<tr><td>The two lists of functions that a visitor can run</td><td>One more name: <code>fn_event_letter_key_ok</code>. The gate <code>scripts/check-anon-allowlist-sync.sh</code> proves that the two lists agree.</td></tr>
+<tr><td><code>frontend/src/lib/api.ts</code></td><td>Three functions: read the key of an event, make or replace the key, ask if a key is live.</td></tr>
+<tr><td><code>frontend/src/lib/letterContent.ts</code></td><td><code>partsPageLink</code> takes the key. <code>isLetterPageLink</code> stays: the Letter page uses it (correction R1).</td></tr>
+<tr><td><code>frontend/src/ce/LetterPartsElement.svelte</code>, <code>frontend/src/components/LetterParts.svelte</code></td><td>The element asks the database first. It shows the parts only after the answer „true”. Else it shows the line of K3. With the attribute <code>demo</code> it shows the invented demo event, with no key check and no request, as today (correction R2).</td></tr>
+<tr><td><code>python/tests/</code> (one new test)</td><td>The export of the PROD seed file names neither key table (note N1).</td></tr>
+<tr><td><code>frontend/register.html</code></td><td>Gives the value of <code>k</code> to the Parts page, and adds the mark of K4.</td></tr>
+<tr><td><code>frontend/src/components/EventManager.svelte</code></td><td>The four controls of K2 in the row of the Parts page.</td></tr>
+<tr><td><code>frontend/src/components/EventCard.svelte</code>, <code>CalendarView.svelte</code></td><td>Back to the text of <code>origin/main</code> (E1).</td></tr>
+<tr><td><code>frontend/src/components/LetterPage.svelte</code></td><td>No footer link (E2).</td></tr>
+<tr><td><code>frontend/src/lib/telemetry/registry.ts</code>, <code>names.generated.ts</code></td><td>The name <code>letter-parts-link</code> goes away.</td></tr>
+<tr><td><code>frontend/src/lib/locales/pl.json</code>, <code>en.json</code></td><td>New: the line of K3 and the texts of the four controls. Removed: the text of the footer link.</td></tr>
+</tbody></table></div>
+
+<h3>Tests of rev 3, written before the code</h3>
+<div class="tablewrap"><table>
+<thead><tr><th>ID</th><th>The test proves</th></tr></thead>
+<tbody>
+<tr><td>LKEY.01–10 (pgTAP)</td><td>The table has row level security. A visitor cannot read the table. A visitor cannot make a key. An admin makes a key. A second key stamps the first. The check answers true for the live key. It answers false for a replaced key, for the key of a different event and for no key. A visitor can run the check. A deleted event has no key.</td></tr>
+<tr><td>LKAPI.01–03</td><td>The three functions of <code>api.ts</code> call the correct database objects.</td></tr>
+<tr><td>LCONT.11–12</td><td>The link of the Parts page holds the key. The message for the organizer holds the link with the key.</td></tr>
+<tr><td>LPARTS.10–13</td><td>A live key shows the parts. No key shows the line of K3 and no event name. A replaced key shows the line. A database error shows the line.</td></tr>
+<tr><td>LPARTS.16</td><td>With the attribute <code>demo</code> the element shows the demo parts. It sends no request, and it asks for no key.</td></tr>
+<tr><td>LPARTS.14–15</td><td><code>register.html</code> gives <code>k</code> to the Parts page. <code>view=parts</code> gets the mark of K4.</td></tr>
+<tr><td>EMLET.05–08</td><td>With no key the row shows „Utwórz link”, and the message button is off. A new key shows the link with the key. „Nowy link” shows a different link. A refusal shows an error text.</td></tr>
+<tr><td>ECLET.03</td><td>An SPWS event with no own letter has no „Komunikat” button. This test replaces ECLET.01–02.</td></tr>
+<tr><td>LPAGE.09</td><td>The Letter page has no link to the Parts page. This test replaces the last test of LPAGE.01–07.</td></tr>
+<tr><td>LPAGE.10</td><td>An admin types the link of the Letter page into the field of the own letter. The Letter page then shows no button of an own letter.</td></tr>
+<tr><td>SEEDKEY.01</td><td>The export of the PROD seed file names neither <code>tbl_event_report_token</code> nor <code>tbl_event_letter_token</code>.</td></tr>
+<tr><td>TMGATE</td><td>The gate of the Form registry passes with one name less.</td></tr>
+</tbody></table></div>
+<p>The SQL also passes <code>postgrestools</code> with zero findings. The definition of done stays one command: <code>scripts/preflight.sh</code> exits 0.</p>
+
+<h3>Plan review of 21 Dec 2026</h3>
+<p>The review session reviewed rev 3 (sha256 <code>525353cb…bfd6</code>). Its report is <code>/Users/aleks/coding/SPWS-reviews/review-invitation-letter-rev-3-plan-2026-12-21.html</code>. The verdict was „not ready”, with two corrections and three notes. The review agrees with K1 to K4 = A.</p>
+<div class="tablewrap"><table>
+<thead><tr><th>No.</th><th>Finding</th><th>What I changed on this page</th></tr></thead>
+<tbody>
+<tr><td>R1</td><td>I wrote that only the calendar button used <code>isLetterPageLink</code>. That was false. Its one caller is <code>LetterPage.svelte</code>, line 120. The function stops the Letter page from a link to itself as the own letter.</td><td>The function stays. Test LPAGE.10 guards the case.</td></tr>
+<tr><td>R2</td><td>The element <code>spws-letter-parts</code> has the attribute <code>demo</code>. The Form registry and the Health dashboard use it. Rev 3 did not say what <code>demo</code> does with the key check.</td><td><code>demo</code> shows the invented demo event with no key check and no request. Test LPARTS.16 proves it.</td></tr>
+<tr><td>N1</td><td>The repository is public, and it holds the PROD seed file. No test proves that the two key tables stay out of that file.</td><td>Test SEEDKEY.01 in this build.</td></tr>
+<tr><td>N2</td><td>The branch starts at <code>82165728</code>, and main is at <code>008e8829</code>. The two change the RTM.</td><td>Step 3 of rev 3: I merge <code>origin/main</code> into the branch before the build.</td></tr>
+<tr><td>N3</td><td>The merge review reviews commit <code>799da812</code> (the token readers) at level high, with the code of rev 2.</td><td>No change of the plan. Issue I2 has the cause.</td></tr>
+</tbody></table></div>
+
+<h3>Telemetry (ADR-126)</h3>
+<p>Rev 3 removes one signed name: <code>letter-parts-link</code> of the form <code>letter</code>. Rev 3 adds no name. The line of K3 has no control. The four controls of K2 are in the admin form, which has no telemetry names. Your signature of rev 3 signs the removal.</p>
+
+<h3>ADR and documents</h3>
+<div class="note accent">
+<p class="lede">Draft amendment of ADR-133 · 21 Dec 2026</p>
+<p><strong>What changes.</strong> The Parts page is a page for the organizer only. It opens only with the live letter key of the event. The calendar gives no link to a page of the system in the place of an own letter. The Letter page has no link to the Parts page.</p>
+<p><strong>Why.</strong> The owner targets the ready parts at the organizer. A fencer must not reach them from the public site.</p>
+<p><strong>Refused.</strong> The revenue forecast key for the two pages: one link then opens the money page. No key and only a „do not index” mark: a person with the address opens the page.</p>
+<p><strong>Consequence.</strong> „No new table” of the first decision does not hold: the release adds one table and two functions.</p>
+</div>
+<p>The build also changes these documents:</p>
+<ul>
+<li>The decision diagram of ADR-133.</li>
+<li>The two diagrams of the handbook section „invitation-letter”.</li>
+<li>FR-203 and FR-204, and the new FR-205 (the key of the Parts page).</li>
+<li>The RTM and Appendix C.</li>
+</ul>
+
+<h3>Open issues that I close in this build</h3>
+<div class="tablewrap"><table>
+<thead><tr><th>No.</th><th>Issue</th><th>What I do</th></tr></thead>
+<tbody>
+<tr><td>I1</td><td>I told you that the screens sheet held E1 to E4 as rev 2. That was false. I made no edit.</td><td>Corrected today: section 07 of the sheet records E1 to E4 and your answers.</td></tr>
+<tr><td>I2</td><td>You signed rev 2 with no report of the review session (ADR-132).</td><td>Rev 3 waits for the plan review before your signature, unless you tell me to go on.</td></tr>
+<tr><td>I3</td><td>The full <code>scripts/preflight.sh</code> ran one time, before the last corrections. No log is in the reviews folder.</td><td>I run it after the build of rev 3, with the log.</td></tr>
+<tr><td>I4</td><td>Steps 19 and 21 of the telemetry procedure are not done: the proof on LOCAL and the pictures of the dashboard tabs.</td><td>I do them after the build.</td></tr>
+<tr><td>I5</td><td>No person opened the Word file in Word or LibreOffice. I looked at it only with Quick Look.</td><td>I open it with LibreOffice if the computer has it. Else you open one file, and I say so in the sheet.</td></tr>
+<tr><td>I6</td><td>The Event form block and the calendar card have no picture in the sheet.</td><td>Rev 2 of the sheet gets them.</td></tr>
+</tbody></table></div>
+
+<h3>The steps of rev 3</h3>
+<ol class="steps">
+<li>The review session reviews this page.</li>
+<li>You answer K1 to K4, and you sign rev 3 in chat.</li>
+<li>I merge <code>origin/main</code> into the branch (note N2).</li>
+<li>I write the tests, and I record the red result.</li>
+<li>I write the migration and the code.</li>
+<li>I change the ADR, the requirements, the handbook and the diagrams.</li>
+<li>I run the rehearsal on LOCAL: make a key, open the page, replace the key.</li>
+<li>I show you rev 2 of the screens sheet.</li>
+<li>I run the preflight with its log.</li>
+<li>You set the new branch description, and I push the branch for the merge review.</li>
+</ol>
 </section>
 
 <section>
@@ -452,6 +628,7 @@
 </div>
 
 <h3>U6 · Calendar card</h3>
+<p><b>Rev 3:</b> E1 removes this change. The calendar card stays as on <code>origin/main</code>.</p>
 <p>Today the calendar card shows the button „Komunikat” only when <code>url_invitation</code> has a value (<code>EventCard.svelte</code>, line 390). With P4 A, an SPWS event with no own letter shows the same button, and the button opens the Letter page. The look of the card does not change.</p>
 </section>
 
@@ -460,10 +637,12 @@
 <h2>The solution in two diagrams</h2>
 <p>The flow diagram shows which part gives its output to which part. The sequence diagram shows who does what when an organizer takes parts. The solution has no clock, thus it has no timeline diagram.</p>
 <h3>Flow diagram</h3>
-<div class="diagram-wrap"><svg viewBox="0 0 960 446" role="img" aria-label="Flow diagram: the event data goes through the Letter content module to the Parts page and the Letter page, the organizer pastes ready parts into the own letter, and the calendar card opens the own letter or the Letter page" style="width:100%;height:auto;background:var(--surface,#fff);border:1px solid var(--line,#c9d1dc);border-radius:10px">
-<defs><marker id="fl-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--accent,#12467e)"/></marker></defs>
+<p><b>Rev 3:</b> the diagram has two new boxes, „Event form” and „Letter key”. The arrow from the calendar card to the Letter page is gone.</p>
+<div class="diagram-wrap"><svg viewBox="0 0 960 446" role="img" aria-label="Flow diagram of rev 3: the Event form writes the letter key, the Parts page shows the ready parts only with a live key, the organizer pastes ready parts into the own letter, the calendar card opens only the own letter, and the Letter page has no link from the calendar" style="width:100%;height:auto;background:var(--surface,#fff);border:1px solid var(--line,#c9d1dc);border-radius:10px">
+<defs><marker id="fl3-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--accent,#12467e)"/></marker></defs>
 <g font-family="system-ui,sans-serif" fill="var(--ink,#0f1319)">
 <g fill="var(--accent-soft,#dbe7f5)" stroke="var(--accent,#12467e)" stroke-width="1.5">
+<rect x="20" y="30" width="190" height="64" rx="8"/><rect x="255" y="30" width="190" height="64" rx="8"/>
 <rect x="20" y="140" width="190" height="64" rx="8"/><rect x="255" y="140" width="190" height="64" rx="8"/>
 <rect x="490" y="30" width="190" height="64" rx="8"/><rect x="745" y="30" width="195" height="64" rx="8"/>
 <rect x="490" y="250" width="190" height="64" rx="8"/><rect x="745" y="250" width="195" height="64" rx="8"/>
@@ -472,25 +651,26 @@
 <rect x="745" y="140" width="195" height="64" rx="8"/><rect x="490" y="360" width="190" height="64" rx="8"/>
 </g>
 <g font-size="15" font-weight="700" text-anchor="middle">
+<text x="115" y="58">Event form</text><text x="350" y="58">Letter key</text>
 <text x="115" y="168">Event data</text><text x="350" y="168">Letter content</text>
 <text x="585" y="58">Parts page</text><text x="842" y="58">Ready parts</text>
 <text x="842" y="168">Own letter</text><text x="842" y="278">Calendar card</text>
 <text x="585" y="278">Letter page</text><text x="585" y="388">Fencer</text>
 </g>
 <g font-size="12" text-anchor="middle" fill="var(--muted,#414b59)">
-<text x="115" y="188">tbl_event, vw_calendar</text><text x="350" y="188">letterContent.ts (new)</text>
-<text x="585" y="78">view=parts (new)</text><text x="842" y="78">Word file, text, QR pictures</text>
-<text x="842" y="188">of the organizer, in Word</text><text x="842" y="298">button „Komunikat”</text>
-<text x="585" y="298">view=letter (new)</text><text x="585" y="408">reads on a phone</text>
-<text x="842" y="336">opens the Letter page when</text><text x="842" y="351">no own letter exists</text>
+<text x="115" y="78">the admin makes the key</text><text x="350" y="78">tbl_event_letter_token (new)</text>
+<text x="115" y="188">tbl_event, vw_calendar</text><text x="350" y="188">letterContent.ts</text>
+<text x="585" y="78">view=parts, only with a live key</text><text x="842" y="78">Word file, text, QR pictures</text>
+<text x="842" y="188">of the organizer, in Word</text><text x="842" y="298">button only for an own letter</text>
+<text x="585" y="298">view=letter, no calendar link</text><text x="585" y="408">gets the link from a person</text>
 </g>
 <g font-size="12" text-anchor="end" fill="var(--muted,#414b59)">
 <text x="832" y="121">the organizer pastes</text><text x="832" y="231">its link</text>
 </g>
-<g fill="none" stroke="var(--accent,#12467e)" stroke-width="2" marker-end="url(#fl-a)">
-<path d="M210 172H253"/><path d="M445 160C470 160 465 62 488 62"/><path d="M445 184C470 184 465 282 488 282"/>
+<g fill="none" stroke="var(--accent,#12467e)" stroke-width="2" marker-end="url(#fl3-a)">
+<path d="M210 62H253"/><path d="M445 50H488"/>
+<path d="M210 172H253"/><path d="M445 160C472 160 462 80 488 80"/><path d="M445 184C470 184 465 282 488 282"/>
 <path d="M680 62H743"/><path d="M842 94V138"/><path d="M842 204V248"/><path d="M585 314V358"/>
-<path d="M745 282H682" stroke-dasharray="6 4"/>
 </g>
 <text x="20" y="436" font-size="12" fill="var(--muted,#414b59)">Solid box: part of our system. Dashed box: a person or a document outside our system.</text>
 </g></svg>
@@ -498,21 +678,22 @@
 </div>
 <p>„Letter content” is one new module. The Letter page, the Parts page and the Word file read the same output of it. Thus the three never disagree.</p>
 <h3>Sequence diagram</h3>
-<div class="diagram-wrap"><svg viewBox="0 0 1050 920" role="img" aria-label="Sequence diagram: the admin sends the link of the Parts page, the organizer opens it and takes the Word file or one part" style="width:100%;height:auto;color:var(--ink,#0f1319)">
+<p><b>Rev 3:</b> the admin makes the key, and the Parts page asks the database before it shows a part.</p>
+<div class="diagram-wrap"><svg viewBox="0 0 1050 1228" role="img" aria-label="Sequence diagram: the admin makes the key of the Parts page and sends the link, the organizer opens the link, the Parts page asks the database if the key is live, and the organizer takes the Word file or one part" style="width:100%;height:auto;color:var(--ink,#0f1319)">
   <defs>
     <marker id="il-call" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="10" refX="10" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--accent,#12467e)"/></marker>
     <marker id="il-open" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M1,1 L10,6 L1,11" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6"/></marker>
     <marker id="il-call-r" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="10" refX="10" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--danger,#9e2418)"/></marker>
     <marker id="il-open-r" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M1,1 L10,6 L1,11" fill="none" stroke="var(--danger,#9e2418)" stroke-width="1.6"/></marker>
   </defs>
-  <rect x="4" y="4" width="1042" height="912" rx="6" fill="none" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4"/>
-  <path d="M4 4 h421 v15 l-8 8 H4 z" fill="var(--accent-soft,#dbe7f5)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4"/>
-  <text x="14" y="21" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="11.5" font-weight="700" fill="var(--accent,#12467e)">sd The organizer takes ready parts for the own letter</text>
-  <path d="M60 120 L60 842" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
-  <path d="M230 120 L230 842" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
-  <path d="M420 100 L420 842" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
-  <path d="M650 100 L650 842" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
-  <path d="M900 120 L900 842" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <rect x="4" y="4" width="1042" height="1220" rx="6" fill="none" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4"/>
+  <path d="M4 4 h444 v15 l-8 8 H4 z" fill="var(--accent-soft,#dbe7f5)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4"/>
+  <text x="14" y="21" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="11.5" font-weight="700" fill="var(--accent,#12467e)">sd The organizer opens the Parts page with a private key</text>
+  <path d="M60 120 L60 1150" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <path d="M230 120 L230 1150" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <path d="M420 100 L420 1150" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <path d="M650 100 L650 1150" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <path d="M900 120 L900 1150" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
   <g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="60" cy="52" r="6.5" fill="var(--surface,#fff)"/><path d="M60 58.5 V72 M49 63 H71 M60 72 L51 84 M60 72 L69 84"/></g>
   <text x="60" y="101" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">Admin</text>
   <text x="60" y="116" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">SPWS</text>
@@ -524,73 +705,94 @@
   <text x="420" y="88" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">EventManager.svelte</text>
   <rect x="574" y="50" width="152" height="50" rx="8" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.6"/>
   <text x="650" y="71" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">Parts page</text>
-  <text x="650" y="88" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">view=parts (new)</text>
+  <text x="650" y="88" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">view=parts</text>
   <g fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.6"><path d="M874 53 v24 a26 7 0 0 0 52 0 v-24"/><ellipse cx="900" cy="53" rx="26" ry="7"/></g>
   <text x="900" y="101" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">Database</text>
-  <text x="900" y="116" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">vw_calendar</text>
-  <rect x="415" y="162" width="10" height="188" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
-  <rect x="645" y="418" width="10" height="412" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
-  <rect x="142" y="552" width="846" height="146" rx="3" fill="none" stroke="var(--muted,#414b59)" stroke-width="1.2"/>
-  <path d="M142 552 h44 v12 l-7 7 H142 z" fill="var(--accent-soft,#dbe7f5)" stroke="var(--muted,#414b59)" stroke-width="1.2"/>
-  <text x="150" y="566" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="11" font-weight="700" fill="var(--accent,#12467e)">opt</text>
-  <rect x="189" y="553" width="231" height="18" rx="3" fill="var(--surface,#fff)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1"/>
-  <text x="194" y="566" font-family="system-ui,sans-serif" font-size="11.5" font-style="italic" fill="currentColor">[the organizer wants the Word file]</text>
-  <rect x="142" y="716" width="846" height="102" rx="3" fill="none" stroke="var(--muted,#414b59)" stroke-width="1.2"/>
-  <path d="M142 716 h44 v12 l-7 7 H142 z" fill="var(--accent-soft,#dbe7f5)" stroke="var(--muted,#414b59)" stroke-width="1.2"/>
-  <text x="150" y="730" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="11" font-weight="700" fill="var(--accent,#12467e)">opt</text>
-  <rect x="189" y="717" width="200" height="18" rx="3" fill="var(--surface,#fff)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1"/>
-  <text x="194" y="730" font-family="system-ui,sans-serif" font-size="11.5" font-style="italic" fill="currentColor">[the organizer wants one part]</text>
+  <text x="900" y="116" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">event data, letter key</text>
+  <rect x="415" y="162" width="10" height="342" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <rect x="645" y="572" width="10" height="566" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <rect x="10" y="244" width="978" height="136" rx="3" fill="none" stroke="var(--muted,#414b59)" stroke-width="1.2"/>
+  <path d="M10 244 h44 v12 l-7 7 H10 z" fill="var(--accent-soft,#dbe7f5)" stroke="var(--muted,#414b59)" stroke-width="1.2"/>
+  <text x="18" y="258" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="11" font-weight="700" fill="var(--accent,#12467e)">opt</text>
+  <rect x="57" y="245" width="150" height="18" rx="3" fill="var(--surface,#fff)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1"/>
+  <text x="62" y="258" font-family="system-ui,sans-serif" font-size="11.5" font-style="italic" fill="currentColor">[the event has no key]</text>
+  <rect x="142" y="654" width="846" height="68" rx="3" fill="none" stroke="var(--muted,#414b59)" stroke-width="1.2"/>
+  <path d="M142 654 h59 v12 l-7 7 H142 z" fill="var(--accent-soft,#dbe7f5)" stroke="var(--muted,#414b59)" stroke-width="1.2"/>
+  <text x="150" y="668" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="11" font-weight="700" fill="var(--accent,#12467e)">break</text>
+  <rect x="204" y="655" width="125" height="18" rx="3" fill="var(--surface,#fff)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1"/>
+  <text x="209" y="668" font-family="system-ui,sans-serif" font-size="11.5" font-style="italic" fill="currentColor">[the answer is no]</text>
+  <rect x="142" y="860" width="846" height="146" rx="3" fill="none" stroke="var(--muted,#414b59)" stroke-width="1.2"/>
+  <path d="M142 860 h44 v12 l-7 7 H142 z" fill="var(--accent-soft,#dbe7f5)" stroke="var(--muted,#414b59)" stroke-width="1.2"/>
+  <text x="150" y="874" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="11" font-weight="700" fill="var(--accent,#12467e)">opt</text>
+  <rect x="189" y="861" width="231" height="18" rx="3" fill="var(--surface,#fff)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1"/>
+  <text x="194" y="874" font-family="system-ui,sans-serif" font-size="11.5" font-style="italic" fill="currentColor">[the organizer wants the Word file]</text>
+  <rect x="142" y="1024" width="846" height="102" rx="3" fill="none" stroke="var(--muted,#414b59)" stroke-width="1.2"/>
+  <path d="M142 1024 h44 v12 l-7 7 H142 z" fill="var(--accent-soft,#dbe7f5)" stroke="var(--muted,#414b59)" stroke-width="1.2"/>
+  <text x="150" y="1038" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="11" font-weight="700" fill="var(--accent,#12467e)">opt</text>
+  <rect x="189" y="1025" width="200" height="18" rx="3" fill="var(--surface,#fff)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1"/>
+  <text x="194" y="1038" font-family="system-ui,sans-serif" font-size="11.5" font-style="italic" fill="currentColor">[the organizer wants one part]</text>
   <path d="M60 162 L415 162" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#il-call)"/>
   <text x="145" y="156" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">open the event</text>
   <path d="M425 196 L900 196" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#il-call)"/>
-  <text x="535" y="190" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">read the event</text>
+  <text x="535" y="190" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">read the event and the key</text>
   <path d="M900 230 L425 230" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#il-open)"/>
-  <text x="775" y="224" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">the event data</text>
-  <path d="M60 264 L415 264" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#il-call)"/>
-  <text x="145" y="258" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">„Kopiuj wiadomość”</text>
-  <path d="M425 284 h30 v32 h-30" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#il-call)"/>
-  <text x="465" y="296" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">make the message</text>
-  <text x="465" y="310" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">with the link</text>
-  <path d="M415 350 L60 350" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#il-open)"/>
-  <text x="325" y="344" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">the message</text>
-  <path d="M60 384 L230 384" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#il-open)"/>
-  <text x="145" y="378" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">send the message</text>
-  <path d="M230 418 L645 418" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#il-call)"/>
-  <text x="325" y="412" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">open the link</text>
-  <path d="M655 452 L900 452" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#il-call)"/>
-  <text x="775" y="446" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">read the event</text>
-  <path d="M900 486 L655 486" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#il-open)"/>
-  <text x="775" y="480" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">the event data</text>
-  <path d="M655 506 h30 v32 h-30" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#il-call)"/>
-  <text x="695" y="518" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">make the parts</text>
-  <text x="695" y="532" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">and the QR codes</text>
-  <path d="M230 604 L645 604" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#il-call)"/>
-  <text x="325" y="598" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">„Pobierz Word”</text>
-  <path d="M655 624 h30 v24 h-30" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#il-call)"/>
-  <text x="695" y="639" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">make the .docx file</text>
-  <path d="M645 682 L230 682" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#il-open)"/>
-  <text x="535" y="676" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">the Word file</text>
-  <path d="M230 768 L645 768" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#il-call)"/>
-  <text x="325" y="762" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">„Kopiuj” on one part</text>
-  <path d="M645 802 L230 802" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#il-open)"/>
-  <text x="535" y="796" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">the part in the clipboard</text>
-  <path d="M12 852 H1038" stroke="var(--line-strong,#b3bdcc)" stroke-width="1" fill="none"/>
-  <path d="M20 872 H52" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#il-call)"/>
-  <text x="60" y="876" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">call: the sender waits</text>
-  <path d="M220 872 H252" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#il-open)"/>
-  <text x="260" y="876" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">message: the sender does not wait</text>
-  <path d="M489 872 H521" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#il-open)"/>
-  <text x="529" y="876" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">answer</text>
-  <rect x="600" y="864" width="9" height="16" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
-  <text x="628" y="876" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">a participant at work</text>
-  <g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="798" cy="866" r="3.2"/><path d="M798 869.2 V875 M793 871.5 H803 M798 875 L794 880 M798 875 L802 880"/></g>
-  <text x="822" y="876" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">person</text>
-  <rect x="22" y="889" width="28" height="14" rx="3" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.4"/>
-  <text x="60" y="900" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">part of our system</text>
-  <g fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"><path d="M201 891 v9 a10 3 0 0 0 20 0 v-9"/><ellipse cx="211" cy="891" rx="10" ry="3"/></g>
-  <text x="235" y="900" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">data store</text>
-</svg>
-</div>
+  <text x="775" y="224" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">the event data, no key</text>
+  <path d="M60 296 L415 296" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#il-call)"/>
+  <text x="145" y="290" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">„Utwórz link”</text>
+  <path d="M425 330 L900 330" fill="none" stroke="var(--accent,#12467e)" stroke-width="2.2" marker-end="url(#il-call)"/>
+  <text x="535" y="324" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" font-weight="700" fill="var(--accent,#12467e)">write the new key</text>
+  <path d="M900 364 L425 364" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#il-open)"/>
+  <text x="775" y="358" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">the key</text>
+  <path d="M60 418 L415 418" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#il-call)"/>
+  <text x="145" y="412" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">„Kopiuj wiadomość”</text>
+  <path d="M425 438 h30 v32 h-30" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#il-call)"/>
+  <text x="465" y="450" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">make the message with</text>
+  <text x="465" y="464" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">the link and the key</text>
+  <path d="M415 504 L60 504" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#il-open)"/>
+  <text x="325" y="498" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">the message</text>
+  <path d="M60 538 L230 538" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#il-open)"/>
+  <text x="145" y="532" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">send the message</text>
+  <path d="M230 572 L645 572" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#il-call)"/>
+  <text x="325" y="566" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">open the link</text>
+  <path d="M655 606 L900 606" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#il-call)"/>
+  <text x="775" y="600" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">is the key live?</text>
+  <path d="M900 640 L655 640" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#il-open)"/>
+  <text x="775" y="634" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">yes or no</text>
+  <path d="M645 706 L230 706" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#il-open)"/>
+  <text x="535" y="700" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">„Ten link jest nieaktualny”</text>
+  <path d="M655 760 L900 760" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#il-call)"/>
+  <text x="775" y="754" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">read the event</text>
+  <path d="M900 794 L655 794" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#il-open)"/>
+  <text x="775" y="788" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">the event data</text>
+  <path d="M655 814 h30 v32 h-30" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#il-call)"/>
+  <text x="695" y="826" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">make the parts</text>
+  <text x="695" y="840" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">and the QR codes</text>
+  <path d="M230 912 L645 912" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#il-call)"/>
+  <text x="325" y="906" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">„Pobierz Word”</text>
+  <path d="M655 932 h30 v24 h-30" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#il-call)"/>
+  <text x="695" y="947" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">make the .docx file</text>
+  <path d="M645 990 L230 990" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#il-open)"/>
+  <text x="535" y="984" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">the Word file</text>
+  <path d="M230 1076 L645 1076" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#il-call)"/>
+  <text x="325" y="1070" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">„Kopiuj” on one part</text>
+  <path d="M645 1110 L230 1110" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#il-open)"/>
+  <text x="535" y="1104" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">the part in the clipboard</text>
+  <path d="M12 1160 H1038" stroke="var(--line-strong,#b3bdcc)" stroke-width="1" fill="none"/>
+  <path d="M20 1180 H52" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#il-call)"/>
+  <text x="60" y="1184" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">call: the sender waits</text>
+  <path d="M220 1180 H252" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#il-open)"/>
+  <text x="260" y="1184" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">message: the sender does not wait</text>
+  <path d="M489 1180 H521" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#il-open)"/>
+  <text x="529" y="1184" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">answer</text>
+  <rect x="600" y="1172" width="9" height="16" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <text x="628" y="1184" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">a participant at work</text>
+  <g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="798" cy="1174" r="3.2"/><path d="M798 1177.2 V1183 M793 1179.5 H803 M798 1183 L794 1188 M798 1183 L802 1188"/></g>
+  <text x="822" y="1184" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">person</text>
+  <rect x="22" y="1197" width="28" height="14" rx="3" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.4"/>
+  <text x="60" y="1208" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">part of our system</text>
+  <g fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"><path d="M201 1199 v9 a10 3 0 0 0 20 0 v-9"/><ellipse cx="211" cy="1199" rx="10" ry="3"/></g>
+  <text x="235" y="1208" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">data store</text>
+</svg></div>
 <p>The database is the database of the environment of the page. On PROD the links are short links. On CERT and LOCAL the links are the long links, because a short link holds the PROD event ID.</p>
 </section>
 
@@ -604,7 +806,7 @@
 <tr><td>P1</td><td>The Polish names of the two new pages.</td><td><span class="rec">selected</span> „Strona komunikatu” and „Elementy do komunikatu”.</td><td>Your names.</td></tr>
 <tr><td>P2</td><td>How does the browser make the Word file?</td><td><span class="rec">selected</span> With the open-source library <code>docx</code>, loaded at the first tap, as the QR module is. I check its licence and its size as the first build step.</td><td>A web page saved with a <code>.doc</code> ending, with no library. Word opens it, but the QR pictures can be lost.</td></tr>
 <tr><td>P3</td><td>Where does the proposed schedule show?</td><td><span class="rec">selected</span> Only in the Word file and on the Parts page, as a proposal with empty start times. Not on the public Letter page.</td><td>Also on the Letter page, with the note „do potwierdzenia”.</td></tr>
-<tr><td>P4</td><td>What does the calendar button „Komunikat” do for an SPWS event with no own letter?</td><td><span class="rec">selected</span> It opens the Letter page.</td><td>No button, as today.</td></tr>
+<tr><td>P4</td><td>What does the calendar button „Komunikat” do for an SPWS event with no own letter?</td><td>It opens the Letter page. Selected in rev 2.</td><td><span class="rec">Rev 3 · E1</span> No button, as today.</td></tr>
 <tr><td>P5</td><td>How does a page get the full event name?</td><td><span class="rec">selected</span> One function. If <code>txt_name</code> is empty or equal to the code, it makes „3 Puchar Polski Weteranów” or „Mistrzostwa Polski Weteranów” from the code.</td><td>Only <code>txt_name</code>.</td></tr>
 <tr><td>P6</td><td>The 5 events of season 2026-2027 with a name equal to the code.</td><td>One data migration writes the 5 full names. Then the calendar shows them too.</td><td><span class="rec">selected</span> An admin types the 5 names in the Event form.</td></tr>
 <tr><td>P7</td><td>A short link for the Letter page.</td><td>Yes: <code>/kom/?evt=&lt;ID&gt;</code>, one more Short page of the same kind as <code>/reg/</code>.</td><td><span class="rec">selected</span> Only the long link.</td></tr>
@@ -624,7 +826,7 @@
 <tbody>
 <tr><td>S1</td><td>The organizer has last year's Word document and wants only the QR codes.</td><td>The admin sends the message of U5. The organizer opens the link on the computer, taps „Kopiuj obraz” two times and pastes two times. Nothing more.</td></tr>
 <tr><td>S2</td><td>The organizer has no document.</td><td>The organizer taps the red button and gets the Word file. The organizer writes the start times and the contact, and sends the file to SPWS.</td></tr>
-<tr><td>S3</td><td>The organizer never opens the link.</td><td>The Letter page exists. The calendar button opens it (P4 A). The fencers have the date, the place, the fee and the form.</td></tr>
+<tr><td>S3</td><td>The organizer never opens the link.</td><td>The Letter page exists. The calendar button opens it (P4 A). The fencers have the date, the place, the fee and the form. <b>Rev 3:</b> see S3 in section 00.</td></tr>
 <tr><td>S4</td><td>The last day for entries moves after the letter went out.</td><td>An admin changes the date in the Event form. The Letter page and the form show the new date. The QR codes of the own letter stay correct. The printed date in the own letter is old, and the line „Aktualny termin: zawsze pod kodem QR” covers it.</td></tr>
 <tr><td>S5</td><td>An admin opens the Parts page on CERT.</td><td>The page works with the long links. It shows one line: „Krótkie linki i kody QR: tylko PROD”. No QR code of a CERT link goes into a letter by mistake.</td></tr>
 <tr><td>S6</td><td>The event does not use our registration.</td><td>The registration part and its QR code use the link of the organizer from <code>url_registration</code>. The entry list part shows only if <code>url_entry_list</code> has a value.</td></tr>
@@ -650,7 +852,8 @@
 <tr><td><code>frontend/src/lib/locales/pl.json</code>, <code>en.json</code></td><td>The new texts.</td></tr>
 <tr><td><code>scripts/supabase-token.sh</code>, <code>python/supabase_token.py</code></td><td>The correction of I7 (section 09).</td></tr>
 </tbody></table></div>
-<p>Release 1 adds no migration, no table, no column, no stored file and no workflow. Thus LOCAL, CERT and PROD behave the same, except for the short links, which are for PROD only as today.</p>
+<p><b>Rev 3:</b> the release adds one migration with one table and two functions (section 00).</p>
+<p>Rev 2 said: Release 1 adds no migration, no table, no column, no stored file and no workflow. Thus LOCAL, CERT and PROD behave the same, except for the short links, which are for PROD only as today.</p>
 
 <h3>Tests, written before the code</h3>
 <div class="tablewrap"><table>
@@ -689,8 +892,8 @@
 <tr><td>„Lista zgłoszonych”</td><td><code>letter</code></td><td><code>letter-entry-list</code></td><td>new</td></tr>
 <tr><td>„Napisz do organizatora”</td><td><code>letter</code></td><td><code>letter-contact</code></td><td>new</td></tr>
 <tr><td>A closed block, for example „Płatność”</td><td><code>letter</code></td><td><code>letter-block</code></td><td>new</td></tr>
-<tr><td>Link to the Parts page</td><td><code>letter</code></td><td><code>letter-parts-link</code></td><td>new</td></tr>
-<tr><td>Calendar button „Komunikat”</td><td>calendar</td><td>its name of today</td><td>kept</td></tr>
+<tr><td>Link to the Parts page</td><td><code>letter</code></td><td><code>letter-parts-link</code></td><td>Rev 3: removed (E2)</td></tr>
+<tr><td>Calendar button „Komunikat”</td><td>calendar</td><td>its name of today</td><td>kept. Rev 3: the button is only for an own letter.</td></tr>
 </tbody></table></div>
 <p>The counts answer one business question each month: how many organizers take the Word file, and which parts they copy. Decision P10 uses these counts.</p>
 </section>
@@ -732,6 +935,7 @@
 <section>
 <p class="kicker">11 · Next</p>
 <h2>The steps to the signature</h2>
+<p><b>Rev 3:</b> steps 1 to 7 of rev 2 are done, except step 3, which waits for an admin. The steps of rev 3 are in section 00.</p>
 <ol class="steps">
 <li>The review session reviews this page.</li>
 <li>You sign the page in chat.</li>
