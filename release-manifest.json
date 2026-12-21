@@ -1,35 +1,32 @@
 {
   "version": "0.1.0",
-  "sha": "a8d5f49acd88a84cfaffed55dbd71e82d5b00ef8",
-  "created": "2026-12-20T19:23:49Z",
-  "schema_fingerprint": "9a8e6a2d3a387b6d7b7cf6cea65a7ad9",
+  "sha": "2bd26184b170a2854fafc906ccad94e6b6407ba9",
+  "created": "2026-12-21T07:09:43Z",
+  "schema_fingerprint": "2bbea39b54fe4bfd774bb75dfba76a13",
   "migrations": {
-    "total": 283,
+    "total": 285,
     "new_since_last": [
-      "20261226000001_fencing_club.sql",
-      "20261226000002_fencing_club_data.sql",
-      "20261226000003_registration_club_link.sql",
-      "20261226000004_registration_club_functions.sql",
-      "20261226000005_connect_old_club_texts.sql"
+      "20261227000001_event_short_links.sql",
+      "20261227000002_event_short_links_comment.sql"
     ]
   },
   "tests": {
     "pgtap": {
-      "files": 170,
-      "assertions": 2433
+      "files": 171,
+      "assertions": 2443
     },
     "pytest": {
       "files": 222
     },
     "vitest": {
-      "files": 110
+      "files": 113
     }
   },
   "deployed": {
     "cert": {
-      "at": "2026-12-20T19:23:51Z",
-      "sha": "a8d5f49acd88a84cfaffed55dbd71e82d5b00ef8",
-      "schema_fingerprint": "9a8e6a2d3a387b6d7b7cf6cea65a7ad9"
+      "at": "2026-12-21T07:09:44Z",
+      "sha": "2bd26184b170a2854fafc906ccad94e6b6407ba9",
+      "schema_fingerprint": "2bbea39b54fe4bfd774bb75dfba76a13"
     },
     "prod": {
       "at": "2026-12-20T19:25:15Z",
