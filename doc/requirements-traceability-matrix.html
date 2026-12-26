@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="doc-source" content="requirements-traceability-matrix.md">
-<meta name="doc-source-sha256" content="6b10ff545d771bfd1ab15b1b3a1413e0c73c4a2a3a70c1c2ba115bd49459a18c">
+<meta name="doc-source-sha256" content="0a02483cc16b2790c2b8261f40eb8d342ccbc55d8ab4250fde4dd5d948dd0e55">
 <title>Requirements Traceability Matrix (RTM) · SPWS</title>
 <link rel="stylesheet" href="adr/assets/adr.css">
 </head>
@@ -1363,35 +1363,35 @@
 <td>FR-202</td>
 <td><strong>The Letter page of an event, „Strona komunikatu”.</strong> <code>register.html?event=&lt;code&gt;&amp;view=letter</code> mounts <code>&lt;spws-event-letter&gt;</code>. The page shows the full name of the event (a name that is empty or equal to the code gives „3 Puchar Polski Weteranów” or „Mistrzostwa Polski Weteranów”), the code, the weapons, the dates with „Dodaj do kalendarza”, the place with a Google Maps link, the fee of one, two and three weapons, the registration button with the last day, the entry list, and the blocks „Płatność” and „Zasady i potwierdzenie obecności”. The button of the own letter of the organizer stands first when <code>url_invitation</code> has a value. After the last day the page says „Zgłoszenia zamknięte”. The page shows no schedule. It needs no account. Plan <code>doc/plans/invitation-letter-ready-parts-plan-2026-12-21.html</code> (rev 2, signed 2026-12-21). ADR-133.</td>
 <td>EVNAME.01–04, LCONT.01–11, LPAGE.01–08</td>
-<td><strong>Built</strong> (2026-12-21, branch <code>claude/organizer-invitation-letter-template</code>, not released).</td>
+<td><strong>Released</strong> (2026-12-21, main db4599fe, CERT + PROD).</td>
 <td></td>
 </tr>
 <tr>
 <td>FR-203</td>
 <td><strong>The Parts page of an event, „Elementy do komunikatu”, and the Word file.</strong> <code>register.html?event=&lt;code&gt;&amp;view=parts&amp;k=&lt;key&gt;</code> mounts <code>&lt;spws-letter-parts&gt;</code>. The page is for the organizer only and opens only with the letter key (FR-205). Each part has its own button: a QR code (registration, entry list, place) copies as a PNG picture and downloads as a PNG file, and a text part (date and place, fee, entries, payment, proposed schedule, rules) copies as formatted text and as plain text. „Pobierz gotowy komunikat (Word)” gives a <code>.docx</code> file with each part, three QR pictures and places for the organizer, made in the browser by the library <code>docx</code> at the tap. „Pobierz PDF” opens the print view. A part with no data does not show. The parts and the Word file use the stored links of the event in each environment, never the short links (the user, 2026-12-21). The page stores nothing. Plan and ADR as FR-202.</td>
 <td>LCONT.01–11, LDOCX.01–05, LDOCX.08, LPARTS.01–09, LPARTS.17, LPARTS.18</td>
-<td><strong>Built</strong> (2026-12-21, branch <code>claude/organizer-invitation-letter-template</code>, not released).</td>
+<td><strong>Released</strong> (2026-12-21, main db4599fe, CERT + PROD).</td>
 <td></td>
 </tr>
 <tr>
 <td>FR-204</td>
 <td><strong>The Event form gives the invitation letter, and the calendar opens only an own letter.</strong> The Event form of an event with SPWS as its organizer has the block „Komunikat organizatora”: the link of the Letter page, the link of the Parts page with the letter key (FR-205), and one ready message for the organizer with „Kopiuj wiadomość dla organizatora”. The calendar button „Komunikat organizatora” opens only the own letter of the organizer: an SPWS event with no own letter has no button (plan rev 3, E1 A). The Letter page has no link to the Parts page (E2 A). Only the PROD panel shows the row of the Parts page, the controls of the key and the message; the CERT panel shows the row of the Letter page and one line that names the PROD panel, because the deployed <code>register.html</code> reads only PROD (merge review of PR 37, correction C1). Plan and ADR as FR-202.</td>
 <td>EMLET.01–04, EMLET.09, ECLET.03, LPAGE.09, LPAGE.11</td>
-<td><strong>Built</strong> (2026-12-21, branch <code>claude/organizer-invitation-letter-template</code>, not released).</td>
+<td><strong>Released</strong> (2026-12-21, main db4599fe, CERT + PROD).</td>
 <td></td>
 </tr>
 <tr>
 <td>FR-205</td>
 <td><strong>The letter key of an event opens the Parts page.</strong> <code>tbl_event_letter_token</code> holds one live key for each event; a replaced key gets <code>ts_revoked</code> and stays; a visitor cannot read the table. Only a signed-in administrator makes or replaces a key (<code>fn_issue_event_letter_token</code>), with „Utwórz link” and „Nowy link” in the block „Komunikat organizatora”; the key needs no registration of ours. <code>fn_event_letter_key_ok(p_id_event, p_token)</code> answers one Boolean to a visitor. <code>&lt;spws-letter-parts&gt;</code> shows the parts only after the answer TRUE; no key, a wrong key, a replaced key, an unknown event and a database error show one line, „Ten link jest nieaktualny. Poproś SPWS o nowy link.”, with no event name and no part. The attribute <code>demo</code> shows an invented event with no request. <code>register.html</code> gives <code>view=parts</code> the mark &quot;do not index&quot;. The PROD seed file holds no key table. Plan <code>doc/plans/invitation-letter-ready-parts-plan-2026-12-21.html</code> rev 3 (E4 B, K1–K4 A), signed 2026-12-21: &quot;Sign, K1-K4 = A&quot;. ADR-133 section 9.</td>
 <td>LKEY.01–10, LKAPI.01–03, LPARTS.10–16, EMLET.05–09, SEEDKEY.01</td>
-<td><strong>Built</strong> (2026-12-21, branch <code>claude/organizer-invitation-letter-template</code>, not released).</td>
+<td><strong>Released</strong> (2026-12-21, main db4599fe, CERT + PROD).</td>
 <td></td>
 </tr>
 <tr>
 <td>FR-206</td>
 <td><strong>A ready post for Facebook on the Parts page, and the start times of the proposed schedule.</strong> „Kopiuj FB post” copies a short plain text (<code>letterPost</code>): the full name, the weapons, the dates, the place, the fee, the last day with the registration link and the entry list link, one line with one emoji for each fact and each link on its own line; on PROD the post of an event with our registration uses the short links, with no look at the switch of the event (the user, 2026-12-21); no account number, no rules, no schedule; a fact with no data has no line. „Kopiuj obraz QR” and „Pobierz PNG” give one PNG picture with the event name and the QR codes of the entries and of the entry list (<code>postQrPngBlob</code>). <code>register.html</code> has fixed preview data (<code>og:title</code>, <code>og:description</code>, <code>og:image</code>). The proposed schedule of an event of two days with three weapons has three rows: epee on day 1 with „[godz.]”, sabre at 9:00 and foil at 12:00 on day 2; the Parts page and the Word file show the same rows. Plan <code>doc/plans/invitation-letter-ready-parts-plan-2026-12-21.html</code> rev 4 (T1–T3 A, F1–F6 A), signed 2026-12-21: &quot;Sign, T1-T3 = A, F1-F6 = A&quot;. ADR-133 sections 5 and 10.</td>
 <td>LCONT.06, LCONT.07, LCONT.13, LDOCX.06–07, LPOST.01–09</td>
-<td><strong>Built</strong> (2026-12-21, branch <code>claude/organizer-invitation-letter-template</code>, not released).</td>
+<td><strong>Released</strong> (2026-12-21, main db4599fe, CERT + PROD).</td>
 <td></td>
 </tr>
 <tr>
@@ -1417,7 +1417,7 @@
 </tr>
 <tr>
 <td>NFR-18</td>
-<td>One rule for the Supabase Management API token: every reader (pipeline, scrapers, tools, tests and shell scripts) reads <code>SUPABASE_ACCESS_TOKEN</code> through <code>python/supabase_token.py</code> or <code>scripts/supabase-token.sh</code>, which take the checkout's <code>.env</code> before the process environment (<code>CLOUD_SQL_TOKEN_FROM_ENV=1</code> inverts it; CI ships no <code>.env</code>); no test is handed the real token; preflight fails on a reader that goes round the helpers; the SessionStart hook names both in every session's context and links the primary's <code>.env</code> into the registered integration checkout, where preflight runs before a push, when it lacks one Each script that sends SQL to the Management API endpoint <code>/database/query</code> sends it in a body file, never in a command-line argument: jq reads the SQL from a file and writes the JSON body into a temporary file, curl sends that file with <code>--data-binary</code>, and a trap removes the temporary files. Linux limits one argument to 128 KB, and a data migration of 614 KB stopped deploy-cert of Release run 50663428025 on 2026-12-20. Since 2026-12-21 a worktree with no <code>.env</code> file reads the <code>.env</code> file of the primary checkout, and <code>scripts/cloud-sql.sh</code> reads the project references from the same file (ADR-036 amendment of 2026-12-21; built, not released).</td>
+<td>One rule for the Supabase Management API token: every reader (pipeline, scrapers, tools, tests and shell scripts) reads <code>SUPABASE_ACCESS_TOKEN</code> through <code>python/supabase_token.py</code> or <code>scripts/supabase-token.sh</code>, which take the checkout's <code>.env</code> before the process environment (<code>CLOUD_SQL_TOKEN_FROM_ENV=1</code> inverts it; CI ships no <code>.env</code>); no test is handed the real token; preflight fails on a reader that goes round the helpers; the SessionStart hook names both in every session's context and links the primary's <code>.env</code> into the registered integration checkout, where preflight runs before a push, when it lacks one Each script that sends SQL to the Management API endpoint <code>/database/query</code> sends it in a body file, never in a command-line argument: jq reads the SQL from a file and writes the JSON body into a temporary file, curl sends that file with <code>--data-binary</code>, and a trap removes the temporary files. Linux limits one argument to 128 KB, and a data migration of 614 KB stopped deploy-cert of Release run 50663428025 on 2026-12-20. Since 2026-12-21 a worktree with no <code>.env</code> file reads the <code>.env</code> file of the primary checkout, and <code>scripts/cloud-sql.sh</code> reads the project references from the same file (ADR-036 amendment of 2026-12-21; released 2026-12-21, main db4599fe).</td>
 <td>User directive 2026-11-01; <a href="plans/supabase-token-read-from-env-first-2026-11-01.html">plan</a> T1 A, T2 A; <a href="plans/integration-checkout-env-link-and-release-records-2026-11-01.html">plan</a> E1 A; <a href="adr/036-prod-export-local-mirror.html">ADR-036</a> amendment 2026-11-01; <a href="plans/deploy-sends-sql-in-a-file-plan-2026-12-20.html">plan</a> E1 A, E2 A (signed 2026-12-20), incident decision D1 A</td>
 <td>ENVTOKEN.01–14, MIRROR.TOKEN.01, SQLBODY.01–08</td>
 <td>Covered (released 2026-11-01, main 0f866342); ENVTOKEN.10–11 Landed (2026-11-01, LOCAL); SQLBODY.01–08 Built (2026-12-20, <code>python/tests/test_management_api_body.py</code>)</td>
@@ -12177,600 +12177,600 @@
 <td>The full name of an event: a stored name that differs from the code stays; a name that is empty or equal to the code gives „3 Puchar Polski Weteranów”; an MPW code gives „Mistrzostwa Polski Weteranów”; an unknown code gives the code.</td>
 <td>Vitest</td>
 <td><code>frontend/tests/letterContent.test.ts</code></td>
-<td><strong>Built</strong> (2026-12-21, not released)</td>
+<td><strong>Released</strong> (2026-12-21, main db4599fe, CERT + PROD)</td>
 </tr>
 <tr>
 <td>LCONT.01</td>
 <td>The list has the nine parts of the Parts page, in its sequence.</td>
 <td>Vitest</td>
 <td><code>frontend/tests/letterContent.test.ts</code></td>
-<td><strong>Built</strong> (2026-12-21, not released)</td>
+<td><strong>Released</strong> (2026-12-21, main db4599fe, CERT + PROD)</td>
 </tr>
 <tr>
 <td>LCONT.02</td>
 <td>The map link has the address and the city, and no key; no place gives no link.</td>
 <td>Vitest</td>
 <td><code>frontend/tests/letterContent.test.ts</code></td>
-<td><strong>Built</strong> (2026-12-21, not released)</td>
+<td><strong>Released</strong> (2026-12-21, main db4599fe, CERT + PROD)</td>
 </tr>
 <tr>
 <td>LCONT.03</td>
 <td>The part „Termin i miejsce” has the days with their weekdays and the place.</td>
 <td>Vitest</td>
 <td><code>frontend/tests/letterContent.test.ts</code></td>
-<td><strong>Built</strong> (2026-12-21, not released)</td>
+<td><strong>Released</strong> (2026-12-21, main db4599fe, CERT + PROD)</td>
 </tr>
 <tr>
 <td>LCONT.04</td>
 <td>Three weapons give three fee lines as a table; one weapon gives one line; no fee gives no part.</td>
 <td>Vitest</td>
 <td><code>frontend/tests/letterContent.test.ts</code></td>
-<td><strong>Built</strong> (2026-12-21, not released)</td>
+<td><strong>Released</strong> (2026-12-21, main db4599fe, CERT + PROD)</td>
 </tr>
 <tr>
 <td>LCONT.05</td>
 <td>An event with no entry list link has no entry list part.</td>
 <td>Vitest</td>
 <td><code>frontend/tests/letterContent.test.ts</code></td>
-<td><strong>Built</strong> (2026-12-21, not released)</td>
+<td><strong>Released</strong> (2026-12-21, main db4599fe, CERT + PROD)</td>
 </tr>
 <tr>
 <td>LCONT.06</td>
 <td>The proposed schedule: two days and three weapons give epee on day 1 with no time, sabre on day 2 at 9:00 and foil on day 2 at 12:00; one line for one day; two days and two weapons give one weapon each day; an event with no weapons has all weapons (changed with plan rev 4).</td>
 <td>Vitest</td>
 <td><code>frontend/tests/letterContent.test.ts</code></td>
-<td><strong>Built</strong> (2026-12-21, not released)</td>
+<td><strong>Released</strong> (2026-12-21, main db4599fe, CERT + PROD)</td>
 </tr>
 <tr>
 <td>LCONT.07</td>
 <td>The links of the letter are the stored links in each environment; the links of the post are the short links on PROD, and the stored links on CERT (changed 2026-12-21 on the user's rule).</td>
 <td>Vitest</td>
 <td><code>frontend/tests/letterContent.test.ts</code></td>
-<td><strong>Built</strong> (2026-12-21, not released)</td>
+<td><strong>Released</strong> (2026-12-21, main db4599fe, CERT + PROD)</td>
 </tr>
 <tr>
 <td>LCONT.08</td>
 <td>An event without our registration keeps the link of the organizer, also on PROD.</td>
 <td>Vitest</td>
 <td><code>frontend/tests/letterContent.test.ts</code></td>
-<td><strong>Built</strong> (2026-12-21, not released)</td>
+<td><strong>Released</strong> (2026-12-21, main db4599fe, CERT + PROD)</td>
 </tr>
 <tr>
 <td>LCONT.09</td>
 <td>The entries part has the last day and the line about the QR code; the payment part needs a payee or an account.</td>
 <td>Vitest</td>
 <td><code>frontend/tests/letterContent.test.ts</code></td>
-<td><strong>Built</strong> (2026-12-21, not released)</td>
+<td><strong>Released</strong> (2026-12-21, main db4599fe, CERT + PROD)</td>
 </tr>
 <tr>
 <td>LCONT.10</td>
 <td>Each text part escapes its values and has an English form.</td>
 <td>Vitest</td>
 <td><code>frontend/tests/letterContent.test.ts</code></td>
-<td><strong>Built</strong> (2026-12-21, not released)</td>
+<td><strong>Released</strong> (2026-12-21, main db4599fe, CERT + PROD)</td>
 </tr>
 <tr>
 <td>LCONT.11</td>
 <td>The links of the two pages, and the message for the organizer with the full name. The link of the Parts page holds the letter key (rev 3).</td>
 <td>Vitest</td>
 <td><code>frontend/tests/letterContent.test.ts</code></td>
-<td><strong>Built</strong> (2026-12-21, not released)</td>
+<td><strong>Released</strong> (2026-12-21, main db4599fe, CERT + PROD)</td>
 </tr>
 <tr>
 <td>LDOCX.01</td>
 <td>The Word file is a zip archive with the parts of a Word document.</td>
 <td>Vitest</td>
 <td><code>frontend/tests/letterDocx.test.ts</code></td>
-<td><strong>Built</strong> (2026-12-21, not released)</td>
+<td><strong>Released</strong> (2026-12-21, main db4599fe, CERT + PROD)</td>
 </tr>
 <tr>
 <td>LDOCX.02</td>
 <td>The document holds the full name, the code and each part.</td>
 <td>Vitest</td>
 <td><code>frontend/tests/letterDocx.test.ts</code></td>
-<td><strong>Built</strong> (2026-12-21, not released)</td>
+<td><strong>Released</strong> (2026-12-21, main db4599fe, CERT + PROD)</td>
 </tr>
 <tr>
 <td>LDOCX.03</td>
 <td>The document holds three QR pictures; a QR picture is a PNG file of the correct size.</td>
 <td>Vitest</td>
 <td><code>frontend/tests/letterDocx.test.ts</code></td>
-<td><strong>Built</strong> (2026-12-21, not released)</td>
+<td><strong>Released</strong> (2026-12-21, main db4599fe, CERT + PROD)</td>
 </tr>
 <tr>
 <td>LDOCX.04</td>
 <td>The document has one column; an event with no entry list has two QR pictures.</td>
 <td>Vitest</td>
 <td><code>frontend/tests/letterDocx.test.ts</code></td>
-<td><strong>Built</strong> (2026-12-21, not released)</td>
+<td><strong>Released</strong> (2026-12-21, main db4599fe, CERT + PROD)</td>
 </tr>
 <tr>
 <td>LDOCX.05</td>
 <td>No file imports the Word module or its library statically.</td>
 <td>Vitest</td>
 <td><code>frontend/tests/letterDocx.test.ts</code></td>
-<td><strong>Built</strong> (2026-12-21, not released)</td>
+<td><strong>Released</strong> (2026-12-21, main db4599fe, CERT + PROD)</td>
 </tr>
 <tr>
 <td>LPARTS.01</td>
 <td>The head has the full name, the code, the city and the dates; the Word button is the first action.</td>
 <td>Vitest</td>
 <td><code>frontend/tests/LetterParts.test.ts</code></td>
-<td><strong>Built</strong> (2026-12-21, not released)</td>
+<td><strong>Released</strong> (2026-12-21, main db4599fe, CERT + PROD)</td>
 </tr>
 <tr>
 <td>LPARTS.02</td>
 <td>Each QR part has „Kopiuj obraz” and „Pobierz PNG”; each text part has „Kopiuj”.</td>
 <td>Vitest</td>
 <td><code>frontend/tests/LetterParts.test.ts</code></td>
-<td><strong>Built</strong> (2026-12-21, not released)</td>
+<td><strong>Released</strong> (2026-12-21, main db4599fe, CERT + PROD)</td>
 </tr>
 <tr>
 <td>LPARTS.03</td>
 <td>„Kopiuj” puts formatted text and plain text on the clipboard and says „Skopiowano”.</td>
 <td>Vitest</td>
 <td><code>frontend/tests/LetterParts.test.ts</code></td>
-<td><strong>Built</strong> (2026-12-21, not released)</td>
+<td><strong>Released</strong> (2026-12-21, main db4599fe, CERT + PROD)</td>
 </tr>
 <tr>
 <td>LPARTS.04</td>
 <td>„Kopiuj obraz” puts a PNG picture of the QR code on the clipboard.</td>
 <td>Vitest</td>
 <td><code>frontend/tests/LetterParts.test.ts</code></td>
-<td><strong>Built</strong> (2026-12-21, not released)</td>
+<td><strong>Released</strong> (2026-12-21, main db4599fe, CERT + PROD)</td>
 </tr>
 <tr>
 <td>LPARTS.05</td>
 <td>„Kopiuj cały tekst” copies each text part.</td>
 <td>Vitest</td>
 <td><code>frontend/tests/LetterParts.test.ts</code></td>
-<td><strong>Built</strong> (2026-12-21, not released)</td>
+<td><strong>Released</strong> (2026-12-21, main db4599fe, CERT + PROD)</td>
 </tr>
 <tr>
 <td>LPARTS.06</td>
 <td>The parts show the stored links on PROD and on CERT, and the page has no line about short links (changed 2026-12-21).</td>
 <td>Vitest</td>
 <td><code>frontend/tests/LetterParts.test.ts</code></td>
-<td><strong>Built</strong> (2026-12-21, not released)</td>
+<td><strong>Released</strong> (2026-12-21, main db4599fe, CERT + PROD)</td>
 </tr>
 <tr>
 <td>LPARTS.07</td>
 <td>A part with no data does not show.</td>
 <td>Vitest</td>
 <td><code>frontend/tests/LetterParts.test.ts</code></td>
-<td><strong>Built</strong> (2026-12-21, not released)</td>
+<td><strong>Released</strong> (2026-12-21, main db4599fe, CERT + PROD)</td>
 </tr>
 <tr>
 <td>LPARTS.08</td>
 <td>The page says that the date can change and that an own letter goes to SPWS as before.</td>
 <td>Vitest</td>
 <td><code>frontend/tests/LetterParts.test.ts</code></td>
-<td><strong>Built</strong> (2026-12-21, not released)</td>
+<td><strong>Released</strong> (2026-12-21, main db4599fe, CERT + PROD)</td>
 </tr>
 <tr>
 <td>LPARTS.09</td>
 <td><code>register.html?view=parts</code> mounts <code>&lt;spws-letter-parts&gt;</code> with the event and the database.</td>
 <td>Vitest</td>
 <td><code>frontend/tests/registerHtml.test.ts</code></td>
-<td><strong>Built</strong> (2026-12-21, not released)</td>
+<td><strong>Released</strong> (2026-12-21, main db4599fe, CERT + PROD)</td>
 </tr>
 <tr>
 <td>LPAGE.01</td>
 <td>The head has the full name, the code and the weapons.</td>
 <td>Vitest</td>
 <td><code>frontend/tests/LetterPage.test.ts</code></td>
-<td><strong>Built</strong> (2026-12-21, not released)</td>
+<td><strong>Released</strong> (2026-12-21, main db4599fe, CERT + PROD)</td>
 </tr>
 <tr>
 <td>LPAGE.02</td>
 <td>The four facts: the dates, the place with the map link, the fee, the last day on the registration button.</td>
 <td>Vitest</td>
 <td><code>frontend/tests/LetterPage.test.ts</code></td>
-<td><strong>Built</strong> (2026-12-21, not released)</td>
+<td><strong>Released</strong> (2026-12-21, main db4599fe, CERT + PROD)</td>
 </tr>
 <tr>
 <td>LPAGE.03</td>
 <td>The button of the own letter stands first, only when the event has an own letter.</td>
 <td>Vitest</td>
 <td><code>frontend/tests/LetterPage.test.ts</code></td>
-<td><strong>Built</strong> (2026-12-21, not released)</td>
+<td><strong>Released</strong> (2026-12-21, main db4599fe, CERT + PROD)</td>
 </tr>
 <tr>
 <td>LPAGE.04</td>
 <td>A link of the own letter that is the Letter page itself gives no button.</td>
 <td>Vitest</td>
 <td><code>frontend/tests/LetterPage.test.ts</code></td>
-<td><strong>Built</strong> (2026-12-21, not released)</td>
+<td><strong>Released</strong> (2026-12-21, main db4599fe, CERT + PROD)</td>
 </tr>
 <tr>
 <td>LPAGE.05</td>
 <td>After the last day for entries the page says „Zgłoszenia zamknięte”.</td>
 <td>Vitest</td>
 <td><code>frontend/tests/LetterPage.test.ts</code></td>
-<td><strong>Built</strong> (2026-12-21, not released)</td>
+<td><strong>Released</strong> (2026-12-21, main db4599fe, CERT + PROD)</td>
 </tr>
 <tr>
 <td>LPAGE.06</td>
 <td>The page has no schedule; „Napisz do organizatora” needs an organizer e-mail.</td>
 <td>Vitest</td>
 <td><code>frontend/tests/LetterPage.test.ts</code></td>
-<td><strong>Built</strong> (2026-12-21, not released)</td>
+<td><strong>Released</strong> (2026-12-21, main db4599fe, CERT + PROD)</td>
 </tr>
 <tr>
 <td>LPAGE.07</td>
 <td>The entry list button, the closed blocks and „Dodaj do kalendarza”.</td>
 <td>Vitest</td>
 <td><code>frontend/tests/LetterPage.test.ts</code></td>
-<td><strong>Built</strong> (2026-12-21, not released)</td>
+<td><strong>Released</strong> (2026-12-21, main db4599fe, CERT + PROD)</td>
 </tr>
 <tr>
 <td>LPAGE.08</td>
 <td><code>register.html?view=letter</code> mounts <code>&lt;spws-event-letter&gt;</code> with the event and the database.</td>
 <td>Vitest</td>
 <td><code>frontend/tests/registerHtml.test.ts</code></td>
-<td><strong>Built</strong> (2026-12-21, not released)</td>
+<td><strong>Released</strong> (2026-12-21, main db4599fe, CERT + PROD)</td>
 </tr>
 <tr>
 <td>EMLET.01</td>
 <td>The block „Komunikat organizatora” shows the link of the Letter page and the link of the Parts page with the letter key.</td>
 <td>Vitest</td>
 <td><code>frontend/tests/EventManager.test.ts</code></td>
-<td><strong>Built</strong> (2026-12-21, not released)</td>
+<td><strong>Released</strong> (2026-12-21, main db4599fe, CERT + PROD)</td>
 </tr>
 <tr>
 <td>EMLET.02</td>
 <td>The message for the organizer has the event name and the link of the Parts page with the letter key.</td>
 <td>Vitest</td>
 <td><code>frontend/tests/EventManager.test.ts</code></td>
-<td><strong>Built</strong> (2026-12-21, not released)</td>
+<td><strong>Released</strong> (2026-12-21, main db4599fe, CERT + PROD)</td>
 </tr>
 <tr>
 <td>EMLET.03</td>
 <td>„Kopiuj wiadomość dla organizatora” copies the message and says „Skopiowano”.</td>
 <td>Vitest</td>
 <td><code>frontend/tests/EventManager.test.ts</code></td>
-<td><strong>Built</strong> (2026-12-21, not released)</td>
+<td><strong>Released</strong> (2026-12-21, main db4599fe, CERT + PROD)</td>
 </tr>
 <tr>
 <td>EMLET.04</td>
 <td>The block shows with our registration off too, says that an own letter has priority, and shows only for SPWS.</td>
 <td>Vitest</td>
 <td><code>frontend/tests/EventManager.test.ts</code></td>
-<td><strong>Built</strong> (2026-12-21, not released)</td>
+<td><strong>Released</strong> (2026-12-21, main db4599fe, CERT + PROD)</td>
 </tr>
 <tr>
 <td>ECLET.03</td>
 <td>An SPWS event with no own letter has no „Komunikat” button; an own letter keeps its button. Replaces ECLET.01–02 (plan rev 3, E1 A).</td>
 <td>Vitest</td>
 <td><code>frontend/tests/EventCard.test.ts</code></td>
-<td><strong>Built</strong> (2026-12-21, not released)</td>
+<td><strong>Released</strong> (2026-12-21, main db4599fe, CERT + PROD)</td>
 </tr>
 <tr>
 <td>LPAGE.09</td>
 <td>The Letter page has no link to the Parts page (plan rev 3, E2 A).</td>
 <td>Vitest</td>
 <td><code>frontend/tests/LetterPage.test.ts</code></td>
-<td><strong>Built</strong> (2026-12-21, not released)</td>
+<td><strong>Released</strong> (2026-12-21, main db4599fe, CERT + PROD)</td>
 </tr>
 <tr>
 <td>LPAGE.11</td>
 <td>The head of the Letter page says „Informacje o zawodach” (English: &quot;Event information&quot;), not „Komunikat organizatora”: the organizer did not write the page (the user, sheet question W2 = A, 2026-12-21).</td>
 <td>Vitest</td>
 <td><code>frontend/tests/LetterPage.test.ts</code></td>
-<td><strong>Built</strong> (2026-12-21, not released)</td>
+<td><strong>Released</strong> (2026-12-21, main db4599fe, CERT + PROD)</td>
 </tr>
 <tr>
 <td>EMLET.05</td>
 <td>With no key the row of the Parts page shows „Utwórz link”, the block shows no message, and the message button is off.</td>
 <td>Vitest</td>
 <td><code>frontend/tests/EventManager.test.ts</code></td>
-<td><strong>Built</strong> (2026-12-21, not released)</td>
+<td><strong>Released</strong> (2026-12-21, main db4599fe, CERT + PROD)</td>
 </tr>
 <tr>
 <td>EMLET.06</td>
 <td>„Utwórz link” makes the key and shows the link and the message with the key.</td>
 <td>Vitest</td>
 <td><code>frontend/tests/EventManager.test.ts</code></td>
-<td><strong>Built</strong> (2026-12-21, not released)</td>
+<td><strong>Released</strong> (2026-12-21, main db4599fe, CERT + PROD)</td>
 </tr>
 <tr>
 <td>EMLET.07</td>
 <td>„Nowy link” asks first, then shows a different link.</td>
 <td>Vitest</td>
 <td><code>frontend/tests/EventManager.test.ts</code></td>
-<td><strong>Built</strong> (2026-12-21, not released)</td>
+<td><strong>Released</strong> (2026-12-21, main db4599fe, CERT + PROD)</td>
 </tr>
 <tr>
 <td>EMLET.08</td>
 <td>A refusal of the database shows an error text and no link.</td>
 <td>Vitest</td>
 <td><code>frontend/tests/EventManager.test.ts</code></td>
-<td><strong>Built</strong> (2026-12-21, not released)</td>
+<td><strong>Released</strong> (2026-12-21, main db4599fe, CERT + PROD)</td>
 </tr>
 <tr>
 <td>EMLET.09</td>
 <td>The CERT panel shows no row of the Parts page, no control of the key and no message; it shows the row of the Letter page and one line that names the PROD panel, and it reads and makes no key (merge review of PR 37, correction C1).</td>
 <td>Vitest</td>
 <td><code>frontend/tests/EventManager.test.ts</code></td>
-<td><strong>Built</strong> (2026-12-21, not released)</td>
+<td><strong>Released</strong> (2026-12-21, main db4599fe, CERT + PROD)</td>
 </tr>
 <tr>
 <td>LPARTS.10</td>
 <td>A live key shows the parts; the key comes from the attribute <code>k</code> or from <code>?k=</code>.</td>
 <td>Vitest</td>
 <td><code>frontend/tests/LetterPartsElement.test.ts</code></td>
-<td><strong>Built</strong> (2026-12-21, not released)</td>
+<td><strong>Released</strong> (2026-12-21, main db4599fe, CERT + PROD)</td>
 </tr>
 <tr>
 <td>LPARTS.11</td>
 <td>No key shows one line, no event name, no part and no button, and sends no check.</td>
 <td>Vitest</td>
 <td><code>frontend/tests/LetterPartsElement.test.ts</code></td>
-<td><strong>Built</strong> (2026-12-21, not released)</td>
+<td><strong>Released</strong> (2026-12-21, main db4599fe, CERT + PROD)</td>
 </tr>
 <tr>
 <td>LPARTS.12</td>
 <td>A replaced key shows the line and no part.</td>
 <td>Vitest</td>
 <td><code>frontend/tests/LetterPartsElement.test.ts</code></td>
-<td><strong>Built</strong> (2026-12-21, not released)</td>
+<td><strong>Released</strong> (2026-12-21, main db4599fe, CERT + PROD)</td>
 </tr>
 <tr>
 <td>LPARTS.13</td>
 <td>A database error and an unknown event show the line.</td>
 <td>Vitest</td>
 <td><code>frontend/tests/LetterPartsElement.test.ts</code></td>
-<td><strong>Built</strong> (2026-12-21, not released)</td>
+<td><strong>Released</strong> (2026-12-21, main db4599fe, CERT + PROD)</td>
 </tr>
 <tr>
 <td>LPARTS.14</td>
 <td><code>register.html?view=parts</code> gives the letter key of <code>?k=</code> to the element; <code>view=letter</code> gets no key.</td>
 <td>Vitest</td>
 <td><code>frontend/tests/registerHtml.test.ts</code></td>
-<td><strong>Built</strong> (2026-12-21, not released)</td>
+<td><strong>Released</strong> (2026-12-21, main db4599fe, CERT + PROD)</td>
 </tr>
 <tr>
 <td>LPARTS.15</td>
 <td><code>view=parts</code> gets the mark &quot;do not index&quot;; <code>view=letter</code> does not.</td>
 <td>Vitest</td>
 <td><code>frontend/tests/registerHtml.test.ts</code></td>
-<td><strong>Built</strong> (2026-12-21, not released)</td>
+<td><strong>Released</strong> (2026-12-21, main db4599fe, CERT + PROD)</td>
 </tr>
 <tr>
 <td>LPARTS.16</td>
 <td>The attribute <code>demo</code> shows the demo parts with no request and no key.</td>
 <td>Vitest</td>
 <td><code>frontend/tests/LetterPartsElement.test.ts</code></td>
-<td><strong>Built</strong> (2026-12-21, not released)</td>
+<td><strong>Released</strong> (2026-12-21, main db4599fe, CERT + PROD)</td>
 </tr>
 <tr>
 <td>LPARTS.17</td>
 <td>Each link of a QR part has a small copy button next to it (<code>parts-link-copy</code>), which copies the full link as plain text and says „Skopiowano”; a text part has no such button (the user's answer to sheet screens V1 and V7, 2026-12-21).</td>
 <td>Vitest</td>
 <td><code>frontend/tests/LetterParts.test.ts</code></td>
-<td><strong>Built</strong> (2026-12-21, not released)</td>
+<td><strong>Released</strong> (2026-12-21, main db4599fe, CERT + PROD)</td>
 </tr>
 <tr>
 <td>LPARTS.18</td>
 <td>„Kopiuj obraz” and „Kopiuj obraz QR” write to the clipboard in the tap itself: the picture is a promise inside the clipboard item, so Safari and iOS accept the write; a refused write shows the error text (merge review of PR 37, correction C2).</td>
 <td>Vitest</td>
 <td><code>frontend/tests/LetterParts.test.ts</code></td>
-<td><strong>Built</strong> (2026-12-21, not released)</td>
+<td><strong>Released</strong> (2026-12-21, main db4599fe, CERT + PROD)</td>
 </tr>
 <tr>
 <td>LKAPI.01</td>
 <td><code>fetchEventLetterToken</code> reads the live key of the event; none or an error gives null.</td>
 <td>Vitest</td>
 <td><code>frontend/tests/api.registration.test.ts</code></td>
-<td><strong>Built</strong> (2026-12-21, not released)</td>
+<td><strong>Released</strong> (2026-12-21, main db4599fe, CERT + PROD)</td>
 </tr>
 <tr>
 <td>LKAPI.02</td>
 <td><code>issueEventLetterToken</code> makes or replaces the key, and throws when the database refuses.</td>
 <td>Vitest</td>
 <td><code>frontend/tests/api.registration.test.ts</code></td>
-<td><strong>Built</strong> (2026-12-21, not released)</td>
+<td><strong>Released</strong> (2026-12-21, main db4599fe, CERT + PROD)</td>
 </tr>
 <tr>
 <td>LKAPI.03</td>
 <td><code>checkEventLetterKey</code> asks if the key is live; only the answer TRUE is true.</td>
 <td>Vitest</td>
 <td><code>frontend/tests/api.registration.test.ts</code></td>
-<td><strong>Built</strong> (2026-12-21, not released)</td>
+<td><strong>Released</strong> (2026-12-21, main db4599fe, CERT + PROD)</td>
 </tr>
 <tr>
 <td>LKEY.01</td>
 <td>The key table has its four columns and row level security.</td>
 <td>pgTAP</td>
 <td><code>supabase/tests/171_event_letter_token.sql</code></td>
-<td><strong>Built</strong> (2026-12-21, not released)</td>
+<td><strong>Released</strong> (2026-12-21, main db4599fe, CERT + PROD)</td>
 </tr>
 <tr>
 <td>LKEY.02</td>
 <td>A visitor cannot read the key table.</td>
 <td>pgTAP</td>
 <td><code>supabase/tests/171_event_letter_token.sql</code></td>
-<td><strong>Built</strong> (2026-12-21, not released)</td>
+<td><strong>Released</strong> (2026-12-21, main db4599fe, CERT + PROD)</td>
 </tr>
 <tr>
 <td>LKEY.03</td>
 <td>A visitor cannot make a key, and has no right on that function.</td>
 <td>pgTAP</td>
 <td><code>supabase/tests/171_event_letter_token.sql</code></td>
-<td><strong>Built</strong> (2026-12-21, not released)</td>
+<td><strong>Released</strong> (2026-12-21, main db4599fe, CERT + PROD)</td>
 </tr>
 <tr>
 <td>LKEY.04</td>
 <td>An administrator reads the table and makes a key, also with our registration off; no direct insert, update or delete; an unknown event gets no key.</td>
 <td>pgTAP</td>
 <td><code>supabase/tests/171_event_letter_token.sql</code></td>
-<td><strong>Built</strong> (2026-12-21, not released)</td>
+<td><strong>Released</strong> (2026-12-21, main db4599fe, CERT + PROD)</td>
 </tr>
 <tr>
 <td>LKEY.05</td>
 <td>A second key is a different key; the first gets its stamp and stays; the event has one live key.</td>
 <td>pgTAP</td>
 <td><code>supabase/tests/171_event_letter_token.sql</code></td>
-<td><strong>Built</strong> (2026-12-21, not released)</td>
+<td><strong>Released</strong> (2026-12-21, main db4599fe, CERT + PROD)</td>
 </tr>
 <tr>
 <td>LKEY.06</td>
 <td>The check gives TRUE for the live key of the event.</td>
 <td>pgTAP</td>
 <td><code>supabase/tests/171_event_letter_token.sql</code></td>
-<td><strong>Built</strong> (2026-12-21, not released)</td>
+<td><strong>Released</strong> (2026-12-21, main db4599fe, CERT + PROD)</td>
 </tr>
 <tr>
 <td>LKEY.07</td>
 <td>The check gives FALSE for a replaced key.</td>
 <td>pgTAP</td>
 <td><code>supabase/tests/171_event_letter_token.sql</code></td>
-<td><strong>Built</strong> (2026-12-21, not released)</td>
+<td><strong>Released</strong> (2026-12-21, main db4599fe, CERT + PROD)</td>
 </tr>
 <tr>
 <td>LKEY.08</td>
 <td>The check gives FALSE for the key of a different event, for no key, for an event with no key and for no event.</td>
 <td>pgTAP</td>
 <td><code>supabase/tests/171_event_letter_token.sql</code></td>
-<td><strong>Built</strong> (2026-12-21, not released)</td>
+<td><strong>Released</strong> (2026-12-21, main db4599fe, CERT + PROD)</td>
 </tr>
 <tr>
 <td>LKEY.09</td>
 <td>A visitor can run the check; the check is STABLE and gives only a Boolean.</td>
 <td>pgTAP</td>
 <td><code>supabase/tests/171_event_letter_token.sql</code></td>
-<td><strong>Built</strong> (2026-12-21, not released)</td>
+<td><strong>Released</strong> (2026-12-21, main db4599fe, CERT + PROD)</td>
 </tr>
 <tr>
 <td>LKEY.10</td>
 <td>The keys of a deleted event go with it.</td>
 <td>pgTAP</td>
 <td><code>supabase/tests/171_event_letter_token.sql</code></td>
-<td><strong>Built</strong> (2026-12-21, not released)</td>
+<td><strong>Released</strong> (2026-12-21, main db4599fe, CERT + PROD)</td>
 </tr>
 <tr>
 <td>SEEDKEY.01</td>
 <td>The export of the PROD seed file names neither <code>tbl_event_report_token</code> nor <code>tbl_event_letter_token</code>.</td>
 <td>pytest</td>
 <td><code>python/tests/test_seed_export_no_key_tables.py</code></td>
-<td><strong>Built</strong> (2026-12-21, not released)</td>
+<td><strong>Released</strong> (2026-12-21, main db4599fe, CERT + PROD)</td>
 </tr>
 <tr>
 <td>LCONT.13</td>
 <td>The schedule part has one row for each weapon: 9:00 for sabre, 12:00 for foil and „[godz.]” for epee, in Polish and in English; an event of one day has no time.</td>
 <td>Vitest</td>
 <td><code>frontend/tests/letterContent.test.ts</code></td>
-<td><strong>Built</strong> (2026-12-21, not released)</td>
+<td><strong>Released</strong> (2026-12-21, main db4599fe, CERT + PROD)</td>
 </tr>
 <tr>
 <td>LDOCX.06</td>
 <td>The schedule table of the Word file has three rows: sabre at 9:00, foil at 12:00, and no row with two weapons.</td>
 <td>Vitest</td>
 <td><code>frontend/tests/letterDocx.test.ts</code></td>
-<td><strong>Built</strong> (2026-12-21, not released)</td>
+<td><strong>Released</strong> (2026-12-21, main db4599fe, CERT + PROD)</td>
 </tr>
 <tr>
 <td>LDOCX.07</td>
 <td>The QR codes of the Word file are on their own page, one in each row, 220 pixels a side, each with a label of 18 pt, with the same space above each code; two codes get more space than three (the user's answer to sheet question W1, 2026-12-21).</td>
 <td>Vitest</td>
 <td><code>frontend/tests/letterDocx.test.ts</code></td>
-<td><strong>Built</strong> (2026-12-21, not released)</td>
+<td><strong>Released</strong> (2026-12-21, main db4599fe, CERT + PROD)</td>
 </tr>
 <tr>
 <td>LDOCX.08</td>
 <td>The entries part of the Word file has two bullets with the link texts „link do rejestracji” and „link do listy zgłoszonych”; no address stands as text in the document; an event with no entry list has one bullet (the user, 2026-12-21: the addresses are too long as text).</td>
 <td>Vitest</td>
 <td><code>frontend/tests/letterDocx.test.ts</code></td>
-<td><strong>Built</strong> (2026-12-21, not released)</td>
+<td><strong>Released</strong> (2026-12-21, main db4599fe, CERT + PROD)</td>
 </tr>
 <tr>
 <td>LPOST.01</td>
 <td>The post has the name, the weapons, the dates, the place, the fee, the last day and the two links, in this sequence; each link stands on its own line.</td>
 <td>Vitest</td>
 <td><code>frontend/tests/letterContent.test.ts</code></td>
-<td><strong>Built</strong> (2026-12-21, not released)</td>
+<td><strong>Released</strong> (2026-12-21, main db4599fe, CERT + PROD)</td>
 </tr>
 <tr>
 <td>LPOST.02</td>
 <td>The post is plain text with no account number, no rules and no schedule.</td>
 <td>Vitest</td>
 <td><code>frontend/tests/letterContent.test.ts</code></td>
-<td><strong>Built</strong> (2026-12-21, not released)</td>
+<td><strong>Released</strong> (2026-12-21, main db4599fe, CERT + PROD)</td>
 </tr>
 <tr>
 <td>LPOST.03</td>
 <td>A fact with no data has no line; an event with no registration link has no entries line.</td>
 <td>Vitest</td>
 <td><code>frontend/tests/letterContent.test.ts</code></td>
-<td><strong>Built</strong> (2026-12-21, not released)</td>
+<td><strong>Released</strong> (2026-12-21, main db4599fe, CERT + PROD)</td>
 </tr>
 <tr>
 <td>LPOST.04</td>
 <td>PROD gives the short links, CERT the stored links; the post has an English form.</td>
 <td>Vitest</td>
 <td><code>frontend/tests/letterContent.test.ts</code></td>
-<td><strong>Built</strong> (2026-12-21, not released)</td>
+<td><strong>Released</strong> (2026-12-21, main db4599fe, CERT + PROD)</td>
 </tr>
 <tr>
 <td>LPOST.05</td>
 <td>„Kopiuj FB post” puts the post on the clipboard as plain text and says „Skopiowano”; the hint names the picture button.</td>
 <td>Vitest</td>
 <td><code>frontend/tests/LetterParts.test.ts</code></td>
-<td><strong>Built</strong> (2026-12-21, not released)</td>
+<td><strong>Released</strong> (2026-12-21, main db4599fe, CERT + PROD)</td>
 </tr>
 <tr>
 <td>LPOST.06</td>
 <td><code>register.html</code> has <code>og:type</code>, <code>og:title</code>, <code>og:description</code> and <code>og:image</code> in its head.</td>
 <td>Vitest</td>
 <td><code>frontend/tests/registerHtml.test.ts</code></td>
-<td><strong>Built</strong> (2026-12-21, not released)</td>
+<td><strong>Released</strong> (2026-12-21, main db4599fe, CERT + PROD)</td>
 </tr>
 <tr>
 <td>LPOST.07</td>
 <td>„Kopiuj obraz QR” puts one PNG picture with the event name and the two QR codes on the clipboard.</td>
 <td>Vitest</td>
 <td><code>frontend/tests/LetterParts.test.ts</code></td>
-<td><strong>Built</strong> (2026-12-21, not released)</td>
+<td><strong>Released</strong> (2026-12-21, main db4599fe, CERT + PROD)</td>
 </tr>
 <tr>
 <td>LPOST.08</td>
 <td>„Pobierz PNG” gives the same picture as the file <code>&lt;code&gt;-post.png</code>; an event with no entry list link gets one QR code.</td>
 <td>Vitest</td>
 <td><code>frontend/tests/LetterParts.test.ts</code></td>
-<td><strong>Built</strong> (2026-12-21, not released)</td>
+<td><strong>Released</strong> (2026-12-21, main db4599fe, CERT + PROD)</td>
 </tr>
 <tr>
 <td>LPOST.09</td>
 <td>On PROD the post uses the short links and the parts use the stored links; an event with the registration of the organizer keeps the link of the organizer; CERT keeps the stored links.</td>
 <td>Vitest</td>
 <td><code>frontend/tests/LetterParts.test.ts</code></td>
-<td><strong>Built</strong> (2026-12-21, not released)</td>
+<td><strong>Released</strong> (2026-12-21, main db4599fe, CERT + PROD)</td>
 </tr>
 <tr>
 <td>ENVTOKEN.12</td>
 <td><code>scripts/supabase-token.sh</code> in a worktree with no <code>.env</code> file gives the token of the primary checkout; an own <code>.env</code> file comes first; with no file the environment answers.</td>
 <td>pytest</td>
 <td><code>python/tests/test_supabase_token.py</code></td>
-<td><strong>Built</strong> (2026-12-21, not released)</td>
+<td><strong>Released</strong> (2026-12-21, main db4599fe, CERT + PROD)</td>
 </tr>
 <tr>
 <td>ENVTOKEN.13</td>
 <td><code>python/supabase_token.py</code> keeps the rule of ENVTOKEN.12.</td>
 <td>pytest</td>
 <td><code>python/tests/test_supabase_token.py</code></td>
-<td><strong>Built</strong> (2026-12-21, not released)</td>
+<td><strong>Released</strong> (2026-12-21, main db4599fe, CERT + PROD)</td>
 </tr>
 <tr>
 <td>ENVTOKEN.14</td>
 <td><code>scripts/cloud-sql.sh</code> in a worktree with no <code>.env</code> file takes the token and the project reference from the <code>.env</code> file of the primary checkout.</td>
 <td>pytest</td>
 <td><code>python/tests/test_supabase_token.py</code></td>
-<td><strong>Built</strong> (2026-12-21, not released)</td>
+<td><strong>Released</strong> (2026-12-21, main db4599fe, CERT + PROD)</td>
 </tr>
 </tbody>
 </table></div>
 </section></main>
 </div>
 <nav class="pager" aria-label="Documentation navigation"><a class="registry" href="handbook/index.html">← Current handbook</a><a class="next" href="adr/index.html">ADR registry →</a></nav>
-<footer class="foot">Generated from <code>requirements-traceability-matrix.md</code> · source SHA-256 <code>6b10ff545d771bfd1ab15b1b3a1413e0c73c4a2a3a70c1c2ba115bd49459a18c</code></footer>
+<footer class="foot">Generated from <code>requirements-traceability-matrix.md</code> · source SHA-256 <code>0a02483cc16b2790c2b8261f40eb8d342ccbc55d8ab4250fde4dd5d948dd0e55</code></footer>
 </div></body></html>

@@ -171,13 +171,13 @@
 </svg>
 <div class="wrap">
 
-<p class="eyebrow">Plan · rev 6 · 21 Dec 2026 · one current text · signed and built</p>
+<p class="eyebrow">Plan · rev 6 · 21 Dec 2026 · one current text · signed, built and released</p>
 <h1>The invitation letter is a proposal that the organizer can take, cut or refuse</h1>
 <p class="dek">The organizer owes us <b>no work</b>. The system gives ready parts of the invitation letter from the event data. The organizer takes all of them, some of them or none.</p>
 <div class="meta">
   <span class="pill"><span class="dot"></span>each decision is signed</span>
   <span class="pill"><span class="dot"></span>built: the code at 2f8dd8b0</span>
-  <span class="pill warn"><span class="dot"></span>not pushed, not released</span>
+  <span class="pill"><span class="dot"></span>released to CERT and PROD, 21 Dec 2026, main db4599fe</span>
 </div>
 <p>Rev 5 changes no signed decision. It adds the link rules U1 to U4, which you gave after the rewrite. The text of revisions 2, 3 and 4 stood one above the other. This page is one description of the solution as it is now. Section 12 has the record of each signature.</p>
 <p> The research of the letters in the database stays on its own page: <code>doc/plans/invitation-letter-template-research-and-mockups-2026-12-21.html</code>. The pictures of the built screens, with the open approvals, are on the screens sheet: <code>doc/plans/invitation-letter-screens-sheet-2026-12-21.html</code>.</p>
@@ -718,6 +718,7 @@ Aktualny termin zgłoszeń: zawsze pod linkiem.</pre>
 <tr><td>Rev 4</td><td>The schedule with 9:00 and 12:00, and the post for Facebook. Decisions T1 to T3 and F1 to F6. No plan review.</td><td>„Sign, T1-T3 = A, F1-F6 = A”</td></tr>
 <tr><td>Sheet answers</td><td>The page of the QR codes in the Word file, and the copy button of a link. Built from your answers, with no plan page and no plan review.</td><td>„lets make the QR codes on SINGLE ROW EACH […]”, „lets add small inline UI copy button for the URLs […]”</td></tr>
 <tr><td>Link rules</td><td>Decisions U1 to U4, the approvals V1 to V11, and W2 and W3. Built from your words, with no plan page and no plan review.</td><td><q>Approve V1-V11, W2 = A, W3 = A</q><br><q>in the word document, do not give the URLs as tekst […] add the urls as links to the following bullet point text</q><br><q>Keep long links</q> (the Letter page, U4)<br><q>use the SHORT urls, make sure the url is on 1 line</q><br><q>always use short urls on PROD, assume the switch is on</q><br><q>use LONG urls in the Word file and Parts page. In case weteraniszermieki.pl is down, we would count on github high availability reputation</q></td></tr>
+<tr><td>Release</td><td>Released to CERT and PROD on 21 Dec 2026. The review session integrated SHA <code>a33efb66</code> as merge commit <code>db4599fe</code> on main, with the same file tree. CI run 50825342943 and Release run 50825900267 are green, the job <code>deploy-prod</code> included. I made a read-only query of CERT and PROD after the release. The key table has row security on and 0 rows. A visitor can ask if a key is correct. A visitor cannot make a key and cannot read the table. The schema fingerprint is the same on the two. On PROD a random key gets the answer „false”. The public page gives build <code>db4599fe</code>.</td><td>The review session reports your words: „Approve, integrate”, „Push”, „Prod approved”. I did not see them. The review session says that the approval of the SHA accepts differences B17 and B18.</td></tr>
 <tr><td>Rev 6</td><td>No decision of yours. Two corrections of the merge review of PR 37: differences B17 and B18. B17 changes W3, which you approved.</td><td>None. You did not sign this change.</td></tr>
 <tr><td>Rev 5</td><td>No decision. One current text in the place of the layers of revisions 2 to 4. The review session reviewed it and gave two corrections, which are in this text.</td><td>„I want you to rewrite this plan from scratch.”</td></tr>
 </tbody></table></div>
