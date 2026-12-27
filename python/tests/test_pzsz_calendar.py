@@ -31,6 +31,9 @@ Plan test IDs pzsz.1-pzsz.24:
   pzsz.22  regression: the EVF '.pdf' suffix heuristic finds nothing here
   pzsz.23  the venue street address is extracted from the komunikat PDF
   pzsz.24  the deadline harvest is off and no registration URL is synthesised
+
+Plan test ID PZSZ.WPN.01:
+  the weapons of an event with two or more weapons come out in alphabetical order
 """
 
 from pathlib import Path
@@ -261,6 +264,32 @@ class TestRoundsAndWeapons:
         assert weapon_letters({"weapons": ["EPEE"]}) == "e"
         assert weapon_letters({"weapons": ["SABRE"]}) == "s"
         assert weapon_letters({"weapons": ["SABRE", "FOIL", "EPEE"]}) == "efs"
+
+    @pytest.mark.parametrize(
+        ("cell", "weapons"),
+        [
+            ("Floret (Fl), Szpada (Szp), Szabla (Szb)", ["EPEE", "FOIL", "SABRE"]),
+            ("Szabla (Szb), Szpada (Szp), Floret (Fl)", ["EPEE", "FOIL", "SABRE"]),
+            ("Floret (Fl), Szpada (Szp)", ["EPEE", "FOIL"]),
+            ("Szabla (Szb), Floret (Fl)", ["FOIL", "SABRE"]),
+        ],
+    )
+    def test_the_weapons_of_a_listing_row_are_alphabetical(self, cell, weapons):
+        """PZSZ.WPN.01: tbl_event.arr_weapons holds one order for each event.
+
+        pgTAP 71.5 compares arr_weapons with the letters of the code, order
+        included. The reader wrote {FOIL,EPEE,SABRE} for MPSefs-2026-2027.
+        """
+        from python.scrapers.pzsz_calendar import parse_calendar_html
+
+        texts = ["Seniorzy (S)", cell, "2026/2027", "21.05.2027", "23.05.2027", "Miasto"]
+        html = (
+            "<table><tr><td class='tab-row'><a href='/zawody/?id=1'>Zawody testowe</a></td>"
+            + "".join(f"<td class='tab-row'>{text}</td>" for text in texts)
+            + "</tr></table>"
+        )
+
+        assert [row["weapons"] for row in parse_calendar_html(html)] == [weapons]
 
 
 class TestEventCodes:

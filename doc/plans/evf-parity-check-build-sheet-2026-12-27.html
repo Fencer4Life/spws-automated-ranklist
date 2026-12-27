@@ -277,14 +277,14 @@
 <section><p class="kicker">5 · Done: the weapons of the MPS event (I17)</p><h2>The weapons of the event MPSefs-2026-2027</h2>
 <p>The full preflight of commit <code>bab209b1</code> passed 25 of 26 gates. One database test failed: 71.5 in <code>71_event_weapons_from_code.sql</code>. This change has no SQL. The test failed because of the row that I copied from PROD to LOCAL (I16).</p>
 <ul><li>The event has the three correct weapons, but in the sequence foil, épée, sabre. The test expects the alphabetical sequence. The other 75 events with two or more weapons have it.</li>
-<li>The value came from the PZSz calendar reader on 23 Dec. The reader gives the weapons in the sequence of its own name table, <code>_WEAPON_NAMES</code> in <code>pzsz_calendar.py</code>.</li>
+<li>The value came from the PZSz calendar reader on 23 Dec. The reader gave the weapons in the sequence of its own name table, <code>_WEAPON_NAMES</code> in <code>pzsz_calendar.py</code>.</li>
 <li>CERT and PROD held the same value. Thus no session on this Mac could get a green preflight.</li></ul>
 <div class="note accent"><p><b>Your decision, 27 Dec 2026.</b> <q>if it says floret, szpada, szable and it names Poznan.. it means it is one event for all weapons, add the pills</q></p>
 <ul><li>The event is one event for foil, épée and sabre: Poznań, 21 to 23 May 2027. The event code stays <code>MPSefs-2026-2027</code>.</li>
 <li>I wrote the three weapons in the alphabetical sequence on LOCAL, CERT and PROD. I read the value again after the write, and it is correct on all three.</li>
 <li>The event card shows the pills of all three weapons. The ingest function gives all three weapons for this event. Test 71.5 passes.</li>
 <li>PZSz has the same plan in its article of 1 October 2026: Friday to Sunday, all weapons in parallel. The organizer's letter is not published yet.</li>
-<li><b>Still open:</b> I did not change the PZSz calendar reader. A new PZSz event with two or more weapons can get the wrong sequence again.</li></ul>
+<li>You then wrote: <q>fix the PZSz calendar reader in this branch too</q>. The reader now gives the weapons in the alphabetical sequence, for each sequence in the PZSz listing. The new test PZSZ.WPN.01 failed before the fix and passes now.</li></ul>
 <p>The statement for each database was:</p>
 <pre>UPDATE tbl_event SET arr_weapons = '{EPEE,FOIL,SABRE}'
 WHERE txt_code = 'MPSefs-2026-2027'

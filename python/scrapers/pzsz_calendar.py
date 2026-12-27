@@ -185,9 +185,12 @@ def _city_from_listing(raw: str) -> str:
 
 
 def _weapons_from_cell(cell_text: str) -> list[str]:
-    """'Floret (Fl), Szpada (Szp)' -> ['FOIL', 'EPEE']."""
+    """'Floret (Fl), Szpada (Szp)' -> ['EPEE', 'FOIL'].
+
+    Alphabetical, as tbl_event.arr_weapons and the letters of the event code are.
+    """
     folded = _fold(cell_text)
-    return [name for polish, name in _WEAPON_NAMES.items() if polish in folded]
+    return sorted(name for polish, name in _WEAPON_NAMES.items() if polish in folded)
 
 
 def parse_calendar_html(html: str) -> list[dict]:
