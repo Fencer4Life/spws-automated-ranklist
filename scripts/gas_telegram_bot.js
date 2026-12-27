@@ -39,7 +39,7 @@
  *   4. Send help: its last line gives the same BOT_VERSION as this file on main
  */
 
-var BOT_VERSION = 'e2034a53';
+var BOT_VERSION = '839aab1f';
 
 
 // ═══════════════════════════════════════════════════════════════
@@ -98,8 +98,11 @@ function checkTelegramCommands() {
     var command = parts[0].toLowerCase();
     var arg = parts.slice(1).join(' ');
 
+    // The message that the admin replied to: accept and reopen read its last line (FR-207).
+    var repliedText = (msg.reply_to_message && msg.reply_to_message.text) || '';
+
     try {
-      var reply = handleCommand(props, command, arg);
+      var reply = handleCommand(props, command, arg, repliedText);
       sendTelegramMessage(props, reply);
     } catch (e) {
       sendTelegramMessage(props, 'Error: ' + e.message);
@@ -107,7 +110,18 @@ function checkTelegramCommands() {
   }
 }
 
-function handleCommand(props, command, arg) {
+/**
+ * The event code and the fingerprint of a message of the EVF check (FR-207). Its last
+ * line is "EVF check · <event code> · <8 characters>", or without the fingerprint when
+ * the message lists no differences. Any other message gives null.
+ */
+function evfCheckLine(text) {
+  var line = String(text || '').trim().split('\n').pop().trim();
+  var m = line.match(/^EVF check · ([A-Za-z0-9_-]+)(?: · ([0-9a-f]{8}))?$/);
+  return m ? { event: m[1], difference: m[2] || '' } : null;
+}
+
+function handleCommand(props, command, arg, repliedText) {
   switch (command) {
     // --- Lifecycle ---
     case 'status':
@@ -285,6 +299,29 @@ function handleCommand(props, command, arg) {
       triggerGitHubWorkflow(props.getProperty('GITHUB_PAT'), props.getProperty('GITHUB_REPO'), 'evf-sync.yml', { mode: 'results', event_code: arg });
       return '<b>EVF Results Check (CERT)</b>\n<pre>' + arg + '</pre>\n<i>Comparing the EVF results with CERT; nothing is written. Results come through</i> <pre>ingest ' + arg + '</pre>';
 
+    case 'accept':
+    case 'reopen':
+      // FR-207: a reply to a message of the daily EVF check. evf-parity-sweep.yml does
+      // the work and answers; the bot only reads the check line and starts it.
+      var checked = evfCheckLine(repliedText);
+      if (!checked) {
+        return 'Send <code>' + command + '</code> as a reply to a message of the EVF check.\n'
+          + '<i>Its last line starts with "EVF check". Nothing started.</i>';
+      }
+      if (arg && arg !== checked.event) {
+        return 'That message is about <code>' + checked.event + '</code>, not about the code you sent.\n<i>Nothing started.</i>';
+      }
+      if (command === 'reopen') {
+        triggerGitHubWorkflow(props.getProperty('GITHUB_PAT'), props.getProperty('GITHUB_REPO'), 'evf-parity-sweep.yml', { reopen_event: checked.event });
+        return 'Reopen started: <code>' + checked.event + '</code>';
+      }
+      if (!checked.difference) {
+        return 'That message lists no differences.\n'
+          + '<i>Reply to the message with the differences of</i> <code>' + checked.event + '</code><i>. Nothing started.</i>';
+      }
+      triggerGitHubWorkflow(props.getProperty('GITHUB_PAT'), props.getProperty('GITHUB_REPO'), 'evf-parity-sweep.yml', { accept_event: checked.event, difference: checked.difference });
+      return 'Acceptance started: <code>' + checked.event + '</code>';
+
     case 'evf-status':
       var evfEvents = callRpc('fn_season_overview', {});
       if (!evfEvents || evfEvents.length === 0) return '<b>EVF Status (CERT)</b>\n<i>No events</i>';
@@ -410,6 +447,12 @@ function handleCommand(props, command, arg) {
         '',
         '<pre>evf-status</pre>',
         'Past PEW/MEW/MSW events with no results, on CERT',
+        '',
+        '<pre>accept</pre>',
+        'As a reply to a message of the daily EVF check of PROD: accept its differences, and the check stops for the event',
+        '',
+        '<pre>reopen</pre>',
+        'As a reply to a message of the daily EVF check of PROD: compare the event with EVF again',
         '',
         '<b><u>PROD, read only</u></b>',
         '',

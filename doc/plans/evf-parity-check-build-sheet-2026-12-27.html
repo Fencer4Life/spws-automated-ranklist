@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>The EVF parity check is built (sheet for your signature)</title>
+<style>
+  :root{
+    --bg:#e8ecf3; --surface:#ffffff; --surface-2:#dce2ec;
+    --ink:#0f1319; --muted:#414b59; --faint:#6b7482;
+    --line:#c9d1dc; --line-strong:#b3bdcc;
+    --accent:#12467e; --accent-ink:#0d3763; --accent-soft:#dbe7f5;
+    --danger:#9e2418; --danger-soft:#f7ddd9;
+    --good:#0f5f37; --good-soft:#d8eede;
+    --warn:#7a4d02; --warn-soft:#f4e6c8;
+    --serif:"Iowan Old Style","Charter","Palatino Linotype",Palatino,Georgia,serif;
+    --sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,"Cascadia Code",Consolas,monospace;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --bg:#12151b; --surface:#1b2029; --surface-2:#232935;
+      --ink:#f1f4f8; --muted:#aeb8c6; --faint:#7c8797;
+      --line:#2c333f; --line-strong:#3c4552;
+      --accent:#8cbdec; --accent-ink:#a9d0f5; --accent-soft:#1a2a3c;
+      --danger:#f59a90; --danger-soft:#331d1a;
+      --good:#6cdc98; --good-soft:#15271b;
+      --warn:#e6bd6f; --warn-soft:#282011;
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#12151b; --surface:#1b2029; --surface-2:#232935;
+    --ink:#f1f4f8; --muted:#aeb8c6; --faint:#7c8797;
+    --line:#2c333f; --line-strong:#3c4552;
+    --accent:#8cbdec; --accent-ink:#a9d0f5; --accent-soft:#1a2a3c;
+    --danger:#f59a90; --danger-soft:#331d1a;
+    --good:#6cdc98; --good-soft:#15271b;
+    --warn:#e6bd6f; --warn-soft:#282011;
+  }
+  :root[data-theme="light"]{
+    --bg:#e8ecf3; --surface:#ffffff; --surface-2:#dce2ec;
+    --ink:#0f1319; --muted:#414b59; --faint:#6b7482;
+    --line:#c9d1dc; --line-strong:#b3bdcc;
+    --accent:#12467e; --accent-ink:#0d3763; --accent-soft:#dbe7f5;
+    --danger:#9e2418; --danger-soft:#f7ddd9;
+    --good:#0f5f37; --good-soft:#d8eede;
+    --warn:#7a4d02; --warn-soft:#f4e6c8;
+  }
+
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:20px;line-height:1.62;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:56rem;margin:0 auto;padding:60px 30px 110px}
+  code,.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+  code{background:var(--surface-2);color:var(--ink);padding:.1em .4em;border-radius:5px;font-size:.82em;font-weight:600;border:1px solid var(--line)}
+  a{color:var(--accent)}
+  a:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:2px}
+
+  .eyebrow{font-family:var(--mono);font-size:14px;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);margin:0 0 16px;font-weight:700}
+  h1{font-family:var(--serif);font-weight:700;font-size:clamp(38px,6vw,56px);line-height:1.06;letter-spacing:-.015em;margin:0 0 20px;text-wrap:balance;max-width:19ch;color:var(--ink)}
+  .dek{font-size:23px;line-height:1.5;color:var(--muted);margin:0 0 28px;max-width:56ch}
+  .dek b{color:var(--ink);font-weight:700}
+  .meta{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 8px}
+  .pill{display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);font-size:14px;letter-spacing:.02em;font-weight:600;padding:7px 13px;border-radius:7px;border:1px solid var(--line-strong);background:var(--surface);color:var(--muted)}
+  .pill .dot{width:8px;height:8px;border-radius:50%;background:var(--accent)}
+  .pill.warn .dot{background:var(--warn)}
+  .pill.danger .dot{background:var(--danger)}
+
+  .rule{height:2px;background:var(--line);border:0;margin:48px 0}
+  section{margin-top:52px}
+  .kicker{font-family:var(--mono);font-size:14px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:700;margin:0 0 10px}
+  h2{font-family:var(--serif);font-weight:700;font-size:33px;line-height:1.14;letter-spacing:-.012em;margin:0 0 18px;text-wrap:balance;color:var(--ink)}
+  h3{font-size:20px;font-weight:800;margin:26px 0 10px;letter-spacing:.005em;color:var(--ink)}
+  p{margin:0 0 16px;max-width:64ch}
+  ul,ol{margin:0 0 16px;padding-left:1.4em;max-width:64ch}
+  li{margin:9px 0}
+  li::marker{color:var(--accent)}
+  strong{font-weight:700;color:var(--ink)}
+  em{font-style:italic;color:var(--ink)}
+
+  .note{border:1px solid var(--line);border-left-width:5px;border-radius:10px;background:var(--surface);padding:18px 22px;margin:20px 0;max-width:none}
+  .note>:last-child{margin-bottom:0}
+  .note .lede{font-weight:800;font-size:19px;margin:0 0 8px;display:flex;align-items:center;gap:11px}
+  .note p{max-width:62ch}
+  .note.danger{border-left-color:var(--danger);background:var(--danger-soft)}
+  .note.danger .lede{color:var(--danger)}
+  .note.good{border-left-color:var(--good);background:var(--good-soft)}
+  .note.good .lede{color:var(--good)}
+  .note.warn{border-left-color:var(--warn);background:var(--warn-soft)}
+  .note.warn .lede{color:var(--warn)}
+  .note.accent{border-left-color:var(--accent);background:var(--accent-soft)}
+  .note.accent .lede{color:var(--accent-ink)}
+  .tick{font-family:var(--mono);font-weight:800;font-size:17px}
+
+  .op{margin:22px 0}
+  .op-tag{display:inline-block;font-family:var(--mono);font-size:14px;font-weight:800;letter-spacing:.09em;padding:5px 12px;border-radius:6px;margin-bottom:2px;background:var(--surface-2);border:1px solid var(--line);color:var(--muted)}
+  .op-tag.c{color:var(--good);background:var(--good-soft);border-color:transparent}
+  .op-tag.u{color:var(--accent);background:var(--accent-soft);border-color:transparent}
+  .op-tag.d{color:var(--danger);background:var(--danger-soft);border-color:transparent}
+  .op .set{font-family:var(--mono);font-size:16px;color:var(--faint);margin-left:10px}
+
+  .tablewrap{overflow-x:auto;margin:18px 0;border:1px solid var(--line);border-radius:10px}
+  table{border-collapse:collapse;width:100%;font-size:17px;min-width:560px}
+  th,td{text-align:left;vertical-align:top;padding:13px 16px;border-bottom:1px solid var(--line)}
+  tr:last-child td{border-bottom:0}
+  thead th{background:var(--surface-2);font-family:var(--mono);font-size:13px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:700}
+  tbody tr:hover{background:var(--surface-2)}
+  td code{background:transparent;border:0;padding:0;font-size:.9em;color:var(--muted)}
+  .chip{font-family:var(--mono);font-size:13px;font-weight:800;letter-spacing:.03em;padding:3px 9px;border-radius:6px;white-space:nowrap}
+  .chip.over{color:var(--danger);background:var(--danger-soft)}
+  .chip.fill{color:var(--accent);background:var(--accent-soft)}
+  .chip.never{color:var(--good);background:var(--good-soft)}
+  .chip.warn{color:var(--warn);background:var(--warn-soft)}
+  .chip.plain{color:var(--muted);background:var(--surface-2);border:1px solid var(--line)}
+  .strike{text-decoration:line-through;color:var(--faint)}
+
+  pre.trace{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-left:5px solid var(--warn);border-radius:10px;padding:16px 20px;margin:18px 0;font-family:var(--mono);font-size:15px;line-height:1.7;color:var(--ink)}
+  pre.trace b{color:var(--danger)}
+
+  ol.steps{counter-reset:step;list-style:none;padding-left:0;max-width:64ch}
+  ol.steps>li{position:relative;padding-left:48px;margin:15px 0;min-height:32px}
+  ol.steps>li::before{counter-increment:step;content:counter(step);position:absolute;left:0;top:-2px;width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:16px;font-weight:800;background:var(--accent);color:#fff;border:0}
+  .foot{margin-top:60px;padding-top:24px;border-top:2px solid var(--line);font-size:15px;color:var(--faint);font-family:var(--mono)}
+</style>
+<div class="wrap">
+<p class="eyebrow">EVF Parity Sweep · Build sheet</p>
+<h1>The EVF parity check is built</h1>
+<p class="dek">The code, the workflow, the bot commands and the handbook page are ready on the branch. <b>You signed the two ADR texts and the fix of the fixed EVF event IDs</b>.</p>
+<div class="meta"><span class="pill warn"><span class="dot"></span>27 Dec 2026 · signed ("Sign, I15 = A") · built, not released</span><span class="pill">no write on PROD</span><span class="pill">not committed</span></div>
+<hr class="rule">
+<section><p class="kicker">1 · Your signature</p><h2>The amendment of ADR-053</h2><div class="note accent"><h3>Amendment (2026-12-27) — the daily check stops for a settled event</h3>
+<p><b>Source:</b> the user signed plan <code>doc/plans/evf-parity-check-stops-for-settled-events-plan-2026-12-27.html</code> in chat on 2026-12-27 ("Sign, with R24, R25 and R26 as proposed"), after three plan reviews.</p>
+<p><b>Context.</b> The daily check had no memory. It compared each event with results on each day for 60 days, and it reported a known difference on each day. At Łomianki, 13 results of category V0 were such a difference, because EVF has no category V0. A request to EVF on each day also gave a red run when EVF blocked the runner.</p>
+<p><b>Decision.</b></p>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1050 663" role="img" aria-label="Decision diagram: when the EVF parity check compares an event, when it stops, and when it tells the admin" style="width:100%;height:auto;color:var(--ink,#0f1319)"><defs><marker id="dc-a" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="var(--accent,#12467e)"/></marker></defs><path d="M300 8 L520 53 L300 98 L80 53 z" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.8"/><text x="300" y="49" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">The event ended, or PROD got new</text><text x="300" y="67" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">results of it, in the last 21 days?</text><path d="M520 53 L680 53" stroke="var(--accent,#12467e)" stroke-width="1.8" fill="none" marker-end="url(#dc-a)"/><text x="596" y="46" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">no</text><rect x="680" y="21" width="350" height="64" rx="9" fill="var(--surface,#fff)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.8"/><text x="855" y="47" text-anchor="middle" font-family="system-ui,sans-serif" font-size="14" font-weight="700" fill="currentColor">No comparison</text><text x="855" y="67" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="var(--muted,#414b59)">the event is not in scope</text><path d="M300 98 L300 123" stroke="var(--accent,#12467e)" stroke-width="1.8" fill="none" marker-end="url(#dc-a)"/><text x="312" y="114" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">yes</text><path d="M300 125 L520 170 L300 215 L80 170 z" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.8"/><text x="300" y="166" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">The outcome is matched or accepted,</text><text x="300" y="184" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">and PROD holds the same results?</text><path d="M520 170 L680 170" stroke="var(--accent,#12467e)" stroke-width="1.8" fill="none" marker-end="url(#dc-a)"/><text x="596" y="163" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">yes</text><rect x="680" y="138" width="350" height="64" rx="9" fill="var(--good-soft,#d8eede)" stroke="var(--good,#0f5f37)" stroke-width="1.8"/><text x="855" y="164" text-anchor="middle" font-family="system-ui,sans-serif" font-size="14" font-weight="700" fill="currentColor">No comparison: the event is settled</text><text x="855" y="184" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="var(--muted,#414b59)">no request to EVF, no message</text><path d="M300 215 L300 240" stroke="var(--accent,#12467e)" stroke-width="1.8" fill="none" marker-end="url(#dc-a)"/><text x="312" y="231" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">no</text><path d="M300 242 L520 287 L300 332 L80 287 z" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.8"/><text x="300" y="283" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">EVF published the event, and there is</text><text x="300" y="301" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">a result to compare?</text><path d="M520 287 L680 287" stroke="var(--accent,#12467e)" stroke-width="1.8" fill="none" marker-end="url(#dc-a)"/><text x="596" y="280" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">no</text><rect x="680" y="255" width="350" height="64" rx="9" fill="var(--surface,#fff)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.8"/><text x="855" y="281" text-anchor="middle" font-family="system-ui,sans-serif" font-size="14" font-weight="700" fill="currentColor">not_compared</text><text x="855" y="301" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="var(--muted,#414b59)">the check reads EVF again on the next day</text><path d="M300 332 L300 357" stroke="var(--accent,#12467e)" stroke-width="1.8" fill="none" marker-end="url(#dc-a)"/><text x="312" y="348" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">yes</text><path d="M300 359 L520 404 L300 449 L80 404 z" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.8"/><text x="300" y="400" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">Does the comparison find</text><text x="300" y="418" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">a difference?</text><path d="M520 404 L680 404" stroke="var(--accent,#12467e)" stroke-width="1.8" fill="none" marker-end="url(#dc-a)"/><text x="596" y="397" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">no</text><rect x="680" y="372" width="350" height="64" rx="9" fill="var(--good-soft,#d8eede)" stroke="var(--good,#0f5f37)" stroke-width="1.8"/><text x="855" y="398" text-anchor="middle" font-family="system-ui,sans-serif" font-size="14" font-weight="700" fill="currentColor">matched</text><text x="855" y="418" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="var(--muted,#414b59)">one message, the check stops</text><path d="M300 449 L300 474" stroke="var(--accent,#12467e)" stroke-width="1.8" fill="none" marker-end="url(#dc-a)"/><text x="312" y="465" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">yes</text><path d="M300 476 L520 521 L300 566 L80 521 z" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.8"/><text x="300" y="517" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">Did the admin accept</text><text x="300" y="535" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">exactly these differences?</text><path d="M520 521 L680 521" stroke="var(--accent,#12467e)" stroke-width="1.8" fill="none" marker-end="url(#dc-a)"/><text x="596" y="514" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">yes</text><rect x="680" y="489" width="350" height="64" rx="9" fill="var(--good-soft,#d8eede)" stroke="var(--good,#0f5f37)" stroke-width="1.8"/><text x="855" y="515" text-anchor="middle" font-family="system-ui,sans-serif" font-size="14" font-weight="700" fill="currentColor">accepted</text><text x="855" y="535" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="var(--muted,#414b59)">no message, the check stops</text><path d="M300 566 L300 591" stroke="var(--accent,#12467e)" stroke-width="1.8" fill="none" marker-end="url(#dc-a)"/><text x="312" y="582" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">no</text><rect x="80" y="591" width="440" height="62" rx="9" fill="var(--warn-soft,#f4e6c8)" stroke="var(--warn,#7a4d02)" stroke-width="1.8"/><text x="300" y="617" text-anchor="middle" font-family="system-ui,sans-serif" font-size="14" font-weight="700" fill="currentColor">differs: one message with each new difference</text><text x="300" y="637" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="var(--muted,#414b59)">the reply accept settles the event, reopen starts a new comparison</text></svg>
+<ul>
+<li><b>Memory.</b> The check keeps one check record file for each event, <code>doc/staging/evf-parity/&lt;season code&gt;/&lt;event code&gt;.json</code>. The record holds an outcome (<code>not_compared</code>, <code>matched</code>, <code>differs</code>, <code>accepted</code>) and a fingerprint of the PROD results that the check compared.</li>
+<li><b>Settled event.</b> An event is settled when its outcome is <code>matched</code> or <code>accepted</code> and PROD holds the results of the record. The check does not compare a settled event.</li>
+<li><b>Acceptance.</b> The admin accepts the differences of one message with the Telegram reply <code>accept</code>. The fingerprint in the message makes sure that an old message never accepts a new difference. The reply <code>reopen</code> starts a new comparison.</li>
+<li><b>Scope.</b> An event is in scope for 21 days after its end. New results on PROD and <code>reopen</code> give 21 more days.</li>
+<li><b>Sequence.</b> The record files go to <code>main</code> first, then the messages go out.</li>
+<li><b>Blocked run.</b> The first run that EVF blocks is green. A second blocked run in a row is red.</li>
+<li><b>Season.</b> The check deletes the record files of a season when a different season is active and no event of the old season is in scope.</li>
+<li><b>Unchanged.</b> The check writes nothing on PROD. The pairing and the two directions of the comparison stay.</li>
+</ul>
+<p><b>Superseded here.</b> Four rules of the amendment of 2026-10-25 end for the daily workflow:</p>
+<ul>
+<li>the scope of <code>max_age_days</code> with future events included</li>
+<li>the daily summary</li>
+<li>the notice of <code>evf_empty_stop_days</code></li>
+<li>the red run at the first block by EVF</li>
+</ul>
+<p>A run of the program with no <code>--records</code> keeps the four rules.</p>
+<p><b>Alternatives.</b></p>
+<ul>
+<li>The state in the database of PROD, with the old value <code>EVF_PUBLISHED</code>. Not chosen: the check becomes a writer on PROD and needs a migration.</li>
+<li>One GitHub issue for each difference. Not chosen: a public page cannot name a fencer.</li>
+<li>A rule for category V0 in the code. Not chosen: one acceptance has the same result with no second mechanism.</li>
+</ul>
+<p><b>Consequences.</b> A workflow that only read now pushes files to <code>main</code>, with <code>[skip ci]</code> and below <code>doc/</code>, so nothing deploys (ADR-094). The files are public and hold no name and no result. A correction that EVF makes after a match gets no new comparison without <code>reopen</code>.</p>
+<p>How it works: EVF parity check. Requirement FR-207. Tests: EVFCHK.19 to EVFCHK.61, GAS.REPLY.01 to GAS.REPLY.06.</p></div>
+<h2>The amendment of ADR-025</h2><div class="note accent"><h3>Amendment (2026-12-27, by ADR-053) — two commands work as a reply</h3>
+<p><code>accept</code> and <code>reopen</code> work only as a reply to a message of the daily EVF parity check. The bot reads the last line of the message that the admin replied to, and it starts <code>evf-parity-sweep.yml</code> with the event code of that line. With no such line, the bot starts nothing. The rules of the two commands are in the amendment of ADR-053 of the same day. Tests: GAS.REPLY.01 to GAS.REPLY.06.</p></div></section>
+<section><p class="kicker">2 · The rehearsal</p><h2>The first run on real data</h2>
+<p>I ran the program against the LOCAL copy of PROD and EVF's real results API. The record files went into a scratch folder, and no Telegram message went out.</p>
+<div class="tablewrap"><table><thead><tr><th>Step</th><th>Result</th></tr></thead><tbody>
+<tr><td>First run with 60 days</td><td>4 events. Madrid, Budapest and Munich matched. Łomianki has the 13 differences of category V0.</td></tr>
+<tr><td>Second run</td><td>1 comparison (Łomianki), 0 messages.</td></tr>
+<tr><td><code>accept</code> with an old fingerprint</td><td>Refused with the reason.</td></tr>
+<tr><td><code>accept</code> with the fingerprint of the message</td><td>Accepted, 13 differences.</td></tr>
+<tr><td>Next run</td><td>0 requests to EVF, in 0.3 seconds.</td></tr>
+<tr><td>The new bot code with the real message</td><td>It starts the workflow with <code>PEW5efs-2026-2027</code> and the fingerprint.</td></tr>
+<tr><td>A damaged record file</td><td>The run stops and writes nothing.</td></tr>
+</tbody></table></div></section>
+<section><p class="kicker">3 · What differs from the plan</p><h2>Small choices and new facts</h2>
+<div class="tablewrap"><table><thead><tr><th>No.</th><th>Item</th><th>State</th></tr></thead><tbody>
+<tr><td>B1</td><td>The commit of the record files is in the new script <code>scripts/commit-check-records.sh</code>, because two steps of the workflow need it.</td><td>Built, with a test on a real Git repository</td></tr>
+<tr><td>B2</td><td>After a failed read, the run log gives the type of the error. The daily summary gave the full text on Telegram, and that summary ended.</td><td>A consequence of your answer D6</td></tr>
+<tr><td>I15</td><td>The reader of EVF's results uses fixed EVF event IDs, 26 to 119. The first version of this sheet gave 96 as the highest ID. That was wrong: the highest ID is 106.</td><td>You refused it. The fix is built (part 4)</td></tr>
+<tr><td>I16</td><td>LOCAL had no row for <code>MPSefs-2026-2027</code>, which came to PROD on 23 Dec. The gate that compares LOCAL with PROD failed for that reason.</td><td>Done: I copied that one row to LOCAL</td></tr>
+</tbody></table></div></section>
+<section><p class="kicker">4 · Decide: the fixed EVF event IDs (I15)</p><h2>Read EVF's event list, and remove the fixed numbers</h2>
+<p>Each event in EVF's results system has an ID. EVF gives the next number to each new event. Madrid is 93, and Łomianki is 96. This ID is not our <code>id_event</code>.</p>
+<p>The reader does not ask EVF for its events. It tries each ID from 26 to 119, one request for each ID, and it keeps the events with a date in the range.</p>
+<h3>Why the number is in the code</h3>
+<p>The code came on 6 April 2026 (commit <code>d2b7e863</code>). EVF has a request for its event list, <code>/events</code>. Our request sent no page size, and EVF then gives only the 20 oldest events. A comment in the code says that the request "lists historical events only". That is wrong. EVF's answer also says <code>total: 98</code>, and our code did not read that number.</p>
+<p>I sent the same request with a page size on 27 Dec 2026. EVF gave 98 of 98 events, with ID, name, date and location. The list includes each EVF event to Dublin on 29 May 2027.</p>
+<h3>What goes wrong with the fixed numbers</h3>
+<div class="tablewrap"><table><thead><tr><th>Problem</th><th>Result</th></tr></thead><tbody>
+<tr><td>The highest ID is 106 today, and EVF adds approximately 14 events in a season.</td><td>The range ends in the season 2027-2028. After that, the check and EVF Sync find no new event, and they give no error.</td></tr>
+<tr><td>EVF answers an ID that does not exist with error 403. The reader ignores each error.</td><td>A real failure of EVF looks the same as "no event".</td></tr>
+<tr><td>Each run sends 94 requests to find a few events.</td><td>The run waits 47 seconds or more, and it puts unnecessary load on EVF.</td></tr>
+</tbody></table></div>
+<h3>The fix</h3>
+<svg viewBox="0 0 860 700" role="img" aria-label="Sequence diagram: the EVF parity check reads the full EVF event list in one request, then the competitions of the events in the date range only" style="width:100%;height:auto;color:var(--ink,#0f1319)">
+  <defs>
+    <marker id="evfev-call" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="10" refX="10" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--accent,#12467e)"/></marker>
+    <marker id="evfev-open" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M1,1 L10,6 L1,11" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6"/></marker>
+    <marker id="evfev-call-r" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="10" refX="10" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--danger,#9e2418)"/></marker>
+    <marker id="evfev-open-r" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M1,1 L10,6 L1,11" fill="none" stroke="var(--danger,#9e2418)" stroke-width="1.6"/></marker>
+  </defs>
+  <rect x="4" y="4" width="852" height="692" rx="6" fill="none" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4"/>
+  <path d="M4 4 h414 v15 l-8 8 H4 z" fill="var(--accent-soft,#dbe7f5)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4"/>
+  <text x="14" y="21" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="11.5" font-weight="700" fill="var(--accent,#12467e)">sd How the check finds the EVF events, after the fix</text>
+  <path d="M130 100 L130 622" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <path d="M420 100 L420 622" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <path d="M710 100 L710 622" stroke="var(--line-strong,#b3bdcc)" stroke-width="1.4" stroke-dasharray="4 5" fill="none"/>
+  <rect x="54" y="50" width="152" height="50" rx="8" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.6"/>
+  <text x="130" y="71" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">EVF parity check</text>
+  <text x="130" y="88" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">evf_parity_sweep.py</text>
+  <rect x="344" y="50" width="152" height="50" rx="8" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.6"/>
+  <text x="420" y="71" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">EVF results reader</text>
+  <text x="420" y="88" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">evf_results.py</text>
+  <rect x="634" y="50" width="152" height="50" rx="2" fill="var(--bg,#fff)" stroke="var(--muted,#414b59)" stroke-width="1.5" stroke-dasharray="6 3"/>
+  <text x="710" y="63" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10" font-style="italic" fill="var(--muted,#414b59)">«external system»</text>
+  <text x="710" y="78" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">EVF results API</text>
+  <text x="710" y="93" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11" fill="var(--muted,#414b59)">api.veteransfencing.eu</text>
+  <rect x="415" y="176" width="10" height="426" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <rect x="705" y="224" width="10" height="34" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <rect x="705" y="514" width="10" height="34" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <rect x="42" y="324" width="466" height="68" rx="3" fill="none" stroke="var(--muted,#414b59)" stroke-width="1.2"/>
+  <path d="M42 324 h59 v12 l-7 7 H42 z" fill="var(--accent-soft,#dbe7f5)" stroke="var(--muted,#414b59)" stroke-width="1.2"/>
+  <text x="50" y="338" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="11" font-weight="700" fill="var(--accent,#12467e)">break</text>
+  <rect x="104" y="325" width="175" height="18" rx="3" fill="var(--surface,#fff)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1"/>
+  <text x="109" y="338" font-family="system-ui,sans-serif" font-size="11.5" font-style="italic" fill="currentColor">[the list is not complete]</text>
+  <rect x="332" y="462" width="466" height="102" rx="3" fill="none" stroke="var(--muted,#414b59)" stroke-width="1.2"/>
+  <path d="M332 462 h52 v12 l-7 7 H332 z" fill="var(--accent-soft,#dbe7f5)" stroke="var(--muted,#414b59)" stroke-width="1.2"/>
+  <text x="340" y="476" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="11" font-weight="700" fill="var(--accent,#12467e)">loop</text>
+  <rect x="387" y="463" width="169" height="18" rx="3" fill="var(--surface,#fff)" stroke="var(--line-strong,#b3bdcc)" stroke-width="1"/>
+  <text x="392" y="476" font-family="system-ui,sans-serif" font-size="11.5" font-style="italic" fill="currentColor">[each event in the range]</text>
+  <path d="M130 176 L415 176" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#evfev-call)"/>
+  <text x="275" y="156" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">1 · read the EVF events</text>
+  <text x="275" y="170" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">between two dates</text>
+  <path d="M425 224 L705 224" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#evfev-call)"/>
+  <text x="565" y="204" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">2 · read the full event list</text>
+  <text x="565" y="218" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">with a page size</text>
+  <path d="M705 258 L425 258" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#evfev-open)"/>
+  <text x="565" y="252" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">98 events and total 98</text>
+  <path d="M425 278 h30 v32 h-30" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#evfev-call)"/>
+  <text x="465" y="290" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">3 · compare the count</text>
+  <text x="465" y="304" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">with the total</text>
+  <path d="M415 376 L130 376" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#evfev-open)"/>
+  <text x="275" y="370" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">an error: failed read</text>
+  <path d="M425 416 h30 v32 h-30" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#evfev-call)"/>
+  <text x="465" y="428" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">4 · keep the events</text>
+  <text x="465" y="442" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">in the date range</text>
+  <path d="M425 514 L705 514" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#evfev-call)"/>
+  <text x="565" y="508" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">5 · read its competitions</text>
+  <path d="M705 548 L425 548" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#evfev-open)"/>
+  <text x="565" y="542" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">weapons, dates, totals</text>
+  <path d="M415 602 L130 602" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#evfev-open)"/>
+  <text x="275" y="596" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">the EVF events</text>
+  <path d="M12 632 H848" stroke="var(--line-strong,#b3bdcc)" stroke-width="1" fill="none"/>
+  <path d="M20 652 H52" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#evfev-call)"/>
+  <text x="60" y="656" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">call: the sender waits</text>
+  <path d="M220 652 H252" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" marker-end="url(#evfev-open)"/>
+  <text x="260" y="656" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">message: the sender does not wait</text>
+  <path d="M489 652 H521" fill="none" stroke="var(--accent,#12467e)" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#evfev-open)"/>
+  <text x="529" y="656" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">answer</text>
+  <rect x="600" y="644" width="9" height="16" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.3"/>
+  <text x="628" y="656" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">a participant at work</text>
+  <rect x="22" y="669" width="28" height="14" rx="3" fill="var(--surface,#fff)" stroke="var(--accent,#12467e)" stroke-width="1.4"/>
+  <text x="60" y="680" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">part of our system</text>
+  <rect x="197" y="669" width="28" height="14" rx="1" fill="var(--bg,#fff)" stroke="var(--muted,#414b59)" stroke-width="1.3" stroke-dasharray="5 3"/>
+  <text x="235" y="680" font-family="system-ui,sans-serif" font-size="11.5" fill="var(--muted,#414b59)">system of a different party</text>
+</svg>
+
+<ul>
+<li>The reader asks for the full event list in one request. No event ID is in the code.</li>
+<li>The reader compares the count with EVF's total. If they differ, the read fails with an error.</li>
+<li>The reader asks for the competitions of the events in the date range only. An error there is a failed read, and the reader does not ignore it.</li>
+<li>The parity check, EVF Sync and the tool <code>evf_event_completeness</code> use the same reader. The options <code>--scan-from</code> and <code>--scan-to</code> of the tool go away.</li>
+<li>I correct the wrong comment and remove the warning on the handbook page.</li></ul>
+<p>I write the tests first, with invented events. They cover more than 20 events, an ID above 119, an incomplete list and an error of EVF. Then I compare the new reader with the old one on the real API.</p>
+<p><b>Result:</b> the two readers give the same events for three seasons (12, 14 and 5 events). The new reader finds an event by the dates of its competitions, because EVF has a wrong opening date for some events.</p>
+<div class="note accent"><p><b>Decision I15: A, on 27 Dec 2026.</b></p><ul>
+<li><b>A (recommended):</b> in this branch, before the merge review. The new check must not start on a reader that can fail with no error.</li>
+<li><b>B:</b> in its own branch after this release.</li></ul></div></section>
+<section><p class="kicker">5 · The next steps</p><h2>After your signature</h2><ol>
+<li>You run the command for the branch description. The command is in the chat.</li>
+<li>I write the two amendments into the ADR files.</li>
+<li>With I15 = A, I build the fix test-first.</li>
+<li>I run <code>scripts/preflight.sh</code> until it exits with 0.</li>
+<li>I commit on the branch and open a draft pull request.</li>
+<li>The review session does the merge review.</li>
+<li>After the merge, you paste the bot file into the Apps Script project.</li>
+<li>I start the first run by hand with 60 days.</li>
+<li>You reply <code>accept</code> to the message of Łomianki.</li></ol></section>
+<p class="foot">build sheet · branch claude/evf-parity-check-settles-events · 27 Dec 2026</p></div>
+</html>

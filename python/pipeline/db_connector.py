@@ -993,6 +993,37 @@ class DbConnector:
 
         return read_committed(self._sb, event_code)
 
+    def evf_events_for_check(self) -> list[dict]:
+        """Every EVF event at ENGINE_COMPUTED with its season code, for the parity check
+        with records (FR-207). Reads only."""
+        rows = (
+            self._sb.table("tbl_event")
+            .select(
+                "txt_code, dt_start, dt_end, tbl_season(txt_code), tbl_organizer!inner(txt_code)"
+            )
+            .eq("tbl_organizer.txt_code", "EVF")
+            .eq("txt_source_status", "ENGINE_COMPUTED")
+            .order("dt_end", desc=True)
+            .execute()
+            .data
+        )
+        return [
+            {
+                "txt_code": r["txt_code"],
+                "season": r["tbl_season"]["txt_code"],
+                "dt_start": r["dt_start"],
+                "dt_end": r["dt_end"],
+            }
+            for r in rows or []
+        ]
+
+    def seasons_for_check(self) -> tuple[list[str], str | None]:
+        """The code of every season, and of the active one (ADR-031) or None. Reads only."""
+        rows = self._sb.table("tbl_season").select("id_season, txt_code").execute().data or []
+        active = self._sb.rpc("fn_active_season_id").execute().data
+        codes = {r["id_season"]: r["txt_code"] for r in rows}
+        return list(codes.values()), codes.get(active)
+
     def update_event_parity_notes(self, id_event: int, notes: str) -> None:
         """Direct table update used by the daily sweep when annotating "EVF API
         empty after 30 days" — uses fn_annotate_parity_fail so the audit log

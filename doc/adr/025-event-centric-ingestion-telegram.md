@@ -1,6 +1,6 @@
 # ADR-025: Event-Centric Ingestion + Telegram Admin Interface
 
-**Status:** Accepted (amended 2026-10-03 by ADR-108: domestic results reach PROD only through promote; exact codes. Amended 2026-10-03: one bot source, the e-mail intake retired, `help` is the command list. Amended 2026-10-06: `ingest` takes the event code only; the source is `scripts/gas_telegram_bot.js`)
+**Status:** Accepted (amended 2026-10-03 by ADR-108: domestic results reach PROD only through promote; exact codes. Amended 2026-10-03: one bot source, the e-mail intake retired, `help` is the command list. Amended 2026-10-06: `ingest` takes the event code only; the source is `scripts/gas_telegram_bot.js`. Amended 2026-12-27 by ADR-053: `accept` and `reopen` work as a reply)
 **Date:** 2026-04-05  
 **Supersession narrowed (ADR-077, 2026-06-28):** ADR-050 supersedes this ADR only on the *ingestion
 mechanism*. The **event-status lifecycle** and the **Telegram admin surface** described here remain
@@ -155,3 +155,7 @@ The commands `ingest`, `promote` and `sync` of the Telegram bot start the two ru
 <p><img src="../assets/diagrams/results-ingest-run-sequence.svg" alt="The command ingest: one recorded run that writes CERT" style="max-width:100%"></p>
 
 <p><img src="../assets/diagrams/results-promote-sequence.svg" alt="The command promote: a second run that writes PROD" style="max-width:100%"></p>
+
+## Amendment (2026-12-27, by ADR-053) — two commands work as a reply
+
+`accept` and `reopen` work only as a reply to a message of the daily EVF parity check. The bot reads the last line of the message that the admin replied to, and it starts `evf-parity-sweep.yml` with the event code of that line. With no such line, the bot starts nothing. The rules of the two commands are in the amendment of [ADR-053](053-evf-parity-gate.md) of the same day. Tests: GAS.REPLY.01 to GAS.REPLY.06.

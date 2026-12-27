@@ -6,12 +6,14 @@ Returns structured data: rank, name, country, DOB, points per competition.
 
 API pattern discovered:
   1. GET nonce from https://www.veteransfencing.eu/fencing/results/
-  2. POST /fe/events → list of events (id, name, location, date)
+  2. POST /fe/events → list of events (id, name, location, date, competitions);
+     with no page size EVF gives only the 20 oldest
   3. POST /fe/events/competitions → competitions for event (weapon, category)
   4. POST /fe/results/{comp_id} → individual results with fencer details
 
 All POST calls require: {"path": "...", "nonce": "...", "model": ...}
 Results model: {"offset": 0, "pagesize": 10000, "filter": "", "sort": "pnc"}
+Events model: the same, with "sort": "i"
 """
 
 from __future__ import annotations
@@ -37,6 +39,7 @@ CATEGORY_MAP = {1: "V1", 2: "V2", 3: "V3", 4: "V4"}
 EVF_PAGE_URL = "https://www.veteransfencing.eu/fencing/results/"
 EVF_API_BASE = "https://api.veteransfencing.eu/fe"
 RESULTS_MODEL = {"offset": 0, "pagesize": 10000, "filter": "", "sort": "pnc"}
+EVENTS_MODEL = {"offset": 0, "pagesize": 10000, "filter": "", "sort": "i"}
 
 # The EVF host answers some networks with a bot-verification page ("One moment,
 # please..." / "Please wait while your request is being verified...") instead
@@ -116,9 +119,15 @@ class EvfApiClient:
         return (data.get("data") or {}).get("results") or []
 
     def get_events(self) -> list[dict]:
-        """Get all events from the API."""
-        data = self._post("/events", model="")
-        return data.get("data", {}).get("list", [])
+        """Every event of EVF. A list that is shorter than EVF's own total is a
+        failed read, never a shorter season."""
+        data = self._post("/events", model=EVENTS_MODEL).get("data") or {}
+        events, total = data.get("list") or [], data.get("total")
+        if total is None:
+            raise RuntimeError("EVF API /events gave no total, so the list cannot be checked")
+        if len(events) != int(total):
+            raise RuntimeError(f"EVF API /events gave {len(events)} of {total} events")
+        return events
 
     def get_competitions(self, event_id: int) -> list[dict]:
         """Get competitions (weapon+category combos) for an event."""
@@ -135,12 +144,13 @@ class EvfApiClient:
         season_start: str,
         season_end: str,
         calendar_events: list[dict] | None = None,
-        scan_range: tuple[int, int] = (26, 120),
     ) -> list[dict]:
-        """Discover EVF events for a season by scanning API IDs.
+        """Discover the EVF events between two dates, from EVF's event list.
 
-        Scans event IDs via /events/competitions, filters by date,
-        and cross-references with calendar events by date proximity.
+        Reads /events/competitions of each event that has a competition in the
+        range (EVF's `opens` date is wrong for some events), and
+        cross-references with calendar events by date proximity. An error of
+        EVF is raised: it never reads as "no event".
 
         Returns enriched list:
             [{evf_id, name, date, location, weapons, competitions, total_fencers, is_team, ...}]
@@ -149,11 +159,12 @@ class EvfApiClient:
 
         found: list[dict] = []
 
-        for eid in range(scan_range[0], scan_range[1]):
-            try:
-                comps = self.get_competitions(eid)
-            except RuntimeError:
+        for event in self.get_events():
+            days = [c.get("starts") or "" for c in event["competitions"] or []]
+            if not any(season_start <= day <= season_end for day in days):
                 continue
+            eid = event["id"]
+            comps = self.get_competitions(eid)
             if not comps:
                 continue
 
