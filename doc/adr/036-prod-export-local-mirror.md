@@ -341,7 +341,7 @@ The rows go only into LOCAL's database, never into a file. The tool also runs al
 
 ## Amendment (2026-12-21) — a worktree with no `.env` reads the `.env` of the primary checkout
 
-**Status:** Accepted (the user signed plan `doc/plans/invitation-letter-ready-parts-plan-2026-12-21.html` rev 2, section 09 and decision P11 A, in chat on 2026-12-21: "Sign, proceed with the build"; built 2026-12-21, not released).
+**Status:** Accepted (the user signed plan `doc/plans/invitation-letter-ready-parts-plan-2026-12-21.html` rev 2, section 09 and decision P11 A, in chat on 2026-12-21: "Sign, proceed with the build"; built and released 2026-12-21, CERT and PROD, main `db4599fe`).
 
 On 2026-12-21 a session made a worktree that had no `.env` file. `scripts/cloud-sql.sh` then took the token of the environment, which was old, and the Management API answered HTTP 401. The session start protocol links the `.env` file into the worktree that it makes. A worktree that a different tool makes has no link.
 

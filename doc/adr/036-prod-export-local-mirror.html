@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="adr-source" content="036-prod-export-local-mirror.md">
-<meta name="adr-source-sha256" content="b346ded3159234679d1016614773c0b4d80b2c9d061298fedd0dafce748e7222">
+<meta name="adr-source-sha256" content="8b7d1c7c731ca1d3442debe6f04823c3078f79f417a287fdc6aa7bb1557ecf7b">
 <title>ADR-036 · PROD Export &amp; Local Mirror (Single Monolithic Dump)</title>
 <link rel="stylesheet" href="assets/adr.css">
 </head>
@@ -403,7 +403,7 @@ skip-true-no-ops precedent to fresh-bootstrap absence</li>
 <p>The rows go only into LOCAL's database, never into a file. The tool also runs alone, so LOCAL gets the EVF places with no reset. Its first run on LOCAL waits for the user's word. Tests EVFMIRROR.01–05 (<code>python/tests/test_mirror_evf_ranking.py</code>).</p>
 </section>
 <section class="section-card adr-section detail"><p class="kicker">Decision record</p><h2 id="amendment-2026-12-21-a-worktree-with-no-env-reads-the-env-of-the-primary-checkout">Amendment (2026-12-21) — a worktree with no <code>.env</code> reads the <code>.env</code> of the primary checkout</h2>
-<p><strong>Status:</strong> Accepted (the user signed plan <code>doc/plans/invitation-letter-ready-parts-plan-2026-12-21.html</code> rev 2, section 09 and decision P11 A, in chat on 2026-12-21: &quot;Sign, proceed with the build&quot;; built 2026-12-21, not released).</p>
+<p><strong>Status:</strong> Accepted (the user signed plan <code>doc/plans/invitation-letter-ready-parts-plan-2026-12-21.html</code> rev 2, section 09 and decision P11 A, in chat on 2026-12-21: &quot;Sign, proceed with the build&quot;; built and released 2026-12-21, CERT and PROD, main <code>db4599fe</code>).</p>
 <p>On 2026-12-21 a session made a worktree that had no <code>.env</code> file. <code>scripts/cloud-sql.sh</code> then took the token of the environment, which was old, and the Management API answered HTTP 401. The session start protocol links the <code>.env</code> file into the worktree that it makes. A worktree that a different tool makes has no link.</p>
 <p>The two token readers now find the file in this sequence:</p>
 <ol>
@@ -415,5 +415,5 @@ skip-true-no-ops precedent to fresh-bootstrap absence</li>
 </section></main>
 </div>
 <nav class="pager" aria-label="ADR navigation"><a class="previous" href="035-fencers-view-tabs.html">← ADR-035: Fencers View with Tabs</a><a class="registry" href="index.html">ADR registry</a><a class="next" href="037-derived-display-status-awaiting-results.html">→ ADR-037: Derived Display Status — &quot;Awaiting Results&quot;</a></nav>
-<footer class="foot">Generated from <code>036-prod-export-local-mirror.md</code> · source SHA-256 <code>b346ded3159234679d1016614773c0b4d80b2c9d061298fedd0dafce748e7222</code></footer>
+<footer class="foot">Generated from <code>036-prod-export-local-mirror.md</code> · source SHA-256 <code>8b7d1c7c731ca1d3442debe6f04823c3078f79f417a287fdc6aa7bb1557ecf7b</code></footer>
 </div></body></html>
