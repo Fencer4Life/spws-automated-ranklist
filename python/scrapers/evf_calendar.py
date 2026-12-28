@@ -4,25 +4,15 @@ EVF Calendar Scraper — veteransfencing.eu + api.veteransfencing.eu (ADR-028)
 Primary source: HTML calendar list at veteransfencing.eu (authoritative for
 current/upcoming events).
 
-JSON API reality (live-verified 2026-07-10 — the previous "historical events
-with finalised results" claim here was wrong and has been replaced):
-  * `EvfApiClient.get_events()` (`/events`) is effectively abandoned, not
-    merely "historical" — a live call returned 20 events, the newest opening
-    2020-05-21. Nothing from the current or any recent season is in it. The
-    "HTML fails → fall through to API" failure-mode path below is therefore
-    theoretical only: if HTML scraping ever breaks, this fallback will
-    silently yield ~0 current-season events, not actually recover them.
-  * `EvfApiClient.get_competitions(id)` (`/events/competitions`, scanned by
-    raw integer id — this integer IS the real EVF event id, stored as
-    `tbl_event.id_evf_event`) does cover the current season, but an id only
-    exists once EVF has built out that event's competitions in their own
-    backend, which lags behind the public calendar listing. Live scan
-    2026-07-10: ids exist up to 91 (Dublin, opens 2026-05-31); ids 92-199 are
-    all empty, even though events later than that (e.g. "EVF Circuit –
-    Samorin (SVK)", 2026-09-12) are already published on the public HTML
-    calendar with a confirmed date. A future/TBD-venue calendar event
-    therefore has NO EVF id available at scrape time — the calendar-path
-    dedup key cannot rely on `id_evf_event` alone.
+JSON API (live-verified 2026-12-27):
+  * `EvfApiClient.get_events()` (`/events`) lists every event of EVF's results
+    system, the coming ones included (98 events, the newest opening 2027-05-29).
+    An earlier note here said that the list stops at 2020. That was the first
+    page: with no page size EVF gives the 20 oldest events.
+  * Its `id` is the EVF event id, stored as `tbl_event.id_evf_event`. It is not
+    the calendar post id, and an event can be on the public calendar before it
+    is in the results system. The calendar-path dedup key therefore cannot rely
+    on `id_evf_event` alone, and the list cannot replace the calendar page.
 
 Enrichment layers:
   * Per-event detail pages → url_invitation, url_registration,
@@ -33,10 +23,8 @@ Enrichment layers:
 Failure semantics:
   * HTML ok, API ok                          → use HTML, log API info
   * HTML ok, API fails                       → use HTML, log warning
-  * HTML empty+valid, API returns events     → fall through to API (edge case)
-  * HTML fails, API ok with events           → fall through to API, log warning
-    (see JSON API reality above: in practice this recovers ~nothing for the
-    active season since `get_events()` is frozen at 2020)
+  * HTML fails or is empty, API has events   → the API events have no calendar
+    id, so the integrity guard raises CalendarIntegrityError (EVFLIST.07)
   * Both fail / both empty and errored       → raise RuntimeError
     (workflow `if: failure()` step then fires Telegram alert)
   * Detail-page fetch fails per event        → log warning, keep other events
@@ -1195,8 +1183,9 @@ def scrape_full_season_calendar(
     """Scrape EVF season calendar.
 
     Primary source: HTML calendar list at veteransfencing.eu (authoritative).
-    Secondary source: JSON API — only useful as fall-through when HTML fails
-    or returns nothing; the `/events` endpoint lists historical events only.
+    Secondary source: JSON API. Its events have no calendar id, so when HTML
+    fails or returns nothing the integrity guard refuses them: a failed
+    calendar page is an error, never an empty season.
 
     Only circuit / championship / criterium events are returned.
 

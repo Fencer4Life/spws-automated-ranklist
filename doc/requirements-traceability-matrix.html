@@ -4,17 +4,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="doc-source" content="requirements-traceability-matrix.md">
-<meta name="doc-source-sha256" content="6b10ff545d771bfd1ab15b1b3a1413e0c73c4a2a3a70c1c2ba115bd49459a18c">
+<meta name="doc-source-sha256" content="c34a2f61d553428b7e70218affafabc26a2b4b549749f2508032ae6d7e4fff0e">
 <title>Requirements Traceability Matrix (RTM) · SPWS</title>
 <link rel="stylesheet" href="adr/assets/adr.css">
 </head>
 <body><div class="page">
 <header class="mast">
   <div><p class="eyebrow">SPWS · Project Documentation</p><h1>Requirements Traceability Matrix (RTM)</h1><p class="dek">Project documentation for the SPWS Automated Ranklist System — generated from the retained Markdown source.</p></div>
-  <aside class="facts" aria-label="Document metadata"><dl><div><dt>Source</dt><dd><code>requirements-traceability-matrix.md</code></dd></div><div><dt>Length</dt><dd>2255 lines</dd></div><div><dt>Kind</dt><dd>Project documentation</dd></div></dl></aside>
+  <aside class="facts" aria-label="Document metadata"><dl><div><dt>Source</dt><dd><code>requirements-traceability-matrix.md</code></dd></div><div><dt>Length</dt><dd>2328 lines</dd></div><div><dt>Kind</dt><dd>Project documentation</dd></div></dl></aside>
 </header>
 <div class="layout">
-  <nav class="toc" aria-label="Contents"><p class="kicker">On this page</p><ol><li class="depth-2"><a href="#functional-requirements">Functional Requirements</a></li><li class="depth-2"><a href="#non-functional-requirements">Non-Functional Requirements</a></li><li class="depth-2"><a href="#coverage-summary">Coverage Summary</a></li><li class="depth-2"><a href="#rebuild-infrastructure-phase-2b-adr-050-adr-055">Rebuild Infrastructure (Phase 2b — ADR-050 / ADR-055)</a></li><li class="depth-2"><a href="#versioned-season-scoring-and-pzsz-ranking-ss26">Versioned season scoring and PZSz ranking (SS26.*)</a></li><li class="depth-3"><a href="#migration-preflight-over-existing-constants-and-data">Migration preflight over existing constants and data</a></li><li class="depth-2"><a href="#2026-2027-scoring-engine-se27">2026/2027 scoring engine (SE27.*)</a></li><li class="depth-2"><a href="#admin-ranking-buckets-and-the-season-edit-card-adm27">Admin ranking buckets and the season edit card (ADM27.*)</a></li><li class="depth-2"><a href="#international-field-size-and-recompute-provenance-intl-recomp-prov">International field size and recompute provenance (INTL.*, RECOMP.PROV.*)</a></li><li class="depth-2"><a href="#international-admission-and-nationality-per-season-adm-id-nat">International admission and nationality per season (ADM.ID.*, NAT.*)</a></li><li class="depth-2"><a href="#each-result-printed-pol-gets-a-fencer-adm-pol">Each result printed POL gets a fencer (ADM.POL.*)</a></li><li class="depth-2"><a href="#wordpress-site-navigation-and-the-environment-split-wp-ce-demo">WordPress site navigation and the environment split (WP.*, CE.DEMO.*)</a></li><li class="depth-2"><a href="#calendar-drum-step-buttons-and-translation-completeness-cm-cb-tr-title">Calendar drum, step buttons and translation completeness (CM.*, CB.*, TR.*, TITLE.*)</a></li><li class="depth-2"><a href="#active-season-computed-on-read-as">Active season computed on read (AS.*)</a></li><li class="depth-2"><a href="#pzsz-results-by-surname-first-name-and-birth-year-pzsz-adm-pzsz-sl-pzsz-route-pzsz-js-pzsz-cal-pzsz-date-pzsz-cap-pzsz-store-pzsz-let-pzsz-prov-pzsz-mirror">PZSz results by surname, first name and birth year (PZSZ.ADM.*, PZSZ.SL.*, PZSZ.ROUTE.*, PZSZ.JS.*, PZSZ.CAL.*, PZSZ.DATE.*, PZSZ.CAP.*, PZSZ.STORE.*, PZSZ.LET.*, PZSZ.PROV.*, PZSZ.MIRROR.*)</a></li><li class="depth-2"><a href="#ingest-and-promote-for-every-organizer-route">Ingest and promote for every organizer (ROUTE.*)</a></li><li class="depth-2"><a href="#ranklist-points-display-rt-round">Ranklist points display (RT.ROUND.*)</a></li><li class="depth-2"><a href="#equal-totals-share-a-place-rank-tie">Equal totals share a place (RANK.TIE.*)</a></li><li class="depth-2"><a href="#github-actions-workflows-and-the-repository-wf-repo-fetool">GitHub Actions workflows and the repository (WF*, REPO.*, FETOOL.*)</a></li><li class="depth-2"><a href="#results-links-set-in-admin-only-calurl">Results links set in Admin only (CALURL.*)</a></li><li class="depth-2"><a href="#first-names-in-capitals-and-local-s-start-lists-namecase-localsl">First names in capitals and LOCAL&#x27;s start lists (NAMECASE.*, LOCALSL.*)</a></li><li class="depth-2"><a href="#event-details-from-cert-to-prod-one-contract-for-every-calendar-scraper-calsync">Event details from CERT to PROD, one contract for every calendar scraper (CALSYNC.*)</a></li><li class="depth-2"><a href="#branch-merge-and-release-names-naming">Branch, merge and release names (NAMING.*)</a></li><li class="depth-2"><a href="#release-notes-on-every-release-run-relnotes">Release notes on every Release run (RELNOTES.*)</a></li><li class="depth-2"><a href="#ci-test-summaries-cisum">CI test summaries (CISUM.*)</a></li><li class="depth-2"><a href="#final-brackets-the-organizer-registry-and-run-names-final-engine-route-org-runname">Final brackets, the organizer registry and run names (FINAL.*, ENGINE.*, ROUTE.ORG.*, RUNNAME.*)</a></li><li class="depth-2"><a href="#one-apply-on-both-sides-and-the-promote-ledger-certapply-apply-replace-apply-reserve-ledger-run-prior">One apply on both sides and the promote ledger (CERTAPPLY.*, APPLY.REPLACE.*, APPLY.RESERVE.*, LEDGER.*, RUN.PRIOR.*)</a></li><li class="depth-2"><a href="#the-hourly-results-sync-sync">The hourly results sync (SYNC.*)</a></li><li class="depth-2"><a href="#stuck-competitions-and-repeated-name-cells-stuck-name-cells">Stuck competitions and repeated name cells (STUCK.*, NAME.CELLS.*)</a></li><li class="depth-2"><a href="#override-drift-linked-rows-and-an-event-s-weapons-ovr-drift-excluded-weapon-event">Override drift, linked rows and an event&#x27;s weapons (OVR.DRIFT.*, EXCLUDED.*, WEAPON.EVENT.*)</a></li><li class="depth-2"><a href="#source-consistency-and-the-source-re-read-src-cons-src-regr">Source consistency and the source re-read (SRC.CONS.*, SRC.REGR.*)</a></li><li class="depth-2"><a href="#each-fencer-once-and-refusals-that-say-what-they-mean-identity-once-refusal-say">Each fencer once, and refusals that say what they mean (IDENTITY.ONCE.*, REFUSAL.SAY.*)</a></li><li class="depth-2"><a href="#a-run-that-writes-nothing-says-so-plan-line">A run that writes nothing says so (PLAN.LINE.*)</a></li><li class="depth-2"><a href="#a-past-season-s-open-event-4fence-s-second-bronze-every-known-combined-bracket-a-refused-ftl-sign-in-promo-life-18-fourfence-bronze-03-07-src-regr-05-ftl-refused-01-04">A past season&#x27;s open event, 4fence&#x27;s second bronze, every known combined bracket, a refused FTL sign-in (PROMO.LIFE.18, FOURFENCE.BRONZE.03–07, SRC.REGR.05, FTL.REFUSED.01–04)</a></li><li class="depth-2"><a href="#fencingtimelive-read-under-a-daily-cap-with-one-reused-session-and-a-name-ftl-sync-ftl-01-sync-sel-06-09-sync-cycle-10-16-src-regr-10-13">FencingTimeLive read under a daily cap, with one reused session and a name (FTL.*, SYNC.FTL.01, SYNC.SEL.06–09, SYNC.CYCLE.10–16, SRC.REGR.10–13)</a></li><li class="depth-2"><a href="#the-closing-plan-of-4-november-2026-past-season-events-closed-pool-rounds-known-by-content-the-second-ftl-block-close-past-01-05-event-past-ftl-de-01-05-intl-sched-03-04-and-06-07-ftl-off-01-02-ftl-403-01-ftl-budget-10-ftl-wf-02-src-regr-14">The closing plan of 4 November 2026: past-season events closed, pool rounds known by content, the second FTL block (CLOSE.PAST.01–05, EVENT.PAST, FTL.DE.01–05, INTL.SCHED.03–04 and 06–07, FTL.OFF.01–02, FTL.403.01, FTL.BUDGET.10, FTL.WF.02, SRC.REGR.14)</a></li><li class="depth-2"><a href="#when-the-daily-close-looks-at-past-seasons-4-november-2026-close-win-01-02-close-seed-01-02-life-season-01-07">When the daily close looks at past seasons, 4 November 2026 (CLOSE.WIN.01–02, CLOSE.SEED.01–02, LIFE.SEASON.01–07)</a></li><li class="depth-2"><a href="#the-entry-list-s-tiles-show-the-selection-fold-elsel">The entry list&#x27;s tiles show the selection (FOLD.*, ELSEL.*)</a></li><li class="depth-2"><a href="#an-administrator-removes-an-entry-regdel-elrem">An administrator removes an entry (REGDEL.*, ELREM.*)</a></li><li class="depth-2"><a href="#registration-names-one-form-titles-apart-reversed-fields-caught-rfname">Registration names: one form, titles apart, reversed fields caught (RFNAME.*)</a></li><li class="depth-2"><a href="#registration-birth-year-a-decade-grid-inside-the-season-s-range-rfyear">Registration birth year: a decade grid inside the season&#x27;s range (RFYEAR.*)</a></li><li class="depth-2"><a href="#registration-country-a-pick-list-a-flag-and-a-filter-rfctry">Registration country: a pick-list, a flag and a filter (RFCTRY.*)</a></li><li class="depth-2"><a href="#the-evf-ranking-s-countries-fill-entries-without-one-evfctry">The EVF ranking&#x27;s countries fill entries without one (EVFCTRY.*)</a></li><li class="depth-2"><a href="#the-roster-s-nationality-one-spelling-kept-to-the-evf-ranking-rnat">The roster&#x27;s nationality: one spelling, kept to the EVF ranking (RNAT.*)</a></li><li class="depth-2"><a href="#an-administrator-edits-an-entry-rfadm">An administrator edits an entry (RFADM.*)</a></li><li class="depth-2"><a href="#the-name-list-under-surname-rfac-01-30-rfac-34-35">The name list under SURNAME (RFAC.01–30, RFAC.34–35)</a></li><li class="depth-2"><a href="#name-folding-repaired-every-accented-letter-folds-to-its-base-i27-rfac-31-33">Name folding repaired: every accented letter folds to its base (I27, RFAC.31–33)</a></li><li class="depth-2"><a href="#seeding-by-the-organiser-s-ranking-evfseed">Seeding by the organiser&#x27;s ranking (EVFSEED.*)</a></li><li class="depth-2"><a href="#the-entry-list-shows-the-ranking-place-elrank">The entry list shows the ranking place (ELRANK.*)</a></li><li class="depth-2"><a href="#event-revenue-forecast-revfc">Event revenue forecast (REVFC.*)</a></li><li class="depth-2"><a href="#preflight-s-whitespace-gate-sees-uncommitted-and-new-files-wsgate">Preflight&#x27;s whitespace gate sees uncommitted and new files (WSGATE.*)</a></li><li class="depth-2"><a href="#the-api-test-of-fencing-time-s-final-results-api-ftlchk">The API test of Fencing Time&#x27;s Final Results API (FTLCHK.*)</a></li><li class="depth-2"><a href="#fencingtimelive-read-through-the-final-results-api-and-a-weapon-in-the-results-joins-the-event-adr-121">FencingTimeLive read through the Final Results API, and a weapon in the results joins the event (ADR-121)</a></li><li class="depth-2"><a href="#a-listing-that-the-final-results-api-does-not-give-from-a-local-file-adr-122">A listing that the Final Results API does not give, from a local file (ADR-122)</a></li><li class="depth-2"><a href="#a-renamed-event-the-gate-the-apply-the-dry-run-of-the-mirror-and-its-report-adr-121-adr-108-adr-081-amendments-of-2026-11-29">A renamed event: the gate, the apply, the dry run of the mirror and its report (ADR-121, ADR-108, ADR-081 amendments of 2026-11-29)</a></li><li class="depth-2"><a href="#planned-completed-in-one-write-i139-adr-077-and-adr-108-amendments-of-2026-11-29">PLANNED → COMPLETED in one write (I139, ADR-077 and ADR-108 amendments of 2026-11-29)</a></li><li class="depth-2"><a href="#evf-seed-files-for-an-evf-event-evffile-evfpick-evffill-evfmirror">EVF seed files for an EVF event (EVFFILE.*, EVFPICK.*, EVFFILL.*, EVFMIRROR.*)</a></li><li class="depth-2"><a href="#pools-mixed-only-for-ppw-and-mpw-events-mixorg-ftlsum">POOLS-MIXED only for PPW and MPW events (MIXORG.*, FTLSUM.*)</a></li><li class="depth-2"><a href="#the-age-category-of-each-de-file-ftage">The age category of each DE file (FTAGE.*)</a></li><li class="depth-2"><a href="#a-fencer-s-birth-year-range-and-the-recompute-move-report-byrange-rord">A fencer&#x27;s birth year range and the recompute move report (BYRANGE.*, RORD.*)</a></li><li class="depth-2"><a href="#hourly-results-sync-cycles-only-on-a-day-with-an-event-sync-day-fr-186">Hourly results-sync cycles only on a day with an event (SYNC.DAY.*, FR-186)</a></li><li class="depth-2"><a href="#the-results-sync-reads-an-engine-with-a-delay-after-the-delay-delay-readers-01-fr-187">The results sync reads an engine with a delay after the delay (DELAY.*, READERS.01, FR-187)</a></li><li class="depth-2"><a href="#reports-the-ophardt-reader-and-the-tools-of-the-international-route-stg-popurl-oph-oph-row-oph-evt-05-07-final-wpn-13-14-gate-local-01-planchk">Reports, the Ophardt reader and the tools of the international route (STG.*, POPURL.OPH.*, OPH.ROW.*, OPH.EVT.05–07, FINAL.WPN.13–14, GATE.LOCAL.01, PLANCHK.*)</a></li><li class="depth-2"><a href="#the-audit-log-stays-small-and-a-check-measures-the-size-audsz-fr-188">The audit log stays small, and a check measures the size (AUDSZ.*, FR-188)</a></li><li class="depth-2"><a href="#health-snapshot-telemetry-counts-and-the-health-dashboard-health-telem-tm-tmgate-tmperf-tmarch-hdash-fr-189-fr-190-fr-191-fr-192">Health snapshot, telemetry counts and the Health dashboard (HEALTH.*, TELEM.*, TM.*, TMGATE.*, TMPERF.*, TMARCH.*, HDASH.*, FR-189, FR-190, FR-191, FR-192)</a></li><li class="depth-2"><a href="#the-graph-and-the-rag-before-a-commit-and-a-push-know-nfr-19">The graph and the RAG before a commit and a push (KNOW.*, NFR-19)</a></li><li class="depth-2"><a href="#each-page-runs-one-whole-release-verstamp-verguard-nfr-20">Each page runs one whole release (VERSTAMP.*, VERGUARD.*, NFR-20)</a></li><li class="depth-2"><a href="#browser-tests-in-ci-and-the-live-check-after-a-release-pwci-cisum-09-n1-n3-live-nfr-21">Browser tests in CI and the live check after a release (PWCI.*, CISUM.09, N1–N3, LIVE.*, NFR-21)</a></li><li class="depth-2"><a href="#the-content-of-a-source-decides-what-an-entry-is-cv-intl-cv-dom-cv-run-cv-gate-cv-promote-cv-evfchk-12-18-ftlauth-end-fr-193-fr-194-nfr-22">The content of a source decides what an entry is (CV.*, INTL.CV, DOM.CV, RUN.CV, GATE.CV, PROMOTE.CV, EVFCHK.12–18, FTLAUTH.END, FR-193, FR-194, NFR-22)</a></li><li class="depth-2"><a href="#the-entry-list-of-a-started-event-for-the-administrator-pastel-fr-195">The entry list of a started event, for the administrator (PASTEL.*, FR-195)</a></li><li class="depth-2"><a href="#the-ingest-writes-the-fencer-into-the-entry-entlink-fr-198">The ingest writes the fencer into the entry (ENTLINK.*, FR-198)</a></li><li class="depth-2"><a href="#the-club-of-an-entry-is-a-club-of-the-club-table-club-fr-199">The club of an entry is a club of the club table (CLUB.*, FR-199)</a></li><li class="depth-2"><a href="#the-participation-list-of-an-event-plist-fr-196">The participation list of an event (PLIST.*, FR-196)</a></li><li class="depth-2"><a href="#the-actual-revenue-report-actrev-fr-197">The actual revenue report (ACTREV.*, FR-197)</a></li><li class="depth-2"><a href="#the-review-session-rev-nfr-23">The review session (REV.*, NFR-23)</a></li><li class="depth-2"><a href="#cross-references">Cross-references</a></li><li class="depth-2"><a href="#short-links-and-qr-codes-slink-xlink-qrc-fr-200-fr-201">Short links and QR codes (SLINK.*, XLINK.*, QRC.*, FR-200, FR-201)</a></li><li class="depth-2"><a href="#invitation-letter-as-ready-parts-evname-lcont-ldocx-lparts-lpage-emlet-eclet-lkey-lkapi-seedkey-lpost-fr-202-fr-203-fr-204-fr-205-fr-206">Invitation letter as ready parts (EVNAME.*, LCONT.*, LDOCX.*, LPARTS.*, LPAGE.*, EMLET.*, ECLET.*, LKEY.*, LKAPI.*, SEEDKEY.*, LPOST.*, FR-202, FR-203, FR-204, FR-205, FR-206)</a></li></ol></nav>
+  <nav class="toc" aria-label="Contents"><p class="kicker">On this page</p><ol><li class="depth-2"><a href="#functional-requirements">Functional Requirements</a></li><li class="depth-2"><a href="#non-functional-requirements">Non-Functional Requirements</a></li><li class="depth-2"><a href="#coverage-summary">Coverage Summary</a></li><li class="depth-2"><a href="#rebuild-infrastructure-phase-2b-adr-050-adr-055">Rebuild Infrastructure (Phase 2b — ADR-050 / ADR-055)</a></li><li class="depth-2"><a href="#versioned-season-scoring-and-pzsz-ranking-ss26">Versioned season scoring and PZSz ranking (SS26.*)</a></li><li class="depth-3"><a href="#migration-preflight-over-existing-constants-and-data">Migration preflight over existing constants and data</a></li><li class="depth-2"><a href="#2026-2027-scoring-engine-se27">2026/2027 scoring engine (SE27.*)</a></li><li class="depth-2"><a href="#admin-ranking-buckets-and-the-season-edit-card-adm27">Admin ranking buckets and the season edit card (ADM27.*)</a></li><li class="depth-2"><a href="#international-field-size-and-recompute-provenance-intl-recomp-prov">International field size and recompute provenance (INTL.*, RECOMP.PROV.*)</a></li><li class="depth-2"><a href="#international-admission-and-nationality-per-season-adm-id-nat">International admission and nationality per season (ADM.ID.*, NAT.*)</a></li><li class="depth-2"><a href="#each-result-printed-pol-gets-a-fencer-adm-pol">Each result printed POL gets a fencer (ADM.POL.*)</a></li><li class="depth-2"><a href="#wordpress-site-navigation-and-the-environment-split-wp-ce-demo">WordPress site navigation and the environment split (WP.*, CE.DEMO.*)</a></li><li class="depth-2"><a href="#calendar-drum-step-buttons-and-translation-completeness-cm-cb-tr-title">Calendar drum, step buttons and translation completeness (CM.*, CB.*, TR.*, TITLE.*)</a></li><li class="depth-2"><a href="#active-season-computed-on-read-as">Active season computed on read (AS.*)</a></li><li class="depth-2"><a href="#pzsz-results-by-surname-first-name-and-birth-year-pzsz-adm-pzsz-sl-pzsz-route-pzsz-js-pzsz-cal-pzsz-date-pzsz-cap-pzsz-store-pzsz-let-pzsz-prov-pzsz-mirror">PZSz results by surname, first name and birth year (PZSZ.ADM.*, PZSZ.SL.*, PZSZ.ROUTE.*, PZSZ.JS.*, PZSZ.CAL.*, PZSZ.DATE.*, PZSZ.CAP.*, PZSZ.STORE.*, PZSZ.LET.*, PZSZ.PROV.*, PZSZ.MIRROR.*)</a></li><li class="depth-2"><a href="#ingest-and-promote-for-every-organizer-route">Ingest and promote for every organizer (ROUTE.*)</a></li><li class="depth-2"><a href="#ranklist-points-display-rt-round">Ranklist points display (RT.ROUND.*)</a></li><li class="depth-2"><a href="#equal-totals-share-a-place-rank-tie">Equal totals share a place (RANK.TIE.*)</a></li><li class="depth-2"><a href="#github-actions-workflows-and-the-repository-wf-repo-fetool">GitHub Actions workflows and the repository (WF*, REPO.*, FETOOL.*)</a></li><li class="depth-2"><a href="#results-links-set-in-admin-only-calurl">Results links set in Admin only (CALURL.*)</a></li><li class="depth-2"><a href="#first-names-in-capitals-and-local-s-start-lists-namecase-localsl">First names in capitals and LOCAL&#x27;s start lists (NAMECASE.*, LOCALSL.*)</a></li><li class="depth-2"><a href="#event-details-from-cert-to-prod-one-contract-for-every-calendar-scraper-calsync">Event details from CERT to PROD, one contract for every calendar scraper (CALSYNC.*)</a></li><li class="depth-2"><a href="#branch-merge-and-release-names-naming">Branch, merge and release names (NAMING.*)</a></li><li class="depth-2"><a href="#release-notes-on-every-release-run-relnotes">Release notes on every Release run (RELNOTES.*)</a></li><li class="depth-2"><a href="#ci-test-summaries-cisum">CI test summaries (CISUM.*)</a></li><li class="depth-2"><a href="#final-brackets-the-organizer-registry-and-run-names-final-engine-route-org-runname">Final brackets, the organizer registry and run names (FINAL.*, ENGINE.*, ROUTE.ORG.*, RUNNAME.*)</a></li><li class="depth-2"><a href="#one-apply-on-both-sides-and-the-promote-ledger-certapply-apply-replace-apply-reserve-ledger-run-prior">One apply on both sides and the promote ledger (CERTAPPLY.*, APPLY.REPLACE.*, APPLY.RESERVE.*, LEDGER.*, RUN.PRIOR.*)</a></li><li class="depth-2"><a href="#the-hourly-results-sync-sync">The hourly results sync (SYNC.*)</a></li><li class="depth-2"><a href="#stuck-competitions-and-repeated-name-cells-stuck-name-cells">Stuck competitions and repeated name cells (STUCK.*, NAME.CELLS.*)</a></li><li class="depth-2"><a href="#override-drift-linked-rows-and-an-event-s-weapons-ovr-drift-excluded-weapon-event">Override drift, linked rows and an event&#x27;s weapons (OVR.DRIFT.*, EXCLUDED.*, WEAPON.EVENT.*)</a></li><li class="depth-2"><a href="#source-consistency-and-the-source-re-read-src-cons-src-regr">Source consistency and the source re-read (SRC.CONS.*, SRC.REGR.*)</a></li><li class="depth-2"><a href="#each-fencer-once-and-refusals-that-say-what-they-mean-identity-once-refusal-say">Each fencer once, and refusals that say what they mean (IDENTITY.ONCE.*, REFUSAL.SAY.*)</a></li><li class="depth-2"><a href="#a-run-that-writes-nothing-says-so-plan-line">A run that writes nothing says so (PLAN.LINE.*)</a></li><li class="depth-2"><a href="#a-past-season-s-open-event-4fence-s-second-bronze-every-known-combined-bracket-a-refused-ftl-sign-in-promo-life-18-fourfence-bronze-03-07-src-regr-05-ftl-refused-01-04">A past season&#x27;s open event, 4fence&#x27;s second bronze, every known combined bracket, a refused FTL sign-in (PROMO.LIFE.18, FOURFENCE.BRONZE.03–07, SRC.REGR.05, FTL.REFUSED.01–04)</a></li><li class="depth-2"><a href="#fencingtimelive-read-under-a-daily-cap-with-one-reused-session-and-a-name-ftl-sync-ftl-01-sync-sel-06-09-sync-cycle-10-16-src-regr-10-13">FencingTimeLive read under a daily cap, with one reused session and a name (FTL.*, SYNC.FTL.01, SYNC.SEL.06–09, SYNC.CYCLE.10–16, SRC.REGR.10–13)</a></li><li class="depth-2"><a href="#the-closing-plan-of-4-november-2026-past-season-events-closed-pool-rounds-known-by-content-the-second-ftl-block-close-past-01-05-event-past-ftl-de-01-05-intl-sched-03-04-and-06-07-ftl-off-01-02-ftl-403-01-ftl-budget-10-ftl-wf-02-src-regr-14">The closing plan of 4 November 2026: past-season events closed, pool rounds known by content, the second FTL block (CLOSE.PAST.01–05, EVENT.PAST, FTL.DE.01–05, INTL.SCHED.03–04 and 06–07, FTL.OFF.01–02, FTL.403.01, FTL.BUDGET.10, FTL.WF.02, SRC.REGR.14)</a></li><li class="depth-2"><a href="#when-the-daily-close-looks-at-past-seasons-4-november-2026-close-win-01-02-close-seed-01-02-life-season-01-07">When the daily close looks at past seasons, 4 November 2026 (CLOSE.WIN.01–02, CLOSE.SEED.01–02, LIFE.SEASON.01–07)</a></li><li class="depth-2"><a href="#the-entry-list-s-tiles-show-the-selection-fold-elsel">The entry list&#x27;s tiles show the selection (FOLD.*, ELSEL.*)</a></li><li class="depth-2"><a href="#an-administrator-removes-an-entry-regdel-elrem">An administrator removes an entry (REGDEL.*, ELREM.*)</a></li><li class="depth-2"><a href="#registration-names-one-form-titles-apart-reversed-fields-caught-rfname">Registration names: one form, titles apart, reversed fields caught (RFNAME.*)</a></li><li class="depth-2"><a href="#registration-birth-year-a-decade-grid-inside-the-season-s-range-rfyear">Registration birth year: a decade grid inside the season&#x27;s range (RFYEAR.*)</a></li><li class="depth-2"><a href="#registration-country-a-pick-list-a-flag-and-a-filter-rfctry">Registration country: a pick-list, a flag and a filter (RFCTRY.*)</a></li><li class="depth-2"><a href="#the-evf-ranking-s-countries-fill-entries-without-one-evfctry">The EVF ranking&#x27;s countries fill entries without one (EVFCTRY.*)</a></li><li class="depth-2"><a href="#the-roster-s-nationality-one-spelling-kept-to-the-evf-ranking-rnat">The roster&#x27;s nationality: one spelling, kept to the EVF ranking (RNAT.*)</a></li><li class="depth-2"><a href="#an-administrator-edits-an-entry-rfadm">An administrator edits an entry (RFADM.*)</a></li><li class="depth-2"><a href="#the-name-list-under-surname-rfac-01-30-rfac-34-35">The name list under SURNAME (RFAC.01–30, RFAC.34–35)</a></li><li class="depth-2"><a href="#name-folding-repaired-every-accented-letter-folds-to-its-base-i27-rfac-31-33">Name folding repaired: every accented letter folds to its base (I27, RFAC.31–33)</a></li><li class="depth-2"><a href="#seeding-by-the-organiser-s-ranking-evfseed">Seeding by the organiser&#x27;s ranking (EVFSEED.*)</a></li><li class="depth-2"><a href="#the-entry-list-shows-the-ranking-place-elrank">The entry list shows the ranking place (ELRANK.*)</a></li><li class="depth-2"><a href="#event-revenue-forecast-revfc">Event revenue forecast (REVFC.*)</a></li><li class="depth-2"><a href="#preflight-s-whitespace-gate-sees-uncommitted-and-new-files-wsgate">Preflight&#x27;s whitespace gate sees uncommitted and new files (WSGATE.*)</a></li><li class="depth-2"><a href="#the-api-test-of-fencing-time-s-final-results-api-ftlchk">The API test of Fencing Time&#x27;s Final Results API (FTLCHK.*)</a></li><li class="depth-2"><a href="#fencingtimelive-read-through-the-final-results-api-and-a-weapon-in-the-results-joins-the-event-adr-121">FencingTimeLive read through the Final Results API, and a weapon in the results joins the event (ADR-121)</a></li><li class="depth-2"><a href="#a-listing-that-the-final-results-api-does-not-give-from-a-local-file-adr-122">A listing that the Final Results API does not give, from a local file (ADR-122)</a></li><li class="depth-2"><a href="#a-renamed-event-the-gate-the-apply-the-dry-run-of-the-mirror-and-its-report-adr-121-adr-108-adr-081-amendments-of-2026-11-29">A renamed event: the gate, the apply, the dry run of the mirror and its report (ADR-121, ADR-108, ADR-081 amendments of 2026-11-29)</a></li><li class="depth-2"><a href="#planned-completed-in-one-write-i139-adr-077-and-adr-108-amendments-of-2026-11-29">PLANNED → COMPLETED in one write (I139, ADR-077 and ADR-108 amendments of 2026-11-29)</a></li><li class="depth-2"><a href="#evf-seed-files-for-an-evf-event-evffile-evfpick-evffill-evfmirror">EVF seed files for an EVF event (EVFFILE.*, EVFPICK.*, EVFFILL.*, EVFMIRROR.*)</a></li><li class="depth-2"><a href="#pools-mixed-only-for-ppw-and-mpw-events-mixorg-ftlsum">POOLS-MIXED only for PPW and MPW events (MIXORG.*, FTLSUM.*)</a></li><li class="depth-2"><a href="#the-age-category-of-each-de-file-ftage">The age category of each DE file (FTAGE.*)</a></li><li class="depth-2"><a href="#a-fencer-s-birth-year-range-and-the-recompute-move-report-byrange-rord">A fencer&#x27;s birth year range and the recompute move report (BYRANGE.*, RORD.*)</a></li><li class="depth-2"><a href="#hourly-results-sync-cycles-only-on-a-day-with-an-event-sync-day-fr-186">Hourly results-sync cycles only on a day with an event (SYNC.DAY.*, FR-186)</a></li><li class="depth-2"><a href="#the-results-sync-reads-an-engine-with-a-delay-after-the-delay-delay-readers-01-fr-187">The results sync reads an engine with a delay after the delay (DELAY.*, READERS.01, FR-187)</a></li><li class="depth-2"><a href="#reports-the-ophardt-reader-and-the-tools-of-the-international-route-stg-popurl-oph-oph-row-oph-evt-05-07-final-wpn-13-14-gate-local-01-planchk">Reports, the Ophardt reader and the tools of the international route (STG.*, POPURL.OPH.*, OPH.ROW.*, OPH.EVT.05–07, FINAL.WPN.13–14, GATE.LOCAL.01, PLANCHK.*)</a></li><li class="depth-2"><a href="#the-audit-log-stays-small-and-a-check-measures-the-size-audsz-fr-188">The audit log stays small, and a check measures the size (AUDSZ.*, FR-188)</a></li><li class="depth-2"><a href="#health-snapshot-telemetry-counts-and-the-health-dashboard-health-telem-tm-tmgate-tmperf-tmarch-hdash-fr-189-fr-190-fr-191-fr-192">Health snapshot, telemetry counts and the Health dashboard (HEALTH.*, TELEM.*, TM.*, TMGATE.*, TMPERF.*, TMARCH.*, HDASH.*, FR-189, FR-190, FR-191, FR-192)</a></li><li class="depth-2"><a href="#the-graph-and-the-rag-before-a-commit-and-a-push-know-nfr-19">The graph and the RAG before a commit and a push (KNOW.*, NFR-19)</a></li><li class="depth-2"><a href="#each-page-runs-one-whole-release-verstamp-verguard-nfr-20">Each page runs one whole release (VERSTAMP.*, VERGUARD.*, NFR-20)</a></li><li class="depth-2"><a href="#browser-tests-in-ci-and-the-live-check-after-a-release-pwci-cisum-09-n1-n3-live-nfr-21">Browser tests in CI and the live check after a release (PWCI.*, CISUM.09, N1–N3, LIVE.*, NFR-21)</a></li><li class="depth-2"><a href="#the-content-of-a-source-decides-what-an-entry-is-cv-intl-cv-dom-cv-run-cv-gate-cv-promote-cv-evfchk-12-18-ftlauth-end-fr-193-fr-194-nfr-22">The content of a source decides what an entry is (CV.*, INTL.CV, DOM.CV, RUN.CV, GATE.CV, PROMOTE.CV, EVFCHK.12–18, FTLAUTH.END, FR-193, FR-194, NFR-22)</a></li><li class="depth-2"><a href="#the-entry-list-of-a-started-event-for-the-administrator-pastel-fr-195">The entry list of a started event, for the administrator (PASTEL.*, FR-195)</a></li><li class="depth-2"><a href="#the-ingest-writes-the-fencer-into-the-entry-entlink-fr-198">The ingest writes the fencer into the entry (ENTLINK.*, FR-198)</a></li><li class="depth-2"><a href="#the-club-of-an-entry-is-a-club-of-the-club-table-club-fr-199">The club of an entry is a club of the club table (CLUB.*, FR-199)</a></li><li class="depth-2"><a href="#the-participation-list-of-an-event-plist-fr-196">The participation list of an event (PLIST.*, FR-196)</a></li><li class="depth-2"><a href="#the-actual-revenue-report-actrev-fr-197">The actual revenue report (ACTREV.*, FR-197)</a></li><li class="depth-2"><a href="#the-review-session-rev-nfr-23">The review session (REV.*, NFR-23)</a></li><li class="depth-2"><a href="#cross-references">Cross-references</a></li><li class="depth-2"><a href="#short-links-and-qr-codes-slink-xlink-qrc-fr-200-fr-201">Short links and QR codes (SLINK.*, XLINK.*, QRC.*, FR-200, FR-201)</a></li><li class="depth-2"><a href="#invitation-letter-as-ready-parts-evname-lcont-ldocx-lparts-lpage-emlet-eclet-lkey-lkapi-seedkey-lpost-fr-202-fr-203-fr-204-fr-205-fr-206">Invitation letter as ready parts (EVNAME.*, LCONT.*, LDOCX.*, LPARTS.*, LPAGE.*, EMLET.*, ECLET.*, LKEY.*, LKAPI.*, SEEDKEY.*, LPOST.*, FR-202, FR-203, FR-204, FR-205, FR-206)</a></li><li class="depth-2"><a href="#the-daily-evf-check-stops-for-a-settled-event-evfchk-19-61-gas-reply-fr-207">The daily EVF check stops for a settled event (EVFCHK.19–61, GAS.REPLY.*, FR-207)</a></li><li class="depth-2"><a href="#the-reader-asks-evf-for-its-event-list-evflist-fr-207-fr-58">The reader asks EVF for its event list (EVFLIST.*, FR-207, FR-58)</a></li></ol></nav>
   <main><section class="section-card detail"><p><em>Externalized from Project Specification Appendix C in Phase 0.5 (2026-05-01). The spec retains Appendix C as the Architecture Decision registry only.</em></p>
 <p>Every functional and non-functional requirement is listed below with its source section and verifying test(s). Test IDs reference the development plan test numbering; test files are in <code>supabase/tests/</code>, <code>python/tests/</code>, and <code>frontend/tests/</code>.</p>
 <p>For ADR-to-FR cross-references, see Project Specification Appendix C — Architecture Decisions.</p>
@@ -586,9 +586,9 @@
 </tr>
 <tr>
 <td>FR-81</td>
-<td>Telegram command interface: 21 admin commands for lifecycle, review, season, ingestion, EVF, PROD reads and seed; the bot's <code>help</code> is the command list and every entry names CERT or PROD</td>
+<td>Telegram command interface: 24 admin commands and <code>help</code> for lifecycle, review, season, ingestion, EVF, PROD reads and seed; the bot's <code>help</code> is the command list and every entry names CERT or PROD</td>
 <td>ADR-025</td>
-<td>10.16–10.22; GAS.SRC.01–04, GAS.HELP.01–04, GAS.SEND.01–03, GAS.POLL.01–03, GAS.VER.01–02 (<code>test_gas_bot.py</code>)</td>
+<td>10.16–10.22; GAS.SRC.01–04, GAS.HELP.01–04, GAS.SEND.01–03, GAS.POLL.01–03, GAS.VER.01–02, GAS.REPLY.01–06 (<code>test_gas_bot.py</code>)</td>
 <td>Covered</td>
 </tr>
 <tr>
@@ -1393,6 +1393,13 @@
 <td>LCONT.06, LCONT.07, LCONT.13, LDOCX.06–07, LPOST.01–09</td>
 <td><strong>Built</strong> (2026-12-21, branch <code>claude/organizer-invitation-letter-template</code>, not released).</td>
 <td></td>
+</tr>
+<tr>
+<td>FR-207</td>
+<td><strong>The daily EVF check stops for a settled event.</strong> The check keeps one check record file for each event, <code>doc/staging/evf-parity/&lt;season code&gt;/&lt;event code&gt;.json</code>, with an outcome (<code>not_compared</code>, <code>matched</code>, <code>differs</code>, <code>accepted</code>) and two fingerprints. An event is settled when the outcome is <code>matched</code> or <code>accepted</code> and PROD has the fingerprint of the record; the check sends no request to EVF for it. The scope is 21 days after the end of an event and 21 days after its opened date; a new PROD fingerprint and <code>reopen</code> write the opened date. The admin accepts the differences of a message with the Telegram reply <code>accept</code>, or with the input <code>accept_event</code> of the workflow. The files go to main first, then the messages go out. The first run that EVF blocks is green, a second one in a row is red. The daily run deletes the folder of a season that is over. The check writes nothing on PROD and no name of a fencer into a file or a run log. Plan <code>doc/plans/evf-parity-check-stops-for-settled-events-plan-2026-12-27.html</code> (signed 2026-12-27, with R24, R25 and R26 of the third plan review).</td>
+<td>ADR-053, ADR-025, ADR-130 §9</td>
+<td>EVFCHK.19–61, GAS.REPLY.01–06</td>
+<td><strong>Built</strong> (2026-12-27, not released)</td>
 </tr>
 <tr>
 <td>NFR-15</td>
@@ -3421,6 +3428,13 @@
 <td>pytest</td>
 <td><code>python/tests/test_pzsz_sync.py</code> (pzsz.44–pzsz.48)</td>
 <td><strong>Released</strong> (2026-10-07, ADR-087 amendment)</td>
+</tr>
+<tr>
+<td>PZSZ.WPN.01</td>
+<td>The PZSz listing reader gives the weapons of an event in alphabetical order (<code>EPEE</code>, <code>FOIL</code>, <code>SABRE</code>), whatever the order in the listing cell, so <code>tbl_event.arr_weapons</code> agrees with the letters of the event code (pgTAP 71.5).</td>
+<td>pytest</td>
+<td><code>python/tests/test_pzsz_calendar.py</code></td>
+<td><strong>Built</strong> (2026-12-27, not released)</td>
 </tr>
 <tr>
 <td>PZSZ.CAP.01–05</td>
@@ -12769,8 +12783,439 @@
 </tr>
 </tbody>
 </table></div>
+</section>
+<section class="section-card detail"><h2 id="the-daily-evf-check-stops-for-a-settled-event-evfchk-19-61-gas-reply-fr-207">The daily EVF check stops for a settled event (EVFCHK.19–61, GAS.REPLY.*, FR-207)</h2>
+<p>The user signed the plan <code>doc/plans/evf-parity-check-stops-for-settled-events-plan-2026-12-27.html</code> on 2026-12-27 (&quot;Sign, with R24, R25 and R26 as proposed&quot;), after three plan reviews. EVFCHK.60 and EVFCHK.61 are the tests of R25 and R26.</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>ID</th>
+<th>What it proves</th>
+<th>Kind</th>
+<th>Where</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>EVFCHK.19</td>
+<td>An event that ended 22 days ago and has no record is not in scope; one that ended 21 days ago is.</td>
+<td>pytest</td>
+<td><code>python/tests/test_evf_parity_records.py</code></td>
+<td><strong>Built</strong> (2026-12-27, not released)</td>
+</tr>
+<tr>
+<td>EVFCHK.20</td>
+<td>An event that did not start yet is not in scope and not in the count.</td>
+<td>pytest</td>
+<td><code>python/tests/test_evf_parity_records.py</code></td>
+<td><strong>Built</strong> (2026-12-27, not released)</td>
+</tr>
+<tr>
+<td>EVFCHK.21</td>
+<td>A new PROD fingerprint brings an event that ended 40 days ago into scope for 21 days, for each of the four outcomes.</td>
+<td>pytest</td>
+<td><code>python/tests/test_evf_parity_records.py</code></td>
+<td><strong>Built</strong> (2026-12-27, not released)</td>
+</tr>
+<tr>
+<td>EVFCHK.22</td>
+<td>The PROD fingerprint does not depend on the sequence of the rows, and a change of a place, an N or the points changes it.</td>
+<td>pytest</td>
+<td><code>python/tests/test_evf_parity_record.py</code></td>
+<td><strong>Built</strong> (2026-12-27, not released)</td>
+</tr>
+<tr>
+<td>EVFCHK.23</td>
+<td>An event with nothing from EVF gets <code>not_compared</code> and no message.</td>
+<td>pytest</td>
+<td><code>python/tests/test_evf_parity_records.py</code></td>
+<td><strong>Built</strong> (2026-12-27, not released)</td>
+</tr>
+<tr>
+<td>EVFCHK.24</td>
+<td>A comparison with no difference writes <code>matched</code> with the PROD fingerprint and prepares one message.</td>
+<td>pytest</td>
+<td><code>python/tests/test_evf_parity_records.py</code></td>
+<td><strong>Built</strong> (2026-12-27, not released)</td>
+</tr>
+<tr>
+<td>EVFCHK.25</td>
+<td>With each event settled, the check does not call the EVF reader and writes no file; the exit code is 0.</td>
+<td>pytest</td>
+<td><code>python/tests/test_evf_parity_records.py</code></td>
+<td><strong>Built</strong> (2026-12-27, not released)</td>
+</tr>
+<tr>
+<td>EVFCHK.26</td>
+<td>A settled event with a new PROD fingerprint gets a comparison.</td>
+<td>pytest</td>
+<td><code>python/tests/test_evf_parity_records.py</code></td>
+<td><strong>Built</strong> (2026-12-27, not released)</td>
+</tr>
+<tr>
+<td>EVFCHK.27</td>
+<td>A new difference writes <code>differs</code> and prepares one message that ends with the reply line and the check line.</td>
+<td>pytest</td>
+<td><code>python/tests/test_evf_parity_records.py</code></td>
+<td><strong>Built</strong> (2026-12-27, not released)</td>
+</tr>
+<tr>
+<td>EVFCHK.28</td>
+<td>The same difference in the next run gives no message and changes no file.</td>
+<td>pytest</td>
+<td><code>python/tests/test_evf_parity_records.py</code></td>
+<td><strong>Built</strong> (2026-12-27, not released)</td>
+</tr>
+<tr>
+<td>EVFCHK.29</td>
+<td>A different difference in a later run gives a new message with a new check line.</td>
+<td>pytest</td>
+<td><code>python/tests/test_evf_parity_records.py</code></td>
+<td><strong>Built</strong> (2026-12-27, not released)</td>
+</tr>
+<tr>
+<td>EVFCHK.30</td>
+<td><code>--accept</code> with the correct fingerprint changes <code>differs</code> to <code>accepted</code>, reads neither PROD nor EVF, and prepares the confirmation.</td>
+<td>pytest</td>
+<td><code>python/tests/test_evf_parity_records.py</code></td>
+<td><strong>Built</strong> (2026-12-27, not released)</td>
+</tr>
+<tr>
+<td>EVFCHK.31</td>
+<td><code>--accept</code> with a different fingerprint changes no file and prepares the reason; the exit code is 0.</td>
+<td>pytest</td>
+<td><code>python/tests/test_evf_parity_records.py</code></td>
+<td><strong>Built</strong> (2026-12-27, not released)</td>
+</tr>
+<tr>
+<td>EVFCHK.32</td>
+<td><code>--accept</code> for an event with no record, or with an outcome that is not <code>differs</code>, changes no file and prepares the reason.</td>
+<td>pytest</td>
+<td><code>python/tests/test_evf_parity_records.py</code></td>
+<td><strong>Built</strong> (2026-12-27, not released)</td>
+</tr>
+<tr>
+<td>EVFCHK.33</td>
+<td><code>--accept</code> with no fingerprint accepts the difference of the record.</td>
+<td>pytest</td>
+<td><code>python/tests/test_evf_parity_records.py</code></td>
+<td><strong>Built</strong> (2026-12-27, not released)</td>
+</tr>
+<tr>
+<td>EVFCHK.34</td>
+<td>An accepted event with a new PROD fingerprint and the same difference stays accepted, with no message.</td>
+<td>pytest</td>
+<td><code>python/tests/test_evf_parity_records.py</code></td>
+<td><strong>Built</strong> (2026-12-27, not released)</td>
+</tr>
+<tr>
+<td>EVFCHK.35</td>
+<td><code>--reopen</code> works for each outcome and for an old event; the next run compares it and gives a new message for the same difference.</td>
+<td>pytest</td>
+<td><code>python/tests/test_evf_parity_records.py</code></td>
+<td><strong>Built</strong> (2026-12-27, not released)</td>
+</tr>
+<tr>
+<td>EVFCHK.36</td>
+<td>The last-day notice names an open event on its last day in scope and not before; a day with no run does not lose it; it goes out one time, and one more time after the event opens again (R24).</td>
+<td>pytest</td>
+<td><code>python/tests/test_evf_parity_records.py</code></td>
+<td><strong>Built</strong> (2026-12-27, not released)</td>
+</tr>
+<tr>
+<td>EVFCHK.37</td>
+<td>The record of an event that left the scope stays in its folder.</td>
+<td>pytest</td>
+<td><code>python/tests/test_evf_parity_records.py</code></td>
+<td><strong>Built</strong> (2026-12-27, not released)</td>
+</tr>
+<tr>
+<td>EVFCHK.38</td>
+<td>The first run that EVF blocks gives exit code 0 and writes <code>read_blocked_on</code>; a second one in a row gives exit code 3; a good read removes the date.</td>
+<td>pytest</td>
+<td><code>python/tests/test_evf_parity_records.py</code></td>
+<td><strong>Built</strong> (2026-12-27, not released)</td>
+</tr>
+<tr>
+<td>EVFCHK.39</td>
+<td>A failed read that is not a block gives exit code 3 in the first run, and the records of the other events are written.</td>
+<td>pytest</td>
+<td><code>python/tests/test_evf_parity_records.py</code></td>
+<td><strong>Built</strong> (2026-12-27, not released)</td>
+</tr>
+<tr>
+<td>EVFCHK.40</td>
+<td>No record file and no line of the run log holds a surname; the run log names each event in scope with its outcome.</td>
+<td>pytest</td>
+<td><code>python/tests/test_evf_parity_records.py</code></td>
+<td><strong>Built</strong> (2026-12-27, not released)</td>
+</tr>
+<tr>
+<td>EVFCHK.41</td>
+<td>A file that is not a valid record gives exit code 2, its path in the log, no written file and no request to EVF.</td>
+<td>pytest</td>
+<td><code>python/tests/test_evf_parity_records.py</code></td>
+<td><strong>Built</strong> (2026-12-27, not released)</td>
+</tr>
+<tr>
+<td>EVFCHK.42</td>
+<td>The check deletes the folder of a season that is not active and has no event in scope.</td>
+<td>pytest</td>
+<td><code>python/tests/test_evf_parity_records.py</code></td>
+<td><strong>Built</strong> (2026-12-27, not released)</td>
+</tr>
+<tr>
+<td>EVFCHK.43</td>
+<td>The folder of an old season stays while an event of that season is in scope.</td>
+<td>pytest</td>
+<td><code>python/tests/test_evf_parity_records.py</code></td>
+<td><strong>Built</strong> (2026-12-27, not released)</td>
+</tr>
+<tr>
+<td>EVFCHK.44</td>
+<td>No folder goes with no active season or after a failed read of the seasons; a folder that is no season code stays, and the log names it.</td>
+<td>pytest</td>
+<td><code>python/tests/test_evf_parity_records.py</code></td>
+<td><strong>Built</strong> (2026-12-27, not released)</td>
+</tr>
+<tr>
+<td>EVFCHK.45</td>
+<td>With no <code>--records</code>, the program makes the calls and the summary of before and writes no file.</td>
+<td>pytest</td>
+<td><code>python/tests/test_evf_parity_records.py</code></td>
+<td><strong>Built</strong> (2026-12-27, not released)</td>
+</tr>
+<tr>
+<td>EVFCHK.46</td>
+<td>The workflow: default 21 days, inputs only through <code>env</code> and examined, <code>contents: write</code> on the job only, checkout with <code>ref: main</code>; the commit script adds deletions, tries 5 times and writes <code>[skip ci]</code>.</td>
+<td>pytest</td>
+<td><code>python/tests/test_evf_parity_workflow.py</code></td>
+<td><strong>Built</strong> (2026-12-27, not released)</td>
+</tr>
+<tr>
+<td>EVFCHK.47</td>
+<td>The handbook page names each outcome, each input, the two commands, the exit codes and the form of the check line as the code has them.</td>
+<td>pytest</td>
+<td><code>python/tests/test_evf_parity_workflow.py</code></td>
+<td><strong>Built</strong> (2026-12-27, not released)</td>
+</tr>
+<tr>
+<td>EVFCHK.48</td>
+<td>The workflow commits after exit code 0 and 3 and not after 1 or 2; it sends only after a green commit step; the last step makes the run red after a failed read or a refused message.</td>
+<td>pytest</td>
+<td><code>python/tests/test_evf_parity_workflow.py</code></td>
+<td><strong>Built</strong> (2026-12-27, not released)</td>
+</tr>
+<tr>
+<td>EVFCHK.49</td>
+<td>A run with one failed read and one new difference writes the record of the difference, prepares its message and gives exit code 3.</td>
+<td>pytest</td>
+<td><code>python/tests/test_evf_parity_records.py</code></td>
+<td><strong>Built</strong> (2026-12-27, not released)</td>
+</tr>
+<tr>
+<td>EVFCHK.50</td>
+<td>The program sends nothing itself with <code>--outbox</code>; <code>--send</code> sends each prepared message, and the log shows no text of a message.</td>
+<td>pytest</td>
+<td><code>python/tests/test_evf_parity_records.py</code></td>
+<td><strong>Built</strong> (2026-12-27, not released)</td>
+</tr>
+<tr>
+<td>EVFCHK.51</td>
+<td>A message with 110 differences fits one Telegram message and ends with the reply line and the check line.</td>
+<td>pytest</td>
+<td><code>python/tests/test_evf_parity_records.py</code></td>
+<td><strong>Built</strong> (2026-12-27, not released)</td>
+</tr>
+<tr>
+<td>EVFCHK.52</td>
+<td>An event that fits two EVF events gets <code>not_compared</code> with the reason and one message, one time.</td>
+<td>pytest</td>
+<td><code>python/tests/test_evf_parity_records.py</code></td>
+<td><strong>Built</strong> (2026-12-27, not released)</td>
+</tr>
+<tr>
+<td>EVFCHK.53</td>
+<td>An event that differs only by EVF's fencers without a place gets <code>matched</code>, and the message names each such fencer.</td>
+<td>pytest</td>
+<td><code>python/tests/test_evf_parity_records.py</code></td>
+<td><strong>Built</strong> (2026-12-27, not released)</td>
+</tr>
+<tr>
+<td>EVFCHK.54</td>
+<td>An event with no result on PROD and no POL row at EVF stays <code>not_compared</code>, and the next run reads EVF for it again.</td>
+<td>pytest</td>
+<td><code>python/tests/test_evf_parity_records.py</code></td>
+<td><strong>Built</strong> (2026-12-27, not released)</td>
+</tr>
+<tr>
+<td>EVFCHK.55</td>
+<td>An event with no result on PROD and a POL row at EVF gets <code>differs</code> and one message.</td>
+<td>pytest</td>
+<td><code>python/tests/test_evf_parity_records.py</code></td>
+<td><strong>Built</strong> (2026-12-27, not released)</td>
+</tr>
+<tr>
+<td>EVFCHK.56</td>
+<td>A refused <code>--accept</code> changes no file and still prepares the message with the reason.</td>
+<td>pytest</td>
+<td><code>python/tests/test_evf_parity_records.py</code></td>
+<td><strong>Built</strong> (2026-12-27, not released)</td>
+</tr>
+<tr>
+<td>EVFCHK.57</td>
+<td>A message that Telegram refuses 3 times writes its kind into <code>message_due</code> and gives exit code 4; the next run prepares it again and removes the field (R27).</td>
+<td>pytest</td>
+<td><code>python/tests/test_evf_parity_records.py</code></td>
+<td><strong>Built</strong> (2026-12-27, not released)</td>
+</tr>
+<tr>
+<td>EVFCHK.58</td>
+<td>Only a message with differences has a fingerprint in its check line.</td>
+<td>pytest</td>
+<td><code>python/tests/test_evf_parity_records.py</code></td>
+<td><strong>Built</strong> (2026-12-27, not released)</td>
+</tr>
+<tr>
+<td>EVFCHK.59</td>
+<td><code>--reopen</code> for an event with no record changes no file and prepares the reason.</td>
+<td>pytest</td>
+<td><code>python/tests/test_evf_parity_records.py</code></td>
+<td><strong>Built</strong> (2026-12-27, not released)</td>
+</tr>
+<tr>
+<td>EVFCHK.60</td>
+<td>New results and a failed read keep the fingerprint of the record, so the next run compares the event; a good read with nothing from EVF writes the fingerprint, so the opened date does not move each day (R25).</td>
+<td>pytest</td>
+<td><code>python/tests/test_evf_parity_records.py</code></td>
+<td><strong>Built</strong> (2026-12-27, not released)</td>
+</tr>
+<tr>
+<td>EVFCHK.61</td>
+<td>The exit code of a failed read is 3 and of a damaged file 2, never 1, the code of a crash (R26).</td>
+<td>pytest</td>
+<td><code>python/tests/test_evf_parity_records.py</code></td>
+<td><strong>Built</strong> (2026-12-27, not released)</td>
+</tr>
+<tr>
+<td>GAS.REPLY.01</td>
+<td>The reply <code>accept</code> to a message with a check line starts <code>evf-parity-sweep.yml</code> with the code and the fingerprint of that line.</td>
+<td>pytest</td>
+<td><code>python/tests/test_gas_bot.py</code></td>
+<td><strong>Built</strong> (2026-12-27, not released)</td>
+</tr>
+<tr>
+<td>GAS.REPLY.02</td>
+<td><code>accept</code> with no reply, or as a reply to a message with no check line, starts nothing and answers with the correct use.</td>
+<td>pytest</td>
+<td><code>python/tests/test_gas_bot.py</code></td>
+<td><strong>Built</strong> (2026-12-27, not released)</td>
+</tr>
+<tr>
+<td>GAS.REPLY.03</td>
+<td><code>accept</code> with an event code that is not the code of the check line starts nothing.</td>
+<td>pytest</td>
+<td><code>python/tests/test_gas_bot.py</code></td>
+<td><strong>Built</strong> (2026-12-27, not released)</td>
+</tr>
+<tr>
+<td>GAS.REPLY.04</td>
+<td>The reply <code>reopen</code> starts the workflow with <code>reopen_event</code>, for a check line with or without a fingerprint.</td>
+<td>pytest</td>
+<td><code>python/tests/test_gas_bot.py</code></td>
+<td><strong>Built</strong> (2026-12-27, not released)</td>
+</tr>
+<tr>
+<td>GAS.REPLY.05</td>
+<td>A check line with a character outside the permitted set starts nothing.</td>
+<td>pytest</td>
+<td><code>python/tests/test_gas_bot.py</code></td>
+<td><strong>Built</strong> (2026-12-27, not released)</td>
+</tr>
+<tr>
+<td>GAS.REPLY.06</td>
+<td><code>accept</code> as a reply to a check line with no fingerprint starts nothing and names the message with the differences.</td>
+<td>pytest</td>
+<td><code>python/tests/test_gas_bot.py</code></td>
+<td><strong>Built</strong> (2026-12-27, not released)</td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section class="section-card detail"><h2 id="the-reader-asks-evf-for-its-event-list-evflist-fr-207-fr-58">The reader asks EVF for its event list (EVFLIST.*, FR-207, FR-58)</h2>
+<p>The user refused the fixed EVF event IDs 26 to 119 of the reader and signed the fix on 2026-12-27 (&quot;Sign, I15 = A&quot;, <code>doc/plans/evf-parity-check-build-sheet-2026-12-27.html</code> part 4). The parity check, EVF Sync and <code>evf_event_completeness</code> use the reader.</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>ID</th>
+<th>What it proves</th>
+<th>Kind</th>
+<th>Where</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>EVFLIST.01</td>
+<td>The reader asks for EVF's event list with a page size and gets each event, more than the 20 of EVF's first page.</td>
+<td>pytest</td>
+<td><code>python/tests/test_evf_event_list.py</code></td>
+<td><strong>Built</strong> (2026-12-27, not released)</td>
+</tr>
+<tr>
+<td>EVFLIST.02</td>
+<td>A list that is shorter than EVF's total is a failed read.</td>
+<td>pytest</td>
+<td><code>python/tests/test_evf_event_list.py</code></td>
+<td><strong>Built</strong> (2026-12-27, not released)</td>
+</tr>
+<tr>
+<td>EVFLIST.03</td>
+<td>An answer with no total is a failed read.</td>
+<td>pytest</td>
+<td><code>python/tests/test_evf_event_list.py</code></td>
+<td><strong>Built</strong> (2026-12-27, not released)</td>
+</tr>
+<tr>
+<td>EVFLIST.04</td>
+<td>An event with an ID above 119 is found, and the reader asks for the competitions of the events in the date range only.</td>
+<td>pytest</td>
+<td><code>python/tests/test_evf_event_list.py</code></td>
+<td><strong>Built</strong> (2026-12-27, not released)</td>
+</tr>
+<tr>
+<td>EVFLIST.05</td>
+<td>An error of EVF for an event in the range is raised. It never reads as &quot;no event&quot;.</td>
+<td>pytest</td>
+<td><code>python/tests/test_evf_event_list.py</code></td>
+<td><strong>Built</strong> (2026-12-27, not released)</td>
+</tr>
+<tr>
+<td>EVFLIST.06</td>
+<td>An event with a wrong opening date at EVF is found by the dates of its competitions.</td>
+<td>pytest</td>
+<td><code>python/tests/test_evf_event_list.py</code></td>
+<td><strong>Built</strong> (2026-12-27, not released)</td>
+</tr>
+<tr>
+<td>EVFLIST.07</td>
+<td>A failed calendar page is an error in EVF Sync, never an empty season: EVF's event list has no calendar IDs.</td>
+<td>pytest</td>
+<td><code>python/tests/test_evf_event_list.py</code></td>
+<td><strong>Built</strong> (2026-12-27, not released)</td>
+</tr>
+<tr>
+<td>EVFLIST.08</td>
+<td>No EVF event ID is an option of the reader or of <code>python/tools/evf_event_completeness.py</code>.</td>
+<td>pytest</td>
+<td><code>python/tests/test_evf_event_list.py</code></td>
+<td><strong>Built</strong> (2026-12-27, not released)</td>
+</tr>
+</tbody>
+</table></div>
 </section></main>
 </div>
 <nav class="pager" aria-label="Documentation navigation"><a class="registry" href="handbook/index.html">← Current handbook</a><a class="next" href="adr/index.html">ADR registry →</a></nav>
-<footer class="foot">Generated from <code>requirements-traceability-matrix.md</code> · source SHA-256 <code>6b10ff545d771bfd1ab15b1b3a1413e0c73c4a2a3a70c1c2ba115bd49459a18c</code></footer>
+<footer class="foot">Generated from <code>requirements-traceability-matrix.md</code> · source SHA-256 <code>c34a2f61d553428b7e70218affafabc26a2b4b549749f2508032ae6d7e4fff0e</code></footer>
 </div></body></html>

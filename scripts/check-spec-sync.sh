@@ -191,7 +191,9 @@ if [ -f "$RTM" ]; then
   # 202 since 2026-12-21: +FR-205 (the letter key of an event opens the Parts
   # page; the same plan, rev 3). 203: +FR-206 (the post for Facebook and the
   # start times of the proposed schedule; the same plan, rev 4).
-  EXPECTED=203
+  # 204 since 2026-12-27: +FR-207 (the daily EVF check stops for a settled event,
+  # doc/plans/evf-parity-check-stops-for-settled-events-plan-2026-12-27.html).
+  EXPECTED=204
   if [ "$RTM_FR_COUNT" -eq "$EXPECTED" ]; then
     echo "  PASS: $RTM_FR_COUNT FR rows in RTM (matches expected $EXPECTED)"
   else

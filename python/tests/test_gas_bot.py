@@ -687,3 +687,96 @@ def test_GAS_HEALTH_02_an_environment_without_a_snapshot_says_so():
     reply = _health({"CERT": [], "PROD": [_snapshot(70, 100)]})["reply"]
     assert "CERT" in reply and "no snapshot yet" in reply
     assert "70 MB" in reply
+
+
+REPLY_HARNESS = r"""
+const vm = require('vm');
+const fs = require('fs');
+const src = fs.readFileSync(process.argv[1], 'utf8');
+const args = JSON.parse(process.argv[2]);
+const out = { dispatched: [], sent: [] };
+const store = { TELEGRAM_BOT_TOKEN: 't', TELEGRAM_CHAT_ID: '42', GITHUB_PAT: 'p', GITHUB_REPO: 'o/r' };
+const ctx = {
+  PropertiesService: { getScriptProperties: () => ({
+    getProperty: (k) => (k in store ? store[k] : null),
+    setProperty: (k, v) => { store[k] = String(v); },
+  }) },
+  UrlFetchApp: { fetch: (url, opts) => {
+    let body = '{}';
+    if (url.includes('getUpdates')) { body = JSON.stringify({ ok: true, result: args.updates }); }
+    else if (url.includes('/dispatches')) {
+      out.dispatched.push({ url, inputs: JSON.parse(opts.payload).inputs });
+    } else { out.sent.push(opts.payload.text); }
+    return { getResponseCode: () => 200, getContentText: () => body };
+  } },
+  Logger: { log: () => {} },
+};
+vm.createContext(ctx);
+vm.runInContext(src, ctx);
+ctx.checkTelegramCommands();
+console.log(JSON.stringify(out));
+"""
+
+CHECK_LINE = "EVF check · PEW5efs-2098-2099 · 3f9a2c1d"
+SHORT_LINE = "EVF check · PEW5efs-2098-2099"
+
+
+def _reply(text: str, replied: str | None) -> Any:
+    """One message of the admin through the whole bot file, as a reply to ``replied``."""
+    message: dict[str, Any] = {"chat": {"id": 42}, "text": text}
+    if replied is not None:
+        message["reply_to_message"] = {"text": replied}
+    updates = [{"update_id": 9, "message": message}]
+    out = subprocess.run(
+        ["node", "-e", REPLY_HARNESS, str(BOT), json.dumps({"updates": updates})],
+        check=True,
+        capture_output=True,
+        text=True,
+        timeout=30,
+    ).stdout
+    return json.loads(out)
+
+
+def test_GAS_REPLY_01_accept_starts_the_check_with_the_line_of_the_message():
+    """GAS.REPLY.01 (FR-207): the admin writes one word; the check line of the message
+    that the admin replied to gives the event code and the difference."""
+    for text in ("accept", "Accept", "accept PEW5efs-2098-2099"):
+        got = _reply(text, f"13 differences\nTo accept, reply\n{CHECK_LINE}")
+        [start] = got["dispatched"]
+        assert start["url"].endswith("/actions/workflows/evf-parity-sweep.yml/dispatches")
+        assert start["inputs"] == {"accept_event": "PEW5efs-2098-2099", "difference": "3f9a2c1d"}
+        assert "Acceptance started" in got["sent"][0]
+
+
+def test_GAS_REPLY_02_accept_needs_a_reply_to_a_message_of_the_check():
+    for replied in (None, "some other message", f"{CHECK_LINE}\nand a line after it"):
+        got = _reply("accept", replied)
+        assert got["dispatched"] == []
+        assert "reply" in got["sent"][0].lower()
+
+
+def test_GAS_REPLY_03_accept_with_a_different_code_starts_nothing():
+    got = _reply("accept PEW6efs-2098-2099", CHECK_LINE)
+    assert got["dispatched"] == []
+    assert "PEW5efs-2098-2099" in got["sent"][0]
+
+
+def test_GAS_REPLY_04_reopen_starts_the_check_with_or_without_a_fingerprint():
+    for line in (CHECK_LINE, SHORT_LINE):
+        got = _reply("reopen", line)
+        [start] = got["dispatched"]
+        assert start["inputs"] == {"reopen_event": "PEW5efs-2098-2099"}
+
+
+def test_GAS_REPLY_05_a_check_line_with_a_wrong_character_starts_nothing():
+    for line in ("EVF check · PEW5;id · 3f9a2c1d", "EVF check · PEW5 · $(id)"):
+        for word in ("accept", "reopen"):
+            got = _reply(word, line)
+            assert got["dispatched"] == []
+            assert "reply to a message of the EVF check" in got["sent"][0]
+
+
+def test_GAS_REPLY_06_accept_needs_the_message_with_the_differences():
+    got = _reply("accept", SHORT_LINE)
+    assert got["dispatched"] == []
+    assert "differences" in got["sent"][0]

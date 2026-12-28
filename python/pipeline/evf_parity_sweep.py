@@ -32,24 +32,48 @@ For every EVF event at ENGINE_COMPUTED whose end date is within --max-age-days
 It promotes nothing and annotates nothing: results reach PROD only through
 promote (ADR-113 §8). A run is red only when a read fails.
 
+With --records, the daily workflow's way (FR-207), the check keeps one record file for
+each event and stops for an event that matched or whose differences the admin accepted,
+while PROD holds the same results. The comparison above is the same. The messages go to
+--outbox, and --send sends them after the record files are on main. How it works:
+doc/handbook/subsystems/evf_parity_sweep.html.
+
 CLI::
 
     python -m python.pipeline.evf_parity_sweep [--max-age-days 60] [--evf-empty-stop-days 30]
+    python -m python.pipeline.evf_parity_sweep --records DIR --outbox FILE [--max-age-days 21]
+        [--accept EVENT [--difference FINGERPRINT] [--by LOGIN] | --reopen EVENT | --send]
 
-Tests: python/tests/test_evf_parity_sweep.py (EVFCHK.01–18).
+Exit codes with --records: 0 good, 2 a damaged record file, 3 a failed read (the other
+records are correct), 4 a message that Telegram refused.
+
+Tests: python/tests/test_evf_parity_sweep.py (EVFCHK.01–18), test_evf_parity_record.py,
+test_evf_parity_records.py and test_evf_parity_workflow.py (EVFCHK.19–61).
 """
 
 from __future__ import annotations
 
 import argparse
+import json
 import os
 import sys
+import time
 from collections.abc import Callable
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import date, datetime, timedelta
+from pathlib import Path
 from typing import Any
 
+from python.pipeline.evf_parity_record import (
+    CheckRecord,
+    DamagedRecord,
+    difference_fingerprint,
+    prod_fingerprint,
+    read_records,
+    write_record,
+)
 from python.pipeline.promotion.lifecycle import warsaw_today
+from python.scrapers.evf_results import EvfAccessBlocked
 from python.tools.compare_evf_points import compare_with_evf
 
 PAIRING_DAYS = 3  # EVF's date may fall three days either side of our event's dates
@@ -350,6 +374,422 @@ def run_check(
 
 
 # ---------------------------------------------------------------------------
+# The check with records (FR-207): it stops for a settled event
+# ---------------------------------------------------------------------------
+
+RECORD_DAYS = 21  # how long an event stays in scope after its end or its opened date
+SEND_ATTEMPTS = 3
+MESSAGE_LIMIT = 4000  # under Telegram's 4096, counted as Telegram counts (UTF-16)
+
+# Never 1: Python gives 1 for a crash, and a crashed run must not reach the commit step.
+EXIT_DAMAGED_RECORD = 2
+EXIT_FAILED_READ = 3
+EXIT_NOT_SENT = 4
+
+
+def _check_line(event: str, fingerprint: str | None = None) -> str:
+    """The last line of every message about one event. The Telegram bot reads it from the
+    message that the admin replied to (GAS.REPLY.01–06). Only a message that lists the
+    differences carries their fingerprint, so `accept` never accepts an unread list."""
+    return f"EVF check · {event}" + (f" · {fingerprint[:8]}" if fingerprint else "")
+
+
+def _size(text: str) -> int:
+    return len(text.encode("utf-16-le")) // 2
+
+
+def _day(day: date | None, today: date) -> str:
+    return "today" if day in (None, today) else f"on {day.day} {day:%b %Y}"
+
+
+def _count(n: int) -> str:
+    return f"{n} difference{'' if n == 1 else 's'}"
+
+
+def _difference_message(record: CheckRecord, head: str, lines: list[str], today: date) -> str:
+    """The list of differences, shortened where Telegram would cut the last lines off."""
+    tail = [
+        f"{_count(record.differences)}, first reported {_day(record.first_reported, today)}.",
+        "To accept, reply to this message with: accept",
+        _check_line(record.event, record.difference_fingerprint),
+    ]
+    shown = len(lines)
+    while True:
+        more = [f"  and {len(lines) - shown} more differences"] if shown < len(lines) else []
+        text = "\n".join([f"⚠️ {head}", *lines[:shown], *more, *tail])
+        if shown == 0 or _size(text) <= MESSAGE_LIMIT:
+            return text
+        shown -= 1
+
+
+@dataclass
+class _Run:
+    """What one run of the record check prepares: messages first go to the outbox."""
+
+    today: date
+    messages: list[dict[str, str]] = field(default_factory=list)
+    unread: dict[str, str] = field(default_factory=dict)  # event -> the error's type
+    red: bool = False
+
+    def tell(self, kind: str, event: str, text: str) -> None:
+        self.messages.append({"kind": kind, "event": event, "text": text})
+
+    def told(self, event: str) -> bool:
+        return any(m["event"] == event for m in self.messages)
+
+
+def _write_outbox(outbox: Path, messages: list[dict[str, str]]) -> None:
+    outbox.write_text(json.dumps(messages, ensure_ascii=False), encoding="utf-8")
+
+
+def _not_compared(record: CheckRecord, reason: str, fingerprint: str) -> None:
+    record.outcome, record.reason = "not_compared", reason
+    record.prod_fingerprint = fingerprint
+    record.difference_fingerprint, record.differences = None, 0
+    record.first_reported = record.settled_on = record.settled_by = None
+
+
+def _compare_event(
+    run: _Run,
+    record: CheckRecord,
+    event: dict,
+    ours: list[dict],
+    fingerprint: str,
+    evf_events: list[dict],
+    read_evf: Callable[[int], list[dict]],
+) -> None:
+    """Compare one open event and write what it found into its record. The PROD
+    fingerprint is written here alone, after a good read: a failed read leaves the
+    record as it was, and the next run compares the event."""
+    code, today = record.event, run.today
+    start = _to_date(event["dt_start"]) or today
+    end = _to_date(event["dt_end"]) or start
+    evf_id, ambiguous = pair_evf_event(
+        start, evf_events, our_end=end, weapons={r["w"] for r in ours} or None
+    )
+    if ambiguous:
+        reason = f"EVF events {' and '.join(str(i) for i in ambiguous)} both fit"
+        if record.reason != reason or record.message_due == "two_events":
+            run.tell(
+                "two_events",
+                code,
+                f"⚠️ {code}: {reason} its dates and weapons, so the check compares neither.\n"
+                + _check_line(code),
+            )
+        _not_compared(record, reason, fingerprint)
+        record.evf_event = None
+        return
+    evf_rows = read_evf(evf_id) if evf_id is not None else []
+    record.evf_event = evf_id
+    if not evf_rows:
+        _not_compared(record, "nothing from EVF yet", fingerprint)
+        return
+
+    out, counted = _compare(ours, evf_rows)
+    lost = lost_on_prod(ours, evf_rows)
+    if not ours and not lost:
+        # Never a match: EVF can still add a row of a POL fencer (ADR-130 §9).
+        _not_compared(record, "no result on PROD, no POL row at EVF", fingerprint)
+        return
+    head, *lines = _differences(code, ours, out, {}, lost).splitlines()
+    if not lines:
+        record.outcome, record.reason = "matched", None
+        record.prod_fingerprint = fingerprint
+        record.difference_fingerprint, record.differences = None, 0
+        record.first_reported, record.settled_by = None, None
+        record.settled_on = today
+        text = [f"✅ {code}: {len(ours)} of {len(ours)} PROD results match EVF."]
+        text += _evf_count_lines(counted)
+        text += ["The check stops for this event.", _check_line(code)]
+        run.tell("match", code, "\n".join(text))
+        return
+
+    found = difference_fingerprint(lines)
+    same = found == record.difference_fingerprint
+    record.reason, record.prod_fingerprint = None, fingerprint
+    if same and record.outcome == "accepted":
+        return
+    if not same:
+        record.difference_fingerprint, record.first_reported = found, today
+        record.settled_on = record.settled_by = None
+    record.differences = len(lines)
+    record.outcome = "differs"
+    if not same or record.message_due == "difference":
+        run.tell("difference", code, _difference_message(record, head, lines, today))
+
+
+def _read_and_compare(
+    run: _Run,
+    open_events: list[tuple[CheckRecord, dict, list[dict], str]],
+    records: dict[str, CheckRecord],
+    discover: Callable[[str, str], list[dict]],
+    read_evf: Callable[[int], list[dict]],
+) -> None:
+    def failed(record: CheckRecord, exc: Exception, blocked_before: date | None) -> None:
+        run.unread[record.event] = type(exc).__name__
+        if isinstance(exc, EvfAccessBlocked):
+            # The first blocked run is green: the next one does the comparison.
+            run.red = run.red or blocked_before is not None
+            record.read_blocked_on = run.today
+        else:
+            run.red = True
+
+    starts = [_to_date(e["dt_start"]) or run.today for _, e, _, _ in open_events]
+    ends = [_to_date(e["dt_end"]) or run.today for _, e, _, _ in open_events]
+    window = timedelta(days=PAIRING_DAYS)
+    try:
+        evf_events = discover(str(min(starts) - window), str(max(ends) + window))
+    except Exception as exc:  # noqa: BLE001 -- reported, every open event stays open
+        for record, *_ in open_events:
+            failed(record, exc, record.read_blocked_on)
+        return
+    before = {code: r.read_blocked_on for code, r in records.items()}
+    for record in records.values():
+        record.read_blocked_on = None
+    for record, event, ours, fingerprint in open_events:
+        try:
+            _compare_event(run, record, event, ours, fingerprint, evf_events, read_evf)
+        except Exception as exc:  # noqa: BLE001 -- one event never stops another
+            failed(record, exc, before[record.event])
+
+
+def _repeat_refused_messages(run: _Run, records: dict[str, CheckRecord], settled: set[str]) -> None:
+    """A message that Telegram refused in the last run goes out now. The comparison has
+    prepared it again where it could; else a short one gives the outcome."""
+    for code, record in records.items():
+        if record.message_due is None or code in run.unread:
+            continue
+        if not run.told(code) and not (record.message_due == "notice" and code in settled):
+            more = (
+                "\nFor the list of differences, reply to this message with: reopen"
+                if record.outcome == "differs"
+                else ""
+            )
+            run.tell(
+                record.message_due,
+                code,
+                f"ℹ️ {code}: Telegram refused an earlier message about this event. "  # noqa: RUF001
+                f"Its outcome is {record.outcome}.{more}\n{_check_line(code)}",
+            )
+        record.message_due = None
+
+
+def _seasons_that_are_over(
+    folder: Path, seasons: list[str], active: str | None, in_scope: set[str]
+) -> list[Path]:
+    """The season folders to delete: another season is active and no event is in scope."""
+    over: list[Path] = []
+    for path in sorted(p for p in folder.iterdir() if p.is_dir()):
+        if path.name not in seasons:
+            print(f"{path.name} is not the code of a season on PROD: the folder stays")
+        elif active is not None and path.name != active and path.name not in in_scope:
+            over.append(path)
+    return over
+
+
+def run_record_check(
+    *,
+    db: Any,
+    discover: Callable[[str, str], list[dict]],
+    read_evf: Callable[[int], list[dict]],
+    folder: Path,
+    outbox: Path,
+    max_age_days: int = RECORD_DAYS,
+    today: date | None = None,
+) -> int:
+    """One daily run with records (FR-207). It writes the record folder and the outbox,
+    and nothing on PROD; send_outbox sends the messages once the files are on main.
+
+    Args:
+        db: exposes evf_events_for_check(), seasons_for_check() and
+            evf_results_for_check(event_code); all of them read.
+        discover, read_evf: as in run_check.
+    """
+    today = today or warsaw_today()
+    scope = timedelta(days=max_age_days)
+    try:
+        records = read_records(folder)
+    except DamagedRecord as exc:
+        print(f"Damaged file, nothing is compared or written: {exc}")
+        return EXIT_DAMAGED_RECORD
+    before = {code: replace(record) for code, record in records.items()}
+    run = _Run(today)
+
+    held: list[tuple[CheckRecord, dict, list[dict], str, date]] = []
+    for event in db.evf_events_for_check():
+        code = event["txt_code"]
+        start = _to_date(event["dt_start"])
+        end = _to_date(event["dt_end"]) or start
+        if start is None or end is None or start > today:
+            continue
+        record = records.get(code)
+        if record is None:
+            if end + scope < today:
+                continue
+            record = records[code] = CheckRecord(code, event["season"], opened_on=today)
+        ours = db.evf_results_for_check(code)
+        fingerprint = prod_fingerprint(ours)
+        if record.prod_fingerprint not in (None, fingerprint):
+            # New results open the event again, whatever its outcome and its age.
+            record.opened_on, record.notice_on = today, None
+        held.append((record, event, ours, fingerprint, max(end, record.opened_on) + scope))
+
+    in_scope = [h for h in held if today <= h[4]]
+    open_events: list[tuple[CheckRecord, dict, list[dict], str]] = []
+    for record, event, ours, fingerprint, _ in in_scope:
+        ended = (_to_date(event["dt_end"]) or today) < today
+        if record.settled(fingerprint):
+            continue
+        if ours or ended:
+            open_events.append((record, event, ours, fingerprint))
+        else:
+            _not_compared(record, "no result on PROD yet", fingerprint)
+    if open_events:
+        _read_and_compare(run, open_events, records, discover, read_evf)
+
+    settled = {r.event for r, _, _, fingerprint, _ in held if r.settled(fingerprint)}
+    for record, _, _, _, last_day in held:
+        code = record.event
+        if code in settled or code in run.unread or today < last_day:
+            continue
+        if record.notice_on is None or record.message_due == "notice":
+            record.notice_on = today
+            why = f" ({record.reason})" if record.reason else ""
+            run.tell(
+                "notice",
+                code,
+                f"⚠️ {code}: the check of this event ends, and the event is not settled. "
+                f"Its outcome is {record.outcome}{why}.\n{_check_line(code)}",
+            )
+    _repeat_refused_messages(run, records, settled)
+
+    over: list[Path] = []
+    try:
+        seasons, active = db.seasons_for_check()
+        over = _seasons_that_are_over(folder, seasons, active, {h[0].season for h in in_scope})
+    except Exception as exc:  # noqa: BLE001 -- no folder goes without a known active season
+        run.unread["the seasons"] = type(exc).__name__
+        run.red = True
+
+    gone = {path.name for path in over}
+    for code, record in records.items():
+        if record.season not in gone and record != before.get(code):
+            write_record(folder, record)
+    for path in over:
+        for file in path.glob("*.json"):
+            file.unlink()
+        if not any(path.iterdir()):
+            path.rmdir()
+        print(f"The season {path.name} is over: its check records are deleted")
+    _write_outbox(outbox, run.messages)
+
+    # The public run log: event codes, outcomes and the types of errors, never a row.
+    for name, kind in run.unread.items():
+        print(f"Read failed: {name}: {kind}")
+    for record, _, _, _, _ in in_scope:
+        state = "settled" if record.event in settled else "open"
+        print(f"{record.event} {record.outcome} ({state})")
+    print(
+        f"in_scope={len(in_scope)} compared={len(open_events) - sum(o[0].event in run.unread for o in open_events)} "
+        f"settled={sum(h[0].event in settled for h in in_scope)} messages={len(run.messages)} "
+        f"unread={len(run.unread)}"
+    )
+    return EXIT_FAILED_READ if run.red else 0
+
+
+def _records_for_command(folder: Path) -> dict[str, CheckRecord] | None:
+    try:
+        return read_records(folder)
+    except DamagedRecord as exc:
+        print(f"Damaged file, nothing is written: {exc}")
+        return None
+
+
+def accept_event(
+    event: str, difference: str, *, folder: Path, outbox: Path, by: str, today: date | None = None
+) -> int:
+    """The admin accepts the differences of one event. It reads the record alone: no
+    PROD, no EVF. ``difference`` is the fingerprint of the message that the admin
+    replied to; with none, the difference of the record is accepted."""
+    today = today or warsaw_today()
+    records = _records_for_command(folder)
+    if records is None:
+        return EXIT_DAMAGED_RECORD
+    record = records.get(event)
+    refusal = None
+    if record is None:
+        refusal = "the event has no check record."
+    elif record.outcome != "differs":
+        refusal = f"the outcome of the event is {record.outcome}, so there is nothing to accept."
+    elif not (record.difference_fingerprint or "").startswith(difference):
+        refusal = (
+            "the differences changed after that message. "
+            "Reply to the newest message with the differences of this event."
+        )
+    if record is None or refusal:
+        print(f"{event}: not accepted")
+        text, kind = f"⚠️ {event}: not accepted, {refusal}", "refused"
+    else:
+        first = _day(record.first_reported, today)
+        record.outcome, record.settled_on, record.settled_by = "accepted", today, by or None
+        record.message_due = None
+        write_record(folder, record)
+        print(f"{event}: accepted")
+        kind = "accepted"
+        text = (
+            f"✅ {event}: {_count(record.differences)} accepted, first reported {first}.\n"
+            "The check stops for this event."
+        )
+    _write_outbox(outbox, [{"kind": kind, "event": event, "text": f"{text}\n{_check_line(event)}"}])
+    return 0
+
+
+def reopen_event(event: str, *, folder: Path, outbox: Path, today: date | None = None) -> int:
+    """The next daily run compares the event again, whatever its outcome and its age."""
+    today = today or warsaw_today()
+    records = _records_for_command(folder)
+    if records is None:
+        return EXIT_DAMAGED_RECORD
+    record = records.get(event)
+    if record is None:
+        print(f"{event}: not reopened")
+        kind, text = "refused", f"⚠️ {event}: not reopened, the event has no check record."
+    else:
+        write_record(
+            folder,
+            CheckRecord(record.event, record.season, opened_on=today, reason="reopened"),
+        )
+        print(f"{event}: reopened")
+        kind = "reopened"
+        text = f"ℹ️ {event}: reopened. The next daily run compares it again."  # noqa: RUF001
+    _write_outbox(outbox, [{"kind": kind, "event": event, "text": f"{text}\n{_check_line(event)}"}])
+    return 0
+
+
+def send_outbox(
+    outbox: Path, folder: Path, send: Callable[[str], bool], *, pause: float = 5.0
+) -> int:
+    """Send the prepared messages, once their records are on main. A message that
+    Telegram refuses SEND_ATTEMPTS times is due in the next run: its record says so."""
+    messages = json.loads(outbox.read_text(encoding="utf-8"))
+    refused = 0
+    for message in messages:
+        for attempt in range(SEND_ATTEMPTS):
+            if attempt:
+                time.sleep(pause)
+            if send(message["text"]):
+                break
+        else:
+            refused += 1
+            record = read_records(folder).get(message["event"])
+            if record is not None:
+                record.message_due = message["kind"]
+                write_record(folder, record)
+    print(f"messages sent={len(messages) - refused} refused={refused}")
+    return EXIT_NOT_SENT if refused else 0
+
+
+# ---------------------------------------------------------------------------
 # CLI entry
 # ---------------------------------------------------------------------------
 
@@ -365,15 +805,53 @@ def _discover(start: str, end: str) -> list[dict]:
         client.close()
 
 
+def _main_with_records(args: argparse.Namespace) -> int:
+    from python.pipeline.db_connector import create_db_connector
+    from python.telegram import send_message
+    from python.tools.compare_evf_points import read_evf
+
+    if args.accept:
+        return accept_event(
+            args.accept, args.difference, folder=args.records, outbox=args.outbox, by=args.by
+        )
+    if args.reopen:
+        return reopen_event(args.reopen, folder=args.records, outbox=args.outbox)
+    if args.send:
+        token = os.environ.get("TELEGRAM_BOT_TOKEN", "")
+        chat = os.environ.get("TELEGRAM_CHAT_ID", "")
+        return send_outbox(
+            args.outbox, args.records, lambda text: send_message(token, chat, text, parse_mode=None)
+        )
+    return run_record_check(
+        db=create_db_connector(),
+        discover=_discover,
+        read_evf=read_evf,
+        folder=args.records,
+        outbox=args.outbox,
+        max_age_days=RECORD_DAYS if args.max_age_days is None else args.max_age_days,
+    )
+
+
 def main() -> int:
     from python.pipeline.db_connector import create_db_connector
     from python.pipeline.notifications import TelegramNotifier
     from python.tools.compare_evf_points import read_evf
 
     parser = argparse.ArgumentParser(description="Daily EVF parity check (ADR-053); reads only")
-    parser.add_argument("--max-age-days", type=int, default=60)
+    parser.add_argument("--max-age-days", type=int, help="60, or 21 with --records")
     parser.add_argument("--evf-empty-stop-days", type=int, default=30)
+    parser.add_argument("--records", type=Path, help="the folder of the check records")
+    parser.add_argument("--outbox", type=Path, help="the file of the prepared messages")
+    parser.add_argument("--accept", metavar="EVENT", help="accept the differences of an event")
+    parser.add_argument("--difference", default="", help="the fingerprint of the message")
+    parser.add_argument("--by", default="", help="the GitHub login that accepts")
+    parser.add_argument("--reopen", metavar="EVENT", help="compare an event again")
+    parser.add_argument("--send", action="store_true", help="send the prepared messages")
     args = parser.parse_args()
+    if args.records is not None:
+        if args.outbox is None:
+            parser.error("--records needs --outbox")
+        return _main_with_records(args)
 
     notifier = TelegramNotifier(
         os.environ.get("TELEGRAM_BOT_TOKEN"),
@@ -384,7 +862,7 @@ def main() -> int:
         discover=_discover,
         read_evf=read_evf,
         notifier=notifier,
-        max_age_days=args.max_age_days,
+        max_age_days=60 if args.max_age_days is None else args.max_age_days,
         evf_empty_stop_days=args.evf_empty_stop_days,
     )
     # A failed read used to reach Telegram only, so the run log said "errors=1" and

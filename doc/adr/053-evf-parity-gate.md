@@ -1,6 +1,6 @@
 # ADR-053: EVF backup-source + parity gate + EVF_PUBLISHED promotion lifecycle
 
-**Status:** Accepted (amended 2026-10-25 — the daily sweep and the review's post-commit gate are read-only parity checks: they report and promote and annotate nothing; see the amendment)
+**Status:** Accepted (amended 2026-10-25 — the daily sweep and the review's post-commit gate are read-only parity checks: they report and promote and annotate nothing; see the amendment. Amended 2026-12-27: the daily check stops for a settled event)
 **Date:** 2026-05-02
 **Relates to:** ADR-028 (EVF calendar/results import — amended), ADR-038 (EVF intake POL-only — affirmed and clarified), ADR-050 (unified ingestion pipeline — complemented), ADR-052 (URL→data validation — runs at Stage 7, complementary)
 
@@ -194,3 +194,41 @@ The sweep's fetch read each event's `url_event`, the organiser's page, as EVF re
 The rule is in [ADR-130](130-ingest-content-validation.md) §9. Tests: EVFCHK.12 to EVFCHK.18 (`python/tests/test_evf_parity_sweep.py`).
 
 A reading of the build, signed by the user on 2026-12-17 (ADR-130, reading R5, "Sign, G1 = B"): the check reports an EVF competition only when it has a row printed POL. The reason is that the ingest stores no source bracket without a fencer of ours. An event that is over and has no result on PROD is compared too.
+
+## Amendment (2026-12-27) — the daily check stops for a settled event
+
+**Source:** the user signed plan `doc/plans/evf-parity-check-stops-for-settled-events-plan-2026-12-27.html` in chat on 2026-12-27 ("Sign, with R24, R25 and R26 as proposed"), after three plan reviews.
+
+**Context.** The daily check had no memory. It compared each event with results on each day for 60 days, and it reported a known difference on each day. At Łomianki, 13 results of category V0 were such a difference, because EVF has no category V0. A request to EVF on each day also gave a red run when EVF blocked the runner.
+
+**Decision.**
+
+![Decision diagram: when the EVF parity check compares an event, when it stops, and when it tells the admin](../assets/diagrams/evf-parity-check-decision.svg)
+
+- **Memory.** The check keeps one check record file for each event, `doc/staging/evf-parity/<season code>/<event code>.json`. The record holds an outcome (`not_compared`, `matched`, `differs`, `accepted`) and a fingerprint of the PROD results that the check compared.
+- **Settled event.** An event is settled when its outcome is `matched` or `accepted` and PROD holds the results of the record. The check does not compare a settled event.
+- **Acceptance.** The admin accepts the differences of one message with the Telegram reply `accept`. The fingerprint in the message makes sure that an old message never accepts a new difference. The reply `reopen` starts a new comparison.
+- **Scope.** An event is in scope for 21 days after its end. New results on PROD and `reopen` give 21 more days.
+- **Sequence.** The record files go to `main` first, then the messages go out.
+- **Blocked run.** The first run that EVF blocks is green. A second blocked run in a row is red.
+- **Season.** The check deletes the record files of a season when a different season is active and no event of the old season is in scope.
+- **Unchanged.** The check writes nothing on PROD. The pairing and the two directions of the comparison stay.
+
+**Superseded here.** Four rules of the amendment of 2026-10-25 end for the daily workflow:
+
+- the scope of `max_age_days` with future events included
+- the daily summary
+- the notice of `evf_empty_stop_days`
+- the red run at the first block by EVF
+
+A run of the program with no `--records` keeps the four rules.
+
+**Alternatives.**
+
+- The state in the database of PROD, with the old value `EVF_PUBLISHED`. Not chosen: the check becomes a writer on PROD and needs a migration.
+- One GitHub issue for each difference. Not chosen: a public page cannot name a fencer.
+- A rule for category V0 in the code. Not chosen: one acceptance has the same result with no second mechanism.
+
+**Consequences.** A workflow that only read now pushes files to `main`, with `[skip ci]` and below `doc/`, so nothing deploys (ADR-094). The files are public and hold no name and no result. A correction that EVF makes after a match gets no new comparison without `reopen`.
+
+How it works: [EVF parity check](../handbook/subsystems/evf_parity_sweep.html). Requirement FR-207. Tests: EVFCHK.19 to EVFCHK.61, GAS.REPLY.01 to GAS.REPLY.06.

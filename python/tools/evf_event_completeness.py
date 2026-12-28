@@ -3,7 +3,7 @@ List the EVF events of a season that have results at EVF and no event row. Reads
 
 doc/plans/criterium-2026-add-on-all-environments-2026-10-02.html. The Paris
 Criterium 2026 (EVF event 92) was scored by EVF and had no event row on any
-environment. This check scans EVF's results API for the season's dates
+environment. This check reads EVF's event list for the season's dates
 (ADR-028) and pairs each EVF event with at most one of our international
 events (PEW, MEW, MSW) whose dates lie within two days of it. An EVF event
 with results and no pair is reported and the exit code is 1.
@@ -74,8 +74,6 @@ def main(argv: list[str] | None = None) -> int:
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
     )
     parser.add_argument("--season", required=True, help="season code, e.g. SPWS-2025-2026")
-    parser.add_argument("--scan-from", type=int, default=26, help="first EVF event id to scan")
-    parser.add_argument("--scan-to", type=int, default=150, help="EVF event id to stop before")
     args = parser.parse_args(argv)
 
     from python.pipeline.db_connector import create_db_connector
@@ -100,11 +98,7 @@ def main(argv: list[str] | None = None) -> int:
     client = EvfApiClient()
     client.connect()
     try:
-        evf = client.discover_season_events(
-            str(season["dt_start"]),
-            str(season["dt_end"]),
-            scan_range=(args.scan_from, args.scan_to),
-        )
+        evf = client.discover_season_events(str(season["dt_start"]), str(season["dt_end"]))
     finally:
         client.close()
 

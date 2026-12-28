@@ -777,7 +777,7 @@ def sync_results(
 
     try:
         # Discover all season events from API
-        print("Discovering season events (scanning API IDs)...")
+        print("Discovering season events (EVF event list)...")
         evf_events = client.discover_season_events(
             season["dt_start"],
             season["dt_end"],
