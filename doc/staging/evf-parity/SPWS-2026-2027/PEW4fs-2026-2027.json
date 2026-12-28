@@ -1,0 +1,17 @@
+{
+  "event": "PEW4fs-2026-2027",
+  "season": "SPWS-2026-2027",
+  "opened_on": "2026-12-28",
+  "outcome": "matched",
+  "reason": null,
+  "prod_fingerprint": "7c5fa2eabcf8509d4c72eb7294125384234c8f424674cf1f90845be2c0ebc54e",
+  "difference_fingerprint": null,
+  "differences": 0,
+  "evf_event": 95,
+  "first_reported": null,
+  "settled_on": "2026-12-28",
+  "settled_by": null,
+  "notice_on": null,
+  "message_due": null,
+  "read_blocked_on": null
+}
